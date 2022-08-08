@@ -59,19 +59,22 @@
                             @endif
                         </td>
                         <td>
-                            <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white" data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
-                            @if(auth()->user()->canany(['PO Delete']))
-                            <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
-                               if(confirm('Are you really want to delete?')){
-                               document.getElementById('form-delete-{{$po->id}}')
-                               .submit()
-                               }"><i class="fa fa-trash" ></i></a>
-                            <form style="display:none" id="{{'form-delete-'.$po->id}}" method="post" action="{{route('po.destroy',$po->id)}}">
-                                @csrf
-                                @method('delete')
-                            </form>
+                            @if($po->sent_commercial != 1)
+                                <a href="{{url('merch/po/').'/'.$po->id.'/edit'}}" class="btn btn-sm btn-success text-white" data-toggle="tooltip" data-placement="top" title="Edit PO"><i class="fa fa-pencil"></i></a>
+                                @if(auth()->user()->canany(['PO Delete']))
+                                <a class="btn btn-sm btn-danger" data-toggle="tooltip" data-placement="top" title="Delete PO"onclick="event.preventDefault();
+                                   if(confirm('Are you really want to delete?')){
+                                   document.getElementById('form-delete-{{$po->id}}')
+                                   .submit()
+                                   }"><i class="fa fa-trash" ></i></a>
+                                <form style="display:none" id="{{'form-delete-'.$po->id}}" method="post" action="{{route('po.destroy',$po->id)}}">
+                                    @csrf
+                                    @method('delete')
+                                </form>
+                                @endif
+                            @else
+                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO sent to commercial"><i class="las la-check-circle text-green f-25"></i></a>
                             @endif
-                            
                         </td>
                     </tr>
                 @endforeach

@@ -225,7 +225,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
 	Route::get('single-po-size-breakdown', 'POController@poSizeQty');
-
+	// po manual update
+	Route::post('po-manual-update/{id}', 'POController@manualUpdate');
     //PO Profile
 	Route::get('po-profile/{id}', 'POController@getPoProfile');
 
@@ -670,6 +671,9 @@ Route::post('merch/proforma-invoice/check-pi-no', 'Merch\ProformaInvoice\Proform
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('pi', 'PIController');
 	Route::get('booking-place-info', 'PIController@bookingInfo');
+	Route::post('selected-booking-info', 'PIController@selectedBook');
+	Route::get('pi-wise-files/{id}', 'PIController@piFile');
+	Route::post('pi-wise-files-store', 'PIController@piFileStore');
 });
 
 //Costing History

@@ -162,39 +162,40 @@ class ProformaInvoiceController extends Controller
 				->orderBy('a.id','DESC')
 				->get();
 
-
-// dd($data);
+		$supplier = supplier_by_id();
+		// dd($data);
 
 		return DataTables::of($data)->addIndexColumn()
-				->addColumn('supplier', function($data){
-					return Supplier::where('sup_id',$data->mr_supplier_sup_id)->first()->sup_name??'';
+				->addColumn('supplier', function($data)use($supplier){
+					return $supplier[$data->mr_supplier_sup_id]->sup_name??'';
 				})
 				->addColumn('action', function($data){
 					$action_buttons=" <center><div class=\"btn-group \">
 
-										<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
-										<i class=\"las la-cog icon-action action-icon-group\"></i>
-										</a>
+						<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
+						<i class=\"las la-cog icon-action action-icon-group\"></i>
+						</a>
 
 
-									<div class=\"dropdown-menu \">
+					<div class=\"dropdown-menu \">
 
 
-										<a href=".url('merch/proforma_invoice/edit/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-										<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+						<a class=\"dropdown-item btn btn-xs btn-secondary edit-files\" data-toggle=\"tooltip\" title=\"Edit Files\" data-id=".$data->id." data-pi-no=".$data->pi_no.">
+						<center><i class=\"ace-icon fa fa-upload icon-color-edit\"></i></center>
 
-										</a>
+						</a>
+						
 
-										<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-										<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
+						<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+						<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
 
-										</a>
+						</a>
 
 
 
-									</div>
+					</div>
 
-								</div></center>";
+				</div></center>";
 					return $action_buttons;
 
 				})
@@ -396,11 +397,7 @@ class ProformaInvoiceController extends Controller
 
 	public function store(Request $request)
 	{
-
 		$input = $request->all();
-
-		// dd(json_decode($input['data'][0]));
-
 		$validator= Validator::make($request->all(), [
 			'pi_no'         => 'required',
 			'pi_date'       => 'required',
@@ -432,56 +429,32 @@ class ProformaInvoiceController extends Controller
 				$piMaster->created_by = auth()->user()->id;
 				$piMaster->save();
 
-			if($piMaster->save()){
-				if(isset($request->upload_pi)){
+				if($piMaster->save()){
+					if(isset($request->upload_pi)){
 
-					if ($request->hasfile('upload_pi')) {
-						foreach ($request->file('upload_pi') as $file) {
-							$fileFullName = uniqid() .'-'. $file->getClientOriginalName();
-							$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
-								if(!is_dir($directory)){
-										//Create our directory.
-										mkdir($directory, 755, true);
-									}
-								$file->move(public_path($directory), $fileFullName);
-							$dataName[] = $directory.$fileFullName;
+						if ($request->hasfile('upload_pi')) {
+							foreach ($request->file('upload_pi') as $file) {
+								$fileFullName = uniqid() .'-'. $file->getClientOriginalName();
+								$directory = 'assets/files/pi/'.date("Y").'/'.date("m").'/'.date("d").'/';
+									if(!is_dir($directory)){
+											//Create our directory.
+											mkdir($directory, 755, true);
+										}
+									$file->move(public_path($directory), $fileFullName);
+								$dataName[] = $directory.$fileFullName;
+							}
 						}
-					}
-					
-					for($i=0; $i < count($dataName); $i++){
-						DB::table('mr_file')->insert([
-							'subject_id'=>$piMaster->id,
-							'subject_type' => 'PI',
-							'file'=>$dataName[$i],
-							]);
-					}
+						
+						for($i=0; $i < count($dataName); $i++){
+							DB::table('mr_file')->insert([
+								'subject_id'=>$piMaster->id,
+								'subject_type' => 'PI',
+								'file'=>$dataName[$i],
+								]);
+						}
 
+					}
 				}
-			}
-
-			
-
-
-				// $piMaster->id;
-				// if (!empty($request->terms_title) && is_array($request->terms_title)) {
-				// 	for ($i = 0; $i < sizeof($request->terms_title); $i++) {
-				// 		$termStatus = isset($input['term_status_'.$i])?$input['term_status_'.$i]:0;
-				// 			$bookingTerms = new MrBookingTerms();
-				// 			$bookingTerms->supplier_id = $request->supplier_id;
-				// 			$bookingTerms->created_by = \Auth::User()->id;
-				// 			$bookingTerms->status = $termStatus;
-				// 		if ($request->terms_title[$i] != null) {
-				// 			$bookingTerms->term_title =$request->terms_title[$i];
-				// 		}
-				// 		if($request->terms_details[$i] != null){
-				// 			$bookingTerms->term_details =$request->terms_details[$i];
-				// 		}
-				// 		$bookingTerms->save();
-				// 	}
-				// }
-				// if pi master saved
-
-
 
 				if($piMaster->id){
 
@@ -494,31 +467,30 @@ class ProformaInvoiceController extends Controller
 								
 								//  dd($pidata);
 								DB::table('cm_pi_details')->insert([
-								'pi_id'=>$piMaster->id,
-								'booking_id'=>$pidata->mr_booking_id,
-								// 'unit_id'=>$pidata->unit_id,
-								// 'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
-								'order_id'=>$pidata->order_id,
-								'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
-								'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
-								'mr_cat_item_mcat_id'=>$pidata->mr_cat_item_mcat_id,
-								'mr_cat_item_id'=>$pidata->mr_cat_item_id,
-								'clr_id'=>$pidata->clr_id,
-								'art_id'=>$pidata->art_id,
-								'size'=>$pidata->size,
-								'consumption'=>$pidata->consumption,
-								'uom'=>$pidata->uom,
-								'req_qty'=>$pidata->req_qty,
-								'booking_qty'=>$pidata->booking_qty,
-								// 'booking_unit_price'=>$pidata->booking_unit_price,
-								// 'booking_value'=>$pidata->booking_value,
-								'currency'=>$pidata->currency,
-								'delivery_date'=>$pidata->delivery_date,
-								'pi_qty'=>$request->piQty[$i],
-								'pi_unit_price'=>$request->piUnitPrice[$i],
-								'pi_value'=>$request->pi_value[$i]
-
-									]);
+									'pi_id'=>$piMaster->id,
+									'booking_id'=>$pidata->mr_booking_id,
+									// 'unit_id'=>$pidata->unit_id,
+									// 'mr_buyer_b_id'=>$pidata->mr_buyer_b_id,
+									'order_id'=>$pidata->order_id,
+									'mr_supplier_sup_id'=>$pidata->mr_supplier_sup_id,
+									'mr_order_bom_costing_booking_id'=>$pidata->mr_order_bom_costing_booking_id,
+									'mr_cat_item_mcat_id'=>$pidata->mr_cat_item_mcat_id,
+									'mr_cat_item_id'=>$pidata->mr_cat_item_id,
+									'clr_id'=>$pidata->clr_id,
+									'art_id'=>$pidata->art_id,
+									'size'=>$pidata->size,
+									'consumption'=>$pidata->consumption,
+									'uom'=>$pidata->uom,
+									'req_qty'=>$pidata->req_qty,
+									'booking_qty'=>$pidata->booking_qty,
+									// 'booking_unit_price'=>$pidata->booking_unit_price,
+									// 'booking_value'=>$pidata->booking_value,
+									'currency'=>$pidata->currency,
+									'delivery_date'=>$pidata->delivery_date,
+									'pi_qty'=>$request->piQty[$i],
+									'pi_unit_price'=>$request->piUnitPrice[$i],
+									'pi_value'=>$request->pi_value[$i]
+								]);
 								// }
 
 							// if ($request->piUnitPrice[$i] != null) {

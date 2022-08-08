@@ -76,71 +76,93 @@
         <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
           <div class="modal-dialog modal-lg right-modal-width" role="document" > 
             <div class="modal-content">
-              <div class="modal-header">
-                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
-              <i class="las la-chevron-left"></i>
-            </a>
-                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Booking Item </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                  <span aria-hidden="true">&times;</span>
-                </button>
-              </div>
-              <div class="modal-body" style="padding-top: 0;">
-                <div class="col-12 h-min-400">
-                  <div class="modal-content-result" id="content-result-common">
-                    <div v-if="itemLoading" class="animationLoading">
-                        <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
-                    </div>
-                    <div v-else class="item_section">
-                        <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
-                            <thead>
-                                <tr class="text-center active">
-                                    <th width="110" class="vertical-align">Item Description </th>
-                                    <th width="70" class="vertical-align">Supplier</th>
-                                    <th width="70" class="vertical-align">Article</th>
-                                    <th width="70" class="vertical-align">Color</th>
-                                    <th width="80" class="vertical-align">Unit Consumption</th>
-                                    <th width="80" class="vertical-align">UOM</th>
-                                    <th width="80" class="vertical-align">Size</th>
-                                    <th width="80" class="vertical-align">Currency</th>
-                                    <th width="80" class="vertical-align">Unit Price</th>
-                                    <th width="80" class="vertical-align">Booking Qty</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            
-                            <tbody class="xyz-body">
-                                
-                                <tr v-for="(item, f) in chooseItem" :key="f" class="">
-                                    <td>
-                                        {{ item.item_name }}
-                                        <br>
-                                        {{ item .item_description }}
-                                    </td>
-                                    <td> {{ item.supplier_name }} </td>
-                                    <td> {{ item.article_name }}</td>
-                                    <td> {{ item.color_name }}</td>
-                                    <td> {{ item.unit_consumption }}</td>
-                                    <td> {{ item.uom }}</td>
-                                    <td>
-                                        {{ item.tex_count }} - <br>
-                                        {{ item.size }}
-                                    </td>
-                                    <td> {{ item.currency }}</td>
-                                    <td> {{ item.precost_unit_price }}</td>
-                                    <td> {{ item.pi_qty }}</td>
-                                    <td></td>
-                                </tr>
-                                
-                            </tbody>
-                        </table>
-                    </div>  
-                  </div>
+                <div class="modal-header">
+                    <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                      <i class="las la-chevron-left"></i>
+                    </a>
+                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Choose Booking Item </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
-              </div>
-              <div class="modal-footer">
+                <div class="modal-body" style="padding-top: 0;">
+                    <div class="col-12 h-min-400">
+                      <div class="modal-content-result" id="content-result-common">
+                        <div v-if="itemLoading" class="animationLoading">
+                            <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
+                        </div>
+                        <div v-else class="item_section">
+                            <div class="panel">
+                                <div class="panel-body">
+                                    <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                                        <thead>
+                                            <tr class="text-center active">
+                                                <th> &nbsp; </th>
+                                                <th class="vertical-align">Order No </th>
+                                                <th class="vertical-align">Season </th>
+                                                <th class="vertical-align">Item Description </th>
+                                                <th class="vertical-align">Supplier</th>
+                                                <th class="vertical-align">Article</th>
+                                                <th class="vertical-align">Color</th>
+                                                <th class="vertical-align">Unit Consumption</th>
+                                                <th class="vertical-align">UOM</th>
+                                                <th class="vertical-align">Size</th>
+                                                <th class="vertical-align">Currency</th>
+                                                <th class="vertical-align">Unit Price</th>
+                                                <th class="vertical-align">Booking Qty</th>
+                                            </tr>
+                                        </thead>
+                                        
+                                        <tbody class="xyz-body" v-for="(itemBoms, booking_no) in chooseItem">
+                                            <tr class="active">
+                                                <td colspan="13">
+                                                    <h4 class="capitalize" style="line-height: 21px;">
+                                                        <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                          <input type="checkbox" class="custom-control-input" :id="'book-'+booking_no" :value="booking_no" >
+                                                          <label class="custom-control-label field-data" :for="'book-'+booking_no" > &nbsp; &nbsp; &nbsp; &nbsp; {{ booking_no }}</label>
+                                                       </div> -->
+                                                       {{ booking_no }}
+                                                    </h4>
+                                                </td>
+                                            </tr>
+                                            <tr v-for="(item, f) in itemBoms" :key="f" class="">
+                                                <td class="">
+                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                      <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                      <label class="custom-control-label" :for="'item-'+item.id"></label>
+                                                   </div>
+                                                </td>
+                                                <td> {{ item.order_code }} </td>
+                                                <td> {{ item.season_name }} </td>
+                                                <td>
+                                                    {{ item.item_name }}
+                                                    <br>
+                                                    {{ item .item_description }}
+                                                </td>
+                                                <td> {{ item.supplier_name }} </td>
+                                                <td> {{ item.article_name }}</td>
+                                                <td> {{ item.color_name }}</td>
+                                                <td> {{ item.unit_consumption }}</td>
+                                                <td> {{ item.uom }}</td>
+                                                <td>
+                                                    {{ item.tex_count }} - <br>
+                                                    {{ item.size }}
+                                                </td>
+                                                <td> {{ item.currency }}</td>
+                                                <td> {{ item.precost_unit_price }}</td>
+                                                <td> {{ item.booking_qty }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>  
+                      </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
                   <div class="inner_buttons">
-                    <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0">
+                    <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="selectedOk">
                      <i class="las la-check"></i> Done
                     </button>
                     <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
@@ -160,7 +182,7 @@
                                 <div class='row'>
                                     <div class='col-xs-12 col-sm-3'>
                                         <div class="form-group has-float-label has-required mb-0">
-                                            <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="inputs.pi_no" required>
+                                            <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="inputs.pi_no" required autocomplete="off">
                                             <label for="pi-no">PI No.</label>
                                         </div>
                                     </div>
@@ -192,7 +214,7 @@
                                     
                                     <div class='col-xs-12 col-sm-3 pl-0'>
                                         <div class="form-group has-float-label mb-0">
-                                            <input type="file" class="form-control" id="pi-file" placeholder="PI file" multiple>
+                                            <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange">
                                             <label for="pi-file">PI Upload</label>
                                         </div>
                                     </div>
@@ -205,6 +227,7 @@
                             <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
                                 <thead>
                                     <tr class="text-center active">
+                                        <th width="70" class="vertical-align">Booking Ref</th>
                                         <th width="110" class="vertical-align">Item Description </th>
                                         <th width="70" class="vertical-align">Supplier</th>
                                         <th width="70" class="vertical-align">Article</th>
@@ -222,14 +245,15 @@
                                 </thead>
                                 <tbody v-if="dataLoading">
                                     <tr>
-                                        <td colspan="12"><h4 class="text-center">Loading...</h4></td>
+                                        <td colspan="13"><h4 class="text-center">Loading...</h4></td>
                                     </tr>
                                 </tbody>
                                 <tbody v-else class="xyz-body" v-for="(itemBoms, category) in getdata.details">
                                     <tr class="active">
-                                        <td colspan="12"><h4 class="capitalize">{{ category }}</h4></td>
+                                        <td colspan="13"><h4 class="capitalize">{{ category }}</h4></td>
                                     </tr>
                                     <tr v-for="(item, f) in itemBoms" :key="f" class="">
+                                        <td> {{ item.mr_booking_id }} </td>
                                         <td>
                                             {{ item.item_name }}
                                             <br>
@@ -247,8 +271,11 @@
                                         <td> {{ item.currency }}</td>
                                         <td> {{ item.precost_unit_price }}</td>
                                         <td> {{ item.pi_qty }}</td>
-                                        <td><input type="number" class="form-control" v-model="item.pi_price" min="0" @input="unitPrice()"></td>
-                                        <td><p v-html="pivalue(item.pi_qty, item.pi_price)"></p></td>
+                                        <td><input type="number" class="form-control" v-model="item.pi_price" min="0" @input="changePrice(category, f)"></td>
+                                        <td>
+                                            <!-- <p v-html="pivalue(item.pi_qty, item.pi_price)"></p> -->
+                                            <p>{{ item.pi_value }}</p>
+                                        </td>
                                     </tr>
                                     
                                 </tbody>
@@ -259,7 +286,7 @@
                                 <div class='row'>
                                     <div class='col-xs-12 col-sm-8 pr0'>
                                         <div class="form-group has-float-label mb-0">
-                                            <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
+                                            <textarea v-model="inputs.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                             <label for="remarks">Remarks</label>
                                         </div>
                                     </div> 
@@ -267,7 +294,7 @@
                                     <div class='col-xs-12 col-sm-2 pr0'>
                                         
                                         <div class="submit-invoice invoice-save-btn pull-right">
-                                            <button type="button" class="btn btn-outline-success"> <i class="fa fa-save"></i> Save</button> 
+                                            <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button> 
                                         </div>
                                     </div>
                                 </div>
@@ -291,21 +318,27 @@
                 url: window.location.origin,
                 dataLoading: false,
                 itemLoading: false,
+                attachments:null, 
                 fields: {
                     unit_id: '',
                     buyer_id: '',
                     supplier_id: ''
                 },
                 inputs: {
+                    pi_no: '',
                     ship_mode: '2',
                     pi_date: '',
                     pi_category: 'Foreign',
+                    // remarks: '',
+                    total_pi_qty: 0,
+                    total_pi_value: 0,
                 },
                 getdata:{
                     booking: {},
                     details: {}
                 },
-                chooseItem: [],
+                chooseItem: {},
+                selectedItems:[],
                 pi_categories: ['Foreign', 'Local'],
                 errors: {},
             }
@@ -326,12 +359,19 @@
                     })
                     .then(response => {
                         if(response.data.type === 'success'){
-                            this.getdata.booking = response.data.booking;
-                            this.getdata.details = response.data.details;
+                            if(response.data.booking === '' || response.data.booking === null){
+                                $.notify('No booking found!', 'error');
+                                this.getdata.booking = '';
+                                this.getdata.details = '';
+                            }else{
+                                this.getdata.booking = response.data.booking;
+                                this.fields.unit_id = parseInt(this.getdata.booking.unit_id);
+                                this.fields.buyer_id = this.getdata.booking.mr_buyer_b_id;
+                                this.fields.supplier_id = this.getdata.booking.mr_supplier_sup_id;
+                                this.getdata.details = response.data.details;
+                            }
                         }
-                        if(response.data.booking === '' || response.data.booking === null){
-                            $.notify('No booking found!', 'error');
-                        }
+                        
                         setTimeout(() => this.dataLoading = false, 500);
                         
                     })
@@ -360,27 +400,21 @@
                 }else{
                     $.notify(message, 'error');
                 }
-                
-                console.log(this.fields);
             },
             filterBookSearch(){
                 this.itemLoading = true;
                 axios.get(this.url+'/merch/booking-place-info', {
-                    params: {
-                        type: 'filter',
-                        data: this.fields
-                    }
+                    params: this.fields,
                 })
                 .then(response => {
-                    console.log(response.data)
-                    // if(response.data.type === 'success'){
-                    //     this.getdata.booking = response.data.booking;
-                    //     this.getdata.details = response.data.details;
-                    // }
-                    // if(response.data.booking === '' || response.data.booking === null){
-                    //     $.notify('No booking found!', 'error');
-                    // }
-                    // setTimeout(() => this.dataLoading = false, 500);
+                    console.log(response.data.getItems)
+                    if(response.data.getItems === '' || response.data.booking === null){
+                        $.notify('No booking Item found!', 'error');
+                        this.chooseItem = '';
+                    }else{
+                        this.chooseItem = response.data.getItems;
+                    }
+                    setTimeout(() => this.itemLoading = false, 500);
                     
                 })
                 .catch(error => {
@@ -388,31 +422,107 @@
                     this.errors = true;
                 })
             },
-            // bookingCheck(type){
-            //     axios.get(this.url+'/merch/booking-place-info', {
-            //         params: {
-            //             type: type,
-            //             data: this.fields
-            //         }
-            //     })
-            //     .then(response => {
-            //         if(response.data.type === 'success'){
-            //             this.getdata.booking = response.data.booking;
-            //             this.getdata.details = response.data.details;
-            //         }
-            //         if(response.data.booking === '' || response.data.booking === null){
-            //             $.notify('No booking found!', 'error');
-            //         }
-            //         setTimeout(() => this.dataLoading = false, 500);
-                    
-            //     })
-            //     .catch(error => {
-            //         console.log(error)
-            //         this.errors = true;
-            //     })
-            // },
+            selectedOk(){
+                if(this.selectedItems.length > 0){
+                    $('.app-loader').show();
+                    axios.post(this.url+'/merch/selected-booking-info', this.selectedItems)
+                    .then(response => {
+                        $('.app-loader').hide();
+                        if(response.data.type === 'success'){
+                            this.getdata.booking = '';
+                            this.getdata.details = response.data.details;
+                            $('.close').click();
+                        }else{
+                            $.notify(response.data.message, response.data.type);
+                        }
+                        
+                    })
+                    .catch(error => {
+                        $('.app-loader').hide();
+                        $.notify("Something wrong, please try again!", 'error');
+                        console.log(error)
+                    })
+                }else{
+                    $.notify('No item choose!', 'error');
+                }
+            },
+            checkAllGroup(val){
+                if($("#book-"+val).is(':checked')){
+                    $('.pay-'+id).each(function() {
+                        $(this).prop("checked", true);
+                    });
+                }else{
+                    console.log('no-checked');
+                }
+
+            },
+            changePrice(category, key){
+                let qty = this.getdata.details[category][key].pi_qty??0;
+                let price = this.getdata.details[category][key].pi_price??0;
+                this.getdata.details[category][key].pi_value = parseFloat(qty*price).toFixed(4);
+                this.totoalCalculate()
+            },
+            totoalCalculate(){
+                let totalQty = 0;
+                let totalValue = 0;
+                $.each(this.getdata.details, function(cat, items) {
+                    $.each(items, function(index, val) {
+                        if(parseFloat(val.pi_price) > 0){
+                            totalQty += parseFloat(val.pi_qty);
+                            totalValue += parseFloat(val.pi_value);
+                        }
+                    });
+                });
+                this.inputs.total_pi_qty = parseFloat(totalQty);
+                this.inputs.total_pi_value = parseFloat(totalValue).toFixed(4);
+            },
             pivalue: function (qty, price) {
                 return parseFloat(qty*price).toFixed(4);
+            },
+            formSubmit(){
+                if(parseFloat(this.inputs.total_pi_qty) > 0){
+                    let formData = new FormData();
+                    let files = this.attachments;
+                    formData.append("files", files);
+                    const config = { headers: { "Content-Type": "multipart/form-data" } };
+                    this.inputs.pi_details = this.getdata.details;
+                    this.inputs.fields = this.fields;
+                    formData.append("inputs", JSON.stringify(this.inputs));
+
+                    $('.app-loader').show();
+                    axios.post(this.url+'/merch/pi', formData, config)
+                    .then(response => {
+                        $('.app-loader').hide();
+                        if(response.data.type === 'success'){
+                            window.location.href = this.url+'/merch/proforma_invoice';
+                        }else{
+                            $.each(response.data.message, function(index, val) {
+                                $.notify(val, response.data.type);
+                            });
+                        }
+                        
+                    })
+                    .catch(error => {
+                        $('.app-loader').hide();
+                        $.notify("Something wrong, please try again!", 'error');
+                        console.log(error)
+                    })
+                } else{
+                    $.notify('No Items Choose!', 'error');
+                }
+
+                    
+            },
+            fileChange(e){
+                this.attachments = e.target.files[0];
+                // let selectFiles = e.target.files;
+                // if(!selectFiles.length){
+                //     return false;
+                // }
+                // for (let i = 0; i < selectFiles.length; i++) {
+                //     this.attachments.push(selectFiles[i]);
+                // }
+
             }
         },
         mounted(){

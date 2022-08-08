@@ -191,6 +191,7 @@
                                         <tr class="sticky-th">
                                             <th >Order No</th>
                                             <th >Supplier/Item</th>
+                                            <th >Style No/Season</th>
                                             <th >Required Quantity</th>
                                             <th >Booking Quantity</th>
                                             <th >Percentage %</th>

@@ -2,7 +2,7 @@
 @extends( request()->segment(1) == 'merch' ? 'merch.layout' : 'commercial.layout')
 
 
-@section('title', 'Performa Invoice View')
+@section('title', 'Proforma Invoice View')
 
 @push('css')
 <style type="text/css">
@@ -67,10 +67,7 @@ td.vertical-align-center,th.vertical-align-center{
                     <a href="#"> Proforma Invoice </a>
                 </li>
                 <li class="top-nav-btn">
-                    {{-- <button class="btn btn-xs btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
-                        style="border-radius: 5px;"><span class="glyphicon glyphicon-print" aria-hidden="true"></span>
-                        Print
-                    </button> --}}
+                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Proforma Invoice List"  class="btn btn-sm btn-primary text-white" href="{{ url('merch/proforma_invoice') }}"><i class="las la-list"></i> List</a>
                 </li>
             </ul><!-- /.breadcrumb -->
         </div>

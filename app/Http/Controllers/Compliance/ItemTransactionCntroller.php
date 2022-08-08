@@ -21,10 +21,12 @@ class ItemTransactionCntroller extends Controller
 
     public function index()
     {
+        $data['units'] = DB::table("hr_unit")->get();
         $data['transactions'] = DB::table('compliance_item_transactions as t')
         ->select('t.*','i.name')
         ->join('compliance_item_models as i','t.item_id','=','i.id')
         ->whereNull('t.deleted_at')
+        ->orderByDesc('t.id')
         ->get();
         $data['items'] = ComplianceItemModel::where('is_transaction',1)->orderBy('id','asc')->orderBy('sub_category_id','asc')->get();
         $data['date'] = date('Y-m-d');
@@ -44,6 +46,7 @@ class ItemTransactionCntroller extends Controller
         $data['status'] = false;
 
         $validator = Validator::make($request->all(),[
+            'unit' => 'required',
             'item_id' => 'required',
             'paid_amount' => 'required|numeric|gt:0',
             'paid_date' => 'required|date|date_format:Y-m-d',
@@ -86,6 +89,7 @@ class ItemTransactionCntroller extends Controller
     {
         $data['status'] = false;
         $validator = Validator::make($request->all(),[
+            'unit' => 'required',
             'item_id' => 'required',
             'paid_amount' => 'required|numeric|gt:0',
             'paid_date' => 'required|date|date_format:Y-m-d',

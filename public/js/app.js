@@ -43874,7 +43874,19 @@ var render = function render() {
     staticStyle: {
       "min-height": "250px"
     }
-  }, [_vm._m(12), _vm._v(" "), _c("div", {
+  }, [_c("div", {
+    staticClass: "col-4 b-right-1"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("h6", {}, [_vm._v("MAIN MARK:")]), _vm._v(" "), _c("h6", {}, [_vm._v("LSCI")]), _vm._v(" "), _c("h6", {
+    staticClass: "text-uppercase"
+  }, [_vm._v(_vm._s(_vm.item.port_name))]), _vm._v(" "), _c("h6", {}, [_vm._v("C/NO")]), _vm._v(" "), _c("h6", {}, [_vm._v("MADE IN BANGLADESH")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-1 b-right-1"
   }, [_c("div", {
     staticClass: "row"
@@ -43903,13 +43915,13 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(13), _vm._v(" "), _c("tbody", _vm._l(_vm.item.po_info, function (po) {
+  }, [_vm._m(12), _vm._v(" "), _c("tbody", _vm._l(_vm.item.po_info, function (po) {
     return _c("tr", [_c("td", [_vm._v(_vm._s(po.material))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty) + " PCS")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.cartons) + " CTNS")])]);
-  }), 0)])])]), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("div", {
+  }), 0)])])]), _vm._v(" "), _vm._m(13), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("h6", {}, [_vm._v("HS CODE: " + _vm._s(_vm.item.hs_code))])])]), _vm._v(" "), _vm._m(15)])])]), _vm._v(" "), _c("div", {
+  }, [_c("h6", {}, [_vm._v("HS CODE: " + _vm._s(_vm.item.hs_code))])])]), _vm._v(" "), _vm._m(14)])])]), _vm._v(" "), _c("div", {
     staticClass: "col-1 b-right-1"
   }, [_c("div", {
     staticClass: "row"
@@ -43929,9 +43941,9 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("h6", {}, [_vm._v(_vm._s(this.cbm))])])])])])])]), _vm._v(" "), _vm._m(16), _vm._v(" "), _c("div", {
+  }, [_c("h6", {}, [_vm._v(_vm._s(this.cbm))])])])])])])]), _vm._v(" "), _vm._m(15), _vm._v(" "), _c("div", {
     staticClass: "row b-left-right-bottom-1 print-height-40"
-  }, [_vm._m(17), _vm._v(" "), _vm._m(18), _vm._v(" "), _vm._m(19), _vm._v(" "), _vm._m(20), _vm._v(" "), _c("div", {
+  }, [_vm._m(16), _vm._v(" "), _vm._m(17), _vm._v(" "), _vm._m(18), _vm._v(" "), _vm._m(19), _vm._v(" "), _c("div", {
     staticClass: "col-1 b-right-1"
   }, [_c("div", {
     staticClass: "row"
@@ -43943,7 +43955,7 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("h6", [_vm._v(_vm._s(this.cbm))])])])])]), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22), _vm._v(" "), _vm._m(23)])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("h6", [_vm._v(_vm._s(this.cbm))])])])])]), _vm._v(" "), _vm._m(20), _vm._v(" "), _vm._m(21), _vm._v(" "), _vm._m(22)])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -44133,21 +44145,6 @@ var staticRenderFns = [function () {
   }, [_c("div", {
     staticClass: "col"
   }, [_c("h6", {}, [_vm._v("(CBM)")])])])])])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("div", {
-    staticClass: "col-4 b-right-1"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("h6", {}, [_vm._v("MAIN MARK:")]), _vm._v(" "), _c("h6", {}, [_vm._v("LSCI")]), _vm._v(" "), _c("h6", {}, [_vm._v("TORONTO")]), _vm._v(" "), _c("h6", {}, [_vm._v("C/NO")]), _vm._v(" "), _c("h6", {}, [_vm._v("MADE IN BANGLADESH")])])])])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

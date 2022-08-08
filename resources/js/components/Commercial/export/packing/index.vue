@@ -463,6 +463,7 @@ export default {
         this.resultData = this.data;
         this.inputField.packing_type = 1;
 
+        // current week number calculation
         let currentDate = new Date();
         let startDate = new Date(currentDate.getFullYear(), 0, 1);
         let days = Math.floor(

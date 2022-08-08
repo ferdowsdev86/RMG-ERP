@@ -11178,19 +11178,27 @@ __webpack_require__.r(__webpack_exports__);
         week: "",
         from_date: "",
         to_date: "",
+        packing_type: null,
         po_size_qty: {},
         po_carton_info: {},
         final_size_qty_and_carton_info: {}
       },
       dialog: false,
       po_data: [],
-      selected_po_id: null
+      selected_po_id: null,
+      previous_packing_qty_column: false
     };
   },
   props: ["data"],
   mounted: function mounted() {},
   created: function created() {
     this.resultData = this.data;
+    this.inputField.packing_type = 1;
+    var currentDate = new Date();
+    var startDate = new Date(currentDate.getFullYear(), 0, 1);
+    var days = Math.floor((currentDate - startDate) / (24 * 60 * 60 * 1000));
+    var weekNumber = Math.ceil(days / 7);
+    this.inputField.week = currentDate.getFullYear() + "-W" + weekNumber;
   },
   computed: {
     filteredPoData: function filteredPoData() {
@@ -11238,6 +11246,10 @@ __webpack_require__.r(__webpack_exports__);
           $.notify("To Date is required", "error");
         }
       } else {
+        if (this.inputField.packing_type == null) {
+          this.inputField.packing_type = 1;
+        }
+
         axios.get("/production/packing/getPackingPoData", {
           params: {
             unit: this.inputField.unit,
@@ -11245,7 +11257,8 @@ __webpack_require__.r(__webpack_exports__);
             date_type: this.inputField.date_type,
             week: this.inputField.week,
             from_date: this.inputField.from_date,
-            to_date: this.inputField.to_date
+            to_date: this.inputField.to_date,
+            packing_type: this.inputField.packing_type
           }
         }).then(function (response) {
           if (response.data.type === "success") {
@@ -11256,10 +11269,15 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     },
-    getPoSizeqty: function getPoSizeqty(po_id, index) {
+    getPoSizeqty: function getPoSizeqty(po_id, index, total_packing_qty) {
       var _this3 = this;
 
       this.selected_po_id = po_id;
+      this.previous_packing_qty_column = true;
+
+      if (total_packing_qty == 0) {
+        this.previous_packing_qty_column = false;
+      }
 
       if (typeof this.inputField.po_size_qty[po_id] == "undefined") {
         axios.get("/production/packing/entry/" + po_id + "/edit").then(function (response) {
@@ -47831,7 +47849,39 @@ var render = function render() {
     attrs: {
       "for": "unit"
     }
-  }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Unit")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      options: [{
+        label: "Initial",
+        value: 1
+      }, {
+        label: "Shortage",
+        value: 2
+      }, {
+        label: "All",
+        value: 3
+      }],
+      label: "label",
+      reduce: function reduce(label) {
+        return label.value;
+      },
+      placeholder: "Choose Packing Type..."
+    },
+    model: {
+      value: _vm.inputField.packing_type,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "packing_type", $$v);
+      },
+      expression: "inputField.packing_type"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "packing_type"
+    }
+  }, [_vm._v("Packing Type")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -48033,7 +48083,7 @@ var render = function render() {
     attrs: {
       "for": "to_date"
     }
-  }, [_vm._v("To Date")])])])])]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("To Date")])])])])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "row m-0"
   }, [_c("div", {
     staticClass: "col p-0"
@@ -48049,7 +48099,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-search"
-  }), _vm._v(" Generate\n                        ")])])])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" Generate\n                                ")])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body"
@@ -48114,7 +48164,7 @@ var render = function render() {
     }, [_c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.stl_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(po.po_delivery_country_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.color))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_ex_fty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", {
       on: {
         click: function click($event) {
-          return _vm.getPoSizeqty(po.po_id, index);
+          return _vm.getPoSizeqty(po.po_id, index, po.total_packing_qty);
         }
       }
     }, [_c("a", {
@@ -48234,7 +48284,14 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Qty")]), _vm._v(" "), _vm.previous_packing_qty_column ? _c("th", {
+    staticStyle: {
+      width: "82px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                            Previous Packing Qty\n                                        ")]) : _vm._e(), _vm._v(" "), _c("th", {
     staticStyle: {
       width: "100px"
     },
@@ -48244,7 +48301,7 @@ var render = function render() {
   }, [_vm._v("\n                                            Packing Qty\n                                        ")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.po_size_qty[_vm.selected_po_id], function (item, key) {
     return _c("tr", {
       key: key
-    }, [_c("td", [_vm._v("\n                                            " + _vm._s(item.mr_product_pallete_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", [_c("input", {
+    }, [_c("td", [_vm._v("\n                                            " + _vm._s(item.mr_product_pallete_name) + "\n                                        ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _vm.previous_packing_qty_column ? _c("td", [_vm._v("\n                                            " + _vm._s(item.previous_packing_qty) + "\n                                        ")]) : _vm._e(), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",

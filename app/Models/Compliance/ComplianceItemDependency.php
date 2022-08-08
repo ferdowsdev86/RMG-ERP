@@ -22,4 +22,6 @@ class ComplianceItemDependency extends Model
     protected $casts = [
         'dependency_id' => 'integer',
     ];
+
+    
 }

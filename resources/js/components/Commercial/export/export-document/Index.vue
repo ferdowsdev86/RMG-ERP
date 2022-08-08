@@ -24,7 +24,7 @@
                             </v-card-title>
                             </div>
 
-                            <div class="panel-body" id="printArea">                                
+                            <div class="panel-body" >                                
                                 <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" :class="tableClass ? 'v-data-table' : ''" class="elevation-2 table table-bordered masterTable">
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
@@ -186,7 +186,7 @@ export default {
                 {
                     text: "Actions",
                     value: "actions",
-                    // width: "20%",
+                    width: "8%",
                     align: "center",
                     sortable: false,
                     divider: true,
@@ -244,7 +244,20 @@ export default {
         {
             try{
                 this.BillOfDraftModal = true;
-                this.billOfDraftData = data;  
+                
+                var export_master_id = data.id;
+
+                
+                axios.get('/commercial/export/export-document/bill-of-lading/'+export_master_id)
+                .then((response) => {
+                    if(response.data.type === 'success'){
+                        this.billOfDraftData = response.data.export;  
+                        console.log(this.billOfDraftData)
+                          
+                    }
+                          
+                })
+        
             } catch (e){
                 console.log(e)
             }

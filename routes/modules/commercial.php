@@ -136,7 +136,14 @@ Route::group(['prefix' => 'commercial'], function(){
 
 
 		});
-		Route::resource('export-document', 'ExportDocument\ExportDocumentController');
+
+		// Route::resource('export-document', 'ExportDocument\ExportDocumentController');
+		Route::group(['prefix' => 'export-document','namespace' => 'ExportDocument'], function(){
+			Route::resource('/', 'ExportDocumentController');
+			Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
+
+
+        });
 
         // Route::group(['namespace' => 'Packing'], function(){
         //     Route::resource('packing', PackingController::class);

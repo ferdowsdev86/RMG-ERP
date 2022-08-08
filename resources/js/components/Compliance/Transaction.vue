@@ -90,7 +90,30 @@
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
                                 <div class="row pt-3">
-                                   
+                                   <div class="col-md-12">
+                                    <div class="form-group has-required has-float-label">
+                                        <v-select
+                                        v-model="fields.unit"
+                                        :options="units"
+                                        label="hr_unit_short_name"
+                                        :reduce="
+                                            (hr_unit_short_name) =>
+                                            hr_unit_short_name.hr_unit_short_name
+                                        "
+                                        placeholder="Select Unit"
+                                        >
+                                        <template slot="option.id" slot-scope="option">
+                                            <div style="display: flex; align-items: baseline">
+                                            <p>
+                                                {{ option.hr_unit_short_name }}
+                                            </p>
+                                            </div>
+                                        </template>
+                                        </v-select>
+                                        <label for="unit"> Unit </label>
+                                        <small v-if="errors.unit" class="text-danger">{{ errors.unit[0] }}</small>
+                                    </div>
+                                   </div>
                                     <div class="col-md-12">
                                         <div class="form-group has-required has-float-label">
                                             <v-select v-model="fields.item_id" :options="items" id="item_id" label="name" :reduce="item=>item.id" placeholder="Select Item"></v-select>
@@ -153,6 +176,7 @@ export default {
             modalType:'Add',
             modalTitle:'',
             fields:{
+                unit:'',
                 item_id:'',
                 paid_amount:'',
                 paid_date:''
@@ -160,6 +184,7 @@ export default {
             search:"",
             headers: [
                  { text: 'SL', align: 'center',sortable: false,value: 'index',divider: true,class: 'custom-header'},
+                { text: 'Unit', value: 'unit', align: 'center',filterable: true ,divider: true},
                 { text: 'Item', value: 'name', align: 'center',filterable: true ,divider: true},
                 { text: 'Paid Amount', value: 'paid_amount', align: 'right', filterable: true ,divider: true},
                 { text: 'Paid Date', value: 'paid_date', align: 'center', filterable: true ,divider: true},
@@ -167,6 +192,7 @@ export default {
             ],
             tableData:[],
             items:[],
+            units:[],
             sub_categories:[],
             errors:{},
             is_transaction:[{key:1,value:'Yes'},{key:2,value:'No'}]
@@ -177,6 +203,7 @@ export default {
         this.tableData = this.attributes.transactions;
         this.items = this.attributes.items;
         this.fields.paid_date = this.attributes.date;
+        this.units = this.attributes.units;
     },
     computed: {
         filteredData() {
@@ -222,6 +249,7 @@ export default {
         addItem(){
             this.fields = {
                 id:'', 
+                unit:'',
                 item_id:'',
                 paid_amount:'',
                 paid_date:this.attributes.date
@@ -234,6 +262,7 @@ export default {
         editItem(data, k){
             this.fields = {
                 id:'', 
+                unit:'',
                 item_id:'',
                 paid_amount:'',
                 paid_date:''
@@ -241,6 +270,7 @@ export default {
             this.errors = {};
             this.fields.id = data.id;
             this.fields.item_id = parseInt(data.item_id);
+            this.fields.unit= data.unit;
             this.fields.paid_amount= data.paid_amount;
             this.fields.paid_date= data.paid_date;
             this.fields.index = k;
@@ -256,6 +286,7 @@ export default {
                     if(response.data.status === true){
                         var k = this.fields.index;
                         this.filteredData[k].item_id= response.data.value.item_id;
+                        this.filteredData[k].unit= response.data.value.unit;
                         this.filteredData[k].name= response.data.value.name;
                         this.filteredData[k].paid_amount = response.data.value.paid_amount;
                         this.filteredData[k].paid_date = response.data.value.paid_date;

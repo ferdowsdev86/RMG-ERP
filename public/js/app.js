@@ -65256,17 +65256,28 @@ __webpack_require__.r(__webpack_exports__);
         this.fields.bar_code = '';
 
         if (matchKey !== '') {
-          this.entryType = 1;
-          this.items.splice(matchKey, 1);
+          this.entryType = 1; //this.items.splice(matchKey, 1);
 
           if (this.selectedItems.length > 0) {
-            this.selectedItems.push(data);
+            var flag = 0;
+            this.selectedItems.filter(function (item) {
+              if (item.item_id === data.item_id) {
+                flag = 1;
+                item.qty += parseFloat(data.qty);
+              }
+            });
+
+            if (flag === 0) {
+              this.selectedItems.push(data);
+            }
+
             this.calculateValue(this.selectedItems.length - 1);
           } else {
             this.selectedItems = [data];
             this.calculateValue(0);
           }
         } else {
+          console.log(item_id);
           $.notify('Item Not Found!', 'error');
         }
       }
@@ -174470,7 +174481,7 @@ var render = function () {
                                                   for: "description_date",
                                                 },
                                               },
-                                              [_vm._v("Discrption Date")]
+                                              [_vm._v("Description Date")]
                                             ),
                                             _vm._v(" "),
                                             _vm.errors.description_date
@@ -294919,7 +294930,7 @@ var render = function () {
                           "table",
                           {
                             staticClass:
-                              "table table-bordered table-hover table-fixed table-head table-quick",
+                              "table table-bordered table-hover table-fixed table-head table-quick ",
                             attrs: { id: "itemList" },
                           },
                           [
@@ -294982,7 +294993,13 @@ var render = function () {
                                         0
                                       ),
                                       _vm._v(" "),
-                                      _c("td", [_vm._v(_vm._s(item.value))]),
+                                      _c("td", [
+                                        _vm._v(
+                                          _vm._s(
+                                            parseFloat(item.value).toFixed(2)
+                                          )
+                                        ),
+                                      ]),
                                     ]
                                   )
                                 }),
@@ -295148,7 +295165,7 @@ var render = function () {
                           "table",
                           {
                             staticClass:
-                              "table table-bordered table-hover table-fixed table-head table-quick",
+                              "table table-bordered table-hover table-fixed table-head table-quick ",
                             attrs: { id: "itemList" },
                           },
                           [

@@ -162,39 +162,40 @@ class ProformaInvoiceController extends Controller
 				->orderBy('a.id','DESC')
 				->get();
 
-
+		$supplier = supplier_by_id();
 		// dd($data);
 
 		return DataTables::of($data)->addIndexColumn()
-				->addColumn('supplier', function($data){
-					return Supplier::where('sup_id',$data->mr_supplier_sup_id)->first()->sup_name??'';
+				->addColumn('supplier', function($data)use($supplier){
+					return $supplier[$data->mr_supplier_sup_id]->sup_name??'';
 				})
 				->addColumn('action', function($data){
 					$action_buttons=" <center><div class=\"btn-group \">
 
-										<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
-										<i class=\"las la-cog icon-action action-icon-group\"></i>
-										</a>
+						<a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
+						<i class=\"las la-cog icon-action action-icon-group\"></i>
+						</a>
 
 
-									<div class=\"dropdown-menu \">
+					<div class=\"dropdown-menu \">
 
 
-										<a class=\"dropdown-item btn btn-xs btn-secondary edit-files\" data-toggle=\"tooltip\" title=\"Edit Files\" data-id=".$data->id." data-pi-no=".$data->pi_no.">
-										<center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
+						<a class=\"dropdown-item btn btn-xs btn-secondary edit-files\" data-toggle=\"tooltip\" title=\"Edit Files\" data-id=".$data->id." data-pi-no=".$data->pi_no.">
+						<center><i class=\"ace-icon fa fa-upload icon-color-edit\"></i></center>
 
-										</a>
+						</a>
+						
 
-										<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-										<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
+						<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+						<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
 
-										</a>
+						</a>
 
 
 
-									</div>
+					</div>
 
-								</div></center>";
+				</div></center>";
 					return $action_buttons;
 
 				})

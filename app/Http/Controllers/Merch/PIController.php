@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\MrFile;
 use App\Repository\Merch\BookingPiRepository;
 use App\Services\Merch\BookingPiService;
@@ -93,7 +94,16 @@ class PIController extends Controller
      */
     public function edit($id)
     {
-        //
+        $pi = CmPiMaster::findOrFail($id);
+        $piDetails = DB::table('cm_pi_details as p')
+            ->select('p.*', 'p.clr_id as mr_material_color_id', 'c.tex_count as texcount', 'c.extra_percent')
+            ->leftjoin('mr_order_bom_costing_booking as c', 'p.mr_order_bom_costing_booking_id', 'c.id')
+            ->where('pi_id', $id)
+            ->get();
+        // dd($piDetails);
+        $piDetails = $this->bookingPiService->getItemInfos($piDetails);
+        
+        return $piDetails;
     }
 
     /**

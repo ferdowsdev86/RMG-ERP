@@ -214,7 +214,7 @@
                                                         <input type="date" class="form-control"
                                                             id="description_date" v-model="fields.description_date"
                                                             placeholder="Discrption Date" autocomplete="off" />
-                                                            <label for="description_date">Discrption Date</label>
+                                                            <label for="description_date">Description Date</label>
                                                         <small v-if="errors.description_date" class="text-danger">{{ errors.description_date[0] }}</small>                  
                                                                             </div> 
                                                         </div>

@@ -27,7 +27,7 @@
                             </v-card-title>
                             </div>
 
-                            <div class="panel-body" id="printArea">
+                            <div class="panel-body">
                                 <div class="col-md-12 report-header">
                                     <div style="text-align:center;width:100%;"><h5 style="margin:0;font-size:16px;"><b>BTB Entry List</b></h5></div>
                                 </div>
@@ -45,7 +45,7 @@
                                                     @click="editItem(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
                                                 </a>
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="viewItem(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
+                                                    @click="viewItem(item)"><i class="text-success fa fa-file-text bigger-120"></i> <span class="text-black">View</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -254,7 +254,7 @@
                                                     <div class="row py-3">
                                                         
                                                         <div class="col-md-12 col-sm-12 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
+                                                            <div class="form-group has-required  has-float-label">
                                                                 <v-select v-model="fields.notify_party_id" multiple :options="parties" id="mr_port_id" label="name" :reduce="party=>party.id" placeholder="Select Notify Party">
 
                                                                 </v-select>
@@ -264,7 +264,7 @@
                                                         </div> 
 
                                                         <div class="col-md-12 col-sm-12 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
+                                                            <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.mr_port_id" :options="ports" id="mr_port_id" label="port_name" :reduce="port=>port.id" placeholder="Select Port">
 
                                                                 </v-select>
@@ -676,15 +676,19 @@
             </div>
         </div>
 
-
+        <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
     </div><!-- /.page-content -->
 
 
 </template>
 
 <script>
+import ViewModal from "./ViewModal.vue";
 export default {
     name: "ExportEntry",
+    components: {
+        ViewModal
+    },
     data() {
         return {
             loader:true,
@@ -818,7 +822,7 @@ export default {
                     class:"hidden-print font12"
                 },
             ],
-            viewData:[],
+            viewData:{},
             editData:[],
             editIndex:'',
             editRowData:{},
@@ -1156,14 +1160,13 @@ export default {
         },
         viewItem(data)
         {
-            this.viewData = [];
+            this.viewData = {};
             try{
-                axios.get('btb/show/'+data.id)
+                axios.get('/commercial/export/export-entry/show/'+data.id)
                 .then(response => {
-                        if(response.data.status === true){
-                            this.viewData = response.data.data;
-                            this.viewModal = true;
-                        }
+                       
+                        this.viewData = response.data;
+                        this.viewModal = true;
                     })
             } catch (e){
                 console.log(e)

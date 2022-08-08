@@ -133,6 +133,7 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::post('store', 'ExportEntry\ExportEntryController@store');
 			Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');
 			Route::put('update/{id}', 'ExportEntry\ExportEntryController@update');
+			Route::get('show/{id}', 'ExportEntry\ExportEntryController@show');
 
 
 		});

@@ -177,7 +177,18 @@ class PackingController extends Controller
             ->where('a.sent_commercial', 1)
             ->where('b.unit_id', $request->unit)
             ->where('b.mr_buyer_b_id', $request->buyer)
-            ->whereBetween('a.po_ex_fty', [$from_date, $to_date])->get()->toArray();
+            ->whereBetween('a.po_ex_fty', [$from_date, $to_date])->get();
+
+            $po_packing=DB::table('mbm_production.pr_po_packing')
+            ->groupBy('po_id')
+            ->whereIn('po_id', $po->pluck('po_id'))
+            ->select('po_id', DB::raw('sum(packing_qty) as total_packing_qty'))
+            ->get();
+
+            collect($po)->map(function ($q, $k) use ($po_packing) {
+                $q->total_packing_qty = $po_packing->where('po_id', $q->po_id)->first()->total_packing_qty ?? 0;
+                return $q;
+            });
             $data['value'] = $po;
             $data['type'] = 'success';
             return $data;

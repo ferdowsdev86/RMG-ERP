@@ -47597,7 +47597,7 @@ var render = function render() {
       attrs: {
         href: "#"
       }
-    }, [_vm._v(" " + _vm._s(po.po_id) + " ")])])]);
+    }, [_vm._v(" " + _vm._s(po.total_packing_qty) + " ")])])]);
   })], 2)])])])])]), _vm._v(" "), Object.keys(_vm.inputField.final_size_qty_and_carton_info).length != 0 ? _c("div", {
     staticClass: "row m-0"
   }, [_c("div", {

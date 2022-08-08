@@ -226,7 +226,7 @@
                                                     )
                                                 "
                                             >
-                                                <a href="#"> {{ po.po_id }} </a>
+                                                <a href="#"> {{ po.total_packing_qty }} </a>
                                             </td>
                                         </tr>
                                     </tbody>

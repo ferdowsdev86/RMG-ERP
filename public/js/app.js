@@ -43886,7 +43886,7 @@ var render = function render() {
     staticClass: "col"
   }, [_c("h6", {}, [_vm._v("MAIN MARK:")]), _vm._v(" "), _c("h6", {}, [_vm._v("LSCI")]), _vm._v(" "), _c("h6", {
     staticClass: "text-uppercase"
-  }, [_vm._v(_vm._s(_vm.item.port_name))]), _vm._v(" "), _c("h6", {}, [_vm._v("C/NO")]), _vm._v(" "), _c("h6", {}, [_vm._v("MADE IN BANGLADESH")])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.item.port_name))]), _vm._v(" "), _c("h6", {}, [_vm._v("C/NO:")]), _vm._v(" "), _c("h6", {}, [_vm._v("MADE IN BANGLADESH")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-1 b-right-1"
   }, [_c("div", {
     staticClass: "row"

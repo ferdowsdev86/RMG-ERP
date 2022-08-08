@@ -362,7 +362,7 @@
                                   <h6 class="">MAIN MARK:</h6>
                                   <h6 class="">LSCI</h6>
                                   <h6 class="text-uppercase">{{item.port_name}}</h6>
-                                  <h6 class="">C/NO</h6>
+                                  <h6 class="">C/NO:</h6>
                                   <h6 class="">MADE IN BANGLADESH</h6>
                                 </div>
                               </div>

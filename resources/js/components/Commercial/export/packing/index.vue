@@ -598,6 +598,11 @@ export default {
                     .then(function (response) {
                         if (response.data.type === "success") {
                             $.notify(response.data.message, response.data.type);
+
+                            setTimeout(() => {
+                                window.location.href =
+                                    "/production/packing/list";
+                            }, 50);
                         }
                     });
             } catch (e) {

@@ -152,7 +152,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 		Route::group(['namespace' => 'VesselBooking'], function(){
             Route::resource('vessel_booking', VesselBookingController::class);
-			Route::get('vessel_booking/getPackingPoData','VesselBookingController@getPoData');
+			Route::get('get_po_data','VesselBookingController@getPoData');
         });
 
 

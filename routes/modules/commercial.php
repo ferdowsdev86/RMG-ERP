@@ -145,23 +145,21 @@ Route::group(['prefix' => 'commercial'], function(){
 
         });
 
-        Route::group(['namespace' => 'Packing'], function(){
-            Route::resource('packing', PackingController::class);
-          Route::get('getPackingPoData', 'PackingController@getPoData');
-
-
-        });
+        // Route::group(['namespace' => 'Packing'], function(){
+        //     Route::resource('packing', PackingController::class);
+        //   Route::get('getPackingPoData', 'PackingController@getPoData');
+        // });
 
 		Route::group(['namespace' => 'VesselBooking'], function(){
             Route::resource('vessel_booking', VesselBookingController::class);
 			Route::get('vessel_booking/getPackingPoData','VesselBookingController@getPoData');
         });
 
-		
+
 
 	});
 
-	
+
 
 
 	// export lc entry update screen

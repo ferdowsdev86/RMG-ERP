@@ -25,7 +25,18 @@ $segment5 = request()->segment(5);
             </li>
             @endif
          </ul>
-      </li>
-        
+        </li>
+        <li class="@if($segment1=='production'&&$segment2 == 'packing') active @endif">
+            <a href="#packing" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-box" ></i><span>Packing</span><i class="las la-angle-right iq-arrow-right"></i></a>
+            <ul id="packing" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
+               @if($user->can('production packing entry'))
+               <li class="@if($segment3 == 'entry' ) active @endif">
+                  <a href="{{ url('production/packing/entry') }}"><i class="las la-plus"></i>Entry</a>
+               </li>
+               @endif
+            </ul>
+        </li>
+
+
     </ul>
 </nav>

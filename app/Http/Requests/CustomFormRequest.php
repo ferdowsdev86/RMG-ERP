@@ -46,7 +46,7 @@ abstract class CustomFormRequest extends LaravelFormRequest
         throw new HttpResponseException(
             response()->json([
                 'status'=> false,
-                'errors'=> $validator->errors(),'messages'=>'Validation Errors!'
+                'errors'=> $validator->errors(),'message'=>'Validation Errors!'
             ])
         );
     }

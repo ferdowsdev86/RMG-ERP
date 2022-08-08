@@ -189,6 +189,12 @@
                                         >
                                             <th scope="col">Po NO</th>
                                             <th scope="col">Order Code</th>
+                                            <th scope="col" style="width: 95px">
+                                                Style No
+                                            </th>
+                                            <th scope="col">Country</th>
+                                            <th scope="col">Color</th>
+
                                             <th scope="col">
                                                 Po Delivery Date
                                             </th>
@@ -202,7 +208,7 @@
                                     <tbody>
                                         <tr v-if="po_data.length == 0">
                                             <td
-                                                colspan="5"
+                                                colspan="8"
                                                 style="text-align: center"
                                             >
                                                 No Po Found
@@ -216,6 +222,14 @@
                                         >
                                             <td>{{ po.po_no }}</td>
                                             <td>{{ po.order_code }}</td>
+                                            <td>{{ po.stl_no }}</td>
+                                            <td>
+                                                {{
+                                                    po.po_delivery_country_name
+                                                }}
+                                            </td>
+                                            <td>{{ po.color }}</td>
+
                                             <td>{{ po.po_ex_fty }}</td>
                                             <td>{{ po.po_qty }}</td>
                                             <td
@@ -226,7 +240,9 @@
                                                     )
                                                 "
                                             >
-                                                <a href="#"> {{ po.total_packing_qty }} </a>
+                                                <a href="#">
+                                                    {{ po.total_packing_qty }}
+                                                </a>
                                             </td>
                                         </tr>
                                     </tbody>

@@ -170,9 +170,11 @@ class PackingController extends Controller
 
             $po = DB::table('mr_purchase_order AS a')
             ->leftJoin('mr_order_entry AS b', 'a.mr_order_entry_order_id', 'b.order_id')
+            ->leftJoin('mr_style AS c', 'b.mr_style_stl_id', 'c.stl_id')
             ->select([
                 'a.*',
                 'b.order_code',
+                'c.stl_no'
             ])
             ->where('a.sent_commercial', 1)
             ->where('b.unit_id', $request->unit)
@@ -184,9 +186,12 @@ class PackingController extends Controller
             ->whereIn('po_id', $po->pluck('po_id'))
             ->select('po_id', DB::raw('sum(packing_qty) as total_packing_qty'))
             ->get();
-
-            collect($po)->map(function ($q, $k) use ($po_packing) {
+            $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+            $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+            collect($po)->map(function ($q, $k) use ($po_packing, $getColor, $getCountry) {
                 $q->total_packing_qty = $po_packing->where('po_id', $q->po_id)->first()->total_packing_qty ?? 0;
+                $q->po_delivery_country_name =$getCountry[$q->po_delivery_country]??null;
+                $q->color = $getColor[$q->clr_id]??null;
                 return $q;
             });
             $data['value'] = $po;

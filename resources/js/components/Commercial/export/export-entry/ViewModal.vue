@@ -186,8 +186,8 @@
                                                 <b v-if="item.ship_mode_id === '2'">: Sea</b>
                                                 <b v-if="item.ship_mode_id === '3'">: Air</b>
                                             </td>
-                                            <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading</b></td>
-                                            <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Chittagong Port, Bangladesh</b></td>
+                                            <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading</b></td>
+                                            <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Chittagong Port, Bangladesh</b></td>
                                         </tr>
                                         <tr>
                                             <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Final Destination</b></td>

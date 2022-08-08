@@ -10,7 +10,7 @@ class ComplianceItemTransaction extends Model
     use SoftDeletes;
 	protected $table = 'compliance_item_transactions';
 	protected $primaryKey = 'id';
-    protected $fillable = ['unit','item_id','paid_amount','paid_date','created_by','updated_by'];
+    protected $fillable = ['unit','item_id','transaction_item_id','paid_amount','paid_date','created_by','updated_by'];
 
     protected $dates = [
         'created_at', 'updated_at'

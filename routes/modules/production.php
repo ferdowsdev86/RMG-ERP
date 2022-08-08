@@ -14,7 +14,8 @@ Route::group(['prefix' => 'production'], function(){
 
     Route::group(['prefix' => 'packing','namespace' => 'Commercial\Export\Packing'], function(){
         Route::resource('entry', PackingController::class);
-      Route::get('getPackingPoData', 'PackingController@getPoData');
+        Route::get('getPackingPoData', 'PackingController@getPoData');
+        Route::get('list', 'PackingController@list');
     });
 });
 

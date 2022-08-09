@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Commercial\Export\VesselBooking;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Commercial\Export\VesselBooking;
+use App\Models\Commercial\Export\VesselBookingDetails;
+use App\Models\Merch\PurchaseOrder;
 use DB;
 
 class VesselBookingController extends Controller
@@ -17,6 +20,10 @@ class VesselBookingController extends Controller
     {
         $data['unit'] = unit_by_id();
         $data['buyer'] = buyer_by_id();
+        $data['vesselBooking']  = VesselBooking::with('vessel_booking_details')->orderBy('id', 'desc')->get();
+        $data['getColor'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+        $data['getCountry'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+        
         return view('commercial.export.vessel_booking.index', compact('data'));
     }
 
@@ -38,7 +45,69 @@ class VesselBookingController extends Controller
      */
     public function store(Request $request)
     {
-        //
+    
+        $booking = json_decode($request->booking);
+        $inputField = json_decode($request->inputField);
+        $po = json_decode($request->po);
+        $input = $request->all();
+        $data['status'] = false;
+
+       if(DB::table('mbmcomm.cm_vessel_bookings')->where('booking_no',$booking->booking_no)->exists())
+       {
+           $data["message"] = "The Booking no is already used!";
+           return $data;
+       }
+
+        DB::beginTransaction();
+        try {
+            $vesselBooking = new VesselBooking();
+            $vesselBooking->unit_id = $inputField->unit;
+            $vesselBooking->buyer_id = $inputField->buyer;
+            $vesselBooking->date_type = $inputField->date_type;
+            $vesselBooking->to_date = $inputField->to_date;
+            $vesselBooking->from_date = $inputField->from_date;
+            $vesselBooking->week_no = $inputField->week_no;
+    
+            $vesselBooking->booking_no = $booking->booking_no;
+            $vesselBooking->booking_date = $booking->booking_date;
+            $vesselBooking->good_handover_date = $booking->good_handover_date;
+            $vesselBooking->shipping_name =$booking->shipping_name;
+            $vesselBooking->shipping_line = $booking->shipping_line;
+            $vesselBooking->booking_qty = $booking->booking_qty;
+            $vesselBooking->total_po = $booking->total_po;
+            
+            $vesselBooking->created_by = auth()->user()->id;
+            $vesselBooking->created_at = date('Y-m-d H:i:s');
+            $vesselBooking->save();
+
+            foreach($po as $x => $val) 
+            {
+                $purchesOrder = PurchaseOrder::findOrFail($val->po_id);
+                $purchesOrder->vessel_book = 1;
+                $purchesOrder->save();
+
+                $VesselBookingDetails = new VesselBookingDetails();
+                $VesselBookingDetails->vessel_id = $vesselBooking->id;
+                $VesselBookingDetails->po_id = $val->po_id;
+                $VesselBookingDetails->po_qty = $val->po_qty;
+                $VesselBookingDetails->created_by = auth()->user()->id;
+                $VesselBookingDetails->created_at = date('Y-m-d H:i:s');
+                $VesselBookingDetails->save();
+              }
+           
+
+            $data['status'] = true;
+            $data['message'] = 'Data Saved Successfully';
+
+
+            $data["value"] = VesselBooking::with('vessel_booking_details')->findOrFail($vesselBooking->id);
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 
     /**
@@ -82,28 +151,52 @@ class VesselBookingController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function destroy($id)
-    {
-        //
+    { 
+        $vesselBooking["type"] = "error";
+        try {
+            $vesselBooking = VesselBooking::findOrFail($id);
+            $vesselBooking->delete();
+            $vesselBookingDetails = VesselBookingDetails::where('vessel_id',$vesselBooking->id)->get();
+         
+            foreach($vesselBookingDetails as $x => $val) 
+            {
+                $purchesOrder = PurchaseOrder::findOrFail($val->po_id);
+                $purchesOrder->vessel_book = 0;
+                $purchesOrder->save();
+            }
+           $vesselBookingDetails = VesselBookingDetails::where('vessel_id',$vesselBooking->id)->delete();
+
+            $vesselBooking["type"] = "success";
+            $vesselBooking["message"] = "Successfully Deleted";
+            return response($vesselBooking);
+        } catch (\Exception $e) {
+            $vesselBooking["message"] = $e->getMessage();
+            return response($vesselBooking);
+        }
     }
     public function getPoData(Request $request){
-
         
         try {
             $from_date = $request->from_date;
             $to_date = $request->to_date;
 
-            if($request->date_type=="week"){
+            if($request->date_type==1){
                 $from_date=date("Y-m-d", strtotime($request->week));
                 $to_date=date( "Y-m-d", strtotime( $from_date."+ 6 day"));
             }
 
             $po = DB::table('mr_purchase_order AS a')
             ->leftJoin('mr_order_entry AS b', 'a.mr_order_entry_order_id', 'b.order_id')
+            ->join('mr_season AS se', 'b.mr_season_se_id', 'se.se_id')
+            ->join('mr_style AS stl', 'b.mr_style_stl_id', 'stl.stl_id')
             ->select([
                 'a.*',
+                'se.se_name',
+                'stl.stl_no',
                 'b.order_code',
             ])
             ->where('b.unit_id', $request->unit)
+            ->where('a.vessel_book',0)
             ->where('b.mr_buyer_b_id', $request->buyer)
             ->whereBetween('a.po_ex_fty', [$from_date, $to_date])->get()->toArray();
             $data['value'] = $po;

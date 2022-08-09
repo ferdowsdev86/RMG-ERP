@@ -16,27 +16,17 @@ class SubCategoryController extends Controller
      */
     public function index()
     {
-        $category = collect(compliance_category_by_id())->values();
-        $subCategory = ComplianceSubCategoryModel::with("category")
-            ->orderBy("id", "desc")
-            ->get();
-        return view(
-            "compliance.subCategory",
-            compact("category", "subCategory")
-        );
+      
     }
 
     public function complianceSubCategory()
     {
-
-        $category = collect(compliance_category_by_id())->values();
-        $subCategory = ComplianceSubCategoryModel::with("category")
+        $data['category'] = collect(compliance_category_by_id())->values();
+        $data['subCategory'] = ComplianceSubCategoryModel::with("category")
             ->orderBy("id", "desc")
-            ->get();
-        return view(
-            "compliance.subCategory",
-            compact("category", "subCategory")
-        );
+            ->get(); 
+        return view("compliance.subCategory", compact('data'));
+       
     }
 
     /**
@@ -61,8 +51,9 @@ class SubCategoryController extends Controller
         $data["type"] = "error";
 
         $validator = Validator::make($request->all(), [
-            "name" => "required",
-            "category" => "required",
+            "category_id" => "required",
+            "sub_category_name" => 'required',
+            
         ]);
 
         if ($validator->fails()) {
@@ -71,19 +62,21 @@ class SubCategoryController extends Controller
             }
             return $data;
         }
-
-        $data["type"] = "error";
-        $check = ComplianceSubCategoryModel::checkUniqueSubCategory($input);
-        if ($check == true) {
-            $data["message"] = "Sub Category Already Exists";
-            return $data;
+        else{
+            if(DB::table('compliance_sub_category_models')->where([['category_id',$request->category_id],['sub_category_name',$request->sub_category_name]])->exists())
+            {
+                $data["message"] = "This data is already used!";
+                return $data;
+            }
         }
+
         try {
             $sub_category = new ComplianceSubCategoryModel();
-            $sub_category->category_id = $request->category;
-            $sub_category->sub_category_name = $request->name;
+            $sub_category->category_id = $request->category_id;
+            $sub_category->sub_category_name = $request->sub_category_name;
             $sub_category->remarks = $request->remarks;
             $sub_category->created_by = auth()->user()->id;
+            $sub_category->created_at = date('Y-m-d H:i:s');
             $sub_category->save();
 
             $last_id = $sub_category->id;
@@ -135,10 +128,12 @@ class SubCategoryController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $data["type"] = "error";
+        $input = $request->all();
+        $data['status'] = false;
 
         $validator = Validator::make($request->all(), [
-            "category" => "required",
+            "category_id" => "required",
+            "sub_category_name" => 'required',
         ]);
 
         if ($validator->fails()) {
@@ -146,39 +141,30 @@ class SubCategoryController extends Controller
                 $data["message"][] = $message;
             }
             return $data;
-        } else {
-            $check_sub_category_name = ComplianceSubCategoryModel::where(
-                "id",
-                "!=",
-                $id
-            )->where('category_id',$request->category)
-                ->where("sub_category_name", $request->sub_category_name)
-                ->first();
-            if ($check_sub_category_name) {
-                $data["message"][] = "This Category, Sub Category Name Already exist!";
+        }
+        else{
+            if(DB::table('compliance_sub_category_models')->where([['category_id',$request->category_id],['sub_category_name',$request->sub_category_name],['id','<>',$request->id]])->exists())
+            {
+                $data["message"] = "The Sub Category is already used!";
                 return $data;
             }
         }
-
+        DB::beginTransaction();
         try {
-            $sub_category = ComplianceSubCategoryModel::findOrFail($id);
-            $sub_category->category_id = $request->category;
-            $sub_category->sub_category_name = $request->sub_category_name;
-            $sub_category->remarks = $request->remarks;
-            $sub_category->save();
-
-            $this->logFileWrite("Sub Category Updated", $id);
-
-            $data["type"] = "success";
-            $data["message"] = "Successfully Updated";
-            $data["value"] = ComplianceSubCategoryModel::with(
-                "category"
-            )->findOrFail($sub_category->id);
-            return response($data);
-        } catch (\Exception $e) {
-            $data["message"] = $e->getMessage();
-            return response($data);
+            $sub_category = ComplianceSubCategoryModel::find($id);
+            $sub_category->update(collect($request->all())->except(['id','index'])->merge([
+                'update_by'=>auth()->user()->id  
+            ])->all());
+            $data['status'] = true;
+            $data['message'] = 'Data Update Successfully';
+    
+            $data["value"] = ComplianceSubCategoryModel::with("category")->findOrFail($id);
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
         }
+        return response()->json($data);
     }
 
     /**

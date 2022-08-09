@@ -19,6 +19,22 @@
                             ></v-select>
                             <label for="unit">Unit</label>
                         </div>
+                        <div class="form-group has-float-label">
+                            <v-select
+                                class="select-data"
+                                v-model="inputField.packing_type"
+                                :options="[
+                                    { label: 'Initial', value: 1 },
+                                    { label: 'Shortage', value: 2 },
+                                    { label: 'All', value: 3 },
+                                ]"
+                                label="label"
+                                :reduce="(label) => label.value"
+                                placeholder="Choose Packing Type..."
+                            ></v-select>
+
+                            <label for="packing_type">Packing Type</label>
+                        </div>
                     </div>
                     <div class="col-3">
                         <div class="form-group has-required has-float-label">
@@ -131,18 +147,18 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-                <div class="row m-0">
-                    <div class="col p-0">
-                        <div class="form-group text-center pull-right">
-                            <button
-                                type="button"
-                                class="btn btn-success"
-                                @click="generate"
-                            >
-                                <i class="fa fa-search"></i> Generate
-                            </button>
+                        <div class="row m-0">
+                            <div class="col p-0">
+                                <div class="form-group text-center pull-right">
+                                    <button
+                                        type="button"
+                                        class="btn btn-success"
+                                        @click="generate"
+                                    >
+                                        <i class="fa fa-search"></i> Generate
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -189,6 +205,12 @@
                                         >
                                             <th scope="col">Po NO</th>
                                             <th scope="col">Order Code</th>
+                                            <th scope="col" style="width: 95px">
+                                                Style No
+                                            </th>
+                                            <th scope="col">Country</th>
+                                            <th scope="col">Color</th>
+
                                             <th scope="col">
                                                 Po Delivery Date
                                             </th>
@@ -202,7 +224,7 @@
                                     <tbody>
                                         <tr v-if="po_data.length == 0">
                                             <td
-                                                colspan="5"
+                                                colspan="8"
                                                 style="text-align: center"
                                             >
                                                 No Po Found
@@ -216,17 +238,28 @@
                                         >
                                             <td>{{ po.po_no }}</td>
                                             <td>{{ po.order_code }}</td>
+                                            <td>{{ po.stl_no }}</td>
+                                            <td>
+                                                {{
+                                                    po.po_delivery_country_name
+                                                }}
+                                            </td>
+                                            <td>{{ po.color }}</td>
+
                                             <td>{{ po.po_ex_fty }}</td>
                                             <td>{{ po.po_qty }}</td>
                                             <td
                                                 @click="
                                                     getPoSizeqty(
                                                         po.po_id,
-                                                        index
+                                                        index,
+                                                        po.total_packing_qty
                                                     )
                                                 "
                                             >
-                                                <a href="#"> {{ po.total_packing_qty }} </a>
+                                                <a href="#">
+                                                    {{ po.total_packing_qty }}
+                                                </a>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -320,6 +353,15 @@
                                             <th scope="col">Size</th>
                                             <th scope="col">Qty</th>
                                             <th
+                                                v-if="
+                                                    previous_packing_qty_column
+                                                "
+                                                scope="col"
+                                                style="width: 82px"
+                                            >
+                                                Previous Packing Qty
+                                            </th>
+                                            <th
                                                 scope="col"
                                                 style="width: 100px"
                                             >
@@ -340,6 +382,13 @@
                                             </td>
 
                                             <td>{{ item.qty }}</td>
+                                            <td
+                                                v-if="
+                                                    previous_packing_qty_column
+                                                "
+                                            >
+                                                {{ item.previous_packing_qty }}
+                                            </td>
                                             <td>
                                                 <input
                                                     type="number"
@@ -396,6 +445,7 @@ export default {
                 week: "",
                 from_date: "",
                 to_date: "",
+                packing_type: null,
                 po_size_qty: {},
                 po_carton_info: {},
                 final_size_qty_and_carton_info: {},
@@ -403,6 +453,7 @@ export default {
             dialog: false,
             po_data: [],
             selected_po_id: null,
+            previous_packing_qty_column: false,
         };
     },
 
@@ -410,6 +461,17 @@ export default {
     mounted() {},
     created() {
         this.resultData = this.data;
+        this.inputField.packing_type = 1;
+
+        // current week number calculation
+        let currentDate = new Date();
+        let startDate = new Date(currentDate.getFullYear(), 0, 1);
+        let days = Math.floor(
+            (currentDate - startDate) / (24 * 60 * 60 * 1000)
+        );
+        let weekNumber = Math.ceil(days / 7);
+
+        this.inputField.week = currentDate.getFullYear() + "-W" + weekNumber;
     },
     computed: {
         filteredPoData: function () {
@@ -465,6 +527,9 @@ export default {
                     $.notify("To Date is required", "error");
                 }
             } else {
+                if (this.inputField.packing_type == null) {
+                    this.inputField.packing_type = 1;
+                }
                 axios
                     .get("/production/packing/getPackingPoData", {
                         params: {
@@ -474,6 +539,7 @@ export default {
                             week: this.inputField.week,
                             from_date: this.inputField.from_date,
                             to_date: this.inputField.to_date,
+                            packing_type: this.inputField.packing_type,
                         },
                     })
                     .then((response) => {
@@ -485,8 +551,13 @@ export default {
                     });
             }
         },
-        getPoSizeqty(po_id, index) {
+        getPoSizeqty(po_id, index, total_packing_qty) {
             this.selected_po_id = po_id;
+
+            this.previous_packing_qty_column = true;
+            if (total_packing_qty == 0) {
+                this.previous_packing_qty_column = false;
+            }
 
             if (typeof this.inputField.po_size_qty[po_id] == "undefined") {
                 axios
@@ -527,6 +598,11 @@ export default {
                     .then(function (response) {
                         if (response.data.type === "success") {
                             $.notify(response.data.message, response.data.type);
+
+                            setTimeout(() => {
+                                window.location.href =
+                                    "/production/packing/list";
+                            }, 50);
                         }
                     });
             } catch (e) {

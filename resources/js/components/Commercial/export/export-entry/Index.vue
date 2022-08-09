@@ -27,7 +27,7 @@
                             </v-card-title>
                             </div>
 
-                            <div class="panel-body" id="printArea">
+                            <div class="panel-body">
                                 <div class="col-md-12 report-header">
                                     <div style="text-align:center;width:100%;"><h5 style="margin:0;font-size:16px;"><b>BTB Entry List</b></h5></div>
                                 </div>
@@ -45,7 +45,10 @@
                                                     @click="editItem(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
                                                 </a>
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="viewItem(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
+                                                    @click="viewItem(item)"><i class="text-success fa fa-file-text bigger-120"></i> <span class="text-black">View</span>
+                                                </a>
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="showPploadFileModal(item)"><i class="text-warning fa fa-upload bigger-120"></i> <span class="text-black">Upload File</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -254,7 +257,7 @@
                                                     <div class="row py-3">
                                                         
                                                         <div class="col-md-12 col-sm-12 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
+                                                            <div class="form-group has-required  has-float-label">
                                                                 <v-select v-model="fields.notify_party_id" multiple :options="parties" id="mr_port_id" label="name" :reduce="party=>party.id" placeholder="Select Notify Party">
 
                                                                 </v-select>
@@ -264,7 +267,7 @@
                                                         </div> 
 
                                                         <div class="col-md-12 col-sm-12 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
+                                                            <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.mr_port_id" :options="ports" id="mr_port_id" label="port_name" :reduce="port=>port.id" placeholder="Select Port">
 
                                                                 </v-select>
@@ -301,7 +304,7 @@
                                                             </thead>
                                                             <tbody>
                                                                 <tr  v-for="(po_list,i) in fields.po_list" :key="i">
-                                                                    <td class="text-center" :class="po_list.po_no ? 'bg-primary' : ''" style="cursor:pointer;" @click="showSelectLCPOList">{{ po_list.po_no }}</td>
+                                                                    <td class="text-center">{{ po_list.po_no }}</td>
                                                                     <td class="text-center">{{ po_list.order_no }}</td>
                                                                     <td class="text-center">{{ po_list.fob_date }}</td>
                                                                     <td class="text-right">
@@ -676,15 +679,55 @@
             </div>
         </div>
 
+        <!-- File Upload Modal -->
+        <div id="splTrack-modal" v-if="uploadFileModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-md" style="width: 800px !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">{{ upload_export_info.invoice_no }} File Upload</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body px-2" style="padding-top: 20px;">
+                            <div class="col-md-12 col-sm-12 pt-0 pb-3 px-1">
+                                    <div class="form-group has-required has-float-label">
+                                    <v-select v-model="upload_export_info.file_type" id="file_type" :options="export_file_types" placeholder="Select File Type">
 
+                                    </v-select>
+                                    <label for="file_type" >File Type</label>
+                                    <small v-if="errors.file_type" class="text-danger">{{ errors.file_type[0] }}</small>
+                                </div>
+                            </div> 
+                            <div class="col-md-12 col-sm-12 pt-0 pb-3 px-1">
+                                <div class="form-group has-required has-float-label">
+                                    <input type="file" class="form-control" style="height: 45px !important;" @change="fileChange" id="upload_file">
+                                    <label for="upload_file" >{{ upload_export_info.file_type }} File</label>
+                                    <small class="text-danger">You can only upload <strong style="font-size: 10px;">docx, doc, pdf, xlsx, csv jpeg, jpg or png</strong> type file and size must <= 1 MB.</small>
+                                    <small v-if="errors.file_type" class="text-danger">{{ errors.file_type[0] }}</small>
+                                </div>
+                            </div> 
+                        </div>
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="uploadFileModal = false">Close</button> 
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="uploadFile()">Upload</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
     </div><!-- /.page-content -->
 
 
 </template>
 
 <script>
+import ViewModal from "./ViewModal.vue";
 export default {
     name: "ExportEntry",
+    components: {
+        ViewModal
+    },
     data() {
         return {
             loader:true,
@@ -698,6 +741,7 @@ export default {
             editRowDataModal:false,
             lcDataModal:false,
             poListDataModal:false,
+            uploadFileModal:false,
             searchValue:"",
             fields:{},
             files:[],
@@ -818,11 +862,19 @@ export default {
                     class:"hidden-print font12"
                 },
             ],
-            viewData:[],
+            viewData:{},
             editData:[],
             editIndex:'',
             editRowData:{},
             checkedLC:"",
+            upload_export_info:{
+                export_master_id:'',
+                invoice_no:'',
+                file_type:'',
+                old_file_delete:false,
+            },
+            upload_file:"",
+            export_file_types:['Export Invoice','Packaging','VGA','Challan','Bill Of Exchange','Shipping Order']
         };
     },
     props: ['attributes'],
@@ -1019,8 +1071,6 @@ export default {
                 });
         },
 
-
-
         save(){
             axios.post('/commercial/export/export-entry/store',this.fields)
             .then(res => {
@@ -1156,14 +1206,13 @@ export default {
         },
         viewItem(data)
         {
-            this.viewData = [];
+            this.viewData = {};
             try{
-                axios.get('btb/show/'+data.id)
+                axios.get('/commercial/export/export-entry/show/'+data.id)
                 .then(response => {
-                        if(response.data.status === true){
-                            this.viewData = response.data.data;
-                            this.viewModal = true;
-                        }
+                       
+                        this.viewData = response.data;
+                        this.viewModal = true;
                     })
             } catch (e){
                 console.log(e)
@@ -1378,8 +1427,52 @@ export default {
                 $.notify('Please select ELC first','error');
             }
         },
+        showPploadFileModal(item){
+            this.upload_export_info = {
+                export_master_id:'',
+                invoice_no:'',
+                file_type:'',
+                old_file_delete:false,
+            };
+            this.upload_file = "";
+            this.upload_export_info.export_master_id = item.id;
+            this.upload_export_info.invoice_no = item.invoice_no;
+            this.uploadFileModal = true;
+        },
+        fileChange(e)
+        {
+            this.upload_file = e.target.files[0];
+        },
+        uploadFile()
+        {
+            try {
+                if(!this.upload_export_info.file_type){
+                    $.notify('Please select file type!', 'error');
+                }else if(!this.upload_file)
+                {
+                    $.notify('Please upload file!', 'error');
+                }else{
+                    const config = {
+                        headers: {
+                            "content-type": "multipart/form-data",
+                        },
+                    };
 
-
+                    let formData = new FormData();
+                    formData.append("exp_file", this.upload_file);
+                    formData.append("export_data", JSON.stringify(this.upload_export_info));
+                    axios.post("/commercial/export/export-entry/file-upload", formData, config).then((response) => {
+                        if (response.data.type === "success") {
+                            this.uploadFileModal = false;
+                        }
+                        $.notify(response.data.message, response.data.type);
+                    });
+                }
+                
+            } catch (e) {
+                console.log(e);
+            }
+        }
 
     }
 };

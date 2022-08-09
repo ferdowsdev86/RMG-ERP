@@ -23,13 +23,16 @@ class ItemTransactionCntroller extends Controller
     {
         $data['units'] = DB::table("hr_unit")->get();
         $data['transactions'] = DB::table('compliance_item_transactions as t')
-        ->select('t.*','i.name')
+        ->select('t.*','i.name','ti.name as transaction_name')
         ->join('compliance_item_models as i','t.item_id','=','i.id')
+        ->join('compliance_item_models as ti','t.transaction_item_id','=','ti.id')
         ->whereNull('t.deleted_at')
         ->orderByDesc('t.id')
         ->get();
-        $data['items'] = ComplianceItemModel::where('is_transaction',1)->orderBy('id','asc')->orderBy('sub_category_id','asc')->get();
+        $data['items'] = ComplianceItemModel::select('id','name','is_transaction')->orderBy('id','asc')->orderBy('sub_category_id','asc')->where('is_transaction',2)->get();
+        $data['transactional_items'] = ComplianceItemModel::select('id','name','is_transaction')->orderBy('id','asc')->orderBy('sub_category_id','asc')->where('is_transaction',1)->get();
         $data['date'] = date('Y-m-d');
+        // dd($data);
         return view('compliance.transaction',compact('data'));
     }
 
@@ -48,11 +51,13 @@ class ItemTransactionCntroller extends Controller
         $validator = Validator::make($request->all(),[
             'unit' => 'required',
             'item_id' => 'required',
+            'transaction_item_id' => 'required',
             'paid_amount' => 'required|numeric|gt:0',
             'paid_date' => 'required|date|date_format:Y-m-d',
 
         ],[
-            'item_id.required' => 'The item field is required'
+            'item_id.required' => 'The paying for field is required',
+            'transaction_item_id.required' => 'The payable item field is required',
         ]);
 
         if($validator->fails()){
@@ -69,8 +74,9 @@ class ItemTransactionCntroller extends Controller
             ])->all());
 
             $data['value'] = DB::table('compliance_item_transactions as t')
-            ->select('t.*','i.name')
+            ->select('t.*','i.name','ti.name as transaction_name')
             ->join('compliance_item_models as i','t.item_id','=','i.id')
+            ->join('compliance_item_models as ti','t.transaction_item_id','=','ti.id')
             ->where('t.id',$transaction->id)
             ->first();
             $data['status'] = true;
@@ -91,11 +97,13 @@ class ItemTransactionCntroller extends Controller
         $validator = Validator::make($request->all(),[
             'unit' => 'required',
             'item_id' => 'required',
+            'transaction_item_id' => 'required',
             'paid_amount' => 'required|numeric|gt:0',
             'paid_date' => 'required|date|date_format:Y-m-d',
 
         ],[
-            'item_id.required' => 'The item field is required'
+            'item_id.required' => 'The paying for field is required',
+            'transaction_item_id.required' => 'The payable item field is required',
         ]);
 
         if($validator->fails()){
@@ -110,8 +118,9 @@ class ItemTransactionCntroller extends Controller
                 'updated_by' => auth()->user()->id
             ])->all());
             $data['value'] = DB::table('compliance_item_transactions as t')
-            ->select('t.*','i.name')
+            ->select('t.*','i.name','ti.name as transaction_name')
             ->join('compliance_item_models as i','t.item_id','=','i.id')
+            ->join('compliance_item_models as ti','t.transaction_item_id','=','ti.id')
             ->where('t.id',$id)
             ->first();
             $data['status'] = true;

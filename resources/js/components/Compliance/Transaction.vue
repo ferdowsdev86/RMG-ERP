@@ -116,9 +116,16 @@
                                    </div>
                                     <div class="col-md-12">
                                         <div class="form-group has-required has-float-label">
-                                            <v-select v-model="fields.item_id" :options="items" id="item_id" label="name" :reduce="item=>item.id" placeholder="Select Item"></v-select>
-                                            <label for="item_id" >Item</label>
+                                            <v-select v-model="fields.item_id" :options="items" id="item_id" label="name" :reduce="item=>item.id" placeholder="Select Please"></v-select>
+                                            <label for="item_id" >Paying For</label>
                                             <small v-if="errors.item_id" class="text-danger">{{ errors.item_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select v-model="fields.transaction_item_id" :options="transactional_items" id="transaction_item_id" label="name" :reduce="item=>item.id" placeholder="Select Please"></v-select>
+                                            <label for="transaction_item_id" >Payable Item</label>
+                                            <small v-if="errors.transaction_item_id" class="text-danger">{{ errors.transaction_item_id[0] }}</small>
                                         </div>
                                     </div>
                                     <div class="col-md-12">
@@ -178,6 +185,7 @@ export default {
             fields:{
                 unit:'',
                 item_id:'',
+                transaction_item_id:'',
                 paid_amount:'',
                 paid_date:''
             },
@@ -185,13 +193,15 @@ export default {
             headers: [
                  { text: 'SL', align: 'center',sortable: false,value: 'index',divider: true,class: 'custom-header'},
                 { text: 'Unit', value: 'unit', align: 'center',filterable: true ,divider: true},
-                { text: 'Item', value: 'name', align: 'center',filterable: true ,divider: true},
+                { text: 'Paid For', value: 'name', align: 'center',filterable: true ,divider: true},
+                { text: 'Paid Item', value: 'transaction_name', align: 'center',filterable: true ,divider: true},
                 { text: 'Paid Amount', value: 'paid_amount', align: 'right', filterable: true ,divider: true},
                 { text: 'Paid Date', value: 'paid_date', align: 'center', filterable: true ,divider: true},
                 { text: 'Actions', value: 'actions',align: 'center', sortable: false ,divider: true},
             ],
             tableData:[],
             items:[],
+            transactional_items:[],
             units:[],
             sub_categories:[],
             errors:{},
@@ -202,6 +212,7 @@ export default {
     created() {
         this.tableData = this.attributes.transactions;
         this.items = this.attributes.items;
+        this.transactional_items = this.attributes.transactional_items;
         this.fields.paid_date = this.attributes.date;
         this.units = this.attributes.units;
     },
@@ -251,6 +262,7 @@ export default {
                 id:'', 
                 unit:'',
                 item_id:'',
+                transaction_item_id:'',
                 paid_amount:'',
                 paid_date:this.attributes.date
             };
@@ -264,12 +276,14 @@ export default {
                 id:'', 
                 unit:'',
                 item_id:'',
+                transaction_item_id:'',
                 paid_amount:'',
                 paid_date:''
             };
             this.errors = {};
             this.fields.id = data.id;
             this.fields.item_id = parseInt(data.item_id);
+            this.fields.transaction_item_id = parseInt(data.transaction_item_id);
             this.fields.unit= data.unit;
             this.fields.paid_amount= data.paid_amount;
             this.fields.paid_date= data.paid_date;
@@ -288,6 +302,7 @@ export default {
                         this.filteredData[k].item_id= response.data.value.item_id;
                         this.filteredData[k].unit= response.data.value.unit;
                         this.filteredData[k].name= response.data.value.name;
+                        this.filteredData[k].transaction_name= response.data.value.transaction_name;
                         this.filteredData[k].paid_amount = response.data.value.paid_amount;
                         this.filteredData[k].paid_date = response.data.value.paid_date;
                         this.dialog = false;

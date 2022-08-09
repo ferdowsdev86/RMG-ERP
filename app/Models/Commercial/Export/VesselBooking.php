@@ -4,6 +4,7 @@ namespace App\Models\Commercial\Export;
 
 use Illuminate\Database\Eloquent\Model;
 
+
 class VesselBooking extends Model
 {
 	protected $table = 'mbmcomm.cm_vessel_bookings';

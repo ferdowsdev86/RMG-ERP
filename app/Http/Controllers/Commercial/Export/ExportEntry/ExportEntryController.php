@@ -3,15 +3,16 @@
 namespace App\Http\Controllers\Commercial\Export\ExportEntry;
 
 use stdClass;
+use App\Helpers\Custom;
+use App\Traits\FileUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Merch\PurchaseOrder;
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\CmUploadFile;
 use App\Models\Commercial\ExpportMaster;
 use App\Models\Commercial\ExportChildPOInfo;
 use App\Http\Requests\Commercial\ExportEntryRequest;
-use App\Traits\FileUpload;
-use App\Helpers\Custom;
 
 class ExportEntryController extends Controller
 {
@@ -464,7 +465,7 @@ class ExportEntryController extends Controller
         $notify_id = $export->notify_party_id ? explode(",",$export->notify_party_id) : [];
 
         $notify_party = DB::table('mr_buyer_notify_parties as a')
-        ->join('mr_buyer as b','a.mr_buyer_id','=','b.b_id')
+            ->join('mr_buyer as b','a.mr_buyer_id','=','b.b_id')
             ->join('mr_country as c','a.country_id','=','c.cnt_id')
             ->select(
                 'a.name',
@@ -539,7 +540,37 @@ class ExportEntryController extends Controller
         {
             $export->carton_measurement  = rtrim(implode(", ",$carton_size),',');
         }
-        // dd($export);
+        $extensions = ['.pdf','.docx','.csv','.xls','.xlsx','.jpg','.jpeg','.png','.svg','.webp'];
+        $export->files = collect(DB::table('mbmcomm.cm_upload_files')->where([
+            'subject_id'=> $id,
+            'subject_type' => 'export_master',
+            ])->get())->map(function($q) use ($extensions){
+                foreach ($extensions as $extension) {
+                    if(strpos($q->file,$extension) !== FALSE)
+                    {
+                        $q->extension = $extension;
+                        if($extension == '.pdf')
+                        {
+                            $q->icon = '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
+                        }elseif ($extension == '.docx')
+                        {
+                            $q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
+
+                        }elseif ($extension == '.csv' || $extension == '.xls' || $extension == '.xlsx')
+                        {
+                            $q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
+
+                        }else{
+                            $q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
+                        }
+                        
+                    }
+                    $q->file_name = $q->name;
+                    $q->file_path = url('/').'/storage'.'/'.$q->file;
+                }
+            return $q;
+        });
+
         return response()->json($export);
     }
 
@@ -668,12 +699,39 @@ class ExportEntryController extends Controller
 
     public function upload_file(Request $request)
     {
-        $data['status'] = false;
+        $data['type'] = "error";
+        DB::beginTransaction();
         try {
-            if ($request->hasFile("buyer_photo")) {
-                $owner_photo = $this->upload_file($request->file('buyer_photo'), 'buyer-photo');
-                $buyer_data = collect($buyer_data)->merge(['owner_photo'=>$owner_photo]);
+            // dd($request->all());
+            $export_data = json_decode($request->export_data);
+            if ($request->hasFile("exp_file")) {
+
+                $folder = 'export/'.$export_data->invoice_no;
+                $filename = pathinfo(
+                    $request->exp_file->getClientOriginalName(),
+                    PATHINFO_FILENAME
+                );
+
+                $extension = $request->exp_file->getClientOriginalExtension();
+                $fileNameToStore = $filename . "." .$extension;
+                $request->exp_file->storeAs($folder,$fileNameToStore,'public');
+
+                $file_upload = CmUploadFile::create([
+                    'subject_id' => $export_data->export_master_id,
+                    'subject_type' => 'export_master',
+                    'file' => $folder.'/'.$fileNameToStore,
+                    'name' => $export_data->file_type,
+                    'created_by' => auth()->user()->id
+                ]);
+                if($file_upload)
+                {
+                    $data['type'] = "success";
+                    $data['message'] = "File Uploaded Successfully";
+                }else{
+                    $data['message'] = "Failed Upload File. Try Again!";
+                }
             }
+            DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
             $data['message'] = $th->getMessage();

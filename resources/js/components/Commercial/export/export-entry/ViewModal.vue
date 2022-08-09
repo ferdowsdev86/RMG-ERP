@@ -1,5 +1,5 @@
 <template>
-  <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;">
+  <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
@@ -294,6 +294,30 @@
                                         <td style="text-align:left;text-transform:uppercase;border-left:0px;border-top:0px;border-left:0px;"><b>: {{ item.carton_measurement }}</b></td>
                                     </tr>
                                 </tbody>
+                            </table>
+                        </div>
+
+                        <div class="panel w100 mt-5" v-if="item.files.length > 0">
+                            <table class="table table-bordered table-heading" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">SL</th>
+                                    <th class="text-center">File Type</th>
+                                    <th class="text-center">File Name</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(file,index) in item.files" :key="index">
+                                    <td class="text-center">{{index+1}}</td>
+                                    <td class="text-center" v-html="file.icon"></td>
+                                    <td class="text-left">{{file.file_name}}</td>
+                                    <td class="text-center"><a :href="file.file_path" download class="btn btn-sm btn-success"><i
+                                                        class="ace-icon fa fa-download bigger-120"
+                                                    ></i></a></td>
+                                </tr>
+                            </tbody>
+
                             </table>
                         </div>
                     </div>

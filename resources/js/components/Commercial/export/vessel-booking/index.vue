@@ -836,14 +836,6 @@ export default {
             }
         },
 
-        editVesselBooking(data, k){
-          
-        },
-
-        update(){
-        },
-
-   
         setFromDate() {
             if (this.inputField.from_date) {
                 this.inputField.to_date = this.inputField.from_date;

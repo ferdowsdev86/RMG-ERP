@@ -12581,8 +12581,6 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    editVesselBooking: function editVesselBooking(data, k) {},
-    update: function update() {},
     setFromDate: function setFromDate() {
       if (this.inputField.from_date) {
         this.inputField.to_date = this.inputField.from_date;

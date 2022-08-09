@@ -21,6 +21,7 @@ trait FileUpload
      */
     public function upload_file(UploadedFile $file, $folder = null,  $file_name = null, $disk = 'public')
     {
+        dd($file);
         if (!Storage::directories($disk.'/'.$folder)) {
 			Storage::makeDirectory($disk.'/'.$folder,777, true); //if directory not exist then make the directory
         }

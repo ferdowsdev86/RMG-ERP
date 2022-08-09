@@ -17937,6 +17937,45 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ExportEntry",
@@ -17956,6 +17995,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       editRowDataModal: false,
       lcDataModal: false,
       poListDataModal: false,
+      uploadFileModal: false,
       searchValue: "",
       fields: {},
       files: [],
@@ -18068,7 +18108,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       editData: [],
       editIndex: '',
       editRowData: {},
-      checkedLC: ""
+      checkedLC: "",
+      upload_export_info: {
+        export_master_id: '',
+        invoice_no: '',
+        file_type: '',
+        old_file_delete: false
+      },
+      upload_file: "",
+      export_file_types: ['Export Invoice', 'Packaging', 'VGA', 'Challan', 'Bill Of Exchange', 'Shipping Order']
     };
   },
   props: ['attributes'],
@@ -18576,6 +18624,47 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.country_id = '';
       $.notify('Please select ELC first', 'error');
     }
+  }), _defineProperty(_methods, "showPploadFileModal", function showPploadFileModal(item) {
+    this.upload_export_info = {
+      export_master_id: '',
+      invoice_no: '',
+      file_type: '',
+      old_file_delete: false
+    };
+    this.upload_file = "";
+    this.upload_export_info.export_master_id = item.id;
+    this.upload_export_info.invoice_no = item.invoice_no;
+    this.uploadFileModal = true;
+  }), _defineProperty(_methods, "fileChange", function fileChange(e) {
+    this.upload_file = e.target.files[0];
+  }), _defineProperty(_methods, "uploadFile", function uploadFile() {
+    var _this11 = this;
+
+    try {
+      if (!this.upload_export_info.file_type) {
+        $.notify('Please select file type!', 'error');
+      } else if (!this.upload_file) {
+        $.notify('Please upload file!', 'error');
+      } else {
+        var config = {
+          headers: {
+            "content-type": "multipart/form-data"
+          }
+        };
+        var formData = new FormData();
+        formData.append("exp_file", this.upload_file);
+        formData.append("export_data", JSON.stringify(this.upload_export_info));
+        axios.post("/commercial/export/export-entry/file-upload", formData, config).then(function (response) {
+          if (response.data.type === "success") {
+            _this11.uploadFileModal = false;
+          }
+
+          $.notify(response.data.message, response.data.type);
+        });
+      }
+    } catch (e) {
+      console.log(e);
+    }
   }), _methods)
 });
 
@@ -18590,6 +18679,30 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -179450,6 +179563,37 @@ var render = function () {
                                                     ),
                                                   ]
                                                 ),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "a",
+                                                  {
+                                                    staticClass:
+                                                      "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                    attrs: { type: "button" },
+                                                    on: {
+                                                      click: function ($event) {
+                                                        return _vm.showPploadFileModal(
+                                                          item
+                                                        )
+                                                      },
+                                                    },
+                                                  },
+                                                  [
+                                                    _c("i", {
+                                                      staticClass:
+                                                        "text-warning fa fa-upload bigger-120",
+                                                    }),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "span",
+                                                      {
+                                                        staticClass:
+                                                          "text-black",
+                                                      },
+                                                      [_vm._v("Upload File")]
+                                                    ),
+                                                  ]
+                                                ),
                                               ]
                                             ),
                                           ]
@@ -181591,19 +181735,6 @@ var render = function () {
                                                                         {
                                                                           staticClass:
                                                                             "text-center",
-                                                                          class:
-                                                                            po_list.po_no
-                                                                              ? "bg-primary"
-                                                                              : "",
-                                                                          staticStyle:
-                                                                            {
-                                                                              cursor:
-                                                                                "pointer",
-                                                                            },
-                                                                          on: {
-                                                                            click:
-                                                                              _vm.showSelectLCPOList,
-                                                                          },
                                                                         },
                                                                         [
                                                                           _vm._v(
@@ -184674,6 +184805,209 @@ var render = function () {
           )
         : _vm._e(),
       _vm._v(" "),
+      _vm.uploadFileModal
+        ? _c(
+            "div",
+            {
+              staticClass: "modal fade show",
+              staticStyle: {
+                display: "block",
+                "padding-left": "0px",
+                background: "rgba(0,0,0,0.5)",
+                overflow: "scroll",
+              },
+              attrs: {
+                id: "splTrack-modal",
+                tabindex: "-1",
+                role: "dialog",
+                "aria-labelledby": "sizeLabel",
+                "aria-modal": "true",
+              },
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-dialog modal-md",
+                  staticStyle: { width: "800px !important" },
+                  attrs: { role: "document" },
+                },
+                [
+                  _c("div", { staticClass: "modal-content" }, [
+                    _c("div", { staticClass: "modal-header" }, [
+                      _c("h4", { staticClass: "modal-title text-primary" }, [
+                        _vm._v(
+                          _vm._s(_vm.upload_export_info.invoice_no) +
+                            " File Upload"
+                        ),
+                      ]),
+                    ]),
+                    _vm._v(" "),
+                    _c("form", { attrs: { id: "sampleModal" } }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass: "modal-body px-2",
+                          staticStyle: { "padding-top": "20px" },
+                        },
+                        [
+                          _c(
+                            "div",
+                            {
+                              staticClass: "col-md-12 col-sm-12 pt-0 pb-3 px-1",
+                            },
+                            [
+                              _c(
+                                "div",
+                                {
+                                  staticClass:
+                                    "form-group has-required has-float-label",
+                                },
+                                [
+                                  _c("v-select", {
+                                    attrs: {
+                                      id: "file_type",
+                                      options: _vm.export_file_types,
+                                      placeholder: "Select File Type",
+                                    },
+                                    model: {
+                                      value: _vm.upload_export_info.file_type,
+                                      callback: function ($$v) {
+                                        _vm.$set(
+                                          _vm.upload_export_info,
+                                          "file_type",
+                                          $$v
+                                        )
+                                      },
+                                      expression:
+                                        "upload_export_info.file_type",
+                                    },
+                                  }),
+                                  _vm._v(" "),
+                                  _c("label", { attrs: { for: "file_type" } }, [
+                                    _vm._v("File Type"),
+                                  ]),
+                                  _vm._v(" "),
+                                  _vm.errors.file_type
+                                    ? _c(
+                                        "small",
+                                        { staticClass: "text-danger" },
+                                        [
+                                          _vm._v(
+                                            _vm._s(_vm.errors.file_type[0])
+                                          ),
+                                        ]
+                                      )
+                                    : _vm._e(),
+                                ],
+                                1
+                              ),
+                            ]
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "div",
+                            {
+                              staticClass: "col-md-12 col-sm-12 pt-0 pb-3 px-1",
+                            },
+                            [
+                              _c(
+                                "div",
+                                {
+                                  staticClass:
+                                    "form-group has-required has-float-label",
+                                },
+                                [
+                                  _c("input", {
+                                    staticClass: "form-control",
+                                    staticStyle: { height: "45px !important" },
+                                    attrs: { type: "file", id: "upload_file" },
+                                    on: { change: _vm.fileChange },
+                                  }),
+                                  _vm._v(" "),
+                                  _c(
+                                    "label",
+                                    { attrs: { for: "upload_file" } },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.upload_export_info.file_type
+                                        ) + " File"
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _vm._m(6),
+                                  _vm._v(" "),
+                                  _vm.errors.file_type
+                                    ? _c(
+                                        "small",
+                                        { staticClass: "text-danger" },
+                                        [
+                                          _vm._v(
+                                            _vm._s(_vm.errors.file_type[0])
+                                          ),
+                                        ]
+                                      )
+                                    : _vm._e(),
+                                ]
+                              ),
+                            ]
+                          ),
+                        ]
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        {
+                          staticStyle: {
+                            "border-top": "1px solid #d7dbda",
+                            padding: "10px",
+                            "text-align": "right",
+                          },
+                        },
+                        [
+                          _c(
+                            "button",
+                            {
+                              staticClass:
+                                "btn btn-danger btn-sm text-white mr-2",
+                              attrs: {
+                                type: "button",
+                                "data-dismiss": "modal",
+                              },
+                              on: {
+                                click: function ($event) {
+                                  _vm.uploadFileModal = false
+                                },
+                              },
+                            },
+                            [_vm._v("Close")]
+                          ),
+                          _vm._v(" "),
+                          _c(
+                            "button",
+                            {
+                              staticClass: "btn btn-primary btn-sm text-white",
+                              attrs: { type: "button", id: "splTrackDone" },
+                              on: {
+                                click: function ($event) {
+                                  return _vm.uploadFile()
+                                },
+                              },
+                            },
+                            [_vm._v("Upload")]
+                          ),
+                        ]
+                      ),
+                    ]),
+                  ]),
+                ]
+              ),
+            ]
+          )
+        : _vm._e(),
+      _vm._v(" "),
       _vm.viewModal
         ? _c("ViewModal", {
             attrs: { item: _vm.viewData },
@@ -184828,6 +185162,18 @@ var staticRenderFns = [
       ]),
     ])
   },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("small", { staticClass: "text-danger" }, [
+      _vm._v("You can only upload "),
+      _c("strong", { staticStyle: { "font-size": "10px" } }, [
+        _vm._v("docx, doc, pdf, xlsx, csv jpeg, jpg or png"),
+      ]),
+      _vm._v(" type file and size must <= 1 MB."),
+    ])
+  },
 ]
 render._withStripped = true
 
@@ -184854,7 +185200,7 @@ var render = function () {
     "div",
     {
       staticClass: "modal right fade show",
-      staticStyle: { display: "block" },
+      staticStyle: { display: "block", background: "rgba(0,0,0,0.5)" },
       attrs: {
         id: "right_modal_item",
         role: "dialog",
@@ -186255,6 +186601,61 @@ var render = function () {
                   ),
                 ]
               ),
+              _vm._v(" "),
+              _vm.item.files.length > 0
+                ? _c("div", { staticClass: "panel w100 mt-5" }, [
+                    _c(
+                      "table",
+                      {
+                        staticClass: "table table-bordered table-heading",
+                        staticStyle: { width: "100%" },
+                      },
+                      [
+                        _vm._m(39),
+                        _vm._v(" "),
+                        _c(
+                          "tbody",
+                          _vm._l(_vm.item.files, function (file, index) {
+                            return _c("tr", { key: index }, [
+                              _c("td", { staticClass: "text-center" }, [
+                                _vm._v(_vm._s(index + 1)),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", {
+                                staticClass: "text-center",
+                                domProps: { innerHTML: _vm._s(file.icon) },
+                              }),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-left" }, [
+                                _vm._v(_vm._s(file.file_name)),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c(
+                                  "a",
+                                  {
+                                    staticClass: "btn btn-sm btn-success",
+                                    attrs: {
+                                      href: file.file_path,
+                                      download: "",
+                                    },
+                                  },
+                                  [
+                                    _c("i", {
+                                      staticClass:
+                                        "ace-icon fa fa-download bigger-120",
+                                    }),
+                                  ]
+                                ),
+                              ]),
+                            ])
+                          }),
+                          0
+                        ),
+                      ]
+                    ),
+                  ])
+                : _vm._e(),
             ]),
           ]),
         ]
@@ -187049,6 +187450,22 @@ var staticRenderFns = [
       },
       [_c("b", [_vm._v("Carton Measurement")])]
     )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", [
+        _c("th", { staticClass: "text-center" }, [_vm._v("SL")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("File Type")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("File Name")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("Action")]),
+      ]),
+    ])
   },
 ]
 render._withStripped = true

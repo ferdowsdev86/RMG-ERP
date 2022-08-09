@@ -66,19 +66,25 @@
                                                 text-transform: capitalize;
                                             "
                                         >
-                                            Compliance Details Report
+                                            Document Management Report
                                         </h4>
                                         <div style="width:100%;text-align:right;">
+                                            <span style="background: #fc9e5b;
+                                                padding: 5px;
+                                                color: white;
+                                                font-weight: bold;font-size: 10px;" data-toggle="tooltip"
+                                            data-placement="top" title="Expire Within Next 15 Days"
+                                            data-original-title="Expire Within Next 15 Days">Expire Soon</span>
                                             <span style="background: red;
-padding: 5px;
-color: white;
-font-weight: bold;">Expire With In Next 15 Days</span>
+                                                padding: 5px;
+                                                color: white;
+                                                font-weight: bold;font-size: 10px;">Expired</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="report-section-fixed" v-on:scroll="onScroll" style="width:100%;">
-                                <table class="table table-bordered table-hover table-head" style="width:100%;" border="1" cellpadding="5">
+                                <table class="table table-bordered table-head" style="width:100%;" border="1" cellpadding="5">
                                     <tbody>
                                         <tr v-if="resultData.length === 0">
                                             <td colspan="4">
@@ -90,25 +96,89 @@ font-weight: bold;">Expire With In Next 15 Days</span>
                                         <template v-else>
                                             <template v-for="(unit, key) in resultData">
                                                 <tr :key="key">
-                                                    <td colspan="4" style="background-color: #6c757d !important;color:white;"><b>{{unit.unit_name}}</b></td>
+                                                    <td colspan="4" style="background-color: #00c6db !important;color:white;"><b>{{unit.unit_name}}</b></td>
                                                 </tr>
                                                 <template v-for="(sub_category,skey) in unit.sub_categories">
-                                                    <tr :key="skey">
+                                                    <tr :key="skey+key+unit.unit_name">
                                                         <td colspan="4"><b>Category: {{sub_category.name}}</b></td>
                                                     </tr>
-                                                    <tr :key="skey+'1'">
+                                                    <tr :key="skey+'1'+unit.unit_name">
                                                         <td style="text-align:center;"><b>SL</b></td>
                                                         <td style="text-align:left;"><b>Document Type</b></td>
                                                         <td style="text-align:center;"><b>Renewal Date</b></td>
-                                                        <td style="text-align:center;"><b>Expiry Date</b></td>
+                                                        <td style="text-align:center;"><b>Expire Date</b></td>
                                                     </tr>
+                                                    
                                                     <template v-for="(item, ikey) in sub_category.items">
-                                                        <tr :key="key+skey+ikey">
-                                                                <td style="text-align:center;">{{ ikey+1 }}</td>
-                                                                <td style="text-align:left;">{{ item.item_name }}</td>
-                                                                <td style="text-align:center;">{{ item.renewal_date }}</td>
-                                                                <td style="text-align:center;" :style="item.bg_color === true ? 'background:red;color:white;' : ''">{{ item.expiry_date }}</td>
-                                                        </tr>
+                                                        <!-- <accordion :key="ikey" class="mb-4">
+                                                            <template v-slot:title> -->
+                                                                <tr :key="key+skey+ikey+item.item_id" style="cursor:pointer;" @click="showDependentDcouments(item)">
+                                                                    <td style="text-align:center;position:relative;"><i data-toggle="tooltip"
+                                            data-placement="top"
+                                            title="Dependent Documents"
+                                            data-original-title="Dependent Documents" class="accordion-icon" :class="parseInt(item.total_dependencies) > 0  ? dependency_data.includes(item.item_id) ? 'fa fa-minus-square text-danger' : 'fa fa-plus-square text-primary' : ''"></i> {{ ikey+1 }}</td>
+                                                                    <td style="text-align:left;">{{ item.item_name }}</td>
+                                                                    <td style="text-align:center;">{{ item.renewal_date }}</td>
+                                                                    <td style="text-align:center;" :style="item.bg_color ? `background:${item.bg_color};color:white;` : ''">{{ item.expiry_date }}</td>
+                                                                </tr>
+                                                            <!-- </template>
+                                                            <template v-slot:content> -->
+                                                                <tr v-if="parseInt(item.total_dependencies) > 0 && dependency_data.includes(item.item_id)" :key="key+skey+ikey+`${item.item_id}`+6">
+                                                                    <td colspan="4" style="padding:0;">
+                                                                        <table class="table table-bordered" style="width:100%;margin:0;">
+                                                                            <tbody>
+                                                                                <tr><td colspan="4" style="background-color: #6c757d !important;color:white;"><b>{{ item.item_name }} Dependent Documents</b></td></tr>
+                                                                            </tbody>
+                                                                        </table>
+                                                                        <table class="table table-bordered" style="width:100%;margin:0;">
+                                                                            <tbody>
+                                                                                <template v-for="(dependency,i) in item.dependencies">
+                                                                                    <template v-if="parseInt(i) === 2">
+                                                                                        <tr :key="i">
+                                                                                            <td style="text-align:center;"><b>SL</b></td>
+                                                                                            <td style="text-align:left;"><b>Document Type</b></td>
+                                                                                            <td style="text-align:center;"><b>Renewal Date</b></td>
+                                                                                            <td style="text-align:center;"><b>Expiry Date</b></td>
+                                                                                        </tr>
+                                                                                        <template v-for="(ditem, k) in dependency">
+                                                                                            <tr :key="i+k">
+                                                                                                <td style="text-align:center;">{{ k+1 }}</td>
+                                                                                                <td style="text-align:left;">{{ ditem.name }}</td>
+                                                                                                <td style="text-align:center;">{{ ditem.renewal_date }}</td>
+                                                                                                <td style="text-align:center;" :style="ditem.bg_color ? `background:${ditem.bg_color};color:white;` : ''">{{ ditem.expiry_date }}</td>
+                                                                                            </tr>
+                                                                                        </template>
+                                                                                    </template>
+                                                                                </template>
+                                                                                <template v-for="(dependency,i) in item.dependencies">
+                                                                                    <template v-if="parseInt(i) === 1">
+                                                                                        <tr :key="i">
+                                                                                            <td style="text-align:center;"><b>SL</b></td>
+                                                                                            <td style="text-align:left;"><b>Type</b></td>
+                                                                                            <td style="text-align:center;"><b>Paid Date</b></td>
+                                                                                            <td style="text-align:center;"><b>Paid Amount</b></td>
+                                                                                        </tr>
+                                                                                        <template v-for="(ditem, k) in dependency">
+                                                                                            <tr :key="i+k">
+                                                                                                <td style="text-align:center;">{{ k+1 }}</td>
+                                                                                                <td style="text-align:left;">{{ ditem.name }}</td>
+                                                                                                <td style="text-align:center;">{{ ditem.paid_date }}</td>
+                                                                                                <td style="text-align:right;">{{ ditem.paid_amount }}</td>
+                                                                                            </tr>
+                                                                                        </template>
+                                                                                    </template>
+                                                                                </template>
+                                                                            </tbody>
+                                                                        </table>
+                                                                        <table class="table table-bordered" style="width:100%;margin:0;">
+                                                                            <tbody>
+                                                                                <tr><td colspan="4" style="background-color: #6c757d !important;color:white;padding: 15px;"></td></tr>
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </td>
+                                                                </tr>
+                                                            <!-- </template>
+                                                        </accordion> -->
                                                     </template>
                                                 </template>
                                             </template>
@@ -121,6 +191,7 @@ font-weight: bold;">Expire With In Next 15 Days</span>
                 </div>
             </div>
         </div>
+
     </div>
 </template>
 <script>
@@ -131,6 +202,7 @@ export default {
         return {
             base_url: window.location.origin,
             loader: true,
+            dependencyModal: false,
             resultData: [],
             getData: [],
             sort: {
@@ -143,6 +215,9 @@ export default {
             dataLimit: 100,
             clientHeight: 0,
             urldata: "",
+            item: "",
+            unit: "",
+            dependency_data: [],
         };
     },
     props: ["attributes", "fields"],
@@ -332,6 +407,19 @@ export default {
             print.render(document.getElementById("printArea"));
         },
 
+        showDependentDcouments(item)
+        {
+            if(this.dependency_data.includes(item.item_id))
+            {
+                const index = this.dependency_data.indexOf(item.item_id);
+                if (index > -1) { // only splice array when item is found
+                    this.dependency_data.splice(index, 1); // 2nd parameter means remove one item only
+                }
+            }else{
+                this.dependency_data.push(item.item_id);
+            }
+        }
+
     },
     mounted() {
         this.loader = true;
@@ -424,5 +512,11 @@ export default {
     align-items: center;
     border-radius: 0 6px 6px 0;
     color: white;
+}
+.accordion-icon{
+    position: absolute;
+left: 10px;
+top: 6px;
+font-size: 15px;
 }
 </style>

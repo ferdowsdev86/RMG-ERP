@@ -1,7 +1,6 @@
 <template>
-    <div class="row">
-        
-        <!--Add Ud Modal Start -->
+  <div class="row">
+    <!--Add Ud Modal Start -->
     <div
       class="modal right fade"
       id="billOfDraftModal"
@@ -26,7 +25,9 @@
             <h6
               class="modal-title right-modal-title text-center"
               id="modal-title-right-group"
-            >Export Document</h6>
+            >
+              Export Document
+            </h6>
             <div class="form-group has-float-label select-search-group">
               <!-- search code will be added here-->
             </div>
@@ -46,208 +47,669 @@
               class="modal-content-result content-result"
               id="body_result_section"
             >
-              <div class="panel">
-                <div class="panel-body">
-                  <div class="row" >
+              <div class="panel" id="printArea">
+                <div class="panel-body pb-left-1 pb-right-1">
+                  <div class="row">
                     <div class="col">
                       <div class="row">
-                        <div class="col b-1" style="text-align: center;">
+                        <div class="col b-1" style="text-align: center">
                           <h4>BILL OF LADING</h4>
                         </div>
                       </div>
-                      <div class="row">
-                        <div class="col-5" >
+                      <div class="row b-left-right-bottom-1">
+                        <div class="col-5 b-right-1">
                           <div class="row">
                             <div class="col">
                               <div class="row">
-                                <div class="col b-1">
-                                    <h6 class=""> SHIPPER: (FULL NAME & ADDRESS)</h6>
+                                <div class="col b-bottom-1">
+                                  <p class="">
+                                    SHIPPER: (FULL NAME & ADDRESS)
+                                  </p>
                                 </div>
                               </div>
                               <div class="row">
-                                <div class="col b-1">
-                                  <h6>CUTTING EDGE INDUSTRIES LTD.</h6>
-                                  <p>1612, DAKHIN  SALNA, SALNA BAZAR,</p>
-                                  <p>GAZIPUR SADAR, </p>
-                                  <p>GAZIPUR, BANGLADESH</p>
+                                <div class="col b-bottom-1">
+                                  <h6>{{ item.hr_unit_name }}</h6>
+                                  <p>{{ item.hr_unit_address }}</p>
                                 </div>
                               </div>
                               <div class="row">
-                                <div class="col b-1">
-                                  <h6> CONSIGNEE: (FULL NAME & ADDRESS)</h6>
+                                <div class="col b-bottom-1">
+                                  <p>CONSIGNEE: (FULL NAME & ADDRESS)</p>
                                 </div>
                               </div>
                               <div class="row">
-                                <div class="col b-1">
+                                <div class="col b-bottom-1">
                                   <p>TO THE ORDER OF:</p>
-                                  <p >THE HSBC LTD, LEVEL 12, SHANTA WESTERN TOWER TEJGAON I/A, DHAKA-1208,</p>
+                                  <p>
+                                    THE HSBC LTD, LEVEL 12, SHANTA WESTERN TOWER
+                                    TEJGAON I/A, DHAKA-1208,
+                                  </p>
                                   <p>BANGLADESH</p>
                                 </div>
                               </div>
                               <div class="row">
-                                <div class="col b-1">
-                                    <h6> NOTIFY PARTY: (FULL NAME & ADDRESS / TEL / FAX NO.)</h6>
+                                <div class="col b-bottom-1">
+                                  <p>
+                                    NOTIFY PARTY: (FULL NAME & ADDRESS / TEL /
+                                    FAX NO.)
+                                  </p>
                                 </div>
                               </div>
                               <div class="row">
-                                <div class="col b-1">
-                                  <p>LSCETB</p>
-                                  <p>LEVI STRAUSS & CO. (CANADA) INC.</p>
-                                  <p>90 CLAIREVILLE DRIV</p>
-                                  <p>ETOBICOKE ON CANADA M9W 5Y1.</p>
+                                <div class="col">
+                                  <p class="text-uppercase">LSCETB</p>
+                                  <p class="text-uppercase">{{item.b_name}} ({{item.cnt_name}}) </p>
+                                  <p class="text-uppercase">{{item.road}} {{item.address}}</p>
+                                  <p class="text-uppercase">{{item.address}} {{item.zip}}</p>
+                                  <p class="text-uppercase">{{item.cnt_name}}</p>
                                 </div>
                               </div>
-                             
                             </div>
                           </div>
                         </div>
-                        <div class="col-2" >
-                          
-                        </div>
-                        <div class="col-5" >
+                        <div class="col-2"></div>
+                        <div class="col-5 b-left-1">
                           <div class="row">
                             <div class="col">
                               <div class="row">
-                                <div class="col b-1">
-                                    <h6 class=""> CARRIER BL NO: </h6>
+                                <div class="col b-bottom-1">
+                                  <p class="">CARRIER BL NO:</p>
+                                </div>
+                              </div>
+                              <div class="row print-height-30">
+                                <div class="col b-bottom-1"></div>
+                              </div>
+                              <div class="row">
+                                <div class="col b-bottom-1">
+                                  <p>EXPORT REFERENCES:</p>
                                 </div>
                               </div>
                               <div class="row">
-                                <div class="col b-1">
-                                  
+                                <div class="col b-bottom-1">
+                                  <table>
+                                    <tbody>
+                                      <tr>
+                                        <td>INV NO:</td>
+                                        <td>
+                                          &nbsp;&nbsp;&nbsp;{{
+                                            item.invoice_no
+                                          }}
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td>INVOICE DATE:</td>
+                                        <td>
+                                          &nbsp;&nbsp;&nbsp;{{
+                                            item.invoice_date
+                                          }}
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td>EXP NO:</td>
+                                        <td>
+                                          &nbsp;&nbsp;&nbsp;{{ item.exp_no }}
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td>EXP DATE:</td>
+                                        <td>
+                                          &nbsp;&nbsp;&nbsp;{{ item.exp_date }}
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td>CONT NO:</td>
+                                        <td>
+                                          &nbsp;&nbsp;&nbsp;{{
+                                            item.lc_contract_no
+                                          }}
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td>CONT DATE:</td>
+                                        <td>
+                                          &nbsp;&nbsp;&nbsp;{{
+                                            item.contract_issue_date
+                                          }}
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td>SHIPPING BILL NO:</td>
+                                        <td>
+                                          &nbsp;&nbsp;&nbsp;{{
+                                            item.shipping_bill_no
+                                          }}
+                                        </td>
+                                      </tr>
+                                      <tr>
+                                        <td>SHIPPING BILL DATE:</td>
+                                        <td>
+                                          &nbsp;&nbsp;&nbsp;{{
+                                            item.shipping_bill_date
+                                          }}
+                                        </td>
+                                      </tr>
+                                    </tbody>
+                                  </table>
                                 </div>
                               </div>
-                              <div class="row">
-                                <div class="col b-1">
-                                  <h6> CONSIGNEE: (FULL NAME & ADDRESS)</h6>
+                              <div class="row print-height-15">
+                                <div class="col b-bottom-1"></div>
+                              </div>
+                              <div class="row" v-for="(notify,k) in item.notify_party" :key="k">
+                                <div class="col">
+                                  <div class="row b-bottom-1">
+                                    <div class="col">
+                                      <p >
+                                    ALSO NOTIFY PARTY {{k+1}}: (FULL NAME & ADDRESS /
+                                    TEL / FAX NO.)
+                                  </p>
+                                    </div>
+                                  </div>
+                                  <div class="row " :class="[k != item.notify_party.length - 1 ? 'b-bottom-1' : '']">
+                                    <div class="col">
+                                      <p class="text-uppercase">EXPMSU</p>
+                                      <p class="text-uppercase">{{notify.name}}</p>
+                                      <p class="text-uppercase">{{notify.contact_no}}</p>
+                                      <p class="text-uppercase">{{notify.address}}</p>
+                                      <p class="text-uppercase">{{notify.cnt_name}}</p>
+                                      
+                                    </div>
+                                  </div>
                                 </div>
                               </div>
-                              <div class="row">
-                                <div class="col b-1">
-                                  <p>TO THE ORDER OF:</p>
-                                  <p >THE HSBC LTD, LEVEL 12, SHANTA WESTERN TOWER TEJGAON I/A, DHAKA-1208,</p>
-                                  <p>BANGLADESH</p>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col b-1">
-                                    <h6> NOTIFY PARTY: (FULL NAME & ADDRESS / TEL / FAX NO.)</h6>
-                                </div>
-                              </div>
-                              <div class="row">
-                                <div class="col b-1">
-                                  <p>LSCETB</p>
-                                  <p>LEVI STRAUSS & CO. (CANADA) INC.</p>
-                                  <p>90 CLAIREVILLE DRIV</p>
-                                  <p>ETOBICOKE ON CANADA M9W 5Y1.</p>
-                                </div>
-                              </div>
-                             
                             </div>
                           </div>
                         </div>
                       </div>
-                      <div class="row">
-                        
+                      <div class="row b-left-right-bottom-1">
+                        <div class="col-4 b-right-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-bottom-1">
+                                  <h6 class="">PRE-CARRIGE BY:</h6>
+                                  <h6 class="text-uppercase">{{item.vessel_name}}</h6>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col b-bottom-1">
+                                  <h6>OCEAN VESSEL / VOYAGE NO:</h6>
+                                  <h6 class="text-uppercase">{{item.voyage}}</h6>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col ">
+                                  <h6>PORT OF DISCHARGE:</h6>
+                                  <h6> </h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-4 b-right-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-bottom-1">
+                                  <h6>PLACE OF RECEIPT:</h6>
+                                  <h6 v-if="item.ship_mode_id == 2">CHITTAGONG</h6>
+                                  <h6 v-else class="height-18-px p-height-14-px"></h6>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col b-bottom-1">
+                                  <h6>PORT OF LOADING:</h6>
+                                  <h6 v-if="item.ship_mode_id == 2">CHITTAGONG</h6>
+                                  <h6 v-else class="height-18-px p-height-13-px"> </h6>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col">
+                                  <h6>PLACE OF DELIVERY:</h6>
+                                  <h6 class="text-uppercase">{{item.port_name}}, {{item.cnt_name}}</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-4">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-bottom-1">
+                                  <h6 class="">SPECIAL INSTRUCTION</h6>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col">
+                                  <p class="text-uppercase">
+                                    THIS B/L IS ISSUED FOR SHIPMENTS UNDER FCR
+                                    NO. {{item.fcr_no}} ISSUED BY {{item.ship_company_name}}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row b-left-right-bottom-1">
+                        <div class="col-4">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-right-1">
+                                  <h6 class="">SHIPPING MARK</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-right-1">
+                                  <h6>QUANTITY</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-5">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-right-1">
+                                  <h6 class="">DESCRIPTION OF GOODS</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-right-1">
+                                  <h6 class="">(KGS)</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col">
+                                  <h6 class="">(CBM)</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        class="row b-left-right-bottom-1"
+                        style="min-height: 250px"
+                      >
+                        <div class="col-4 b-right-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col">
+                                  <h6 class="">MAIN MARK:</h6>
+                                  <h6 class="">LSCI</h6>
+                                  <h6 class="text-uppercase">{{item.port_name}}</h6>
+                                  <h6 class="">C/NO:</h6>
+                                  <h6 class="">MADE IN BANGLADESH</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-1 b-right-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col">
+                                  <h6>{{ this.total_carton }} CTNS</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-5 b-right-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col">
+                                  <h6 class="">
+                                    {{ item.garment_description }}
+                                  </h6>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col p-0">
+                                  <table
+                                    class="table table-borderless"
+                                    style="width: 100%"
+                                  >
+                                    <thead>
+                                      <tr>
+                                        <th>MATERIAL</th>
+                                        <th>PO NO</th>
+                                        <th>QTY</th>
+                                        <th>CARTONS</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      <tr v-for="po in item.po_info">
+                                        <td>{{ po.material }}</td>
+                                        <td>{{ po.po_no }}</td>
+                                        <td>{{ po.po_qty }} PCS</td>
+                                        <td>{{ po.cartons }} CTNS</td>
+                                      </tr>
+                                    </tbody>
+                                  </table>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col">
+                                  <h6 class="">Stuffing location:</h6>
+                                  <h6 class="">
+                                    SAPL (SUMMIT ALLIANCE PORT LIMITED)
+                                  </h6>
+                                  <h6 class="">Kathghar, South Patenga</h6>
+                                  <h6 class="">Chittangong-4222, Bangladesh</h6>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col">
+                                  <h6 class="">HS CODE: {{ item.hs_code }}</h6>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col">
+                                  <h6 class="">CUSTOM CODE: 301</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-1 b-right-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col">
+                                  <h6 class="">{{this.net_net_weight}}</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col">
+                                  <h6 class="">{{this.cbm}}</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row b-left-right-bottom-1">
+                        <div class="col-4">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-right-1">
+                                  <h6 class="">CONTAINER NO</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-2">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-right-1">
+                                  <h6>SIZE</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-2">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-right-1">
+                                  <h6 class="">SEAL NO</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-2">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-right-1">
+                                  <h6 class="">QUANTITY</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col b-right-1">
+                                  <h6 class="">(KGS)</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-1">
+                          <div class="row">
+                            <div class="col">
+                              <div class="row">
+                                <div class="col">
+                                  <h6 class="">(CBM)</h6>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row b-left-right-bottom-1 print-height-40">
+                        <div class="col-4 b-right-1">
+                          <div class="row">
+                            <div class="col"></div>
+                          </div>
+                        </div>
+                        <div class="col-2 b-right-1">
+                          <div class="row">
+                            <div class="col"></div>
+                          </div>
+                        </div>
+                        <div class="col-2 b-right-1">
+                          <div class="row">
+                            <div class="col"></div>
+                          </div>
+                        </div>
+                        <div class="col-2 b-right-1">
+                          <div class="row">
+                            <div class="col"></div>
+                          </div>
+                        </div>
+                        <div class="col-1 b-right-1">
+                          <div class="row">
+                            <div class="col">
+                              <h6>{{this.net_net_weight}}</h6>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-1">
+                          <div class="row">
+                            <div class="col">
+                              <h6>{{this.cbm}}</h6>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row b-left-right-bottom-1">
+                        <div class="col">
+                          <h6 class="text-center">FREIGHT: PREPAID</h6>
+                        </div>
+                      </div>
+                      <div class="row b-left-right-bottom-1">
+                        <div class="col">
+                          <h6 class="text-center">ORIGINAL B/L ISSUE</h6>
+                          <h6 class="text-center">3 (THREE)</h6>
+                        </div>
+                      </div>
+                      <div class="row b-left-right-bottom-1">
+                        <div class="col">
+                          <h6 class="">SHIPPED ON BOARD</h6>
+                        </div>
                       </div>
                     </div>
-                                       
                   </div>
                 </div>
-            <!-- /.end panel body -->
-            </div>
-
-
+                <!-- /.end panel body -->
+              </div>
             </div>
           </div>
           <div class="modal-footer">
-              <a
-                class="prev_btn btn btn-danger btn-sm"
-                data-toggle="tooltip"
-                data-dismiss="modal"
-                @click="$emit('hideModal')"
-                ><i class="las la-times"></i> Cancel
-              </a>
-              <button type="button"
-                                class="btn btn-primary btn-sm"
-                                @click="update()" tabindex="0">
-              <i class="fa fa-save"></i> Update
-              </button> 
+            <a
+              class="prev_btn btn btn-danger btn-sm"
+              data-toggle="tooltip"
+              data-dismiss="modal"
+              @click="$emit('hideModal')"
+              ><i class="las la-times"></i> Cancel
+            </a>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              @click="printFunction()"
+              tabindex="0"
+            >
+              <i class="fa fa-print"></i> Print
+            </button>
           </div>
         </div>
       </div>
     </div>
     <!--Add Ud Modal End -->
-    
-
-
-
-    </div>
+  </div>
 </template>
 
 <script>
 export default {
-    name: "CustomInfoForm",
-    data() {
-        return {
-            filterFileNo: "",
-            search: "",
-                        
-        };
-    },
+  name: "CustomInfoForm",
+  data() {
+    return {
+      filterFileNo: "",
+      total_carton: "",
+      net_net_weight: "",
+      cbm: "",
+      search: "",
+    };
+  },
 
-    props: ["item"],
+  props: ["item"],
 
-    mounted() {
-        // console.log(this.item);
-        $("#billOfDraftModal").modal("show");
-        
+  mounted() {
+    setTimeout(() => {
+      this.calculateTotalCartons();
+    }, 1000);
+    $("#billOfDraftModal").modal("show");
+  },
+  created() {},
+  computed: {},
+  methods: {
+    printFunction() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [
+          base_url + "/assets/css/bootstrap-5-2-0.css",
+          base_url + "/assets/css/print/commercial/bill-of-draft.css",
+        ],
+      });
+
+      print.render(document.getElementById("printArea"));
+
+      // window.print(document.getElementById("printArea"));
     },
-    created() {
+    calculateTotalCartons() {
+      let sum_carton_value = 0;
+      let sum_weight_value = 0;
+      let sum_cbm_value = 0;
+      if (typeof this.item.po_info !== 'undefined') {
+          Object.values(this.item.po_info).forEach((item) => {
+            sum_carton_value += item.cartons ? parseInt(item.cartons) : 0;
+
+          });
+          Object.values(this.item.po_info).forEach((item) => {
+              sum_weight_value += item.net_net_weight ? parseFloat(item.net_net_weight) : 0;
+
+          });
+          Object.values(this.item.po_info).forEach((item) => {
+              sum_cbm_value += item.cbm ? parseFloat(item.cbm) : 0;
+
+          });
+      }
       
-      
-    },
-    computed: {
-        
-    },
-    methods: {
-      update(){
-            
-            try{
-                axios.patch('/commercial/export/export-document/'+this.fields.export_master_id, this.fields)
-
-                .then(response => {
-                        // console.log(response.data);
-                        if(response.data.type === 'success'){
-                           
-                            $("#billOfDraftModal").modal("hide");
-                            this.$emit('hideModal');
-                            this.$emit('getData',response.data.value)
-                            
-                        }
-                        
-                        $.notify(response.data.message, response.data.type);
-                    })
-            } catch (e){
-                console.log(e)
-                $.notify(response.data.message, response.data.type);
-            }
-        },
-        setImportFromEpz(){
-          if(this.import_fabric_from_epz){
-              this.fields.import_from_epz = 0;
-          }else{
-            this.fields.import_from_epz = 1;
-          }
-        }
-        
+      this.total_carton = sum_carton_value;
+      this.net_net_weight = sum_weight_value;
+      this.cbm = sum_cbm_value;
     },
     
+  },
 };
 </script>
 
 <style scoped>
-.b-1{
+.b-1 {
   border: 1px solid #000;
 }
+.b-left-1 {
+  border-left: 1px solid #000;
+}
+
+.b-right-1 {
+  border-right: 1px solid #000 !important;
+}
+.b-bottom-1 {
+  border-bottom: 1px solid #000 !important;
+}
+.b-right-bottom-1 {
+  border-right: 1px solid #000 !important;
+  border-bottom: 1px solid #000 !important;
+}
+
+.b-left-right-bottom-1 {
+  border-left: 1px solid #000 !important;
+  border-right: 1px solid #000 !important;
+  border-bottom: 1px solid #000 !important;
+}
+
+.height-18-px{
+  height:18px !important;
+}
+
+.modal-footer{
+        position: sticky;
+        bottom: 0;
+        background-color: inherit; /* [1] */
+        z-index: 1055; /* [2] */
+    }
 </style>

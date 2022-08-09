@@ -1,5 +1,5 @@
-@extends('commercial.layout')
-@section('title', 'Packing List')
+@extends('production.layout')
+@section('title', 'Packing Entry')
 @section('main-content')
     <div class="main-content">
         <div class="main-content-inner">
@@ -15,11 +15,11 @@
                     <li>
                         <a href="#">Packing</a>
                     </li>
-                    <li class="active">List</li>
+                    <li class="active">Entry</li>
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            <packing-list :data="{{ json_encode($data) }}"/>
+            <packing-entry :data="{{ json_encode($data) }}"/>
         </div>
     </div><!--main-content-->
 @endsection

@@ -1,0 +1,99 @@
+.print-bottom-part {
+    position: fixed;
+    bottom: 0;
+    width: inherit;
+}
+.container {
+    padding: 25px;
+}
+* {
+    font-family: Poppins, sans-serif;
+    font-weight: 500;
+    margin: 0;
+    line-height: 1.5;
+    font-size: 7px;
+}
+
+.print_footer_address{
+    display: block;
+}
+.text-110{
+    font-weight: bold;
+}
+
+
+@page
+        {
+            size: auto;   /* auto is the initial value */
+
+            /* this affects the margin in the printer settings */
+            margin: 25mm 15mm 15mm 15mm;
+        }
+        
+@media print {
+
+    
+    .b-1{
+        border: 1px solid #000 !important;
+      }
+      .b-left-1{
+        border-left: 1px solid #000 !important;
+      }
+      
+      .b-right-1{
+        border-right:1px solid #000 !important;
+      }
+      .b-bottom-1{
+        border-bottom:1px solid #000 !important;
+      }
+      .b-right-bottom-1{
+        border-right:1px solid #000 !important;
+        border-bottom:1px solid #000 !important;
+      }
+      
+      .b-left-right-bottom-1{
+        border-left:1px solid #000 !important;
+        border-right:1px solid #000 !important;
+        border-bottom:1px solid #000 !important;
+      }
+    
+    h6{
+        font-size: 7pt;
+        padding: 1px;
+        color:#000 !important;
+    }
+    h4{
+        padding:5px !important;
+        color:#000 !important;
+    }
+    td,p{
+        padding-left:2px !important;
+        color:#000 !important;
+        font-size: 8px !important;
+    }
+    .print-height-40{
+        height:40px !important;
+    }
+    .print-height-30{
+        height:30px !important;
+    }
+    .print-height-15{
+        height:15px !important;
+    }
+    .pb-left-1{
+        border-left:1px solid #000 !important;
+    } 
+    .pb-right-1{
+        border-right:1px solid #000 !important;
+    }
+    .p-height-14-px{
+        height:14px !important;
+    }
+      
+    .p-height-13-px{
+    height:12px !important;
+    }  
+    
+
+
+}

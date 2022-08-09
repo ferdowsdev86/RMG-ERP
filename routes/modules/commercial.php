@@ -129,19 +129,37 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::group(['prefix' => 'export-entry'], function(){
 			Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
 			Route::get('file_information/{file_id}', 'ExportEntry\ExportEntryController@file_information');
-			Route::get('hs-code-list/{search_text}', 'ExportEntry\ExportEntryController@hs_code_list');
+			Route::get('notify-party-list/{country_id}/{buyer_id}', 'ExportEntry\ExportEntryController@notify_party_list');
+			Route::post('store', 'ExportEntry\ExportEntryController@store');
+			Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');
+			Route::put('update/{id}', 'ExportEntry\ExportEntryController@update');
+			Route::get('show/{id}', 'ExportEntry\ExportEntryController@show');
 
 
 		});
-		Route::resource('export-document', 'ExportDocument\ExportDocumentController');
-        Route::group(['namespace' => 'Packing'], function(){
-            Route::resource('packing', PackingController::class);
-            Route::get('getPackingPoData', 'PackingController@getPoData');
+
+		// Route::resource('export-document', 'ExportDocument\ExportDocumentController');
+		Route::group(['prefix' => 'export-document','namespace' => 'ExportDocument'], function(){
+			Route::resource('/', 'ExportDocumentController');
+			Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
 
 
         });
 
+        // Route::group(['namespace' => 'Packing'], function(){
+        //     Route::resource('packing', PackingController::class);
+        //   Route::get('getPackingPoData', 'PackingController@getPoData');
+        // });
+
+		Route::group(['namespace' => 'VesselBooking'], function(){
+            Route::resource('vessel_booking', VesselBookingController::class);
+			Route::get('get_po_data','VesselBookingController@getPoData');
+        });
+
+
+
 	});
+
 
 
 

@@ -1,576 +1,244 @@
 <template>
     <div class="row">
-        <div class="col-sm-5">
+        
+        <div class="col-md-12">
             <div class="panel panel-info">
-                <div class="panel-heading">
-                    <h6>Item</h6>
+                <div class="col-md-12 text-right">
+                    <button class="btn btn-primary btn-sm" @click="addItem"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
-                <div class="panel-body">
-                    <div class="row">
-                        <div class="col">
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <v-select
-                                    v-model="fields.sub_category"
-                                    :options="sub_category"
-                                    label="sub_category_name"
-                                    :reduce="(sub_category) => sub_category.id"
-                                    placeholder="Select Sub Category"
-                                >
-                                    <template
-                                        slot="option.id"
-                                        slot-scope="option"
-                                    >
-                                        <div
-                                            style="
-                                                display: flex;
-                                                align-items: baseline;
-                                            "
-                                        >
-                                            <p>{{ option.sub_category }}</p>
-                                        </div>
-                                    </template>
-                                </v-select>
-                                <label for="sub_category">Sub Category </label>
-                            </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <input
-                                    type="text"
-                                    id="item_name"
-                                    placeholder="Enter Item Name"
-                                    class="form-control"
-                                    v-model="fields.name"
-                                    autocomplete="off"
-                                    required
-                                />
-                                <label for="item_name"> Item Name </label>
-                            </div>
-
-                            <div class="form-group has-float-label">
-                                <input
-                                    type="text"
-                                    id="description"
-                                    placeholder="Enter Description"
-                                    class="form-control"
-                                    v-model="fields.description"
-                                    autocomplete="off"
-                                />
-                                <label for="description"> Description </label>
-                            </div>
-                            <div class="form-group">
-                                <button
-                                    class="btn btn-outline-success pull-right"
-                                    @click="save"
-                                >
-                                    <i class="fa fa-save"></i> Save
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-7">
-            <div class="panel panel-info">
                 <v-app>
                     <v-main>
                         <!-- <v-container> -->
                         <v-row>
                             <v-col>
                                 <!-- <v-card> -->
+                                    <div class="panel-heading">
+                                        <v-card-title class="custom-header">
+                                            Item List
+                                            <v-spacer></v-spacer>
+                                            <v-text-field class="search-modify"
+                                                v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
+                                            ></v-text-field>
+                                        </v-card-title>
+                                    </div>
 
-                                <div class="panel-heading">
-                                    <v-card-title class="custom-header">
-                                        Item List
-                                        <v-spacer></v-spacer>
-                                        <v-text-field
-                                            class="search-modify"
-                                            v-model="search"
-                                            append-icon="mdi-magnify"
-                                            label="Search"
-                                            single-line
-                                            hide-details
-                                        ></v-text-field>
-                                    </v-card-title>
-                                </div>
+                                    <div class="panel-body ">
 
-                                <div class="panel-body">
-                                    <v-data-table
+                                        <v-data-table
                                         :headers="headers"
                                         :items="filteredData"
-                                        :items-per-page="5"
+                                        :items-per-page="15"
                                         :search="search"
                                         class="elevation-2"
-                                    >
-                                        <template
-                                            v-slot:header.sub_category.name="{
-                                                header,
-                                            }"
                                         >
-                                            {{ header.text }}
-                                            <v-menu
-                                                offset-y
-                                                :close-on-content-click="false"
-                                            >
-                                                <template
-                                                    v-slot:activator="{
-                                                        on,
-                                                        attrs,
-                                                    }"
-                                                >
-                                                    <v-btn
-                                                        icon
-                                                        v-bind="attrs"
-                                                        v-on="on"
-                                                    >
-                                                        <v-icon
-                                                            small
-                                                            :color="
-                                                                filterSubCategoryInput
-                                                                    ? '#089bab'
-                                                                    : ''
-                                                            "
-                                                        >
-                                                            mdi-filter
-                                                        </v-icon>
+
+                                            <template v-slot:header.name="{ header }">
+                                                {{ header.text }}
+                                                <v-menu offset-y :close-on-content-click="false">
+                                                <template v-slot:activator="{ on, attrs }">
+                                                    <v-btn icon v-bind="attrs" v-on="on">
+                                                    <v-icon small :color="filterItemNameInput ? '#089bab' : ''">
+                                                        mdi-filter
+                                                    </v-icon>
                                                     </v-btn>
                                                 </template>
-                                                <div
-                                                    style="
-                                                        background-color: white;
-                                                        width: 280px;
-                                                    "
-                                                >
+                                                <div style="background-color: white; width: 280px">
                                                     <v-text-field
-                                                        v-model="
-                                                            filterSubCategoryInput
-                                                        "
-                                                        autofocus
-                                                        class="pa-4"
-                                                        type="text"
-                                                        label="Enter the search term"
+                                                    v-model="filterItemNameInput"
+                                                    autofocus
+                                                    class="pa-4"
+                                                    type="text"
+                                                    label="Enter the search term"
                                                     ></v-text-field>
                                                     <v-btn
-                                                        @click="
-                                                            filterSubCategoryInput =
-                                                                ''
-                                                        "
-                                                        small
-                                                        text
-                                                        color="primary"
-                                                        class="ml-2 mb-2"
-                                                        >Clean</v-btn
-                                                    >
+                                                    @click="filterItemNameInput = ''"
+                                                    small
+                                                    text
+                                                    color="primary"
+                                                    class="ml-2 mb-2"
+                                                    >Clean</v-btn>
                                                 </div>
-                                            </v-menu>
-                                        </template>
+                                                </v-menu>
+                                            </template>
 
-                                        <template
-                                            v-slot:header.item_name="{ header }"
-                                        >
-                                            {{ header.text }}
-                                            <v-menu
-                                                offset-y
-                                                :close-on-content-click="false"
-                                            >
-                                                <template
-                                                    v-slot:activator="{
-                                                        on,
-                                                        attrs,
-                                                    }"
-                                                >
-                                                    <v-btn
-                                                        icon
-                                                        v-bind="attrs"
-                                                        v-on="on"
-                                                    >
-                                                        <v-icon
-                                                            small
-                                                            :color="
-                                                                filterItemNameInput
-                                                                    ? '#089bab'
-                                                                    : ''
-                                                            "
-                                                        >
-                                                            mdi-filter
-                                                        </v-icon>
+                                            <template v-slot:header.sub_category_name="{ header }">
+                                                {{ header.text }}
+                                                <v-menu offset-y :close-on-content-click="false">
+                                                <template v-slot:activator="{ on, attrs }">
+                                                    <v-btn icon v-bind="attrs" v-on="on">
+                                                    <v-icon small :color="filterSubCategoryInput ? '#089bab' : ''">
+                                                        mdi-filter
+                                                    </v-icon>
                                                     </v-btn>
                                                 </template>
-                                                <div
-                                                    style="
-                                                        background-color: white;
-                                                        width: 280px;
-                                                    "
-                                                >
+                                                <div style="background-color: white; width: 280px">
                                                     <v-text-field
-                                                        v-model="
-                                                            filterItemNameInput
-                                                        "
-                                                        autofocus
-                                                        class="pa-4"
-                                                        type="text"
-                                                        label="Enter the search term"
+                                                    v-model="filterSubCategoryInput"
+                                                    autofocus
+                                                    class="pa-4"
+                                                    type="text"
+                                                    label="Enter the search term"
                                                     ></v-text-field>
                                                     <v-btn
-                                                        @click="
-                                                            filterItemNameInput =
-                                                                ''
-                                                        "
-                                                        small
-                                                        text
-                                                        color="primary"
-                                                        class="ml-2 mb-2"
-                                                        >Clean</v-btn
-                                                    >
+                                                    @click="filterSubCategoryInput = ''"
+                                                    small
+                                                    text
+                                                    color="primary"
+                                                    class="ml-2 mb-2"
+                                                    >Clean</v-btn>
                                                 </div>
-                                            </v-menu>
-                                        </template>
+                                                </v-menu>
+                                            </template>
 
-                                        <template
-                                            v-slot:header.description="{
-                                                header,
-                                            }"
-                                        >
-                                            {{ header.text }}
-                                            <v-menu
-                                                offset-y
-                                                :close-on-content-click="false"
-                                            >
-                                                <template
-                                                    v-slot:activator="{
-                                                        on,
-                                                        attrs,
-                                                    }"
-                                                >
-                                                    <v-btn
-                                                        icon
-                                                        v-bind="attrs"
-                                                        v-on="on"
-                                                    >
-                                                        <v-icon
-                                                            small
-                                                            :color="
-                                                                filterDescriptionInput
-                                                                    ? '#089bab'
-                                                                    : ''
-                                                            "
-                                                        >
-                                                            mdi-filter
-                                                        </v-icon>
-                                                    </v-btn>
-                                                </template>
-                                                <div
-                                                    style="
-                                                        background-color: white;
-                                                        width: 280px;
-                                                    "
-                                                >
-                                                    <v-text-field
-                                                        v-model="
-                                                            filterDescriptionInput
-                                                        "
-                                                        autofocus
-                                                        class="pa-4"
-                                                        type="text"
-                                                        label="Enter the search term"
-                                                    ></v-text-field>
-                                                    <v-btn
-                                                        @click="
-                                                            filterDescriptionInput =
-                                                                ''
-                                                        "
-                                                        small
-                                                        text
-                                                        color="primary"
-                                                        class="ml-2 mb-2"
-                                                        >Clean</v-btn
-                                                    >
-                                                </div>
-                                            </v-menu>
-                                        </template>
-                                        <template #item.index="{ item }">
-                                            {{ tableData.indexOf(item) + 1 }}
-                                        </template>
-                                        <template
-                                            v-slot:item.actions="{ item }"
-                                        >
-                                            <a
-                                                type="button"
-                                                class="btn btn-xs btn-primary text-white article-update"
-                                                @click="
-                                                    editItem(
-                                                        item,
-                                                        tableData.indexOf(item)
-                                                    )
-                                                "
-                                                ><i
-                                                    class="ace-icon fa fa-pencil bigger-120"
-                                                ></i
-                                            ></a>
-                                            <a
-                                                class="btn btn-xs btn-danger text-white"
-                                                @click="
-                                                    deleteItem(
-                                                        item,
-                                                        tableData.indexOf(item)
-                                                    )
-                                                "
-                                                ><i class="fa fa-trash"></i
-                                            ></a>
-                                        </template>
-                                    </v-data-table>
-                                </div>
-
+                                            <template #item.index="{ item }">
+                                                {{ tableData.indexOf(item) +1 }}
+                                            </template>
+                                            <template v-slot:item.actions="{ item }">
+                                                    <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="editItem(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                                    <a  class='btn btn-xs btn-danger text-white' @click="deleteItem(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+                                            </template>
+                                        </v-data-table>
+                                    </div>
                                 <!-- </v-card> -->
                             </v-col>
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
-                    <!-- export button -->
-                    <div class="table-footer-prepend d-flex pl-2 align-center">
-
-                    </div>
-                    <!-- export button -->
                 </v-app>
             </div>
         </div>
-        <!-- edit-modal -->
-        <v-row justify="center">
-            <v-dialog v-model="dialog" persistent max-width="500px">
-                <v-card>
-                    <v-card-title class="modal-card-title">
-                        <h6 class="font-weight-bold modal-h4 text-center">
-                            Edit Item Information
-                        </h6>
-                    </v-card-title>
+        <!-- modal -->
 
-                    <v-card-text class="card-padding">
-                        <v-container>
-                            <div class="col">
-                                <div
-                                    class="form-group has-required has-float-label"
-                                >
-                                    <v-select
-                                        v-model="fieldsEdit.sub_category"
-                                        :options="sub_category"
-                                        label="sub_category_name"
-                                        :reduce="
-                                            (sub_category) => sub_category.id
-                                        "
-                                        placeholder="Select Sub Category"
-                                    >
-                                        <template
-                                            slot="option.id"
-                                            slot-scope="option"
-                                        >
-                                            <div
-                                                style="
-                                                    display: flex;
-                                                    align-items: baseline;
-                                                "
-                                            >
-                                                <p>{{ option.sub_category }}</p>
-                                            </div>
-                                        </template>
-                                    </v-select>
-                                    <label for="sub_category"
-                                        >Sub Category
-                                    </label>
-                                </div>
-                                <div
-                                    class="form-group has-required has-float-label"
-                                >
-                                    <input
-                                        type="text"
-                                        id="item_name"
-                                        placeholder="Enter Item Name"
-                                        class="form-control"
-                                        v-model="fieldsEdit.name"
-                                        autocomplete="off"
-                                        required
-                                    />
-                                    <label for="item_name"> Item Name </label>
-                                </div>
-
-                                <div class="form-group has-float-label">
-                                    <input
-                                        type="text"
-                                        id="description"
-                                        placeholder="Enter Description"
-                                        class="form-control"
-                                        v-model="fieldsEdit.description"
-                                        autocomplete="off"
-                                    />
-                                    <label for="description">
-                                        Description
-                                    </label>
+        <div id="splTrack-modal" v-if="dialog" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">{{ modalTitle }}</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px 15px;">
+                            <div class="container">
+                                <div class="row pt-3">
+                                   
+                                    <div class="col-md-12">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select v-model="fields.sub_category_id" :options="sub_categories" id="sub_category_id" label="sub_category_name" :reduce="sub_category=>sub_category.id" placeholder="Select Sub Category"></v-select>
+                                            <label for="sub_category_id" >Sub Category</label>
+                                            <small v-if="errors.sub_category_id" class="text-danger">{{ errors.sub_category_id[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group has-required has-float-label">
+                                            <input type="text" id="name" class="form-control" v-model="fields.name" autocomplete="off" />
+                                            <label for="name" >Item Name </label>
+                                            <small v-if="errors.name" class="text-danger">{{ errors.name[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select v-model="fields.is_transaction" :options="is_transaction" id="is_transaction" label="value" :reduce="item=>item.key" placeholder="Select Please"></v-select>
+                                            <label for="is_transaction" >Is Transactional?</label>
+                                            <small v-if="errors.is_transaction" class="text-danger">{{ errors.is_transaction[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12" v-if="fields.is_transaction === 2">
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="fields.dependencies" :options="items" multiple id="dependencies" label="name" :reduce="item=>item.id" placeholder="Select Please"></v-select>
+                                            <label for="dependencies" >Dependencies</label>
+                                            <small v-if="errors.dependencies" class="text-danger">{{ errors.dependencies[0] }}</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-12">
+                                        <div class="form-group has-float-label">
+                                            <textarea id="description" class="form-control" v-model="fields.description" autocomplete="off"></textarea>
+                                            <label for="description" >Description</label>
+                                            <small v-if="errors.description" class="text-danger">{{ errors.description[0] }}</small>
+                                        </div>
+                                    </div>
+                                   
                                 </div>
                             </div>
-                        </v-container>
-                        <small class="required-indicator-color"
-                            >*indicates required field</small
-                        >
-                    </v-card-text>
-                    <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn
-                            color="blue darken-1"
-                            text
-                            @click="dialog = false"
-                        >
-                            Close
-                        </v-btn>
-                        <v-btn color="blue darken-1" text @click="update()">
-                            Update
-                        </v-btn>
-                    </v-card-actions>
-                </v-card>
-            </v-dialog>
-        </v-row>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialog = false">Close</button> 
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white" @click="modalType === 'Add' ? save() : update()"> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
         <!-- edit-modal -->
         <!-- delete modal -->
         <v-dialog v-model="dialogDelete" max-width="500px">
             <v-card>
-                <v-card-title class="font-weight-bold text-center"
-                    >Are you sure you want to delete
-                    {{ fieldsEdit.name }}?</v-card-title
-                >
+                <v-card-title class="font-weight-bold text-center"><h6 class="delete_title">Are you sure you want to delete {{ modalTitle }}?</h6></v-card-title>
                 <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn
-                        color="blue darken-1"
-                        text
-                        @click="dialogDelete = false"
-                        >Cancel</v-btn
-                    >
-                    <v-btn color="blue darken-1" text @click="deleteConfirm"
-                        >OK</v-btn
-                    >
-                    <v-spacer></v-spacer>
+                <v-spacer></v-spacer>
+                <button text @click="dialogDelete = false" class="btn btn-danger btn-sm text-white mr-5"><i class="fa fa-times-circle"></i> Cancel</button>
+                <button text @click="deleteConfirm" class="btn btn-primary btn-sm text-white"><i class="fa fa-check-circle"></i>Yes</button>
+                <v-spacer></v-spacer>
                 </v-card-actions>
             </v-card>
         </v-dialog>
         <!-- delete modal -->
-    </div>
-    <!-- /.page-content -->
+    </div><!-- /.page-content -->
 </template>
+
 <script>
-import VueTagsInput from "@johmun/vue-tags-input";
 export default {
-    name: "Item",
+    name: "ComplianceItem",
     data() {
         return {
-            filterSubCategoryInput: "",
             filterItemNameInput: "",
-            filterItemCodeInput: "",
-            filterDescriptionInput: "",
+            filterSubCategoryInput: "",
             dialogDelete: false,
             dialog: false,
-            tags: [],
-            fields: {
-                name: "",
-                sub_category: "",
-                description: "",
-            },
-            fieldsEdit: {
-                id: "",
-                name: "",
-                sub_category: "",
-                description: "",
-            },
-            input_tags: "",
-            search: "",
+            modalType:'Add',
+            modalTitle:'',
+            fields:{},
+            search:"",
             headers: [
-                {
-                    text: "SL",
-                    align: "center",
-                    sortable: false,
-                    value: "index",
-                    width: "7%",
-                    divider: true,
-                    class: "custom-header",
-                },
-                {
-                    text: "Sub Category",
-                    value: "sub_category_name",
-                    align: "center",
-                    width: "23%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Item Name",
-                    value: "name",
-                    align: "center",
-                    width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-
-                {
-                    text: "Description",
-                    value: "description",
-                    align: "center",
-                    width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Actions",
-                    value: "actions",
-                    width: "25%",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
-                },
+                { text: 'SL', align: 'center',sortable: false,value: 'index',divider: true,class: 'custom-header'},
+                { text: 'Item', value: 'name', align: 'center',filterable: true ,divider: true},
+                { text: 'Sub Category', value: 'sub_category_name', align: 'center', filterable: true ,divider: true},
+                { text: 'Actions', value: 'actions',align: 'center', sortable: false ,divider: true},
             ],
-            tableData: [],
+            tableData:[],
+            items:[],
+            sub_categories:[],
+            errors:{},
+            is_transaction:[{key:1,value:'Yes'},{key:2,value:'No'}]
         };
     },
-    props: ["sub_category", "item"],
-    components: {
-        VueTagsInput,
-    },
-    mounted() {
-
-    },
+   props: ["attributes"],
     created() {
-        this.tableData = this.item;
+        this.tableData = this.attributes.item_list;
+        this.sub_categories = this.attributes.sub_categories;
+        this.item_list();
     },
     computed: {
         filteredData() {
             let conditions = [];
-
             if (this.filterSubCategoryInput) {
                 conditions.push(this.filterSubCategory);
             }
             if (this.filterItemNameInput) {
                 conditions.push(this.filterItemName);
             }
-            if (this.filterItemCodeInput) {
-                conditions.push(this.filterItemCode);
-            }
-            if (this.filterDescriptionInput) {
-                conditions.push(this.filterDescription);
-            }
-
             if (conditions.length > 0) {
                 return this.tableData.filter((data) => {
                     return conditions.every((condition) => {
                         return condition(data);
-                    });
-                });
+                    })
+                })
             }
-
             return this.tableData;
-        },
+        }
     },
 
     methods: {
-        filterSubCategory(item) {
+         filterSubCategory(item) {
             return item.sub_category.name
                 ?.toLowerCase()
                 .includes(this.filterSubCategoryInput.toLowerCase());
@@ -580,121 +248,124 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterItemNameInput.toLowerCase());
         },
-        filterItemCode(item) {
-            return item.item_code
-                ?.toLowerCase()
-                .includes(this.filterItemCodeInput.toLowerCase());
-        },
-        filterDescription(item) {
-            return item.description
-                ?.toLowerCase()
-                .includes(this.filterDescriptionInput.toLowerCase());
-        },
-        save() {
-
-            try {
-                axios.post("/compliance-item", this.fields).then((response) => {
-                    console.log(this.fields);
-
-                    if (response.data.type === "success") {
-                        this.filteredData.unshift(response.data.value);
-                        this.fields = {
-                            name: "",
-                            sub_category: "",
-                            description: "",
-                        };
-                        this.tags = [];
-                    }
-                    $.notify(response.data.message, response.data.type);
-                });
-            } catch (e) {
+        item_list(){
+            this.items = [];
+            try{
+                axios.get('/compliance-item-list')
+                .then(response => {
+                    this.items = response.data;
+                })
+            } catch (e){
                 console.log(e);
             }
         },
-        editItem(data, k) {
-            console.log(data,k);
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.name = data.name;
-            this.fieldsEdit.sub_category = parseInt(data.sub_category_id);
-            this.fieldsEdit.description = data.description;
-
-            this.fieldsEdit.index = k;
-            this.dialog = true;
-        },
-        update() {
-            try {
-                axios
-                    .patch(
-                        "/compliance-item/" + this.fieldsEdit.id,
-                        this.fieldsEdit
-                    )
-
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            var k = this.fieldsEdit.index;
-                        console.log(this.filteredData[k].sub_category_name);
-
-                            console.log(response.data.value);
-                            this.filteredData[k].name =
-                                response.data.value.name;
-                            this.filteredData[k].id =
-                                response.data.value.sub_category_id;
-                            this.filteredData[k].sub_category_name =
-                                response.data.value.sub_category_name;
-
-                            this.filteredData[k].description =
-                                response.data.value.description;
-                            this.fieldsEdit = {
-                                id: "",
-                                name: "",
-                                sub_category: "",
-                                description: "",
-                                index:""
-                            };
+        save(){
+                // this.fields.alternative_name = this.tags
+            try{
+                axios.post('/compliance-item', this.fields)
+                .then(response => {
+                        if(response.data.status === true){
                             this.dialog = false;
+                            this.filteredData.unshift(response.data.value);
+                            this.item_list();
+                        }else{
+                            this.errors = response.data.errors;
                         }
-
-                        $.notify(response.data.message, response.data.type);
-                    });
-            } catch (e) {
+                        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                    })
+            } catch (e){
                 console.log(e);
             }
         },
-        deleteItem(data, k) {
-            this.dialogDelete = true;
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.name = data.name;
-            this.fieldsEdit.index = k;
+        addItem(){
+            this.fields = {
+                id:'', 
+                sub_category_id:'', 
+                name:'', 
+                description:'',
+                is_transaction:2,
+                dependencies:[]
+            };
+            this.errors = {};
+            this.dialog = true;
+            this.modalType = 'Add';
+            this.modalTitle = `Add New Item`;
         },
-        deleteConfirm() {
-            try {
-                axios
-                    .delete("/compliance-item/" + this.fieldsEdit.id)
+        editItem(data, k){
+            this.fields = {
+                id:'', 
+                sub_category_id:'', 
+                name:'', 
+                description:'',
+                is_transaction:2,
+                dependencies:[]
+            };
+            this.errors = {};
+            this.fields.id = data.id;
+            this.fields.sub_category_id = parseInt(data.sub_category_id);
+            this.fields.name= data.name;
+            this.fields.description= data.description;
+            this.fields.is_transaction= parseInt(data.is_transaction);
+            this.fields.dependencies = data.dependencies;
+            this.fields.index = k;
+            this.dialog = true;
+            this.modalType = 'Edit';
+            this.modalTitle = `Edit ${data.name} Data`;
+        },
+        update(){
 
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            var k = this.fieldsEdit.index;
+            try{
+                axios.put('/compliance-item/'+this.fields.id, this.fields)
+                .then(response => {
+                    if(response.data.status === true){
+                        var k = this.fields.index;
+                        this.filteredData[k].name= response.data.value.name;
+                        this.filteredData[k].sub_category_name = response.data.value.sub_category_name;
+                        this.filteredData[k].description = response.data.value.description;
+                        this.filteredData[k].dependencies = response.data.value.dependencies;
+                        this.filteredData[k].is_transaction = response.data.value.is_transaction;
+                        this.dialog = false;
+                        this.item_list();
+                    }
+                    $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        deleteItem(data, k){
+            this.dialogDelete = true
+            this.fields.id = data.id;
+            this.modalTitle = data.name;
+            this.fields.index = k;
+        },
+        deleteConfirm(){
+            try{
+                axios.delete('/compliance-item/'+this.fields.id)
+                .then(response => {
+                        if(response.data.status === true){
+                            var k = this.fields.index;
                             this.filteredData.splice(k, 1);
                             this.dialogDelete = false;
                         }
-
-                        $.notify(response.data.message, response.data.type);
-                    });
-            } catch (e) {
-                console.log(e);
+                        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+                    })
+            } catch (e){
+                console.log(e)
             }
         },
-        updateOnSpace(tags) {
-            this.$refs[tags].onEnterDown();
-        },
-    },
+
+    }
 };
 </script>
 
-<style>
-.v-tag-custom-style .vue-tags-input .ti-input {
-    width: 102% !important;
-    border-radius: 6px !important;
-    height: 33px !important;
+<style scoped>
+.form-control{
+    height: 40px !important;
+}
+.delete_title{
+    width: 400px;
+    margin: 0 auto;
+    font-weight: bold;
 }
 </style>

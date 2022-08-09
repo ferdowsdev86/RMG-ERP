@@ -157,9 +157,14 @@ class OrderPoBookingController extends Controller
                 'c.sup_name',
                 'd.item_name',
                 'a.order_delivery_date',
-                'b.garments_qty as req_qty', 'a.costing_status')
+                'b.garments_qty as req_qty',
+                'a.costing_status',
+                's.stl_no',
+                'sea.se_name'
+                )
             ->leftJoin('mr_order_bom_costing_booking as b', 'a.order_id', 'b.order_id')
-        // ->leftJoin('mr_style as s', 'a.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_style as s', 'a.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_season as sea', 'a.mr_season_se_id', 'sea.se_id')
             ->leftJoin('mr_supplier as c', 'b.mr_supplier_sup_id', 'c.sup_id')
             ->leftJoin('mr_cat_item as d', 'b.mr_cat_item_id', 'd.id')
             ->when($unitId != null, function ($x) use ($unitId) {

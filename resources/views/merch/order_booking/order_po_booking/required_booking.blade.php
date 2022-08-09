@@ -7,7 +7,14 @@
   	@foreach($bookrequired as $booking)
       <tr>
       <td>{{ $booking->order_code }}</td>
-      <td>{{ $booking->sup_name }} ( {{ $booking->item_name }})</td>
+      <td>{{ $booking->sup_name }} ({{ $booking->item_name }})</td>
+      <td>
+        {{ $booking->stl_no }}
+        @if (isset($booking->se_name))
+            ({{ $booking->se_name }})
+        @endif
+
+      </td>
       <td class="bg-primary" style="text-align: center; color: black;"> <b>{{ $booking->precost_req_qty }}</b></td>
       <td class="bg-success" style="text-align: center; color: black;"><b>{{ $booking->totalBook??0 }}</b></td>
       <td class="bg-info" style="text-align: center; color: red;"><b> {{ $booking->percentage??0 }}</b></td>

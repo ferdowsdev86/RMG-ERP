@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use stdClass;
 use Validator;
 
+
 class UDController extends Controller
 {
     /**

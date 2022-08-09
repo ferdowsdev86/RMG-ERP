@@ -156,30 +156,31 @@ class POController extends Controller
                 <i class=\"las la-cog\"></i>
                 </a>
                 <div class=\"dropdown-menu\">
-                <a href='" . url('merch/po/') . '/' . $data->po_id . '/edit' . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
+                <a href='" . url('merch/po-order?order_id=').$data->order_id."' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Order wise PO List\">
                 <center>
-                <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
-                </center>
-                </a>
-                
-                <a href='" . url("merch/purchase-order-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Details Costing\">
-                <center>
-                <i class=\"las la-dollar-sign icon-action\"></i>
+                <i class=\" ace-icon fa fa-list bigger-120\"></i>
                 </center>
                 </a>";
-                if (auth()->user()->hasRole('Super Admin')) {
-                    $action_buttons .= "<a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">
+                if ($data->sent_commercial != 1) {
+                    $action_buttons .= "<a href='" . url('merch/po/') . '/' . $data->po_id . '/edit' . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
+                        <center>
+                        <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
+                        </center>
+                        </a>
+                        
+                        <a href='" . url("merch/purchase-order-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Details Costing\">
+                        <center>
+                        <i class=\"las la-dollar-sign icon-action\"></i>
+                        </center>
+                        </a>";
+                }
+                
+                $action_buttons .= "<a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">
                     <center>
                     <i class=\"las la-eye icon-action\"></i>
                     </center>
                     </a>";
-                }
-                // if($totalPoQty == $data->order_qty && $data->sent_commercial == 2)
-                // {
-                //     $action_buttons .= "<a onClick='sendToCommercial($data->po_id)' class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Send to Commercial\">
-				// 							<center><i class=\"ace-icon fa fa-share-square-o text-success\"></i></center>
-				// 							</a>";
-                // }
+                
                 $action_buttons .= "</div>
                 </div>
                 </center>";
@@ -221,7 +222,7 @@ class POController extends Controller
                 $sizeValue = collect($getSizeGroup)->pluck('value', 'mr_product_pallete_name');
             }
 
-            $polist = PurchaseOrder::getPOListOrderIdWise($input['order_id'], ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks'], 'desc');
+            $polist = PurchaseOrder::getPOListOrderIdWise($input['order_id'], ['po_id as id', 'po_no', 'po_qty', 'po_ex_fty', 'clr_id', 'po_delivery_country as country_id', 'port_id', 'mr_order_entry_order_id as order_id', 'country_address', 'others', 'remarks', 'sent_commercial'], 'desc');
             $poIds = collect($polist)->pluck('id');
             $poFile = PoFile::getPoFileByMultiPoId($poIds);
 
@@ -378,30 +379,25 @@ class POController extends Controller
                 toastr()->error("Order Not Found!");
                 return back();
             }
-            $sizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise($order->style->stl_id);
-
-            $getSizeGroup = [];
-            if ($sizeGroup != null) {
-                $getSizeGroup = ProductSize::getProductSizeGroupIdWiseInfo($sizeGroup);
-            }
-
+            
+            $getSize = size_by_id();
             $poSizeQty = PoSizeQty::getPoSizeQtyPoIdWise($id);
-            $poSizeKey = collect($poSizeQty)->keyBy('mr_product_size_id');
-            $getSizeGroup = collect($getSizeGroup)->map(function ($size) use ($poSizeKey) {
-                if (isset($poSizeKey[$size->id])) {
-                    // return ($size);
-                    $size->value = $poSizeKey[$size->id]->qty;
-                }
-
-                return $size;
+            
+            $poSizeQty = collect($poSizeQty)->map(function($q)use($getSize){
+                $q->size_name = $getSize[$q->mr_product_size_id]->mr_product_pallete_name??'';
+                return $q;
             });
-            $totalPoValue = collect($getSizeGroup)->sum('value');
+            // dd($getSize, $poSizeQty);
+            $getSize = collect($getSize)->values();
+            $poSizeKey = collect($poSizeQty)->keyBy('mr_product_size_id');
+            
+            $totalPoValue = collect($poSizeQty)->sum('qty');
 
-            $sizeValue = collect($getSizeGroup)->pluck('value', 'mr_product_pallete_name');
+            $sizeValue = collect($poSizeQty)->pluck('qty', 'size_name');
             $totalPoQty = PurchaseOrder::getPoOrderSumQtyOrderIdWise($order->order_id);
             $totalPoQty = $totalPoQty ?? 0;
 
-            return view('merch.po.edit', compact('polist', 'po', 'order', 'getSizeGroup', 'sizeValue', 'totalPoQty', 'totalPoValue', 'getPorts'));
+            return view('merch.po.edit', compact('polist', 'po', 'order', 'sizeValue', 'totalPoQty', 'totalPoValue', 'getPorts', 'getSize', 'poSizeQty'));
         } catch (\Exception $e) {
             $bug = $e->getMessage();
             toastr()->error($bug);
@@ -694,6 +690,73 @@ class POController extends Controller
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
             return 'error';
+        }
+    }
+
+    public function manualUpdate(Request $request, $id)
+    {
+        $input = $request->all();
+        $data['type'] = 'error';
+        $data['value'] = [];
+        DB::beginTransaction();
+        try {
+            // PO create
+            $checkPo = PurchaseOrder::getPoInfoConditionWise($input);
+            if ($checkPo != null) {
+                if ($checkPo->po_id != $id) {
+                    $data['message'] = "PO Already Exists";
+                    return $data;
+                }
+            }
+
+            // PO create
+            $getPo = PurchaseOrder::findOrFail($id);
+            $getPo->update($input);
+
+            // mr_po_size_qty update, delete & check
+            foreach ($input['size_group'] as $key => $value) {
+                if ($value != '' && $value > 0) {
+                    PoSizeQty::updateOrCreate(
+                        [
+                            'po_id' => $id,
+                            'mr_product_size_id' => $key,
+                        ],
+                        [
+                            'qty' => $value,
+                        ]
+                    );
+                } else {
+                    DB::table('mr_po_size_qty')
+                        ->where('po_id', $id)
+                        ->where('mr_product_size_id', $key)
+                        ->delete();
+                }
+            }
+            // insert new size
+            if(isset($input['new_size_group'])){
+                for ($i=0; $i < count($input['new_size_group']); $i++) { 
+                    if((int)$input['new_size_qty'][$i] > 0){
+                        DB::table('mr_po_size_qty')
+                            ->insert([
+                                'po_id' => $id,
+                                'mr_product_size_id' => $input['new_size_group'][$i],
+                                'qty' => (int)$input['new_size_qty'][$i],
+                            ]);
+                    }
+                }
+            }
+            
+
+            $data['type'] = 'success';
+            $data['message'] = "PO Successfully Update.";
+            $data['url'] = url()->previous();
+            DB::commit();
+            return $data;
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            $data['message'] = $bug;
+            return response()->json($data);
         }
     }
 

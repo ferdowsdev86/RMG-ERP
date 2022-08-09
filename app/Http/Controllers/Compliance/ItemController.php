@@ -2,44 +2,52 @@
 
 namespace App\Http\Controllers\Compliance;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use DB, Cache,Validator;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use App\Models\Compliance\ComplianceItemModel;
+use App\Models\Compliance\ComplianceItemDependency;
 use App\Models\Compliance\ComplianceSubCategoryModel;
 
 
 class ItemController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
     public function index()
     {
-        //
-    }
+        
+        $data['sub_categories'] = ComplianceSubCategoryModel::get();
+        $item_dependencies = ComplianceItemDependency::select('dependency_id','item_id')->get();
 
-    public function complianceItem()
-    {
-        $subcategory = ComplianceSubCategoryModel::get();
-        $item = ComplianceItemModel::orderBy('id', 'desc')->get();
-        $item->map(function($q) use($subcategory){
-            $q->sub_category_name=$subcategory->where('id',$q->sub_category_id)->first()->sub_category_name??null;
+        $data['item_list'] = collect(DB::table('compliance_item_models as i')
+        ->select('i.*','s.sub_category_name')
+        ->leftJoin('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
+        ->orderByDesc('i.id')
+        ->get())->map(function($q) use ($item_dependencies){
+            $q->dependencies = [];
+            if(!$item_dependencies->isEmpty())
+            {
+                $dependencies = collect($item_dependencies)->groupBy('item_id')->map(function($q){
+                    return $q->pluck('dependency_id')->all();
+                })->all();
+                $q->dependencies = isset($dependencies[$q->id]) ? $dependencies[$q->id] : [];
+            }
             return $q;
         });
-        return view('compliance.item',compact('subcategory','item'));
+        // dd($data['item_list']);
+        return view('compliance.item',compact('data'));
     }
+
 
     /**
      * Show the form for creating a new resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function item_list()
     {
-        //
+        $items = ComplianceItemModel::orderBy('id','asc')->orderBy('sub_category_id','asc')->get();
+        return response()->json($items);
     }
 
     /**
@@ -50,12 +58,13 @@ class ItemController extends Controller
      */
     public function store(Request $request)
     {
-        $input = $request->all();
-        $data['type'] = 'error';
+
+        $data['status'] = false;
 
         $validator = Validator::make($request->all(),[
-            'sub_category' => 'required',
-            'name' => 'required',
+            'sub_category_id' => 'required',
+            'name' => 'required|unique:compliance_item_models,name',
+            'is_transaction' => 'required',
 
         ]);
 
@@ -64,46 +73,42 @@ class ItemController extends Controller
                 $data['message'][] = $message;
             }
             return $data;
-        }else{
-            $check_item_code = ComplianceItemModel::where('name',$request->name)->where('sub_category_id',$request->sub_category)->first();
-            if($check_item_code){
-                $data['message'][] = 'This Sub Category, Item Name Already exist!';
-                return $data;
-            }
         }
-
-       DB::beginTransaction();
+        DB::beginTransaction();
         try {
 
+            $item = ComplianceItemModel::create(collect($request->all())->except('dependencies','id')->merge([
+                'created_by' => auth()->user()->id
+            ])->all());
 
-
-
-
-            $item = new ComplianceItemModel();
-            $item->sub_category_id = $request->sub_category;
-            $item->name = $request->name;
-            $item->description = $request->description;
-
-            $item->created_by = auth()->user()->id;
-            $item->save();
-            $last_id = $item->id;
-
-
-            $this->logFileWrite("Item Saved", $last_id);
-            $data['type'] = 'success';
+            if(count($request->dependencies) > 0)
+            {
+                $item->item_dependency()->sync($request->dependencies);
+            }
+            $item_dependencies = ComplianceItemDependency::select('dependency_id','item_id')->get();
+            $value = DB::table('compliance_item_models as i')
+            ->select('i.*','s.sub_category_name')
+            ->leftJoin('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
+            ->where('i.id',$item->id)
+            ->first();
+            if(!$item_dependencies->isEmpty())
+            {
+                $dependencies = collect($item_dependencies)->groupBy('item_id')->map(function($q){
+                    return $q->pluck('dependency_id')->all();
+                })->all();
+                $value->dependencies = isset($dependencies[$value->id]) ? $dependencies[$value->id] : [];
+            }
+            $data['value'] = $value;
+            $data['status'] = true;
             $data['message']= 'Successfully Created';
-            $subcategory = DB::table('compliance_sub_category_models')->get();
-            $item->sub_category_name=$subcategory->where('id',$item->sub_category_id)->first()->sub_category_name??null;
-            $data['value'] = $item;
+            $this->logFileWrite("Item Saved", $item->id);
             DB::commit();
-
-            return response($data);
         } catch (\Exception $e) {
             DB::rollback();
-
             $data['message'] = $e->getMessage();
-            return response($data);
+            
         }
+        return response()->json($data);
     }
 
     /**
@@ -137,11 +142,11 @@ class ItemController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $data['type'] = 'error';
-
+        $data['status'] = false;
         $validator = Validator::make($request->all(),[
-            'name' => 'required',
-            'sub_category' => 'required'
+            'sub_category_id' => 'required',
+            'name' => 'required|unique:compliance_item_models,name,'.$id,
+            'is_transaction' => 'required',
         ]);
 
         if($validator->fails()){
@@ -149,33 +154,41 @@ class ItemController extends Controller
                 $data['message'][] = $message;
             }
             return $data;
-        }else{
-            $check_item_code = ComplianceItemModel::where('id', '!=' , $id)->where('name',$request->name)->where('sub_category_id',$request->sub_category)->first();
-            if($check_item_code){
-                $data['message'][] = 'This SubCategory, Item Name Already exist!';
-                return $data;
-            }
         }
-
+        DB::beginTransaction();
         try {
-            $item = ComplianceItemModel::findOrFail($id);
-            $item->sub_category_id = $request->sub_category;
-            $item->name = $request->name;
-            $item->description = $request->description;
-            $item->save();
-
-            $this->logFileWrite("Item Updated", $id);
-            // Cache::forget('store_item_by_id');
-            $data['type'] = 'success';
-            $data['message']= 'Successfully Updated';
-            $subcategory = DB::table('compliance_sub_category_models')->get();
-            $item->sub_category_name=$subcategory->where('id',$item->sub_category_id)->first()->sub_category_name??null;
-            $data['value'] = $item;
-            return response($data);
+            $item = ComplianceItemModel::with('item_dependency')->findOrFail($id);
+            $item->update(collect($request->all())->except('dependencies','id','index')->merge([
+                'updated_by' => auth()->user()->id
+            ])->all());
+            if(count($request->dependencies) > 0)
+            {
+                $item->item_dependency()->sync($request->dependencies);
+            }
+            $item_dependencies = ComplianceItemDependency::select('dependency_id','item_id')->get();
+            $value = DB::table('compliance_item_models as i')
+            ->select('i.*','s.sub_category_name')
+            ->leftJoin('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
+            ->where('i.id',$id)
+            ->first();
+            if(!$item_dependencies->isEmpty())
+            {
+                $dependencies = collect($item_dependencies)->groupBy('item_id')->map(function($q){
+                    return $q->pluck('dependency_id')->all();
+                })->all();
+                $value->dependencies = isset($dependencies[$value->id]) ? $dependencies[$value->id] : [];
+            }
+            $data['value'] = $value;
+            $data['status'] = true;
+            $data['message']= 'Successfully Created';
+            $this->logFileWrite("Item Updated", $item->id);
+            DB::commit();
         } catch (\Exception $e) {
+            DB::rollback();
             $data['message'] = $e->getMessage();
-            return response($data);
+            
         }
+        return response()->json($data);
     }
 
     /**
@@ -186,16 +199,24 @@ class ItemController extends Controller
      */
     public function destroy($id)
     {
-        $data['type'] = 'error';
+        $data['status'] = false;
+        DB::beginTransaction();
         try {
-            $item = ComplianceItemModel::findOrFail($id);
+            $item = ComplianceItemModel::with('item_dependency')->findOrFail($id);
+            if(!$item->item_dependency->isEmpty())
+            {
+                $item->item_dependency()->detach();
+            }
             $item->delete();
-            $data['type'] = 'success';
-            $data['message']= 'Successfully Deleted';
-            return response($data);
+            $data['status'] = true;
+            $data['message']= 'Successfully Created';
+            $this->logFileWrite("Item Deleted", $item->id);
+            DB::commit();
         } catch (\Exception $e) {
+            DB::rollback();
             $data['message'] = $e->getMessage();
-            return response($data);
+            
         }
+        return response()->json($data);
     }
 }

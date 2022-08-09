@@ -718,11 +718,11 @@ public function view($pi_id)
 				->select([
 					'a.*',
 					'b.mcat_name',
-					'c.item_name',
-					'd.art_name','d.construction',
-					'e.sup_name',
-					'f.clr_name',
-          'h.stl_no','bcb.item_description','uom.measurement_short_name'
+          'c.item_name',
+          'd.art_name','d.construction',
+          'e.sup_name',
+          'f.clr_name',
+          'h.stl_no','bcb.item_description', 'bcb.mr_article_id', 'bcb.uom', 'bcb.tex_count','uom.measurement_short_name'
 				])
 				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
 				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
@@ -761,6 +761,7 @@ public function view($pi_id)
 
 				$pi_data->total_pi_qty = $pi_data->grand_total_pi_qty;
 				$pi_data->total_pi_value = $pi_data->grand_total_pi_value;
+        $pi_data->get_article = article_by_id();
 				// dd($pi_data);
 				return view("common.pi_booking_view", compact('pi_data'));
 

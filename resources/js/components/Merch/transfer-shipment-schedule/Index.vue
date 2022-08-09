@@ -5,183 +5,235 @@
                 <div class="panel-body pb-0">
                     <div class="row">
                         <!-- Left Side Start:: Search Input Fileds -->
-                        <div class="col-md-12 report-top-section pb-3">
-                                <!-- Start :: Unit Select Box -->
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <button
-                                                class="btn btn-sm w-100p btn-outline-primary"
-                                                :class="
-                                                    search_params.unit.length > 0
-                                                        ? 'btn-outline-success'
-                                                        : 'btn-outline-primary'
-                                                "
-                                                @click="openNav('unit', 'click')"
-                                                @mouseover="openNav('unit', 'mouseover')"
-                                                @mouseleave="openNav('unit', 'mouseleave')"
+                        <div class="col-md-7 report-top-section pb-3">
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <button
+                                        class="btn btn-sm w-100p btn-outline-primary"
+                                        :class="
+                                            search_params.unit.length > 0
+                                                ? 'btn-outline-success'
+                                                : 'btn-outline-primary'
+                                        "
+                                        @click="openNav('unit', 'click')"
+                                        @mouseover="openNav('unit', 'mouseover')"
+                                        @mouseleave="openNav('unit', 'mouseleave')"
+                                    >
+                                        Unit
+                                    </button>
+                                </div>
+                                <div class="col-sm-10 input-col">
+                                    <div id="unitShow" class="sidepanel">
+                                        <div
+                                            class="row"
+                                            style="padding-left: 30px"
+                                            v-if="showAttributes.unit.show"
+                                        >
+                                            <div
+                                                class="col p-0"
+                                                v-for="(
+                                                    unit, key
+                                                ) in attributes.unitList"
+                                                :key="key"
                                             >
-                                                Unit
-                                            </button>
-                                        </div>
-                                        <div class="col-sm-9 input-col" style="padding-top:30px;">
-                                            <div id="unitShow" class="sidepanel">
                                                 <div
-                                                    class="row"
-                                                    style="padding-left: 15px"
-                                                    v-if="showAttributes.unit.show"
+                                                    class="custom-control custom-checkbox custom-checkbox-color-check text-left"
                                                 >
-                                                    <div
-                                                        class="col p-0 pr-1"
-                                                        v-for="(
-                                                            unit, key
-                                                        ) in attributes.unitList"
-                                                        :key="key"
+                                                    <input
+                                                        type="checkbox"
+                                                        class="custom-control-input bg-primary unit"
+                                                        :id="'unit-' + key"
+                                                        v-model="search_params.unit"
+                                                        :value="key"
+                                                    />
+                                                    <label
+                                                        class="custom-control-label"
+                                                        :for="'unit-' + key"
                                                     >
-                                                        <div
-                                                            class="custom-control custom-checkbox custom-checkbox-color-check text-left"
-                                                        >
-                                                            <input
-                                                                type="checkbox"
-                                                                class="custom-control-input bg-primary unit"
-                                                                :id="'unit-' + key"
-                                                                v-model="search_params.unit"
-                                                                :value="key"
-                                                            />
-                                                            <label
-                                                                class="custom-control-label"
-                                                                :for="'unit-' + key"
-                                                            >
-                                                                <p>{{ unit }}</p>
-                                                            </label>
-                                                        </div>
-                                                    </div>
+                                                        <p>{{ unit }}</p>
+                                                    </label>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                <!-- End :: Unit Select Box -->
-
-                                <!-- Start :: Buyer Select Box -->
+                                </div>
+                                <div class="col-md-12 pt-4">
+                                    <div class="form-group has-required has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.buyer"
+                                            multiple
+                                            :options="attributes.buyers"
+                                            label="b_name"
+                                            :reduce="(buyer) => buyer.b_id"
+                                            placeholder="Choose Buyer..."
+                                        ></v-select>
+                                        <label for="buyer">Buyer</label>
+                                    </div>
+                                </div>
                                 
-                                <!-- End :: Buyer Select Box -->
+                            </div>
                         </div>
 
                         <!-- Left Side End:: Search Input Fileds -->
 
                         <!-- Right Side Start:: Report Type & Table Column Selection -->
-                        <div class="col-sm-4">
-                            <!-- Start :: Brand Select Box -->
-                            <div class="form-group has-float-label select-search-group">
-                                <v-select
-                                    v-model="search_params.buyer"
-                                    multiple
-                                    :options="attributes.buyers"
-                                    label="b_name"
-                                    :reduce="(buyer) => buyer.b_id"
-                                    placeholder="Choose Buyer..."
-                                ></v-select>
-                                <label for="buyer">Buyer</label>
-                            </div>
-                            <!-- End :: Brand Select Box -->
-                        </div>
-                        <div class="col-sm-4">
-                            <!-- Start :: Brand Select Box -->
-                            <div class="form-group has-float-label select-search-group">
-                                <v-select
-                                    v-model="search_params.brand"
-                                    multiple
-                                    :options="attributes.brands"
-                                    label="br_name"
-                                    :reduce="(brand) => brand.br_id"
-                                    placeholder="Choose Brand..."
-                                ></v-select>
-                                <label for="brand">Brand</label>
-                            </div>
-                            <!-- End :: Brand Select Box -->
-                        </div>
+                        <div class="col-md-5">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <!-- Start :: Brand Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.brand"
+                                            multiple
+                                            :options="attributes.brands"
+                                            label="br_name"
+                                            :reduce="(brand) => brand.br_id"
+                                            placeholder="Choose Brand..."
+                                        ></v-select>
+                                        <label for="brand">Brand</label>
+                                    </div>
+                                    <!-- End :: Brand Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: Style Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.style"
+                                            multiple
+                                            :options="attributes.styles"
+                                            label="stl_no"
+                                            :reduce="(style) => style.stl_id"
+                                            placeholder="Choose Style..."
+                                        ></v-select>
+                                        <label for="style">Style</label>
+                                    </div>
+                                    <!-- End :: Style Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: Order Select Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.order" multiple
+                                            :options="attributes.orders"
+                                            label="order_code"
+                                            :reduce="(order) => order.order_id"
+                                            placeholder="Choose Order..."
+                                        ></v-select>
+                                        <label for="order">Order</label>
+                                    </div>
+                                    <!-- End :: Order Select Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <!-- Start :: PO Number Input Box -->
+                                    <div class="form-group has-float-label select-search-group">
+                                        <v-select
+                                            v-model="search_params.po_no" multiple
+                                            :options="attributes.po_list"
+                                            label="po_no"
+                                            :reduce="(po) => po.po_id"
+                                            placeholder="Choose PO..."
+                                        ></v-select>
+                                        <label for="po_no">PO No.</label>
+                                    </div>
+                                    <!-- End :: PO Number Input Box -->
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="form-inline mb-3 mt-10">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input
+                                                        type="radio"
+                                                        id="form-week"
+                                                        class="date_type custom-control-input"
+                                                        v-model="search_params.date_type"
+                                                        value="week"
+                                                        checked/>
+                                                    <label
+                                                        class="custom-control-label cursor-pointer"
+                                                        for="form-week">
+                                                        Week
+                                                    </label>
+                                                </div>
 
-                        <div class="col-sm-4">
-                            <!-- Start :: Style Select Box -->
-                            <div class="form-group has-float-label select-search-group">
-                                <v-select
-                                    v-model="search_params.style"
-                                    multiple
-                                    :options="attributes.styles"
-                                    label="stl_no"
-                                    :reduce="(style) => style.stl_id"
-                                    placeholder="Choose Style..."
-                                ></v-select>
-                                <label for="style">Style</label>
-                            </div>
-                            <!-- End :: Style Select Box -->
-                        </div>
-                        <div class="col-sm-4">
-                            <!-- Start :: Order Select Box -->
-                            <div class="form-group has-float-label select-search-group">
-                                <v-select
-                                    v-model="search_params.order" multiple
-                                    :options="attributes.orders"
-                                    label="order_code"
-                                    :reduce="(order) => order.order_id"
-                                    placeholder="Choose Order..."
-                                ></v-select>
-                                <label for="order">Order</label>
-                            </div>
-                            <!-- End :: Order Select Box -->
-                        </div>
-                        <div class="col-sm-4">
-                            <!-- Start :: PO Number Input Box -->
-                            <div class="form-group has-float-label select-search-group">
-                                <v-select
-                                    v-model="search_params.po_no" multiple
-                                    :options="attributes.po_list"
-                                    label="po_no"
-                                    :reduce="(po) => po.po_id"
-                                    placeholder="Choose PO..."
-                                ></v-select>
-                                <label for="po_no">PO No.</label>
-                            </div>
-                            <!-- End :: PO Number Input Box -->
-                        </div>
-                        <div class="col-sm-4">
-                            <!-- Start :: Order Delivery Date -->
-                            <div>
-                                <div class="row" id="range-form">
-                                    <div class="col">
-                                        <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="search_params.from_date"
-                                                @change="setFromDate"
-                                                class="report_date datepicker form-control"
-                                                id="from_date"
-                                                placeholder="Y-m-d"
-                                                autocomplete="off"
-                                            />
-                                            <label for="from_date"
-                                                >From Delivery Date</label
-                                            >
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input
+                                                        type="radio"
+                                                        id="form-range"
+                                                        class="date_type custom-control-input"
+                                                        v-model="search_params.date_type"
+                                                        value="range"
+                                                    />
+                                                    <label
+                                                        class="custom-control-label cursor-pointer"
+                                                        for="form-range"
+                                                    >
+                                                        Range
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <div class="col-md-12 px-0">
+                                                <div class="form-group has-required has-float-label"
+                                                    v-if="search_params.date_type === 'week'">
+                                                    <input type="week" id="week"
+                                                        v-model="search_params.week"
+                                                        placeholder="Enter week"
+                                                        required="required"
+                                                        autocomplete="off"
+                                                        class="form-control"
+                                                    />
+                                                    <label for="week">Week</label>
+                                                </div>
+                                            </div>
+                                            <div id="range-form" v-if="search_params.date_type === 'range'">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input
+                                                                type="date"
+                                                                v-model="search_params.from_date"
+                                                                @change="setFromDate"
+                                                                class="report_date datepicker form-control"
+                                                                id="from_date"
+                                                                placeholder="Y-m-d"
+                                                                autocomplete="off"
+                                                            />
+                                                            <label for="from_date">From Delivery Date</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div class="form-group has-required has-float-label">
+                                                            <input
+                                                                type="date"
+                                                                v-model="search_params.to_date"
+                                                                @change="setToDate"
+                                                                class="report_date datepicker form-control"
+                                                                id="to_date"
+                                                                placeholder="Y-m-d"
+                                                                autocomplete="off"
+                                                            />
+                                                            <label for="to_date">To Delivery Date</label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col">
-                                        <div class="form-group has-float-label">
-                                            <input
-                                                type="date"
-                                                v-model="search_params.to_date"
-                                                @change="setToDate"
-                                                class="report_date datepicker form-control"
-                                                id="to_date"
-                                                placeholder="Y-m-d"
-                                                autocomplete="off"
-                                            />
-                                            <label for="to_date">To Delivery Date</label>
-                                        </div>
-                                    </div>
+                                    
+                                    
                                 </div>
                             </div>
-                            <!-- End :: Order Delivery Date -->
                         </div>
                         
+
+                       
+                        
+                        
+
                     </div>
 
                     <div class="row">
@@ -242,16 +294,15 @@
                                         <th class="capitalize cursor-pointer text-center">style</th>
                                         <th class="capitalize cursor-pointer text-center">po no</th>
                                         <th class="capitalize cursor-pointer text-center">country</th>
-                                        <th class="capitalize cursor-pointer text-center">po qty></th>
+                                        <th class="capitalize cursor-pointer text-center">po qty</th>
                                         <th class="capitalize cursor-pointer text-center">color name</th>
                                         <th class="capitalize cursor-pointer text-center">color qty</th>
                                         <th class="capitalize cursor-pointer text-center">final inspection date</th>
                                         <th class="capitalize cursor-pointer text-center">po ex fty</th>
                                         <th class="capitalize cursor-pointer text-center">tod</th>
                                         <th class="capitalize cursor-pointer text-center">cm</th>
-                                        <th class="capitalize cursor-pointer text-center">wash</th>
-                                        <th class="capitalize cursor-pointer text-center">fob</th>
-                                        <th class="capitalize cursor-pointer text-center">smv</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
+                                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -275,9 +326,11 @@
                                             <td class="text-center">{{ item.po_ex_fty }}</td>
                                             <td class="text-center">{{ item.tod }}</td>
                                             <td class="text-center">{{ item.cm }}</td>
-                                            <td class="text-center">{{ item.wash }}</td>
-                                            <td class="text-center">{{ item.fob }}</td>
-                                            <td class="text-center">{{ item.smv }}</td>
+                                            <td class="text-center">
+                                                <input type="text" :class="errors[`po_data.${i}.carton_qty`] ? 'is-invalid' : ''" v-model="item.carton_qty" :disabled="item.checked === '1' ? false : true" class="form-control text-right"  :id="'carton_qty_'+i" style="width:80px;" />
+                                                
+                                            </td>
+                                            <td class="text-center"><input type="text" :class="errors[`po_data.${i}.carton_size`] ? 'is-invalid' : ''" v-model="item.carton_size"  :disabled="item.checked === '1' ? false : true" class="form-control text-right"   :id="'carton_size_'+i" style="width:80px;" /></td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -330,10 +383,15 @@ export default {
                 style: [],
                 order: [],
                 po_no: [],
+                date_type: "week",
+                week: "",
                 from_date: "",
                 to_date: "",
             },
-            po_id:[]
+            po_id:[],
+            crtn_qty:[],
+            crtn_size:[],
+            errors:{}
         };
     },
     props: ['attributes'],
@@ -348,6 +406,11 @@ export default {
             if(this.isCheckAll && this.tableData.length > 0){ // Check all
                 Object.values(this.tableData).forEach((item) => {
                     this.po_id.push(item.po_id);
+                    item.checked = "1";
+                });
+            }else{
+                Object.values(this.tableData).forEach((item) => {
+                    item.checked = "0";
                 });
             }
         },
@@ -358,7 +421,28 @@ export default {
             }else{
                 this.isCheckAll = false;
             }
-            console.log(this.isCheckAll);
+            (this.po_id.length > 0)
+            {
+                 Object.values(this.tableData).forEach((item) => {
+                    if(this.po_id.includes(item.po_id))
+                    {
+                        item.checked = "1";
+                    }else{
+                        item.checked = "0";
+                    }
+                 });
+                // Object.values(this.po_id).forEach((item) => {
+                //     const index = this.tableData.findIndex((po) => parseInt(item) === parseInt(po.po_id));
+                //     if(index > -1)
+                //     {
+                //         this.tableData[index].checked = true;
+                //     }
+                //     // const index = this.tableData.filter((po) => {
+                //     //     return parseInt(item) === parseInt(po.po_id)
+                //     // });
+                //     console.log(index);
+                // });
+            }
         },
          openNav(type, category) {
             let flag = 0;
@@ -415,30 +499,57 @@ export default {
             }
         },
         filter() {
-            this.loader = true;
-            this.tableData = [];
-            this.po_id = [];
-            this.isCheckAll = false;
-            axios.post('/merch/transfer-shipment-schedule/report-data',this.search_params)
-            .then(response => { 
-                if(response.data.type === 'success')
+            let flag = false;
+            if(this.search_params.buyer.length > 0)
+            {
+                if(this.search_params.date_type === 'week')
                 {
-                    this.tableData = response.data.value;
-                    this.loader = false;
+                    if(this.search_params.week)
+                    {
+                        flag = true;
+                    }else{
+                        $.notify('Enter week first!','error');
+                    }
                 }else{
-                    $.notify(response.data.message, response.data.type);
+                    if(this.search_params.from_date && this.search_params.to_date)
+                    {
+                        flag = true;
+                    }else{
+                        $.notify('Enter from and to delivery date first','error');
+                    }
                 }
-            })
-            .catch(error => {
-                console.log(error);
-                this.errors = true;
-            });
+            }else{
+                $.notify('Select buyer first','error');
+            }
+            
+            if(flag === true)
+            {
+                this.loader = true;
+                this.tableData = [];
+                this.po_id = [];
+                this.isCheckAll = false;
+                axios.post('/merch/transfer-shipment-schedule/report-data',this.search_params)
+                .then(response => { 
+                    if(response.data.type === 'success')
+                    {
+                        this.tableData = response.data.value;
+                        this.loader = false;
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+                })
+                .catch(error => {
+                    console.log(error);
+                    this.errors = true;
+                });
+            }
+            
         },
 
         sendToCommercial(){
-            axios.post('/merch/transfer-shipment-schedule/update-status',{po_ids:this.po_id})
+            axios.post('/merch/transfer-shipment-schedule/update-status',{po_data:this.tableData,search_data:this.search_params})
             .then(response => { 
-                if(response.data.type === 'success')
+                if(response.data.status === true)
                 {
                     this.tableData = [];
                     this.po_id = [];
@@ -454,8 +565,12 @@ export default {
                         from_date: "",
                         to_date: "",
                     };
+                }else{
+                    this.errors = response.data.errors;
+                    console.log(this.errors);
+                    this.dialogConfirm = false;
                 }
-                $.notify(response.data.message, response.data.type);
+                $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
                 
             })
             .catch(error => {

@@ -34,4 +34,6 @@ class ComplianceMasterModel extends Model
     {
         return $this->belongsTo(ComplianceItemModel::class, 'item_id', 'id');
     }
+
+    
 }

@@ -186,7 +186,7 @@
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container">
                             <div class="row">   
-                                    <div class="col-4">
+                                    <div class="col-12">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
                                         <input type="text" class="form-control"
                                                                 id="category_name" v-model="fields.category_name"
@@ -195,8 +195,8 @@
                                                                 <small v-if="errors.category_name" class="text-danger">{{ errors.category_name[0] }}</small>                  
                                                                 </div>
                                                                 </div> 
-                                                                <div class="col-4">
 
+                                    <div class="col-12">
                                                 <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
@@ -204,25 +204,25 @@
                                                     placeholder="Remarks" autocomplete="off" />
                                                     <label for="remarks">Remarks</label>
                                                   <small v-if="errors.remarks" class="text-danger">{{ errors.remarks[0] }}</small>                  
-                                                                    </div>
+                                                    </div>
                                                 </div> 
 
-                        <div class="col-4">
-                        <div class="form-group has-float-label" >
-                                <v-select
-                                    :options="[
-                                        { label: 'Active', value: 1 },
-                                        { label: 'InActive', value: 0 },
-                                          ]"
-                                    v-model="fields.status"
-                                    autocomplete="off"
-                                    placeholder="Select Status"
-                                    label="label"
-                                    :reduce="(label) => label.value"
-                                >  </v-select>
-                                <label for="status">Status</label>
-                                                  </div>
-                                                </div> 
+                                  <div class="col-12">
+                                    <div class="form-group has-float-label" >
+                                            <v-select
+                                                :options="[
+                                                    { label: 'Active', value: 1 },
+                                                    { label: 'InActive', value: 0 },
+                                                    ]"
+                                                v-model="fields.status"
+                                                autocomplete="off"
+                                                placeholder="Select Status"
+                                                label="label"
+                                                :reduce="(label) => label.value"
+                                            >  </v-select>
+                                            <label for="status">Status</label>
+                                                        </div>
+                                                    </div> 
 											</div> 
                                         </div>
                                     </div>
@@ -233,10 +233,10 @@
                                    </div>
                              </div>
                         </div>
-    <!-- End :: Add Modal -->
+                       <!-- End :: Add Modal -->
 
 
-       <!-- delete modal -->
+                               <!-- delete modal -->
                                     <v-dialog v-model="dialogDelete" max-width="500px">
                                         <v-card>
                                             <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fields.category_name}}?</v-card-title>
@@ -381,6 +381,8 @@ export default {
                  remarks:"",
                  status:1
             };
+             this.modalType = 'Add';
+            this.modalTitle = `Catagory`;
             this.dialog = true;
             
         },

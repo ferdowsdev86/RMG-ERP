@@ -21654,10 +21654,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ViewModal",
   props: ['sent_date', 'sent_by'],
@@ -192632,7 +192628,11 @@ var render = function () {
                                                   {
                                                     staticClass: "text-center",
                                                   },
-                                                  [_vm._v(_vm._s(item.cm))]
+                                                  [
+                                                    _vm._v(
+                                                      _vm._s(item.carton_qty)
+                                                    ),
+                                                  ]
                                                 ),
                                                 _vm._v(" "),
                                                 _c(
@@ -192640,23 +192640,11 @@ var render = function () {
                                                   {
                                                     staticClass: "text-center",
                                                   },
-                                                  [_vm._v(_vm._s(item.wash))]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v(_vm._s(item.fob))]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  {
-                                                    staticClass: "text-center",
-                                                  },
-                                                  [_vm._v(_vm._s(item.smv))]
+                                                  [
+                                                    _vm._v(
+                                                      _vm._s(item.carton_size)
+                                                    ),
+                                                  ]
                                                 ),
                                               ])
                                             }
@@ -192780,19 +192768,11 @@ var staticRenderFns = [
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "capitalize cursor-pointer text-center" }, [
-          _vm._v("cm"),
+          _vm._v("Carton Qty"),
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "capitalize cursor-pointer text-center" }, [
-          _vm._v("wash cm"),
-        ]),
-        _vm._v(" "),
-        _c("th", { staticClass: "capitalize cursor-pointer text-center" }, [
-          _vm._v("fob"),
-        ]),
-        _vm._v(" "),
-        _c("th", { staticClass: "capitalize cursor-pointer text-center" }, [
-          _vm._v("smv"),
+          _vm._v("Carton Size"),
         ]),
       ]),
     ])

@@ -26,7 +26,7 @@
             <h5
               class="modal-title right-modal-title text-center"
               id="modal-title-right-group"
-            >Export Documentz</h5>
+            >Export Document</h5>
             <div class="form-group has-float-label select-search-group">
               <!-- search code will be added here-->
             </div>
@@ -396,7 +396,7 @@ export default {
       update(){
 
             try{
-                axios.patch('/commercial/export/export-document/'+this.fields.export_master_id, this.fields)
+                axios.post('/commercial/export/export-document-update/'+this.fields.export_master_id, this.fields)
 
                 .then(response => {
                         // console.log(response.data);

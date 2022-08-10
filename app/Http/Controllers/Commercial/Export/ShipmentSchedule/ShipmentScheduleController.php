@@ -44,7 +44,7 @@ class ShipmentScheduleController extends Controller
                 DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
                 // 'b.order_delivery_date as final_inspection_date',
                 // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
-                'a.po_ex_fty',
+                'a.po_ex_fty','a.carton_qty','a.carton_size',
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',

@@ -16,6 +16,7 @@ Route::group(['prefix' => 'production'], function(){
         Route::resource('entry', PackingController::class);
         Route::get('getPackingPoData', 'PackingController@getPoData');
         Route::get('list', 'PackingController@list');
+        Route::post('uploadFiles', 'PackingController@uploadFiles');
     });
 });
 

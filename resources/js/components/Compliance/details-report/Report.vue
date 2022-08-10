@@ -140,13 +140,13 @@
                                                                             <tbody>
                                                                                 <template v-for="(dependency,i) in item.dependencies">
                                                                                     <template v-if="parseInt(i) === 2">
-                                                                                        <tr :key="i">
+                                                                                        <!-- <tr :key="i">
                                                                                             <td width="5%" style="background-color: #00c6db !important;color:white;"></td>
                                                                                             <td width="5%"  style="text-align:center;"><b>SL</b></td>
                                                                                             <td width="50%" style="text-align:left;"><b>Document Type</b></td>
                                                                                             <td width="20%" style="text-align:center;"><b>Renewal Date</b></td>
                                                                                             <td width="20%" style="text-align:center;"><b>Expiry Date</b></td>
-                                                                                        </tr>
+                                                                                        </tr> -->
                                                                                         <template v-for="(ditem, k) in dependency">
                                                                                             <tr :key="i+k">
                                                                                                 <td width="5%" style="background-color: #00c6db !important;color:white;"></td>

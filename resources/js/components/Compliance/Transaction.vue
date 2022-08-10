@@ -95,20 +95,9 @@
                                         <v-select
                                         v-model="fields.unit"
                                         :options="units"
-                                        label="hr_unit_short_name"
-                                        :reduce="
-                                            (hr_unit_short_name) =>
-                                            hr_unit_short_name.hr_unit_short_name
-                                        "
+
                                         placeholder="Select Unit"
                                         >
-                                        <template slot="option.id" slot-scope="option">
-                                            <div style="display: flex; align-items: baseline">
-                                            <p>
-                                                {{ option.hr_unit_short_name }}
-                                            </p>
-                                            </div>
-                                        </template>
                                         </v-select>
                                         <label for="unit"> Unit </label>
                                         <small v-if="errors.unit" class="text-danger">{{ errors.unit[0] }}</small>
@@ -214,7 +203,7 @@ export default {
         this.items = this.attributes.items;
         this.transactional_items = this.attributes.transactional_items;
         this.fields.paid_date = this.attributes.date;
-        this.units = this.attributes.units;
+        this.units = this.attributes.units;        
     },
     computed: {
         filteredData() {

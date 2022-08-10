@@ -21,7 +21,7 @@ class ItemTransactionCntroller extends Controller
 
     public function index()
     {
-        $data['units'] = DB::table("hr_unit")->get();
+        $data['units'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->merge(['MBM2'])->all();
         $data['transactions'] = DB::table('compliance_item_transactions as t')
         ->select('t.*','i.name','ti.name as transaction_name')
         ->join('compliance_item_models as i','t.item_id','=','i.id')

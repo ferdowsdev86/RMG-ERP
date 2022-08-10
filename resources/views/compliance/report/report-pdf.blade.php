@@ -101,15 +101,16 @@
                                                 @if($tkey == 2)
                                                     <tr>
                                                         <td rowspan="{{ count($dependency)+1 }}" width="10%" style="border:1px solid #ccc;text-align:center;background: #fff;"></td>
-                                                        {{-- <td style="border:1px solid #ccc;text-align:center;"><b>SL</b></td> --}}
-                                                        <td width="56%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
+                                                        
+                                                        {{-- <td width="56%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
                                                         <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Renewal Date</b></td>
-                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td>
+                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td> --}}
                                                     </tr>
                                                     @foreach ($dependency as $dkey => $document)
                                                     <tr>
                                                         {{-- <td width="10%" style="border:1px solid #ccc;text-align:center;background: #00c6db;"></td> --}}
                                                         {{-- <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td> --}}
+                                                       
                                                         <td  width="56%" style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
                                                         <td width="17%" style="border:1px solid #ccc;text-align:center;">{{ $document->renewal_date }}</td>
                                                         <td width="17%" style="border:1px solid #ccc;text-align:center;{{ $document->bg_color ? 'background:'.$document->bg_color.';color:white;' : ''}}">{{ $document->expiry_date }}</td>

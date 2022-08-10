@@ -174,57 +174,78 @@
                         <div class="modal-body" style="padding: 0px 15px;">
                             <div class="container">
                                 <div class="row pt-3">
-                                   
-                                    <div class="form-group col-md-6 has-required has-float-label">
+                                    <div class="col-md-6">
+                                        <div class="form-group m-0 has-required has-float-label">
                                         <input type="text" id="entry_no" class="form-control" v-model="fields.entry_no" autocomplete="off" required />
                                         <label for="entry_no" >Bill Of Entry</label>
                                         <small v-if="errors.entry_no" class="text-danger">{{ errors.entry_no[0] }}</small>
                                     </div>
-                                    <div class="form-group col-md-6 has-required has-float-label">
-                                        <input type="date" id="entry_date" class="form-control" v-model="fields.entry_date" autocomplete="off" required />
-                                        <label for="entry_date" >Bill Of Entry Date </label>
-                                        <small v-if="errors.entry_date" class="text-danger">{{ errors.entry_date[0] }}</small>
                                     </div>
-                                    <div class="form-group col-md-6 has-float-label">
-                                        <input type="text" id="bond" class="form-control" v-model="fields.bond" autocomplete="off" />
-                                        <label for="bond" >Bond</label>
-                                        <!-- <small v-if="errors.bond" class="text-danger">{{ errors.bond[0] }}</small> -->
+                                    <div class="col-md-6">
+                                        <div class="form-group m-0 has-required has-float-label">
+                                            <input type="date" id="entry_date" class="form-control" v-model="fields.entry_date" autocomplete="off" required />
+                                            <label for="entry_date" >Bill Of Entry Date </label>
+                                            <small v-if="errors.entry_date" class="text-danger">{{ errors.entry_date[0] }}</small>
+                                        </div>
                                     </div>
-                                    <div class="form-group col-md-6 has-float-label">
+                                    <div class="col-md-6">
+                                        <div class="form-group m-0 has-float-label">
+                                            <input type="text" id="bond" class="form-control" v-model="fields.bond" autocomplete="off" />
+                                            <label for="bond" >Bond</label>
+                                            <!-- <small v-if="errors.bond" class="text-danger">{{ errors.bond[0] }}</small> -->
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group m-0 has-float-label">
                                         <input type="date" id="bond_date" class="form-control" v-model="fields.bond_date" autocomplete="off" />
                                         <label for="bond_date" >Bond Date</label>
                                         <!-- <small v-if="errors.bond_date" class="text-danger">{{ errors.bond_date[0] }}</small> -->
                                     </div>
-                                    <div class="form-group col-md-6 has-float-label">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group m-0 has-float-label">
                                         <input type="date" id="trip_rcv_date" class="form-control" v-model="fields.trip_rcv_date" autocomplete="off" />
-                                        <label for="trip_rcv_date" >B.E. Trip Rcv. Date</label>
+                                        <label for="trip_rcv_date" >Bill Of Entry Trip Receive Date</label>
                                         <!-- <small v-if="errors.trip_rcv_date" class="text-danger">{{ errors.trip_rcv_date[0] }}</small> -->
                                     </div>
-                                    <div class="form-group col-md-6 has-float-label">
-                                        <input type="date" id="control_copy_rcv_date" class="form-control" v-model="fields.control_copy_rcv_date" autocomplete="off" />
-                                        <label for="control_copy_rcv_date" >B.E. Control Copy Rcv. Date</label>
-                                        <!-- <small v-if="errors.control_copy_rcv_date" class="text-danger">{{ errors.control_copy_rcv_date[0] }}</small> -->
                                     </div>
-                                    <div class="form-group col-md-6 has-float-label">
+                                    <div class="col-md-6">
+                                        <div class="form-group m-0 has-float-label">
                                         <input type="date" id="control_bank_sub_date" class="form-control" v-model="fields.control_bank_sub_date" autocomplete="off" />
-                                        <label for="control_bank_sub_date" >B.E. Control Bank Sub Date</label>
+                                        <label for="control_bank_sub_date" >Bill Of Entry Bank Sub Date</label>
                                         <!-- <small v-if="errors.control_bank_sub_date" class="text-danger">{{ errors.control_bank_sub_date[0] }}</small> -->
                                     </div>
-                                    <div class="form-group col-md-6 has-float-label">
+                                    </div>
+                                    <div class="col-md-6">
+                                         <div class="form-group m-0 has-float-label">
                                         <input type="text" id="duty_amount" class="form-control text-right" v-model="fields.duty_amount" autocomplete="off" required />
                                         <label for="duty_amount" >Duty Amount Tk</label>
                                         <!-- <small v-if="errors.duty_amount" class="text-danger">{{ errors.duty_amount[0] }}</small> -->
                                     </div>
-                                    <div class="form-group col-md-6 has-float-label">
+                                    </div>
+                                    <div class="col-md-6">
+                                         <div class="form-group m-0 has-float-label">
                                         <input type="text" id="hs_code" class="form-control" v-model="fields.hs_code" autocomplete="off" required />
                                         <label for="hs_code" >HS CODE</label>
                                         <!-- <small v-if="errors.hs_code" class="text-danger">{{ errors.hs_code[0] }}</small> -->
                                     </div>
-                                    <div class="form-group col-md-6 has-float-label">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group m-0 has-float-label">
                                         <input type="text" id="assesment_value" class="form-control text-right" v-model="fields.assesment_value" autocomplete="off" required />
                                         <label for="assesment_value" >Assesment Value</label>
                                         <!-- <small v-if="errors.assesment_value" class="text-danger">{{ errors.assesment_value[0] }}</small> -->
                                     </div>
+                                    </div>
+                                    
+                                    
+                                    
+                                    
+                                    
+                                    
+                                   
+                                   
+                                    
                                 </div>
                             </div>
                             <div class="container">
@@ -263,17 +284,55 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">Bill Of Entry Details</h4>
+                         <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printReport()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
-                            <div class="container">
-                                <div class="row pt-3">
-
-                                    <table class="table table-bordered">
+                            <div class="container" id="printArea" style="width:100%;">
+                                <div class="row pt-3" style="width:100%;">
+                                    
+                                    <table class="table table-borderless show-print d-none" style="width:100%;">
                                         <tbody>
                                             <tr>
-                                                <td><b>Bill Of Entry</b></td>
-                                                <td>{{ fields.entry_no }}</td>
+                                                <td style="text-align:center;"><h3 style="margin:0 auto;font-weight:bold;">Bill Of Entry</h3></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <br>
+                                    <table class="table table-bordered" style="width:100%;">
+                                        <tbody>
+                                            <tr>
+                                                <td style="text-align:center;"><b>File No.</b></td>
+                                                <td style="text-align:center;"><b>L/C No.</b></td>
+                                                <td style="text-align:center;"><b>Supplier</b></td>
+                                                <td style="text-align:center;"><b>Value</b></td>
+                                            </tr>
+                                            <tr>
+                                                <td style="text-align:center;">{{ file_no }}</td>
+                                                <td style="text-align:center;">{{ lc_no }}</td>
+                                                <td style="text-align:center;">{{ sup_name }}</td>
+                                                <td style="text-align:right;">{{ parseFloat(value).toFixed(2) }}</td>
+                                            </tr>
+
+                                        </tbody>
+                                   </table>
+                                   <br>
+                                    <table class="table table-bordered" style="width:100%;">
+                                        <tbody>
+                                            <tr>
+                                                <td width="50%"><b>Bill Of Entry</b></td>
+                                                <td width="50%">{{ fields.entry_no }}</td>
                                             </tr>
                                             <tr>
                                                 <td><b>Bill Of Entry Date</b></td>
@@ -301,7 +360,7 @@
                                             </tr>
                                             <tr>
                                                 <td><b>Duty Amount Tk</b></td>
-                                                <td>{{ fields.duty_amount }}</td>
+                                                <td>{{ parseFloat(fields.duty_amount).toFixed(2) }}</td>
                                             </tr>
                                             <tr>
                                                 <td><b>HS CODE</b></td>
@@ -309,37 +368,10 @@
                                             </tr>
                                             <tr>
                                                 <td><b>Assesment Value</b></td>
-                                                <td>{{ fields.assesment_value }}</td>
+                                                <td>{{ parseFloat(fields.assesment_value).toFixed(2) }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
-                                   
-
-                                </div>
-                            </div>
-                            <div class="container">
-                                <div class="row pt-3">
-                                   <table class="table table-bordered">
-                                        <tbody>
-                                            <tr>
-                                                <td><b>File No.</b></td>
-                                                <td>{{ file_no }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><b>L/C No.</b></td>
-                                                <td>{{ lc_no }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><b>Supplier</b></td>
-                                                <td>{{ sup_name }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><b>Value</b></td>
-                                                <td>{{ value }}</td>
-                                            </tr>
-
-                                        </tbody>
-                                   </table>
                                 </div>
                             </div>
                         </div>
@@ -621,7 +653,18 @@ export default {
                 // console.log('ERROR');
                 console.log(e);
             }
-        }
+        },
+         printReport(){
+             var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/commercial/export-invoice.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
+        },
     },
 };
 </script>

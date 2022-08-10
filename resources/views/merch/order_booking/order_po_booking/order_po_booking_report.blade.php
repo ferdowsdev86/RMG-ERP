@@ -283,7 +283,7 @@
                                     @endforeach
 
                                     <tr class="font-bold text-center">
-                                        <td colspan="8">Total</td>
+                                        <td colspan="9" class="text-right">Total</td>
                                         <td>{{ $totalBooking }}</td>
                                         <td></td>
                                         {{-- <td style="border: 2px solid #fff6a1;">{{ $cuSymbol.' '.round($totalPrice, 2) }}

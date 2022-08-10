@@ -90,30 +90,153 @@
                                     </template>
 
                                     <template v-slot:item.actions="{ item }">
-                                        <button
-                                            type="button"
-                                            class="btn btn-xs btn-danger text-white"
-                                            @click="
-                                                deletePackingInfo(
-                                                    item.po_id,
-                                                    tableData.indexOf(item)
-                                                )
-                                            "
-                                        >
-                                            <i
-                                                class="ace-icon fa fa-trash bigger-120"
-                                            ></i>
-                                            <!-- <i
-                                                class="ace-icon fa fa-pencil bigger-120"
-                                            ></i
-                                        > -->
-                                        </button>
+                                        <div class="btn-group">
+                                            <a
+                                                type="button"
+                                                class="action-btn dropdown-toggle"
+                                                data-toggle="dropdown"
+                                                aria-haspopup="true"
+                                                aria-expanded="false"
+                                                title="Action"
+                                            >
+                                                <i
+                                                    class="las la-cog action-icon-group"
+                                                ></i>
+                                            </a>
+                                            <div class="dropdown-menu">
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="
+                                                        uploadPackingFile(
+                                                            item.po_id,
+                                                            item.po_no
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="ace-icon fa fa-upload bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Upload</span
+                                                    >
+                                                </a>
+
+                                                <a
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="
+                                                        deletePackingInfo(
+                                                            item.po_id,
+                                                            tableData.indexOf(
+                                                                item
+                                                            )
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="fa fa-trash text-danger"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Delete</span
+                                                    >
+                                                </a>
+                                            </div>
+                                        </div>
                                     </template>
                                 </v-data-table>
                             </div>
                         </v-col>
                     </v-row>
                 </v-main>
+
+                <!-- file upload modal -->
+
+                <v-dialog v-model="dialog" persistent max-width="500px">
+                    <v-card>
+                        <v-card-title class="modal-card-title">
+                            <h6>{{ dialog_title }} - Po Files</h6>
+                            <v-spacer></v-spacer>
+                            <button
+                                type="button"
+                                class="close"
+                                @click="
+                                    inputField.files = null;
+                                    dialog = false;
+                                "
+                            >
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </v-card-title>
+
+                        <v-card-text class="card-padding">
+                            <v-container>
+                                <div class="form-group file-zone">
+                                    <label> Po Upload </label>
+                                    <input
+                                        @change="onFileChange($event)"
+                                        type="file"
+                                        id="files"
+                                        ref="files"
+                                        multiple="multiple"
+                                    />
+                                </div>
+                                <table
+                                    class="table table-borderless"
+                                    style="margin-bottom: 0 !important"
+                                >
+                                    <tbody>
+                                        <tr
+                                            v-for="(items, index) in files"
+                                            :key="index"
+                                        >
+                                            <td
+                                                v-for="(
+                                                    filedata, filedataindex
+                                                ) in items"
+                                                :key="filedataindex"
+                                            >
+                                                {{ filedata }}
+                                                <a
+                                                    target="blank"
+                                                    data-placement="bottom"
+                                                    data-toggle="tooltip"
+                                                    :title="filedata"
+                                                >
+                                                    <i
+                                                        style="color: cadetblue"
+                                                        class="fa fa-file fa-2x"
+                                                    ></i>
+                                                </a>
+                                                <a
+                                                    style="
+                                                        vertical-align: 5px !important;
+                                                        border: 1px solid red;
+                                                        border-radius: 25px !important;
+                                                        background: red !important;
+                                                        color: #fff !important;
+                                                    "
+                                                    type="button"
+                                                    class="fa fa-times"
+                                                >
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </v-container>
+                        </v-card-text>
+                        <v-card-actions>
+                            <v-spacer></v-spacer>
+
+                            <v-btn
+                                color="cyan darken-1"
+                                style="color: white"
+                                @click="saveFile"
+                            >
+                                Save
+                            </v-btn>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
+                <!-- file upload modal -->
             </v-app>
         </div>
     </div>
@@ -124,6 +247,8 @@ export default {
     name: "Packing_List",
     data() {
         return {
+            dialog: false,
+            dialog_title: "",
             filterPoNOInput: "",
             search: "",
             headers: [
@@ -210,6 +335,8 @@ export default {
                     divider: true,
                 },
             ],
+            inputField: { files: null, selected_po_id: null },
+            files: [],
             tableData: [],
         };
     },
@@ -256,6 +383,53 @@ export default {
                     .catch((error) => {
                         console.log(error);
                     });
+        },
+        uploadPackingFile(po_id, po_no) {
+            axios.get("/production/packing/entry/" + po_id).then((response) => {
+                if (response.data.type === "success") {
+                    this.files = response.data.value;
+                }
+            });
+
+            $("#files").val(null);
+            this.inputField.selected_po_id = po_id;
+            this.dialog_title = po_no;
+            this.dialog = true;
+        },
+        onFileChange(event) {
+            this.inputField.files = event.target.files;
+        },
+        saveFile(e) {
+            if (this.inputField.files == null) {
+                $.notify("insert file first!", "error");
+            } else {
+                let self = this;
+                e.preventDefault();
+                let formData = new FormData();
+
+                for (var i = 0; i < this.inputField.files.length; i++) {
+                    let file = this.inputField.files[i];
+
+                    formData.append("files[" + i + "]", file);
+                }
+                formData.append("po_id", this.inputField.selected_po_id);
+
+                axios
+                    .post("/production/packing/uploadFiles", formData, {
+                        headers: {
+                            "Content-Type": "multipart/form-data",
+                        },
+                    })
+                    .then(function (response) {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            self.dialog = false;
+                        }
+                    })
+                    .catch(function () {
+                        console.log("FAILURE!!");
+                    });
+            }
         },
     },
 };

@@ -396,7 +396,7 @@ export default {
       update(){
             
             try{
-                axios.patch('/commercial/export/export-document/'+this.fields.export_master_id, this.fields)
+                axios.post('/commercial/export/export-document-update/'+this.fields.export_master_id, this.fields)
 
                 .then(response => {
                         // console.log(response.data);

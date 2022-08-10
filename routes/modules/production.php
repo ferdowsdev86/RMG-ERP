@@ -5,6 +5,9 @@ Route::group(['prefix' => 'production'], function(){
 
         Route::get('/', 'DashboardController@index');
         Route::get('/group-status-report', 'DashboardController@report');
+        Route::get('/export-invoice', 'ExportInvoiceController@index');
+        Route::post('/export-invoice/challan-upload', 'ExportInvoiceController@challan_upload');
+
         // operation
         Route::group(['prefix' => 'operation','namespace' => 'Operation'], function(){
             Route::resource('/daily-production', 'DailyProduction');
@@ -16,6 +19,7 @@ Route::group(['prefix' => 'production'], function(){
         Route::resource('entry', PackingController::class);
         Route::get('getPackingPoData', 'PackingController@getPoData');
         Route::get('list', 'PackingController@list');
+        Route::post('uploadFiles', 'PackingController@uploadFiles');
     });
 });
 

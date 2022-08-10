@@ -1,6 +1,6 @@
 <template>
     <div class="row">
-        
+
         <!--Add Ud Modal Start -->
     <div
       class="modal right fade"
@@ -62,7 +62,7 @@
                         />
                         <label for="cus_noting"> Cus Noting </label>
                       </div>
-                      
+
                       <div class="form-group  has-float-label">
                         <input
                           type="date"
@@ -117,15 +117,15 @@
                               v-model="fields.feeder_mode"
                               :options="feeder_modes"
                               label="feeder_modes"
-                              
+
                               placeholder="Select Feeder Mode"
-                              
+
                             >
-                              
+
                             </v-select>
                             <label for="lc"> Feeder Mode </label>
                           </div>
-                      
+
                     </div>
 
                     <div class="col-4">
@@ -202,10 +202,10 @@
                         <label for="feeder_amount"> Feeder Amount </label>
                       </div>
 
-                      
+
                     </div>
 
-                    
+
 
                     <div class="col-4">
                       <div class="form-group  has-float-label">
@@ -273,21 +273,21 @@
                             >
                             <input
                           type="checkbox"
-                           class="custom-control-input " 
-                           v-model="import_fabric_from_epz" 
+                           class="custom-control-input "
+                           v-model="import_fabric_from_epz"
                            id="import_fabric_from_epz" >
                             <label
                                 class="custom-control-label"
-                                
+
                                 :for="'import_fabric_from_epz'"
                                 @click="setImportFromEpz"
                                 >Import Fabric From Epz</label
                             >
-                            
+
                             </div>
-                        
+
                     </div>
-                                       
+
                   </div>
                 </div>
             <!-- /.end panel body -->
@@ -308,13 +308,13 @@
                                 class="btn btn-primary btn-sm"
                                 @click="update()" tabindex="0">
               <i class="fa fa-save"></i> Update
-              </button> 
+              </button>
           </div>
         </div>
       </div>
     </div>
     <!--Add Ud Modal End -->
-    
+
 
 
 
@@ -349,9 +349,9 @@ export default {
                 bl_release_date: "",
                 bl_surrender_date: "",
                 import_from_epz: ""
-                                
+
             },
-            feeder_modes:['Collected','PMP'],            
+            feeder_modes:['Collected','PMP'],
         };
     },
 
@@ -360,10 +360,10 @@ export default {
     mounted() {
         // console.log(this.item);
         $("#exportDocumentModal").modal("show");
-        
+
     },
     created() {
-      
+
       this.fields.export_master_id = this.item.id;
       this.fields.cus_noting = this.item.cus_noting;
       this.fields.assessment_date = this.item.assessment_date;
@@ -390,24 +390,24 @@ export default {
       }
     },
     computed: {
-        
+
     },
     methods: {
       update(){
-            
+
             try{
-                axios.patch('/commercial/export/export-document/'+this.fields.export_master_id, this.fields)
+                axios.post('/commercial/export/export-document-update/'+this.fields.export_master_id, this.fields)
 
                 .then(response => {
                         // console.log(response.data);
                         if(response.data.type === 'success'){
-                           
+
                             $("#exportDocumentModal").modal("hide");
                             this.$emit('hideModal');
                             this.$emit('getData',response.data.value)
-                            
+
                         }
-                        
+
                         $.notify(response.data.message, response.data.type);
                     })
             } catch (e){
@@ -422,8 +422,8 @@ export default {
             this.fields.import_from_epz = 1;
           }
         }
-        
+
     },
-    
+
 };
 </script>

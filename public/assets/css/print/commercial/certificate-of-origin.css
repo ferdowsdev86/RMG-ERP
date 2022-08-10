@@ -1,0 +1,54 @@
+.print-bottom-part {
+    position: fixed;
+    bottom: 0;
+    width: inherit;
+}
+.container {
+    padding: 25px;
+}
+* {
+    font-family: Poppins, sans-serif;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.5;
+    font-size: 9px;
+}
+
+
+
+
+@page
+        {
+            size: auto;   /* auto is the initial value */
+
+            /* this affects the margin in the printer settings */
+            margin: 75mm 25mm 25mm 25mm;
+        }
+        
+@media print {
+
+    
+    
+    
+    h6{
+        font-size: 9pt !important;
+        padding: 1px;
+        color:#000 !important;
+    }
+    h4{
+        padding:5px !important;
+        color:#000 !important;
+    }
+    td,p{
+        padding-left:2px !important;
+        color:#000 !important;
+        font-size: 7pt !important;
+    }
+    
+    .port-info p{
+        line-height: 0.6 !important;
+        font-size: 8pt !important;
+    }
+
+
+}

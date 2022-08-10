@@ -191708,7 +191708,7 @@ var render = function () {
                 }),
                 _vm._v(" "),
                 _c("label", { attrs: { for: "country" } }, [
-                  _vm._v(" Supplier Bank "),
+                  _vm._v(" Buyer Bank "),
                 ]),
               ],
               1

@@ -20128,6 +20128,16 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Packing_List",
   data: function data() {
@@ -20296,6 +20306,21 @@ __webpack_require__.r(__webpack_exports__);
 
           if (response.data.type === "success") {
             self.dialog = false;
+          }
+        })["catch"](function () {
+          console.log("FAILURE!!");
+        });
+      }
+    },
+    deleteFile: function deleteFile(po_file_id, row, col) {
+      var self = this;
+
+      if (confirm("Want to delete?")) {
+        axios["delete"]("/production/packing/deleteFile/" + po_file_id).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+
+          if (response.data.type === "success") {
+            self.files[row].splice(col, 1);
           }
         })["catch"](function () {
           console.log("FAILURE!!");
@@ -23127,7 +23152,6 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.eta_dest = this.resultData.value.eta_destination_date;
     this.inputField.fcr_no = this.resultData.value.fcr_no;
     this.inputField.fcr_date = this.resultData.value.fcr_date;
-    console.log(this.resultData.value);
     this.inputField.cus_noting = this.resultData.value.cus_noting;
     this.inputField.assessment_date = this.resultData.value.assessment_date;
     this.inputField.examine_date = this.resultData.value.examine_date;
@@ -23157,9 +23181,9 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     setImportFromEpz: function setImportFromEpz() {
       if (this.import_fabric_from_epz) {
-        this.fields.import_from_epz = 0;
+        this.inputField.import_from_epz = 0;
       } else {
-        this.fields.import_from_epz = 1;
+        this.inputField.import_from_epz = 1;
       }
     },
     addContainerRow: function addContainerRow() {
@@ -190713,19 +190737,17 @@ var render = function () {
                                           "td",
                                           { key: filedataindex },
                                           [
-                                            _vm._v(
-                                              "\n                                            " +
-                                                _vm._s(filedata) +
-                                                "\n                                            "
-                                            ),
                                             _c(
                                               "a",
                                               {
                                                 attrs: {
+                                                  href:
+                                                    "/production/packing/downloadFile/" +
+                                                    filedata.id,
                                                   target: "blank",
                                                   "data-placement": "bottom",
                                                   "data-toggle": "tooltip",
-                                                  title: filedata,
+                                                  title: filedata.filename,
                                                 },
                                               },
                                               [
@@ -190751,6 +190773,15 @@ var render = function () {
                                                 color: "#fff !important",
                                               },
                                               attrs: { type: "button" },
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.deleteFile(
+                                                    filedata.id,
+                                                    index,
+                                                    filedataindex
+                                                  )
+                                                },
+                                              },
                                             }),
                                           ]
                                         )

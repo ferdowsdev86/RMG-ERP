@@ -1014,7 +1014,6 @@ export default {
         this.inputField.eta_dest = this.resultData.value.eta_destination_date;
         this.inputField.fcr_no = this.resultData.value.fcr_no;
         this.inputField.fcr_date = this.resultData.value.fcr_date;
-        console.log(this.resultData.value);
         this.inputField.cus_noting = this.resultData.value.cus_noting;
         this.inputField.assessment_date = this.resultData.value.assessment_date;
         this.inputField.examine_date = this.resultData.value.examine_date;
@@ -1050,9 +1049,9 @@ export default {
     methods: {
         setImportFromEpz() {
             if (this.import_fabric_from_epz) {
-                this.fields.import_from_epz = 0;
+                this.inputField.import_from_epz = 0;
             } else {
-                this.fields.import_from_epz = 1;
+                this.inputField.import_from_epz = 1;
             }
         },
         addContainerRow() {

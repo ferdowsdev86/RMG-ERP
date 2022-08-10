@@ -701,7 +701,7 @@
                                 <div class="form-group has-required has-float-label">
                                     <input type="file" class="form-control" style="height: 45px !important;" @change="fileChange" id="upload_file">
                                     <label for="upload_file" >{{ upload_export_info.file_type }} File</label>
-                                    <small class="text-danger">You can only upload <strong style="font-size: 10px;">docx, doc, pdf, xlsx, csv jpeg, jpg or png</strong> type file and size must <= 1 MB.</small>
+                                    <small class="text-danger">You can only upload <strong style="font-size: 10px;">docx, doc, pdf, xlsx, csv, jpeg, jpg or png</strong> type file and size must <= 5 MB.</small>
                                     <small v-if="errors.file_type" class="text-danger">{{ errors.file_type[0] }}</small>
                                 </div>
                             </div> 
@@ -874,7 +874,7 @@ export default {
                 old_file_delete:false,
             },
             upload_file:"",
-            export_file_types:['Export Invoice','Packaging','VGA','Challan','Bill Of Exchange','Shipping Order']
+            export_file_types:['Export Invoice','Packaging','VGM','Challan','Bill Of Exchange','Shipping Order']
         };
     },
     props: ['attributes'],

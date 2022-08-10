@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Commercial\Export\ExportEntry;
 
-use stdClass;
+use stdClass, Validator;
 use App\Helpers\Custom;
 use App\Traits\FileUpload;
 use Illuminate\Http\Request;
@@ -540,7 +540,7 @@ class ExportEntryController extends Controller
         {
             $export->carton_measurement  = rtrim(implode(", ",$carton_size),',');
         }
-        $extensions = ['.pdf','.docx','.csv','.xls','.xlsx','.jpg','.jpeg','.png','.svg','.webp'];
+        $extensions = ['.pdf','.docx','.doc','.csv','.xls','.xlsx','.jpg','.jpeg','.png','.svg','.webp'];
         $export->files = collect(DB::table('mbmcomm.cm_upload_files')->where([
             'subject_id'=> $id,
             'subject_type' => 'export_master',
@@ -552,7 +552,7 @@ class ExportEntryController extends Controller
                         if($extension == '.pdf')
                         {
                             $q->icon = '<i class="fa fa-file-pdf-o text-danger fa-3x"></i>';
-                        }elseif ($extension == '.docx')
+                        }elseif ($extension == '.docx' || $extension == '.doc')
                         {
                             $q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
 
@@ -573,6 +573,10 @@ class ExportEntryController extends Controller
 
         return response()->json($export);
     }
+
+    // public function po_list(){
+
+    // }
 
     public function file_list(string $search_text)
     {
@@ -700,6 +704,15 @@ class ExportEntryController extends Controller
     public function upload_file(Request $request)
     {
         $data['type'] = "error";
+        $validator = Validator::make($request->all(), [
+            'exp_file'=>"mimes:docx,doc,pdf,xlsx,csv,jpeg,jpg,png|max:5000",
+        ]);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return $data;
+        }
         DB::beginTransaction();
         try {
             // dd($request->all());
@@ -716,7 +729,11 @@ class ExportEntryController extends Controller
                 $fileNameToStore = $filename . "." .$extension;
                 $request->exp_file->storeAs($folder,$fileNameToStore,'public');
 
-                $file_upload = CmUploadFile::create([
+                $file_upload = CmUploadFile::updateOrCreate([
+                    'subject_id' => $export_data->export_master_id,
+                    'subject_type' => 'export_master',
+                    'name' => $export_data->file_type,
+                ],[
                     'subject_id' => $export_data->export_master_id,
                     'subject_type' => 'export_master',
                     'file' => $folder.'/'.$fileNameToStore,

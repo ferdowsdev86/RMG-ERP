@@ -585,10 +585,14 @@ class MasterController extends Controller
             $urldata = http_build_query($input) . "\n";
             $result['data']     = $master_data;
             $result['input']    = $input;
-            $result['url_data'] = url("/compliance/details-report/data?$urldata&export=excel");
-            if (isset($input['export']) && $input['export'] == 'excel') {
+
+            $result['url_data'] = url("/compliance/details-report/data?$urldata");
+            if (isset($input['excel']) && $input['excel'] == 'download') {
                 $filename = 'Document-Management-Report-'.date('ymd').'.xlsx';
                 return Excel::download(new ComplianceDetailsReportExport($result), $filename);
+            }
+            if (isset($input['pdf']) && $input['pdf'] == 'download') {
+                return PDF::loadView('compliance.report.report-pdf', $result)->download('Document-Management-Report-'.date('ymd').'.pdf');
             }
 
         } catch (\Exception $e) {

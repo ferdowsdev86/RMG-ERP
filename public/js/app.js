@@ -18116,7 +18116,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         old_file_delete: false
       },
       upload_file: "",
-      export_file_types: ['Export Invoice', 'Packaging', 'VGA', 'Challan', 'Bill Of Exchange', 'Shipping Order']
+      export_file_types: ['Export Invoice', 'Packaging', 'VGM', 'Challan', 'Bill Of Exchange', 'Shipping Order']
     };
   },
   props: ['attributes'],
@@ -41258,6 +41258,11 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterComplianceReport",
@@ -41277,10 +41282,12 @@ __webpack_require__.r(__webpack_exports__);
       dataCount: 0,
       dataLimit: 100,
       clientHeight: 0,
-      urldata: "",
+      excel_urldata: "",
+      pdf_urldata: "",
       item: "",
       unit: "",
-      dependency_data: []
+      dependency_data: [],
+      dependency_unit_data: []
     };
   },
   props: ["attributes", "fields"],
@@ -41355,7 +41362,8 @@ __webpack_require__.r(__webpack_exports__);
 
             self.loader = false;
             self.dataCount = self.dataLimit;
-            self.urldata = response.data.url_data; //Check report name exist
+            self.excel_urldata = response.data.url_data + "&excel=download";
+            self.pdf_urldata = response.data.url_data + "&pdf=download"; //Check report name exist
 
             $(".app-loader").hide();
           }, 1000);
@@ -41455,17 +41463,19 @@ __webpack_require__.r(__webpack_exports__);
       });
       print.render(document.getElementById("printArea"));
     },
-    showDependentDcouments: function showDependentDcouments(item) {
-      if (this.dependency_data.includes(item.item_id)) {
-        var index = this.dependency_data.indexOf(item.item_id);
+    showDependentDcouments: function showDependentDcouments(unit, item) {
+      if (this.dependency_data.includes(item.item_id + unit.unit_name.toLowerCase())) {
+        var index = this.dependency_data.indexOf(item.item_id + unit.unit_name.toLowerCase());
 
         if (index > -1) {
           // only splice array when item is found
           this.dependency_data.splice(index, 1); // 2nd parameter means remove one item only
         }
       } else {
-        this.dependency_data.push(item.item_id);
+        this.dependency_data.push(item.item_id + unit.unit_name.toLowerCase());
       }
+
+      console.log(this.dependency_data);
     }
   },
   mounted: function mounted() {
@@ -65751,6 +65761,279 @@ __webpack_require__.r(__webpack_exports__);
   },
   mounted: function mounted() {
     this.loadProductionInfo();
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Export/Index.vue?vue&type=script&lang=js&":
+/*!**********************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Export/Index.vue?vue&type=script&lang=js& ***!
+  \**********************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "ExportInvoice",
+  data: function data() {
+    return {
+      loader: true,
+      filterInvoiceNumberInput: "",
+      uploadFileModal: false,
+      tableData: [],
+      search: "",
+      headers: [{
+        text: "SL",
+        align: "center",
+        sortable: false,
+        value: "index",
+        // width: "7%",
+        divider: true,
+        "class": "custom-header font12"
+      }, {
+        text: "Invoice No.",
+        value: "invoice_no",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "Invoice Date",
+        value: "invoice_date",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "Exp. No.",
+        value: "exp_no",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "Exp. Date",
+        value: "exp_date",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "ELC No.",
+        value: "elc_no",
+        align: "left",
+        // width: "15%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "ELC Date",
+        value: "elc_date",
+        align: "center",
+        // width: "15%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "ELC Bank",
+        value: "bank_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        "class": "font12"
+      }, {
+        text: "Buyer",
+        value: "b_name",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        // class:"hidden-print"
+        "class": "font12"
+      }, {
+        text: "Actions",
+        value: "actions",
+        width: "130px",
+        align: "center",
+        sortable: false,
+        divider: true,
+        "class": "hidden-print font12"
+      }],
+      upload_export_info: {
+        export_master_id: '',
+        invoice_no: '',
+        file_type: 'Challan',
+        old_file_delete: false
+      },
+      upload_file: "",
+      errors: {}
+    };
+  },
+  props: ['attributes'],
+  created: function created() {
+    this.tableData = this.attributes["export"];
+  },
+  computed: {
+    filteredData: function filteredData() {
+      var conditions = [];
+
+      if (this.filterInvoiceNumberInput) {
+        conditions.push(this.filterInvoiceNo);
+      }
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
+      return this.tableData;
+    }
+  },
+  methods: {
+    filterInvoiceNo: function filterInvoiceNo(item) {
+      var _item$invoice_no;
+
+      return (_item$invoice_no = item.invoice_no) === null || _item$invoice_no === void 0 ? void 0 : _item$invoice_no.toLowerCase().includes(this.filterInvoiceNoInput.toLowerCase());
+    },
+    showPploadFileModal: function showPploadFileModal(item, index) {
+      this.upload_export_info = {
+        export_master_id: '',
+        invoice_no: '',
+        file_type: 'Challan',
+        old_file_delete: false,
+        index: ''
+      };
+      this.upload_file = "";
+      this.upload_export_info.export_master_id = item.id;
+      this.upload_export_info.invoice_no = item.invoice_no;
+      this.upload_export_info.index = index;
+      this.uploadFileModal = true;
+    },
+    fileChange: function fileChange(e) {
+      this.upload_file = e.target.files[0];
+    },
+    uploadFile: function uploadFile() {
+      var _this = this;
+
+      try {
+        if (!this.upload_file) {
+          $.notify('Please upload file!', 'error');
+        } else {
+          var config = {
+            headers: {
+              "content-type": "multipart/form-data"
+            }
+          };
+          var formData = new FormData();
+          formData.append("exp_file", this.upload_file);
+          formData.append("export_data", JSON.stringify(this.upload_export_info));
+          axios.post("/production/export-invoice/challan-upload", formData, config).then(function (response) {
+            if (response.data.type === "success") {
+              var k = _this.upload_export_info.index;
+              _this.filteredData[k].file = response.data.value.file;
+              _this.uploadFileModal = false;
+            }
+
+            $.notify(response.data.message, response.data.type);
+          });
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    }
   }
 });
 
@@ -185233,9 +185516,9 @@ var staticRenderFns = [
     return _c("small", { staticClass: "text-danger" }, [
       _vm._v("You can only upload "),
       _c("strong", { staticStyle: { "font-size": "10px" } }, [
-        _vm._v("docx, doc, pdf, xlsx, csv jpeg, jpg or png"),
+        _vm._v("docx, doc, pdf, xlsx, csv, jpeg, jpg or png"),
       ]),
-      _vm._v(" type file and size must <= 1 MB."),
+      _vm._v(" type file and size must <= 5 MB."),
     ])
   },
 ]
@@ -235873,7 +236156,7 @@ var render = function () {
                                     "btn btn-sm btn-info hidden-print",
                                   staticStyle: { "font-size": "14px" },
                                   attrs: {
-                                    href: _vm.urldata,
+                                    href: _vm.excel_urldata,
                                     target: "_blank",
                                     "data-toggle": "tooltip",
                                     "data-placement": "top",
@@ -235882,6 +236165,24 @@ var render = function () {
                                   },
                                 },
                                 [_c("i", { staticClass: "fa fa-file-excel-o" })]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "a",
+                                {
+                                  staticClass:
+                                    "btn btn-sm btn-danger hidden-print",
+                                  staticStyle: { "font-size": "14px" },
+                                  attrs: {
+                                    href: _vm.pdf_urldata,
+                                    target: "_blank",
+                                    "data-toggle": "tooltip",
+                                    "data-placement": "top",
+                                    title: "",
+                                    "data-original-title": "PDF Download",
+                                  },
+                                },
+                                [_c("i", { staticClass: "fa fa-file-pdf-o" })]
                               ),
                             ]
                           ),
@@ -236012,6 +236313,7 @@ var render = function () {
                                                                     $event
                                                                   ) {
                                                                     return _vm.showDependentDcouments(
+                                                                      unit,
                                                                       item
                                                                     )
                                                                   },
@@ -236027,17 +236329,40 @@ var render = function () {
                                                                     position:
                                                                       "relative",
                                                                   },
+                                                                  attrs: {
+                                                                    width: "5%",
+                                                                  },
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      ikey + 1
+                                                                    )
+                                                                  ),
+                                                                ]
+                                                              ),
+                                                              _vm._v(" "),
+                                                              _c(
+                                                                "td",
+                                                                {
+                                                                  staticStyle: {
+                                                                    "text-align":
+                                                                      "left",
+                                                                  },
+                                                                  attrs: {
+                                                                    width:
+                                                                      "55%",
+                                                                  },
                                                                 },
                                                                 [
                                                                   _c("i", {
-                                                                    staticClass:
-                                                                      "accordion-icon",
                                                                     class:
                                                                       parseInt(
                                                                         item.total_dependencies
                                                                       ) > 0
                                                                         ? _vm.dependency_data.includes(
-                                                                            item.item_id
+                                                                            item.item_id +
+                                                                              unit.unit_name.toLowerCase()
                                                                           )
                                                                           ? "fa fa-minus-square text-danger"
                                                                           : "fa fa-plus-square text-primary"
@@ -236056,7 +236381,7 @@ var render = function () {
                                                                   _vm._v(
                                                                     " " +
                                                                       _vm._s(
-                                                                        ikey + 1
+                                                                        item.item_name
                                                                       )
                                                                   ),
                                                                 ]
@@ -236067,24 +236392,11 @@ var render = function () {
                                                                 {
                                                                   staticStyle: {
                                                                     "text-align":
-                                                                      "left",
-                                                                  },
-                                                                },
-                                                                [
-                                                                  _vm._v(
-                                                                    _vm._s(
-                                                                      item.item_name
-                                                                    )
-                                                                  ),
-                                                                ]
-                                                              ),
-                                                              _vm._v(" "),
-                                                              _c(
-                                                                "td",
-                                                                {
-                                                                  staticStyle: {
-                                                                    "text-align":
                                                                       "center",
+                                                                  },
+                                                                  attrs: {
+                                                                    width:
+                                                                      "20%",
                                                                   },
                                                                 },
                                                                 [
@@ -236109,6 +236421,10 @@ var render = function () {
                                                                         item.bg_color +
                                                                         ";color:white;"
                                                                       : "",
+                                                                  attrs: {
+                                                                    width:
+                                                                      "20%",
+                                                                  },
                                                                 },
                                                                 [
                                                                   _vm._v(
@@ -236125,7 +236441,8 @@ var render = function () {
                                                             item.total_dependencies
                                                           ) > 0 &&
                                                           _vm.dependency_data.includes(
-                                                            item.item_id
+                                                            item.item_id +
+                                                              unit.unit_name.toLowerCase()
                                                           )
                                                             ? _c(
                                                                 "tr",
@@ -236170,65 +236487,6 @@ var render = function () {
                                                                           _c(
                                                                             "tbody",
                                                                             [
-                                                                              _c(
-                                                                                "tr",
-                                                                                [
-                                                                                  _c(
-                                                                                    "td",
-                                                                                    {
-                                                                                      staticStyle:
-                                                                                        {
-                                                                                          "background-color":
-                                                                                            "#6c757d !important",
-                                                                                          color:
-                                                                                            "white",
-                                                                                        },
-                                                                                      attrs:
-                                                                                        {
-                                                                                          colspan:
-                                                                                            "4",
-                                                                                        },
-                                                                                    },
-                                                                                    [
-                                                                                      _c(
-                                                                                        "b",
-                                                                                        [
-                                                                                          _vm._v(
-                                                                                            _vm._s(
-                                                                                              item.item_name
-                                                                                            ) +
-                                                                                              " Dependent Documents"
-                                                                                          ),
-                                                                                        ]
-                                                                                      ),
-                                                                                    ]
-                                                                                  ),
-                                                                                ]
-                                                                              ),
-                                                                            ]
-                                                                          ),
-                                                                        ]
-                                                                      ),
-                                                                      _vm._v(
-                                                                        " "
-                                                                      ),
-                                                                      _c(
-                                                                        "table",
-                                                                        {
-                                                                          staticClass:
-                                                                            "table table-bordered",
-                                                                          staticStyle:
-                                                                            {
-                                                                              width:
-                                                                                "100%",
-                                                                              margin:
-                                                                                "0",
-                                                                            },
-                                                                        },
-                                                                        [
-                                                                          _c(
-                                                                            "tbody",
-                                                                            [
                                                                               _vm._l(
                                                                                 item.dependencies,
                                                                                 function (
@@ -236247,6 +236505,26 @@ var render = function () {
                                                                                               key: i,
                                                                                             },
                                                                                             [
+                                                                                              _c(
+                                                                                                "td",
+                                                                                                {
+                                                                                                  staticStyle:
+                                                                                                    {
+                                                                                                      "background-color":
+                                                                                                        "#00c6db !important",
+                                                                                                      color:
+                                                                                                        "white",
+                                                                                                    },
+                                                                                                  attrs:
+                                                                                                    {
+                                                                                                      width:
+                                                                                                        "5%",
+                                                                                                    },
+                                                                                                }
+                                                                                              ),
+                                                                                              _vm._v(
+                                                                                                " "
+                                                                                              ),
                                                                                               _vm._m(
                                                                                                 7,
                                                                                                 true
@@ -236297,8 +236575,33 @@ var render = function () {
                                                                                                       {
                                                                                                         staticStyle:
                                                                                                           {
+                                                                                                            "background-color":
+                                                                                                              "#00c6db !important",
+                                                                                                            color:
+                                                                                                              "white",
+                                                                                                          },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "5%",
+                                                                                                          },
+                                                                                                      }
+                                                                                                    ),
+                                                                                                    _vm._v(
+                                                                                                      " "
+                                                                                                    ),
+                                                                                                    _c(
+                                                                                                      "td",
+                                                                                                      {
+                                                                                                        staticStyle:
+                                                                                                          {
                                                                                                             "text-align":
                                                                                                               "center",
+                                                                                                          },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "5%",
                                                                                                           },
                                                                                                       },
                                                                                                       [
@@ -236321,6 +236624,11 @@ var render = function () {
                                                                                                             "text-align":
                                                                                                               "left",
                                                                                                           },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "50%",
+                                                                                                          },
                                                                                                       },
                                                                                                       [
                                                                                                         _vm._v(
@@ -236340,6 +236648,11 @@ var render = function () {
                                                                                                           {
                                                                                                             "text-align":
                                                                                                               "center",
+                                                                                                          },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "20%",
                                                                                                           },
                                                                                                       },
                                                                                                       [
@@ -236367,6 +236680,11 @@ var render = function () {
                                                                                                               ditem.bg_color +
                                                                                                               ";color:white;"
                                                                                                             : "",
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "20%",
+                                                                                                          },
                                                                                                       },
                                                                                                       [
                                                                                                         _vm._v(
@@ -236407,6 +236725,26 @@ var render = function () {
                                                                                               key: i,
                                                                                             },
                                                                                             [
+                                                                                              _c(
+                                                                                                "td",
+                                                                                                {
+                                                                                                  staticStyle:
+                                                                                                    {
+                                                                                                      "background-color":
+                                                                                                        "#00c6db !important",
+                                                                                                      color:
+                                                                                                        "white",
+                                                                                                    },
+                                                                                                  attrs:
+                                                                                                    {
+                                                                                                      width:
+                                                                                                        "5%",
+                                                                                                    },
+                                                                                                }
+                                                                                              ),
+                                                                                              _vm._v(
+                                                                                                " "
+                                                                                              ),
                                                                                               _vm._m(
                                                                                                 11,
                                                                                                 true
@@ -236457,8 +236795,33 @@ var render = function () {
                                                                                                       {
                                                                                                         staticStyle:
                                                                                                           {
+                                                                                                            "background-color":
+                                                                                                              "#00c6db !important",
+                                                                                                            color:
+                                                                                                              "white",
+                                                                                                          },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "5%",
+                                                                                                          },
+                                                                                                      }
+                                                                                                    ),
+                                                                                                    _vm._v(
+                                                                                                      " "
+                                                                                                    ),
+                                                                                                    _c(
+                                                                                                      "td",
+                                                                                                      {
+                                                                                                        staticStyle:
+                                                                                                          {
                                                                                                             "text-align":
                                                                                                               "center",
+                                                                                                          },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "5%",
                                                                                                           },
                                                                                                       },
                                                                                                       [
@@ -236481,6 +236844,11 @@ var render = function () {
                                                                                                             "text-align":
                                                                                                               "left",
                                                                                                           },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "50%",
+                                                                                                          },
                                                                                                       },
                                                                                                       [
                                                                                                         _vm._v(
@@ -236501,6 +236869,11 @@ var render = function () {
                                                                                                             "text-align":
                                                                                                               "center",
                                                                                                           },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "20%",
+                                                                                                          },
                                                                                                       },
                                                                                                       [
                                                                                                         _vm._v(
@@ -236520,6 +236893,11 @@ var render = function () {
                                                                                                           {
                                                                                                             "text-align":
                                                                                                               "right",
+                                                                                                          },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "20%",
                                                                                                           },
                                                                                                       },
                                                                                                       [
@@ -236544,13 +236922,6 @@ var render = function () {
                                                                             2
                                                                           ),
                                                                         ]
-                                                                      ),
-                                                                      _vm._v(
-                                                                        " "
-                                                                      ),
-                                                                      _vm._m(
-                                                                        15,
-                                                                        true
                                                                       ),
                                                                     ]
                                                                   ),
@@ -236696,122 +237067,120 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "center" } }, [
-      _c("b", [_vm._v("SL")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "left" } }, [
-      _c("b", [_vm._v("Document Type")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "center" } }, [
-      _c("b", [_vm._v("Renewal Date")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "center" } }, [
-      _c("b", [_vm._v("Expire Date")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "center" } }, [
-      _c("b", [_vm._v("SL")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "left" } }, [
-      _c("b", [_vm._v("Document Type")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "center" } }, [
-      _c("b", [_vm._v("Renewal Date")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "center" } }, [
-      _c("b", [_vm._v("Expiry Date")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "center" } }, [
-      _c("b", [_vm._v("SL")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "left" } }, [
-      _c("b", [_vm._v("Type")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "center" } }, [
-      _c("b", [_vm._v("Paid Date")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticStyle: { "text-align": "center" } }, [
-      _c("b", [_vm._v("Paid Amount")]),
-    ])
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "center" }, attrs: { width: "5%" } },
+      [_c("b", [_vm._v("SL")])]
+    )
   },
   function () {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c(
-      "table",
-      {
-        staticClass: "table table-bordered",
-        staticStyle: { width: "100%", margin: "0" },
-      },
-      [
-        _c("tbody", [
-          _c("tr", [
-            _c("td", {
-              staticStyle: {
-                "background-color": "#6c757d !important",
-                color: "white",
-                padding: "15px",
-              },
-              attrs: { colspan: "4" },
-            }),
-          ]),
-        ]),
-      ]
+      "td",
+      { staticStyle: { "text-align": "left" }, attrs: { width: "55%" } },
+      [_c("b", [_vm._v("Document Type")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "center" }, attrs: { width: "20%" } },
+      [_c("b", [_vm._v("Renewal Date")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "center" }, attrs: { width: "20%" } },
+      [_c("b", [_vm._v("Expire Date")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "center" }, attrs: { width: "5%" } },
+      [_c("b", [_vm._v("SL")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "left" }, attrs: { width: "50%" } },
+      [_c("b", [_vm._v("Document Type")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "center" }, attrs: { width: "20%" } },
+      [_c("b", [_vm._v("Renewal Date")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "center" }, attrs: { width: "20%" } },
+      [_c("b", [_vm._v("Expiry Date")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "center" }, attrs: { width: "5%" } },
+      [_c("b", [_vm._v("SL")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "left" }, attrs: { width: "50%" } },
+      [_c("b", [_vm._v("Type")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "center" }, attrs: { width: "20%" } },
+      [_c("b", [_vm._v("Paid Date")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "center" }, attrs: { width: "20%" } },
+      [_c("b", [_vm._v("Paid Amount")])]
     )
   },
 ]
@@ -301150,6 +301519,329 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("td", { staticClass: "text-center bg-custom" }, [
       _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Export/Index.vue?vue&type=template&id=67fe759c&scoped=true&":
+/*!**************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Export/Index.vue?vue&type=template&id=67fe759c&scoped=true& ***!
+  \**************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c("div", { staticClass: "row" }, [
+    _c("div", { staticClass: "col-md-12" }, [
+      _c(
+        "div",
+        { staticClass: "panel panel-info" },
+        [
+          _c(
+            "v-app",
+            [
+              _c(
+                "v-main",
+                [
+                  _c(
+                    "v-row",
+                    [
+                      _c("v-col", [
+                        _c(
+                          "div",
+                          { staticClass: "panel-heading" },
+                          [
+                            _c(
+                              "v-card-title",
+                              { staticClass: "custom-header" },
+                              [
+                                _vm._v(
+                                  "\n                            Export Invoice List\n                            "
+                                ),
+                                _c("v-spacer"),
+                                _vm._v(" "),
+                                _c("v-text-field", {
+                                  staticClass: "search-modify",
+                                  attrs: {
+                                    "append-icon": "mdi-magnify",
+                                    label: "Search",
+                                    "single-line": "",
+                                    "hide-details": "",
+                                  },
+                                  model: {
+                                    value: _vm.search,
+                                    callback: function ($$v) {
+                                      _vm.search = $$v
+                                    },
+                                    expression: "search",
+                                  },
+                                }),
+                              ],
+                              1
+                            ),
+                          ],
+                          1
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "panel-body" },
+                          [
+                            _c("v-data-table", {
+                              staticClass:
+                                "elevation-2 table table-bordered masterTable",
+                              attrs: {
+                                headers: _vm.headers,
+                                items: _vm.filteredData,
+                                "items-per-page": 15,
+                                search: _vm.search,
+                              },
+                              scopedSlots: _vm._u([
+                                {
+                                  key: "item.index",
+                                  fn: function (ref) {
+                                    var item = ref.item
+                                    return [
+                                      _vm._v(
+                                        "\n                                    " +
+                                          _vm._s(
+                                            _vm.tableData.indexOf(item) + 1
+                                          ) +
+                                          "\n                                "
+                                      ),
+                                    ]
+                                  },
+                                },
+                                {
+                                  key: "item.actions",
+                                  fn: function (ref) {
+                                    var item = ref.item
+                                    return [
+                                      _c(
+                                        "button",
+                                        {
+                                          staticClass: "btn btn-sm btn-primary",
+                                          attrs: {
+                                            type: "button",
+                                            title: "Challan Upload",
+                                          },
+                                          on: {
+                                            click: function ($event) {
+                                              _vm.showPploadFileModal(
+                                                item,
+                                                _vm.tableData.indexOf(item)
+                                              )
+                                            },
+                                          },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass:
+                                              "text-white fa fa-upload",
+                                          }),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      item.file
+                                        ? _c(
+                                            "a",
+                                            {
+                                              staticClass:
+                                                "btn btn-sm btn-success",
+                                              attrs: {
+                                                download: "",
+                                                target: "_blank",
+                                                href: "/storage/" + item.file,
+                                                title: "Challan Download",
+                                              },
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass:
+                                                  "text-white fa fa-download",
+                                              }),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]
+                                  },
+                                },
+                              ]),
+                            }),
+                          ],
+                          1
+                        ),
+                      ]),
+                    ],
+                    1
+                  ),
+                ],
+                1
+              ),
+            ],
+            1
+          ),
+        ],
+        1
+      ),
+    ]),
+    _vm._v(" "),
+    _vm.uploadFileModal
+      ? _c(
+          "div",
+          {
+            staticClass: "modal fade show",
+            staticStyle: {
+              display: "block",
+              "padding-left": "0px",
+              background: "rgba(0,0,0,0.5)",
+              overflow: "scroll",
+            },
+            attrs: {
+              id: "splTrack-modal",
+              tabindex: "-1",
+              role: "dialog",
+              "aria-labelledby": "sizeLabel",
+              "aria-modal": "true",
+            },
+          },
+          [
+            _c(
+              "div",
+              {
+                staticClass: "modal-dialog modal-md",
+                staticStyle: { width: "800px !important" },
+                attrs: { role: "document" },
+              },
+              [
+                _c("div", { staticClass: "modal-content" }, [
+                  _c("div", { staticClass: "modal-header" }, [
+                    _c("h4", { staticClass: "modal-title text-primary" }, [
+                      _vm._v(
+                        _vm._s(_vm.upload_export_info.invoice_no) +
+                          " Challan Upload"
+                      ),
+                    ]),
+                  ]),
+                  _vm._v(" "),
+                  _c("form", { attrs: { id: "sampleModal" } }, [
+                    _c(
+                      "div",
+                      {
+                        staticClass: "modal-body px-2",
+                        staticStyle: { "padding-top": "20px" },
+                      },
+                      [
+                        _c(
+                          "div",
+                          { staticClass: "col-md-12 col-sm-12 pt-0 pb-3 px-1" },
+                          [
+                            _c(
+                              "div",
+                              {
+                                staticClass:
+                                  "form-group has-required has-float-label",
+                              },
+                              [
+                                _c("input", {
+                                  staticClass: "form-control",
+                                  staticStyle: { height: "45px !important" },
+                                  attrs: { type: "file", id: "upload_file" },
+                                  on: { change: _vm.fileChange },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "upload_file" } }, [
+                                  _vm._v("Challan"),
+                                ]),
+                                _vm._v(" "),
+                                _vm._m(0),
+                                _vm._v(" "),
+                                _vm.errors.file_type
+                                  ? _c(
+                                      "small",
+                                      { staticClass: "text-danger" },
+                                      [_vm._v(_vm._s(_vm.errors.file_type[0]))]
+                                    )
+                                  : _vm._e(),
+                              ]
+                            ),
+                          ]
+                        ),
+                      ]
+                    ),
+                    _vm._v(" "),
+                    _c(
+                      "div",
+                      {
+                        staticStyle: {
+                          "border-top": "1px solid #d7dbda",
+                          padding: "10px",
+                          "text-align": "right",
+                        },
+                      },
+                      [
+                        _c(
+                          "button",
+                          {
+                            staticClass:
+                              "btn btn-danger btn-sm text-white mr-2",
+                            attrs: { type: "button", "data-dismiss": "modal" },
+                            on: {
+                              click: function ($event) {
+                                _vm.uploadFileModal = false
+                              },
+                            },
+                          },
+                          [_vm._v("Close")]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "button",
+                          {
+                            staticClass: "btn btn-primary btn-sm text-white",
+                            attrs: { type: "button", id: "splTrackDone" },
+                            on: {
+                              click: function ($event) {
+                                return _vm.uploadFile()
+                              },
+                            },
+                          },
+                          [_vm._v("Upload")]
+                        ),
+                      ]
+                    ),
+                  ]),
+                ]),
+              ]
+            ),
+          ]
+        )
+      : _vm._e(),
+  ])
+}
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("small", { staticClass: "text-danger" }, [
+      _vm._v("You can only upload "),
+      _c("strong", { staticStyle: { "font-size": "10px" } }, [
+        _vm._v("docx, doc, pdf, xlsx, csv, jpeg, jpg or png"),
+      ]),
+      _vm._v(" type file and size must <= 5 MB."),
     ])
   },
 ]
@@ -397940,6 +398632,75 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Production/Export/Index.vue":
+/*!*************************************************************!*\
+  !*** ./resources/js/components/Production/Export/Index.vue ***!
+  \*************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _Index_vue_vue_type_template_id_67fe759c_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Index.vue?vue&type=template&id=67fe759c&scoped=true& */ "./resources/js/components/Production/Export/Index.vue?vue&type=template&id=67fe759c&scoped=true&");
+/* harmony import */ var _Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Index.vue?vue&type=script&lang=js& */ "./resources/js/components/Production/Export/Index.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _Index_vue_vue_type_template_id_67fe759c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _Index_vue_vue_type_template_id_67fe759c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "67fe759c",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Production/Export/Index.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Production/Export/Index.vue?vue&type=script&lang=js&":
+/*!**************************************************************************************!*\
+  !*** ./resources/js/components/Production/Export/Index.vue?vue&type=script&lang=js& ***!
+  \**************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Export/Index.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Production/Export/Index.vue?vue&type=template&id=67fe759c&scoped=true&":
+/*!********************************************************************************************************!*\
+  !*** ./resources/js/components/Production/Export/Index.vue?vue&type=template&id=67fe759c&scoped=true& ***!
+  \********************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_67fe759c_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Index.vue?vue&type=template&id=67fe759c&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Export/Index.vue?vue&type=template&id=67fe759c&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_67fe759c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_67fe759c_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Store/Barcode/StoreBarcodeShow.vue":
 /*!********************************************************************!*\
   !*** ./resources/js/components/Store/Barcode/StoreBarcodeShow.vue ***!
@@ -400376,6 +401137,7 @@ Vue.component('transfer-shipment-schedule', __webpack_require__(/*! ./../compone
 
 Vue.component('daily-production-create', __webpack_require__(/*! ../components/Production/DailyProduction/Create.vue */ "./resources/js/components/Production/DailyProduction/Create.vue")["default"]);
 Vue.component('production-dashboard', __webpack_require__(/*! ../components/Production/Dashboard.vue */ "./resources/js/components/Production/Dashboard.vue")["default"]);
+Vue.component('export-invoice', __webpack_require__(/*! ../components/Production/Export/Index.vue */ "./resources/js/components/Production/Export/Index.vue")["default"]);
 
 /***/ }),
 

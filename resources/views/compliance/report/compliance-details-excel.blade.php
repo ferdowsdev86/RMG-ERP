@@ -42,46 +42,51 @@
                                         <td style="border:1px solid #ccc;text-align:center;">{{ $item->renewal_date }}</td>
                                         <td style="border:1px solid #ccc;text-align:center;{{ $item->bg_color ? 'background:'.$item->bg_color.';color:white;' : '' }}">{{ $item->expiry_date }}</td>
                                     </tr>
+                                    
+
+                                        
                                     @if($item->total_dependencies > 0)
-                                        <tr><td colspan="4" style="border:1px solid #ccc;background: #6c757d;color:white;"><b>{{ $item->item_name }} Dependent Documents</b></td></tr>
-                                        @foreach ($item->dependencies as $tkey => $dependency)
-                                            
-                                            @if($tkey == 2)
-                                                <tr>
-                                                    <td style="border:1px solid #ccc;text-align:center;"><b>SL</b></td>
-                                                    <td style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
-                                                    <td style="border:1px solid #ccc;text-align:center;"><b>Renewal Date</b></td>
-                                                    <td style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td>
-                                                </tr>
-                                                @foreach ($dependency as $dkey => $document)
-                                                <tr>
-                                                    <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td>
-                                                    <td style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
-                                                    <td style="border:1px solid #ccc;text-align:center;">{{ $document->renewal_date }}</td>
-                                                    <td style="border:1px solid #ccc;text-align:center;{{ $document->bg_color ? 'background:'.$document->bg_color.';color:white;' : ''}}">{{ $document->expiry_date }}</td>
-                                                </tr>
-                                                @endforeach
-                                            @endif
-                                        @endforeach
-                                        @foreach ($item->dependencies as $tkey => $dependency)
-                                            @if($tkey == 1)
-                                                <tr>
-                                                    <td style="border:1px solid #ccc;text-align:center;"><b>SL</b></td>
-                                                    <td style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
-                                                    <td style="border:1px solid #ccc;text-align:center;"><b>Paid Date</b></td>
-                                                    <td style="border:1px solid #ccc;text-align:center;"><b>Paid Amount</b></td>
-                                                </tr>
-                                                @foreach ($dependency as $dkey => $document)
-                                                <tr>
-                                                    <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td>
-                                                    <td style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
-                                                    <td style="border:1px solid #ccc;text-align:center;">{{ $document->paid_date }}</td>
-                                                    <td style="border:1px solid #ccc;text-align:right;">{{ $document->paid_amount }}</td>
-                                                </tr>
-                                                @endforeach
-                                            @endif
-                                        @endforeach
-                                        <tr><td colspan="4" style="border:1px solid #ccc;background: #6c757d;color:white;padding:10px;"></td></tr>
+                                                    @foreach ($item->dependencies as $tkey => $dependency)
+                                                        
+                                                        @if($tkey == 2)
+                                                            <tr>
+                                                                <td rowspan="{{ count($dependency)+1 }}" style="border:1px solid #ccc;text-align:center;background: #fff;"></td>
+                                                                {{-- <td style="border:1px solid #ccc;text-align:center;"><b>SL</b></td> --}}
+                                                                <td style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
+                                                                <td style="border:1px solid #ccc;text-align:center;"><b>Renewal Date</b></td>
+                                                                <td style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td>
+                                                            </tr>
+                                                            @foreach ($dependency as $dkey => $document)
+                                                            <tr>
+                                                                {{-- <td style="border:1px solid #ccc;text-align:center;background: #00c6db;"></td> --}}
+                                                                {{-- <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td> --}}
+                                                                <td style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
+                                                                <td style="border:1px solid #ccc;text-align:center;">{{ $document->renewal_date }}</td>
+                                                                <td style="border:1px solid #ccc;text-align:center;{{ $document->bg_color ? 'background:'.$document->bg_color.';color:white;' : ''}}">{{ $document->expiry_date }}</td>
+                                                            </tr>
+                                                            @endforeach
+                                                        @endif
+                                                    @endforeach
+                                                    @foreach ($item->dependencies as $tkey => $dependency)
+                                                        @if($tkey == 1)
+                                                            <tr>
+                                                                <td rowspan="{{ count($dependency)+1 }}" style="border:1px solid #ccc;text-align:center;background: #fff;"></td>
+                                                                {{-- <td style="border:1px solid #ccc;text-align:center;"><b>SL</b></td> --}}
+                                                                <td style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
+                                                                <td style="border:1px solid #ccc;text-align:center;"><b>Paid Date</b></td>
+                                                                <td style="border:1px solid #ccc;text-align:center;"><b>Paid Amount</b></td>
+                                                            </tr>
+                                                            @foreach ($dependency as $dkey => $document)
+                                                            <tr>
+                                                                {{-- <td style="border:1px solid #ccc;text-align:center;background: #00c6db;"></td> --}}
+                                                                {{-- <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td> --}}
+                                                                <td style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
+                                                                <td style="border:1px solid #ccc;text-align:center;">{{ $document->paid_date }}</td>
+                                                                <td style="border:1px solid #ccc;text-align:right;">{{ $document->paid_amount }}</td>
+                                                            </tr>
+                                                            @endforeach
+                                                        @endif
+                                                    @endforeach
                                     @endif
                                 @endforeach
                             @endforeach

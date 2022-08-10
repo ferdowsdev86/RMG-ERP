@@ -553,6 +553,188 @@
             </div>
         </div>
         <!-- End :: Bank Advise Monitoring Report -->
+         <!-- Start :: Certificate Of Origin Report -->
+        <div v-else-if="fields.report_type === 'certificate_of_origin'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12" >
+                    <div class="panel">
+                        <div class="panel-body" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+                                    <div
+                                        class="col-sm-3"
+                                        style="width: 25%; float: left"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printCo()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+                                        
+                                    </div>
+                                    <div
+                                        class="col-sm-6"
+                                        style="width: 50%; float: left"
+                                    >
+                                        <h4
+                                            style="
+                                                margin: 15px 10px 30px 10px;
+                                                
+                                                font-weight: bold;
+                                                text-align: center;
+                                                text-transform: capitalize;
+                                            "
+                                        >
+                                            {{ reportName }} Report
+                                        </h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="report-section-fixed" v-on:scroll="onScroll" id="printArea">
+                            <div class="row " style="height: 385px !important;max-height: 385px !important;">
+                                <div class="col" >
+                                    <div class="row">
+                                        <div class="col-3"></div>
+                                        <div class="col-9">
+                                            <h6 class="text-center">{{ resultData.garment_description }}</h6>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-2">
+                                            
+                                        </div>
+                                        <div class="col-10">
+                                            <table
+                                                    class="table table-borderless"
+                                                    style="width: 100%"
+                                                >
+                                                    <thead>
+                                                    <tr>
+                                                        <th></th>
+                                                        <th></th>
+                                                        <th>MATERIAL</th>
+                                                        <th>PO NO</th>
+                                                        <th>QTY</th>
+                                                        <th>Value</th>
+                                                    </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    <tr v-for="po in resultData.po_info">
+                                                        <td></td>
+                                                        <td>{{ po.cartons }} CTNS</td>
+                                                        <td>{{ po.material }}</td>
+                                                        <td>{{ po.po_no }}</td>
+                                                        <td>{{ po.po_qty }} PCS</td>
+                                                        <td>US$ {{ po.po_value }}</td> 
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="text-right">TOTAL:</td>
+                                                        <td>{{this.total_carton}} CTNS</td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td>{{this.total_po}} PCS</td>
+                                                        <td>US$ {{this.total_value}}</td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin-top:20px !important">
+                                        <div class="col-3"></div>
+                                        <div class="col-9">
+                                            <h6 class="text-center">COUNTRY OF ORIGIN: BANGLADESH</h6>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-3">
+                                            <h6 class="">SHIPPING MARK:</h6>
+                                            <h6 class="text-uppercase">{{resultData.cnt_name}}</h6>
+                                            <h6 class="">C/NO:</h6>
+                                            <h6 class="">MADE IN BANGLADESH</h6>
+                                        </div>
+                                        <div class="col-4">
+                                            
+                                            <div class="row">
+                                                <div class="col">
+                                                    <h6 class="">CONSIGNEE:</h6>
+                                                    <h6 class="">{{resultData.b_name}}</h6>
+                                                    <h6 class="text-uppercase">{{resultData.road}}</h6>
+                                                    <h6 class="text-uppercase">{{resultData.address}}</h6>
+                                                    <h6 class="text-uppercase">{{resultData.city}} {{resultData.zip}}</h6>
+                                                    <h6 class="">{{resultData.cnt_name}}</h6>
+                                                </div>
+                                            </div>
+                                            
+                                            
+                                        </div>
+                                        <div class="col-5">
+                                            <table class="table table-borderless" style="width: 100%">
+                                                <tr>
+                                                    <td>INVOICE NO:</td>
+                                                    <td>{{resultData.invoice_no}}</td>
+                                                    <td>Date:</td>
+                                                    <td>{{resultData.invoice_date}}</td>
+                                                </tr>
+                                                <tr><td>CONTRACT NO:</td>
+                                                    <td>{{resultData.lc_contract_no}}</td>
+                                                    <td>Date:</td>
+                                                    <td>{{resultData.contract_issue_date}}</td></tr>
+                                                <tr>
+                                                    <td>B/L NO:</td>
+                                                    <td>{{resultData.bl_no}}</td>
+                                                    <td>Date:</td>
+                                                    <td>{{resultData.bl_date}}</td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row port-info">
+                                <div class="col">
+                                    <p style="margin-left:300px !important;">{{resultData.port}} , {{resultData.cnt_name}}</p>
+                                            <p style="margin-left:110px !important;">CHITTAGONG , BANGLADESH <span style="margin-left:200px !important; font-size: 8pt !important;color:#000 !important;">{{resultData.vessel_name}} {{resultData.voyage}}</span> </p>
+                                            <p style="margin-left:180px !important;">{{resultData.bl_date}} </p>
+                                </div>
+                            </div>
+                            
+                            
+                                                      
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Certificate Of Origin Report -->
 
         <!-- Start :: Dynamic Report Builder (Arman)-->
         <div v-else>
@@ -896,6 +1078,9 @@ export default {
     name: "filterReport",
     data() {
         return {
+            
+        
+     
             base_url: window.location.origin,
             loader: true,
             availableColumnSection: false,
@@ -907,6 +1092,9 @@ export default {
                 desc: false,
             },
             searchValue: "",
+            total_carton:"", 
+            total_po:"", 
+            total_value:"", 
             dataCount: 0,
             dataLimit: 100,
             clientHeight: 0,
@@ -916,7 +1104,7 @@ export default {
                 "export_bill_receive_summary",
                 "bank_advise_monitoring",
                 "fund_position_summary",
-                "fund_position_summary"
+                "certificate_of_origin"
             ],
         };
     },
@@ -927,6 +1115,10 @@ export default {
             $(".app-loader").hide();
             return _.orderBy(this.fields.columns, "sl", "asc");
         },
+        slide1image() {
+            var base_url = window.location.origin;
+      return base_url + "/assets/images/certificate-origin.jpg";
+    },
         sortedData: function () {
             let self = this;
             let field = self.sort.field;
@@ -999,7 +1191,7 @@ export default {
                             self.getData = response.data;
                             // self.resultData = response.data.data.slice(0, self.dataLimit);
                             self.resultData = response.data.data;
-                            // console.log(self.getData.view);
+                            // console.log(response);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             self.availableColumnChagne();
@@ -1007,6 +1199,10 @@ export default {
                             ) {
                                 //Check report name exist
                                 $(".app-loader").hide();
+                            }
+                            if(self.getData.input.report_type === 'certificate_of_origin'){
+                                console.log(self.resultData);
+                                self.calculateTotalCartons(self.resultData);
                             }
                         }, 1000);
                     } else {
@@ -1132,6 +1328,19 @@ export default {
 
             return true;
         },
+        printCo() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [
+          base_url + "/assets/css/bootstrap-5-2-0.css",
+          base_url + "/assets/css/print/commercial/certificate-of-origin.css",
+        ],
+      });
+
+      print.render(document.getElementById("printArea"));
+
+      // window.print(document.getElementById("printArea"));
+        },
         excelDownload() {
             var url =
                 "data:application/vnd.ms-excel," +
@@ -1140,16 +1349,31 @@ export default {
             return false;
         },
 
-        // setSearchBoxTextToUrlParam() {
-        //     let self = this;
-        //     var query = $.param(self.fields);
-        //     self.urldata =
-        //         "/merch/reports/builder/data?" +
-        //         query +
-        //         "&global_search=" +
-        //         encodeURIComponent(this.searchValue) +
-        //         "&export=excel";
-        // },
+        calculateTotalCartons (data) {
+            let sum_carton_value = 0;
+            let sum_pcs_value = 0;
+            let sum_price_value = 0;
+            if (typeof data.po_info !== 'undefined') {
+                Object.values(data.po_info).forEach((item) => {
+                    sum_carton_value += item.cartons ? parseInt(item.cartons) : 0;
+
+                });
+                Object.values(data.po_info).forEach((item) => {
+                    sum_pcs_value += item.po_qty ? parseInt(item.po_qty) : 0;
+
+                });
+                Object.values(data.po_info).forEach((item) => {
+                    sum_price_value += item.po_value ? parseFloat(item.po_value) : 0;
+
+                });
+            }
+            
+            this.total_carton = sum_carton_value;
+            this.total_po = sum_pcs_value;
+            this.total_value = sum_price_value;
+
+            console.log(data)
+        }
     },
     mounted() {
         this.loader = true;
@@ -1183,6 +1407,11 @@ export default {
     position: sticky;
     top: 0;
     border-bottom: 1px solid #ccc;
+}
+
+#printArea table thead tr th {
+
+    border-bottom: none !important;
 }
 .custom-control {
     padding-top: 4px;
@@ -1243,4 +1472,6 @@ export default {
     border-radius: 0 6px 6px 0;
     color: white;
 }
+
+
 </style>

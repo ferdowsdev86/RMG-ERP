@@ -434,6 +434,7 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
             ->leftJoin('mbmcomm.setup_inco_term as it','a.inco_term_id','=','it.id')
             ->select(
+                'a.id',
                 'a.cm_sales_contract_id',
                 'a.invoice_no',DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
                 // 'a.invoice_date',

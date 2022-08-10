@@ -51568,7 +51568,7 @@ var render = function render() {
     attrs: {
       "for": "country"
     }
-  }, [_vm._v(" Supplier Bank ")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" Buyer Bank ")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"

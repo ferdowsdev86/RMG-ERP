@@ -96202,6 +96202,7 @@ var render = function render() {
     return [item.poList.length === 0 ? [_c("tr", {
       key: itemIndex
     }, [_c("td", [_vm._v("\n                              " + _vm._s(item.unit) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.order_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.file_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.month) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.year))]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.buyer) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.brand) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.style) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.season) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.order_qty) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.ex_factory_date) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.pcd_date) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.cm))]), _vm._v(" "), _c("td", [_vm._v("\n                              " + _vm._s(item.wash_cm) + "\n                            ")]), _vm._v(" "), _c("td", [item.wash_type ? _c("p", {
+      staticClass: "text-success",
       staticStyle: {
         cursor: "pointer"
       },
@@ -96274,6 +96275,7 @@ var render = function render() {
           rowspan: item.poList.length > 0 ? item.poList.length : 1
         }
       }, [item.wash_type ? _c("p", {
+        staticClass: "text-success",
         staticStyle: {
           cursor: "pointer"
         },

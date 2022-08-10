@@ -46,10 +46,8 @@
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">final inspection date</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">po ex fty</th>
                             <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">tod</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">cm</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">wash cm</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">fob</th>
-                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">smv</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Qty</th>
+                            <th style="border:1px solid #ccc !important;text-transform: capitalize;text-align:center;font-weight:bold;">Carton Size</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -70,10 +68,8 @@
                         <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->final_inspection_date }}</td>
                         <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->po_ex_fty }}</td>
                         <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->tod }}</td>
-                        <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->cm }}</td>
-                        <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->wash }}</td>
-                        <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->fob }}</td>
-                        <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->smv }}</td>
+                        <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->carton_qty }}</td>
+                        <td style="border:1px solid #ccc !important;text-align:center;">{{ $item->carton_size }}</td>
                         </tr>
                         @endforeach
                         @endif

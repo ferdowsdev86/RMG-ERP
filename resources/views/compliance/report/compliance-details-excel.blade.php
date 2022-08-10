@@ -45,21 +45,24 @@
                                     
 
                                         
-                                    @if($item->total_dependencies > 0)
+                                                @if($item->total_dependencies > 0)
                                                     @foreach ($item->dependencies as $tkey => $dependency)
                                                         
                                                         @if($tkey == 2)
-                                                            <tr>
-                                                                <td rowspan="{{ count($dependency)+1 }}" style="border:1px solid #ccc;text-align:center;background: #fff;"></td>
+                                                            {{-- <tr>
+                                                                <td rowspan="{{ count($dependency)+1 }}" style="border:1px solid #ccc;text-align:center;background: #fff;"></td> --}}
                                                                 {{-- <td style="border:1px solid #ccc;text-align:center;"><b>SL</b></td> --}}
-                                                                <td style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
+                                                                {{-- <td style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
                                                                 <td style="border:1px solid #ccc;text-align:center;"><b>Renewal Date</b></td>
-                                                                <td style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td>
-                                                            </tr>
+                                                                <td style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td> --}}
+                                                            {{-- </tr> --}}
                                                             @foreach ($dependency as $dkey => $document)
                                                             <tr>
                                                                 {{-- <td style="border:1px solid #ccc;text-align:center;background: #00c6db;"></td> --}}
                                                                 {{-- <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td> --}}
+                                                                @if($dkey == 0)
+                                                                <td rowspan="{{ count($dependency) }}" style="border:1px solid #ccc;text-align:center;background: #fff;"></td>
+                                                                @endif
                                                                 <td style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
                                                                 <td style="border:1px solid #ccc;text-align:center;">{{ $document->renewal_date }}</td>
                                                                 <td style="border:1px solid #ccc;text-align:center;{{ $document->bg_color ? 'background:'.$document->bg_color.';color:white;' : ''}}">{{ $document->expiry_date }}</td>

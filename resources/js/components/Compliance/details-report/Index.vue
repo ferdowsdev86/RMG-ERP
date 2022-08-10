@@ -4,7 +4,7 @@
             <div class="panel-body pb-0">
                 <div class="row">
                     <div class="form-group has-float-label select-search-group col-md-4 mt-3">
-                        <v-select v-model="fields.units" multiple label="hr_unit_short_name" :options="units" :reduce="unit=>unit.hr_unit_id"
+                        <v-select v-model="fields.units" multiple :options="units"
                             placeholder="Choose Unit..."></v-select>
                         <label for="unit"> Unit </label>
                     </div>

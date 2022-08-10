@@ -142,6 +142,23 @@
                                                         >Vessel Berth</label
                                                     >
                                                 </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        id="fcr_no"
+                                                        v-model="
+                                                            inputField.fcr_no
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                        placeholder="Enter FCR No."
+                                                    />
+                                                    <label for="fcr_no"
+                                                        >FCR No.</label
+                                                    >
+                                                </div>
                                             </div>
                                             <div class="col-3">
                                                 <div
@@ -159,6 +176,38 @@
                                                     />
                                                     <label for="voyage"
                                                         >Voyage</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="vessel_sail"
+                                                        v-model="
+                                                            inputField.vessel_sail
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="vessel_sail"
+                                                        >Vessel Sail</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        v-model="
+                                                            inputField.fcr_date
+                                                        "
+                                                        class="datepicker form-control"
+                                                        id="fcr_date"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="fcr_date"
+                                                        >FCR date</label
                                                     >
                                                 </div>
                                                 <!-- <div
@@ -196,6 +245,40 @@
                                                     />
                                                     <label for="staffing_dt"
                                                         >Staffing Dt.</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        id="forwarder_name"
+                                                        v-model="
+                                                            inputField.forwarder_name
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                        placeholder="Enter Forwarder Name"
+                                                    />
+                                                    <label for="forwarder_name"
+                                                        >Forwarder Name</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        v-model="
+                                                            inputField.forwarder_bl_dt
+                                                        "
+                                                        class="datepicker form-control"
+                                                        id="forwarder_bl_dt"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="forwarder_bl_dt"
+                                                        >B.L. date of
+                                                        Forwarder</label
                                                     >
                                                 </div>
                                                 <!-- <div
@@ -238,6 +321,24 @@
 
                                                     <label for="feeder_vessel"
                                                         >Feeder Vessel</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        id="forwarder_bl_no"
+                                                        v-model="
+                                                            inputField.forwarder_bl_no
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                        placeholder="Enter B.L. No. of Forwarder"
+                                                    />
+                                                    <label for="forwarder_bl_no"
+                                                        >B.L. No. of
+                                                        Forwarder</label
                                                     >
                                                 </div>
                                             </div>
@@ -372,22 +473,6 @@
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
-                                                    <input
-                                                        type="date"
-                                                        id="vessel_sail"
-                                                        v-model="
-                                                            inputField.vessel_sail
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="vessel_sail"
-                                                        >Vessel Sail</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
                                                     <v-select
                                                         class="select-data"
                                                         v-model="inputField.hub"
@@ -404,42 +489,8 @@
 
                                                     <label for="hub">Hub</label>
                                                 </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        id="fcr_no"
-                                                        v-model="
-                                                            inputField.fcr_no
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                        placeholder="Enter FCR No."
-                                                    />
-                                                    <label for="fcr_no"
-                                                        >FCR No.</label
-                                                    >
-                                                </div>
                                             </div>
                                             <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        id="forwarder_name"
-                                                        v-model="
-                                                            inputField.forwarder_name
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                        placeholder="Enter Forwarder Name"
-                                                    />
-                                                    <label for="forwarder_name"
-                                                        >Forwarder Name</label
-                                                    >
-                                                </div>
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
@@ -463,42 +514,8 @@
                                                         >Mother Vessel</label
                                                     >
                                                 </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        v-model="
-                                                            inputField.fcr_date
-                                                        "
-                                                        class="datepicker form-control"
-                                                        id="fcr_date"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="fcr_date"
-                                                        >FCR date</label
-                                                    >
-                                                </div>
                                             </div>
                                             <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        id="forwarder_bl_no"
-                                                        v-model="
-                                                            inputField.forwarder_bl_no
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                        placeholder="Enter B.L. No. of Forwarder"
-                                                    />
-                                                    <label for="forwarder_bl_no"
-                                                        >B.L. No. of
-                                                        Forwarder</label
-                                                    >
-                                                </div>
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
@@ -517,23 +534,6 @@
                                                 </div>
                                             </div>
                                             <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        v-model="
-                                                            inputField.forwarder_bl_dt
-                                                        "
-                                                        class="datepicker form-control"
-                                                        id="forwarder_bl_dt"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="forwarder_bl_dt"
-                                                        >B.L. date of
-                                                        Forwarder</label
-                                                    >
-                                                </div>
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
@@ -662,7 +662,7 @@ export default {
                     .then(function (response) {
                         $.notify(response.data.message, response.data.type);
                         if (response.data.type === "success") {
-                            self.$emit('hideModal');
+                            self.$emit("hideModal");
                         }
                     });
             } catch (e) {

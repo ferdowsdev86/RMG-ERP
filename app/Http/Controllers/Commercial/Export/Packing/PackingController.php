@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Commercial\Export\Packing;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use DB;
 
 class PackingController extends Controller
@@ -78,8 +79,11 @@ class PackingController extends Controller
                 ->update([
                         'carton_qty' => $value['carton_information']['carton_qty'],
                         'carton_size' => $value['carton_information']['carton_size'],
+                        'cbm' => $value['carton_information']['cbm'],
+                        'net_weight' => $value['carton_information']['net_weight'],
+                        'gross_weight' => $value['carton_information']['gross_weight'],
+                        'net_net_weight' => $value['carton_information']['net_net_weight'],
                         'packing_status' => $packing_status,
-
                 ]);
 
             }
@@ -104,7 +108,17 @@ class PackingController extends Controller
      */
     public function show($id)
     {
-        //
+
+        try {
+            $pr_po_file = DB::table('mbm_production.pr_po_file')->where('po_id', $id)->get();
+            $data['value'] = $pr_po_file->chunk(3);
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
     }
 
     /**
@@ -247,5 +261,45 @@ class PackingController extends Controller
         });
 
         return view('commercial.export.packing.list', compact('data'));
+    }
+
+    public function uploadFiles(Request $request)
+    {
+        DB::beginTransaction();
+        try{
+            $po_id=$request->po_id;
+            foreach($request->files as $files){
+                $pr_po_file = [];
+                foreach($files as $file){
+                    $filename = time()."-".$file->getClientOriginalName();
+
+                    $directory = 'assets/files/Production/Packing/' . date("Y").'/'.date("m").'/'.date("d") . '/';
+                    if (!is_dir($directory)) {
+                        mkdir($directory, 0755, true);
+                    }
+                    $directory = '/' . $directory;
+                    $file->move(public_path($directory), $filename);
+
+                    $dir = $directory . $filename;
+
+                    $pr_po_file[]=[
+                        'po_id' => $po_id,
+                        'path' => $dir,
+                    ];
+
+                }
+                DB::table('mbm_production.pr_po_file')->insert($pr_po_file);
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File Uploaded';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 }

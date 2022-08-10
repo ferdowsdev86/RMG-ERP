@@ -173,6 +173,26 @@
                                                         >FCR No.</label
                                                     >
                                                 </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="bl_surrender_date"
+                                                        placeholder="BL Surrender Date"
+                                                        class="form-control"
+                                                        v-model="
+                                                            inputField.bl_surrender_date
+                                                        "
+                                                        autocomplete="off"
+                                                        required
+                                                    />
+                                                    <label
+                                                        for="bl_surrender_date"
+                                                    >
+                                                        BL Surrender Date
+                                                    </label>
+                                                </div>
                                             </div>
                                             <div class="col-3">
                                                 <div
@@ -354,6 +374,26 @@
                                                         >B.L. No. of
                                                         Forwarder</label
                                                     >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="bl_release_date"
+                                                        placeholder="BL Release Date"
+                                                        class="form-control"
+                                                        v-model="
+                                                            inputField.bl_release_date
+                                                        "
+                                                        autocomplete="off"
+                                                        required
+                                                    />
+                                                    <label
+                                                        for="bl_release_date"
+                                                    >
+                                                        BL Release Date
+                                                    </label>
                                                 </div>
                                             </div>
                                         </div>
@@ -656,40 +696,25 @@
                                                     </label>
                                                 </div>
                                                 <div
-                                                    class="form-group has-float-label"
+                                                    class="custom-control custom-switch"
                                                 >
                                                     <input
-                                                        type="date"
-                                                        id="ex_factory_date"
-                                                        placeholder="Ex-Factory"
-                                                        class="form-control"
+                                                        type="checkbox"
+                                                        class="custom-control-input"
                                                         v-model="
-                                                            inputField.ex_factory_date
+                                                            import_fabric_from_epz
                                                         "
-                                                        autocomplete="off"
-                                                        required
+                                                        id="import_fabric_from_epz"
                                                     />
                                                     <label
-                                                        for="ex_factory_date"
-                                                    >
-                                                        Ex-Factory Date
-                                                    </label>
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <v-select
-                                                        v-model="
-                                                            inputField.feeder_mode
+                                                        class="custom-control-label"
+                                                        :for="'import_fabric_from_epz'"
+                                                        @click="
+                                                            setImportFromEpz
                                                         "
-                                                        :options="feeder_modes"
-                                                        label="feeder_modes"
-                                                        placeholder="Select Feeder Mode"
+                                                        >Import Fabric From
+                                                        Epz</label
                                                     >
-                                                    </v-select>
-                                                    <label for="lc">
-                                                        Feeder Mode
-                                                    </label>
                                                 </div>
                                             </div>
 
@@ -774,6 +799,45 @@
                                                         Passbook Vol NO
                                                     </label>
                                                 </div>
+                                            </div>
+
+                                            <div class="col-4">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="ex_factory_date"
+                                                        placeholder="Ex-Factory"
+                                                        class="form-control"
+                                                        v-model="
+                                                            inputField.ex_factory_date
+                                                        "
+                                                        autocomplete="off"
+                                                        required
+                                                    />
+                                                    <label
+                                                        for="ex_factory_date"
+                                                    >
+                                                        Ex-Factory Date
+                                                    </label>
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <v-select
+                                                        v-model="
+                                                            inputField.feeder_mode
+                                                        "
+                                                        :options="feeder_modes"
+                                                        label="feeder_modes"
+                                                        placeholder="Select Feeder Mode"
+                                                    >
+                                                    </v-select>
+                                                    <label for="lc">
+                                                        Feeder Mode
+                                                    </label>
+                                                </div>
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
@@ -812,9 +876,6 @@
                                                         Feeder Amount
                                                     </label>
                                                 </div>
-                                            </div>
-
-                                            <div class="col-4">
                                                 <!-- <div
                                                     class="form-group has-float-label"
                                                 >
@@ -867,67 +928,6 @@
                                                         BL Date
                                                     </label>
                                                 </div> -->
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        id="bl_release_date"
-                                                        placeholder="BL Release Date"
-                                                        class="form-control"
-                                                        v-model="
-                                                            inputField.bl_release_date
-                                                        "
-                                                        autocomplete="off"
-                                                        required
-                                                    />
-                                                    <label
-                                                        for="bl_release_date"
-                                                    >
-                                                        BL Release Date
-                                                    </label>
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        id="bl_surrender_date"
-                                                        placeholder="BL Surrender Date"
-                                                        class="form-control"
-                                                        v-model="
-                                                            inputField.bl_surrender_date
-                                                        "
-                                                        autocomplete="off"
-                                                        required
-                                                    />
-                                                    <label
-                                                        for="bl_surrender_date"
-                                                    >
-                                                        BL Surrender Date
-                                                    </label>
-                                                </div>
-                                                <div
-                                                    class="custom-control custom-switch"
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        class="custom-control-input"
-                                                        v-model="
-                                                            import_fabric_from_epz
-                                                        "
-                                                        id="import_fabric_from_epz"
-                                                    />
-                                                    <label
-                                                        class="custom-control-label"
-                                                        :for="'import_fabric_from_epz'"
-                                                        @click="
-                                                            setImportFromEpz
-                                                        "
-                                                        >Import Fabric From
-                                                        Epz</label
-                                                    >
-                                                </div>
                                             </div>
                                         </div>
                                     </div>

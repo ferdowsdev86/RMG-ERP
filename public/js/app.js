@@ -52811,7 +52811,38 @@ var render = function render() {
     attrs: {
       "for": "fcr_no"
     }
-  }, [_vm._v("FCR No.")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("FCR No.")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.bl_surrender_date,
+      expression: "\n                                                        inputField.bl_surrender_date\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "bl_surrender_date",
+      placeholder: "BL Surrender Date",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputField.bl_surrender_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "bl_surrender_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bl_surrender_date"
+    }
+  }, [_vm._v("\n                                                    BL Surrender Date\n                                                ")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -53046,7 +53077,38 @@ var render = function render() {
     attrs: {
       "for": "forwarder_bl_no"
     }
-  }, [_vm._v("B.L. No. of\n                                                    Forwarder")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("B.L. No. of\n                                                    Forwarder")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.bl_release_date,
+      expression: "\n                                                        inputField.bl_release_date\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "bl_release_date",
+      placeholder: "BL Release Date",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputField.bl_release_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "bl_release_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bl_release_date"
+    }
+  }, [_vm._v("\n                                                    BL Release Date\n                                                ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row table-responsive mt-1",
     staticStyle: {
       "max-height": "250px",
@@ -53447,56 +53509,51 @@ var render = function render() {
       "for": "exp_release_date"
     }
   }, [_vm._v("\n                                                    Exp Release Date\n                                                ")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "custom-control custom-switch"
   }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.ex_factory_date,
-      expression: "\n                                                        inputField.ex_factory_date\n                                                    "
+      value: _vm.import_fabric_from_epz,
+      expression: "\n                                                        import_fabric_from_epz\n                                                    "
     }],
-    staticClass: "form-control",
+    staticClass: "custom-control-input",
     attrs: {
-      type: "date",
-      id: "ex_factory_date",
-      placeholder: "Ex-Factory",
-      autocomplete: "off",
-      required: ""
+      type: "checkbox",
+      id: "import_fabric_from_epz"
     },
     domProps: {
-      value: _vm.inputField.ex_factory_date
+      checked: Array.isArray(_vm.import_fabric_from_epz) ? _vm._i(_vm.import_fabric_from_epz, null) > -1 : _vm.import_fabric_from_epz
     },
     on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
+      change: function change($event) {
+        var $$a = _vm.import_fabric_from_epz,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
 
-        _vm.$set(_vm.inputField, "ex_factory_date", $event.target.value);
+        if (Array.isArray($$a)) {
+          var $$v = null,
+              $$i = _vm._i($$a, $$v);
+
+          if ($$el.checked) {
+            $$i < 0 && (_vm.import_fabric_from_epz = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.import_fabric_from_epz = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.import_fabric_from_epz = $$c;
+        }
       }
     }
   }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
     attrs: {
-      "for": "ex_factory_date"
-    }
-  }, [_vm._v("\n                                                    Ex-Factory Date\n                                                ")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.feeder_modes,
-      label: "feeder_modes",
-      placeholder: "Select Feeder Mode"
+      "for": "import_fabric_from_epz"
     },
-    model: {
-      value: _vm.inputField.feeder_mode,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "feeder_mode", $$v);
-      },
-      expression: "\n                                                        inputField.feeder_mode\n                                                    "
+    on: {
+      click: _vm.setImportFromEpz
     }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "lc"
-    }
-  }, [_vm._v("\n                                                    Feeder Mode\n                                                ")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Import Fabric From\n                                                    Epz")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -53622,7 +53679,59 @@ var render = function render() {
     attrs: {
       "for": "passbook_vol_no"
     }
-  }, [_vm._v("\n                                                    Passbook Vol NO\n                                                ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                    Passbook Vol NO\n                                                ")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.ex_factory_date,
+      expression: "\n                                                        inputField.ex_factory_date\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "ex_factory_date",
+      placeholder: "Ex-Factory",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputField.ex_factory_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "ex_factory_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "ex_factory_date"
+    }
+  }, [_vm._v("\n                                                    Ex-Factory Date\n                                                ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.feeder_modes,
+      label: "feeder_modes",
+      placeholder: "Select Feeder Mode"
+    },
+    model: {
+      value: _vm.inputField.feeder_mode,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "feeder_mode", $$v);
+      },
+      expression: "\n                                                        inputField.feeder_mode\n                                                    "
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lc"
+    }
+  }, [_vm._v("\n                                                    Feeder Mode\n                                                ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -53684,116 +53793,7 @@ var render = function render() {
     attrs: {
       "for": "feeder_amount"
     }
-  }, [_vm._v("\n                                                    Feeder Amount\n                                                ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-4"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.bl_release_date,
-      expression: "\n                                                        inputField.bl_release_date\n                                                    "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "bl_release_date",
-      placeholder: "BL Release Date",
-      autocomplete: "off",
-      required: ""
-    },
-    domProps: {
-      value: _vm.inputField.bl_release_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "bl_release_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "bl_release_date"
-    }
-  }, [_vm._v("\n                                                    BL Release Date\n                                                ")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.bl_surrender_date,
-      expression: "\n                                                        inputField.bl_surrender_date\n                                                    "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "bl_surrender_date",
-      placeholder: "BL Surrender Date",
-      autocomplete: "off",
-      required: ""
-    },
-    domProps: {
-      value: _vm.inputField.bl_surrender_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "bl_surrender_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "bl_surrender_date"
-    }
-  }, [_vm._v("\n                                                    BL Surrender Date\n                                                ")])]), _vm._v(" "), _c("div", {
-    staticClass: "custom-control custom-switch"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.import_fabric_from_epz,
-      expression: "\n                                                        import_fabric_from_epz\n                                                    "
-    }],
-    staticClass: "custom-control-input",
-    attrs: {
-      type: "checkbox",
-      id: "import_fabric_from_epz"
-    },
-    domProps: {
-      checked: Array.isArray(_vm.import_fabric_from_epz) ? _vm._i(_vm.import_fabric_from_epz, null) > -1 : _vm.import_fabric_from_epz
-    },
-    on: {
-      change: function change($event) {
-        var $$a = _vm.import_fabric_from_epz,
-            $$el = $event.target,
-            $$c = $$el.checked ? true : false;
-
-        if (Array.isArray($$a)) {
-          var $$v = null,
-              $$i = _vm._i($$a, $$v);
-
-          if ($$el.checked) {
-            $$i < 0 && (_vm.import_fabric_from_epz = $$a.concat([$$v]));
-          } else {
-            $$i > -1 && (_vm.import_fabric_from_epz = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
-          }
-        } else {
-          _vm.import_fabric_from_epz = $$c;
-        }
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    staticClass: "custom-control-label",
-    attrs: {
-      "for": "import_fabric_from_epz"
-    },
-    on: {
-      click: _vm.setImportFromEpz
-    }
-  }, [_vm._v("Import Fabric From\n                                                    Epz")])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                    Feeder Amount\n                                                ")])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row my-0",
     staticStyle: {
       bottom: "15px",

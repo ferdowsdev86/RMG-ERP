@@ -216,9 +216,9 @@
                                                                  <tbody>
                                                                         <tr v-for="(bookingQty,i) in viewField.details" :key="i">
                                                                         <td>{{i=i+1}}</td>
-                                                                        <td>{{bookingQty.country_id !=null?data.getCountry[bookingQty.country_id]:''}}</td>
-                                                                        <td>{{bookingQty.color_id !=null?data.getColor[bookingQty.color_id]:''}}</td>
-                                                                        <td>{{bookingQty.po_no}}</td>
+                                                                        <td>{{bookingQty.po.po_delivery_country !=null?data.getCountry[bookingQty.po.po_delivery_country]:''}}</td>
+                                                                        <td>{{bookingQty.po.clr_id !=null?data.getColor[bookingQty.po.clr_id]:''}}</td>
+                                                                        <td>{{bookingQty.po.po_no}}</td>
                                                                         <td>{{bookingQty.po_qty}}</td>
                                                                         </tr>
                                                                         <tr>
@@ -444,7 +444,6 @@
                                                                 ) in filteredPoData"
                                                                 :key="index"
                                                             >
-                                                           
                                                             <td>{{ po.stl_no}}</td>
                                                             <td>{{ po.order_code}}</td>
                                                             <td>{{ po.po_delivery_country !=null?data.getCountry[po.po_delivery_country]:'' }}</td>
@@ -596,8 +595,8 @@ export default {
             select_po_data: [],
             fields: {
                 booking_no: "",
-                booking_date: "2021-09-20",
-                good_handover_date: "2021-09-20",
+                booking_date: "",
+                good_handover_date: "",
                 shipping_name: "",
                 shipping_line: "",
                 booking_qty: "",
@@ -605,8 +604,8 @@ export default {
             },
              fieldsEdit:{
                booking_no: "",
-                booking_date: "2021-09-20",
-                good_handover_date: "2021-09-20",
+                booking_date: "",
+                good_handover_date: "",
                 shipping_name: "",
                 shipping_line: "",
                 booking_qty: "",
@@ -837,14 +836,6 @@ export default {
             }
         },
 
-        editVesselBooking(data, k){
-          
-        },
-
-        update(){
-        },
-
-   
         setFromDate() {
             if (this.inputField.from_date) {
                 this.inputField.to_date = this.inputField.from_date;

@@ -300,9 +300,9 @@ if(!function_exists('agents_by_id')){
 if(!function_exists('convert_number_to_words')){
     function convert_number_to_words($number,$currency) {
 
-        $hyphen      = '-';
+        $hyphen      = ' ';
         $conjunction = ' and ';
-        $separator   = ', ';
+        $separator   = ' ';
         $negative    = 'negative ';
         $decimal     = ' point ';
         

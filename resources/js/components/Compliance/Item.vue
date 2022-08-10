@@ -135,19 +135,20 @@
                                         </div>
                                     </div>
                                     <div class="col-md-12">
+                                        <div class="form-group has-required has-float-label">
+                                            <v-select v-model="fields.is_transaction" :options="is_transaction" id="is_transaction" label="value" :reduce="item=>item.key" placeholder="Select Please"></v-select>
+                                            <label for="is_transaction" >Is Transactional?</label>
+                                            <small v-if="errors.is_transaction" class="text-danger">{{ errors.is_transaction[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12" v-if="fields.is_transaction === 2">
                                         <div class="form-group has-float-label">
                                             <v-select v-model="fields.dependencies" :options="items" multiple id="dependencies" label="name" :reduce="item=>item.id" placeholder="Select Please"></v-select>
                                             <label for="dependencies" >Dependencies</label>
                                             <small v-if="errors.dependencies" class="text-danger">{{ errors.dependencies[0] }}</small>
                                         </div>
                                     </div>
-                                    <div class="col-md-12">
-                                        <div class="form-group has-required has-float-label">
-                                            <v-select v-model="fields.is_transaction" :options="is_transaction" id="is_transaction" label="value" :reduce="item=>item.key" placeholder="Select Please"></v-select>
-                                            <label for="is_transaction" >Have Transaction?</label>
-                                            <small v-if="errors.is_transaction" class="text-danger">{{ errors.is_transaction[0] }}</small>
-                                        </div>
-                                    </div>
+                                    
                                     <div class="col-md-12">
                                         <div class="form-group has-float-label">
                                             <textarea id="description" class="form-control" v-model="fields.description" autocomplete="off"></textarea>

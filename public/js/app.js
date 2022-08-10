@@ -16991,13 +16991,15 @@ __webpack_require__.r(__webpack_exports__);
       piData: [],
       amendMentData: [],
       files: [],
-      saveButton: false
+      saveButton: false,
+      sumValues: ""
     };
   },
   props: ["data"],
   mounted: function mounted() {
     var _this = this;
 
+    parseInt;
     this.fields.file_no = this.files.filter(function (file) {
       return file.id === parseInt(_this.fields.file_id);
     })[0].file_no;
@@ -28056,6 +28058,8 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].name = response.data.value.name;
             _this2.filteredData[k].address = response.data.value.address;
             _this2.filteredData[k].contact_no = response.data.value.contact_no;
+            _this2.filteredData[k].b_name = response.data.value.b_name;
+            _this2.filteredData[k].cnt_name = response.data.value.cnt_name;
             _this2.fields = {
               mr_buyer_id: "",
               country_id: "",
@@ -43876,7 +43880,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -43913,7 +43917,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.bank_sub_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -43950,7 +43954,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.bank_bill_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -43987,7 +43991,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.negotiation_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -44024,7 +44028,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.courier_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -44061,7 +44065,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.statement_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -69543,7 +69547,136 @@ var render = function render() {
         }
       }, [_vm._v(_vm._s(detailsData.delivery_date))])]);
     }), 0), _vm._v(" "), _c("tfoot", [_vm._m(2, true), _vm._v(" "), _c("th", [_vm._v("\n                            " + _vm._s(_vm.calculateAmendQty(pi.details)) + "\n                          ")])])])])])])])])])])])]);
-  }), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("div", {
+    staticClass: "row",
+    staticStyle: {
+      display: "none"
+    },
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "container-fluid px-4"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("div", {
+    staticClass: "col-12 mt-5"
+  }, [_c("p", {
+    staticStyle: {
+      "font-size": "14px"
+    }
+  }, [_c("b", {
+    staticStyle: {
+      "font-size": "14px"
+    }
+  }, [_vm._v("Subject:")]), _c("span", {
+    staticStyle: {
+      "font-size": "14px",
+      "line-height": "1.2",
+      "font-family": "'Times New Roman', Helvetica, sans-serif",
+      "text-decoration": "underline"
+    }
+  }, [_vm._v("Amendent of UD NO. "), _c("b", {
+    staticStyle: {
+      "font-size": "14px"
+    }
+  }, [_vm._v(_vm._s(_vm.amendMentData.ud.ud_no))]), _vm._v(" dated "), _c("b", {
+    staticStyle: {
+      "font-size": "14px"
+    }
+  }, [_vm._v(_vm._s(_vm.amendMentData.ud.ud_date))]), _vm._v(" against LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States.")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12 mt-5"
+  }, [_c("p", {
+    staticStyle: {
+      "font-size": "14px",
+      "line-height": "1.2",
+      "font-family": "'Times New Roman', Helvetica, sans-serif"
+    }
+  }, [_vm._v(" Back to back\n    "), _vm._l(_vm.amendMentData.btb_lc_no, function (btbInfo2, key2) {
+    return _c("span", {
+      staticStyle: {
+        "font-size": "14px",
+        "line-height": "1.2",
+        "font-family": "'Times New Roman', Helvetica, sans-serif"
+      }
+    }, [key2 > 0 ? _c("span", [_vm._v(", ")]) : _vm._e(), _vm._v(" " + _vm._s(btbInfo2.lc_number) + " Dt. " + _vm._s(btbInfo2.lc_date) + " value US$ " + _vm._s(btbInfo2.total_amend_amount) + " "), key2 == 0 ? _c("span", {
+      staticStyle: {
+        "font-size": "14px",
+        "line-height": "1.2",
+        "font-family": "'Times New Roman', Helvetica, sans-serif"
+      }
+    }, [_vm._v("has been increase making total credit value US$890227.57")]) : _vm._e(), _vm._v(" covering Fabric favoring " + _vm._s(btbInfo2.sup_name))]);
+  })], 2)]), _vm._v(" "), _vm._m(6), _vm._v(" "), _vm._m(7)]), _vm._v(" "), _vm._m(8)])]), _vm._v(" "), _c("div", {
+    staticClass: "row mb-5",
+    staticStyle: {
+      display: "none"
+    },
+    attrs: {
+      id: "printAreaud"
+    }
+  }, [_c("br"), _c("br"), _c("br"), _c("br"), _c("br"), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "container-fluid px-4 mt-4"
+  }, [_c("div", {
+    staticClass: "row mt-4"
+  }, [_vm._m(9), _vm._v(" "), _vm._m(10), _vm._v(" "), _vm._m(11), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("div", {
+    staticClass: "col-12 mt-4"
+  }, [_c("p", {
+    staticStyle: {
+      "font-size": "14px",
+      "line-height": "1.2",
+      "font-family": "'Times New Roman', Helvetica, sans-serif"
+    }
+  }, [_vm._v(" We would like to inform you that, we have got an Export Order of "), _c("b", {
+    staticStyle: {
+      "font-size": "14px"
+    }
+  }, [_vm._v(_vm._s(_vm.amendMentData.ud.garment_qty))]), _vm._v(" Pcs Men's & woven pant for export to USA against\n      Contract No. WSCE2358WSCE2358A/CUTTING EDGE DT: 29-05-2022 Value US$672,747.00 Utliizing Amount US$672,747.00 We have opened the following Back to Back L/C for procurement the Raw Materials:\n    ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12 text-center mt-5"
+  }, [_c("table", {
+    staticClass: "table table-bordered table-sm text-center"
+  }, [_vm._m(13), _vm._v(" "), _c("tbody", _vm._l(_vm.amendMentData.btb_lc_no, function (btbInfo, key) {
+    return _c("tr", [_c("td", {
+      staticStyle: {
+        "font-size": "14px",
+        "font-family": "'Times New Roman', Helvetica, sans-serif"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v(_vm._s(key = key + 1))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "14px",
+        "font-family": "'Times New Roman', Helvetica, sans-serif"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v(_vm._s(btbInfo.lc_number))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "14px",
+        "font-family": "'Times New Roman', Helvetica, sans-serif"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v(_vm._s(btbInfo.lc_date))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "14px",
+        "font-family": "'Times New Roman', Helvetica, sans-serif"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v(_vm._s(btbInfo.total_amend_amount))]), _vm._v(" "), _c("td", {
+      staticStyle: {
+        "font-size": "14px",
+        "font-family": "'Times New Roman', Helvetica, sans-serif"
+      },
+      attrs: {
+        scope: "col"
+      }
+    }, [_vm._v(_vm._s(btbInfo.sup_name))])]);
+  }), 0)])]), _vm._v(" "), _vm._m(14), _vm._v(" "), _vm._m(15)]), _vm._v(" "), _vm._m(16)])]), _vm._v(" "), _c("div", {
     staticClass: "modal",
     attrs: {
       id: "piItemInfoModal",
@@ -69558,7 +69691,7 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-content"
-  }, [_vm._m(5), _vm._v(" "), _c("div", {
+  }, [_vm._m(17), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
     staticClass: "modal-content-result content-result",
@@ -69573,7 +69706,7 @@ var render = function render() {
       cellspacing: "0",
       border: "0"
     }
-  }, [_vm._m(6), _vm._v(" "), _c("tbody", _vm._l(_vm.piData, function (item, k) {
+  }, [_vm._m(18), _vm._v(" "), _c("tbody", _vm._l(_vm.piData, function (item, k) {
     return _c("tr", {
       key: k
     }, [_c("td", [_vm._v(_vm._s(item.pi_no))]), _vm._v(" "), _c("td", [_vm._v("\n                      " + _vm._s(item.mcat_name) + "\n                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.sup_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_pi_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.pi_unit_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.measurement_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.total_pi_value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.booking_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.delivery_date))]), _vm._v(" "), _c("td", {}, [_c("div", {
@@ -69636,7 +69769,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-check"
-  }), _vm._v(" Done\n              ")]), _vm._v(" "), _vm._m(7)])])])])])], 2);
+  }), _vm._v(" Done\n              ")]), _vm._v(" "), _vm._m(19)])])])])])], 2);
 };
 
 var staticRenderFns = [function () {
@@ -69707,18 +69840,6 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("div", {
-    staticClass: "row",
-    staticStyle: {
-      display: "none"
-    },
-    attrs: {
-      id: "printArea"
-    }
-  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
-    staticClass: "container-fluid px-4"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
     staticClass: "col-12 mt-4"
   }, [_c("p", {
     staticStyle: {
@@ -69726,7 +69847,12 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v("CB-462/LVI/HBC/22"), _c("br"), _vm._v(" "), _c("br"), _vm._v("March 6, 2022")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("CB-462/LVI/HBC/22"), _c("br"), _vm._v(" "), _c("br"), _vm._v("March 6, 2022")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "col-12 mt-5"
   }, [_c("p", {
     staticStyle: {
@@ -69734,7 +69860,12 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v("To\n          "), _c("br"), _vm._v("\n             The Chairman\n          "), _c("br"), _vm._v("\n              Utilization Declartion Committee\n          "), _c("br"), _vm._v("\n              BGMEA Complex,\n          "), _c("br"), _vm._v("\n              House#7/7A\n          "), _c("br"), _vm._v("\n             Sector #17,Block #H-1,\n          "), _c("br"), _vm._v("\n             Dhaka\n        ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("To\n          "), _c("br"), _vm._v("\n             The Chairman\n          "), _c("br"), _vm._v("\n              Utilization Declartion Committee\n          "), _c("br"), _vm._v("\n              BGMEA Complex,\n          "), _c("br"), _vm._v("\n              House#7/7A\n          "), _c("br"), _vm._v("\n             Sector #17,Block #H-1,\n          "), _c("br"), _vm._v("\n             Dhaka\n        ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "col-12 mt-5"
   }, [_c("p", {
     staticStyle: {
@@ -69742,24 +69873,12 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v("Dear Sir")])]), _vm._v(" "), _c("div", {
-    staticClass: "col-12 mt-5"
-  }, [_c("p", {
-    staticStyle: {
-      "font-size": "14px"
-    }
-  }, [_c("b", {
-    staticStyle: {
-      "font-size": "14px"
-    }
-  }, [_vm._v("Subject:")]), _c("span", {
-    staticStyle: {
-      "font-size": "14px",
-      "line-height": "1.2",
-      "font-family": "'Times New Roman', Helvetica, sans-serif",
-      "text-decoration": "underline"
-    }
-  }, [_vm._v("Amendent of UD NO. BGMEA/DHK/AM/2022/4477/011-003 dated 02-07-2022 against LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States.")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Dear Sir")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "col-12 mt-5"
   }, [_c("p", {
     staticStyle: {
@@ -69767,15 +69886,12 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v(" Back to back L/C#BBCDAK238954 Dt.25-05-2022 value US$557,456.75 has been increase making total credit value US$890227.57 covering Fabric favoring DIAMOND FABRICS LIMITED (DENIM), L/C#BBCDAK239650 Dt.02-06-2022 value US$118,800.00 covering Fabric Favoring COPEN UNITED LTD.\n    ")])]), _vm._v(" "), _c("div", {
-    staticClass: "col-12 mt-5"
-  }, [_c("p", {
-    staticStyle: {
-      "font-size": "14px",
-      "line-height": "1.2",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    }
-  }, [_vm._v(" These L/C are against form Contract No. LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States. We request you incorporate the aforesaid change in the subject UD.\n    ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" These L/C are against form Contract No. LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States. We request you incorporate the aforesaid change in the subject UD.\n    ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "col-12 mt-5"
   }, [_c("p", {
     staticStyle: {
@@ -69789,7 +69905,12 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v("Truly Yours")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Truly Yours")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
@@ -69816,24 +69937,12 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    1358, Road: 50 (Old), 9\n                                                    (New)\n                                                    "), _c("br"), _vm._v("\n                                                    Avenue: 11, DOHS, Mirpur-12,\n                                                    Dhaka-1216\n                                                    "), _c("br"), _vm._v("\n                                                    Website: www.mbm.group\n                                                ")])])])])])])])]);
+  }, [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    1358, Road: 50 (Old), 9\n                                                    (New)\n                                                    "), _c("br"), _vm._v("\n                                                    Avenue: 11, DOHS, Mirpur-12,\n                                                    Dhaka-1216\n                                                    "), _c("br"), _vm._v("\n                                                    Website: www.mbm.group\n                                                ")])])])])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
   return _c("div", {
-    staticClass: "row mb-5",
-    staticStyle: {
-      display: "none"
-    },
-    attrs: {
-      id: "printAreaud"
-    }
-  }, [_c("br"), _c("br"), _c("br"), _c("br"), _c("br"), _c("br"), _vm._v(" "), _c("div", {
-    staticClass: "container-fluid px-4 mt-4"
-  }, [_c("div", {
-    staticClass: "row mt-4"
-  }, [_c("div", {
     staticClass: "col-12 mt-3"
   }, [_c("span", {
     staticStyle: {
@@ -69847,7 +69956,12 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v("CB-462/01/GST")]), _c("br"), _c("br"), _vm._v("March 6, 2022")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("CB-462/01/GST")]), _c("br"), _c("br"), _vm._v("March 6, 2022")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "col-12 mt-4"
   }, [_c("span", {
     staticStyle: {
@@ -69855,13 +69969,23 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v("To\n          "), _c("br"), _vm._v("\n             The Chairman\n          "), _c("br"), _vm._v("\n              Utilization Declartion Committee\n          "), _c("br"), _vm._v("\n              BGMEA Complex,7/7A,Sector-17\n          "), _c("br"), _vm._v("\n              Block-H-1, Uttara\n          "), _c("br"), _vm._v("\n             Dhaka\n        ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("To\n          "), _c("br"), _vm._v("\n             The Chairman\n          "), _c("br"), _vm._v("\n              Utilization Declartion Committee\n          "), _c("br"), _vm._v("\n              BGMEA Complex,7/7A,Sector-17\n          "), _c("br"), _vm._v("\n              Block-H-1, Uttara\n          "), _c("br"), _vm._v("\n             Dhaka\n        ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "col-12 mt-4"
   }, [_c("p", {
     staticStyle: {
       "font-size": "14px"
     }
-  }, [_vm._v("Dear Sir")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Dear Sir")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "col-12 mt-4"
   }, [_c("p", [_c("b", {
     staticStyle: {
@@ -69874,19 +69998,12 @@ var staticRenderFns = [function () {
       "font-family": "'Times New Roman', Helvetica, sans-serif",
       "text-decoration": "underline"
     }
-  }, [_vm._v("Issuance of Utilization Declartion against Special Bonded Warehouse Licence No.806/CUS-SBW/2007 dated 14-11-2007")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-12 mt-4"
-  }, [_c("p", {
-    staticStyle: {
-      "font-size": "14px",
-      "line-height": "1.2",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    }
-  }, [_vm._v(" We would like to inform you that, we have got an Export Order of 1,200,800.00 Pcs Men's & woven pant for export to USA against\n      Contract No. WSCE2358WSCE2358A/CUTTING EDGE DT: 29-05-2022 Value US$672,747.00 Utliizing Amount US$672,747.00 We have opened the following Back to Back L/C for procurement the Raw Materials:\n    ")])]), _vm._v(" "), _c("div", {
-    staticClass: "col-12 text-center mt-5"
-  }, [_c("table", {
-    staticClass: "table table-bordered table-sm text-center"
-  }, [_c("thead", [_c("tr", [_c("th", {
+  }, [_vm._v("Issuance of Utilization Declartion against Special Bonded Warehouse Licence No.806/CUS-SBW/2007 dated 14-11-2007")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("th", {
     staticStyle: {
       "font-size": "14px",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
@@ -69926,127 +70043,12 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Supplier")])])]), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("1.")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("BBCDAK239774")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("03/03/2022")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("US$160,424.90")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("AGAMI WASHING LIMITED")])]), _vm._v(" "), _c("tr", [_c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("2.")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("BBCDAK239774")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("03/03/2022")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("US$160,424.90")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("AGAMI WASHING LIMITED")])]), _vm._v(" "), _c("tr", [_c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("3.")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("BBCDAK239774")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("03/03/2022")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("US$160,424.90")]), _vm._v(" "), _c("td", {
-    staticStyle: {
-      "font-size": "14px",
-      "font-family": "'Times New Roman', Helvetica, sans-serif"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("AGAMI WASHING LIMITED")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Supplier")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "col-12 mt-4"
   }, [_c("p", {
     staticStyle: {
@@ -70054,7 +70056,12 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v(" We request you issue Utilization Declartion against subject Special Bonded Warehouse License.\n    ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" We request you issue Utilization Declartion against subject Special Bonded Warehouse License.\n    ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "col-12 mt-4"
   }, [_c("p", {
     staticStyle: {
@@ -70062,7 +70069,12 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v("Thanking You \n        "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n        Truly Yours\n    ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Thanking You \n        "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n        Truly Yours\n    ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
@@ -70089,7 +70101,7 @@ var staticRenderFns = [function () {
       "line-height": "1.2",
       "font-family": "'Times New Roman', Helvetica, sans-serif"
     }
-  }, [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    1358, Road: 50 (Old), 9\n                                                    (New)\n                                                    "), _c("br"), _vm._v("\n                                                    Avenue: 11, DOHS, Mirpur-12,\n                                                    Dhaka-1216\n                                                    "), _c("br"), _vm._v("\n                                                    Website: www.mbm.group\n                                                ")])])])])])])])]);
+  }, [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    1358, Road: 50 (Old), 9\n                                                    (New)\n                                                    "), _c("br"), _vm._v("\n                                                    Avenue: 11, DOHS, Mirpur-12,\n                                                    Dhaka-1216\n                                                    "), _c("br"), _vm._v("\n                                                    Website: www.mbm.group\n                                                ")])])])])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

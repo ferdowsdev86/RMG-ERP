@@ -469,6 +469,8 @@ export default {
                             this.filteredData[k].name = response.data.value.name;
                             this.filteredData[k].address = response.data.value.address;
                             this.filteredData[k].contact_no = response.data.value.contact_no;
+                             this.filteredData[k].b_name = response.data.value.b_name;
+                            this.filteredData[k].cnt_name = response.data.value.cnt_name;
                             
                             this.fields={
                                mr_buyer_id:"",

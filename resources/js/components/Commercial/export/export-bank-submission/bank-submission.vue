@@ -156,7 +156,7 @@
                             <div class="row">
                                 <div class="col-6">
 
-                                    <div class="form-group has-float-label has-required"
+                                    <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
                                                 <input type="date" class="form-control"
                                                     id="bank_sub_date" v-model="fields.bank_sub_date"
@@ -166,7 +166,7 @@
                                                                     </div>
                                                 </div>   
                                                  <div class="col-6"> 
-                                                              <div class="form-group has-float-label has-required"
+                                                              <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
                                                     id="bank_bill_no" v-model="fields.bank_bill_no"
@@ -177,7 +177,7 @@
                                                   </div>
 
                                                          <div class="col-6"> 
-                                                              <div class="form-group has-float-label has-required"
+                                                              <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
                                                 <input type="date" class="form-control"
                                                     id="negotiation_date" v-model="fields.negotiation_date"
@@ -188,7 +188,7 @@
                                                   </div>
 
                                                                 <div class="col-6"> 
-                                                                    <div class="form-group has-float-label has-required"
+                                                                    <div class="form-group has-float-label"
                                                         style="margin-bottom: 0px">
                                                         <input type="text" class="form-control"
                                                             id="courier_no" v-model="fields.courier_no"
@@ -198,7 +198,7 @@
                                                                             </div> 
                                                         </div>
                                                                 <div class="col-6"> 
-                                                                    <div class="form-group has-float-label has-required"
+                                                                    <div class="form-group has-float-label"
                                                         style="margin-bottom: 0px">
                                                         <input type="date" class="form-control"
                                                             id="statement_date" v-model="fields.statement_date"
@@ -209,7 +209,7 @@
                                                         </div>
                                                         
                                                             <div class="col-6"> 
-                                                                    <div class="form-group has-float-label has-required"
+                                                                    <div class="form-group has-float-label"
                                                         style="margin-bottom: 0px">
                                                         <input type="date" class="form-control"
                                                             id="description_date" v-model="fields.description_date"

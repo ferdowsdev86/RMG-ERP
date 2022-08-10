@@ -179,13 +179,15 @@
     </div>
 
    <div class="col-12 mt-5">
-       <p  style="font-size: 14px"><b style="font-size: 14px">Subject:</b><span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; text-decoration: underline;">Amendent of UD NO. BGMEA/DHK/AM/2022/4477/011-003 dated 02-07-2022 against LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States.</span> </p>
+       <p  style="font-size: 14px"><b style="font-size: 14px">Subject:</b><span style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; text-decoration: underline;">Amendent of UD NO. <b style="font-size: 14px;">{{amendMentData.ud.ud_no}}</b> dated <b style="font-size: 14px;">{{amendMentData.ud.ud_date}}</b> against LEV/CE-009/2022 Dated 09-05-2022 of LEVI STRAUSS AND CO. United States.</span> </p>
    </div>
 
   <div class="col-12 mt-5">
-    <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; "> Back to back L/C#BBCDAK238954 Dt.25-05-2022 value US$557,456.75 has been increase making total credit value US$890227.57 covering Fabric favoring DIAMOND FABRICS LIMITED (DENIM), L/C#BBCDAK239650 Dt.02-06-2022 value US$118,800.00 covering Fabric Favoring COPEN UNITED LTD.
+    <p  style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; " > Back to back
+    <span v-for="(btbInfo2, key2) in amendMentData.btb_lc_no" style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; "> <span v-if="key2 > 0">,&nbsp;</span> {{btbInfo2.lc_number}} Dt. {{btbInfo2.lc_date}} value US$ {{btbInfo2.total_amend_amount}} <span v-if="key2 == 0" style="font-size: 14px;  line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif; ">has been increase making total credit value US$890227.57</span> covering Fabric favoring {{btbInfo2.sup_name}}</span>
     </p>
   </div>
+
 
 
   <div class="col-12 mt-5">
@@ -275,7 +277,7 @@
    </div>
 
   <div class="col-12 mt-4 ">
-    <p style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif;"> We would like to inform you that, we have got an Export Order of 1,200,800.00 Pcs Men's & woven pant for export to USA against
+    <p style="font-size: 14px; line-height: 1.2; font-family: 'Times New Roman', Helvetica, sans-serif;"> We would like to inform you that, we have got an Export Order of <b style="font-size: 14px;">{{amendMentData.ud.garment_qty}}</b> Pcs Men's & woven pant for export to USA against
       Contract No. WSCE2358WSCE2358A/CUTTING EDGE DT: 29-05-2022 Value US$672,747.00 Utliizing Amount US$672,747.00 We have opened the following Back to Back L/C for procurement the Raw Materials:
     </p>
   </div>
@@ -292,27 +294,15 @@
           </tr>
         </thead>
         <tbody>
-            <tr>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">1.</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">BBCDAK239774</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">03/03/2022</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">US$160,424.90</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">AGAMI WASHING LIMITED</td>
+            <tr  v-for="(btbInfo, key) in amendMentData.btb_lc_no">
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">{{key=key+1}}</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">{{btbInfo.lc_number}}</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">{{btbInfo.lc_date}}</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">{{btbInfo.total_amend_amount}}</td>
+                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">{{btbInfo.sup_name}}</td>
               </tr>
-               <tr>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">2.</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">BBCDAK239774</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">03/03/2022</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">US$160,424.90</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">AGAMI WASHING LIMITED</td>
-              </tr>
-               <tr>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">3.</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">BBCDAK239774</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">03/03/2022</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">US$160,424.90</td>
-                <td scope="col" style="font-size: 14px; font-family: 'Times New Roman', Helvetica, sans-serif;">AGAMI WASHING LIMITED</td>
-              </tr>
+              
+           
         </tbody>
       </table>
  </div>
@@ -539,10 +529,12 @@ export default {
       amendMentData: [],
       files: [],
       saveButton: false,
+      sumValues:"",
     };
   },
   props: ["data"],
-  mounted() {
+  mounted() {   parseInt
+   
     this.fields.file_no = this.files.filter((file) => {
       return file.id === parseInt(this.fields.file_id);
     })[0].file_no;

@@ -12426,7 +12426,6 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.eta_dest = this.resultData.value.eta_destination_date;
     this.inputField.fcr_no = this.resultData.value.fcr_no;
     this.inputField.fcr_date = this.resultData.value.fcr_date;
-    console.log(this.resultData.value);
     this.inputField.cus_noting = this.resultData.value.cus_noting;
     this.inputField.assessment_date = this.resultData.value.assessment_date;
     this.inputField.examine_date = this.resultData.value.examine_date;
@@ -12456,9 +12455,9 @@ __webpack_require__.r(__webpack_exports__);
   methods: {
     setImportFromEpz: function setImportFromEpz() {
       if (this.import_fabric_from_epz) {
-        this.fields.import_from_epz = 0;
+        this.inputField.import_from_epz = 0;
       } else {
-        this.fields.import_from_epz = 1;
+        this.inputField.import_from_epz = 1;
       }
     },
     addContainerRow: function addContainerRow() {
@@ -50941,12 +50940,13 @@ var render = function render() {
     }, _vm._l(items, function (filedata, filedataindex) {
       return _c("td", {
         key: filedataindex
-      }, [_vm._v("\n                                            " + _vm._s(filedata) + "\n                                            "), _c("a", {
+      }, [_c("a", {
         attrs: {
+          href: "/production/packing/downloadFile/" + filedata.id,
           target: "blank",
           "data-placement": "bottom",
           "data-toggle": "tooltip",
-          title: filedata
+          title: filedata.filename
         }
       }, [_c("i", {
         staticClass: "fa fa-file fa-2x",

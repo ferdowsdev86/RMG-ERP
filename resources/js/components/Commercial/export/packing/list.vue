@@ -193,12 +193,16 @@
                                                 ) in items"
                                                 :key="filedataindex"
                                             >
-                                                {{ filedata }}
+                                                <!-- {{ filedata.id }} -->
                                                 <a
+                                                    :href="
+                                                        '/production/packing/downloadFile/' +
+                                                        filedata.id
+                                                    "
                                                     target="blank"
                                                     data-placement="bottom"
                                                     data-toggle="tooltip"
-                                                    :title="filedata"
+                                                    :title="filedata.filename"
                                                 >
                                                     <i
                                                         style="color: cadetblue"

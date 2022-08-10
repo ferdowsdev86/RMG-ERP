@@ -26,7 +26,7 @@ class ExportEntryRequest extends CustomFormRequest
             "bank" => 'required',
             "country_id" => 'required',
             "elc_no" => 'required',
-            "notify_party_id" => 'required|array',
+            "notify_party_id" => 'required',
             "mr_port_id" => 'required',
         ];
         $this->messages = [

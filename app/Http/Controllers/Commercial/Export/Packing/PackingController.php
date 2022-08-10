@@ -111,6 +111,8 @@ class PackingController extends Controller
 
         try {
             $pr_po_file = DB::table('mbm_production.pr_po_file')->where('po_id', $id)->get();
+
+
             $data['value'] = $pr_po_file->chunk(3);
             $data['type'] = 'success';
             return $data;

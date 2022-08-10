@@ -320,4 +320,26 @@ class PackingController extends Controller
         toastr()->error('File not Found');
         return back();
     }
+    public function deleteFile($id)
+    {
+        DB::beginTransaction();
+        try{
+            $pr_po_file = DB::table('mbm_production.pr_po_file')->where('id', $id)->first();
+            if(File::exists(public_path($pr_po_file->path))){
+                File::delete(public_path($pr_po_file->path));
+            }
+
+            DB::table('mbm_production.pr_po_file')->where('id', $id)->delete();
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File delete';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
 }

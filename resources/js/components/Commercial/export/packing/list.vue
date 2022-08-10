@@ -193,7 +193,6 @@
                                                 ) in items"
                                                 :key="filedataindex"
                                             >
-                                                <!-- {{ filedata.id }} -->
                                                 <a
                                                     :href="
                                                         '/production/packing/downloadFile/' +
@@ -219,6 +218,13 @@
                                                     "
                                                     type="button"
                                                     class="fa fa-times"
+                                                    @click="
+                                                        deleteFile(
+                                                            filedata.id,
+                                                            index,
+                                                            filedataindex
+                                                        )
+                                                    "
                                                 >
                                                 </a>
                                             </td>
@@ -428,6 +434,22 @@ export default {
                         $.notify(response.data.message, response.data.type);
                         if (response.data.type === "success") {
                             self.dialog = false;
+                        }
+                    })
+                    .catch(function () {
+                        console.log("FAILURE!!");
+                    });
+            }
+        },
+        deleteFile(po_file_id, row, col) {
+            let self = this;
+            if (confirm("Want to delete?")) {
+                axios
+                    .delete("/production/packing/deleteFile/" + po_file_id)
+                    .then(function (response) {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            self.files[row].splice(col, 1);
                         }
                     })
                     .catch(function () {

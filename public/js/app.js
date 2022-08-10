@@ -11640,6 +11640,21 @@ __webpack_require__.r(__webpack_exports__);
           console.log("FAILURE!!");
         });
       }
+    },
+    deleteFile: function deleteFile(po_file_id, row, col) {
+      var self = this;
+
+      if (confirm("Want to delete?")) {
+        axios["delete"]("/production/packing/deleteFile/" + po_file_id).then(function (response) {
+          $.notify(response.data.message, response.data.type);
+
+          if (response.data.type === "success") {
+            self.files[row].splice(col, 1);
+          }
+        })["catch"](function () {
+          console.log("FAILURE!!");
+        });
+      }
     }
   }
 });
@@ -50939,6 +50954,11 @@ var render = function render() {
         },
         attrs: {
           type: "button"
+        },
+        on: {
+          click: function click($event) {
+            return _vm.deleteFile(filedata.id, index, filedataindex);
+          }
         }
       })]);
     }), 0);

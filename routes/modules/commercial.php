@@ -143,6 +143,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::group(['prefix' => 'export-document','namespace' => 'ExportDocument'], function(){
 			Route::resource('/', 'ExportDocumentController');
 			Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
+			Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
 			
 
 

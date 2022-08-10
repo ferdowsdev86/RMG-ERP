@@ -433,6 +433,7 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
             ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
             ->leftJoin('mbmcomm.setup_inco_term as it','a.inco_term_id','=','it.id')
+            ->leftJoin('mr_buyer_notify_parties as np','a.notify_party_id','=','np.id')
             ->select(
                 'a.id',
                 'a.cm_sales_contract_id',
@@ -441,11 +442,15 @@ class ExportEntryController extends Controller
                 'a.exp_no',DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
                 // 'a.exp_date',
                 'a.shipping_bill_no',
+                'a.port_of_loading',
+                'a.delivery_address',
                 'a.shipping_bill_date',
+                'a.item',
+                'a.fabric_description',
                 'a.garment_description',
                 'a.fcr_no',
                 'a.voyage',
-                'a.notify_party_id',
+                'a.notify_party_contact_id',
                 'a.ship_mode_id',
                 'a.total_invoice_qty',
                 'a.total_invoice_value',
@@ -462,34 +467,30 @@ class ExportEntryController extends Controller
                 'f.zip',
                 'f.address',
                 'j.port_name',
-                'it.name as incoterm','btb_bnk.bank_name as lc_issue_bank','lean_bnk.bank_name as negotiating_bank'
+                'it.name as incoterm',
+                'btb_bnk.bank_name as lc_issue_bank',
+                'lean_bnk.bank_name as negotiating_bank',
+                'np.name as np_name',
+                'np.contact_no as np_contact_no',
+                'np.address as np_address',
                 )
             ->where('a.id', $id)
             ->first();
        
-        $notify_id = $export->notify_party_id ? explode(",",$export->notify_party_id) : [];
+        $notify_party_contact_id = $export->notify_party_contact_id ? explode(",",$export->notify_party_contact_id) : [];
 
-        $notify_party = DB::table('mr_buyer_notify_parties as a')
-            ->join('mr_buyer as b','a.mr_buyer_id','=','b.b_id')
-            ->join('mr_country as c','a.country_id','=','c.cnt_id')
-            ->select(
-                'a.name',
-                'a.contact_no',
-                'a.address',
-                'b.b_name',
-                'c.cnt_name'
-                )
-            ->whereIn('id',$notify_id)
+        $notify_party_contacts = DB::table('mr_notify_party_contacts as a')
+            ->whereIn('id',$notify_party_contact_id)
             ->get();
-        $export->notify_party = $notify_party;
-        $export->total_notify_party = count($notify_id);
-        $export->total_notify_party_row = "Odd";
-        if(count($notify_id) > 0)
+        $export->notify_party_contacts = $notify_party_contacts;
+        $export->total_notify_party_contacts = count($notify_party_contact_id);
+        $export->total_notify_party_contacts_row = "Odd";
+        if(count($notify_party_contact_id) > 0)
         {
-            if(count($notify_id) % 2 == 0){
-                $export->total_notify_party_row = "Even"; 
+            if(count($notify_party_contact_id) % 2 == 0){
+                $export->total_notify_party_contacts_row = "Even"; 
             }else{
-                $export->total_notify_party_row = "Odd";
+                $export->total_notify_party_contacts_row = "Odd";
             }
         }
         
@@ -510,12 +511,12 @@ class ExportEntryController extends Controller
                                 ->leftjoin('mr_style as s','pd.mr_style_stl_id','=','s.stl_id')
                                 ->leftjoin('mr_garment_type as g','s.gmt_id','=','g.gmt_id')
                                 ->leftJoin('mr_article as a','pd.mr_article_id','=','a.id')
-                                ->select('g.gmt_name as item','s.stl_description as garment_description',
+                                ->select('g.gmt_name as item','s.stl_garment_description','s.gender',
                                 'a.composition as fabric_description')
                                 ->where([['po_id',$p->po_id],['mr_material_category_mcat_id',1]])
                                 ->first();
                 $p->item = $po_details ? $po_details->item : '';
-                $p->garment_description = $po_details ? $po_details->garment_description : '';
+                $p->garment_description = $po_details ? $po_details->gender.' '.$po_details->stl_garment_description : '';
                 $p->fabric_description = $po_details ? $po_details->fabric_description : '';
                 return $p;
             });
@@ -546,7 +547,7 @@ class ExportEntryController extends Controller
             $export->carton_measurement  = rtrim(implode(", ",$carton_size),',');
         }
         $extensions = ['.pdf','.docx','.doc','.csv','.xls','.xlsx','.jpg','.jpeg','.png','.svg','.webp'];
-        $export->files = collect(DB::table('mbmcomm.cm_upload_files')->where([
+        $files = collect(DB::table('mbmcomm.cm_upload_files')->where([
             'subject_id'=> $id,
             'subject_type' => 'export_master',
             ])->get())->map(function($q) use ($extensions){
@@ -574,8 +575,20 @@ class ExportEntryController extends Controller
                     $q->file_path = url('/').'/storage'.'/'.$q->file;
                 }
             return $q;
-        });
-
+        })->all();
+        $po_ids = collect($export_po)->pluck('po_id')->all();
+        $packaging_files = new stdClass;
+        $packaging_files->icon =  "<i class='fa fa-file-pdf-o text-danger fa-3x'></i>";
+        $packaging_files->file_name =  "Packaging";
+        $packaging_files->total_files =  DB::table('mbm_production.pr_po_file')->whereIn('po_id',$po_ids)->count();
+        if($packaging_files->total_files > 0)
+        {
+            $export->files = collect($files)->merge([$packaging_files])->all();
+        }else{
+            $export->files = $files;
+        }
+        
+        // dd($po_ids,$export->files);
         return response()->json($export);
     }
 

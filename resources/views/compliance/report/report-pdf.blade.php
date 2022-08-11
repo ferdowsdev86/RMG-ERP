@@ -86,9 +86,9 @@
                             <tr>
                                 <td width="10%" style="border:1px solid #ccc;text-align:center;">{{ $key+1 }}</td>
                                 <td width="47%" style="border:1px solid #ccc;">{{ $item->item_name }}</td>
-                                <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $item->renewal_date }}</td>
-                                <td width="14%" style="border:1px solid #ccc;text-align:center;{{ $item->bg_color ? 'background:'.$item->bg_color.';color:white;' : '' }}">{{ $item->expiry_date }}</td>
-                                <td width="15%" style="text-align:center;"></td>
+                                <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $item->renewal_date ? $item->renewal_date : 'na' }}</td>
+                                <td width="14%" style="border:1px solid #ccc;text-align:center;{{ $item->bg_color ? 'background:'.$item->bg_color.';color:white;' : '' }}">{{ $item->expiry_date ? $item->expiry_date : 'na' }}</td>
+                                <td width="15%" style="text-align:center;">{{ $item->department ?? '' }}</td>
                             </tr>
                             
 
@@ -114,9 +114,9 @@
                                                         {{-- <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td> --}}
                                                        
                                                         <td  width="47%" style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
-                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $document->renewal_date }}</td>
-                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;{{ $document->bg_color ? 'background:'.$document->bg_color.';color:white;' : ''}}">{{ $document->expiry_date }}</td>
-                                                        <td width="15%" style="text-align:center;"></td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $document->renewal_date ? $document->renewal_date : 'na' }}</td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;{{ $document->bg_color ? 'background:'.$document->bg_color.';color:white;' : ''}}">{{ $document->expiry_date ? $document->expiry_date : 'na' }}</td>
+                                                        <td width="15%" style="text-align:center;">{{  $document->department ?? '' }}</td>
                                                     </tr>
                                                     @endforeach
                                                 @endif
@@ -136,9 +136,9 @@
                                                         {{-- <td width="10%" style="border:1px solid #ccc;text-align:center;background: #00c6db;"></td> --}}
                                                         {{-- <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td> --}}
                                                         <td width="47%" style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
-                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $document->paid_date }}</td>
-                                                        <td width="14%" style="border:1px solid #ccc;text-align:right;">{{ $document->paid_amount }}</td>
-                                                        <td width="15%" style="text-align:center;"></td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $document->paid_date ? $document->paid_date : 'na' }}</td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:right;">{{ $document->paid_amount ? $document->paid_amount : '0.00' }}</td>
+                                                        <td width="15%" style="text-align:center;">{{ $document->department ?? '' }}</td>
                                                     </tr>
                                                     @endforeach
                                                 @endif

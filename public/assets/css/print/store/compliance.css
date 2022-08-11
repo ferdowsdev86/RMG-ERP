@@ -19,7 +19,7 @@
     .table-bordered td {
         padding: 3px 10px;
     }
-    .show-print{display:block;}
+    .show-print{visibility:visible;}
     .v-data-footer,.v-btn__content,.v-data-table-header__icon{
         display:none !important;
     }

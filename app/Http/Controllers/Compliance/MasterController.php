@@ -526,7 +526,7 @@ class MasterController extends Controller
             ->leftJoin('hr_unit as u','m.unit','=','u.hr_unit_short_name')
             ->join('compliance_item_models as i','m.item_id','=','i.id')
             ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
-            ->select('m.id','m.unit','m.item_id','m.file','m.renewal_date','m.expiry_date','i.name as item_name','s.sub_category_name',
+            ->select('m.id','m.unit','m.item_id','m.file','m.renewal_date','m.expiry_date','i.name as item_name','s.sub_category_name','i.department',
             DB::raw("(SELECT COUNT(*) FROM compliance_item_dependencies WHERE item_id = m.item_id) AS total_dependencies"))
             ->where('i.is_transaction',2)
             ->when(isset($input['units']) && !empty($input['units']),function($q) use ($input){
@@ -545,7 +545,6 @@ class MasterController extends Controller
                 $q->where('m.expiry_date','<>','')->whereBetween('m.expiry_date',[$from_expiry_date,$to_expiry_date]);
             })
             ->when(isset($input['show_expired']) && $input['show_expired'] == "true",function($q) use ($start_date,$end_date,$input){
-                
                 $q->where('m.expiry_date','<>','')
                 ->where('m.expiry_date','<=',$end_date);
             })
@@ -622,7 +621,7 @@ class MasterController extends Controller
         $end_date = date('Y-m-d',strtotime('+14 days'));
         $result = collect([]);
         $dependencies = DB::table('compliance_item_dependencies as d')
-        ->select('i.id','i.name','d.dependency_id','i.is_transaction')
+        ->select('i.id','i.name','d.dependency_id','i.is_transaction','i.department')
         ->join('compliance_item_models as i','d.dependency_id','=','i.id')
         ->where('d.item_id',$item_id)
         ->get();
@@ -639,6 +638,7 @@ class MasterController extends Controller
                 $item->paid_date = '';
                 $item->paid_amount = 0;
                 $item->bg_color = false;
+                $item->department = $q->department ?? '';
                 if($item->is_transaction == 2)
                 {
                     $document = DB::table('compliance_master_models')

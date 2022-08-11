@@ -26,10 +26,10 @@
                     <div class="panel">
                         <div class="panel-body" id="report-section">
                             <div class="headline">
-                                <div class="row">
+                                <div class="row" style="position:relative;">
                                     <div
-                                        class="col-md-12"
-                                        style="width: 100%; float: left"
+                                        class="col-md-3 hidden-print"
+                                        style="width: 100%; float: left;position: absolute;top: 0;left: 0;z-index:999;"
                                     >
                                         <button
                                             type="button"
@@ -66,8 +66,6 @@
                                             <i class="fa fa-file-pdf-o"></i>
                                         </a>
                                     </div>
-                                </div>
-                                <div class="row">
                                     <div class="col-md-12" style="width: 100%;margin-bottom:15px;">
                                         <h4
                                             style="
@@ -131,9 +129,9 @@
                                                                         data-placement="top"
                                                                         title="Dependent Documents"
                                                                         data-original-title="Dependent Documents"  :class="parseInt(item.total_dependencies) > 0  ? dependency_data.includes(item.item_id+unit.unit_name.toLowerCase()) ? 'fa fa-minus-square text-danger' : 'fa fa-plus-square text-primary' : ''"></i> {{ item.item_name }}</td>
-                                                                    <td width="15%" style="text-align:center;">{{ item.renewal_date }}</td>
-                                                                    <td width="15%" style="text-align:center;" :style="item.bg_color ? `background:${item.bg_color};color:white;` : ''">{{ item.expiry_date ? item.expiry_date : 'N/A' }}</td>
-                                                                    <td width="15%" style="text-align:center;"><b></b></td>
+                                                                    <td width="15%" style="text-align:center;">{{ item.renewal_date ? item.renewal_date : 'na' }}</td>
+                                                                    <td width="15%" style="text-align:center;" :style="item.bg_color ? `background:${item.bg_color};color:white;` : ''">{{ item.expiry_date ? item.expiry_date : 'na' }}</td>
+                                                                    <td width="15%" style="text-align:center;">{{ item.department }}</td>
                                                                     <td width="10%" style="text-align:center;"><a :href="item.file_path" v-if="item.file_path" download class="btn btn-sm btn-success"><i
                                                                                 class="ace-icon fa fa-download"></i></a>
                                                                     </td>
@@ -158,9 +156,9 @@
                                                                                                 <td width="5%" style="background-color: #00c6db !important;color:white;"></td>
                                                                                                 <td width="5%" style="text-align:center;">{{ k+1 }}</td>
                                                                                                 <td width="35%" style="text-align:left;">{{ ditem.name }}</td>
-                                                                                                <td width="15%" style="text-align:center;">{{ ditem.renewal_date }}</td>
-                                                                                                <td width="15%" style="text-align:center;" :style="ditem.bg_color ? `background:${ditem.bg_color};color:white;` : ''">{{ ditem.expiry_date }}</td>
-                                                                                                <td width="15%" style="text-align:center;"><b></b></td>
+                                                                                                <td width="15%" style="text-align:center;">{{ ditem.renewal_date ? ditem.renewal_date : 'na' }}</td>
+                                                                                                <td width="15%" style="text-align:center;" :style="ditem.bg_color ? `background:${ditem.bg_color};color:white;` : ''">{{ ditem.expiry_date ? ditem.expiry_date : 'na' }}</td>
+                                                                                                <td width="15%" style="text-align:center;">{{ dependency.department }}</td>
                                                                                                 <td width="10%" style="text-align:center;"><a :href="ditem.file_path" v-if="ditem.file_path" download class="btn btn-sm btn-success"><i
                                                                                                             class="ace-icon fa fa-download"></i></a>
                                                                                                 </td>
@@ -184,9 +182,9 @@
                                                                                                 <td width="5%" style="background-color: #00c6db !important;color:white;"></td>
                                                                                                 <td width="5%" style="text-align:center;">{{ k+1 }}</td>
                                                                                                 <td width="35%" style="text-align:left;">{{ ditem.name }}</td>
-                                                                                                <td width="15%" style="text-align:center;">{{ ditem.paid_date }}</td>
-                                                                                                <td width="15%" style="text-align:right;">{{ ditem.paid_amount }}</td>
-                                                                                                <td width="15%" style="text-align:center;"><b></b></td>
+                                                                                                <td width="15%" style="text-align:center;">{{ ditem.paid_date ? ditem.paid_date : 'na' }}</td>
+                                                                                                <td width="15%" style="text-align:right;">{{ ditem.paid_amount ? parseFloat(ditem.paid_amount).toFixed(2) : '0.00' }}</td>
+                                                                                                <td width="15%" style="text-align:center;">{{ dependency.department }}</td>
                                                                                                 <td width="10%" style="text-align:center;"></td>
                                                                                             </tr>
                                                                                         </template>

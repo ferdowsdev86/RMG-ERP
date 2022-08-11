@@ -77,7 +77,7 @@
                                 placeholder="Choose Bank..."
                             ></v-select>
 
-                            <label for="country"> Supplier Bank </label>
+                            <label for="country"> Buyer Bank </label>
                         </div>
                     </div>
                     <div class="col-sm-3">

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document Management Report</title>
+   
+    <style>
+        body{
+            font-family: Poppins, sans-serif;
+        }
+
+        .text-center{text-align: center;}
+        .text-left{text-align: left;}
+        .text-right{text-align: right;}
+        .text-justify{text-align: justify;}
+        .table-bordered {
+        border: 1px solid #dee2e6;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        .table-bordered thead th, .table-bordered thead td {
+            border-bottom-width: 2px;
+            
+        }
+        .table-bordered thead th {
+        border-bottom: 2px solid #dee2e6;
+        }
+        .table-bordered th, .table-bordered td {
+        border: 1px solid #dee2e6;
+        }
+        .table-bordered td {
+            padding: 3px 10px;
+        }
+        .table td {
+            font-size:8pt;
+        }
+
+    </style>
+</head>
+<body>
+    <div style="width:100%;">
+
+        <table class="table table-borderless" style="width:100%;">
+            <tr>
+                <td colspan="4" style="margin:0; font-weight: bold; text-align: center; ">
+                    <h2 style="text-transform: capitalize;">Document Management Report</h2> 
+                    <h4 style="text-transform: capitalize;">Date: {{ date('d-M-Y') }}</h4>
+                </td>
+            </tr>
+        </table>
+       
+        <div style="width:100%;text-align:right;margin:10px 0;">
+            <div style="background: red;
+            padding: 5px;
+            color: white;
+            font-weight: bold;font-size: 8px;width:70px;height:8px;text-align:center;float:right;">Expired</div>
+            <div style="background: #fc9e5b;
+                padding: 5px;
+                color: white;
+                font-weight: bold;font-size: 8px;width:70px;height:8px;text-align:center;float:right;margin-right:10px;">Expire Soon</div>
+           
+        </div>
+        
+        <table class="table table-bordered table-hover table-head" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+            <tbody>
+            @if (!empty($data))
+                @foreach ($data as $unit)
+                    <tr>
+                        <td colspan="5" style="border:1px solid #ccc;background: #00c6db;color:white;"><b>{{ $unit->unit_name }}</b></td>
+                    </tr>
+                    @foreach ($unit->sub_categories as $ckey => $category)
+                        <tr>
+                            <td colspan="5" style="border:1px solid #ccc; {{ $ckey != 0 ? 'padding-left:70px' : '' }}"><b>{{ $ckey == 0 ? 'Category :' : '' }} {{ $category->name }}</b></td>
+                        </tr>
+                        <tr>
+                            <td width="10%" style="border:1px solid #ccc;text-align:center;"><b>SL</b></td>
+                            <td width="47%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
+                            <td width="14%" style="border:1px solid #ccc;text-align:center;"><b>Issue Date</b></td>
+                            <td width="14%" style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td>
+                            <td width="15%" style="text-align:center;"><b>Responsible Department</b></td>
+                        </tr>
+                        @foreach ($category->items as $key => $item)
+                            <tr>
+                                <td width="10%" style="border:1px solid #ccc;text-align:center;">{{ $key+1 }}</td>
+                                <td width="47%" style="border:1px solid #ccc;">{{ $item->item_name }}</td>
+                                <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $item->renewal_date ? $item->renewal_date : 'na' }}</td>
+                                <td width="14%" style="border:1px solid #ccc;text-align:center;{{ $item->bg_color ? 'background:'.$item->bg_color.';color:white;' : '' }}">{{ $item->expiry_date ? $item->expiry_date : 'na' }}</td>
+                                <td width="15%" style="text-align:center;">{{ $item->department ?? '' }}</td>
+                            </tr>
+                            
+
+                                
+                            @if($item->total_dependencies > 0)
+                            {{-- <tr>
+                                <td colspan="4" style="padding:0;">
+                                    <table class="table table-bordered table-hover table-head" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+                                        <tbody> --}}
+                                            @foreach ($item->dependencies as $tkey => $dependency)
+                                                
+                                                @if($tkey == 2)
+                                                    <tr>
+                                                        <td rowspan="{{ count($dependency)+1 }}" width="10%" style="border:1px solid #ccc;text-align:center;background: #fff;"></td>
+                                                        
+                                                        {{-- <td width="56%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
+                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Renewal Date</b></td>
+                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td> --}}
+                                                    </tr>
+                                                    @foreach ($dependency as $dkey => $document)
+                                                    <tr>
+                                                        {{-- <td width="10%" style="border:1px solid #ccc;text-align:center;background: #00c6db;"></td> --}}
+                                                        {{-- <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td> --}}
+                                                       
+                                                        <td  width="47%" style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $document->renewal_date ? $document->renewal_date : 'na' }}</td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;{{ $document->bg_color ? 'background:'.$document->bg_color.';color:white;' : ''}}">{{ $document->expiry_date ? $document->expiry_date : 'na' }}</td>
+                                                        <td width="15%" style="text-align:center;">{{  $document->department ?? '' }}</td>
+                                                    </tr>
+                                                    @endforeach
+                                                @endif
+                                            @endforeach
+                                            @foreach ($item->dependencies as $tkey => $dependency)
+                                                @if($tkey == 1)
+                                                    <tr>
+                                                        <td  width="10%"  rowspan="{{ count($dependency)+1 }}" width="10%" style="border:1px solid #ccc;text-align:center;background: #fff;"></td>
+                                                        {{-- <td style="border:1px solid #ccc;text-align:center;"><b>SL</b></td> --}}
+                                                        <td width="47%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;"><b>Paid Date</b></td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;"><b>Paid Amount</b></td>
+                                                        <td width="15%" style="text-align:center;"><b>Responsible Department</b></td>
+                                                    </tr>
+                                                    @foreach ($dependency as $dkey => $document)
+                                                    <tr>
+                                                        {{-- <td width="10%" style="border:1px solid #ccc;text-align:center;background: #00c6db;"></td> --}}
+                                                        {{-- <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td> --}}
+                                                        <td width="47%" style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $document->paid_date ? $document->paid_date : 'na' }}</td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:right;">{{ $document->paid_amount ? $document->paid_amount : '0.00' }}</td>
+                                                        <td width="15%" style="text-align:center;">{{ $document->department ?? '' }}</td>
+                                                    </tr>
+                                                    @endforeach
+                                                @endif
+                                            @endforeach
+                                        {{-- </tbody>
+                                    </table>
+                                </td>
+                            </tr> --}}
+                            @endif
+                        @endforeach
+                    @endforeach
+                @endforeach
+            @endif
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

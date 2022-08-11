@@ -133,6 +133,8 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::post('store', 'ExportEntry\ExportEntryController@store');
 			Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');
 			Route::put('update/{id}', 'ExportEntry\ExportEntryController@update');
+			Route::get('show/{id}', 'ExportEntry\ExportEntryController@show');
+			Route::post('file-upload', 'ExportEntry\ExportEntryController@upload_file');
 
 
 		});
@@ -141,10 +143,12 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::group(['prefix' => 'export-document','namespace' => 'ExportDocument'], function(){
 			Route::resource('/', 'ExportDocumentController');
 			Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
+			Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
+			
 
 
         });
-
+		Route::post('export-document-update/{id}', 'ExportDocument\ExportDocumentController@update');
         // Route::group(['namespace' => 'Packing'], function(){
         //     Route::resource('packing', PackingController::class);
         //   Route::get('getPackingPoData', 'PackingController@getPoData');
@@ -152,7 +156,7 @@ Route::group(['prefix' => 'commercial'], function(){
 
 		Route::group(['namespace' => 'VesselBooking'], function(){
             Route::resource('vessel_booking', VesselBookingController::class);
-			Route::get('vessel_booking/getPackingPoData','VesselBookingController@getPoData');
+			Route::get('get_po_data','VesselBookingController@getPoData');
         });
 
 

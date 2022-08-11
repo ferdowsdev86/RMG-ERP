@@ -27,7 +27,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <compliance-sub-category :category="{{ json_encode($category) }}" :subcategory="{{ json_encode($subCategory) }}" />
+        <compliance-sub-category :attributes="{{ json_encode($data) }}" />
 
     </div>
 </div>

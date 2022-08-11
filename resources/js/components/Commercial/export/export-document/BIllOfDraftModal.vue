@@ -213,7 +213,7 @@
                                       <p class="text-uppercase">{{notify.contact_no}}</p>
                                       <p class="text-uppercase">{{notify.address}}</p>
                                       <p class="text-uppercase">{{notify.cnt_name}}</p>
-                                      
+
                                     </div>
                                   </div>
                                 </div>
@@ -667,12 +667,12 @@ export default {
 
           });
       }
-      
+
       this.total_carton = sum_carton_value;
       this.net_net_weight = sum_weight_value;
       this.cbm = sum_cbm_value;
     },
-    
+
   },
 };
 </script>

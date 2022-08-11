@@ -27,7 +27,7 @@
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')
-        <master :allunit="{{ json_encode($unit) }}" :unit="{{ json_encode($units) }}" :item="{{ json_encode($item) }}" :master_report="{{json_encode($master_report)}}" />
+        <master :unit="{{ json_encode($units) }}" :item="{{ json_encode($item) }}" :master_report="{{json_encode($master_report)}}" />
 
     </div>
 </div>

@@ -27,6 +27,7 @@ class ReportBuilderController extends Controller
         $data['import_files'] = DB::connection('oracle')->table("IMPORT")->select('fno')->distinct('fno')->get();
         $data['export_files'] = DB::connection('oracle')->table("EXPORT")->select('fno')->distinct('fno')->get();
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
 
         return view('commercial.reports.index', compact('data'));
     }
@@ -117,6 +118,11 @@ class ReportBuilderController extends Controller
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'certificate_of_origin') { 
+                $data = $this->certificate_of_origin($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
                 return response()->json($result);
             } 
 
@@ -863,6 +869,65 @@ class ReportBuilderController extends Controller
     //         return PDF::loadView('commercial.reports.fund-position-details-pdf', compact('report_data'))->download('invoice.pdf');
     //     }
     // }
+
+
+    public function certificate_of_origin($input){
+        $id = $input['export_master_id'];
+        
+        $data = DB::table('mbmcomm.export_master as a')
+            ->join('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->join('mbmcomm.setup_vessel_name as d','a.mother_vessel_id','=','d.id')
+            ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
+            ->leftJoin('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
+            ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
+            ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
+            ->select(
+                'a.cm_sales_contract_id',
+                'a.invoice_no',
+                'a.invoice_date',
+                'a.exp_no',
+                'a.exp_date',
+                'a.garment_description',
+                'a.fcr_no',
+                'a.voyage',
+                'a.bl_no',
+                'a.bl_date',                
+                'a.ship_mode_id',
+                'b.lc_contract_no',
+                'b.contract_issue_date',
+                'd.vessel_name',
+                'g.b_name',
+                'h.cnt_name',
+                'f.road',
+                'f.city',
+                'f.zip',
+                'f.address',
+                'j.port_name',
+                )
+            ->where('a.id', $id)
+            ->first();
+            
+
+            $export_po = DB::table('mbmcomm.export_child_po_info as a')
+                ->join('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
+                ->join('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
+                ->join('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
+                
+                ->select(
+                    'a.cartons',
+                    'a.po_qty',
+                    'a.net_net_weight',
+                    'a.cbm',
+                    'a.value as po_value',
+                    'c.stl_no as material',
+                    'd.po_no',
+                    )
+                ->where('a.export_master_id',$id)
+                ->get();
+
+            $data->po_info = $export_po;
+            return $data;
+    }
 
 
 }

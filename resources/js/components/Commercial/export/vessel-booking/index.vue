@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addbank"><i class="las la-plus-circle"></i> Add New</button>
+                    <button class="btn btn-primary btn-sm" @click="addVesselBooking"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -149,15 +149,14 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
-                                    <template v-slot:item.actions="{ item }">  
-                                    <a  class='btn btn-xs btn-info text-white' @click="editBank(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <a v-if="permission" class='btn btn-xs btn-danger text-white' @click="deleteBank(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
-                                    <a  class='btn btn-xs btn-success text-white' @click="bankBranch(item, tableData.indexOf(item))" ><i class="fa fa-university"></i></a>
+                                   
+                                    <template v-slot:item.booking_qty="{ item }">
+                                   <a  class='btn btn-xs btn-link ' @click="viewVesselBooking(item, tableData.indexOf(item))" >{{item.booking_qty}}</a>
                                     </template>
-                                    <template v-slot:item.type="{ item }">
-                                     <p v-if="item.type==1">Local</p>
-                                     <p v-if="item.type==2">Foreign</p>
+                                    <template v-slot:item.actions="{ item }">
+                                   <a  class='btn btn-xs btn-danger text-white' @click="deleteVesselBooking(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                     </template>
+                                 
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -166,10 +165,25 @@
                         <!-- </v-container> -->
                     </v-main>
 
-                <!--Add model-->
+                                        <!-- delete modal -->
+                                    <v-dialog v-model="dialogDelete" max-width="500px">
+                                        <v-card>
+                                            <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fields.booking_no}}?</v-card-title>
+                                            <v-card-actions>
+                                            <v-spacer></v-spacer>
+                                            <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
+                                            <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
+                                            <v-spacer></v-spacer>
+                                            </v-card-actions>
+                                        </v-card>
+                                    </v-dialog>
+                                    <!-- delete modal -->
+
+                                    <!-- view modal -->
+                                     <!-- branch model-->
                 <v-row justify="center">
                     <v-dialog
-                    v-model="dialogBranch"
+                    v-model="dialogView"
                     persistent
                     max-width="700px"
                     >
@@ -177,7 +191,7 @@
                     <v-card>
 
                         <v-card-title class="modal-card-title">
-                        <h6 class="font-weight-bold modal-h4 text-center">Branch Information</h6>
+                        <h6 class="font-weight-bold modal-h4 text-center">PO Booking List</h6>
                         </v-card-title>
 
                         <v-card-text class="card-padding">
@@ -185,65 +199,37 @@
 
                                    <div class="row">
                                     <div class="col">
-                                             <div class="row setup-content" id="address" >
+                                             <div class="row" id="address" >
                                                 <div class="col-sm-12">
-                                                    <div class="col-md-12 p-0">
-                                                        <div class=" text-left pb-3">
-                                                                         <div class="row">
-                                                                <div class="col-12">
-                                                                    <h3 class="border-left-heading">
-                                                                        Bank Account:
-                                                                    </h3>
-                                                                </div>
-                                                            </div>
-                                                            <div class="row">
-                                                                <div class="col-4 text-center p-0 m-0">
-                                                                 <p class="m-0"><b>Bank Name :</b> {{fieldsEdit.bank_name}}</p>
-                                                                </div>
-
-                                                                 <div class="col-4 text-center p-0 m-0">
-                                                                     <p class="m-0"><b>Short Code :</b> {{fieldsEdit.short_code}}</p>
-                                                                 </div>
-
-                                                                <div class="col-4 text-center p-0 m-0">
-                                                                    <p class=" m-0" v-if="fieldsEdit.type==2"><b>Type :</b> Foreign</p>
-                                                                    <p class=" m-0" v-if="fieldsEdit.type==1"><b>Type :</b> Local</p>
-                                                                    <p class=" m-0" v-if="fieldsEdit.type==null"><b>Type :</b> </p>
-                                                                </div>
-                                                            </div>
-															<div class="row">
-                                                                 <div class="col-12">
-                                                                    <h3 class="border-left-heading">
-                                                                        Branch:
-                                                                    </h3>
-                                                                 </div>
-                                                            </div>
 															<div class="row">
                                                                 <div class="col">
                                                             <table class="table table-bordered table-sm text-center">
                                                                  <thead>
                                                                        <tr>
-                                                                          <th scope="col">Branch Name</th>
-                                                                          <th scope="col">Branch Code</th>
-                                                                          <th scope="col">Routing No</th>
-                                                                          <th scope="col">Swift Code</th>
-                                                                          <th scope="col">Address</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">Sl.</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">Country</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">Color</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">PO NO</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">PO Qty</th>
                                                                       </tr>
                                                                   </thead>
                                                                  <tbody>
-                                                                        <tr v-for="(branch,i) in fieldsEdit.branch_informtion" :key="i">
-                                                                        <td>{{ branch.branch_name }}</td>
-                                                                        <td>{{ branch.branch_code }}</td>
-                                                                        <td>{{ branch.routing_no }}</td>
-                                                                        <td>{{ branch.swift_code }}</td>
-                                                                        <td>{{ branch.address }}</td>
+                                                                        <tr v-for="(bookingQty,i) in viewField.details" :key="i">
+                                                                        <td>{{i=i+1}}</td>
+                                                                        <td>{{bookingQty.po.po_delivery_country !=null?data.getCountry[bookingQty.po.po_delivery_country]:''}}</td>
+                                                                        <td>{{bookingQty.po.clr_id !=null?data.getColor[bookingQty.po.clr_id]:''}}</td>
+                                                                        <td>{{bookingQty.po.po_no}}</td>
+                                                                        <td>{{bookingQty.po_qty}}</td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                       <td colspan="4" ></td>
+                                                                        <td  class="text-center"><b>Total :</b> {{viewField.booking_qty}}</td>
                                                                         </tr>
                                                                  </tbody>
                                                              </table>                        
                                                                     </div>
                                                                  </div>
-                                                            </div>
-                                                      </div>
+                                                      
                                                 </div>
                                             </div>
                                              </div>
@@ -255,7 +241,7 @@
                         <v-btn
                             color="blue darken-1"
                             text
-                            @click="dialogBranch= false">
+                            @click="dialogView= false">
                             Close
                         </v-btn>
                      
@@ -263,33 +249,21 @@
                     </v-card>
                     </v-dialog>
                 </v-row>
+                                    <!-- view modal -->
 
-                     <!-- delete modal -->
-                <v-dialog v-model="dialogDelete" max-width="500px">
-                    <v-card>
-                        <v-card-title class="font-weight-bold text-center">Are you sure you want to delete {{fieldsEdit.bank_name}}?</v-card-title>
-                        <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn color="blue darken-1" text @click="dialogDelete = false">Cancel</v-btn>
-                        <v-btn color="blue darken-1" text @click="deleteConfirm">OK</v-btn>
-                        <v-spacer></v-spacer>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-                <!-- delete modal -->
                 </v-app>
             </div>
         </div>
          <!-- Add modal -->
-        <div id="right_modal_item" v-if="bankModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+        <div id="right_modal_item" v-if="vesselBookingModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
             <div class="modal-dialog modal-lg right-modal-width" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a class="view prev_btn-job" @click="bankModal=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                        <a class="view prev_btn-job" @click="closeModel" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> {{ modalTitle }} </h5>
-                        <button type="button" class="close"  @click="bankModal=false" data-dismiss="modal" aria-label="Close">
+                        <button type="button" class="close"  @click="closeModel" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
@@ -299,316 +273,295 @@
                                 <div class="row">
                                     <div class="col">
                                         <form  enctype="multipart/form-data">
+                                         <div class="row ml-3">
+                                                <div class="col-3">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <v-select
+                                                            id="unit"
+                                                            class="select-data"
+                                                            v-model="inputField.unit"
+                                                            :options="Object.values(resultData.unit)"
+                                                            label="hr_unit_short_name"
+                                                            :reduce="
+                                                                (hr_unit_short_name) =>
+                                                                    hr_unit_short_name.hr_unit_id
+                                                            "
+                                                            placeholder="Select Unit..."
+                                                            
+                                                        ></v-select>
+                                                        <label for="unit">Unit</label>
+                                                    </div>
+                                                    </div>
+						                        <div class="col-4">
+                                                    <div class="form-group has-required has-float-label">
+                                                        <v-select
+                                                            id="buyer"
+                                                            class="select-data"
+                                                            v-model="inputField.buyer"
+                                                            :options="Object.values(resultData.buyer)"
+                                                            label="b_name"
+                                                            :reduce="(b_name) => b_name.b_id"
+                                                            placeholder="Select Buyer..."
+                                                        ></v-select>
+                                                        <label for="buyer">Buyer</label>
+                                                    </div>
+						                    </div>
+                                            <div class="col-2 text-center">
+                                                <div
+                                                    class="custom-control custom-radio custom-control-inline"
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        id="form-week"
+                                                        class="date_type custom-control-input"
+                                                        v-model="inputField.date_type"
+                                                        value="1"
+                                                        checked
+                                                    />
+                                                    <label
+                                                        class="custom-control-label cursor-pointer"
+                                                        for="form-week"
+                                                    >
+                                                        Week
+                                                    </label>
+                                                </div>
 
-                                                      <div class="row ml-3">
-                    <div class="col-3">
-                        <div class="form-group has-required has-float-label">
-                            <v-select
-                                id="unit"
-                                class="select-data"
-                                v-model="inputField.unit"
-                                :options="Object.values(resultData.unit)"
-                                label="hr_unit_short_name"
-                                :reduce="
-                                    (hr_unit_short_name) =>
-                                        hr_unit_short_name.hr_unit_id
-                                "
-                                placeholder="Select Unit..."
-                                
-                            ></v-select>
-                            <label for="unit">Unit</label>
-                        </div>
-						 </div>
-						  <div class="col-4">
-                        <div class="form-group has-required has-float-label">
-                            <v-select
-                                id="buyer"
-                                class="select-data"
-                                v-model="inputField.buyer"
-                                :options="Object.values(resultData.buyer)"
-                                label="b_name"
-                                :reduce="(b_name) => b_name.b_id"
-                                placeholder="Select Buyer..."
-                            ></v-select>
-                            <label for="buyer">Buyer</label>
-                        </div>
-						 </div>
-                           <div class="col-2 text-center">
-                            <div
-                                class="custom-control custom-radio custom-control-inline"
-                            >
-                                <input
-                                    type="radio"
-                                    id="form-week"
-                                    class="date_type custom-control-input"
-                                    v-model="inputField.date_type"
-                                    value="week"
-                                    checked
-                                />
-                                <label
-                                    class="custom-control-label cursor-pointer"
-                                    for="form-week"
-                                >
-                                    Week
-                                </label>
-                            </div>
-
-                            <div
-                                class="custom-control custom-radio custom-control-inline"
-                            >
-                                <input
-                                    type="radio"
-                                    id="form-range"
-                                    class="date_type custom-control-input"
-                                    v-model="inputField.date_type"
-                                    value="range"
-                                />
-                                <label
-                                    class="custom-control-label cursor-pointer"
-                                    for="form-range"
-                                >
-                                    Range
-                                </label>
-                            </div>
-                        
-						 </div> 
-						  <div class="col-3">
-          
-                        <div
-                            class="form-group has-required has-float-label"
-                            v-if="inputField.date_type === 'week'"
-                        >
-                            <input
-                                type="week"
-                                id="week"
-                                v-model="inputField.week"
-                                placeholder="Enter week"
-                                required="required"
-                                autocomplete="off"
-                                class="form-control"
-                            />
-                            <label for="week">Week</label>
-                        </div>
-                        <div
-                            id="range-form"
-                            v-if="inputField.date_type === 'range'"
-                        >
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <input
-                                    type="date"
-                                    v-model="inputField.from_date"
-                                    @change="setFromDate"
-                                    class="report_date datepicker form-control"
-                                    id="from_date"
-                                    placeholder="Y-m-d"
-                                    autocomplete="off"
-                                />
-                                <label for="from_date">From Date</label>
-                            </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <input
-                                    type="date"
-                                    v-model="inputField.to_date"
-                                    @change="setToDate"
-                                    class="report_date datepicker form-control"
-                                    id="to_date"
-                                    placeholder="Y-m-d"
-                                    autocomplete="off"
-                                />
-                                <label for="to_date">To Date</label>
-                            </div>
-                        </div>
-						
-						 </div>
-                        <div class="row mr-3">
-                            <div class="col-12">
-                                <div class="form-group text-center pull-right ">
-                                    <button
-                                        type="button"
-                                        class="btn btn-success btn-sm"
-                                        @click="generate"
-                                    >
-                                        <i class="fa fa-search"></i> Generate
-                                    </button>
-                                </div>
-                            </div>
+                                                <div
+                                                    class="custom-control custom-radio custom-control-inline"
+                                                >
+                                                    <input
+                                                        type="radio"
+                                                        id="form-range"
+                                                        class="date_type custom-control-input"
+                                                        v-model="inputField.date_type"
+                                                        value ="2"
+                                                    />
+                                                    <label
+                                                        class="custom-control-label cursor-pointer"
+                                                        for="form-range"
+                                                    >
+                                                        Range
+                                                    </label>
+                                                </div>
+                                            </div> 
+                                            <div class="col-3">
                             
-                        </div>
-                   
-                 
-                </div>
-                </form>
-                		<div class="row" v-if="po_data.length != 0">
-		<div class="col-12">
-        <div class="panel panel-info" >
-        <div class="panel-heading ">
-                       
-                        </div>
-                        <div class="panel-body ">
-                            <div class="row">
-<div class="col-6">
-    <div class="table-responsive" style="height: 360px">
-                                <table
-                                    class="table table-sm table-bordered table-hover text-center"
-                                >
-                                    <thead>
-                                        <tr>
-                                            <th scope="col" style="width: 5% !important; background-color: #e5faff;">Po NO</th>
-                                            
-                                            <th scope="col" style="width: 5% !important; background-color: #e5faff;">Po Qty</th>
-                                          <th scope="col" style="width: 5% !important; background-color: #e5faff;"></th>
-                                           
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr
-                                            v-for="(
-                                                po, index
-                                            ) in filteredPoData"
-                                            :key="index"
-                                        >
-                                            <td>{{ po.po_no }}</td>
-                                          
-                                            <td>{{ po.po_qty }}</td>
-                                           
-                                         
-                                            <td>
+                                            <div
+                                                class="form-group has-required has-float-label"
+                                                v-if="inputField.date_type === '1' "
+                                            >
                                                 <input
-                                                    type="checkbox"
-                                                    @input="
-                                                        selectedPo(
-                                                            po.po_id,
-                                                            po,
-                                                            $event
-                                                        )
-                                                    "
-                                                    name="po_checkbox[]"
+                                                    type="week"
+                                                    id="week"
+                                                    v-model="inputField.week_no"
+                                                    placeholder="Enter week"
+                                                    required="required"
+                                                    autocomplete="off"
+                                                    class="form-control"
                                                 />
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-</div>
-<div class="col-6 text-center">
-
-                                            <form  enctype="multipart/form-data">
-
-                                                      <div class="row">
-                    <div class="col-12">
-                      
-                         <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="port_name" v-model="fields.port_name"
-                                                    placeholder="Booking NO" autocomplete="off" />
-                                                    <label for="port_name">Booking NO</label>
-                                                  <small v-if="errors.port_name" class="text-danger">{{ errors.port_name[0] }}</small>                  
-                                                                    </div>
-                    
-						 </div>
-						  <div class="col-12">
-                     <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="date" class="form-control"
-                                                    id="port_name" v-model="fields.port_name"
-                                                    placeholder="Booking Date" autocomplete="off" />
-                                                    <label for="port_name">Booking Date</label>
-                                                  <small v-if="errors.port_name" class="text-danger">{{ errors.port_name[0] }}</small>                  
-                                                                    </div>
-						 </div>
-                           <div class="col-12 text-center">
-                         <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="port_name" v-model="fields.port_name"
-                                                    placeholder="port_name" autocomplete="off" />
-                                                    <label for="port_name">Good Handover Date</label>
-                                                  <small v-if="errors.port_name" class="text-danger">{{ errors.port_name[0] }}</small>                  
-                                                                    </div>
-                        
-						 </div> 
-						  <div class="col-12">
-          
-                       <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="port_name" v-model="fields.port_name"
-                                                    placeholder="port_name" autocomplete="off" />
-                                                    <label for="port_name">Shipping Name</label>
-                                                  <small v-if="errors.port_name" class="text-danger">{{ errors.port_name[0] }}</small>                  
-                                                                    </div>
-						 </div>
-                         	  <div class="col-12">
-          
-                       <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="port_name" v-model="fields.port_name"
-                                                    placeholder="port_name" autocomplete="off" />
-                                                    <label for="port_name">Shipping Line</label>
-                                                  <small v-if="errors.port_name" class="text-danger">{{ errors.port_name[0] }}</small>                  
-                                                                    </div>
-						 </div>
-                           <div class="col-12">
-          
-                       <div class="form-group has-float-label has-required"
-                                                style="margin-bottom: 0px">
-                                                <input type="text" class="form-control"
-                                                    id="port_name" v-model="fields.port_name"
-                                                    placeholder="port_name" autocomplete="off" />
-                                                    <label for="port_name">Booking Qty</label>
-                                                  <small v-if="errors.port_name" class="text-danger">{{ errors.port_name[0] }}</small>                  
-                                                                    </div>
-						 </div>
-                        <div class="row mr-3">
-                            <div class="col-12">
-                                <div class="form-group text-center pull-right ">
-                                    <button
-                                        type="button"
-                                        class="btn btn-success btn-sm"
-                                        @click="generate"
-                                    >
-                                        <i class="fa fa-search"></i> Save
-                                    </button>
-                                </div>
-                            </div>
-                            
-                        </div>
-                   
-                 
-                </div>
-                </form>
-
-
-
-
-
-
-
-
-
-
-
-</div>
-
-                            </div>
-                            
-                         
-                        </div>
-                         
-        </div>
-       
-		</div>
-
-    
-		</div>
-
+                                                <label for="week">Week</label>
+                                            </div>
+                                            <div
+                                                id="range-form"
+                                                v-if="inputField.date_type === '2'"
+                                            >
+                                                <div
+                                                    class="form-group has-required has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        v-model="inputField.from_date"
+                                                        @change="setFromDate"
+                                                        class="report_date datepicker form-control"
+                                                        id="from_date"
+                                                        placeholder="Y-m-d"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="from_date">From Date</label>
+                                                </div>
+                                                <div
+                                                    class="form-group has-required has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        v-model="inputField.to_date"
+                                                        @change="setToDate"
+                                                        class="report_date datepicker form-control"
+                                                        id="to_date"
+                                                        placeholder="Y-m-d"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="to_date">To Date</label>
+                                                </div>
+                                            </div>
+                                            
+                                            </div>
+                                            <div class="row mr-3">
+                                                <div class="col-12">
+                                                    <div class="form-group text-center pull-right ">
+                                                        <button
+                                                            type="button"
+                                                            class="btn btn-success btn-sm"
+                                                            @click="generate"
+                                                        >
+                                                            <i class="fa fa-search"></i> Generate
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                
+                                            </div>
+                                            </div>
+                                            </form>
+                                            <div class="row" v-if="po_data.length != 0">
+                                                <div class="col-12">
+                                                <div class="panel panel-info" >
+                                                <div class="panel-heading ">
                                         
+                                            </div>
+                                            <div class="panel-body ">
+                                                <div class="row">
+                                                        <div class="col-8 border-right border-info" style="height: 280px">
+                                                        <div class="table-responsive" style="height: 280px">
+                                                    <table
+                                                        class="table table-sm table-bordered table-hover text-center"
+                                                    >
+                                                        <thead>
+                                                            <tr>
+                                                                 
+                                                                <th scope="col" style="background-color: #e5faff;">Style</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Order</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Country</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Color</th>
+                                                                <th scope="col" style="background-color: #e5faff;">PO NO</th>
+                                                                <th scope="col" style="background-color: #e5faff;">PO Qty</th>
+                                                                <th scope="col" style="width: 5% !important; background-color: #e5faff;"></th>     
+                                                            </tr>
+                                                         </thead>
+                                                        <tbody>
+                                                            <tr
+                                                                v-for="(
+                                                                    po, index
+                                                                ) in filteredPoData"
+                                                                :key="index"
+                                                            >
+                                                            <td>{{ po.stl_no}}</td>
+                                                            <td>{{ po.order_code}}</td>
+                                                            <td>{{ po.po_delivery_country !=null?data.getCountry[po.po_delivery_country]:'' }}</td>
+                                                            <td>{{ po.clr_id !=null?data.getColor[po.clr_id]:'' }}</td>
+                                                            <td>{{ po.po_no }}</td>
+                                                            <td>{{ po.po_qty }}</td>
+                                                            <td>
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        @input="
+                                                                            selectedPo(
+                                                                                po.po_id,
+                                                                                po,
+                                                                                $event)"
+                                                                        name="po_checkbox[]"
+                                                                    />
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div class="col-4 text-center">
+                                               <form  enctype="multipart/form-data">
+                                                 <div class="row">
+                                                   <div class="col-12 pb-0">
+                                                     <div class="form-group has-float-label has-required"
+                                                                    style="margin-bottom: 0px">
+                                                                    <input type="text" class="form-control"
+                                                                        id="booking_no" v-model="fields.booking_no"
+                                                                        placeholder="Booking NO" autocomplete="off" />
+                                                                        <label for="booking_no">Booking NO</label>
+                                                                    <small v-if="errors.booking_no" class="text-danger">{{ errors.booking_no[0] }}</small>                  
+                                                                                        </div>
+                                                                </div>
+                                                                <div class="col-12 pb-0">
+                                                                <div class="form-group has-float-label has-required"
+                                                                    style="margin-bottom: 0px">
+                                                                    <input type="date" class="form-control"
+                                                                        id="booking_date" v-model="fields.booking_date"
+                                                                        placeholder="Booking Date" autocomplete="off" />
+                                                                        <label for="booking_date">Booking Date</label>
+                                                                    <small v-if="errors.booking_date" class="text-danger">{{ errors.booking_date[0] }}</small>                  
+                                                                                        </div>
+                                                                                        
+                                                                </div>
+                                                                <div class="col-12 pb-0">
+                                                                <div class="form-group has-float-label has-required"
+                                                                    style="margin-bottom: 0px">
+                                                                    <input type="date" class="form-control"
+                                                                        id="good_handover_date" v-model="fields.good_handover_date"
+                                                                        placeholder="Good Handover Date" autocomplete="off" />
+                                                                        <label for="good_handover_date">Good Handover Date</label>
+                                                                    <small v-if="errors.good_handover_date" class="text-danger">{{ errors.good_handover_date[0] }}</small>                  
+                                                                                        </div>
+                                                                                    </div> 
+                                                            <div class="col-12 pb-0">
+                                                            <div class="form-group has-float-label has-required"
+                                                                    style="margin-bottom: 0px">
+                                                                    <input type="text" class="form-control"
+                                                                        id="shipping_name" v-model="fields.shipping_name"
+                                                                        placeholder="Shipping Name" autocomplete="off" />
+                                                                        <label for="shipping_name">Shipping Name</label>
+                                                                    <small v-if="errors.shipping_name" class="text-danger">{{ errors.shipping_name[0] }}</small>                  
+                                                                                        </div>
+                                                            </div>
+                                                            <div class="col-12 pb-0">
+                            
+                                                            <div class="form-group has-float-label has-required"
+                                                                    style="margin-bottom: 0px">
+                                                                    <input type="text" class="form-control"
+                                                                    id="shipping_line" v-model="fields.shipping_line"
+                                                                    placeholder="Shipping Line" autocomplete="off" />
+                                                                    <label for="shipping_line">Shipping Line</label>
+                                                                    <small v-if="errors.shipping_line" class="text-danger">{{ errors.shipping_line[0] }}</small>                  
+                                                            </div>
+                                                           </div>
+                                            <div class="col-6">
+                                            <div class="form-group has-float-label has-required"
+                                                                    style="margin-bottom: 0px">
+                                                                    <input type="number" class="form-control"
+                                                                        id="booking_qty" v-model="fields.booking_qty"
+                                                                        placeholder="Booking Qty" autocomplete="off" readonly/>
+                                                                        <label for="booking_qty">Booking Qty</label>
+                                                                    <small v-if="errors.booking_qty" class="text-danger">{{ errors.booking_qty[0] }}</small>                  
+                                                                                        </div>
+                                            </div>
+                                            <div class="col-6">
+                                            <div class="form-group has-float-label has-required"
+                                                                    style="margin-bottom: 0px">
+                                                                    <input type="numer" class="form-control"
+                                                                        id="total_po" v-model="fields.total_po"
+                                                                        placeholder="Total PO Qty" autocomplete="off" readonly/>
+                                                                        <label for="total_po">Total PO</label>
+                                                                    <small v-if="errors.total_po" class="text-danger">{{ errors.total_po[0] }}</small>                  
+                                             </div>
+                                            </div>
+                                            <div class="row mr-3">
+                                                <div class="col-12">
+                                                    <div class="form-group text-center pull-right ">
+                                                        <button
+                                                            type="button"
+                                                            class="btn btn-success btn-sm"
+                                                            @click="save"
+                                                        >
+                                                            <i class="fa fa-floppy-o"></i> Save
+                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>          
+                                            </div>
+                                        </div>
+                                    </div>
                                     </div>
                                 </div>
                             </div>
@@ -626,37 +579,39 @@ export default {
     data() {
         return {
             resultData: null,
+            increment: 1,
             filterNameInput: "",
             filterPhoneInput: "",
             filterShortCodeInput: "",
             filterEmailInput: "",
             filterTypeInput: "",
-            bankModal: false,
+            vesselBookingModal: false,
             dialogDelete: false,
             dialog: false,
-            dialogBranch:false,
-            permission:false,
+            dialogView:false,
             modalType:'Add',
             modalTitle:'',
-             po_data: [],
-            previewList:[],
+            po_data: [],
+            select_po_data: [],
             fields: {
-                bank_name: "",
-                short_code: "",
-                type: "",
-                branch_informtion: [
-                    {id:'',branch_name:'',branch_code:'',routing_no:'',swift_code:'',address:''}
-                ]
+                booking_no: "",
+                booking_date: "",
+                good_handover_date: "",
+                shipping_name: "",
+                shipping_line: "",
+                booking_qty: "",
+                total_po: "",
             },
              fieldsEdit:{
-                bank_name: "",
-                short_code: "",
-                type: "",
-                branch_informtion: [
-                        {id:'',branch_name:'',branch_code:'',routing_no:'',swift_code:'',address:''}
-                ]
+               booking_no: "",
+                booking_date: "",
+                good_handover_date: "",
+                shipping_name: "",
+                shipping_line: "",
+                booking_qty: "",
+                total_po: "",
             },
-                        info:{
+                info:{
                 po_id:"",
                 po_no:"",
                 order_code:"",
@@ -664,16 +619,21 @@ export default {
                 po_qty:"",
                 qty:"",
             },
-            inputField: {
+               inputField: {
                 unit: null,
                 buyer: null,
-                date_type: "week",
-                week: "",
+                date_type: '1',
+                week_no: "",
                 from_date: "",
                 to_date: "",
-                input_po: [],
             },
-            types:[{'key':1,'value':'Local'},{'key':2,'value':'Foreign'}],
+
+            viewField: {
+                total_po: "",
+                booking_qty: "",
+                details:[],
+            },
+          
             search: "",
             headers: [
                 {
@@ -712,7 +672,7 @@ export default {
                 },
                  {
                     text: "Shipping Name",
-                    value: "type",
+                    value: "shipping_name",
                     align: "center",
                 //   width: "25%",
                     filterable: true,
@@ -720,7 +680,15 @@ export default {
                 },
                 {
                     text: "Shipping Line",
-                    value: "type",
+                    value: "shipping_line",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                 {
+                    text: "Booking Qty",
+                    value: "booking_qty",
                     align: "center",
                 //   width: "25%",
                     filterable: true,
@@ -742,6 +710,7 @@ export default {
     props: ["data"],
     created() {
        this.resultData = this.data;
+       this.tableData = this.data.vesselBooking;
     },
     computed: {
             filteredPoData: function () {
@@ -793,37 +762,73 @@ export default {
         filterType(item) {
             return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
         },
-        addbank()
+        closeModel(){
+                              this.fields= {
+                                            booking_no: "",
+                                            booking_date: "",
+                                            good_handover_date: "",
+                                            shipping_name: "",
+                                            shipping_line: "",
+                                            booking_qty: 0,
+                                            total_po: 0,
+                                                };
+                                        this.info={
+                                                po_id:"",
+                                                po_no:"",
+                                                order_code:"",
+                                                po_delivery_date:"",
+                                                po_qty:"",
+                                                qty:"",
+                                            },
+                                            this.inputField={
+                                                unit: null,
+                                                buyer: null,
+                                                date_type: '1',
+                                                week_no: "",
+                                                from_date: "",
+                                                to_date: "",
+                                                },
+                                            this.po_data = [];
+                                            this.select_po_data=[];
+
+                            this.vesselBookingModal = false;
+        },
+        addVesselBooking()
         {
             this.fields= {
-                bank_name: "",
-                short_code: "",
-                type: "",
-                branch_informtion: [
-                    {id:"",branch_name:'',branch_code:'',routing_no:'',swift_code:'',address:''}
-                                  ]
+               booking_no: "",
+               booking_date: new Date().toJSON().slice(0,10).replace(/-/g,'-'),
+               good_handover_date: new Date().toJSON().slice(0,10).replace(/-/g,'-'),
+               shipping_name: "",
+               shipping_line: "",
+               booking_qty: 0,
+               total_po: 0,
             };
-            this.bankModal = true;
+            this.vesselBookingModal = true;
             this.modalType = 'Add';
             this.modalTitle = `Vessel Booking`;
         },
-        deleteBank(data, k){
+        viewVesselBooking(data, k){
+            this.viewField.total_po = data.total_po;
+            this.viewField.booking_qty = data.booking_qty;
+            this.viewField.details = data.vessel_booking_details;
+            this.dialogView = true
+        },
+        deleteVesselBooking(data, k){
             this.dialogDelete = true
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.bank_name = data.bank_name;
-            this.fieldsEdit.index = k;
+            this.fields.id = data.id;
+            this.fields.booking_no = data.booking_no;
+            this.fields.index = k;
         },
         deleteConfirm(){
             try{
-                axios.delete('/bank_account/'+this.fieldsEdit.id)
-
+                axios.delete('/commercial/export/vessel_booking/'+this.fields.id)
                 .then(response => {
                         if(response.data.type === 'success'){
-                            var k = this.fieldsEdit.index;
+                            var k = this.fields.index;
                             this.filteredData.splice(k, 1);
-                             this.dialogDelete = false;
+                            this.dialogDelete = false;
                         }
-
                         $.notify(response.data.message, response.data.type);
                     })
             } catch (e){
@@ -831,76 +836,7 @@ export default {
             }
         },
 
-          editBank(data, k){
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.bank_name = data.bank_name;
-            this.fieldsEdit.short_code = data.short_code;
-            this.fieldsEdit.type = parseInt(data.type);
-            this.fieldsEdit.branch_informtion = data.branch;
-            this.fieldsEdit.index = k;
-            this.dialog = true;
-        },
-
-
-        addBankRow()
-        {
-            this.fields.branch_informtion.push({id:'',branch_name:'',branch_code:'',routing_no:'',swift_code:'',address:''});
-        },
-        removeBankRow(index)
-        {
-            if (this.fields.branch_informtion.length !== 1) {
-                this.fields.branch_informtion.splice(index, 1);
-            }
-        },
-        update(){
-            console.log(this.fieldsEdit);
-            try{
-                axios.patch('/bank_account/'+this.fieldsEdit.id, this.fieldsEdit)
-                     .then(response => {
-                            var k = this.fieldsEdit.index;
-                            console.log(this.filteredData[k]);
-                            this.filteredData[k].bank_name = response.data.value.bank_name;
-                            this.filteredData[k].short_code = response.data.value.short_code;
-                            this.filteredData[k].type = response.data.value.type;
-                            this.filteredData[k].branch_informtion  = response.data.value.branch;
-
-                            this.fieldsEdit={
-                                id:"",
-                                bank_name: "",
-                                short_code: "",
-                                type: "",
-                                branch_informtion: [
-                              {id:'',branch_name:'',branch_code:'',routing_no:'',swift_code:'',address:''}
-                                        ]  };
-
-                       this.dialog= false;
-                       $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
-                    })
-           } catch (e){
-             console.log(e)
-           }
-        },
-
-        addEditBankRow()
-        {
-            this.fieldsEdit.branch_informtion.push({id:'',branch_name:'',branch_code:'',routing_no:'',swift_code:'',address:''});
-        },
-        removeEditBankRow(index)
-        {
-            if (this.fieldsEdit.branch_informtion.length !== 1) {
-                this.fieldsEdit.branch_informtion.splice(index, 1);
-            }
-        },
-        bankBranch(data, k){
-            this.fieldsEdit.id = data.id;
-            this.fieldsEdit.bank_name = data.bank_name;
-            this.fieldsEdit.short_code = data.short_code;
-            this.fieldsEdit.type = data.type;
-            this.fieldsEdit.branch_informtion = data.branch;
-            this.fieldsEdit.index = k;
-            this.dialogBranch= true;
-        },
-         setFromDate() {
+        setFromDate() {
             if (this.inputField.from_date) {
                 this.inputField.to_date = this.inputField.from_date;
             }
@@ -926,12 +862,12 @@ export default {
             } else if (!this.inputField.buyer) {
                 $.notify("Buyer is required", "error");
             } else if (
-                this.inputField.date_type == "week" &&
-                this.inputField.week == ""
+                this.inputField.date_type == '1' &&
+                this.inputField.week_no == ""
             ) {
                 $.notify("Week is required", "error");
             } else if (
-                this.inputField.date_type == "range" &&
+                this.inputField.date_type == '2' &&
                 (this.inputField.from_date == "" ||
                     this.inputField.to_date == "")
             ) {
@@ -942,19 +878,23 @@ export default {
                 }
             } else {
                 axios
-                    .get("/commercial/export/vessel_booking/getPackingPoData", {
+                    .get("/commercial/export/get_po_data", {
                         params: {
                             unit: this.inputField.unit,
                             buyer: this.inputField.buyer,
                             date_type: this.inputField.date_type,
-                            week: this.inputField.week,
+                            week: this.inputField.week_no,
                             from_date: this.inputField.from_date,
                             to_date: this.inputField.to_date,
                         },
                     })
                     .then((response) => {
                         if (response.data.type === "success") {
+                            console.log(response.data.value);
                             this.po_data = response.data.value;
+                            if((response.data.value).length == 0){
+                             $.notify("No Record Find", "error");
+                            }
                         } else {
                             this.po_data = [];
                         }
@@ -964,46 +904,73 @@ export default {
         
         save()
         {
+            if(!this.fields.booking_no){
+                  $.notify("Booking is required", "error");
+            }
+            else if (!this.fields.booking_date) {
+                $.notify("Booking Date", "error");
+            } 
+            else if (!this.fields.good_handover_date) {
+                $.notify("Good handover Date is required", "error");
+            }
+            else if (!this.fields.shipping_name) {
+                $.notify("Shipping Name is required", "error");
+            } 
+             else if (!this.fields.shipping_line) {
+                $.notify("Shipping line is required", "error");
+            } 
+             else if (this.fields.booking_qty==0) {
+                $.notify("Booking qty is required", "error");
+            } 
+             else if (this.fields.total_po==0) {
+                $.notify("Total PO is required", "error");
+            }  
+            else{
 
-            this.errors = {
-                    bank_name:[],
-                    short_code:[],
-                    type:[],
-                    [`branch_informtion.0.branch_name`]:[],
-                    [`branch_informtion.0.branch_code`]:[],
-                    [`branch_informtion.0.routing_no`]:[],
-                    [`branch_informtion.0.swift_code`]:[],
-                    [`branch_informtion.0.address`]:[]
-                };
-
-            if(!this.fields.bank_name && !this.fields.short_code && !this.fields.type && !this.fields.branch_informtion[0].branch_name && 
-            !this.fields.branch_informtion[0].branch_code && !this.fields.branch_informtion[0].routing_no && !this.fields.branch_informtion[0].swift_code && 
-            !this.fields.branch_informtion[0].address){
-                   this.errors[`bank_name`] = ["The bank name field is required"];
-                   this.errors[`type`] = ["The type field is required"];
-                   this.errors[`short_code`] = ["The short  code field is required"];
-                   this.errors[`branch_informtion.0.branch_name`] = ["The branch name field is required"];
-                   this.errors[`branch_informtion.0.branch_code`] = ["The branch code field is required"];
-                   this.errors[`branch_informtion.0.routing_no`] = ["The routing no field is required"];
-                   this.errors[`branch_informtion.0.swift_code`] = ["The swift code field is required"];
-                   this.errors[`branch_informtion.0.address`] = ["The address field is required"];
+                const config = {
+                headers: {
+                'content-type': 'multipart/form-data',
                 }
-                else{
-                  axios.post("/bank_account",this.fields)
+            }
+            let formData = new FormData();
+            formData.append('booking',JSON.stringify(this.fields));
+            formData.append('po',JSON.stringify(this.select_po_data));
+            formData.append('inputField',JSON.stringify(this.inputField));
+            this.errors = {};
+                  axios.post("/commercial/export/vessel_booking",formData, config)
                    .then((response) => {
                     console.log(this.filteredData);
                         if(response.data.status === true)
                         {
+                            console.log(response.data.value);
                             this.filteredData.unshift(response.data.value);
-                            this.bankModal = false;
+                            this.closeModel();
+                          
                         }
                         $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                    })
-                }
-                  
+               }        
         },
-       
-    }
+        selectedPo(po_id, po, element) {
+                    if (element.target.checked) {
+                    this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(po.po_qty));
+                    this.fields.total_po= parseInt(parseInt(this.fields.total_po) + parseInt(1));
+                             this.select_po_data.push(po);   
+                            
+                                                }
+                    else {
+                    this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) - parseInt(po.po_qty));
+                    this.fields.total_po= parseInt(parseInt(this.fields.total_po) - parseInt(1));
+
+                      this.select_po_data.forEach((val, index) => {
+                    if (val.po_no == po.po_no) {
+                        this.select_po_data.splice(index, 1);
+                              }
+                });
+                        
+                        }
+                                      },
+                    }
 
 };
 </script>

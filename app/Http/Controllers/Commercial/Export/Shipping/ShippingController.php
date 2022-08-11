@@ -110,6 +110,25 @@ class ShippingController extends Controller
                 'eta_destination_date' => $request->eta_dest,
                 'fcr_no' => $request->fcr_no,
                 'fcr_date' => $request->fcr_date,
+                'cus_noting' => $request->cus_noting,
+                'assessment_date' => $request->assessment_date,
+                'examine_date' => $request->examine_date,
+                'exp_release_date' => $request->exp_release_date,
+                'ex_factory_date' => $request->ex_factory_date,
+                'feeder_mode' => $request->feeder_mode,
+                'shipping_bill_no' => $request->shipping_bill_no,
+                'shipping_bill_date' => $request->shipping_bill_date,
+                'shipping_discount' => $request->shipping_discount,
+                'passbook_vol_no' => $request->passbook_vol_no,
+                'passbook_page_no' => $request->passbook_page_no,
+                'feeder_amount' => $request->feeder_amount,
+                'lc_receive_date' => $request->lc_receive_date,
+                'bl_no' => $request->bl_no,
+                'bl_date' => $request->bl_date,
+                'bl_release_date' => $request->bl_release_date,
+                'bl_surrender_date' => $request->bl_surrender_date,
+                'import_from_epz' => $request->import_from_epz,
+                'updated_by' => auth()->user()->id
             ]);
 
             DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->delete();
@@ -125,6 +144,65 @@ class ShippingController extends Controller
                 ];
             }
             DB::table('mbmcomm.export_child_container')->insert($export_child_container);
+
+            $updated_data = DB::table('mbmcomm.export_master')->where('id',$id)->first();
+            if(
+                empty($updated_data->cus_noting) &&
+                empty($updated_data->assessment_date) &&
+                empty($updated_data->examine_date) &&
+                empty($updated_data->exp_release_date) &&
+                empty($updated_data->ex_factory_date) &&
+                empty($updated_data->feeder_mode) &&
+                empty($updated_data->shipping_bill_no) &&
+                empty($updated_data->shipping_bill_date) &&
+                empty($updated_data->shipping_discount) &&
+                empty($updated_data->passbook_vol_no) &&
+                empty($updated_data->passbook_page_no) &&
+                empty($updated_data->feeder_amount) &&
+                empty($updated_data->lc_receive_date) &&
+                empty($updated_data->bl_no) &&
+                empty($updated_data->bl_date) &&
+                empty($updated_data->bl_release_date) &&
+                empty($updated_data->bl_surrender_date)
+                ){
+                    DB::table('mbmcomm.export_master')
+                    ->where('id', $id)
+                    ->update([
+                        'doc_info_status' => 0 // incomplete
+                    ]);
+            }else if(
+                !empty($updated_data->cus_noting) &&
+                !empty($updated_data->assessment_date) &&
+                !empty($updated_data->examine_date) &&
+                !empty($updated_data->exp_release_date) &&
+                !empty($updated_data->ex_factory_date) &&
+                !empty($updated_data->feeder_mode) &&
+                !empty($updated_data->shipping_bill_no) &&
+                !empty($updated_data->shipping_bill_date) &&
+                !empty($updated_data->shipping_discount) &&
+                !empty($updated_data->passbook_vol_no) &&
+                !empty($updated_data->passbook_page_no) &&
+                !empty($updated_data->feeder_amount) &&
+                !empty($updated_data->lc_receive_date) &&
+                !empty($updated_data->bl_no) &&
+                !empty($updated_data->bl_date) &&
+                !empty($updated_data->bl_release_date) &&
+                !empty($updated_data->bl_surrender_date)
+                ){
+
+                    DB::table('mbmcomm.export_master')
+                    ->where('id', $id)
+                    ->update([
+                        'doc_info_status' => 2 // complete
+                    ]);
+            }else{
+                DB::table('mbmcomm.export_master')
+                    ->where('id', $id)
+                    ->update([
+                        'doc_info_status' => 1 //partial complete
+                    ]);
+            }
+            $this->logFileWrite("Export Document Updated", $id);
 
             DB::commit();
             $data['type'] = 'success';

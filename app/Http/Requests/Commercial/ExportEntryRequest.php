@@ -26,7 +26,8 @@ class ExportEntryRequest extends CustomFormRequest
             "bank" => 'required',
             "country_id" => 'required',
             "elc_no" => 'required',
-            "notify_party_id" => 'required|array'
+            "notify_party_id" => 'required',
+            "mr_port_id" => 'required',
         ];
         $this->messages = [
             "file_id.required" => "This is required",
@@ -35,6 +36,7 @@ class ExportEntryRequest extends CustomFormRequest
             "country_id.required" => "This is required",
             "elc_no.required" => "This is required",
             "notify_party_id.required" => "This is required",
+            "mr_port_id.required" => "This is required",
         ];
         if(request()->has('po_list'))
         {

@@ -8,7 +8,7 @@
    
     <style>
         body{
-            font-family: Cambria !important;
+            font-family: Poppins, sans-serif;
         }
         .table-heading th,.table-heading td{
             font-size: 12px;

@@ -14,7 +14,7 @@
 
                             <div class="panel-heading">
                             <v-card-title class="custom-header">
-                                Import Bill Entry List
+                                Import C&F Bill List
                                 <v-spacer></v-spacer>
                                 <v-text-field
                                 class="search-modify"
@@ -130,7 +130,7 @@
                                                     <td class="text-center">{{ dad.entry_no }}</td>
                                                     <td class="text-left">{{ dad.lc_number }}</td>
                                                     <td class="text-right">{{ dad.bbk_reference_no }}</td>
-                                                    <td class="text-right">{{ dad.due_amount }}</td>
+                                                    <td class="text-right">{{ parseFloat(dad.due_amount).toFixed(2) }}</td>
                                                     <td class="text-right">
                                                         <input type="text" class="form-control text-right" style="margin:0 auto;" v-model="dad.ex_rate">
                                                     </td>
@@ -480,7 +480,7 @@ export default {
 
         addItem(){
             this.modalType='Add',
-            this.modalTitle='Import Bill Entry Form',
+            this.modalTitle='Import C&F Bill',
             this.fileList=[];
             this.billList=[];
             this.checkedBill=[];

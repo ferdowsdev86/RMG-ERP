@@ -65,6 +65,7 @@ class ItemController extends Controller
             'sub_category_id' => 'required',
             'name' => 'required|unique:compliance_item_models,name',
             'is_transaction' => 'required',
+            'department' => 'required',
 
         ]);
 
@@ -147,6 +148,7 @@ class ItemController extends Controller
             'sub_category_id' => 'required',
             'name' => 'required|unique:compliance_item_models,name,'.$id,
             'is_transaction' => 'required',
+            'department' => 'required',
         ]);
 
         if($validator->fails()){

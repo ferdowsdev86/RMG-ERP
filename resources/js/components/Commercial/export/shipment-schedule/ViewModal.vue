@@ -126,10 +126,8 @@
                                                 <th class="capitalize cursor-pointer text-center">final inspection date</th>
                                                 <th class="capitalize cursor-pointer text-center">po ex fty</th>
                                                 <th class="capitalize cursor-pointer text-center">tod</th>
-                                                <th class="capitalize cursor-pointer text-center">cm</th>
-                                                <th class="capitalize cursor-pointer text-center">wash cm</th>
-                                                <th class="capitalize cursor-pointer text-center">fob</th>
-                                                <th class="capitalize cursor-pointer text-center">smv</th>
+                                                <th class="capitalize cursor-pointer text-center">Carton Qty</th>
+                                                <th class="capitalize cursor-pointer text-center">Carton Size</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -151,10 +149,8 @@
                                                     <td class="text-center">{{ item.final_inspection_date }}</td>
                                                     <td class="text-center">{{ item.po_ex_fty }}</td>
                                                     <td class="text-center">{{ item.tod }}</td>
-                                                    <td class="text-center">{{ item.cm }}</td>
-                                                    <td class="text-center">{{ item.wash }}</td>
-                                                    <td class="text-center">{{ item.fob }}</td>
-                                                    <td class="text-center">{{ item.smv }}</td>
+                                                    <td class="text-center">{{ item.carton_qty }}</td>
+                                                    <td class="text-center">{{ item.carton_size }}</td>
                                                 </tr>
                                             </template>
                                         </tbody>

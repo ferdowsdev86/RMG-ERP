@@ -19,6 +19,22 @@
                             ></v-select>
                             <label for="unit">Unit</label>
                         </div>
+                        <!-- <div class="form-group has-float-label">
+                            <v-select
+                                class="select-data"
+                                v-model="inputField.packing_type"
+                                :options="[
+                                    { label: 'Initial', value: 1 },
+                                    { label: 'Shortage', value: 2 },
+                                    { label: 'All', value: 3 },
+                                ]"
+                                label="label"
+                                :reduce="(label) => label.value"
+                                placeholder="Choose Packing Type..."
+                            ></v-select>
+
+                            <label for="packing_type">Packing Type</label>
+                        </div> -->
                     </div>
                     <div class="col-3">
                         <div class="form-group has-required has-float-label">
@@ -131,18 +147,18 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-                <div class="row m-0">
-                    <div class="col p-0">
-                        <div class="form-group text-center pull-right">
-                            <button
-                                type="button"
-                                class="btn btn-success"
-                                @click="generate"
-                            >
-                                <i class="fa fa-search"></i> Generate
-                            </button>
+                        <div class="row m-0">
+                            <div class="col p-0">
+                                <div class="form-group text-center pull-right">
+                                    <button
+                                        type="button"
+                                        class="btn btn-success"
+                                        @click="generate"
+                                    >
+                                        <i class="fa fa-search"></i> Generate
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -200,15 +216,16 @@
                                             </th>
                                             <th scope="col">Po Qty</th>
                                             <th scope="col">
-                                                Packing Qty
+                                                Final Qty
                                                 <i class="fa fa-plus"></i>
                                             </th>
+                                            <th scope="col">deviation</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr v-if="po_data.length == 0">
                                             <td
-                                                colspan="8"
+                                                colspan="9"
                                                 style="text-align: center"
                                             >
                                                 No Po Found
@@ -236,13 +253,20 @@
                                                 @click="
                                                     getPoSizeqty(
                                                         po.po_id,
-                                                        index
+                                                        index,
+                                                        po.total_packing_qty
                                                     )
                                                 "
                                             >
                                                 <a href="#">
                                                     {{ po.total_packing_qty }}
                                                 </a>
+                                            </td>
+                                            <td>
+                                                {{
+                                                    po.po_qty -
+                                                    po.total_packing_qty
+                                                }}
                                             </td>
                                         </tr>
                                     </tbody>
@@ -307,6 +331,34 @@
                                             >Carton Qty</label
                                         >
                                     </div>
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].cbm
+                                            "
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="cbm">CBM</label>
+                                    </div>
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].net_weight
+                                            "
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="net_weight"
+                                            >Net Weight</label
+                                        >
+                                    </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="form-group has-float-label">
@@ -324,9 +376,39 @@
                                             >Carton Size</label
                                         >
                                     </div>
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].gross_weight
+                                            "
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="gross_weight"
+                                            >Gross Weight</label
+                                        >
+                                    </div>
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].net_net_weight
+                                            "
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="net_net_weight"
+                                            >Net Net Weight</label
+                                        >
+                                    </div>
                                 </div>
                             </div>
-                            <div class="table-responsive" style="height: 340px">
+                            <div class="table-responsive" style="height: 245px">
                                 <table
                                     class="table table-sm table-bordered table-hover"
                                     style="display: table"
@@ -335,6 +417,15 @@
                                         <tr>
                                             <th scope="col">Size</th>
                                             <th scope="col">Qty</th>
+                                            <!-- <th
+                                                v-if="
+                                                    previous_packing_qty_column
+                                                "
+                                                scope="col"
+                                                style="width: 82px"
+                                            >
+                                                Previous Packing Qty
+                                            </th> -->
                                             <th
                                                 scope="col"
                                                 style="width: 100px"
@@ -356,6 +447,13 @@
                                             </td>
 
                                             <td>{{ item.qty }}</td>
+                                            <!-- <td
+                                                v-if="
+                                                    previous_packing_qty_column
+                                                "
+                                            >
+                                                {{ item.previous_packing_qty }}
+                                            </td> -->
                                             <td>
                                                 <input
                                                     type="number"
@@ -412,6 +510,7 @@ export default {
                 week: "",
                 from_date: "",
                 to_date: "",
+                packing_type: 1,
                 po_size_qty: {},
                 po_carton_info: {},
                 final_size_qty_and_carton_info: {},
@@ -419,6 +518,8 @@ export default {
             dialog: false,
             po_data: [],
             selected_po_id: null,
+            selected_po_index: null,
+            previous_packing_qty_column: false,
         };
     },
 
@@ -426,6 +527,17 @@ export default {
     mounted() {},
     created() {
         this.resultData = this.data;
+        this.inputField.packing_type = 1;
+
+        // current week number calculation
+        let currentDate = new Date();
+        let startDate = new Date(currentDate.getFullYear(), 0, 1);
+        let days = Math.floor(
+            (currentDate - startDate) / (24 * 60 * 60 * 1000)
+        );
+        let weekNumber = Math.ceil(days / 7);
+
+        this.inputField.week = currentDate.getFullYear() + "-W" + weekNumber;
     },
     computed: {
         filteredPoData: function () {
@@ -481,6 +593,9 @@ export default {
                     $.notify("To Date is required", "error");
                 }
             } else {
+                if (this.inputField.packing_type == null) {
+                    this.inputField.packing_type = 1;
+                }
                 axios
                     .get("/production/packing/getPackingPoData", {
                         params: {
@@ -490,6 +605,7 @@ export default {
                             week: this.inputField.week,
                             from_date: this.inputField.from_date,
                             to_date: this.inputField.to_date,
+                            packing_type: this.inputField.packing_type,
                         },
                     })
                     .then((response) => {
@@ -501,8 +617,13 @@ export default {
                     });
             }
         },
-        getPoSizeqty(po_id, index) {
+        getPoSizeqty(po_id, index, total_packing_qty) {
             this.selected_po_id = po_id;
+            this.selected_po_index = index;
+            this.previous_packing_qty_column = true;
+            if (total_packing_qty == 0) {
+                this.previous_packing_qty_column = false;
+            }
 
             if (typeof this.inputField.po_size_qty[po_id] == "undefined") {
                 axios
@@ -515,6 +636,11 @@ export default {
                             this.inputField.po_carton_info[po_id] = {
                                 carton_size: this.po_data[index].carton_size,
                                 carton_qty: this.po_data[index].carton_qty,
+                                cbm: this.po_data[index].cbm,
+                                net_weight: this.po_data[index].net_weight,
+                                gross_weight: this.po_data[index].gross_weight,
+                                net_net_weight:
+                                    this.po_data[index].net_net_weight,
                             };
                             this.dialog = true;
                         }
@@ -532,6 +658,17 @@ export default {
                 size_information:
                     this.inputField.po_size_qty[this.selected_po_id],
             };
+            let total_packing_qty = 0;
+            this.inputField.po_size_qty[this.selected_po_id].forEach(function (
+                val
+            ) {
+                if (val.packing_qty) {
+                    total_packing_qty += parseFloat(val.packing_qty ?? 0);
+                }
+            });
+            console.log(total_packing_qty);
+            this.po_data[this.selected_po_index].total_packing_qty =
+                total_packing_qty;
             this.dialog = false;
         },
         store() {
@@ -543,6 +680,11 @@ export default {
                     .then(function (response) {
                         if (response.data.type === "success") {
                             $.notify(response.data.message, response.data.type);
+
+                            setTimeout(() => {
+                                window.location.href =
+                                    "/production/packing/list";
+                            }, 50);
                         }
                     });
             } catch (e) {

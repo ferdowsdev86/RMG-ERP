@@ -1317,7 +1317,7 @@
                                   {{ item.wash_cm }}
                                 </td>
                                 <td>
-                                    <p v-if="item.wash_type" @click="washTypeData(item)" style="cursor:pointer;">
+                                    <p v-if="item.wash_type" @click="washTypeData(item)" class="text-success" style="cursor:pointer;">
                                         {{ item.wash_type }}
                                     </p>
                                     <p v-else></p>
@@ -1455,7 +1455,7 @@
                                     item.poList.length > 0 ? item.poList.length : 1
                                   "
                                 >
-                                  <p v-if="item.wash_type" @click="washTypeData(item)" style="cursor:pointer;">
+                                  <p v-if="item.wash_type" @click="washTypeData(item)" class="text-success" style="cursor:pointer;">
                                         {{ item.wash_type }}
                                     </p>
                                     <p v-else></p>

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Commercial\Export\Packing;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use DB;
 
 class PackingController extends Controller
@@ -43,7 +45,7 @@ class PackingController extends Controller
             foreach($request->field as $key=>$value){
                 $pr_po_packing=[];
                 $total_packing_qty = 0;
-                $packing_status = null;
+                $packing_status = 0;
                 foreach($value['size_information'] as $size_info){
                     if(!isset($size_info['packing_qty'])){
                         continue;
@@ -78,8 +80,11 @@ class PackingController extends Controller
                 ->update([
                         'carton_qty' => $value['carton_information']['carton_qty'],
                         'carton_size' => $value['carton_information']['carton_size'],
+                        'cbm' => $value['carton_information']['cbm'],
+                        'net_weight' => $value['carton_information']['net_weight'],
+                        'gross_weight' => $value['carton_information']['gross_weight'],
+                        'net_net_weight' => $value['carton_information']['net_net_weight'],
                         'packing_status' => $packing_status,
-
                 ]);
 
             }
@@ -104,7 +109,24 @@ class PackingController extends Controller
      */
     public function show($id)
     {
-        //
+
+        try {
+            $pr_po_file = DB::table('mbm_production.pr_po_file')->where('po_id', $id)->get();
+
+            collect($pr_po_file)->map(function ($q, $k)  {
+                $filename=explode('-',$q->path);
+                $q->filename=$filename[array_key_last($filename)];
+                return $q;
+            });
+
+            $data['value'] = $pr_po_file->chunk(3);
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
     }
 
     /**
@@ -116,8 +138,6 @@ class PackingController extends Controller
     public function edit($id)
     {
         try {
-
-
             $po_sixe_qty = DB::table('mr_po_size_qty AS a')
             ->join('mr_product_size AS b', 'a.mr_product_size_id', 'b.id')
             ->select([
@@ -126,6 +146,16 @@ class PackingController extends Controller
             ])
             ->where('a.po_id', $id)
             ->get()->toArray();
+            $packing_qty = DB::table('mbm_production.pr_po_packing')
+            ->where('po_id', $id)
+            ->groupby('mr_product_size_id')
+            ->select('mr_product_size_id', DB::raw('sum(packing_qty) as packing_qty'))
+            ->get();
+
+            collect($po_sixe_qty)->map(function ($q, $k) use ($packing_qty) {
+                $q->previous_packing_qty = $packing_qty->where('mr_product_size_id', $q->mr_product_size_id)->first()->packing_qty ?? '';
+                return $q;
+            });
             $data['value'] = $po_sixe_qty;
             $data['type'] = 'success';
             return $data;
@@ -156,7 +186,11 @@ class PackingController extends Controller
      */
     public function destroy($id)
     {
-        //
+        DB::table('mbm_production.pr_po_packing')->where('po_id', $id)->delete();
+        DB::table('mr_purchase_order')
+                ->where('po_id', $id)
+                ->update(['packing_status' => 0]);
+
     }
     public function getPoData(Request $request){
         try {
@@ -168,7 +202,7 @@ class PackingController extends Controller
                 $to_date=date( "Y-m-d", strtotime( $from_date."+ 6 day"));
             }
 
-            $po = DB::table('mr_purchase_order AS a')
+            $query = DB::table('mr_purchase_order AS a')
             ->leftJoin('mr_order_entry AS b', 'a.mr_order_entry_order_id', 'b.order_id')
             ->leftJoin('mr_style AS c', 'b.mr_style_stl_id', 'c.stl_id')
             ->select([
@@ -176,8 +210,17 @@ class PackingController extends Controller
                 'b.order_code',
                 'c.stl_no'
             ])
-            ->where('a.sent_commercial', 1)
-            ->where('b.unit_id', $request->unit)
+            ->where('a.sent_commercial', 1);
+
+            if($request->packing_type=='1'){
+                $query->where('packing_status',0);
+            }elseif($request->packing_type=='2'){
+                $query->where('packing_status',2);
+            }elseif($request->packing_type=='3'){
+                $query->whereIn('packing_status',[0, 2]);
+            }
+
+            $po = $query->where('b.unit_id', $request->unit)
             ->where('b.mr_buyer_b_id', $request->buyer)
             ->whereBetween('a.po_ex_fty', [$from_date, $to_date])->get();
 
@@ -200,6 +243,102 @@ class PackingController extends Controller
         } catch (\Exception $e) {
             $data['value'] = [];
             $data['type'] = 'error';
+            return $data;
+        }
+    }
+    public function list()
+    {
+        $data = DB::table('mr_purchase_order AS a')
+        ->join('mbm_production.pr_po_packing AS b', 'a.po_id', 'b.po_id')
+        ->leftJoin('mr_order_entry AS c', 'a.mr_order_entry_order_id', 'c.order_id')
+        ->leftJoin('mr_style AS d', 'c.mr_style_stl_id', 'd.stl_id')
+        ->groupBy('a.po_id')
+        ->select([
+            'a.*',
+            DB::raw('sum(b.packing_qty) as total_packing_qty'),
+            'c.order_code',
+            'd.stl_no'
+        ])->get();
+
+        $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+        $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+        collect($data)->map(function ($q, $k) use ( $getColor, $getCountry) {
+            $q->po_delivery_country_name =$getCountry[$q->po_delivery_country]??null;
+            $q->color = $getColor[$q->clr_id]??null;
+            return $q;
+        });
+
+        return view('commercial.export.packing.list', compact('data'));
+    }
+
+    public function uploadFiles(Request $request)
+    {
+        DB::beginTransaction();
+        try{
+            $po_id=$request->po_id;
+            foreach($request->files as $files){
+                $pr_po_file = [];
+                foreach($files as $file){
+                    $filename = time()."-".$file->getClientOriginalName();
+
+                    $directory = 'assets/files/Production/Packing/' . date("Y").'/'.date("m").'/'.date("d") . '/';
+                    if (!is_dir($directory)) {
+                        mkdir($directory, 0755, true);
+                    }
+                    $directory = '/' . $directory;
+                    $file->move(public_path($directory), $filename);
+
+                    $dir = $directory . $filename;
+
+                    $pr_po_file[]=[
+                        'po_id' => $po_id,
+                        'path' => $dir,
+                    ];
+
+                }
+                DB::table('mbm_production.pr_po_file')->insert($pr_po_file);
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File Uploaded';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+    public function download($id){
+
+        $fileName = DB::table('mbm_production.pr_po_file')->where('id',$id)->first()->path??'';
+
+        if(File::exists(public_path($fileName))){
+            return response()->download(public_path($fileName));
+        }
+        toastr()->error('File not Found');
+        return back();
+    }
+    public function deleteFile($id)
+    {
+        DB::beginTransaction();
+        try{
+            $pr_po_file = DB::table('mbm_production.pr_po_file')->where('id', $id)->first();
+            if(File::exists(public_path($pr_po_file->path))){
+                File::delete(public_path($pr_po_file->path));
+            }
+
+            DB::table('mbm_production.pr_po_file')->where('id', $id)->delete();
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File delete';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
             return $data;
         }
     }

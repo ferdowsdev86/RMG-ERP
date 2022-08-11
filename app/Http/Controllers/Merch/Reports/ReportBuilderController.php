@@ -468,20 +468,23 @@ class ReportBuilderController extends Controller
             $styles = collect($styles)->map(function ($q) use ($wash_types, $input) {
                 $q->wash_type = '';
                 $q->wash_type_data = '';
-                if (isset($wash_types[$q->stl_id])) {
-                    if (isset($input['export']) && $input['export'] == 'excel') {
-                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
-                            return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
-                        })->all();
-                        $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->keys()->all()), ',');
-                    } else {
-                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
-                            $wash = new stdClass;
-                            $wash->name = trim(str_replace('Wash','',$key));
-                            $wash->types = collect($c)->pluck('wash_name')->values()->all();
-                            return $wash;
-                        })->values()->all();
-                        $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
+                if(isset($q->stl_id))
+                {
+                    if (isset($wash_types[$q->stl_id])) {
+                        if (isset($input['export']) && $input['export'] == 'excel') {
+                            $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
+                                return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
+                            })->all();
+                            $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->keys()->all()), ',');
+                        } else {
+                            $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
+                                $wash = new stdClass;
+                                $wash->name = trim(str_replace('Wash','',$key));
+                                $wash->types = collect($c)->pluck('wash_name')->values()->all();
+                                return $wash;
+                            })->values()->all();
+                            $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
+                        }
                     }
                 }
                 return $q;
@@ -776,20 +779,23 @@ class ReportBuilderController extends Controller
             $q->wash = $washCost[$q->stl_id]->unit_price ?? 0;
             $q->wash_type = '';
             $q->wash_type_data = '';
-            if (isset($wash_types[$q->stl_id])) {
-                if (isset($input['export']) && $input['export'] == 'excel') {
-                    $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
-                        return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
-                    })->all();
-                    $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->keys()->all()), ',');
-                } else {
-                    $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
-                        $wash = new stdClass;
-                        $wash->name = trim(str_replace('Wash','',$key));
-                        $wash->types = collect($c)->pluck('wash_name')->values()->all();
-                        return $wash;
-                    })->values()->all();
-                    $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
+            if(isset($q->stl_id))
+            {
+                if (isset($wash_types[$q->stl_id])) {
+                    if (isset($input['export']) && $input['export'] == 'excel') {
+                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
+                            return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
+                        })->all();
+                        $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->keys()->all()), ',');
+                    } else {
+                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
+                            $wash = new stdClass;
+                            $wash->name = trim(str_replace('Wash','',$key));
+                            $wash->types = collect($c)->pluck('wash_name')->values()->all();
+                            return $wash;
+                        })->values()->all();
+                        $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
+                    }
                 }
             }
             return $q;
@@ -1041,20 +1047,23 @@ class ReportBuilderController extends Controller
             $q->wsh_cm = $washCost[$q->stl_id]->wash_price ?? 0;
             $q->wash_type = '';
             $q->wash_type_data = '';
-            if (isset($wash_types[$q->stl_id])) {
-                if (isset($input['export']) && $input['export'] == 'excel') {
-                    $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
-                        return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
-                    })->all();
-                    $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->keys()->all()), ',');
-                } else {
-                    $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
-                        $wash = new stdClass;
-                        $wash->name = trim(str_replace('Wash','',$key));
-                        $wash->types = collect($c)->pluck('wash_name')->values()->all();
-                        return $wash;
-                    })->values()->all();
-                    $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
+            if(isset($q->stl_id))
+            {
+                if (isset($wash_types[$q->stl_id])) {
+                    if (isset($input['export']) && $input['export'] == 'excel') {
+                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
+                            return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
+                        })->all();
+                        $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->keys()->all()), ',');
+                    } else {
+                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
+                            $wash = new stdClass;
+                            $wash->name = trim(str_replace('Wash','',$key));
+                            $wash->types = collect($c)->pluck('wash_name')->values()->all();
+                            return $wash;
+                        })->values()->all();
+                        $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
+                    }
                 }
             }
             $q->poList = $poList[$q->order_no] ?? [];
@@ -1251,22 +1260,26 @@ class ReportBuilderController extends Controller
         $orderListData = $erpOrderList->merge($oracleOrderList)->map(function ($q) use ($wash_types, $input) {
             $q->wash_type = '';
             $q->wash_type_data = '';
-            if (isset($wash_types[$q->stl_id])) {
-                if (isset($input['export']) && $input['export'] == 'excel') {
-                    $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
-                        return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
-                    })->all();
-                    $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->keys()->all()), ',');
-                } else {
-                    $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
-                        $wash = new stdClass;
-                        $wash->name = trim(str_replace('Wash','',$key));
-                        $wash->types = collect($c)->pluck('wash_name')->values()->all();
-                        return $wash;
-                    })->values()->all();
-                    $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
+            if(isset($q->stl_id))
+            {
+                if (isset($wash_types[$q->stl_id])) {
+                    if (isset($input['export']) && $input['export'] == 'excel') {
+                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
+                            return rtrim(implode(', ', collect($c)->pluck('wash_name')->values()->all()), ',');
+                        })->all();
+                        $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->keys()->all()), ',');
+                    } else {
+                        $q->wash_type_data = collect($wash_types[$q->stl_id])->groupBy('category_name')->map(function ($c, $key) {
+                            $wash = new stdClass;
+                            $wash->name = trim(str_replace('Wash','',$key));
+                            $wash->types = collect($c)->pluck('wash_name')->values()->all();
+                            return $wash;
+                        })->values()->all();
+                        $q->wash_type = rtrim(implode(', ', collect($q->wash_type_data)->pluck('name')->all()), ',');
+                    }
                 }
             }
+           
             return $q;
 
         })->sortBy('po_ex_fty');

@@ -324,7 +324,7 @@
                                         />
 
 
-                                        <label for="renewal_data">Renewal Date</label>
+                                        <label for="renewal_data">Issue Date</label>
 
                                     </div>
 
@@ -442,7 +442,7 @@ export default {
             item: "",
             renewal_data: "",
             expiry_data: "",
-            status: 0,
+            status: 1,
             remarks: "",
         },
         search_params:{
@@ -485,7 +485,7 @@ export default {
             divider: true,
             },
             {
-            text: "Renewal Date",
+            text: "Issue Date",
             value: "renewal_date",
             align: "center",
             width: "10%",
@@ -602,7 +602,7 @@ export default {
             item: "",
             renewal_data: "",
             expiry_data: "",
-            status: 0,
+            status: 1,
             remarks: "",
         },
         this.errors = {};

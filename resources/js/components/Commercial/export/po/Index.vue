@@ -4,74 +4,28 @@
             <div class="panel panel-info">
                 <div class="panel-body pb-0">
                     <div class="row">
-                        <!-- Left Side Start:: Search Input Fileds -->
-                        <div class="col-md-12 report-top-section pb-3">
-                                <!-- Start :: Unit Select Box -->
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <button
-                                                class="btn btn-sm w-100p btn-outline-primary"
-                                                :class="
-                                                    search_params.unit.length > 0
-                                                        ? 'btn-outline-success'
-                                                        : 'btn-outline-primary'
-                                                "
-                                                @click="openNav('unit', 'click')"
-                                                @mouseover="openNav('unit', 'mouseover')"
-                                                @mouseleave="openNav('unit', 'mouseleave')"
-                                            >
-                                                Unit
-                                            </button>
-                                        </div>
-                                        <div class="col-sm-9 input-col" style="padding-top:30px;">
-                                            <div id="unitShow" class="sidepanel">
-                                                <div
-                                                    class="row"
-                                                    style="padding-left: 15px"
-                                                    v-if="showAttributes.unit.show"
-                                                >
-                                                    <div
-                                                        class="col p-0 pr-1"
-                                                        v-for="(
-                                                            unit, key
-                                                        ) in attributes.unitList"
-                                                        :key="key"
-                                                    >
-                                                        <div
-                                                            class="custom-control custom-checkbox custom-checkbox-color-check text-left"
-                                                        >
-                                                            <input
-                                                                type="checkbox"
-                                                                class="custom-control-input bg-primary unit"
-                                                                :id="'unit-' + key"
-                                                                v-model="search_params.unit"
-                                                                :value="key"
-                                                            />
-                                                            <label
-                                                                class="custom-control-label"
-                                                                :for="'unit-' + key"
-                                                            >
-                                                                <p>{{ unit }}</p>
-                                                            </label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                <!-- End :: Unit Select Box -->
 
-                                <!-- Start :: Buyer Select Box -->
-                                
-                                <!-- End :: Buyer Select Box -->
-                        </div>
-
-                        <!-- Left Side End:: Search Input Fileds -->
 
                         <!-- Right Side Start:: Report Type & Table Column Selection -->
-                        <div class="col-sm-4">
+                        <div class="col-sm-3 px-1">
                             <!-- Start :: Brand Select Box -->
-                            <div class="form-group has-float-label select-search-group">
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select
+                                    v-model="search_params.unit"
+                                    multiple id="unit"
+                                    :options="units"
+                                    label="hr_unit_short_name"
+                                    :reduce="(unit) => unit.hr_unit_id"
+                                    placeholder="Choose Unit..."
+                                ></v-select>
+                                <label for="unit">Unit</label>
+                            </div>
+                            <!-- End :: Brand Select Box -->
+                        </div>
+                        <!-- Right Side Start:: Report Type & Table Column Selection -->
+                        <div class="col-sm-3 px-1">
+                            <!-- Start :: Brand Select Box -->
+                            <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select
                                     v-model="search_params.buyer"
                                     multiple
@@ -84,9 +38,9 @@
                             </div>
                             <!-- End :: Brand Select Box -->
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3 px-1">
                             <!-- Start :: Brand Select Box -->
-                            <div class="form-group has-float-label select-search-group">
+                            <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select
                                     v-model="search_params.brand"
                                     multiple
@@ -100,9 +54,9 @@
                             <!-- End :: Brand Select Box -->
                         </div>
 
-                        <div class="col-sm-4">
+                        <div class="col-sm-3 px-1">
                             <!-- Start :: Style Select Box -->
-                            <div class="form-group has-float-label select-search-group">
+                            <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select
                                     v-model="search_params.style"
                                     multiple
@@ -115,9 +69,9 @@
                             </div>
                             <!-- End :: Style Select Box -->
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3 px-1">
                             <!-- Start :: Order Select Box -->
-                            <div class="form-group has-float-label select-search-group">
+                            <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select
                                     v-model="search_params.order" multiple
                                     :options="attributes.orders"
@@ -129,9 +83,9 @@
                             </div>
                             <!-- End :: Order Select Box -->
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-sm-3 px-1">
                             <!-- Start :: PO Number Input Box -->
-                            <div class="form-group has-float-label select-search-group">
+                            <div class="form-group m-0 has-float-label select-search-group">
                                 <v-select
                                     v-model="search_params.po_no" multiple
                                     :options="attributes.po_list"
@@ -143,12 +97,12 @@
                             </div>
                             <!-- End :: PO Number Input Box -->
                         </div>
-                        <div class="col-sm-4">
+                        <div class="col-sm-4 px-1">
                             <!-- Start :: Order Delivery Date -->
                             <div>
                                 <div class="row" id="range-form">
                                     <div class="col">
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group m-0 has-float-label">
                                             <input
                                                 type="date"
                                                 v-model="search_params.from_date"
@@ -164,7 +118,7 @@
                                         </div>
                                     </div>
                                     <div class="col">
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group m-0 has-float-label">
                                             <input
                                                 type="date"
                                                 v-model="search_params.to_date"
@@ -181,22 +135,20 @@
                             </div>
                             <!-- End :: Order Delivery Date -->
                         </div>
-                        
-                    </div>
-
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-group text-center pull-right">
-                                <button
-                                    type="button"
-                                    class="btn btn-success"
-                                    @click="filter()"
-                                >
-                                    <i class="fa fa-search"></i> Search
-                                </button>
-                            </div>
+                        <div class="col-md-2 px-1">
+                                <div class="form-group m-0 text-center pull-right">
+                                    <button
+                                        type="button"
+                                        class="btn btn-success"
+                                        @click="filter()"
+                                    >
+                                        <i class="fa fa-search"></i> Search
+                                    </button>
+                                </div>
                         </div>
                     </div>
+
+                    
                 </div>
             </div>
         </div>
@@ -225,9 +177,9 @@
                         </div>
                     </div>
                     <div v-else class="row mx-1" style="overflow-x:scroll;">
-                        <div class="col-md-12">
+                        <div class="col-md-12 px-0">
                             <table class="table table-bordered table-sm">
-                                <thead>
+                                <thead class="bg-primary">
                                     <tr>
                                         <th class="capitalize cursor-pointer text-center"><i class="ace-icon fa fa-download bigger-120"></i></th>
                                         <th class="capitalize cursor-pointer text-center">unit</th>
@@ -315,9 +267,13 @@ export default {
                 from_date: "",
                 to_date: "",
             },
+            units:[]
         };
     },
     props: ['attributes'],
+    created() {
+        this.units = this.attributes.unit_list;
+    },
     methods: {
 
          openNav(type, category) {

@@ -5,6 +5,7 @@
     }
     .address{ font-size: 6pt !important;}
     .print-hide,.hidden-print{display: none;}
+    .show-print{visibility:visible;}
     table {
         border-collapse: collapse;
     }

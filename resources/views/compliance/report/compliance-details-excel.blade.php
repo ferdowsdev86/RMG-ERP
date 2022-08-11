@@ -32,7 +32,7 @@
                                 <tr>
                                     <td style="border:1px solid #ccc;text-align:center;"><b>SL</b></td>
                                     <td style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
-                                    <td style="border:1px solid #ccc;text-align:center;"><b>Renewal Date</b></td>
+                                    <td style="border:1px solid #ccc;text-align:center;"><b>Issue Date</b></td>
                                     <td style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td>
                                 </tr>
                                 @foreach ($category->items as $key => $item)

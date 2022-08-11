@@ -3,29 +3,61 @@
         <div class="panel">
             <div class="panel-body pb-0">
                 <div class="row">
-                    <div class="form-group has-float-label select-search-group col-md-4 mt-3">
-                        <v-select v-model="fields.units" multiple :options="units"
-                            placeholder="Choose Unit..."></v-select>
-                        <label for="unit"> Unit </label>
+
+                    <div class="col-md-6">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <button class="btn btn-sm w-100p btn-outline-primary" :class="
+                                        fields.units.length > 0
+                                            ? 'btn-outline-success'
+                                            : 'btn-outline-primary'
+                                    " @click="openNav('unit', 'click')" @mouseover="openNav('unit', 'mouseover')"
+                                    @mouseleave="openNav('unit', 'mouseleave')">
+                                    Unit
+                                </button>
+                            </div>
+                            <div class="col-sm-9 input-col">
+                                <div id="unitShow" class="sidepanel">
+                                    <div class="row pt-4" style="padding-left: 15px" v-if="showAttributes.unit.show">
+                                        <div class="col p-0 pr-1" v-for="(
+                                                unit, key
+                                            ) in attributes.units" :key="key">
+                                            <div
+                                                class="custom-control custom-checkbox custom-checkbox-color-check text-left">
+                                                <input type="checkbox" class="custom-control-input bg-primary unit"
+                                                    :id="'unit-' + key" v-model="fields.units" :value="unit" />
+                                                <label class="custom-control-label" :for="'unit-' + key">
+                                                    <p>{{ unit }}</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-group has-float-label select-search-group col-md-4 mt-3">
-                        <v-select v-model="fields.sub_categories" multiple :options="sub_categories" label="sub_category_name"
-                            :reduce="(sub_category) => sub_category.id" placeholder="Choose Category..."></v-select>
-                        <label for="category">Category</label>
+                    <div class="col-md-3">
+                      <div class="form-group has-float-label select-search-group">
+                          <v-select v-model="fields.sub_categories" multiple :options="sub_categories" label="sub_category_name"
+                              :reduce="(sub_category) => sub_category.id" placeholder="Choose Category..."></v-select>
+                          <label for="category">Category</label>
+                      </div>
                     </div>
-                    <div class="form-group has-float-label select-search-group col-md-4 mt-3">
-                        <v-select v-model="fields.items" multiple :options="items" label="name"
-                            :reduce="(item) => item.id" placeholder="Choose Document Type..."></v-select>
-                        <label for="document_type">Document Type</label>
+                    <div class="col-md-3">
+                      <div class="form-group has-float-label select-search-group">
+                          <v-select v-model="fields.items" multiple :options="items" label="name"
+                              :reduce="(item) => item.id" placeholder="Choose Document Type..."></v-select>
+                          <label for="document_type">Document Type</label>
+                      </div>
                     </div>
-                    <div class=" col-md-4 mt-3" id="range-form">
+                    <div class="col-md-4" id="range-form">
                         <div class="row">
                             <div class="col">
                                 <div class="form-group has-float-label">
                                     <input type="date" v-model="fields.from_renewal_date" @change="setFromRenewalDate"
                                         class="report_date datepicker form-control" id="from_renewal_date"
                                         placeholder="Y-m-d"  autocomplete="off" />
-                                        <label for="from_renewal_date">From Renewal Date</label>
+                                        <label for="from_renewal_date">From Issue Date</label>
                                 </div>
                             </div>
                             <div class="col">
@@ -33,12 +65,12 @@
                                     <input type="date" v-model="fields.to_renewal_date"  @change="setToRenewalDate"
                                         class="report_date datepicker form-control" id="to_renewal_date"
                                         placeholder="Y-m-d" autocomplete="off" />
-                                    <label for="to_renewal_date">To Renewal Date</label>
+                                    <label for="to_renewal_date">To Issue Date</label>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4 mt-3" id="range-form">
+                    <div class="col-md-4" id="range-form">
                         <div class="row">
                             <div class="col">
                                 <div class="form-group has-float-label">
@@ -59,11 +91,11 @@
                         </div>
                     </div>
 
-                    <div class="form-group d-flex justify-content-between pull-right col-md-4 mt-3">
-                        <button type="button" class="btn btn-success" @click="filter(2)">
+                    <div class="form-group d-flex justify-content-between pull-right col-md-4 pt-2">
+                        <button type="button" class="btn btn-success" @click="filter(2)" style="font-size:12px;">
                             <i class="fa fa-search"></i> Generate Report
                         </button>
-                        <button type="button" class="btn btn-danger" @click="filter(1)">
+                        <button type="button" class="btn btn-danger" @click="filter(1)" style="font-size:12px;">
                             <i class="fa fa-search"></i> Generate Expire Report 
                         </button>
                     </div>
@@ -107,6 +139,9 @@ export default {
       units:[],
       sub_categories:[],
       items:[],
+      showAttributes: {
+            unit: { show: false },
+      },
       fields: {
         units:[],
         sub_categories: [],
@@ -124,7 +159,40 @@ export default {
   router,
 
   methods: {
+     openNav(type, category) {
+        let flag = 0;
+        let set = 0;
+        if (category === "click") {
+            flag = 1;
+        }
+        if (this.showAttributes[type].flag === 1) {
+            set = 1;
+        }
+        if (flag === 1 || set === 0) {
+            if (flag === 1 && set === 0) {
+                this.showAttributes[type].show = true;
+            } else {
+                if (category === "mouseover") {
+                    this.showAttributes[type].show = true;
+                } else if (category === "mouseleave") {
+                    this.showAttributes[type].show = false;
+                } else {
+                    this.showAttributes[type].show = this.showAttributes[
+                        type
+                    ].show
+                        ? false
+                        : true;
+                }
+            }
 
+            if (category === "click") {
+                this.showAttributes[type].flag = this.showAttributes[type]
+                    .show
+                    ? 1
+                    : 0;
+            }
+        }
+    },
 
     filter(flag) {
         this.fields.show_expired = flag === 1 ? true : false;

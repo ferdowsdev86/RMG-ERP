@@ -208,7 +208,7 @@
         </div>
         <!-- End :: Po Cutting Sheet Report -->
 
-        <!-- Start :: Capacity Utilization Report (Fuad)-->
+        <!-- Start :: Capacity Utilization Report ()-->
         <div v-else-if="fields.report_type === 'capacity_utilization'">
             <div class="row" v-if="loader">
                 <div class="col">
@@ -233,7 +233,7 @@
             <div v-else class="row">
                 <div class="col-sm-12" id="printarea">
                     <div class="panel">
-                        <div class="panel-body" id="report-section">
+                        <div class="panel-body table-responsive" id="report-section">
                             <div class="headline">
                                 <div class="row">
                                     <div
@@ -292,63 +292,70 @@
                                 </h6>
                             </div>
 
-                            <table
-                                class="table table-bordered table-hover table-head"
+                            <table class="table table-bordered table-hover table-head w-100 "
                                 style="
                                     width: 100%;
                                     border: 1px solid #fff !important;
                                     margin-bottom: 0;
                                     font-size: 14px;
-                                    text-align: center !important;
-                                "
-                                cellpadding="5"
-                            >
+                                    text-align: center !important;" cellpadding="5">
                                 <template
                                     v-for="(
                                         unitData, u
-                                    ) in resultData.mornthbyr"
-                                >
+                                    ) in resultData.mornthbyr">
                                     <tr class="text-center">
                                         <th
-                                            class="table-success text-left"
-                                            width="15%"
-
-                                        >
+                                            class="table-customization text-left"
+                                            width="15%">
                                             {{ u }}
                                         </th>
                                         <th class="empty-cell" width="1%"></th>
 
-                                        <th
+                                        <th colspan="3"
                                             v-for="(
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey"
-                                            class="table-success cursor-pointer"
-                                            @click="showOrderDetailsReportData(u,unitData,m)"
-                                        >
-                                            {{ m }}
+                                            class="table-customization cursor-pointer p-0 line-height-15"
+                                            @click="showOrderDetailsReportData(u,unitData,m)">
+                                            <p>{{ m }}</p>
+                                            <div class="row">
+                                                <div class="col-sm-4">
+                                                    <span class="f-9 text-center ">Res</span>
+                                                </div>
+                                                <div class="col-sm-4 ">
+                                                    <span class="f-9 text-center">Order</span>
+                                                </div>
+                                                <div class="col-sm-4">
+                                                    <span class="f-9 text-center">Diff</span>
+                                                </div>
+                                            </div>
                                         </th>
 
                                         <th class="empty-cell" width="1%"></th>
-                                        <th class="table-success cursor-pointer" width="15%" @click="showOrderDetailsReportData(u,unitData)">
-                                            Total / 6 Months
+                                        <th class="table-customization cursor-pointer" width="15%" @click="showOrderDetailsReportData(u,unitData)">
+                                            Total
                                         </th>
                                     </tr>
-                                    <tr
-                                        v-for="(d, b) in unitData"
-                                        :key="b"
-                                        class="text-center"
-                                    >
+                                    
+                                    <tr v-for="(d, b) in unitData" :key="b" class="text-center">
                                         <td class="text-left">{{ b }}</td>
                                         <td class="empty-cell"></td>
+                                        <template v-for="(bm, bmkey) in d">
+                                            <td class="cursor-pointer td-fields-text"
+                                                @click="showReservationReportModal(u,[bm.b_id],bm.month)">
+                                                <a class="min-width-td">{{ bm.r_qty }}</a>
+                                            </td>
+                                            <td class="cursor-pointer td-fields-text"
+                                                @click="showOrderDetailsReportModal(u,[bm.b_id],bm.month)">
 
-                                        <td class="cursor-pointer"
-                                            v-for="(bm, bmkey) in d"
-                                            :key="bmkey" @click="showOrderDetailsReportModal(u,[bm.b_id],bm.month)"
-                                        >
-
-                                            {{ bm.o_qty }}
-                                        </td>
+                                                <a class="min-width-td">{{ bm.o_qty }}</a>
+                                            </td>
+                                            <td class="cursor-pointer td-fields-text">
+                                                <p class="min-width-td red-bold" v-if="bm.d_qty < 0">{{ Math.abs(bm.d_qty) }}</p>
+                                                <p class="min-width-td" v-else>{{ bm.d_qty }}</p>
+                                            </td>
+                                        </template>
 
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer" @click="showOrderDetailsReportModal(u,[d[0].b_id])">
@@ -357,10 +364,10 @@
                                             }}
                                         </td>
                                     </tr>
-                                    <tr class="table-warning text-center">
-                                        <td class="text-left">TOTAL PLACED</td>
+                                    <tr class="table-success text-center">
+                                        <td class="text-left">PLACED</td>
                                         <td class="empty-cell"></td>
-                                        <td class="cursor-pointer"
+                                        <td colspan="3" class="cursor-pointer"
                                             v-for="(
                                                 m, mkey
                                             ) in resultData.months"
@@ -382,12 +389,42 @@
                                             @click="showOrderDetailsReportData(u,unitData)"
                                         ></td>
                                     </tr>
-                                    <tr class="text-center table-info">
-                                        <td class="text-left" >
-                                            TOTAL CAPACITY
+                                    <tr class="table-primary text-center">
+                                        <td class="text-left uppercase">Reservation</td>
+                                        <td class="empty-cell"></td>
+                                        <td colspan="3" class="cursor-pointer"
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey" @click="showReservationReportModal(u,[],m)">
+                                            <a class="cursor-pointer font-weight-bold">{{ resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].r_qty:0 }}</a>
                                         </td>
                                         <td class="empty-cell"></td>
-                                        <td class="cursor-pointer"
+                                        <td class="cursor-pointer" v-html="totalReserve(resultData.reserveNdevi[u])"></td>
+                                    </tr>
+                                    <tr class="table-warning text-center">
+                                        <td class="text-left uppercase">Deviation</td>
+                                        <td class="empty-cell"></td>
+                                        <td colspan="3" class="cursor-pointer"
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey">
+                                            <p v-if="parseInt(resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].d_qty:0) < 0" class="red-bold"> {{ Math.abs(resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].d_qty:0) }} </p>
+                                            <p v-else>{{ resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].d_qty:0 }}</p>
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td class="cursor-pointer">
+                                            <p v-if="parseInt(resultData.reserveNdeviSum[u]?resultData.reserveNdeviSum[u]:0) < 0" class="red-bold">{{ Math.abs(resultData.reserveNdeviSum[u]?resultData.reserveNdeviSum[u]:0) }}</p>
+                                            <p v-else>{{ resultData.reserveNdeviSum[u]?resultData.reserveNdeviSum[u]:0 }}</p>
+                                        </td>
+                                    </tr>
+                                    <tr class="text-center table-secondary">
+                                        <td class="text-left" >
+                                            CAPACITY
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td colspan="3" class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                              @click="showOrderDetailsReportData(u,unitData,resultData.months[0])"
                                         >
@@ -396,8 +433,8 @@
                                                     .capacityQty
                                             }}
                                         </td>
-                                        <td class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[0])" v-else>0</td>
-                                        <td class="cursor-pointer"
+                                        <td colspan="3" class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[0])" v-else>0</td>
+                                        <td colspan="3" class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                             @click="showOrderDetailsReportData(u,unitData,resultData.months[1])"
                                         >
@@ -406,10 +443,10 @@
                                                     .capacityQty1
                                             }}
                                         </td>
-                                        <td class="cursor-pointer"
+                                        <td colspan="3" class="cursor-pointer"
                                         @click="showOrderDetailsReportData(u,unitData,resultData.months[1])"
                                         v-else>0</td>
-                                        <td class="cursor-pointer"
+                                        <td colspan="3" class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                             @click="showOrderDetailsReportData(u,unitData,resultData.months[2])"
                                         >
@@ -418,8 +455,8 @@
                                                     .capacityQty2
                                             }}
                                         </td>
-                                        <td v-else class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[2])">0</td>
-                                        <td class="cursor-pointer"
+                                        <td colspan="3" v-else class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[2])">0</td>
+                                        <td colspan="3" class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                             @click="showOrderDetailsReportData(u,unitData,resultData.months[3])"
                                         >
@@ -428,8 +465,8 @@
                                                     .capacityQty3
                                             }}
                                         </td>
-                                        <td v-else class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[3])">0</td>
-                                        <td class="cursor-pointer"
+                                        <td colspan="3" v-else class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[3])">0</td>
+                                        <td colspan="3" class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                             @click="showOrderDetailsReportData(u,unitData,resultData.months[4])"
                                         >
@@ -438,8 +475,8 @@
                                                     .capacityQty4
                                             }}
                                         </td>
-                                        <td v-else class="cursor-pointer"  @click="showOrderDetailsReportData(u,unitData,resultData.months[4])" >0</td>
-                                        <td class="cursor-pointer"
+                                        <td colspan="3" v-else class="cursor-pointer"  @click="showOrderDetailsReportData(u,unitData,resultData.months[4])" >0</td>
+                                        <td colspan="3" class="cursor-pointer"
                                             v-if="resultData.capacityReserv1[u]"
                                             @click="showOrderDetailsReportData(u,unitData,resultData.months[5])"
                                         >
@@ -448,7 +485,7 @@
                                                     .capacityQty5
                                             }}
                                         </td>
-                                        <td v-else class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[5])">0</td>
+                                        <td colspan="3" v-else class="cursor-pointer" @click="showOrderDetailsReportData(u,unitData,resultData.months[5])">0</td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer"
                                             @click="showOrderDetailsReportData(u,unitData)"
@@ -462,7 +499,7 @@
 
                                         ></td>
                                     </tr>
-                                    <tr
+                                    <!-- <tr
                                         class="text-center text-dark table-yellow bg-yellow"
                                     >
                                         <td class="text-left"
@@ -486,7 +523,7 @@
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td v-html="totalUtlpercentage(u)" class="cursor-pointer"  @click="showOrderDetailsReportData(u,unitData)"></td>
-                                    </tr>
+                                    </tr> -->
                                     <tr>
                                         <td colspan="4" class="empty-cell">
                                             <br />
@@ -2241,6 +2278,10 @@
             :serach_params="order_details_search_params"
             @hideModal="orderDetailsModal = false"
         />
+        <ReservationModal v-if="reservationModal"
+            :params="reservation_search_params"
+            @hideModal="reservationModal = false"
+        />
     </div>
 </template>
 <script>
@@ -2248,11 +2289,12 @@ import moment from "moment";
 import TrafficLightModal from "./TrafficLightModal.vue";
 import TnaFormModal from "./TnaFormModal.vue";
 import OrderDetailsModal from "./OrderDetailsModal.vue";
+import ReservationModal from "./ReservationModal.vue";
 export default {
     name: "filterReport",
     components: {
         TrafficLightModal,
-        TnaFormModal,OrderDetailsModal
+        TnaFormModal,OrderDetailsModal, ReservationModal
     },
     data() {
         return {
@@ -2263,6 +2305,7 @@ export default {
             tnaReportType: "",
             TnaActionFormModal: false,
             orderDetailsModal: false,
+            reservationModal: false,
             washTypeModal: false,
             washTypeModalTitle: false,
             tnaData: [],
@@ -2289,6 +2332,7 @@ export default {
                 "sample",
             ],
             order_details_search_params:{},
+            reservation_search_params:{},
             washType:[],
         };
     },
@@ -2701,7 +2745,7 @@ export default {
                             self.getData = response.data;
                             // self.resultData = response.data.data.slice(0, self.dataLimit);
                             self.resultData = response.data.data;
-                            console.log(response.data.data);
+                            console.log(self.resultData);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             self.availableColumnChagne();
@@ -2816,6 +2860,25 @@ export default {
 
             return combainTotal;
         },
+        totalReserve(item) {
+            var total = 0;
+            $.map(item, function(value){
+                total += value.r_qty?parseFloat(value.r_qty):0;
+            });
+
+            return total;
+        },
+        totalDiviation(item) {
+            var total = 0;
+            $.map(item, function(value){
+                total += value.d_qty?parseFloat(value.d_qty):0;
+            });
+            if(parseFloat(total) < 0){
+                return '<p class="red-bold">'+Math.abs(total)+'</p>';
+            }else{
+                return '<p>'+total+'</p>';
+            }
+        },
         totalCapacity(item) {
             var totalCapacity = 0;
             if (typeof item !== "undefined") {
@@ -2846,13 +2909,21 @@ export default {
         },
 
         showOrderDetailsReportModal(unit,buyer_ids,month_year=null){
-            console.log(unit,buyer_ids,month_year);
+            // console.log(unit,buyer_ids,month_year);
             this.order_details_search_params = {
                 unit:unit,buyer:buyer_ids,month_year:month_year
             };
             this.orderDetailsModal = true;
         },
-
+        showReservationReportModal(unit,buyer_ids,month_year=null){
+            // console.log(unit,buyer_ids,month_year);
+            this.reservationModal = false;
+            this.reservation_search_params = {
+                unit:unit,buyer:buyer_ids,month_year:month_year
+            };
+            setTimeout(() => this.reservationModal = true, 400);
+            
+        },
         showOrderDetailsReportData(unit,unitData,month_year=null){
             var buyer_ids=[];
             Object.values(unitData).forEach((val) => {
@@ -3286,5 +3357,26 @@ export default {
 }
 .cursor-pointer{
     cursor: pointer;
+}
+.line-height-15{
+    line-height: 15px;
+}
+.bt-1{
+    border-top: 1px solid #ccc;
+}
+.min-width-td{
+    min-width: 50px;
+    display: block;
+}
+.td-fields-text{
+    padding: 3px 4px !important;
+}
+.table-customization{
+    color: #fff;
+    background: linear-gradient(to right,#089bab 0,#0db5c8 100%);
+}
+.red-bold{
+    color: red;
+    font-weight: bold;
 }
 </style>

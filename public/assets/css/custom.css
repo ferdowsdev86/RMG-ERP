@@ -1675,3 +1675,6 @@ color:#2fa360 ;
 @media print{
     .hidden-print{display: none !important;}
 }
+.tox-tinymce-aux{
+    display: none!important;
+}

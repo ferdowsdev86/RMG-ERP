@@ -53339,6 +53339,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _TrafficLightModal_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./TrafficLightModal.vue */ "./resources/js/components/Merch/reports/TrafficLightModal.vue");
 /* harmony import */ var _TnaFormModal_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./TnaFormModal.vue */ "./resources/js/components/Merch/reports/TnaFormModal.vue");
 /* harmony import */ var _OrderDetailsModal_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./OrderDetailsModal.vue */ "./resources/js/components/Merch/reports/OrderDetailsModal.vue");
+/* harmony import */ var _ReservationModal_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./ReservationModal.vue */ "./resources/js/components/Merch/reports/ReservationModal.vue");
 //
 //
 //
@@ -55584,6 +55585,48 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
 
 
 
@@ -55593,7 +55636,8 @@ __webpack_require__.r(__webpack_exports__);
   components: {
     TrafficLightModal: _TrafficLightModal_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
     TnaFormModal: _TnaFormModal_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
-    OrderDetailsModal: _OrderDetailsModal_vue__WEBPACK_IMPORTED_MODULE_3__["default"]
+    OrderDetailsModal: _OrderDetailsModal_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
+    ReservationModal: _ReservationModal_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
   },
   data: function data() {
     return {
@@ -55604,6 +55648,7 @@ __webpack_require__.r(__webpack_exports__);
       tnaReportType: "",
       TnaActionFormModal: false,
       orderDetailsModal: false,
+      reservationModal: false,
       washTypeModal: false,
       washTypeModalTitle: false,
       tnaData: [],
@@ -55623,6 +55668,7 @@ __webpack_require__.r(__webpack_exports__);
       urldata: "",
       staticReports: ["po_cutting_sheet", "capacity_utilization", "load_vs_capacity", "order_po_details", "tna", "sample"],
       order_details_search_params: {},
+      reservation_search_params: {},
       washType: []
     };
   },
@@ -55732,7 +55778,7 @@ __webpack_require__.r(__webpack_exports__);
             self.getData = response.data; // self.resultData = response.data.data.slice(0, self.dataLimit);
 
             self.resultData = response.data.data;
-            console.log(response.data.data);
+            console.log(self.resultData);
             self.loader = false;
             self.dataCount = self.dataLimit;
             self.availableColumnChagne();
@@ -55813,6 +55859,25 @@ __webpack_require__.r(__webpack_exports__);
       });
       return combainTotal;
     },
+    totalReserve: function totalReserve(item) {
+      var total = 0;
+      $.map(item, function (value) {
+        total += value.r_qty ? parseFloat(value.r_qty) : 0;
+      });
+      return total;
+    },
+    totalDiviation: function totalDiviation(item) {
+      var total = 0;
+      $.map(item, function (value) {
+        total += value.d_qty ? parseFloat(value.d_qty) : 0;
+      });
+
+      if (parseFloat(total) < 0) {
+        return '<p class="red-bold">' + Math.abs(total) + '</p>';
+      } else {
+        return '<p>' + total + '</p>';
+      }
+    },
     totalCapacity: function totalCapacity(item) {
       var totalCapacity = 0;
 
@@ -55839,13 +55904,28 @@ __webpack_require__.r(__webpack_exports__);
     },
     showOrderDetailsReportModal: function showOrderDetailsReportModal(unit, buyer_ids) {
       var month_year = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
-      console.log(unit, buyer_ids, month_year);
+      // console.log(unit,buyer_ids,month_year);
       this.order_details_search_params = {
         unit: unit,
         buyer: buyer_ids,
         month_year: month_year
       };
       this.orderDetailsModal = true;
+    },
+    showReservationReportModal: function showReservationReportModal(unit, buyer_ids) {
+      var _this2 = this;
+
+      var month_year = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
+      // console.log(unit,buyer_ids,month_year);
+      this.reservationModal = false;
+      this.reservation_search_params = {
+        unit: unit,
+        buyer: buyer_ids,
+        month_year: month_year
+      };
+      setTimeout(function () {
+        return _this2.reservationModal = true;
+      }, 400);
     },
     showOrderDetailsReportData: function showOrderDetailsReportData(unit, unitData) {
       var month_year = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : null;
@@ -55875,7 +55955,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     capacityUtilised: function capacityUtilised(yearmonth) {
       var _this$resultData$tota,
-          _this2 = this;
+          _this3 = this;
 
       var capacity_utilised = 0;
       var total_capacity = (_this$resultData$tota = this.resultData.total_capacity.quantity) !== null && _this$resultData$tota !== void 0 ? _this$resultData$tota : 0;
@@ -55884,10 +55964,10 @@ __webpack_require__.r(__webpack_exports__);
         var yermon = this.yrmn(yearmonth);
         var total_buy_order_placed = 0;
         Object.values(this.resultData.buyers).forEach(function (val) {
-          if (typeof _this2.resultData.order[yermon] !== "undefined") {
-            var _this2$resultData$ord;
+          if (typeof _this3.resultData.order[yermon] !== "undefined") {
+            var _this3$resultData$ord;
 
-            var buy_order = typeof _this2.resultData.order[yermon][val] !== "undefined" ? (_this2$resultData$ord = _this2.resultData.order[yermon][val].order_qty) !== null && _this2$resultData$ord !== void 0 ? _this2$resultData$ord : 0 : 0;
+            var buy_order = typeof _this3.resultData.order[yermon][val] !== "undefined" ? (_this3$resultData$ord = _this3.resultData.order[yermon][val].order_qty) !== null && _this3$resultData$ord !== void 0 ? _this3$resultData$ord : 0 : 0;
             total_buy_order_placed += parseInt(buy_order);
           }
         });
@@ -55909,15 +55989,15 @@ __webpack_require__.r(__webpack_exports__);
       return buy_order;
     },
     totalBuyOrder: function totalBuyOrder(yearmonth) {
-      var _this3 = this;
+      var _this4 = this;
 
       var yermon = this.yrmn(yearmonth);
       var total_buy_order = 0;
       Object.values(this.resultData.buyers).forEach(function (val) {
-        if (typeof _this3.resultData.order[yermon] !== "undefined") {
-          var _this3$resultData$ord;
+        if (typeof _this4.resultData.order[yermon] !== "undefined") {
+          var _this4$resultData$ord;
 
-          var buy_order = typeof _this3.resultData.order[yermon][val] !== "undefined" ? (_this3$resultData$ord = _this3.resultData.order[yermon][val].order_qty) !== null && _this3$resultData$ord !== void 0 ? _this3$resultData$ord : 0 : 0;
+          var buy_order = typeof _this4.resultData.order[yermon][val] !== "undefined" ? (_this4$resultData$ord = _this4.resultData.order[yermon][val].order_qty) !== null && _this4$resultData$ord !== void 0 ? _this4$resultData$ord : 0 : 0;
           total_buy_order += parseInt(buy_order);
         }
       });
@@ -56063,7 +56143,7 @@ __webpack_require__.r(__webpack_exports__);
       return false;
     },
     showTrafficLightReport: function showTrafficLightReport(item) {
-      var _this4 = this;
+      var _this5 = this;
 
       // console.log(item);
       var stl_id = "";
@@ -56085,12 +56165,12 @@ __webpack_require__.r(__webpack_exports__);
         tna_buyer: this.fields.tna_buyer,
         tna_template: this.fields.tna_template
       }).then(function (response) {
-        _this4.tnaData = response.data;
-        _this4.tnaReportType = _this4.fields.tna_type;
-        _this4.trafficLightModal = true;
+        _this5.tnaData = response.data;
+        _this5.tnaReportType = _this5.fields.tna_type;
+        _this5.trafficLightModal = true;
       })["catch"](function (error) {
         console.log(error);
-        _this4.errors = true;
+        _this5.errors = true;
       });
     },
     tnaAction: function tnaAction(data) {
@@ -56100,7 +56180,7 @@ __webpack_require__.r(__webpack_exports__);
       this.tnaActionData = data;
     },
     storeActionData: function storeActionData(data) {
-      var _this5 = this;
+      var _this6 = this;
 
       var flag = false;
 
@@ -56133,17 +56213,17 @@ __webpack_require__.r(__webpack_exports__);
           $.notify(response.data.msg, response.data.status);
 
           if (response.data.status === "success") {
-            _this5.reportPreview();
+            _this6.reportPreview();
 
             if (data.destination === 2) {
-              _this5.showTrafficLightReport(data);
+              _this6.showTrafficLightReport(data);
             }
 
-            _this5.TnaActionFormModal = false;
+            _this6.TnaActionFormModal = false;
           }
         })["catch"](function (error) {
           console.log(error);
-          _this5.errors = true;
+          _this6.errors = true;
         });
       }
     },
@@ -56179,6 +56259,146 @@ __webpack_require__.r(__webpack_exports__);
   mounted: function mounted() {
     this.loader = true;
     this.reportPreview();
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "ReservationModal",
+  props: ["params"],
+  data: function data() {
+    return {
+      url: window.location.origin,
+      loader: true,
+      resultData: [],
+      searchValue: "",
+      total_res: 0,
+      buyer: "",
+      yearmonth: "",
+      fields: {
+        buyer: [],
+        unit: "",
+        month_year: "",
+        excel: ""
+      },
+      urldata: ""
+    };
+  },
+  methods: {
+    loadResponse: function loadResponse() {
+      var _this = this;
+
+      axios.get(this.url + '/merch/filter-wise-reservation', {
+        params: this.params
+      }).then(function (response) {
+        if (response.data.type === 'success') {
+          _this.resultData = response.data.value;
+          _this.total_res = response.data.totalResQty;
+        } else {
+          $.notify(response.data.message, response.data.type);
+        }
+
+        setTimeout(function () {
+          return _this.loader = false;
+        }, 200);
+      })["catch"](function (error) {
+        console.log(error);
+        _this.errors = true;
+      });
+    }
+  },
+  mounted: function mounted() {
+    $("#right_modal_common").modal('show');
+    this.loadResponse();
   }
 });
 
@@ -97103,7 +97323,26 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n    background: white;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n        border: none;\n}\n.hidden-print[data-v-0c6d8adf]{display: none !important;}\n}\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf]{\n    cursor: pointer;\n}\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-0c6d8adf] {\n    border: none;\n    background: white;\n}\n.total[data-v-0c6d8adf] {\n    background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-0c6d8adf] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-0c6d8adf] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-0c6d8adf] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-0c6d8adf] {\n    padding-top: 4px;\n}\n.table-warning[data-v-0c6d8adf] {\n    background-color: #fff271;\n}\n.table-danger[data-v-0c6d8adf] {\n    background-color: #ff7775;\n}\n.table-success[data-v-0c6d8adf] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-0c6d8adf] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-0c6d8adf] {\n        background: yellow;\n}\n.delivery_date[data-v-0c6d8adf] {\n        width: 100px !important;\n}\n.empty-cell[data-v-0c6d8adf] {\n        border: none;\n}\n.hidden-print[data-v-0c6d8adf]{display: none !important;}\n}\n.text-block[data-v-0c6d8adf] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-0c6d8adf] {\n    width: 200px;\n}\n.bg-yellow[data-v-0c6d8adf] {\n    background: yellow;\n}\n.modal[data-v-0c6d8adf] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-0c6d8adf] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-0c6d8adf] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.cursor-pointer[data-v-0c6d8adf]{\n    cursor: pointer;\n}\n.line-height-15[data-v-0c6d8adf]{\n    line-height: 15px;\n}\n.bt-1[data-v-0c6d8adf]{\n    border-top: 1px solid #ccc;\n}\n.min-width-td[data-v-0c6d8adf]{\n    min-width: 50px;\n    display: block;\n}\n.td-fields-text[data-v-0c6d8adf]{\n    padding: 3px 4px !important;\n}\n.table-customization[data-v-0c6d8adf]{\n    color: #fff;\n    background: linear-gradient(to right,#089bab 0,#0db5c8 100%);\n}\n.red-bold[data-v-0c6d8adf]{\n    color: red;\n    font-weight: bold;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css&":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-f4d99ca8] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\n.icon-input[data-v-f4d99ca8] {\n  margin-bottom: 10px;\n  position: relative;\n  top: 0px;\n  left: 574px;\n}\n.icon-input i[data-v-f4d99ca8] {\n  position: absolute;\n  top: 0;\n  right: 0px;\n  width: 30px;\n  height: 35px;\n  background: #0796a5;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  border-radius: 0 6px 6px 0;\n  color: white;\n}\n", ""]);
 
 // exports
 
@@ -156037,6 +156276,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Report.vue?vue&type=style&index=0&id=0c6d8adf&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/Report.vue?vue&type=style&index=0&id=0c6d8adf&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css&":
+/*!****************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css& ***!
+  \****************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -262989,7 +263258,7 @@ var render = function () {
                         _c(
                           "div",
                           {
-                            staticClass: "panel-body",
+                            staticClass: "panel-body table-responsive",
                             attrs: { id: "report-section" },
                           },
                           [
@@ -263109,7 +263378,7 @@ var render = function () {
                               "table",
                               {
                                 staticClass:
-                                  "table table-bordered table-hover table-head",
+                                  "table table-bordered table-hover table-head w-100 ",
                                 staticStyle: {
                                   width: "100%",
                                   border: "1px solid #fff !important",
@@ -263132,7 +263401,7 @@ var render = function () {
                                             "th",
                                             {
                                               staticClass:
-                                                "table-success text-left",
+                                                "table-customization text-left",
                                               attrs: { width: "15%" },
                                             },
                                             [
@@ -263157,7 +263426,8 @@ var render = function () {
                                                 {
                                                   key: mkey,
                                                   staticClass:
-                                                    "table-success cursor-pointer",
+                                                    "table-customization cursor-pointer p-0 line-height-15",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263169,11 +263439,9 @@ var render = function () {
                                                   },
                                                 },
                                                 [
-                                                  _vm._v(
-                                                    "\n                                        " +
-                                                      _vm._s(m) +
-                                                      "\n                                    "
-                                                  ),
+                                                  _c("p", [_vm._v(_vm._s(m))]),
+                                                  _vm._v(" "),
+                                                  _vm._m(2, true),
                                                 ]
                                               )
                                             }
@@ -263188,7 +263456,7 @@ var render = function () {
                                             "th",
                                             {
                                               staticClass:
-                                                "table-success cursor-pointer",
+                                                "table-customization cursor-pointer",
                                               attrs: { width: "15%" },
                                               on: {
                                                 click: function ($event) {
@@ -263201,7 +263469,7 @@ var render = function () {
                                             },
                                             [
                                               _vm._v(
-                                                "\n                                        Total / 6 Months\n                                    "
+                                                "\n                                        Total\n                                    "
                                               ),
                                             ]
                                           ),
@@ -263228,29 +263496,100 @@ var render = function () {
                                             }),
                                             _vm._v(" "),
                                             _vm._l(d, function (bm, bmkey) {
-                                              return _c(
-                                                "td",
-                                                {
-                                                  key: bmkey,
-                                                  staticClass: "cursor-pointer",
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportModal(
-                                                        u,
-                                                        [bm.b_id],
-                                                        bm.month
-                                                      )
+                                              return [
+                                                _c(
+                                                  "td",
+                                                  {
+                                                    staticClass:
+                                                      "cursor-pointer td-fields-text",
+                                                    on: {
+                                                      click: function ($event) {
+                                                        return _vm.showReservationReportModal(
+                                                          u,
+                                                          [bm.b_id],
+                                                          bm.month
+                                                        )
+                                                      },
                                                     },
                                                   },
-                                                },
-                                                [
-                                                  _vm._v(
-                                                    "\n\n                                        " +
-                                                      _vm._s(bm.o_qty) +
-                                                      "\n                                    "
-                                                  ),
-                                                ]
-                                              )
+                                                  [
+                                                    _c(
+                                                      "a",
+                                                      {
+                                                        staticClass:
+                                                          "min-width-td",
+                                                      },
+                                                      [_vm._v(_vm._s(bm.r_qty))]
+                                                    ),
+                                                  ]
+                                                ),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "td",
+                                                  {
+                                                    staticClass:
+                                                      "cursor-pointer td-fields-text",
+                                                    on: {
+                                                      click: function ($event) {
+                                                        return _vm.showOrderDetailsReportModal(
+                                                          u,
+                                                          [bm.b_id],
+                                                          bm.month
+                                                        )
+                                                      },
+                                                    },
+                                                  },
+                                                  [
+                                                    _c(
+                                                      "a",
+                                                      {
+                                                        staticClass:
+                                                          "min-width-td",
+                                                      },
+                                                      [_vm._v(_vm._s(bm.o_qty))]
+                                                    ),
+                                                  ]
+                                                ),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "td",
+                                                  {
+                                                    staticClass:
+                                                      "cursor-pointer td-fields-text",
+                                                  },
+                                                  [
+                                                    bm.d_qty < 0
+                                                      ? _c(
+                                                          "p",
+                                                          {
+                                                            staticClass:
+                                                              "min-width-td red-bold",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                Math.abs(
+                                                                  bm.d_qty
+                                                                )
+                                                              )
+                                                            ),
+                                                          ]
+                                                        )
+                                                      : _c(
+                                                          "p",
+                                                          {
+                                                            staticClass:
+                                                              "min-width-td",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              _vm._s(bm.d_qty)
+                                                            ),
+                                                          ]
+                                                        ),
+                                                  ]
+                                                ),
+                                              ]
                                             }),
                                             _vm._v(" "),
                                             _c("td", {
@@ -263291,13 +263630,13 @@ var render = function () {
                                         "tr",
                                         {
                                           staticClass:
-                                            "table-warning text-center",
+                                            "table-success text-center",
                                         },
                                         [
                                           _c(
                                             "td",
                                             { staticClass: "text-left" },
-                                            [_vm._v("TOTAL PLACED")]
+                                            [_vm._v("PLACED")]
                                           ),
                                           _vm._v(" "),
                                           _c("td", {
@@ -263312,6 +263651,7 @@ var render = function () {
                                                 {
                                                   key: mkey,
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263366,7 +263706,234 @@ var render = function () {
                                       _c(
                                         "tr",
                                         {
-                                          staticClass: "text-center table-info",
+                                          staticClass:
+                                            "table-primary text-center",
+                                        },
+                                        [
+                                          _c(
+                                            "td",
+                                            {
+                                              staticClass:
+                                                "text-left uppercase",
+                                            },
+                                            [_vm._v("Reservation")]
+                                          ),
+                                          _vm._v(" "),
+                                          _c("td", {
+                                            staticClass: "empty-cell",
+                                          }),
+                                          _vm._v(" "),
+                                          _vm._l(
+                                            _vm.resultData.months,
+                                            function (m, mkey) {
+                                              return _c(
+                                                "td",
+                                                {
+                                                  key: mkey,
+                                                  staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showReservationReportModal(
+                                                        u,
+                                                        [],
+                                                        m
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _c(
+                                                    "a",
+                                                    {
+                                                      staticClass:
+                                                        "cursor-pointer font-weight-bold",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.resultData
+                                                            .reserveNdevi[u][m]
+                                                            ? _vm.resultData
+                                                                .reserveNdevi[
+                                                                u
+                                                              ][m].r_qty
+                                                            : 0
+                                                        )
+                                                      ),
+                                                    ]
+                                                  ),
+                                                ]
+                                              )
+                                            }
+                                          ),
+                                          _vm._v(" "),
+                                          _c("td", {
+                                            staticClass: "empty-cell",
+                                          }),
+                                          _vm._v(" "),
+                                          _c("td", {
+                                            staticClass: "cursor-pointer",
+                                            domProps: {
+                                              innerHTML: _vm._s(
+                                                _vm.totalReserve(
+                                                  _vm.resultData.reserveNdevi[u]
+                                                )
+                                              ),
+                                            },
+                                          }),
+                                        ],
+                                        2
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "tr",
+                                        {
+                                          staticClass:
+                                            "table-warning text-center",
+                                        },
+                                        [
+                                          _c(
+                                            "td",
+                                            {
+                                              staticClass:
+                                                "text-left uppercase",
+                                            },
+                                            [_vm._v("Deviation")]
+                                          ),
+                                          _vm._v(" "),
+                                          _c("td", {
+                                            staticClass: "empty-cell",
+                                          }),
+                                          _vm._v(" "),
+                                          _vm._l(
+                                            _vm.resultData.months,
+                                            function (m, mkey) {
+                                              return _c(
+                                                "td",
+                                                {
+                                                  key: mkey,
+                                                  staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
+                                                },
+                                                [
+                                                  parseInt(
+                                                    _vm.resultData.reserveNdevi[
+                                                      u
+                                                    ][m]
+                                                      ? _vm.resultData
+                                                          .reserveNdevi[u][m]
+                                                          .d_qty
+                                                      : 0
+                                                  ) < 0
+                                                    ? _c(
+                                                        "p",
+                                                        {
+                                                          staticClass:
+                                                            "red-bold",
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            " " +
+                                                              _vm._s(
+                                                                Math.abs(
+                                                                  _vm.resultData
+                                                                    .reserveNdevi[
+                                                                    u
+                                                                  ][m]
+                                                                    ? _vm
+                                                                        .resultData
+                                                                        .reserveNdevi[
+                                                                        u
+                                                                      ][m].d_qty
+                                                                    : 0
+                                                                )
+                                                              ) +
+                                                              " "
+                                                          ),
+                                                        ]
+                                                      )
+                                                    : _c("p", [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            _vm.resultData
+                                                              .reserveNdevi[u][
+                                                              m
+                                                            ]
+                                                              ? _vm.resultData
+                                                                  .reserveNdevi[
+                                                                  u
+                                                                ][m].d_qty
+                                                              : 0
+                                                          )
+                                                        ),
+                                                      ]),
+                                                ]
+                                              )
+                                            }
+                                          ),
+                                          _vm._v(" "),
+                                          _c("td", {
+                                            staticClass: "empty-cell",
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "td",
+                                            { staticClass: "cursor-pointer" },
+                                            [
+                                              parseInt(
+                                                _vm.resultData.reserveNdeviSum[
+                                                  u
+                                                ]
+                                                  ? _vm.resultData
+                                                      .reserveNdeviSum[u]
+                                                  : 0
+                                              ) < 0
+                                                ? _c(
+                                                    "p",
+                                                    { staticClass: "red-bold" },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          Math.abs(
+                                                            _vm.resultData
+                                                              .reserveNdeviSum[
+                                                              u
+                                                            ]
+                                                              ? _vm.resultData
+                                                                  .reserveNdeviSum[
+                                                                  u
+                                                                ]
+                                                              : 0
+                                                          )
+                                                        )
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _c("p", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        _vm.resultData
+                                                          .reserveNdeviSum[u]
+                                                          ? _vm.resultData
+                                                              .reserveNdeviSum[
+                                                              u
+                                                            ]
+                                                          : 0
+                                                      )
+                                                    ),
+                                                  ]),
+                                            ]
+                                          ),
+                                        ],
+                                        2
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "tr",
+                                        {
+                                          staticClass:
+                                            "text-center table-secondary",
                                         },
                                         [
                                           _c(
@@ -263374,7 +263941,7 @@ var render = function () {
                                             { staticClass: "text-left" },
                                             [
                                               _vm._v(
-                                                "\n                                        TOTAL CAPACITY\n                                    "
+                                                "\n                                        CAPACITY\n                                    "
                                               ),
                                             ]
                                           ),
@@ -263388,6 +263955,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263414,6 +263982,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263432,6 +264001,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263458,6 +264028,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263476,6 +264047,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263502,6 +264074,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263520,6 +264093,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263546,6 +264120,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263564,6 +264139,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263590,6 +264166,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263608,6 +264185,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263634,6 +264212,7 @@ var render = function () {
                                                 "td",
                                                 {
                                                   staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
                                                   on: {
                                                     click: function ($event) {
                                                       return _vm.showOrderDetailsReportData(
@@ -263673,86 +264252,7 @@ var render = function () {
                                         ]
                                       ),
                                       _vm._v(" "),
-                                      _c(
-                                        "tr",
-                                        {
-                                          staticClass:
-                                            "text-center text-dark table-yellow bg-yellow",
-                                        },
-                                        [
-                                          _c(
-                                            "td",
-                                            { staticClass: "text-left" },
-                                            [
-                                              _vm._v(
-                                                "\n                                        CAPACITY UTILISED\n                                    "
-                                              ),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _c("td", {
-                                            staticClass: "empty-cell",
-                                          }),
-                                          _vm._v(" "),
-                                          _vm._l(
-                                            _vm.resultData.months,
-                                            function (m, mkey) {
-                                              return _c(
-                                                "td",
-                                                {
-                                                  key: mkey,
-                                                  staticClass: "cursor-pointer",
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        m
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [
-                                                  _vm._v(
-                                                    "\n                                        " +
-                                                      _vm._s(
-                                                        _vm.resultData
-                                                          .capUtilize[u][m][
-                                                          "capUtz"
-                                                        ]
-                                                      ) +
-                                                      "\n                                        %\n                                    "
-                                                  ),
-                                                ]
-                                              )
-                                            }
-                                          ),
-                                          _vm._v(" "),
-                                          _c("td", {
-                                            staticClass: "empty-cell",
-                                          }),
-                                          _vm._v(" "),
-                                          _c("td", {
-                                            staticClass: "cursor-pointer",
-                                            domProps: {
-                                              innerHTML: _vm._s(
-                                                _vm.totalUtlpercentage(u)
-                                              ),
-                                            },
-                                            on: {
-                                              click: function ($event) {
-                                                return _vm.showOrderDetailsReportData(
-                                                  u,
-                                                  unitData
-                                                )
-                                              },
-                                            },
-                                          }),
-                                        ],
-                                        2
-                                      ),
-                                      _vm._v(" "),
-                                      _c("tr", [_vm._m(2, true)]),
+                                      _c("tr", [_vm._m(3, true)]),
                                     ]
                                   }
                                 ),
@@ -263769,7 +264269,7 @@ var render = function () {
         : _vm.fields.report_type === "load_vs_capacity"
         ? _c("div", [
             _vm.loader
-              ? _c("div", { staticClass: "row" }, [_vm._m(3)])
+              ? _c("div", { staticClass: "row" }, [_vm._m(4)])
               : _c("div", { staticClass: "row" }, [
                   _c(
                     "div",
@@ -263966,7 +264466,7 @@ var render = function () {
                                                 },
                                               }),
                                               _vm._v(" "),
-                                              _vm._m(4),
+                                              _vm._m(5),
                                             ]
                                           ),
                                           _vm._v(" "),
@@ -264054,13 +264554,13 @@ var render = function () {
                                           }
                                         ),
                                         _vm._v(" "),
-                                        _vm._m(5),
-                                        _vm._v(" "),
                                         _vm._m(6),
                                         _vm._v(" "),
                                         _vm._m(7),
                                         _vm._v(" "),
                                         _vm._m(8),
+                                        _vm._v(" "),
+                                        _vm._m(9),
                                       ],
                                       2
                                     ),
@@ -264493,7 +264993,7 @@ var render = function () {
         : _vm.fields.report_type === "sample"
         ? _c("div", [
             _vm.loader
-              ? _c("div", { staticClass: "row" }, [_vm._m(9)])
+              ? _c("div", { staticClass: "row" }, [_vm._m(10)])
               : _c("div", { staticClass: "row" }, [
                   _c(
                     "div",
@@ -264627,7 +265127,7 @@ var render = function () {
         : _vm.fields.report_type === "order_po_details"
         ? _c("div", [
             _vm.loader
-              ? _c("div", { staticClass: "row" }, [_vm._m(10)])
+              ? _c("div", { staticClass: "row" }, [_vm._m(11)])
               : _c("div", { staticClass: "row" }, [
                   _c(
                     "div",
@@ -264885,13 +265385,13 @@ var render = function () {
                                     attrs: { border: "1", cellpadding: "5" },
                                   },
                                   [
-                                    _vm._m(11),
+                                    _vm._m(12),
                                     _vm._v(" "),
                                     _c(
                                       "tbody",
                                       [
                                         _vm.resultData.length === 0
-                                          ? _c("tr", [_vm._m(12)])
+                                          ? _c("tr", [_vm._m(13)])
                                           : [
                                               _vm._l(
                                                 _vm.resultData,
@@ -265686,7 +266186,7 @@ var render = function () {
         : _vm.fields.report_type === "tna"
         ? _c("div", [
             _vm.loader
-              ? _c("div", { staticClass: "row" }, [_vm._m(13)])
+              ? _c("div", { staticClass: "row" }, [_vm._m(14)])
               : _c("div", { staticClass: "row" }, [
                   _c(
                     "div",
@@ -265876,7 +266376,7 @@ var render = function () {
                                             [
                                               _vm.resultData.length === 0 &&
                                               _vm.fields.tna_type === "Style"
-                                                ? _c("tr", [_vm._m(14)])
+                                                ? _c("tr", [_vm._m(15)])
                                                 : _vm._l(
                                                     _vm.resultData,
                                                     function (item, index) {
@@ -266048,14 +266548,14 @@ var render = function () {
                                     _vm._v(" "),
                                     _vm.fields.tna_type === "Order"
                                       ? [
-                                          _vm._m(15),
+                                          _vm._m(16),
                                           _vm._v(" "),
                                           _c(
                                             "tbody",
                                             [
                                               _vm.resultData.length === 0 &&
                                               _vm.fields.tna_type === "Order"
-                                                ? _c("tr", [_vm._m(16)])
+                                                ? _c("tr", [_vm._m(17)])
                                                 : _vm._l(
                                                     _vm.resultData,
                                                     function (item, index) {
@@ -266280,7 +266780,7 @@ var render = function () {
           ])
         : _c("div", [
             _vm.loader
-              ? _c("div", { staticClass: "row" }, [_vm._m(17)])
+              ? _c("div", { staticClass: "row" }, [_vm._m(18)])
               : _c("div", { staticClass: "row" }, [
                   _vm.availableColumnSection
                     ? _c(
@@ -266308,7 +266808,7 @@ var render = function () {
                                       "form-group mb-2 report-section-fixed",
                                   },
                                   [
-                                    _vm._m(18),
+                                    _vm._m(19),
                                     _vm._v(" "),
                                     _c("hr", { staticClass: "mt-2" }),
                                     _vm._v(" "),
@@ -266467,7 +266967,7 @@ var render = function () {
                                       [_c("i", { staticClass: "las la-bars" })]
                                     ),
                                     _vm._v(" "),
-                                    _vm._m(19),
+                                    _vm._m(20),
                                     _vm._v(" "),
                                     _c(
                                       "a",
@@ -267214,6 +267714,17 @@ var render = function () {
             },
           })
         : _vm._e(),
+      _vm._v(" "),
+      _vm.reservationModal
+        ? _c("ReservationModal", {
+            attrs: { params: _vm.reservation_search_params },
+            on: {
+              hideModal: function ($event) {
+                _vm.reservationModal = false
+              },
+            },
+          })
+        : _vm._e(),
     ],
     1
   )
@@ -267272,6 +267783,24 @@ var staticRenderFns = [
             ]),
           ]),
         ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "row" }, [
+      _c("div", { staticClass: "col-sm-4" }, [
+        _c("span", { staticClass: "f-9 text-center " }, [_vm._v("Res")]),
+      ]),
+      _vm._v(" "),
+      _c("div", { staticClass: "col-sm-4 " }, [
+        _c("span", { staticClass: "f-9 text-center" }, [_vm._v("Order")]),
+      ]),
+      _vm._v(" "),
+      _c("div", { staticClass: "col-sm-4" }, [
+        _c("span", { staticClass: "f-9 text-center" }, [_vm._v("Diff")]),
       ]),
     ])
   },
@@ -267650,6 +268179,401 @@ var staticRenderFns = [
       },
       [_c("i", { staticClass: "las la-print" })]
     )
+  },
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=template&id=f4d99ca8&scoped=true&":
+/*!*********************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=template&id=f4d99ca8&scoped=true& ***!
+  \*********************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c("div", [
+    _c(
+      "div",
+      {
+        staticClass: "modal right fade",
+        attrs: {
+          id: "right_modal_common",
+          tabindex: "-1",
+          role: "dialog",
+          "aria-labelledby": "right_modal_common",
+        },
+      },
+      [
+        _c(
+          "div",
+          {
+            staticClass: "modal-dialog modal-lg right-modal-width",
+            attrs: { role: "document" },
+          },
+          [
+            _c("div", { staticClass: "modal-content" }, [
+              _c("div", { staticClass: "modal-header" }, [
+                _c(
+                  "a",
+                  {
+                    staticClass: "view prev_btn-job",
+                    attrs: {
+                      "data-toggle": "tooltip",
+                      "data-dismiss": "modal",
+                      "data-placement": "top",
+                      title: "",
+                      "data-original-title": "Back to Report",
+                    },
+                    on: {
+                      click: function ($event) {
+                        return _vm.$emit("hideModal", "")
+                      },
+                    },
+                  },
+                  [_c("i", { staticClass: "las la-chevron-left" })]
+                ),
+                _vm._v(" "),
+                _c(
+                  "h5",
+                  {
+                    staticClass:
+                      "modal-title right-modal-title text-center capitalize",
+                    attrs: { id: "modal-title-common" },
+                  },
+                  [_vm._v(" Reservation List ")]
+                ),
+                _vm._v(" "),
+                _c(
+                  "button",
+                  {
+                    staticClass: "close",
+                    attrs: {
+                      type: "button",
+                      "data-dismiss": "modal",
+                      "aria-label": "Close",
+                    },
+                    on: {
+                      click: function ($event) {
+                        return _vm.$emit("hideModal", "")
+                      },
+                    },
+                  },
+                  [
+                    _c("span", { attrs: { "aria-hidden": "true" } }, [
+                      _vm._v("×"),
+                    ]),
+                  ]
+                ),
+              ]),
+              _vm._v(" "),
+              _c(
+                "div",
+                {
+                  staticClass: "modal-body",
+                  staticStyle: { "padding-top": "0" },
+                },
+                [
+                  _c("div", { staticClass: "col-12 h-min-400" }, [
+                    _c(
+                      "div",
+                      {
+                        staticClass: "modal-content-result",
+                        attrs: { id: "content-result-common" },
+                      },
+                      [
+                        _vm.loader
+                          ? _c("div", { staticClass: "animationLoading" }, [
+                              _vm._m(0),
+                              _c("div", { attrs: { id: "four" } }),
+                              _c("div", { attrs: { id: "five" } }),
+                              _c("div", { attrs: { id: "six" } }),
+                            ])
+                          : _c("div", { staticClass: "item_section" }, [
+                              _c("div", { staticClass: "panel" }, [
+                                _c("div", { staticClass: "panel-body" }, [
+                                  _c(
+                                    "div",
+                                    { staticClass: "head text-center" },
+                                    [
+                                      _c("h4", [
+                                        _vm._v("Capacity Reservation Report"),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("h5", [
+                                        _vm._v(
+                                          "Total Reservation Qty: " +
+                                            _vm._s(_vm.total_res)
+                                        ),
+                                      ]),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "table",
+                                    {
+                                      staticClass:
+                                        "table table-bordered table-hover table-fixed table-head table-quick",
+                                      attrs: { id: "itemList" },
+                                    },
+                                    [
+                                      _vm._m(1),
+                                      _vm._v(" "),
+                                      _c(
+                                        "tbody",
+                                        { staticClass: "xyz-body" },
+                                        _vm._l(
+                                          _vm.resultData,
+                                          function (item, f) {
+                                            return parseFloat(_vm.total_res) > 0
+                                              ? _c("tr", { key: f }, [
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "text-center",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(f + 1) +
+                                                          " "
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "text-center",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.unit_name
+                                                          ) +
+                                                          " "
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "text-center",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.buyer_name
+                                                          ) +
+                                                          " "
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "text-center",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.month_year
+                                                          ) +
+                                                          " "
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "text-center",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.prod_type_name
+                                                          ) +
+                                                          " "
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "text-center",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(item.res_sah) +
+                                                          " "
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "text-center",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.res_quantity
+                                                          ) +
+                                                          " "
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "text-center",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(item.ordered) +
+                                                          " "
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "text-center",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(item.balance) +
+                                                          " "
+                                                      ),
+                                                    ]
+                                                  ),
+                                                ])
+                                              : _c("tr", [
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "text-center",
+                                                      attrs: { colspan: "9" },
+                                                    },
+                                                    [_vm._v(" No data found! ")]
+                                                  ),
+                                                ])
+                                          }
+                                        ),
+                                        0
+                                      ),
+                                    ]
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                      ]
+                    ),
+                  ]),
+                ]
+              ),
+              _vm._v(" "),
+              _c("div", { staticClass: "modal-footer" }, [
+                _c("div", { staticClass: "inner_buttons" }, [
+                  _c(
+                    "a",
+                    {
+                      staticClass: " prev_btn btn btn-outline-danger btn-sm",
+                      attrs: {
+                        "data-toggle": "tooltip",
+                        "data-dismiss": "modal",
+                      },
+                      on: {
+                        click: function ($event) {
+                          return _vm.$emit("hideModal", "")
+                        },
+                      },
+                    },
+                    [
+                      _c("i", { staticClass: "las la-times" }),
+                      _vm._v(" Close "),
+                    ]
+                  ),
+                ]),
+              ]),
+            ]),
+          ]
+        ),
+      ]
+    ),
+  ])
+}
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { attrs: { id: "container-loader" } }, [
+      _c("div", { attrs: { id: "one" } }),
+      _c("div", { attrs: { id: "two" } }),
+      _c("div", { attrs: { id: "three" } }),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", { staticClass: "text-center active" }, [
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("SL ")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("Unit ")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("Buyer ")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("Month-Year ")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("Product Type")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("SAH")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("Projection")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("Confirmed")]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("Balance")]),
+      ]),
+    ])
   },
 ]
 render._withStripped = true
@@ -391405,6 +392329,93 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_template_id_0c6d8adf_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Report_vue_vue_type_template_id_0c6d8adf_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/ReservationModal.vue":
+/*!********************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/ReservationModal.vue ***!
+  \********************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _ReservationModal_vue_vue_type_template_id_f4d99ca8_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ReservationModal.vue?vue&type=template&id=f4d99ca8&scoped=true& */ "./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=template&id=f4d99ca8&scoped=true&");
+/* harmony import */ var _ReservationModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ReservationModal.vue?vue&type=script&lang=js& */ "./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _ReservationModal_vue_vue_type_style_index_0_id_f4d99ca8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css& */ "./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _ReservationModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _ReservationModal_vue_vue_type_template_id_f4d99ca8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _ReservationModal_vue_vue_type_template_id_f4d99ca8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "f4d99ca8",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Merch/reports/ReservationModal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=script&lang=js&":
+/*!*********************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=script&lang=js& ***!
+  \*********************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_ReservationModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./ReservationModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_ReservationModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css&":
+/*!*****************************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css& ***!
+  \*****************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ReservationModal_vue_vue_type_style_index_0_id_f4d99ca8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=style&index=0&id=f4d99ca8&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ReservationModal_vue_vue_type_style_index_0_id_f4d99ca8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ReservationModal_vue_vue_type_style_index_0_id_f4d99ca8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ReservationModal_vue_vue_type_style_index_0_id_f4d99ca8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ReservationModal_vue_vue_type_style_index_0_id_f4d99ca8_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=template&id=f4d99ca8&scoped=true&":
+/*!***************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=template&id=f4d99ca8&scoped=true& ***!
+  \***************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_ReservationModal_vue_vue_type_template_id_f4d99ca8_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./ReservationModal.vue?vue&type=template&id=f4d99ca8&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/ReservationModal.vue?vue&type=template&id=f4d99ca8&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_ReservationModal_vue_vue_type_template_id_f4d99ca8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_ReservationModal_vue_vue_type_template_id_f4d99ca8_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

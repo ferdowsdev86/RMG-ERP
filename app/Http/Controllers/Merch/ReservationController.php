@@ -384,4 +384,41 @@ class ReservationController extends Controller
             return 'error';
         }
     }
+
+    public function resFilter(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $unit = unit_by_id();
+            $buyer = buyer_by_id();
+            $productType = product_type_by_id();
+            $query = DB::table('mr_capacity_reservation')
+                ->select('id', 'b_id', 'hr_unit_id', 'res_month', 'res_year', 'res_quantity', 'res_sah', 'res_sewing_smv', 'prd_type_id');
+                if(isset($request->buyer)){
+                    $query->whereIn('b_id', $request->buyer);
+                }
+                
+            $getRes = $query->get();
+
+            $ordered = OrderEntry::getReservationWiseOrderQty();
+            $getRes = collect($getRes)->map(function($q)use($unit, $ordered, $productType, $buyer){
+                $q->month_year = date('M-Y', strtotime($q->res_year.'-'.$q->res_month.'-01'));
+                $q->buyer_name = $buyer[$q->b_id]->b_shortname??'';
+                $q->unit_name = $unit[$q->hr_unit_id]['hr_unit_short_name']??'';
+                $q->prod_type_name = $productType[$q->prd_type_id]->prd_type_name??'';
+                $q->ordered = $ordered[$q->id]->qty??0;
+                $q->balance = ($q->res_quantity - $q->ordered);
+                return $q;
+            });
+            $getRes = collect($getRes)->where('unit_name', $request->unit)->where('month_year', $request->month_year)->values();
+            $totalResQty = collect($getRes)->sum('res_quantity')??0;
+            $data['value'] = $getRes;
+            $data['totalResQty'] = $totalResQty;
+            $data['type'] = 'success';
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+            return response()->json($data);
+        }
+    }
 }

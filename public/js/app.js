@@ -42932,6 +42932,11 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SubCategory",
   data: function data() {
@@ -43213,6 +43218,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].expiry_date_background = response.data.value.expiry_date_background;
             _this2.filteredData[k].status = response.data.value.status;
             _this2.filteredData[k].remarks = response.data.value.remarks;
+            _this2.filteredData[k].file = response.data.value.file;
             _this2.dialog = false;
           }
 
@@ -99201,7 +99207,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-220f13bb] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-220f13bb] {\r\n    background: yellow;\n}\n.delivery_date[data-v-220f13bb] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-220f13bb] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-220f13bb] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-220f13bb] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-220f13bb] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-220f13bb] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-220f13bb] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-220f13bb] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-220f13bb] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-220f13bb] {\r\n        background: yellow;\n}\n.delivery_date[data-v-220f13bb] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-220f13bb] {\r\n        border: none;\n}\n}\n.text-block[data-v-220f13bb] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-220f13bb] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-220f13bb] {\r\n    background: yellow;\n}\n.modal[data-v-220f13bb] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-220f13bb] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-220f13bb] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.accordion-icon[data-v-220f13bb]{\r\n    position: absolute;\r\nleft: 10px;\r\ntop: 6px;\r\nfont-size: 15px;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-220f13bb] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-220f13bb] {\r\n    background: yellow;\n}\n.delivery_date[data-v-220f13bb] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-220f13bb] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-220f13bb] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-220f13bb] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-220f13bb] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-220f13bb] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-220f13bb] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-220f13bb] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-220f13bb] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-220f13bb] {\r\n        background: yellow;\n}\n.delivery_date[data-v-220f13bb] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-220f13bb] {\r\n        border: none;\n}\n}\n.text-block[data-v-220f13bb] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-220f13bb] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-220f13bb] {\r\n    background: yellow;\n}\n.modal[data-v-220f13bb] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-220f13bb] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-220f13bb] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.accordion-icon[data-v-220f13bb]{\r\n    position: absolute;\r\n    left: 10px;\r\n    top: 6px;\r\n    font-size: 15px;\n}\n.sticky-heading[data-v-220f13bb]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:0;\r\n    z-index: 999;\n}\n.sticky-heading-hide[data-v-220f13bb]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:0;\r\n    display: none;\n}\r\n", ""]);
 
 // exports
 
@@ -239508,7 +239514,7 @@ var render = function () {
                                   position: "absolute",
                                   top: "0",
                                   left: "0",
-                                  "z-index": "999",
+                                  "z-index": "9",
                                 },
                               },
                               [
@@ -239644,11 +239650,6 @@ var render = function () {
                                                         _c(
                                                           "td",
                                                           {
-                                                            style:
-                                                              parseInt(skey) !==
-                                                              0
-                                                                ? "padding-left:60px;"
-                                                                : "",
                                                             attrs: {
                                                               colspan: "6",
                                                             },
@@ -239657,16 +239658,9 @@ var render = function () {
                                                             _c("b", [
                                                               _vm._v(
                                                                 _vm._s(
-                                                                  parseInt(
-                                                                    skey
-                                                                  ) === 0
-                                                                    ? "Category: "
-                                                                    : ""
+                                                                  sub_category.name
                                                                 ) +
-                                                                  " " +
-                                                                  _vm._s(
-                                                                    sub_category.name
-                                                                  )
+                                                                  " - (Category)"
                                                               ),
                                                             ]),
                                                           ]
@@ -239674,28 +239668,39 @@ var render = function () {
                                                       ]
                                                     ),
                                                     _vm._v(" "),
-                                                    _c(
-                                                      "tr",
-                                                      {
-                                                        key:
-                                                          skey +
-                                                          "1" +
-                                                          unit.unit_name,
-                                                      },
-                                                      [
-                                                        _vm._m(3, true),
-                                                        _vm._v(" "),
-                                                        _vm._m(4, true),
-                                                        _vm._v(" "),
-                                                        _vm._m(5, true),
-                                                        _vm._v(" "),
-                                                        _vm._m(6, true),
-                                                        _vm._v(" "),
-                                                        _vm._m(7, true),
-                                                        _vm._v(" "),
-                                                        _vm._m(8, true),
-                                                      ]
-                                                    ),
+                                                    parseInt(skey) === 0
+                                                      ? _c(
+                                                          "tr",
+                                                          {
+                                                            key:
+                                                              skey +
+                                                              "1" +
+                                                              unit.unit_name,
+                                                            class:
+                                                              parseInt(skey) ===
+                                                              0
+                                                                ? "sticky-heading"
+                                                                : "sticky-heading-hide",
+                                                            staticStyle: {
+                                                              background:
+                                                                "rgb(229 223 223)",
+                                                            },
+                                                          },
+                                                          [
+                                                            _vm._m(3, true),
+                                                            _vm._v(" "),
+                                                            _vm._m(4, true),
+                                                            _vm._v(" "),
+                                                            _vm._m(5, true),
+                                                            _vm._v(" "),
+                                                            _vm._m(6, true),
+                                                            _vm._v(" "),
+                                                            _vm._m(7, true),
+                                                            _vm._v(" "),
+                                                            _vm._m(8, true),
+                                                          ]
+                                                        )
+                                                      : _vm._e(),
                                                     _vm._v(" "),
                                                     _vm._l(
                                                       sub_category.items,
@@ -240133,7 +240138,7 @@ var render = function () {
                                                                                                       [
                                                                                                         _vm._v(
                                                                                                           _vm._s(
-                                                                                                            dependency.department
+                                                                                                            ditem.department
                                                                                                           )
                                                                                                         ),
                                                                                                       ]
@@ -240438,7 +240443,7 @@ var render = function () {
                                                                                                       [
                                                                                                         _vm._v(
                                                                                                           _vm._s(
-                                                                                                            dependency.department
+                                                                                                            ditem.department
                                                                                                           )
                                                                                                         ),
                                                                                                       ]
@@ -241588,25 +241593,43 @@ var render = function () {
                                           ]
                                         ),
                                         _vm._v(" "),
-                                        _c(
-                                          "a",
-                                          {
-                                            staticClass:
-                                              "btn btn-xs text-white article-update btn-success hidden-print",
-                                            attrs: {
-                                              type: "button",
-                                              href:
-                                                "/compliance/master/master_file_download/" +
-                                                item.id,
-                                            },
-                                          },
-                                          [
-                                            _c("i", {
-                                              staticClass:
-                                                "ace-icon fa fa-download bigger-120",
-                                            }),
-                                          ]
-                                        ),
+                                        item.file
+                                          ? _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "btn btn-xs text-white article-update btn-success hidden-print",
+                                                attrs: {
+                                                  type: "button",
+                                                  href:
+                                                    "/compliance/master/master_file_download/" +
+                                                    item.id,
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "ace-icon fa fa-download bigger-120",
+                                                }),
+                                              ]
+                                            )
+                                          : _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "btn btn-xs text-white article-update btn-secondary hidden-print",
+                                                attrs: {
+                                                  type: "button",
+                                                  disabled: "",
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "ace-icon fa fa-download bigger-120",
+                                                }),
+                                              ]
+                                            ),
                                       ]
                                     },
                                   },

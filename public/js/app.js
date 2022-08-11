@@ -40696,6 +40696,13 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ComplianceItem",
   data: function data() {
@@ -40724,6 +40731,12 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: 'Sub Category',
         value: 'sub_category_name',
+        align: 'center',
+        filterable: true,
+        divider: true
+      }, {
+        text: 'Department',
+        value: 'department',
         align: 'center',
         filterable: true,
         divider: true
@@ -40829,7 +40842,8 @@ __webpack_require__.r(__webpack_exports__);
         name: '',
         description: '',
         is_transaction: 2,
-        dependencies: []
+        dependencies: [],
+        department: ''
       };
       this.errors = {};
       this.dialog = true;
@@ -40843,7 +40857,8 @@ __webpack_require__.r(__webpack_exports__);
         name: '',
         description: '',
         is_transaction: 2,
-        dependencies: []
+        dependencies: [],
+        department: ''
       };
       this.errors = {};
       this.fields.id = data.id;
@@ -40852,6 +40867,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.description = data.description;
       this.fields.is_transaction = parseInt(data.is_transaction);
       this.fields.dependencies = data.dependencies;
+      this.fields.department = data.department;
       this.fields.index = k;
       this.dialog = true;
       this.modalType = 'Edit';
@@ -40869,6 +40885,7 @@ __webpack_require__.r(__webpack_exports__);
             _this3.filteredData[k].description = response.data.value.description;
             _this3.filteredData[k].dependencies = response.data.value.dependencies;
             _this3.filteredData[k].is_transaction = response.data.value.is_transaction;
+            _this3.filteredData[k].department = response.data.value.department;
             _this3.dialog = false;
 
             _this3.item_list();
@@ -42051,8 +42068,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
-//
-//
 //
 //
 //
@@ -236807,6 +236822,67 @@ var render = function () {
                                       "form-group has-required has-float-label",
                                   },
                                   [
+                                    _c("input", {
+                                      directives: [
+                                        {
+                                          name: "model",
+                                          rawName: "v-model",
+                                          value: _vm.fields.department,
+                                          expression: "fields.department",
+                                        },
+                                      ],
+                                      staticClass: "form-control",
+                                      attrs: {
+                                        type: "text",
+                                        id: "department",
+                                        autocomplete: "off",
+                                      },
+                                      domProps: {
+                                        value: _vm.fields.department,
+                                      },
+                                      on: {
+                                        input: function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            _vm.fields,
+                                            "department",
+                                            $event.target.value
+                                          )
+                                        },
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "department" } },
+                                      [_vm._v("Department ")]
+                                    ),
+                                    _vm._v(" "),
+                                    _vm.errors.department
+                                      ? _c(
+                                          "small",
+                                          { staticClass: "text-danger" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(_vm.errors.department[0])
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("div", { staticClass: "col-md-12" }, [
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass:
+                                      "form-group has-required has-float-label",
+                                  },
+                                  [
                                     _c("v-select", {
                                       attrs: {
                                         options: _vm.is_transaction,
@@ -239415,76 +239491,94 @@ var render = function () {
                     },
                     [
                       _c("div", { staticClass: "headline" }, [
-                        _c("div", { staticClass: "row" }, [
-                          _c(
-                            "div",
-                            {
-                              staticClass: "col-md-12",
-                              staticStyle: { width: "100%", float: "left" },
-                            },
-                            [
-                              _c(
-                                "button",
-                                {
-                                  staticClass:
-                                    "btn btn-sm btn-primary hidden-print",
-                                  staticStyle: { "font-size": "14px" },
-                                  attrs: {
-                                    type: "button",
-                                    "data-toggle": "tooltip",
-                                    "data-placement": "top",
-                                    title: "",
-                                    "data-original-title": "Print Report",
-                                  },
-                                  on: {
-                                    click: function ($event) {
-                                      return _vm.printReport()
+                        _c(
+                          "div",
+                          {
+                            staticClass: "row",
+                            staticStyle: { position: "relative" },
+                          },
+                          [
+                            _c(
+                              "div",
+                              {
+                                staticClass: "col-md-3 hidden-print",
+                                staticStyle: {
+                                  width: "100%",
+                                  float: "left",
+                                  position: "absolute",
+                                  top: "0",
+                                  left: "0",
+                                  "z-index": "999",
+                                },
+                              },
+                              [
+                                _c(
+                                  "button",
+                                  {
+                                    staticClass:
+                                      "btn btn-sm btn-primary hidden-print",
+                                    staticStyle: { "font-size": "14px" },
+                                    attrs: {
+                                      type: "button",
+                                      "data-toggle": "tooltip",
+                                      "data-placement": "top",
+                                      title: "",
+                                      "data-original-title": "Print Report",
+                                    },
+                                    on: {
+                                      click: function ($event) {
+                                        return _vm.printReport()
+                                      },
                                     },
                                   },
-                                },
-                                [_c("i", { staticClass: "las la-print" })]
-                              ),
-                              _vm._v(" "),
-                              _c(
-                                "a",
-                                {
-                                  staticClass:
-                                    "btn btn-sm btn-info hidden-print",
-                                  staticStyle: { "font-size": "14px" },
-                                  attrs: {
-                                    href: _vm.excel_urldata,
-                                    target: "_blank",
-                                    "data-toggle": "tooltip",
-                                    "data-placement": "top",
-                                    title: "",
-                                    "data-original-title": "Excel Download",
+                                  [_c("i", { staticClass: "las la-print" })]
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "a",
+                                  {
+                                    staticClass:
+                                      "btn btn-sm btn-info hidden-print",
+                                    staticStyle: { "font-size": "14px" },
+                                    attrs: {
+                                      href: _vm.excel_urldata,
+                                      target: "_blank",
+                                      "data-toggle": "tooltip",
+                                      "data-placement": "top",
+                                      title: "",
+                                      "data-original-title": "Excel Download",
+                                    },
                                   },
-                                },
-                                [_c("i", { staticClass: "fa fa-file-excel-o" })]
-                              ),
-                              _vm._v(" "),
-                              _c(
-                                "a",
-                                {
-                                  staticClass:
-                                    "btn btn-sm btn-danger hidden-print",
-                                  staticStyle: { "font-size": "14px" },
-                                  attrs: {
-                                    href: _vm.pdf_urldata,
-                                    target: "_blank",
-                                    "data-toggle": "tooltip",
-                                    "data-placement": "top",
-                                    title: "",
-                                    "data-original-title": "PDF Download",
+                                  [
+                                    _c("i", {
+                                      staticClass: "fa fa-file-excel-o",
+                                    }),
+                                  ]
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "a",
+                                  {
+                                    staticClass:
+                                      "btn btn-sm btn-danger hidden-print",
+                                    staticStyle: { "font-size": "14px" },
+                                    attrs: {
+                                      href: _vm.pdf_urldata,
+                                      target: "_blank",
+                                      "data-toggle": "tooltip",
+                                      "data-placement": "top",
+                                      title: "",
+                                      "data-original-title": "PDF Download",
+                                    },
                                   },
-                                },
-                                [_c("i", { staticClass: "fa fa-file-pdf-o" })]
-                              ),
-                            ]
-                          ),
-                        ]),
-                        _vm._v(" "),
-                        _vm._m(1),
+                                  [_c("i", { staticClass: "fa fa-file-pdf-o" })]
+                                ),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            _vm._m(1),
+                          ]
+                        ),
                       ]),
                       _vm._v(" "),
                       _c(
@@ -239715,6 +239809,8 @@ var render = function () {
                                                                   _vm._v(
                                                                     _vm._s(
                                                                       item.renewal_date
+                                                                        ? item.renewal_date
+                                                                        : "na"
                                                                     )
                                                                   ),
                                                                 ]
@@ -239743,13 +239839,32 @@ var render = function () {
                                                                     _vm._s(
                                                                       item.expiry_date
                                                                         ? item.expiry_date
-                                                                        : "N/A"
+                                                                        : "na"
                                                                     )
                                                                   ),
                                                                 ]
                                                               ),
                                                               _vm._v(" "),
-                                                              _vm._m(9, true),
+                                                              _c(
+                                                                "td",
+                                                                {
+                                                                  staticStyle: {
+                                                                    "text-align":
+                                                                      "center",
+                                                                  },
+                                                                  attrs: {
+                                                                    width:
+                                                                      "15%",
+                                                                  },
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      item.department
+                                                                    )
+                                                                  ),
+                                                                ]
+                                                              ),
                                                               _vm._v(" "),
                                                               _c(
                                                                 "td",
@@ -239959,6 +240074,8 @@ var render = function () {
                                                                                                         _vm._v(
                                                                                                           _vm._s(
                                                                                                             ditem.renewal_date
+                                                                                                              ? ditem.renewal_date
+                                                                                                              : "na"
                                                                                                           )
                                                                                                         ),
                                                                                                       ]
@@ -239990,6 +240107,8 @@ var render = function () {
                                                                                                         _vm._v(
                                                                                                           _vm._s(
                                                                                                             ditem.expiry_date
+                                                                                                              ? ditem.expiry_date
+                                                                                                              : "na"
                                                                                                           )
                                                                                                         ),
                                                                                                       ]
@@ -239997,9 +240116,27 @@ var render = function () {
                                                                                                     _vm._v(
                                                                                                       " "
                                                                                                     ),
-                                                                                                    _vm._m(
-                                                                                                      10,
-                                                                                                      true
+                                                                                                    _c(
+                                                                                                      "td",
+                                                                                                      {
+                                                                                                        staticStyle:
+                                                                                                          {
+                                                                                                            "text-align":
+                                                                                                              "center",
+                                                                                                          },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "15%",
+                                                                                                          },
+                                                                                                      },
+                                                                                                      [
+                                                                                                        _vm._v(
+                                                                                                          _vm._s(
+                                                                                                            dependency.department
+                                                                                                          )
+                                                                                                        ),
+                                                                                                      ]
                                                                                                     ),
                                                                                                     _vm._v(
                                                                                                       " "
@@ -240097,6 +240234,20 @@ var render = function () {
                                                                                                 " "
                                                                                               ),
                                                                                               _vm._m(
+                                                                                                9,
+                                                                                                true
+                                                                                              ),
+                                                                                              _vm._v(
+                                                                                                " "
+                                                                                              ),
+                                                                                              _vm._m(
+                                                                                                10,
+                                                                                                true
+                                                                                              ),
+                                                                                              _vm._v(
+                                                                                                " "
+                                                                                              ),
+                                                                                              _vm._m(
                                                                                                 11,
                                                                                                 true
                                                                                               ),
@@ -240119,20 +240270,6 @@ var render = function () {
                                                                                               ),
                                                                                               _vm._m(
                                                                                                 14,
-                                                                                                true
-                                                                                              ),
-                                                                                              _vm._v(
-                                                                                                " "
-                                                                                              ),
-                                                                                              _vm._m(
-                                                                                                15,
-                                                                                                true
-                                                                                              ),
-                                                                                              _vm._v(
-                                                                                                " "
-                                                                                              ),
-                                                                                              _vm._m(
-                                                                                                16,
                                                                                                 true
                                                                                               ),
                                                                                             ]
@@ -240244,6 +240381,8 @@ var render = function () {
                                                                                                         _vm._v(
                                                                                                           _vm._s(
                                                                                                             ditem.paid_date
+                                                                                                              ? ditem.paid_date
+                                                                                                              : "na"
                                                                                                           )
                                                                                                         ),
                                                                                                       ]
@@ -240269,6 +240408,12 @@ var render = function () {
                                                                                                         _vm._v(
                                                                                                           _vm._s(
                                                                                                             ditem.paid_amount
+                                                                                                              ? parseFloat(
+                                                                                                                  ditem.paid_amount
+                                                                                                                ).toFixed(
+                                                                                                                  2
+                                                                                                                )
+                                                                                                              : "0.00"
                                                                                                           )
                                                                                                         ),
                                                                                                       ]
@@ -240276,9 +240421,27 @@ var render = function () {
                                                                                                     _vm._v(
                                                                                                       " "
                                                                                                     ),
-                                                                                                    _vm._m(
-                                                                                                      17,
-                                                                                                      true
+                                                                                                    _c(
+                                                                                                      "td",
+                                                                                                      {
+                                                                                                        staticStyle:
+                                                                                                          {
+                                                                                                            "text-align":
+                                                                                                              "center",
+                                                                                                          },
+                                                                                                        attrs:
+                                                                                                          {
+                                                                                                            width:
+                                                                                                              "15%",
+                                                                                                          },
+                                                                                                      },
+                                                                                                      [
+                                                                                                        _vm._v(
+                                                                                                          _vm._s(
+                                                                                                            dependency.department
+                                                                                                          )
+                                                                                                        ),
+                                                                                                      ]
                                                                                                     ),
                                                                                                     _vm._v(
                                                                                                       " "
@@ -240377,69 +240540,67 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "row" }, [
-      _c(
-        "div",
-        {
-          staticClass: "col-md-12",
-          staticStyle: { width: "100%", "margin-bottom": "15px" },
-        },
-        [
+    return _c(
+      "div",
+      {
+        staticClass: "col-md-12",
+        staticStyle: { width: "100%", "margin-bottom": "15px" },
+      },
+      [
+        _c(
+          "h4",
+          {
+            staticStyle: {
+              margin: "10px",
+              "font-weight": "bold",
+              "text-align": "center",
+              "text-transform": "capitalize",
+            },
+          },
+          [
+            _vm._v(
+              "\n                                        Document Management Report\n                                    "
+            ),
+          ]
+        ),
+        _vm._v(" "),
+        _c("div", { staticStyle: { width: "100%", "text-align": "right" } }, [
           _c(
-            "h4",
+            "span",
             {
               staticStyle: {
-                margin: "10px",
+                background: "#fc9e5b",
+                padding: "5px",
+                color: "white",
                 "font-weight": "bold",
-                "text-align": "center",
-                "text-transform": "capitalize",
+                "font-size": "10px",
+              },
+              attrs: {
+                "data-toggle": "tooltip",
+                "data-placement": "top",
+                title: "Expire Within Next 15 Days",
+                "data-original-title": "Expire Within Next 15 Days",
               },
             },
-            [
-              _vm._v(
-                "\n                                        Document Management Report\n                                    "
-              ),
-            ]
+            [_vm._v("Expire Soon")]
           ),
           _vm._v(" "),
-          _c("div", { staticStyle: { width: "100%", "text-align": "right" } }, [
-            _c(
-              "span",
-              {
-                staticStyle: {
-                  background: "#fc9e5b",
-                  padding: "5px",
-                  color: "white",
-                  "font-weight": "bold",
-                  "font-size": "10px",
-                },
-                attrs: {
-                  "data-toggle": "tooltip",
-                  "data-placement": "top",
-                  title: "Expire Within Next 15 Days",
-                  "data-original-title": "Expire Within Next 15 Days",
-                },
+          _c(
+            "span",
+            {
+              staticStyle: {
+                background: "red",
+                padding: "5px",
+                color: "white",
+                "font-weight": "bold",
+                "font-size": "10px",
               },
-              [_vm._v("Expire Soon")]
-            ),
-            _vm._v(" "),
-            _c(
-              "span",
-              {
-                staticStyle: {
-                  background: "red",
-                  padding: "5px",
-                  color: "white",
-                  "font-weight": "bold",
-                  "font-size": "10px",
-                },
-              },
-              [_vm._v("Expired")]
-            ),
-          ]),
-        ]
-      ),
-    ])
+            },
+            [_vm._v("Expired")]
+          ),
+        ]),
+      ]
+    )
   },
   function () {
     var _vm = this
@@ -240519,26 +240680,6 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c(
       "td",
-      { staticStyle: { "text-align": "center" }, attrs: { width: "15%" } },
-      [_c("b")]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      { staticStyle: { "text-align": "center" }, attrs: { width: "15%" } },
-      [_c("b")]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
       { staticStyle: { "text-align": "center" }, attrs: { width: "5%" } },
       [_c("b", [_vm._v("SL")])]
     )
@@ -240590,16 +240731,6 @@ var staticRenderFns = [
     return _c(
       "td",
       { staticStyle: { "text-align": "center" }, attrs: { width: "10%" } },
-      [_c("b")]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      { staticStyle: { "text-align": "center" }, attrs: { width: "15%" } },
       [_c("b")]
     )
   },

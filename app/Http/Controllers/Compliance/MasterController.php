@@ -134,8 +134,8 @@ class MasterController extends Controller
                 );
 
                 $extension = $request->file1->getClientOriginalExtension();
-                $fileNameToStore = $filename . "." .$extension;
-
+                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
+          
                 $request->file1->storeAs(
                     "Compliance/Master",
                     $fileNameToStore,
@@ -357,7 +357,7 @@ class MasterController extends Controller
                 );
 
                 $extension = $request->file1->getClientOriginalExtension();
-                $fileNameToStore = $filename . "." .$extension;
+                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
 
                 $request->file1->storeAs(
                     "Compliance/Master",
@@ -367,8 +367,9 @@ class MasterController extends Controller
 
                 if($complianceMasterModel->file)
                 {
-                    if(File::exists($complianceMasterModel->file)) {
-                        File::deleteDirectory($complianceMasterModel->file);
+                    if(Storage::exists('public'.'/'.$complianceMasterModel->file))
+                    {
+                        Storage::disk('public')->delete($complianceMasterModel->file);
                     }
                 }
                 $complianceMasterModel->file = 'storage/Compliance/Master/'.$fileNameToStore;
@@ -624,6 +625,7 @@ class MasterController extends Controller
         ->select('i.id','i.name','d.dependency_id','i.is_transaction','i.department')
         ->join('compliance_item_models as i','d.dependency_id','=','i.id')
         ->where('d.item_id',$item_id)
+        ->orderBy('d.dependency_id','asc')
         ->get();
  
         if(!$dependencies->isEmpty())

@@ -2,22 +2,28 @@
 
 namespace App\Http\Controllers\Commercial\Export\ShipmentSchedule;
 
-use Illuminate\Http\Request;
 use DB, Excel;
+use Illuminate\Http\Request;
+use App\Models\Merch\PurchaseOrder;
 use App\Http\Controllers\Controller;
 use App\Exports\Commercial\CommercialShipmentScheduleExport;
+use App\Http\Resources\Merchandise\ShipmentScheduleResource;
 
 class ShipmentScheduleController extends Controller
 {
     public function index(){
 
-        $data['shipping_schedule'] = DB::table('mr_purchase_order as a')
-        ->join('users as u','a.sent_by','=','u.id')
-        ->select('a.sent_date','a.sent_by','u.name','u.email')
-        ->where('a.sent_commercial','1')
-        ->groupBy('a.sent_date','u.name')
-        ->orderByDesc('a.sent_date')
-        ->get();
+        $data['units']       = DB::table('hr_unit')->get();
+        $data['buyers']         = collect(buyer_by_id())->map(function ($buyer) {
+                                    return collect($buyer)->only(['b_id', 'b_name']);
+                                })->values();
+        $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
+        $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        $data['orders']         = DB::table('mr_order_entry')
+                                    ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+                                    ->select('order_id','order_code')
+                                    ->get();
+        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id','po_no')->whereNotNull('po_no')->whereNotNull('po_qty')->where('sent_commercial',1)->get();
         return view('commercial.export.shipment_schedule.index', compact('data'));
     }
 
@@ -25,9 +31,45 @@ class ShipmentScheduleController extends Controller
     {
         $data['type'] = 'error';
         try {
-            // dd($request->all());
+            // dd($request->date_type);
+            $limit = 15;
+            if($request->has('limit') && !empty($request->limit))
+            {
+                $limit = $request->limit == "All" ? -1 : $request->limit;
+            }
+            $from_date = $to_date = "";
+            if($request->date_type == 'week')
+            {
+                if($request->has('week')){
+                    if(!empty($request->week))
+                    {
+                        $year = (int) explode('-W',$request->week)[0];
+                        $week = (int) explode('-W',$request->week)[1];
+                        $week_dates = $this->getStartAndEndDate($week,$year);
+                        $from_date = $week_dates['week_start'];
+                        $to_date = $week_dates['week_end'];
+                    }
+                }
+                
+            }else{
+                if($request->has('from_date') && $request->has('to_date'))
+                {
+                    if(!empty($request->from_date) && !empty($request->to_date))
+                    {
+                        $from_date = $request->from_date;
+                        $to_date = $request->to_date;
+                    }
+                }
+            }
 
-            $input = $request->all();
+            $unit = $request->has('unit') && !empty($request->unit) ? $request->unit : [];
+            $buyer = $request->has('buyer') && !empty($request->buyer) ? $request->buyer : [];
+            $brand = $request->has('brand') && !empty($request->brand) ? $request->brand : [];
+            $style = $request->has('style') && !empty($request->style) ? $request->style : [];
+            $order = $request->has('order') && !empty($request->order) ? $request->order : [];
+            $po_id = $request->has('po_id') && !empty($request->po_id) ? $request->po_id : [];
+            // dd($unit, $buyer,$brand,$style,$order,$po_id);
+            // dd(PurchaseOrder::where('sent_commercial',1)->paginate(15));
             $po_data = DB::table('mr_purchase_order as a')
             ->select('a.po_id',
                 'e.hr_unit_short_name as unit',
@@ -42,13 +84,11 @@ class ShipmentScheduleController extends Controller
                 'a.po_qty as color_qty',
                 'a.po_ex_fty as final_inspection_date',
                 DB::raw('DATE_ADD(a.po_ex_fty, INTERVAL 1 DAY) as tod'),
-                // 'b.order_delivery_date as final_inspection_date',
-                // DB::raw('DATE_ADD(b.order_delivery_date, INTERVAL 1 DAY) as tod'),
                 'a.po_ex_fty','a.carton_qty','a.carton_size',
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
-                'wsh.unit_price as wash','u.name as sent_by','a.sent_date')
+                'wsh.unit_price as wash')
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
@@ -64,45 +104,57 @@ class ShipmentScheduleController extends Controller
                     ->where('wsh.opr_type', 2);
             })
             ->where('a.sent_commercial',1)
-            ->where('a.sent_date',$input['sent_date'])
-            ->where('a.sent_by',$input['sent_by'])
-            ->orderByDesc('a.po_ex_fty')
-            ->get();
-            if(isset($input['global_search']))
+            ->when(count($unit) > 0, function($q) use ($unit){
+                $q->whereIn('b.unit_id',$unit);
+            })
+            ->when(count($buyer) > 0, function($q) use ($buyer){
+                $q->whereIn('b.mr_buyer_b_id',$buyer);
+            })
+            ->when(count($brand) > 0, function($q) use ($brand){
+                $q->whereIn('b.mr_brand_br_id',$brand);
+            })
+            ->when(count($style) > 0, function($q) use ($style){
+                $q->whereIn('b.mr_style_stl_id',$style);
+            })
+            ->when(count($order) > 0, function($q) use ($order){
+                $q->whereIn('a.mr_order_entry_order_id',$order);
+            })
+            ->when(count($po_id) > 0, function($q) use ($po_id){
+                $q->whereIn('a.po_id',$po_id);
+            })
+            ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
+                $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
+            })
+            ->orderByDesc('a.po_ex_fty');
+
+            if($limit == -1)
             {
-                $po_data = collect($po_data)->filter(function($item) use ($input){
-                        return strtolower($item->unit) == strtolower($input['global_search']) ||
-                        strtolower($item->order_no) == strtolower($input['global_search']) ||
-                        strtolower($item->buyer) == strtolower($input['global_search']) ||
-                        strtolower($item->brand) == strtolower($input['global_search']) ||
-                        strtolower($item->style) == strtolower($input['global_search']) ||
-                        strtolower($item->po_no) == strtolower($input['global_search']) ||
-                        $item->po_qty == $input['global_search'] ||
-                        strtolower($item->country) == strtolower($input['global_search']) ||
-                        strtolower($item->color_name) == strtolower($input['global_search']) ||
-                        strtolower($item->color_qty) == strtolower($input['global_search']) ||
-                        strtolower($item->final_inspection_date) == strtolower($input['global_search']) ||
-                        strtolower($item->tod) == strtolower($input['global_search']) ||
-                        $item->cm == $input['global_search'] ||
-                        $item->wash == $input['global_search'] ||
-                        $item->fob == $input['global_search'] ||
-                        $item->smv == $input['global_search'];
-                    });
-                
+                $po_data = $po_data->get();
+                $data['total_po_qty'] = collect($po_data)->sum('po_qty');
+                $data['total_cm'] = collect($po_data)->sum('cm');
+                $data['total_wash'] = collect($po_data)->sum('wash');
+                $data['total_fob'] = collect($po_data)->sum('fob');
+                $data['total_fob'] = collect($po_data)->sum('fob');
+                $data['unit'] = count($po_data) > 0 ? rtrim(implode(', ',collect($po_data)->pluck('unit')->unique()->all()),',') : '';
+            }else{
+                $po_data = $po_data->paginate($limit);
+
+                $poData = tap($po_data,function($q){
+                    return $q->getCollection();
+                });
+                $data['total_po_qty'] = collect($poData)->sum('po_qty');
+                $data['total_cm'] = collect($poData)->sum('cm');
+                $data['total_wash'] = collect($poData)->sum('wash');
+                $data['total_fob'] = collect($poData)->sum('fob');
+                $data['total_fob'] = collect($poData)->sum('fob');
+
             }
-            $data['total_po_qty'] = collect($po_data)->sum('po_qty');
-            $data['total_cm'] = collect($po_data)->sum('cm');
-            $data['total_wash'] = collect($po_data)->sum('wash');
-            $data['total_fob'] = collect($po_data)->sum('fob');
-            $data['sent_by'] = count($po_data) > 0 ? collect($po_data)->first()->sent_by : '';
-            $data['sent_date'] = count($po_data) > 0 ? collect($po_data)->first()->sent_date : '';
-            $data['total_fob'] = collect($po_data)->sum('fob');
-            $data['unit'] = count($po_data) > 0 ? rtrim(implode(', ',collect($po_data)->pluck('unit')->unique()->all()),',') : '';
-            $data['report'] = $po_data;
+            dd($data);
+            $data['report'] = ShipmentScheduleResource::collection($po_data);
+
             $data['type'] = 'success';
-            // dd($data);
+
             if ($input['excel'] == 'download') {
-                // dd($data);
                 $filename = $input['sent_date'].'_Shipment_Schedule_Report.xlsx';
                 return Excel::download(new CommercialShipmentScheduleExport($data), $filename);
             }
@@ -110,5 +162,14 @@ class ShipmentScheduleController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    protected function getStartAndEndDate($week, $year) {
+        $dto = new DateTime();
+        $dto->setISODate($year, $week);
+        $ret['week_start'] = $dto->format('Y-m-d');
+        $dto->modify('+6 days');
+        $ret['week_end'] = $dto->format('Y-m-d');
+        return $ret;
     }
 }

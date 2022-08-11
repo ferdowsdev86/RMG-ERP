@@ -49376,7 +49376,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(39), _vm._v(" "), _c("tbody", _vm._l(_vm.item.files, function (file, index) {
+  }, [_vm._m(39), _vm._v(" "), _c("tbody", [_vm._l(_vm.item.files, function (file, index) {
     return _c("tr", {
       key: index
     }, [_c("td", {
@@ -49399,7 +49399,23 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "ace-icon fa fa-download bigger-120"
     })])])]);
-  }), 0)])]) : _vm._e()])])])]);
+  }), _vm._v(" "), _c("tr", {
+    key: _vm.item.files.length + 1
+  }, [_c("td", {
+    staticClass: "text-center"
+  }, [_vm._v(_vm._s(_vm.item.files.length + 1))]), _vm._v(" "), _vm._m(40), _vm._v(" "), _c("td", {
+    staticClass: "text-left"
+  }, [_vm._v("VGM")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-success",
+    attrs: {
+      target: "_blank",
+      href: "/commercial/export/export-document/vgm-download/".concat(_vm.item.id)
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-download bigger-120"
+  })])])])], 2)])]) : _vm._e()])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -50003,6 +50019,15 @@ var staticRenderFns = [function () {
   }, [_vm._v("File Name")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Action")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o text-danger fa-3x"
+  })]);
 }];
 render._withStripped = true;
 

@@ -74282,7 +74282,7 @@ var render = function render() {
     staticClass: "col-2"
   }), _vm._v(" "), _c("div", {
     staticClass: "col-10"
-  }, [_c("table", {
+  }, [_vm.resultData.cnt_id != 142 ? _c("table", {
     staticClass: "table table-borderless",
     staticStyle: {
       width: "100%"
@@ -74291,7 +74291,14 @@ var render = function render() {
     return _c("tr", [_c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.cartons) + " CTNS")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.material))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty) + " PCS")]), _vm._v(" "), _c("td", [_vm._v("US$ " + _vm._s(po.po_value))])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-right"
-  }, [_vm._v("TOTAL:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(this.total_carton) + " CTNS")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(this.total_po) + " PCS")]), _vm._v(" "), _c("td", [_vm._v("US$ " + _vm._s(this.total_value))])])], 2)])])]), _vm._v(" "), _vm._m(58), _vm._v(" "), _c("div", {
+  }, [_vm._v("TOTAL:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(this.total_carton) + " CTNS")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(this.total_po) + " PCS")]), _vm._v(" "), _c("td", [_vm._v("US$ " + _vm._s(this.total_value))])])], 2)]) : _c("table", {
+    staticClass: "table table-borderless",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    staticClass: "text-right"
+  }), _vm._v(" "), _c("td", [_vm._v(_vm._s(this.total_carton) + " CTNS")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(this.total_po) + " PCS")]), _vm._v(" "), _c("td", [_vm._v("US$ " + _vm._s(this.total_value))])])])])])]), _vm._v(" "), _vm._m(58), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-3"

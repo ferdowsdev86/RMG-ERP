@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Commercial\Export\ShipmentSchedule;
 
+use DateTime;
+use stdClass;
 use DB, Excel;
 use Illuminate\Http\Request;
 use App\Models\Merch\PurchaseOrder;
@@ -68,6 +70,7 @@ class ShipmentScheduleController extends Controller
             $style = $request->has('style') && !empty($request->style) ? $request->style : [];
             $order = $request->has('order') && !empty($request->order) ? $request->order : [];
             $po_id = $request->has('po_id') && !empty($request->po_id) ? $request->po_id : [];
+            // dd($request->all());
             // dd($unit, $buyer,$brand,$style,$order,$po_id);
             // dd(PurchaseOrder::where('sent_commercial',1)->paginate(15));
             $po_data = DB::table('mr_purchase_order as a')
@@ -125,7 +128,8 @@ class ShipmentScheduleController extends Controller
             ->when($from_date && $to_date, function($q) use ($from_date,$to_date){
                 $q->whereBetween('a.po_ex_fty',[$from_date,$to_date]);
             })
-            ->orderByDesc('a.po_ex_fty');
+            ->orderByDesc('a.po_ex_fty')
+            ->orderByDesc('a.po_id');
 
             if($limit == -1)
             {
@@ -134,34 +138,41 @@ class ShipmentScheduleController extends Controller
                 $data['total_cm'] = collect($po_data)->sum('cm');
                 $data['total_wash'] = collect($po_data)->sum('wash');
                 $data['total_fob'] = collect($po_data)->sum('fob');
-                $data['total_fob'] = collect($po_data)->sum('fob');
                 $data['unit'] = count($po_data) > 0 ? rtrim(implode(', ',collect($po_data)->pluck('unit')->unique()->all()),',') : '';
             }else{
                 $po_data = $po_data->paginate($limit);
 
                 $poData = tap($po_data,function($q){
-                    return $q->getCollection();
+                    $collection = $q->getCollection();
+                    $q->total_po_qty =  collect($collection)->sum('po_qty');
+                    $q->total_cm =  collect($collection)->sum('cm');
+                    $q->total_wash =  collect($collection)->sum('wash');
+                    $q->total_fob =  collect($collection)->sum('fob');
+                    $q->total_fob =  collect($collection)->sum('fob');
+                    $q->unit = count($collection) > 0 ? rtrim(implode(', ',collect($collection)->pluck('unit')->unique()->all()),',') : '';
+                    return $q;
                 });
-                $data['total_po_qty'] = collect($poData)->sum('po_qty');
-                $data['total_cm'] = collect($poData)->sum('cm');
-                $data['total_wash'] = collect($poData)->sum('wash');
-                $data['total_fob'] = collect($poData)->sum('fob');
-                $data['total_fob'] = collect($poData)->sum('fob');
 
+                $data['total_po_qty'] = $poData->total_po_qty;
+                $data['total_cm'] = $poData->total_cm;
+                $data['total_wash'] = $poData->total_wash;
+                $data['total_fob'] = $poData->total_fob;
+                $data['unit'] = $poData->unit;
             }
-            dd($data);
-            $data['report'] = ShipmentScheduleResource::collection($po_data);
-
-            $data['type'] = 'success';
-
-            if ($input['excel'] == 'download') {
-                $filename = $input['sent_date'].'_Shipment_Schedule_Report.xlsx';
+            
+            if ($request->has('excel') && $request->excel == 'download') {
+                $data['type'] = 'success';
+                $data['report'] = ShipmentScheduleResource::collection($po_data);
+                $filename = date('ymd').'_Shipment_Schedule_Report.xlsx';
                 return Excel::download(new CommercialShipmentScheduleExport($data), $filename);
             }
+            return ShipmentScheduleResource::collection($po_data);
+
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
+            return response()->json($data);
         }
-        return response()->json($data);
+        
     }
 
     protected function getStartAndEndDate($week, $year) {

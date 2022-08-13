@@ -53702,6 +53702,40 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue-router */ "./node_modules/vue-router/dist/vue-router.esm.js");
 /* harmony import */ var _Report__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Report */ "./resources/js/components/Merch/reports/Report.vue");
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -54408,6 +54442,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Report",
   data: function data() {
+    var _fields;
+
     return {
       base_url: window.location.origin,
       errors: [],
@@ -54439,7 +54475,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       orders: [],
       tna_orders: [],
       tna_templates: [],
-      fields: {
+      fields: (_fields = {
         report_type: "style_details",
         unit: [],
         buyer: [],
@@ -54461,36 +54497,37 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         tna_buyer: "",
         tna_style: "",
         tna_order: "",
-        tna_template: "",
-        columns: [{
-          sl: 1,
-          name: "buyer"
-        }, {
-          sl: 2,
-          name: "style"
-        }, {
-          sl: 3,
-          name: "brand"
-        }, {
-          sl: 4,
-          name: "product_type"
-        }, {
-          sl: 5,
-          name: "garment_type"
-        }, {
-          sl: 6,
-          name: "season"
-        }, {
-          sl: 7,
-          name: "smv"
-        }, {
-          sl: 8,
-          name: "year"
-        }, {
-          sl: 9,
-          name: "gender"
-        }]
-      },
+        from_month: "",
+        to_month: "",
+        tna_template: ""
+      }, _defineProperty(_fields, "tna_template", ""), _defineProperty(_fields, "columns", [{
+        sl: 1,
+        name: "buyer"
+      }, {
+        sl: 2,
+        name: "style"
+      }, {
+        sl: 3,
+        name: "brand"
+      }, {
+        sl: 4,
+        name: "product_type"
+      }, {
+        sl: 5,
+        name: "garment_type"
+      }, {
+        sl: 6,
+        name: "season"
+      }, {
+        sl: 7,
+        name: "smv"
+      }, {
+        sl: 8,
+        name: "year"
+      }, {
+        sl: 9,
+        name: "gender"
+      }]), _fields),
       availableColumn: [{
         sl: 1,
         name: "buyer"
@@ -54834,6 +54871,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.yearSection = true;
       } else if (this.fields.report_type === "capacity_utilization") {
         this.fields.columns = [];
+        this.fields.from_month = this.attributes.fromMonYear;
+        this.fields.to_month = this.attributes.toMonYear;
       } else if (this.fields.report_type === "style_details") {
         this.brandSection = true;
         this.productTypeSection = true;
@@ -55614,100 +55653,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _TnaFormModal_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./TnaFormModal.vue */ "./resources/js/components/Merch/reports/TnaFormModal.vue");
 /* harmony import */ var _OrderDetailsModal_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./OrderDetailsModal.vue */ "./resources/js/components/Merch/reports/OrderDetailsModal.vue");
 /* harmony import */ var _ReservationModal_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./ReservationModal.vue */ "./resources/js/components/Merch/reports/ReservationModal.vue");
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -271556,6 +271501,102 @@ var render = function () {
               [
                 _c("hr"),
                 _vm._v(" "),
+                _vm.fields.report_type === "capacity_utilization"
+                  ? _c("div", [
+                      _c(
+                        "div",
+                        { staticClass: "row", attrs: { id: "range-form" } },
+                        [
+                          _c("div", { staticClass: "col" }, [
+                            _c(
+                              "div",
+                              { staticClass: "form-group has-float-label" },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.from_month,
+                                      expression: "fields.from_month",
+                                    },
+                                  ],
+                                  staticClass: "report_date form-control",
+                                  attrs: {
+                                    type: "month",
+                                    id: "from_date",
+                                    placeholder: "Y-m",
+                                    autocomplete: "off",
+                                  },
+                                  domProps: { value: _vm.fields.from_month },
+                                  on: {
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "from_month",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "from_date" } }, [
+                                  _vm._v("From Month"),
+                                ]),
+                              ]
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col" }, [
+                            _c(
+                              "div",
+                              { staticClass: "form-group has-float-label" },
+                              [
+                                _c("input", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.fields.to_month,
+                                      expression: "fields.to_month",
+                                    },
+                                  ],
+                                  staticClass: "report_date form-control",
+                                  attrs: {
+                                    type: "month",
+                                    id: "to_date",
+                                    placeholder: "Y-m",
+                                    autocomplete: "off",
+                                  },
+                                  domProps: { value: _vm.fields.to_month },
+                                  on: {
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "to_month",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "to_date" } }, [
+                                  _vm._v("To Month"),
+                                ]),
+                              ]
+                            ),
+                          ]),
+                        ]
+                      ),
+                    ])
+                  : _vm._e(),
+                _vm._v(" "),
                 _vm.fields.report_type === "load_vs_capacity"
                   ? _c(
                       "div",
@@ -273836,7 +273877,11 @@ var render = function () {
                                 },
                                 [
                                   _vm._v(
-                                    "\n                                ( Next 6 months )\n                            "
+                                    "\n                                ( For " +
+                                      _vm._s(_vm.resultData.from_month_year) +
+                                      " To " +
+                                      _vm._s(_vm.resultData.to_month_year) +
+                                      " )\n                            "
                                   ),
                                 ]
                               ),
@@ -273896,15 +273941,6 @@ var render = function () {
                                                   staticClass:
                                                     "table-customization cursor-pointer p-0 line-height-15",
                                                   attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        m
-                                                      )
-                                                    },
-                                                  },
                                                 },
                                                 [
                                                   _c("p", [_vm._v(_vm._s(m))]),
@@ -273926,14 +273962,6 @@ var render = function () {
                                               staticClass:
                                                 "table-customization cursor-pointer",
                                               attrs: { width: "15%" },
-                                              on: {
-                                                click: function ($event) {
-                                                  return _vm.showOrderDetailsReportData(
-                                                    u,
-                                                    unitData
-                                                  )
-                                                },
-                                              },
                                             },
                                             [
                                               _vm._v(
@@ -274355,6 +274383,7 @@ var render = function () {
                                                 ]
                                                   ? _vm.resultData
                                                       .reserveNdeviSum[u]
+                                                      .d_sum_qty
                                                   : 0
                                               ) < 0
                                                 ? _c(
@@ -274371,7 +274400,7 @@ var render = function () {
                                                               ? _vm.resultData
                                                                   .reserveNdeviSum[
                                                                   u
-                                                                ]
+                                                                ].d_sum_qty
                                                               : 0
                                                           )
                                                         )
@@ -274386,7 +274415,7 @@ var render = function () {
                                                           ? _vm.resultData
                                                               .reserveNdeviSum[
                                                               u
-                                                            ]
+                                                            ].d_sum_qty
                                                           : 0
                                                       )
                                                     ),
@@ -274401,323 +274430,70 @@ var render = function () {
                                         "tr",
                                         {
                                           staticClass:
-                                            "text-center table-secondary",
+                                            "table-secondary text-center",
                                         },
                                         [
                                           _c(
                                             "td",
-                                            { staticClass: "text-left" },
-                                            [
-                                              _vm._v(
-                                                "\n                                        CAPACITY\n                                    "
-                                              ),
-                                            ]
+                                            {
+                                              staticClass:
+                                                "text-left uppercase",
+                                            },
+                                            [_vm._v("CAPACITY")]
                                           ),
                                           _vm._v(" "),
                                           _c("td", {
                                             staticClass: "empty-cell",
                                           }),
                                           _vm._v(" "),
-                                          _vm.resultData.capacityReserv1[u]
-                                            ? _c(
+                                          _vm._l(
+                                            _vm.resultData.months,
+                                            function (m, mkey) {
+                                              return _c(
                                                 "td",
                                                 {
+                                                  key: mkey,
                                                   staticClass: "cursor-pointer",
                                                   attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[0]
-                                                      )
-                                                    },
-                                                  },
                                                 },
                                                 [
                                                   _vm._v(
                                                     "\n                                        " +
                                                       _vm._s(
                                                         _vm.resultData
-                                                          .capacityReserv1[u]
-                                                          .capacityQty
+                                                          .reserveNdevi[u][m]
+                                                          ? _vm.resultData
+                                                              .reserveNdevi[u][
+                                                              m
+                                                            ].c_qty
+                                                          : 0
                                                       ) +
                                                       "\n                                    "
                                                   ),
                                                 ]
                                               )
-                                            : _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[0]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [_vm._v("0")]
-                                              ),
-                                          _vm._v(" "),
-                                          _vm.resultData.capacityReserv1[u]
-                                            ? _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[1]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [
-                                                  _vm._v(
-                                                    "\n                                        " +
-                                                      _vm._s(
-                                                        _vm.resultData
-                                                          .capacityReserv1[u]
-                                                          .capacityQty1
-                                                      ) +
-                                                      "\n                                    "
-                                                  ),
-                                                ]
-                                              )
-                                            : _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[1]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [_vm._v("0")]
-                                              ),
-                                          _vm._v(" "),
-                                          _vm.resultData.capacityReserv1[u]
-                                            ? _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[2]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [
-                                                  _vm._v(
-                                                    "\n                                        " +
-                                                      _vm._s(
-                                                        _vm.resultData
-                                                          .capacityReserv1[u]
-                                                          .capacityQty2
-                                                      ) +
-                                                      "\n                                    "
-                                                  ),
-                                                ]
-                                              )
-                                            : _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[2]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [_vm._v("0")]
-                                              ),
-                                          _vm._v(" "),
-                                          _vm.resultData.capacityReserv1[u]
-                                            ? _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[3]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [
-                                                  _vm._v(
-                                                    "\n                                        " +
-                                                      _vm._s(
-                                                        _vm.resultData
-                                                          .capacityReserv1[u]
-                                                          .capacityQty3
-                                                      ) +
-                                                      "\n                                    "
-                                                  ),
-                                                ]
-                                              )
-                                            : _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[3]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [_vm._v("0")]
-                                              ),
-                                          _vm._v(" "),
-                                          _vm.resultData.capacityReserv1[u]
-                                            ? _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[4]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [
-                                                  _vm._v(
-                                                    "\n                                        " +
-                                                      _vm._s(
-                                                        _vm.resultData
-                                                          .capacityReserv1[u]
-                                                          .capacityQty4
-                                                      ) +
-                                                      "\n                                    "
-                                                  ),
-                                                ]
-                                              )
-                                            : _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[4]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [_vm._v("0")]
-                                              ),
-                                          _vm._v(" "),
-                                          _vm.resultData.capacityReserv1[u]
-                                            ? _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[5]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [
-                                                  _vm._v(
-                                                    "\n                                        " +
-                                                      _vm._s(
-                                                        _vm.resultData
-                                                          .capacityReserv1[u]
-                                                          .capacityQty5
-                                                      ) +
-                                                      "\n                                    "
-                                                  ),
-                                                ]
-                                              )
-                                            : _c(
-                                                "td",
-                                                {
-                                                  staticClass: "cursor-pointer",
-                                                  attrs: { colspan: "3" },
-                                                  on: {
-                                                    click: function ($event) {
-                                                      return _vm.showOrderDetailsReportData(
-                                                        u,
-                                                        unitData,
-                                                        _vm.resultData.months[5]
-                                                      )
-                                                    },
-                                                  },
-                                                },
-                                                [_vm._v("0")]
-                                              ),
+                                            }
+                                          ),
                                           _vm._v(" "),
                                           _c("td", {
                                             staticClass: "empty-cell",
                                           }),
                                           _vm._v(" "),
-                                          _c("td", {
-                                            staticClass: "cursor-pointer",
-                                            domProps: {
-                                              innerHTML: _vm._s(
-                                                _vm.totalCapacity(
-                                                  _vm.resultData
-                                                    .capacityReserv1[u]
-                                                )
-                                              ),
-                                            },
-                                            on: {
-                                              click: function ($event) {
-                                                return _vm.showOrderDetailsReportData(
-                                                  u,
-                                                  unitData
-                                                )
-                                              },
-                                            },
-                                          }),
-                                        ]
+                                          _c("td", [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.reserveNdeviSum[
+                                                  u
+                                                ]
+                                                  ? _vm.resultData
+                                                      .reserveNdeviSum[u]
+                                                      .c_sum_qty
+                                                  : 0
+                                              )
+                                            ),
+                                          ]),
+                                        ],
+                                        2
                                       ),
                                       _vm._v(" "),
                                       _c("tr", [_vm._m(3, true)]),

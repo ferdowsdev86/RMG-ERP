@@ -631,12 +631,9 @@
                                             
                                         </div>
                                         <div class="col-10">
-                                            <table
-                                                    class="table table-borderless"
-                                                    style="width: 100%"
-                                                >
+                                            <table class="table table-borderless" style="width: 100%" v-if="resultData.cnt_id != 142">
                                                     <thead>
-                                                    <tr>
+                                                    <tr >
                                                         <th></th>
                                                         <th></th>
                                                         <th>MATERIAL</th>
@@ -654,7 +651,7 @@
                                                         <td>{{ po.po_qty }} PCS</td>
                                                         <td>US$ {{ po.po_value }}</td> 
                                                     </tr>
-                                                    <tr>
+                                                    <tr >
                                                         <td class="text-right">TOTAL:</td>
                                                         <td>{{this.total_carton}} CTNS</td>
                                                         <td></td>
@@ -662,7 +659,21 @@
                                                         <td>{{this.total_po}} PCS</td>
                                                         <td>US$ {{this.total_value}}</td>
                                                     </tr>
+                                                   
                                                     </tbody>
+                                                </table>
+                                                <table class="table table-borderless" style="width: 100%" v-else>
+                                                    <tbody>
+                                                        <tr >
+                                                            <td class="text-right"></td>
+                                                            <td>{{this.total_carton}} CTNS</td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            <td>{{this.total_po}} PCS</td>
+                                                            <td>US$ {{this.total_value}}</td>
+                                                        </tr>
+                                                    </tbody>
+
                                                 </table>
                                         </div>
                                     </div>

@@ -136,6 +136,13 @@
                                     </div>
                                     <div class="col-md-12">
                                         <div class="form-group has-required has-float-label">
+                                            <input type="text" id="department" class="form-control" v-model="fields.department" autocomplete="off" />
+                                            <label for="department" >Department </label>
+                                            <small v-if="errors.department" class="text-danger">{{ errors.department[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group has-required has-float-label">
                                             <v-select v-model="fields.is_transaction" :options="is_transaction" id="is_transaction" label="value" :reduce="item=>item.key" placeholder="Select Please"></v-select>
                                             <label for="is_transaction" >Is Transactional?</label>
                                             <small v-if="errors.is_transaction" class="text-danger">{{ errors.is_transaction[0] }}</small>
@@ -202,6 +209,7 @@ export default {
                 { text: 'SL', align: 'center',sortable: false,value: 'index',divider: true,class: 'custom-header'},
                 { text: 'Item', value: 'name', align: 'center',filterable: true ,divider: true},
                 { text: 'Sub Category', value: 'sub_category_name', align: 'center', filterable: true ,divider: true},
+                { text: 'Department', value: 'department', align: 'center', filterable: true ,divider: true},
                 { text: 'Actions', value: 'actions',align: 'center', sortable: false ,divider: true},
             ],
             tableData:[],
@@ -284,7 +292,8 @@ export default {
                 name:'', 
                 description:'',
                 is_transaction:2,
-                dependencies:[]
+                dependencies:[],
+                department:''
             };
             this.errors = {};
             this.dialog = true;
@@ -298,7 +307,8 @@ export default {
                 name:'', 
                 description:'',
                 is_transaction:2,
-                dependencies:[]
+                dependencies:[],
+                department:''
             };
             this.errors = {};
             this.fields.id = data.id;
@@ -307,6 +317,7 @@ export default {
             this.fields.description= data.description;
             this.fields.is_transaction= parseInt(data.is_transaction);
             this.fields.dependencies = data.dependencies;
+            this.fields.department = data.department;
             this.fields.index = k;
             this.dialog = true;
             this.modalType = 'Edit';
@@ -324,6 +335,7 @@ export default {
                         this.filteredData[k].description = response.data.value.description;
                         this.filteredData[k].dependencies = response.data.value.dependencies;
                         this.filteredData[k].is_transaction = response.data.value.is_transaction;
+                        this.filteredData[k].department = response.data.value.department;
                         this.dialog = false;
                         this.item_list();
                     }

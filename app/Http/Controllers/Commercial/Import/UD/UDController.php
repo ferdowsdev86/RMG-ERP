@@ -192,9 +192,7 @@ class UDController extends Controller
             )
             ->where('ud.id', $id)
             ->get();
-        //   dd($users);
-
-        // return $users;
+      
         $data = $this->amendmentData($id);
         return view('commercial.import.ud.amendView', compact('data'));
     }
@@ -292,7 +290,9 @@ class UDController extends Controller
                 ->pluck('btb_master_id');
 
                 // dd($data['btb_master_id']);
-            $data['btb_lc_no'] = BTBMaster::select('lc_number')
+            $data['btb_lc_no'] = DB::table('mbmcomm.btb_master as b')
+            ->join('mr_supplier as s', 'b.mr_supplier_id','s.sup_id')
+            ->select('b.lc_number','b.lc_date','b.total_amend_amount','s.sup_name')
             ->whereIn('id', $data['btb_master_id'])
             ->get();
             // dd($data['btb_lc_no']);

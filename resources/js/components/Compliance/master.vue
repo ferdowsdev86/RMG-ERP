@@ -49,7 +49,7 @@
                             >
                                 <div
                                     class="col p-0 pr-1"
-                                    v-for="(unit, key) in unitList"
+                                    v-for="(unit, key) in units"
                                     :key="key"
                                 >
                                     <div
@@ -247,13 +247,18 @@
                         ><i class="fa fa-trash"></i
                       ></a>
 
-                      <a
+                      <a v-if="item.file"
                         type="button"
                         class="btn btn-xs text-white article-update btn-success hidden-print"
                         :href="
                           '/compliance/master/master_file_download/' + item.id
                         "
                         ><i class="ace-icon fa fa-download bigger-120"></i
+                      ></a>
+                      <a v-else
+                        type="button"
+                        class="btn btn-xs text-white article-update btn-secondary hidden-print"
+                        disabled><i class="ace-icon fa fa-download bigger-120"></i
                       ></a>
                     </template>
                   </v-data-table>
@@ -293,21 +298,9 @@
                                     <div class="form-group has-required has-float-label">
                                         <v-select
                                         v-model="fields.unit"
-                                        :options="unit"
-                                        label="hr_unit_short_name"
-                                        :reduce="
-                                            (hr_unit_short_name) =>
-                                            hr_unit_short_name.hr_unit_short_name
-                                        "
+                                        :options="units"
                                         placeholder="Select Unit"
                                         >
-                                        <template slot="option.id" slot-scope="option">
-                                            <div style="display: flex; align-items: baseline">
-                                            <p>
-                                                {{ option.hr_unit_short_name }}
-                                            </p>
-                                            </div>
-                                        </template>
                                         </v-select>
                                         <label for="unit"> Unit </label>
                                     </div>
@@ -336,11 +329,11 @@
                                         />
 
 
-                                        <label for="renewal_data">Renewal Date</label>
+                                        <label for="renewal_data">Issue Date</label>
 
                                     </div>
 
-                                    <div class="form-group has-required has-float-label">
+                                    <div class="form-group has-float-label">
                                         <input
                                         type="date"
                                         id="expiry-data"
@@ -454,7 +447,7 @@ export default {
             item: "",
             renewal_data: "",
             expiry_data: "",
-            status: "",
+            status: 1,
             remarks: "",
         },
         search_params:{
@@ -497,7 +490,7 @@ export default {
             divider: true,
             },
             {
-            text: "Renewal Date",
+            text: "Issue Date",
             value: "renewal_date",
             align: "center",
             width: "10%",
@@ -534,15 +527,16 @@ export default {
         tableData: [],
         unitList:[],
         urldata:"",
+        units:[]
     };
   },
-  props: ["allunit",'unit', "item", "master_report"],
+  props: ['unit', "item", "master_report"],
 
   mounted() {},
 
   created() {
     this.tableData = this.master_report;
-    this.unitList = this.allunit;
+    this.units = this.unit;
   },
   computed: {
     filteredData() {
@@ -613,7 +607,7 @@ export default {
             item: "",
             renewal_data: "",
             expiry_data: "",
-            status: "",
+            status: 1,
             remarks: "",
         },
         this.errors = {};
@@ -729,6 +723,7 @@ export default {
               this.filteredData[k].expiry_date_background = response.data.value.expiry_date_background;
               this.filteredData[k].status = response.data.value.status;
               this.filteredData[k].remarks = response.data.value.remarks;
+              this.filteredData[k].file = response.data.value.file;
               this.dialog = false;
             }
 

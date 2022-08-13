@@ -84,13 +84,13 @@
                                     <!-- Start :: PO Number Input Box -->
                                     <div class="form-group m-0 has-float-label select-search-group">
                                         <v-select
-                                            v-model="query.po_no" multiple
+                                            v-model="query.po_id" multiple
                                             :options="attributes.po_list"
                                             label="po_no"
                                             :reduce="(po) => po.po_id"
                                             placeholder="Choose PO..."
                                         ></v-select>
-                                        <label for="po_no">PO No.</label>
+                                        <label for="po_id">PO No.</label>
                                     </div>
                                     <!-- End :: PO Number Input Box -->
                                 </div>
@@ -189,10 +189,17 @@
                                     <div class="form-group m-0 text-center pull-right">
                                         <button
                                             type="button"
-                                            class="btn btn-success"
+                                            class="btn btn-success mr-3" title="Search"
                                             @click="getData()"
                                         >
-                                            <i class="fa fa-search"></i> Search
+                                            <i class="fa fa-search"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-danger" title="Reset"
+                                            @click="reload()"
+                                        >
+                                            <i class="fa fa-refresh"></i>
                                         </button>
                                     </div>
                                 </div>
@@ -208,64 +215,133 @@
     <div class="col-md-12">
         <div class="panel panel-info">
             <div class="panel-body">
-                <div class="col-md-12">
-                    <table class="table table-hover table-bordered table-striped table-sm">
-                  <thead>
-                    <tr>
-                        <th scope="col" class="text-center">SL</th>
-                        <th class="capitalize cursor-pointer text-center">unit</th>
-                        <th class="capitalize cursor-pointer text-center">style</th>
-                        <th class="capitalize cursor-pointer text-center">order no</th>
-                        <th class="capitalize cursor-pointer text-center">buyer</th>
-                        <th class="capitalize cursor-pointer text-center">brand</th>
-                        <th class="capitalize cursor-pointer text-center">po no</th>
-                        <th class="capitalize cursor-pointer text-center">country</th>
-                        <th class="capitalize cursor-pointer text-center">po qty></th>
-                        <th class="capitalize cursor-pointer text-center">color name</th>
-                        <th class="capitalize cursor-pointer text-center">color qty</th>
-                        <th class="capitalize cursor-pointer text-center">Carton Qty</th>
-                        <th class="capitalize cursor-pointer text-center">Carton Size</th>
-                        <th class="capitalize cursor-pointer text-center">final inspection <br>date</th>
-                        <th class="capitalize cursor-pointer text-center">po ex fty</th>
-                        <th class="cursor-pointer text-center">Time Of<br>Delivery</th>
-                        <th class="cursor-pointer text-center">CM</th>
-                        <th class="cursor-pointer text-center">FOB</th>
-                        <th class="cursor-pointer text-center">Wash</th>
-                        <th class="cursor-pointer text-center">SMV</th>
-                        
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-show="!tableData.length"><td class="text-center text-danger" colspan="8">No Data Found</td></tr>
-                    <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i">
-                      <td class="text-center">{{ i+1 }}</td>
-                      <td class="text-left">{{ item.unit }}</td>
-                      <td class="text-left">{{ item.style }}</td>
-                      <td class="text-left">{{ item.order_no }}</td>
-                      <td class="text-center">{{ item.buyer }}</td>
-                      <td class="text-center">{{ item.brand }}</td>
-                      <td class="text-center">{{ item.po_no }}</td>
-                      <td class="text-center">{{ item.country }}</td>
-                      <td class="text-center">{{ item.po_qty }}</td>
-                      <td class="text-center">{{ item.color_name }}</td>
-                      <td class="text-center">{{ item.color_qty }}</td>
-                      <td class="text-center">{{ item.carton_qty }}</td>
-                      <td class="text-center">{{ item.carton_size }}</td>
-                      <td class="text-center">{{ item.final_inspection_date }}</td>
-                      <td class="text-center">{{ item.po_ex_fty }}</td>
-                      <td class="text-center">{{ item.tod }}</td>
-                      <td class="text-center">{{ item.cm }}</td>
-                      <td class="text-center">{{ item.fob }}</td>
-                      <td class="text-center">{{ item.wash }}</td>
-                      <td class="text-center">{{ item.smv }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-                <br>
-                <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5" 
-                  @paginate="getData()"
-                  />
+                <div class="row">
+                    <div class="col-md-6" v-if="!loader">
+                         <div class="col-md-2 px-1">
+                            <!-- Start :: PO Number Input Box -->
+                            <div class="form-group m-0 has-float-label select-search-group">
+                                <v-select
+                                    v-model="limit"
+                                    :options="per_page_data" @input="getData()"
+                                ></v-select>
+                                <label for="po_id">Show</label>
+                            </div>
+                            <!-- End :: PO Number Input Box -->
+                        </div>
+                    </div>
+                    <div class="col-md-6" v-if="!loader">
+                        <button
+                            type="button"
+                            class="btn btn-md btn-primary hidden-print mr-3"
+                            @click="printReport"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Print Report"
+                            style="font-size: 14px; position: absolute; top: 12px; right: 80px"
+                        >
+                            <i class="las la-print"></i>
+                        </button>
+
+                        <a
+                            :href="urldata"
+                            target="_blank"
+                            class="btn btn-md btn-info hidden-print mr-3"
+                            id="excel"
+                            data-toggle="tooltip"
+                            data-placement="top"
+                            title=""
+                            data-original-title="Excel Download"
+                            style="position: absolute; right: 28px; top: 12px"
+                            ><i class="fa fa-file-excel-o"></i
+                        ></a>
+                    </div>
                 </div>
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row" v-else  style="overflow:scroll;">
+                    <div class="col-md-12" id="printArea">
+                        <table class="table table-hover table-bordered table-striped table-sm" style="width:100%;">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="text-center">SL</th>
+                                    <th class="capitalize cursor-pointer text-center">unit</th>
+                                    <th class="capitalize cursor-pointer text-center">style</th>
+                                    <th class="capitalize cursor-pointer text-center">order no</th>
+                                    <th class="capitalize cursor-pointer text-center">buyer</th>
+                                    <th class="capitalize cursor-pointer text-center">brand</th>
+                                    <th class="capitalize cursor-pointer text-center">po no</th>
+                                    <th class="capitalize cursor-pointer text-center">country</th>
+                                    <th class="capitalize cursor-pointer text-center">po qty</th>
+                                    <th class="capitalize cursor-pointer text-center">color name</th>
+                                    <th class="capitalize cursor-pointer text-center">color qty</th>
+                                    <th class="capitalize cursor-pointer text-center">Carton Qty</th>
+                                    <th class="capitalize cursor-pointer text-center">Carton Size</th>
+                                    <th class="capitalize cursor-pointer text-center">final inspection <br>date</th>
+                                    <th class="capitalize cursor-pointer text-center">po ex fty</th>
+                                    <th class="cursor-pointer text-center">Time Of<br>Delivery</th>
+                                    <!-- <th class="cursor-pointer text-center">CM</th>
+                                    <th class="cursor-pointer text-center">FOB</th>
+                                    <th class="cursor-pointer text-center">Wash</th>
+                                    <th class="cursor-pointer text-center">SMV</th> -->
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-show="!tableData.length"><td class="text-center text-danger" colspan="16">No Data Found</td></tr>
+                                <tr v-show="tableData.length" v-for="(item, i) in tableData" :key="i">
+                                <td class="text-center">{{ i+1 }}</td>
+                                <td class="text-left">{{ item.unit }}</td>
+                                <td class="text-left">{{ item.style }}</td>
+                                <td class="text-left">{{ item.order_no }}</td>
+                                <td class="text-center">{{ item.buyer }}</td>
+                                <td class="text-center">{{ item.brand }}</td>
+                                <td class="text-center">{{ item.po_no }}</td>
+                                <td class="text-center">{{ item.country }}</td>
+                                <td class="text-center">{{ item.po_qty }}</td>
+                                <td class="text-center">{{ item.color_name }}</td>
+                                <td class="text-center">{{ item.color_qty }}</td>
+                                <td class="text-center">{{ item.carton_qty }}</td>
+                                <td class="text-center">{{ item.carton_size }}</td>
+                                <td class="text-center">{{ item.final_inspection_date }}</td>
+                                <td class="text-center">{{ item.po_ex_fty }}</td>
+                                <td class="text-center">{{ item.tod }}</td>
+                                <!-- <td class="text-center">{{ item.cm }}</td>
+                                <td class="text-center">{{ item.fob }}</td>
+                                <td class="text-center">{{ item.wash }}</td>
+                                <td class="text-center">{{ item.smv }}</td> -->
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <pagination v-if="pagination.last_page > 1" :pagination="pagination" :offset="5" 
+                        @paginate="getData()"
+                        />
+                    </div>
+                </div>
+                
             </div>
         </div>
     </div>
@@ -282,14 +358,16 @@ export default {
     },
     data() {
         return {
+            loader:true,
             tableData:[],
+            urldata:"",
             query: {
                 unit: [],
                 buyer: [],
                 brand: [],
                 style: [],
                 order: [],
-                po_no: [],
+                po_id: [],
                 date_type: "week",
                 week: "",
                 from_date: "",
@@ -298,7 +376,7 @@ export default {
             pagination: {
                 current_page: 1
             },
-            limit:15,
+            limit:25,
             per_page_data:[5, 10, 15, 25, 50, 100, 1000, 10000, "All"]
         };
     },
@@ -309,13 +387,25 @@ export default {
     },
     methods: {
         getData() {
+            this.loader = true;
             const query = $.param(this.query);
+            // this.tableData = [];
+            // this.pagination.current_page =  1;
+            const limit = this.limit ? this.limit : "All"
             axios
-                .get("shipment_schedule_data?page=" + this.pagination.current_page + "&limit="+this.limit+"&"+ query)
+                .get("shipment_schedule_data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query)
                 .then(res => {
-                    // console.log(res);
                     this.tableData = res.data.data;
-                    this.pagination = res.data.meta;
+                    if(res.data.meta)
+                    {
+                        this.pagination = res.data.meta;
+                        this.urldata = "shipment_schedule_data?page=" + this.pagination.current_page + "&limit="+limit+"&"+ query+'&excel=download';
+                    }else{
+                        this.urldata = "shipment_schedule_data?limit="+limit+"&"+ query+'&excel=download';
+                        this.pagination = {};
+                    }
+                    
+                    this.loader = false;
 
                 })
                 .catch(e => {
@@ -329,7 +419,7 @@ export default {
                 brand: [],
                 style: [],
                 order: [],
-                po_no: [],
+                po_id: [],
                 date_type: "week",
                 week: "",
                 from_date: "",
@@ -338,8 +428,40 @@ export default {
             this.pagination = {
                 current_page: 1
             },
+            this.limit = 25;
             this.getData();
         },
+        setFromDate() {
+            if (this.query.from_date) {
+                this.query.to_date = this.query.from_date;
+            }
+        },
+        setToDate() {
+            if (this.query.from_date === "") {
+                $.notify("From date is required", "error");
+            } else if (this.query.from_date && this.query.to_date) {
+                if (
+                    Date.parse(this.query.to_date) <
+                    Date.parse(this.query.from_date)
+                ) {
+                    $.notify(
+                        "To date must be greater than or equal from date",
+                        "error"
+                    );
+                }
+            }
+        },
+        printReport(){
+             var base_url = window.location.origin;
+            // console.log(base_url + "/assets/css/your.css");
+            var print = new SimplePrint({
+                styles: [
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/commercial/shipment-schedule.css",
+                ],
+            });
+            print.render(document.getElementById("printArea"));
+        }
 
     },
 };

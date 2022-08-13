@@ -192,9 +192,7 @@ class UDController extends Controller
             )
             ->where('ud.id', $id)
             ->get();
-        //   dd($users);
-
-        // return $users;
+      
         $data = $this->amendmentData($id);
         return view('commercial.import.ud.amendView', compact('data'));
     }
@@ -224,7 +222,7 @@ class UDController extends Controller
                 ->where('moe.order_qty', '>', 0)
                 ->orderBy('mc.mcat_id')
                 ->select(
-                    'pim.id as pi_id', 'pid.id as pi_details_id', 'btbcpi.btb_master_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pid.pi_value as total_pi_value', 'pid.pi_qty as total_pi_qty',
+                    'pim.id as pi_id', 'pid.id as pi_details_id','pid.req_qty as req_garment_qty', 'btbcpi.btb_master_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pid.pi_value as total_pi_value', 'pid.pi_qty as total_pi_qty',
                     'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'mobcb.extra_percent', 'mobcb.garments_qty',
                     'moe.order_delivery_date', 'moe.order_qty', 'pid.pi_unit_price', 'pid.consumption', 'pid.uom', 'm.measurement_name',
                     'mc.mcat_name', 'mc.mcat_id', 'mobcb.precost_req_qty', DB::raw('(mobcb.consumption + ((mobcb.consumption * mobcb.extra_percent)/100)) as unit_consumption'))
@@ -292,7 +290,9 @@ class UDController extends Controller
                 ->pluck('btb_master_id');
 
                 // dd($data['btb_master_id']);
-            $data['btb_lc_no'] = BTBMaster::select('lc_number')
+            $data['btb_lc_no'] = DB::table('mbmcomm.btb_master as b')
+            ->join('mr_supplier as s', 'b.mr_supplier_id','s.sup_id')
+            ->select('b.lc_number','b.lc_date','b.total_amend_amount','s.sup_name')
             ->whereIn('id', $data['btb_master_id'])
             ->get();
             // dd($data['btb_lc_no']);
@@ -308,7 +308,7 @@ class UDController extends Controller
             $ud_child = DB::table('mbmcomm.ud_child AS uc')
                 ->select([
                     'uc.*', 'pim.id as pi_id', 'pim.pi_no', 'pim.pi_category', 'pim.pi_date', 'pim.pi_last_date', 'pid.pi_value as total_pi_value', 'pid.pi_qty as total_pi_qty',
-                    'pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price',
+                    'pid.req_qty as req_garment_qty','pim.mr_supplier_sup_id', 's.sup_name', 'i.id as item_id', 'i.item_name', 'pid.order_id', 'pid.booking_qty', 'pid.delivery_date', 'pid.pi_unit_price',
                     'pid.uom', 'm.measurement_name', 'mc.mcat_name', 'mc.mcat_id', 'moe.order_delivery_date', 'moe.order_qty', 'pid.consumption',
                 ])
                 ->join('cm_pi_details as pid', 'uc.pi_details_id', '=', 'pid.id')

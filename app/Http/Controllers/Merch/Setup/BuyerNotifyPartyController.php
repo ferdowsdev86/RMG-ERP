@@ -68,7 +68,7 @@ class BuyerNotifyPartyController extends Controller
             $returnData = DB::table('mr_buyer_notify_parties as np')
             ->join('mr_buyer as b','np.mr_buyer_id','=','b.b_id')
             ->join('mr_country as c','np.country_id','=','c.cnt_id')
-            ->select('np.id','np.name','np.contact_no','np.address','b.b_name','c.cnt_name')
+            ->select('np.*','b.b_name','c.cnt_name')
             ->where('np.id',$mrBuyerNotifyParty->id)
             ->orderByDesc('np.id')->first();
             $data["value"] = $returnData;
@@ -125,7 +125,7 @@ class BuyerNotifyPartyController extends Controller
             $returnData = DB::table('mr_buyer_notify_parties as np')
             ->join('mr_buyer as b','np.mr_buyer_id','=','b.b_id')
             ->join('mr_country as c','np.country_id','=','c.cnt_id')
-            ->select('np.id','np.name','np.contact_no','np.address','b.b_name','c.cnt_name')
+            ->select('np.*','b.b_name','c.cnt_name')
             ->where('np.id',$mrBuyerNotifyParty->id)
             ->orderByDesc('np.id')->first();
             $data["value"] = $returnData;

@@ -319,6 +319,7 @@
                     <th style="vertical-align: middle" width="10%">Supplier</th>
                     <th style="vertical-align: middle" width="10%">Delivery Date</th>
                     <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
                     <th style="vertical-align: middle" width="10%">Pi Qty</th>
                     <th style="vertical-align: middle" width="10%">Consumption</th>
                     <th style="vertical-align: middle" width="10%">Unit Price</th>
@@ -335,6 +336,7 @@
                   <td>{{ item.sup_name }}</td>
                   <td>{{item.order_delivery_date}}</td>
                   <td>{{item.measurement_name}}</td>
+                  <td>{{ item.req_garment_qty }}</td>
                   <td>{{ item.total_pi_qty }}</td>
                   <td>{{item.consumption}}</td>                  
                   <td>{{ item.pi_unit_price }}</td>
@@ -342,7 +344,7 @@
                 </tr>
               </tbody>
               <tfoot>
-                    <th colspan="6"><b>Total :</b></th>
+                    <th colspan="7"><b>Total :</b></th>
                     <th>
                         {{ calculateTotalQty(fields.items) }}
                     </th>
@@ -588,6 +590,7 @@
                                 <th style="vertical-align: middle" width="10%">Supplier</th>
                                 <th style="vertical-align: middle" width="10%">Delivery Date</th>
                                 <th style="vertical-align: middle" width="10%">UOM</th>
+                                <th style="vertical-align: middle" width="10%">Garment Qty</th>
                                 <th style="vertical-align: middle" width="10%">Pi Qty</th>
                                 <th style="vertical-align: middle" width="10%">Consumption</th>
                                 <th style="vertical-align: middle" width="10%">Unit Price</th>
@@ -604,6 +607,7 @@
                             <td>{{ item.sup_name }}</td>
                             <td>{{item.order_delivery_date}}</td>
                             <td>{{item.measurement_name}}</td>
+                            <td>{{ item.req_garment_qty }}</td>
                             <td>{{ item.total_pi_qty }}</td>
                             <td>{{item.consumption}}</td>                  
                             <td>{{ item.pi_unit_price }}</td>
@@ -611,7 +615,7 @@
                             </tr>
                         </tbody>
                         <tfoot>
-                            <th colspan="6"><b>Total :</b></th>
+                            <th colspan="7"><b>Total :</b></th>
                             <th>
                             {{ calculateTotalQty(fields.items) }}
                             </th>
@@ -664,6 +668,7 @@
                                         <th width="10%">Supplier</th>
                                         <th width="10%">Delivery Date</th>
                                         <th width="10%">UOM</th>
+                                        <th width="10%">Garment Qty</th>
                                         <th width="10%">PI Qty</th>
                                         <th width="10%">Consumption</th>
                                         <th width="10%">Unit Price</th>
@@ -683,6 +688,7 @@
                                         <td width="10%">{{ detailsData.sup_name }}</td>
                                         <td width="10%">{{ detailsData.order_delivery_date }}</td>
                                         <td width="10%">{{ detailsData.measurement_name }}</td>
+                                        <td width="10%">{{ detailsData.req_garment_qty }}</td>
                                         <td width="10%">{{ detailsData.total_pi_qty }}</td>
                                         <td width="10%">{{ detailsData.consumption }}</td>
                                         <td width="10%">{{ detailsData.pi_unit_price }}</td>
@@ -693,7 +699,7 @@
                                     </tbody>
 
                                     <tfoot>
-                                    <th width="20%" align="right" colspan="6">
+                                    <th width="20%" align="right" colspan="7">
                                         <b>Total :</b>
                                     </th>
                                     <th>
@@ -792,6 +798,7 @@
                     <th style="vertical-align: middle" width="10%">Supplier</th>
                     <th style="vertical-align: middle" width="10%">Delivery Date</th>
                     <th style="vertical-align: middle" width="10%">UOM</th>
+                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
                     <th style="vertical-align: middle" width="10%">Pi Qty</th>
                     <th style="vertical-align: middle" width="10%">Consumption</th>
                     <th style="vertical-align: middle" width="10%">Unit Price</th>
@@ -811,6 +818,7 @@
                   <td>{{ item.sup_name }}</td>
                   <td>{{item.order_delivery_date}}</td>
                   <td>{{item.measurement_name}}</td>
+                  <td>{{ item.req_garment_qty }}</td>
                   <td>{{ item.total_pi_qty }}</td>
                   <td>{{item.consumption }}</td>
                   <td>{{ item.pi_unit_price }}</td>

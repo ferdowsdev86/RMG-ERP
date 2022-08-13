@@ -40,7 +40,7 @@ class MasterController extends Controller
 
     public function complianceMaster()
     {
-        $units = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->merge(['MBM2'])->all();
+        $units = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->all();
         $item = ComplianceItemModel::where('is_transaction',2)->get();
         $master_report = DB::table('compliance_master_models as m')
         ->join('compliance_item_models as i','m.item_id','=','i.id')
@@ -492,7 +492,7 @@ class MasterController extends Controller
     }
 
     public function compliance_details_report(){
-        $data['units'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->merge(['MBM2'])->all();
+        $data['units'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->all();
         $data['sub_categories'] = DB::table('compliance_sub_category_models')->select('id','sub_category_name')->get();
         $data['items'] = DB::table('compliance_item_models')->select('id','name')->get();
         return view('compliance.detail-reports', compact('data'));
@@ -576,10 +576,16 @@ class MasterController extends Controller
                                 }
                             }
                         }
-                        
+                        $item->total_dependencies_expired = 0;
                         if($item->total_dependencies > 0)
                         {
                             $item->dependencies = $this->compliance_document_dependency($key,$item->item_id);
+                            if(isset($item->dependencies[2]))
+                            {
+                                $item->total_dependencies_expired = collect($item->dependencies)[2]->whereIn('bg_color',['#fc9e5b','red'])->count();
+                            }
+                            
+                            
                         }else{
                             $item->dependencies = [];
                         }
@@ -640,7 +646,7 @@ class MasterController extends Controller
                 $item->expiry_date = '';
                 $item->paid_date = '';
                 $item->paid_amount = 0;
-                $item->bg_color = false;
+                $item->bg_color = '';
                 $item->department = $q->department ?? '';
                 if($item->is_transaction == 2)
                 {
@@ -649,8 +655,8 @@ class MasterController extends Controller
                     ->where([['unit',$unit],['item_id',$q->id]])
                     ->orderBy('id','desc')
                     ->first();
-                    $total_dependencies = DB::table('compliance_item_dependencies')->where('item_id',$q->id)->count();
-                    $item->dependencies = $total_dependencies;
+                    // $total_dependencies = DB::table('compliance_item_dependencies')->where('item_id',$q->id)->count();
+                    // $item->dependencies = $total_dependencies;
                     if($document)
                     {
                         $item->renewal_date = $document->renewal_date;

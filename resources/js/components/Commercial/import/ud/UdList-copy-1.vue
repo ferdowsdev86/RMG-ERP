@@ -240,12 +240,26 @@
           <div class="col-3">
             <div class="form-group has-float-label">
               <v-select
+                v-model="file_id"
+                :options="files"
+                label="file_no"
+                :reduce="(file_no) => file_no.id"
+                placeholder="Select File No"
+                @input="slectFileNo"
+               
+              >
+                
+              </v-select>
+              <label for="file_no"> File</label>
+            </div>
+            <div class="form-group has-float-label">
+              <v-select
                 v-model="fields.lc"
                 :options="btbMaster"
                 label="lc_number"
                 :reduce="(lc_number) => lc_number.id"
                 placeholder="Select Lc No"
-                @input="slectFileNo"
+                @input="slectLcNo"
                 multiple
               >
                 
@@ -345,7 +359,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <div class="inner_buttons">
+            
               
               <a
                 class="prev_btn btn btn-outline-danger btn-sm"
@@ -353,7 +367,7 @@
                 data-dismiss="modal"
                 ><i class="las la-times"></i> Cancel
               </a>
-            </div>
+            
           </div>
         </div>
       </div>
@@ -406,7 +420,7 @@
               <div class="panel">
                 <div class="panel-body">
                     <div class="row">
-                    <div class="col-4">
+                    <div class="col-3">
                         <div class="form-group has-required has-float-label">
                         <input
                             type="text"
@@ -435,7 +449,7 @@
                         <label for="ud_date"> UD Date </label>
                         </div>
                     </div>
-                    <div class="col-4">
+                    <div class="col-3">
                         <div class="form-group has-float-label">
                         <input
                             type="text"
@@ -461,8 +475,35 @@
                         <label for="ud_gmt_qty"> Garment Qty </label>
                         </div>
                     </div>
-                    
-                    <div class="col-md-4">
+                    <div class="col-3">
+                      <div class="form-group has-float-label">
+                        <input
+                          type="text"
+                          id="ud_file_no"
+                          class="form-control"
+                          v-model="fieldsAmend.file_no"
+                          autocomplete="off"
+                          readonly
+                        />
+                        <label for="ud_file_no"> File No </label>
+                      </div>
+                        <div class="form-group has-float-label">
+                          <v-select
+                            v-model="fieldsAmend.lc"
+                            :options="btbMaster"
+                            label="lc_number"
+                            :reduce="(lc_number) => lc_number.id"
+                            placeholder="Select Lc No"
+                            @input="slectLcNoAmend"
+                            multiple
+                          >
+                            
+                          </v-select>
+                          <label for="lc"> Lc No </label>
+                        </div>
+            
+                    </div>
+                    <div class="col-md-3">
                         <div class="row">
                         <div class="col-8" style="padding-bottom: 0px !important">
                             <div class="form-group" style="margin-bottom: 0px !important">
@@ -678,7 +719,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <div class="inner_buttons">
+            
               
               <a
                 class="prev_btn btn btn-outline-danger btn-sm"
@@ -686,7 +727,7 @@
                 data-dismiss="modal"
                 ><i class="las la-times"></i> Cancel
               </a>
-            </div>
+            
           </div>
         </div>
       </div>
@@ -802,7 +843,7 @@
             </div>
           </div>
           <div class="modal-footer">
-            <div class="inner_buttons">
+           
               <button
                 class="btn btn-sm btn-outline-success confirm-disbursed"
                 @click="selectItem()"
@@ -816,23 +857,32 @@
                 data-dismiss="modal"
                 ><i class="las la-times"></i> Cancel
               </a>
-            </div>
+            
           </div>
         </div>
       </div>
     </div>
     <!-- Pi Info Modal End-->
+    <CreateModal v-if="CreateModal" />
     </div>
+    
 </template>
 
 <script>
+import CreateModal from './CreateModal';
 export default {
-    name: "SalesContract",
+    name: "UdList",
+    components: {
+      CreateModal
+    },
     data() {
         return {
+            CreateModal:false,
             filterFileNo: "",
             search: "",
-            file_id: [],
+            btb_master_id: [],
+            lc_id: [],
+            file_id: "",
             prev_order_info: [],
             fields: {
                 file: {},
@@ -867,7 +917,8 @@ export default {
             ud_amend_qty: 0,
             ud:{},
             isAmend: "",
-            items: []
+            items: [],
+            lc:''
         },
         amendMentData: {},
 
@@ -926,7 +977,7 @@ export default {
     },
     created() {
         this.tableData = this.data.ud_master;
-        this.btbMaster = this.data.btb_master;
+        // this.btbMaster = this.data.btb_master;
         this.files = this.data.file_no;
         // console.log(this.tableData);
     },
@@ -965,7 +1016,7 @@ export default {
         axios({
               url: '/commercial/import/ud/get_pi_info',
               method: 'post',
-              data: this.file_id
+              data: this.btb_master_id
             })
           .then((response) => {
             this.piData = response.data.pi_data;
@@ -988,11 +1039,28 @@ export default {
       }
     },
     slectFileNo() {
-      //   this.fields.file_no = this.files.filter((file) => {
-      //   return file.id === parseInt(this.fields.file.file_id);
-      // })[0].file_no;
-      this.file_id = this.fields.lc;
-      // console.log(this.file_id);
+
+        axios.get(`/commercial/import/ud/filter/${this.file_id}`)
+        .then((response) => {
+            
+            this.btbMaster = response.data;
+            this.fields.file_no = this.file_id;    
+            console.log(this.btbMaster);                                                                             
+                    
+        })
+        .catch((error) => {
+          console.log(error);
+          this.errors = true;
+        });
+            
+            
+        
+    },
+    slectLcNo() {
+      this.btb_master_id = this.fields.lc; 
+    },
+    slectLcNoAmend() {
+      this.btb_master_id = this.fieldsAmend.lc; 
     },
     uniqueItems () {
 
@@ -1053,7 +1121,6 @@ export default {
             //    console.log(response.data);
             if (response.data.type === "success") {
               this.fields = {
-                file_id: "",
                 ud_no: "",
                 ud_amend_no: "",
               };
@@ -1061,10 +1128,12 @@ export default {
               this.fieldsAmend.items = [];
               this.checkedItems = [];
               this.piData = [];
-            }
-            $("#addUdInfoModal").modal("hide");
+
+              $("#addUdInfoModal").modal("hide");
             
             window.location.href = "/commercial/import/ud";
+            }
+            
             $.notify(response.data.message, response.data.type);
           });
       } catch (e) {
@@ -1083,9 +1152,15 @@ export default {
                 
                 this.fieldsAmend.ud = this.amendMentData.ud;
                 this.fieldsAmend.ud_amend_id =this.amendMentData.amend_0_id.id;
-                this.file_id = response.data.btb_master_id;                                                                                  
-                this.fields.lc = response.data.btb_master_id;                                                                                  
-                this.prev_order_info = response.data.prev_order_info;                                                                                  
+                this.btb_master_id = response.data.btb_master_id;                                                                                  
+                this.fieldsAmend.lc = response.data.btb_lc_no;                                                                                  
+                this.prev_order_info = response.data.prev_order_info;
+                this.file_id = this.fieldsAmend.ud.cm_file_id;
+                this.fieldsAmend.file_no = this.files.filter((file) => {
+                  return file.id === parseInt(this.fieldsAmend.ud.cm_file_id);
+                })[0].file_no;
+
+                this.slectFileNo();
                     
         })
         .catch((error) => {
@@ -1156,3 +1231,11 @@ export default {
     
 };
 </script>
+<style scoped>
+.modal-footer{
+        position: sticky;
+        bottom: 0;
+        background-color: inherit; /* [1] */
+        z-index: 1055; /* [2] */
+    }
+</style>

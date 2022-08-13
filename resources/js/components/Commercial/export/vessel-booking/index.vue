@@ -21,7 +21,6 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body ">
-
                                     <v-data-table
                                     :headers="headers"
                                     :items="filteredData"
@@ -146,14 +145,30 @@
                                         </v-menu>
                                     </template>
 
+                                    <template #item.date_type="{ item }">
+                                       <span v-if="item.date_type==1">
+                                           {{item.week_no}}
+                                       </span>
+                                        <span v-if="item.date_type==2">
+                                       {{item.from_date}} To {{item.to_date}}
+                                       </span>
+                                    </template>
+                                    <template #item.buyer_id="{ item }">
+                                        {{item.buyer_id !=null?data.buyer[item.buyer_id].b_name:''}}
+                                    </template>
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
+                                    <template #item.unit_id="{ item }">
+                                        {{item.unit_id !=null?data.unit[item.unit_id].hr_unit_short_name:''}}
+                                    </template>
+                             
                                    
                                     <template v-slot:item.booking_qty="{ item }">
                                    <a  class='btn btn-xs btn-link ' @click="viewVesselBooking(item, tableData.indexOf(item))" >{{item.booking_qty}}</a>
                                     </template>
                                     <template v-slot:item.actions="{ item }">
+                                    <a  class='btn btn-xs btn-info text-white' @click="editVesselBooking(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                    <a  class='btn btn-xs btn-danger text-white' @click="deleteVesselBooking(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                     </template>
                                  
@@ -180,7 +195,6 @@
                                     <!-- delete modal -->
 
                                     <!-- view modal -->
-                                     <!-- branch model-->
                 <v-row justify="center">
                     <v-dialog
                     v-model="dialogView"
@@ -207,6 +221,8 @@
                                                                  <thead>
                                                                        <tr>
                                                                           <th scope="col" style="background-color: #e5faff;">Sl.</th>
+                                                                           <th scope="col" style="background-color: #e5faff;">Booking NO</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">Booking Date</th>
                                                                           <th scope="col" style="background-color: #e5faff;">Country</th>
                                                                           <th scope="col" style="background-color: #e5faff;">Color</th>
                                                                           <th scope="col" style="background-color: #e5faff;">PO NO</th>
@@ -216,14 +232,16 @@
                                                                  <tbody>
                                                                         <tr v-for="(bookingQty,i) in viewField.details" :key="i">
                                                                         <td>{{i=i+1}}</td>
+                                                                        <td>{{bookingQty.booking_no}}</td>
+                                                                        <td>{{bookingQty.booking_date}}</td>
                                                                         <td>{{bookingQty.po.po_delivery_country !=null?data.getCountry[bookingQty.po.po_delivery_country]:''}}</td>
                                                                         <td>{{bookingQty.po.clr_id !=null?data.getColor[bookingQty.po.clr_id]:''}}</td>
                                                                         <td>{{bookingQty.po.po_no}}</td>
                                                                         <td>{{bookingQty.po_qty}}</td>
                                                                         </tr>
                                                                         <tr>
-                                                                       <td colspan="4" ></td>
-                                                                        <td  class="text-center"><b>Total :</b> {{viewField.booking_qty}}</td>
+                                                                       <td colspan="6" class="text-left" ><b>Total</b> </td>
+                                                                        <td  class="text-center">{{viewField.booking_qty}}</td>
                                                                         </tr>
                                                                  </tbody>
                                                              </table>                        
@@ -249,7 +267,91 @@
                     </v-card>
                     </v-dialog>
                 </v-row>
-                                    <!-- view modal -->
+                                   
+
+            <!-- edit modal -->
+                <v-row justify="center">
+                    <v-dialog
+                    v-model="dialogEdit"
+                    persistent
+                    max-width="800px"
+                    >
+
+                    <v-card>
+
+                        <v-card-title class="modal-card-title">
+                        <h6 class="font-weight-bold modal-h4 text-center">Edit</h6>
+                        </v-card-title>
+
+                        <v-card-text class="card-padding">
+                        <v-container>
+
+                                   <div class="row">
+                                    <div class="col">
+                                             <div class="row" id="address" >
+                                                <div class="col-sm-12">
+															<div class="row">
+                                                                <div class="col">
+                                                            <table class="table table-bordered table-sm text-center">
+                                                                 <thead>
+                                                                       <tr>
+                                                                          <th scope="col" style="background-color: #e5faff;">Sl.</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">Country</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">Color</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">PO NO</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">PO Qty</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">Booking NO</th>
+                                                                          <th scope="col" style="background-color: #e5faff;">Booking Date</th>
+                                                                      </tr>
+                                                                  </thead>
+                                                                 <tbody>
+                                                                        <tr v-for="(bookingQty,i) in editField.details" :key="i">
+                                                                        <td>{{i=i+1}}</td>
+                                                                        <td>{{bookingQty.po.po_delivery_country !=null?data.getCountry[bookingQty.po.po_delivery_country]:''}}</td>
+                                                                        <td>{{bookingQty.po.clr_id !=null?data.getColor[bookingQty.po.clr_id]:''}}</td>
+                                                                        <td>{{bookingQty.po.po_no}}</td>
+                                                                        <td>{{bookingQty.po_qty}}</td>
+                                                                        <td>
+                                                                           
+                                                                        <input type="text" v-model="bookingQty.booking_no" class="form-control"/>
+                                                                        </td>
+                                                                        <td>
+                                                                        <input type="date" v-model="bookingQty.booking_date" class="form-control"/>
+                                                                        </td>
+                                                                  
+                                                                        </tr>
+                                                                      
+                                                                 </tbody>
+                                                             </table>                        
+                                                                    </div>
+                                                                 </div>
+                                                      
+                                                </div>
+                                            </div>
+                                             </div>
+                                </div>
+                        </v-container>
+                        </v-card-text>
+                        <v-card-actions>
+                        <v-spacer></v-spacer>
+                         <v-btn
+                            color="blue darken-1"
+                            text
+                            @click="update()">
+                            Update
+                        </v-btn>
+                        <v-btn
+                            color="blue darken-1"
+                            text
+                            @click="dialogEdit= false">
+                            Close
+                        </v-btn>
+                     
+                        </v-card-actions>
+                    </v-card>
+                    </v-dialog>
+                </v-row>
+                                    <!-- Edit modal -->
 
                 </v-app>
             </div>
@@ -412,7 +514,7 @@
                                             </div>
                                             </div>
                                             </form>
-                                            <div class="row" v-if="po_data.length != 0">
+                                            <div class="row">
                                                 <div class="col-12">
                                                 <div class="panel panel-info" >
                                                 <div class="panel-heading ">
@@ -434,11 +536,12 @@
                                                                 <th scope="col" style="background-color: #e5faff;">Color</th>
                                                                 <th scope="col" style="background-color: #e5faff;">PO NO</th>
                                                                 <th scope="col" style="background-color: #e5faff;">PO Qty</th>
-                                                                <th scope="col" style="width: 5% !important; background-color: #e5faff;"></th>     
+                                                                 <th scope="col" style="width: 5% !important; background-color: #e5faff;"></th>     
+                                                                
                                                             </tr>
                                                          </thead>
                                                         <tbody>
-                                                            <tr
+                                                            <tr v-if="po_data.length != 0"
                                                                 v-for="(
                                                                     po, index
                                                                 ) in filteredPoData"
@@ -461,6 +564,10 @@
                                                                         name="po_checkbox[]"
                                                                     />
                                                                 </td>
+                
+                                                            </tr>
+                                                            <tr v-if="po_data.length == 0">
+                                                            <td colspan="7" >No Record Found</td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -469,27 +576,6 @@
                                             <div class="col-4 text-center">
                                                <form  enctype="multipart/form-data">
                                                  <div class="row">
-                                                   <div class="col-12 pb-0">
-                                                     <div class="form-group has-float-label has-required"
-                                                                    style="margin-bottom: 0px">
-                                                                    <input type="text" class="form-control"
-                                                                        id="booking_no" v-model="fields.booking_no"
-                                                                        placeholder="Booking NO" autocomplete="off" />
-                                                                        <label for="booking_no">Booking NO</label>
-                                                                    <small v-if="errors.booking_no" class="text-danger">{{ errors.booking_no[0] }}</small>                  
-                                                                                        </div>
-                                                                </div>
-                                                                <div class="col-12 pb-0">
-                                                                <div class="form-group has-float-label has-required"
-                                                                    style="margin-bottom: 0px">
-                                                                    <input type="date" class="form-control"
-                                                                        id="booking_date" v-model="fields.booking_date"
-                                                                        placeholder="Booking Date" autocomplete="off" />
-                                                                        <label for="booking_date">Booking Date</label>
-                                                                    <small v-if="errors.booking_date" class="text-danger">{{ errors.booking_date[0] }}</small>                  
-                                                                                        </div>
-                                                                                        
-                                                                </div>
                                                                 <div class="col-12 pb-0">
                                                                 <div class="form-group has-float-label has-required"
                                                                     style="margin-bottom: 0px">
@@ -562,6 +648,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                     
                                     </div>
                                 </div>
                             </div>
@@ -588,14 +675,13 @@ export default {
             vesselBookingModal: false,
             dialogDelete: false,
             dialog: false,
+            dialogEdit: false,
             dialogView:false,
             modalType:'Add',
             modalTitle:'',
             po_data: [],
             select_po_data: [],
             fields: {
-                booking_no: "",
-                booking_date: "",
                 good_handover_date: "",
                 shipping_name: "",
                 shipping_line: "",
@@ -603,8 +689,6 @@ export default {
                 total_po: "",
             },
              fieldsEdit:{
-               booking_no: "",
-                booking_date: "",
                 good_handover_date: "",
                 shipping_name: "",
                 shipping_line: "",
@@ -633,6 +717,9 @@ export default {
                 booking_qty: "",
                 details:[],
             },
+             editField: {
+                details:[],
+            },
           
             search: "",
             headers: [
@@ -646,17 +733,24 @@ export default {
                     class: "custom-header",
                 },
                 {
-                    text: "Booking NO.",
-                    value: "booking_no",
+                    text: "Unit",
+                    value: "unit_id",
                     align: "center",
                 //   width: "20%",
                     filterable: true,
                     divider: true,
                 },
-                
-                {
-                    text: "Booking Date",
-                    value: "booking_date",
+                 {
+                    text: "Buyer",
+                    value: "buyer_id",
+                    align: "center",
+                //   width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                  {
+                    text: "Time",
+                    value: "date_type",
                     align: "center",
                 //   width: "20%",
                     filterable: true,
@@ -711,6 +805,16 @@ export default {
     created() {
        this.resultData = this.data;
        this.tableData = this.data.vesselBooking;
+
+        // current week number calculation
+        let currentDate = new Date();
+        let startDate = new Date(currentDate.getFullYear(), 0, 1);
+        let days = Math.floor(
+            (currentDate - startDate) / (24 * 60 * 60 * 1000)
+        );
+        let weekNumber = Math.ceil(days / 7);
+
+        this.inputField.week_no = currentDate.getFullYear() + "-W" + weekNumber;
     },
     computed: {
             filteredPoData: function () {
@@ -764,8 +868,6 @@ export default {
         },
         closeModel(){
                               this.fields= {
-                                            booking_no: "",
-                                            booking_date: "",
                                             good_handover_date: "",
                                             shipping_name: "",
                                             shipping_line: "",
@@ -793,11 +895,13 @@ export default {
 
                             this.vesselBookingModal = false;
         },
+        editVesselBooking(data,k){
+            this.editField.details = data.vessel_booking_details;
+            this.dialogEdit= true;
+        },
         addVesselBooking()
         {
             this.fields= {
-               booking_no: "",
-               booking_date: new Date().toJSON().slice(0,10).replace(/-/g,'-'),
                good_handover_date: new Date().toJSON().slice(0,10).replace(/-/g,'-'),
                shipping_name: "",
                shipping_line: "",
@@ -904,13 +1008,7 @@ export default {
         
         save()
         {
-            if(!this.fields.booking_no){
-                  $.notify("Booking is required", "error");
-            }
-            else if (!this.fields.booking_date) {
-                $.notify("Booking Date", "error");
-            } 
-            else if (!this.fields.good_handover_date) {
+           if (!this.fields.good_handover_date) {
                 $.notify("Good handover Date is required", "error");
             }
             else if (!this.fields.shipping_name) {
@@ -942,7 +1040,7 @@ export default {
                     console.log(this.filteredData);
                         if(response.data.status === true)
                         {
-                            console.log(response.data.value);
+                            
                             this.filteredData.unshift(response.data.value);
                             this.closeModel();
                           
@@ -953,6 +1051,7 @@ export default {
         },
         selectedPo(po_id, po, element) {
                     if (element.target.checked) {
+
                     this.fields.booking_qty = parseInt(parseInt(this.fields.booking_qty) + parseInt(po.po_qty));
                     this.fields.total_po= parseInt(parseInt(this.fields.total_po) + parseInt(1));
                              this.select_po_data.push(po);   
@@ -970,6 +1069,25 @@ export default {
                         
                         }
                                       },
+                 update(){
+        
+            try{
+                axios.put('/commercial/export/vessel_booking/'+this.fields.id, this.editField.details)
+                     .then(response => {
+
+                        var k = this.fields.index;
+                        if(response.data.status === true){
+                            console.log(response.data);
+                            this.dialogEdit= false;
+                        }
+                       $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
+                    })
+           } catch (e){
+             console.log(e)
+           }
+        },                     
+
+                                        
                     }
 
 };

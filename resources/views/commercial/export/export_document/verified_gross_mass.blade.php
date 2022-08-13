@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="stylesheet" href="{{ asset('assets/css/bootstrap-5-2-0.css') }}" />
+    <title>Verified Gross Mass</title>
+   
+    <style>
+        body{
+            font-family: "Times New Roman", Times, serif !important;
+            margin:25mm 15mm 15mm 15mm !important;
+            
+        }
+        p{
+            font-weight: bold !important;
+            font-size: 13px !important;
+        }
+        .type-of-commodity{
+            font-weight: bold !important;
+            font-size: 13px !important;
+            margin-left: 50px !important;
+        }
+        td{
+            font-weight: bold !important;
+            font-size: 13px !important;
+        }
+        h4{
+            font-weight: bold !important;
+        }
+        .line-height-1{
+            line-height: 1.1 !important;
+        }
+        .garment-description{
+            margin-left: 8px !important;
+        }
+        
+    </style>
+</head>
+<body>
+    <div >
+        <div class="row">
+            <div class="col">
+                <div class="row">
+                    <div class="col">
+                        <h4 class="text-center text-uppercase">Solas - (verified gross mass) declaration form by shipper (exporter)</h4>
+                    </div>
+                </div>
+                <br>
+                <br>
+                <br>
+                <div class="row">
+                    <div class="col">
+                        <p class="text-uppercase line-height-1 mb-0">shipper: {{$data->hr_unit_name}} </p>
+                        <p class="text-uppercase line-height-1 mb-0">address:  {{$data->hr_unit_address}}</p>
+                        <br>
+                        <p class="text-uppercase line-height-1">exp no: {{$data->exp_no}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; type of commodity:&nbsp;&nbsp;{{$data->garment_description}} </p>
+                        <p class="text-uppercase line-height-1">invoice no:{{$data->invoice_no}}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  date:{{ (!empty($data->invoice_date)?(date("d-M-y",strtotime($data->invoice_date))):null) }} </p>
+                        
+
+                        <br>
+                        <br>
+                        <p class="text-uppercase line-height-1">number of packages/boxes/cartons: {{$total_cartons}} Cartons</p>
+                        <p class="text-uppercase line-height-1">total gross mass weight in kg<span>s</span> of goods to be shipped:  {{$gross_weight}} KG</p>
+                        <br>
+                        <br>
+                        <p class="text-uppercase line-height-1 mb-0">weight taken by calibrated and certified equipment: yes/no </p>
+                        <p class="text-uppercase line-height-1 mb-0">name of person making declaration: md zahead </p>
+                        <p >(By authorized company signatory) </p>
+                        <br>
+                        <p class="text-uppercase line-height-1 mb-0">designation: manager commercial</p>
+                        <p >I/We the undersigned, duly mandated and authorized to sign the verified Gross Mass Declaration For related to SOLAS, do confirm that the informantion mentioned in this form are correct. If the declared wieght is found incorrect or questionable, we authorize our forwarder, {{$data->forwarder_name}}, to correct/amend the weight. Moreover, I/We agree that we will be solely liable for any kind of wrong declaration of VGM and carrier/forwarder can impose penalty on us for such faulty declaration. I/We agree that Carrier is entitled to rely on the accuracy of such weights and to counter-sign or endorse it as Carrier's own certified weight, to the {{$data->vessel_name}} carrying the cargo. If there is any wrong declaration of VGM from our end, we know & agree that there will be penalty, claims or other costs resulting from any incorrect or questionable certification of the weight provided by us. We are also confirming that we have mentioned the same weight in the custom document, invoice and packing list.</p>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <table class="table table-borderless">
+                        <tbody style="width: 100%">
+                            <tr>
+                                <td>Name in full: MI</td>
+                                <td>Signature Image</td>
+                                <td>Date: {{date("d-M-y")}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                </div>
+                <br>
+                <br>
+                <div class="row">
+                    <div class="col">
+                        <p>Signature:</p>
+                        <p>{{$data->hr_unit_name}}</p>
+                        <p>National Export Trophy winner, Gold - 2007 -2008</p>
+                        <p>{{$data->hr_unit_address}} Phone: {{$data->hr_unit_telephone}}</p>
+                        <p>E-mail: mbmcomm@mbmdhaka.com</p>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        
+        
+    </div>
+</body>
+</html>

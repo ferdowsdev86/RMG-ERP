@@ -52,11 +52,6 @@ class VesselBookingController extends Controller
         $input = $request->all();
         $data['status'] = false;
 
-       if(DB::table('mbmcomm.cm_vessel_bookings')->where('booking_no',$booking->booking_no)->exists())
-       {
-           $data["message"] = "The Booking no is already used!";
-           return $data;
-       }
 
         DB::beginTransaction();
         try {
@@ -68,8 +63,6 @@ class VesselBookingController extends Controller
             $vesselBooking->from_date = $inputField->from_date;
             $vesselBooking->week_no = $inputField->week_no;
     
-            $vesselBooking->booking_no = $booking->booking_no;
-            $vesselBooking->booking_date = $booking->booking_date;
             $vesselBooking->good_handover_date = $booking->good_handover_date;
             $vesselBooking->shipping_name =$booking->shipping_name;
             $vesselBooking->shipping_line = $booking->shipping_line;
@@ -141,7 +134,29 @@ class VesselBookingController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        $data['status'] = false;
+     
+        DB::beginTransaction();
+        try {
+           
+            foreach($request->all() as $x => $val) 
+            {
+                $vesselBookingDetails = VesselBookingDetails::findOrFail($val['id']);
+                $vesselBookingDetails->booking_no = $val['booking_no'];
+                $vesselBookingDetails->booking_date = $val['booking_date'];
+                $vesselBookingDetails->save();
+            }
+     
+            $data['status'] = true;
+            $data['message'] = 'Data Update Successfully';
+           
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+      
     }
 
     /**

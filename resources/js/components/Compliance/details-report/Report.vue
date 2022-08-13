@@ -111,7 +111,7 @@
                                                     <tr :key="skey+key+unit.unit_name">
                                                         <td colspan="6" ><b>{{sub_category.name}} - (Category)</b></td>
                                                     </tr>
-                                                    <tr :key="skey+'1'+unit.unit_name" v-if="parseInt(skey) === 0" style="background:rgb(229 223 223);" :class="parseInt(skey) === 0 ? 'sticky-heading' : 'sticky-heading-hide'">
+                                                    <tr :key="skey+'1'+unit.unit_name" v-if="parseInt(skey) === 0 && parseInt(key) === 0" style="background:rgb(229 223 223);" class="sticky-heading">
                                                         <td width="5%" style="text-align:center;"><b>SL</b></td>
                                                         <td width="40%" style="text-align:left;"><b>Document Type</b></td>
                                                         <td width="15%" style="text-align:center;"><b>Issue Date</b></td>
@@ -128,7 +128,7 @@
                                                                     <td width="40%" style="text-align:left;"><i data-toggle="tooltip"
                                                                         data-placement="top"
                                                                         title="Dependent Documents"
-                                                                        data-original-title="Dependent Documents"  :class="parseInt(item.total_dependencies) > 0  ? dependency_data.includes(item.item_id+unit.unit_name.toLowerCase()) ? 'fa fa-minus-square text-danger' : 'fa fa-plus-square text-primary' : ''"></i> {{ item.item_name }}</td>
+                                                                        data-original-title="Dependent Documents"  :class="parseInt(item.total_dependencies) > 0  ? dependency_data.includes(item.item_id+unit.unit_name.toLowerCase()) ? 'fa fa-minus-square text-danger' : 'fa fa-plus-square text-primary' : ''" ></i> <span :style="parseInt(item.total_dependencies_expired) > 0 ? 'font-weight:bold;' : ''">{{ item.item_name }}</span></td>
                                                                     <td width="15%" style="text-align:center;">{{ item.renewal_date ? item.renewal_date : 'na' }}</td>
                                                                     <td width="15%" style="text-align:center;" :style="item.bg_color ? `background:${item.bg_color};color:white;` : ''">{{ item.expiry_date ? item.expiry_date : 'na' }}</td>
                                                                     <td width="15%" style="text-align:center;">{{ item.department }}</td>

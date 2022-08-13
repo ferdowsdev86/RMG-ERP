@@ -898,6 +898,7 @@ class ReportBuilderController extends Controller
                 'd.vessel_name',
                 'g.b_name',
                 'h.cnt_name',
+                'h.cnt_id',
                 'f.road',
                 'f.city',
                 'f.zip',

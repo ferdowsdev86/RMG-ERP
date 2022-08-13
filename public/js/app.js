@@ -275249,20 +275249,51 @@ var render = function () {
                                           _vm._l(
                                             _vm.resultData.months,
                                             function (m, mkey) {
-                                              return _c("td", {
-                                                key: mkey,
-                                                staticClass: "cursor-pointer",
-                                                attrs: { colspan: "3" },
-                                                on: {
-                                                  click: function ($event) {
-                                                    return _vm.showReservationReportModal(
-                                                      u,
-                                                      [],
-                                                      m
-                                                    )
+                                              return _c(
+                                                "td",
+                                                {
+                                                  key: mkey,
+                                                  staticClass: "cursor-pointer",
+                                                  attrs: { colspan: "3" },
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.showReservationReportModal(
+                                                        u,
+                                                        [],
+                                                        m
+                                                      )
+                                                    },
                                                   },
                                                 },
-                                              })
+                                                [
+                                                  _c(
+                                                    "a",
+                                                    {
+                                                      staticClass:
+                                                        "cursor-pointer font-weight-bold",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.resultData
+                                                            .reserveNdevi[u] !==
+                                                            null &&
+                                                            typeof _vm
+                                                              .resultData
+                                                              .reserveNdevi[u][
+                                                              m
+                                                            ] !== "undefined"
+                                                            ? _vm.resultData
+                                                                .reserveNdevi[
+                                                                u
+                                                              ][m].r_qty
+                                                            : 0
+                                                        )
+                                                      ),
+                                                    ]
+                                                  ),
+                                                ]
+                                              )
                                             }
                                           ),
                                           _vm._v(" "),

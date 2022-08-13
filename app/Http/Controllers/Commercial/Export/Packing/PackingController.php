@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Commercial\Export\Packing;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use DB;
 
 class PackingController extends Controller
@@ -112,6 +113,11 @@ class PackingController extends Controller
         try {
             $pr_po_file = DB::table('mbm_production.pr_po_file')->where('po_id', $id)->get();
 
+            collect($pr_po_file)->map(function ($q, $k)  {
+                $filename=explode('-',$q->path);
+                $q->filename=$filename[array_key_last($filename)];
+                return $q;
+            });
 
             $data['value'] = $pr_po_file->chunk(3);
             $data['type'] = 'success';
@@ -296,6 +302,38 @@ class PackingController extends Controller
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully File Uploaded';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+    public function download($id){
+
+        $fileName = DB::table('mbm_production.pr_po_file')->where('id',$id)->first()->path??'';
+
+        if(File::exists(public_path($fileName))){
+            return response()->download(public_path($fileName));
+        }
+        toastr()->error('File not Found');
+        return back();
+    }
+    public function deleteFile($id)
+    {
+        DB::beginTransaction();
+        try{
+            $pr_po_file = DB::table('mbm_production.pr_po_file')->where('id', $id)->first();
+            if(File::exists(public_path($pr_po_file->path))){
+                File::delete(public_path($pr_po_file->path));
+            }
+
+            DB::table('mbm_production.pr_po_file')->where('id', $id)->delete();
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully File delete';
             return $data;
         }catch(\Exception $e) {
             DB::rollback();

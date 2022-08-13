@@ -4,9 +4,10 @@ namespace App\Http\Controllers\Compliance;
 
 use stdClass;
 use Illuminate\Http\Request;
-use DB, Cache, Validator, Excel, PDF;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
+use DB, Cache, Validator, Excel, PDF;
+use Illuminate\Support\Facades\Storage;
 use App\Exports\Compliance\MasterReportExport;
 use App\Models\Compliance\ComplianceItemModel;
 use App\Models\Compliance\ComplianceMasterModel;
@@ -39,15 +40,14 @@ class MasterController extends Controller
 
     public function complianceMaster()
     {
-        $units = DB::table("hr_unit")->get();
-        $unit = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $units = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->merge(['MBM2'])->all();
         $item = ComplianceItemModel::where('is_transaction',2)->get();
         $master_report = DB::table('compliance_master_models as m')
-        ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
         ->join('compliance_item_models as i','m.item_id','=','i.id')
         ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
-        ->select('m.*','i.name','s.sub_category_name')->orderBy('m.id','desc')
-        ->orderBy('u.hr_unit_id','asc')
+        ->select('m.*','i.name','s.sub_category_name')
+        
+        ->orderBy('m.unit','asc')
         ->orderBy('i.name','asc')
         ->orderBy('m.renewal_date','asc')
         ->get();
@@ -66,7 +66,7 @@ class MasterController extends Controller
         });
         return view(
             "compliance.master",
-            compact("unit", "units","item", "master_report")
+            compact("units","item", "master_report")
         );
     }
 
@@ -109,7 +109,7 @@ class MasterController extends Controller
             "unit" => "required",
             "item" => "required",
             "renewal_data" => "required",
-            "expiry_data" => "required",
+            "expiry_data" => "nullable",
             'status'=>"required",
         ]);
         if ($validator->fails()) {
@@ -135,8 +135,8 @@ class MasterController extends Controller
                 );
 
                 $extension = $request->file1->getClientOriginalExtension();
-                $fileNameToStore = $filename . "." .$extension;
-
+                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
+          
                 $request->file1->storeAs(
                     "Compliance/Master",
                     $fileNameToStore,
@@ -155,10 +155,10 @@ class MasterController extends Controller
             $data["message"] = "Successfully Created";
 
             $masterData = DB::table('compliance_master_models as m')
-                    ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
                     ->join('compliance_item_models as i','m.item_id','=','i.id')
                     ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
-                    ->select('m.*','i.name','s.sub_category_name')->where('m.id',$last_id)->first();
+                    ->select('m.*','i.name','s.sub_category_name')
+                    ->where('m.id',$last_id)->first();
 
             $start_date = date("Y-m-d");
             $end_date = Date('Y-m-d', strtotime('+14 days'));
@@ -330,7 +330,7 @@ class MasterController extends Controller
             "unit" => "required",
             "item" => "required",
             "renewal_data" => "required",
-            "expiry_data" => "required",
+            "expiry_data" => "nullable",
             'status'=>"required",
         ]);
         if ($validator->fails()) {
@@ -358,7 +358,7 @@ class MasterController extends Controller
                 );
 
                 $extension = $request->file1->getClientOriginalExtension();
-                $fileNameToStore = $filename . "." .$extension;
+                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
 
                 $request->file1->storeAs(
                     "Compliance/Master",
@@ -368,8 +368,9 @@ class MasterController extends Controller
 
                 if($complianceMasterModel->file)
                 {
-                    if(File::exists($complianceMasterModel->file)) {
-                        File::deleteDirectory($complianceMasterModel->file);
+                    if(Storage::exists('public'.'/'.$complianceMasterModel->file))
+                    {
+                        Storage::disk('public')->delete($complianceMasterModel->file);
                     }
                 }
                 $complianceMasterModel->file = 'storage/Compliance/Master/'.$fileNameToStore;
@@ -385,7 +386,6 @@ class MasterController extends Controller
 
 
             $masterData = DB::table('compliance_master_models as m')
-            ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
             ->join('compliance_item_models as i','m.item_id','=','i.id')
             ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
             ->select('m.*','i.name','s.sub_category_name')->where('m.id',$id)->first();
@@ -492,7 +492,7 @@ class MasterController extends Controller
     }
 
     public function compliance_details_report(){
-        $data['units'] = DB::table("hr_unit")->get();
+        $data['units'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->merge(['MBM2'])->all();
         $data['sub_categories'] = DB::table('compliance_sub_category_models')->select('id','sub_category_name')->get();
         $data['items'] = DB::table('compliance_item_models')->select('id','name')->get();
         return view('compliance.detail-reports', compact('data'));
@@ -523,16 +523,16 @@ class MasterController extends Controller
                     $to_expiry_date = $input['to_expiry_date'];
                 }
             }
-           
+          
             $master_data = collect(DB::table('compliance_master_models as m')
-            ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
+            ->leftJoin('hr_unit as u','m.unit','=','u.hr_unit_short_name')
             ->join('compliance_item_models as i','m.item_id','=','i.id')
             ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
-            ->select('m.id','m.unit','m.item_id','m.renewal_date','m.expiry_date','i.name as item_name','s.sub_category_name',
+            ->select('m.id','m.unit','m.item_id','m.file','m.renewal_date','m.expiry_date','i.name as item_name','s.sub_category_name','i.department',
             DB::raw("(SELECT COUNT(*) FROM compliance_item_dependencies WHERE item_id = m.item_id) AS total_dependencies"))
             ->where('i.is_transaction',2)
             ->when(isset($input['units']) && !empty($input['units']),function($q) use ($input){
-                $q->whereIn('u.hr_unit_id',$input['units']);
+                $q->whereIn('m.unit',$input['units']);
             })
             ->when(isset($input['sub_categories']) && !empty($input['sub_categories']),function($q) use ($input){
                 $q->whereIn('i.sub_category_id',$input['sub_categories']);
@@ -544,10 +544,11 @@ class MasterController extends Controller
                 $q->whereBetween('m.renewal_date',[$from_renewal_date,$to_renewal_date]);
             })
             ->when($from_expiry_date && $to_expiry_date,function($q) use ($from_expiry_date,$to_expiry_date){
-                $q->whereBetween('m.expiry_date',[$from_expiry_date,$to_expiry_date]);
+                $q->where('m.expiry_date','<>','')->whereBetween('m.expiry_date',[$from_expiry_date,$to_expiry_date]);
             })
-            ->when(isset($input['show_expired']) && $input['show_expired'] == "true",function($q) use ($start_date,$end_date){
-                $q->where('m.expiry_date','<=',$end_date);
+            ->when(isset($input['show_expired']) && $input['show_expired'] == "true",function($q) use ($start_date,$end_date,$input){
+                $q->where('m.expiry_date','<>','')
+                ->where('m.expiry_date','<=',$end_date);
             })
             ->orderBy('u.hr_unit_id','asc')
             ->orderBy('i.id','asc')
@@ -562,26 +563,39 @@ class MasterController extends Controller
                     $scat->items = collect($s)->groupBy('item_id')->map(function($i) use ($start_date,$end_date,$key){
                         $item  = collect($i)->last();
                         $item->bg_color = '';
-                        if($item->expiry_date <= $start_date)
+                        if(!empty($item->expiry_date))
                         {
-                            $item->bg_color = 'red';
-                        }else{
-                            if($item->expiry_date >= $start_date && $item->expiry_date <= $end_date)
+                          
+                            if($item->expiry_date <= $start_date)
                             {
-                                $item->bg_color = '#fc9e5b';
+                                $item->bg_color = 'red';
+                            }else{
+                                if($item->expiry_date >= $start_date && $item->expiry_date <= $end_date)
+                                {
+                                    $item->bg_color = '#fc9e5b';
+                                }
                             }
                         }
+                        
                         if($item->total_dependencies > 0)
                         {
                             $item->dependencies = $this->compliance_document_dependency($key,$item->item_id);
+                        }else{
+                            $item->dependencies = [];
+                        }
+                        $item->file_path = "";
+                        if($item->file){
+                            $item->file_path = url('/').'/'.$item->file;
                         }
                         
                         return $item;
                     })->values()->all();
                     return $scat;
                 })->values()->all();
+                // dd($unit);
                 return $unit;
             })->values()->all();
+            // dd($master_data);
             $urldata = http_build_query($input) . "\n";
             $result['data']     = $master_data;
             $result['input']    = $input;
@@ -609,10 +623,12 @@ class MasterController extends Controller
         $end_date = date('Y-m-d',strtotime('+14 days'));
         $result = collect([]);
         $dependencies = DB::table('compliance_item_dependencies as d')
-        ->select('i.id','i.name','i.is_transaction')
+        ->select('i.id','i.name','d.dependency_id','i.is_transaction','i.department')
         ->join('compliance_item_models as i','d.dependency_id','=','i.id')
         ->where('d.item_id',$item_id)
+        ->orderBy('d.dependency_id','asc')
         ->get();
+ 
         if(!$dependencies->isEmpty())
         {
             $result = collect($dependencies)->map(function($q) use ($start_date,$end_date,$unit,$item_id){
@@ -625,28 +641,43 @@ class MasterController extends Controller
                 $item->paid_date = '';
                 $item->paid_amount = 0;
                 $item->bg_color = false;
+                $item->department = $q->department ?? '';
                 if($item->is_transaction == 2)
                 {
                     $document = DB::table('compliance_master_models')
-                    ->select('id','renewal_date','expiry_date')
+                    ->select('id','renewal_date','expiry_date','file')
                     ->where([['unit',$unit],['item_id',$q->id]])
                     ->orderBy('id','desc')
                     ->first();
-                    
+                    $total_dependencies = DB::table('compliance_item_dependencies')->where('item_id',$q->id)->count();
+                    $item->dependencies = $total_dependencies;
                     if($document)
                     {
                         $item->renewal_date = $document->renewal_date;
                         $item->expiry_date = $document->expiry_date;
                         $item->bg_color = '';
-                        if($item->expiry_date <= $start_date)
+                        if($document->expiry_date)
                         {
-                            $item->bg_color = 'red';
-                        }else{
-                            if($item->expiry_date >= $start_date && $item->expiry_date <= $end_date)
+                            if($document->expiry_date <= $start_date)
                             {
-                                $item->bg_color = '#fc9e5b';
+                                $item->bg_color = 'red';
+                            }else{
+                                if($document->expiry_date >= $start_date && $document->expiry_date <= $end_date)
+                                {
+                                    $item->bg_color = '#fc9e5b';
+                                }
                             }
                         }
+                        $item->file_path = "";
+                        if($document->file){
+                            $item->file_path = url('/').'/'.$document->file;
+                        }
+                        // if($total_dependencies > 0)
+                        // {
+                        //     $item->dependencies = $this->compliance_document_dependency($unit,$q->id);
+                        // }else{
+                        //     $item->dependencies = [];
+                        // }
                     }
                 }else{
                     $document = DB::table('compliance_item_transactions')
@@ -659,9 +690,11 @@ class MasterController extends Controller
                         $item->paid_amount = number_format($document->paid_amount,2,'.','');
                     }
                 }
+                
                 return $item;
             })->groupBy('is_transaction')->all();
         }
+        
         return $result;
     }
 
@@ -691,7 +724,6 @@ class MasterController extends Controller
             //     }
             // }
             $master_data = collect(DB::table('compliance_master_models as m')
-            ->join('hr_unit as u','m.unit','=','u.hr_unit_short_name')
             ->join('compliance_item_models as i','m.item_id','=','i.id')
             ->join('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
             ->select('m.*','i.name','s.sub_category_name')
@@ -713,7 +745,7 @@ class MasterController extends Controller
             // ->when(isset($input['show_expired']) && $input['show_expired'] == "true",function($q) use ($start_date,$end_date){
             //     $q->whereBetween('m.expiry_date',[$start_date,$end_date]);
             // })
-            ->orderBy('u.hr_unit_id','asc')
+            ->orderBy('m.unit','asc')
             ->orderBy('i.name','asc')
             ->orderBy('m.renewal_date','asc')
             ->get());

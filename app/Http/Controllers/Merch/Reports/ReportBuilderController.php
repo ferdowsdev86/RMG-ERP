@@ -240,7 +240,7 @@ class ReportBuilderController extends Controller
                 $result['total_po'] = collect($getData)->sum('total_po');
 
             }
-// dd($result);
+            // dd($result);
             if ($input['report_type'] == 'shipment_schedule') {
                 if (isset($input['unit']) && count($input['unit']) > 0) {
                     $unit = '';
@@ -1394,9 +1394,33 @@ class ReportBuilderController extends Controller
         foreach ($period as $dt) {
             $capacity_months[] = $dt->format("m");
         }
-
+        $fromMonYear = date('Y-m');
+        $toMonYear = date('Y-m', strtotime('+5 months'));
+        $unit = unit_by_id();
+        $buyer = buyer_by_id();
         $capacity_year = date('Y');
-
+        // capacity reservation
+        $getReservation = DB::table('mr_capacity_reservation')
+            ->select('hr_unit_id', 'b_id', DB::raw("CONCAT_WS('-', res_year, res_month) as month_year"), 'res_quantity', 'res_sah', 'res_sewing_smv')
+            ->whereBetween(DB::raw("CONCAT_WS('-', res_year, res_month)"), [$fromMonYear, $toMonYear])
+            ->get();
+        $reservationUnit = collect($getReservation)->map(function($q)use($unit, $buyer){
+            $q->monthyear_f = date('M-Y', strtotime($q->month_year.'-01'));
+            $q->hr_unit_id = in_array($q->hr_unit_id, [1,4,5])?1:$q->hr_unit_id;
+            $q->unit_name = $unit[$q->hr_unit_id]['hr_unit_short_name']??'';
+            $q->buyer_name = $buyer[$q->b_id]->b_shortname??'';
+            return $q;
+        })->groupBy('unit_name',true);
+        $resBuyerUnit = collect($reservationUnit)->map(function($u, $ukey){
+            return collect($u)->groupBy('buyer_name', true)->map(function($b){
+                return collect($b)->groupBy('monthyear_f', true)->map(function($m){
+                    $v = (object)[];
+                    $v->r_qty = $m->sum('res_quantity')??0;
+                    return $v;
+                });
+            });
+        });
+        
         $mornthYear1 = collect(DB::connection('oracle')->table('mbm_order as a')
                 ->select(
                     DB::raw("CASE WHEN a.company = 'CEG' THEN 'CEIL'
@@ -1509,12 +1533,15 @@ class ReportBuilderController extends Controller
         })->filter();
 
         $mornthbyr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
-            ->map(function ($p) use ($months) {
-                return collect($p)->groupBy('b_name', true)
-                    ->map(function ($q) use ($months) {
-                        $mdata = collect($months)->map(function ($x) use ($q) {
+            ->map(function ($p, $ukey) use ($months, $resBuyerUnit) {
+                return collect($p)->groupBy('b_name', true)->map(function ($q, $bkey) use ($months, $ukey, $resBuyerUnit) {
+                        $mdata = collect($months)->map(function ($x) use ($q, $bkey, $ukey, $resBuyerUnit) {
+                            $rQty = $resBuyerUnit[$ukey][$bkey][$x]->r_qty??0;
+                            $ordQty = collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0;
                             return (object) [
-                                'o_qty' => collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0,
+                                'r_qty' => $rQty,
+                                'o_qty' => $ordQty,
+                                'd_qty' => $ordQty - $rQty,
                                 'month' => $x,
                                 'b_id' => collect($q)->first()->b_id ?? null,
                             ];
@@ -1523,7 +1550,7 @@ class ReportBuilderController extends Controller
                     })->filter();
 
             });
-        // dd($mornthbyr);
+        
         $byr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p) use ($months) {
                 return collect($months)->map(function ($x) use ($p) {
@@ -1554,10 +1581,10 @@ class ReportBuilderController extends Controller
                     });
             });
 
-        $capacityReserv = DB::table('fac_caticity as a')
-            ->select('b.hr_unit_short_name', 'a.quantity')
-            ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
-            ->get();
+        // $capacityReserv = DB::table('fac_caticity as a')
+        //     ->select('b.hr_unit_short_name', 'a.quantity')
+        //     ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
+        //     ->get();
 
         $factory_capacity = collect(DB::table('factory_capacity as a')
                 ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"))
@@ -1593,6 +1620,22 @@ class ReportBuilderController extends Controller
                 ];
             });
         // dd($capacityReserv1);
+        
+
+        $reserveNdevi = collect($reservationUnit)->map(function($u, $ukey)use($byrmnthtot){
+            return collect($u)->groupBy('monthyear_f', true)->map(function($s, $mKey)use($ukey, $byrmnthtot){
+                $orderQty = $byrmnthtot[$ukey][$mKey]->o_qty??0;
+                $v = (object)[];
+                $v->r_qty = $s->sum('res_quantity')??0;
+                $v->d_qty =  (int)$orderQty - (int)$v->r_qty;
+                // return $s->sum('res_quantity')??0;
+                return $v;
+            });
+        });
+        
+        $reserveNdeviSum = collect($reserveNdevi)->map(function($q){
+            return collect($q)->sum('d_qty');
+        });
         $mb = [];
         $capUtilize = collect($byrmnthtot)
             ->map(function ($p, $b) use ($capacityReserv1) {
@@ -1639,6 +1682,8 @@ class ReportBuilderController extends Controller
         $data['byrmnthtot'] = $byrmnthtot;
         $data['capacityReserv1'] = $capacityReserv1;
         $data['capUtilize'] = $capUtilize;
+        $data['reserveNdevi'] = $reserveNdevi;
+        $data['reserveNdeviSum'] = $reserveNdeviSum;
 
         return $data;
     }

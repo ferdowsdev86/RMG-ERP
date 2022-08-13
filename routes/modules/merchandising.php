@@ -209,6 +209,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	// Route::post('reservation/order-entry-store', 'ReservationController@orderStore');
 	Route::get('reservation/order-list/{resid}', 'ReservationController@orderList');
 	Route::get('check-reservation', 'ReservationController@checkForOrder');
+	Route::get('filter-wise-reservation', 'ReservationController@resFilter');
 });
 
 /*

@@ -99,8 +99,129 @@
                                             <p style="margin:0;"><b>{{ item.lc_issue_bank }}</b></p>
                                         </td>
                                     </tr>
+                                    <template v-if="!item.delivery_address && item.notify_party_contacts.length === 0">
+                                        <tr>
+                                            <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
+                                                <p style="margin:0;">
+                                                    <b>{{ item.b_name }}</b><br>
+                                                    <b>{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
+                                                    <b>{{ item.cnt_name }}</b>
+                                                </p>
+                                            </td>
+                                            <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
+                                                <p style="margin:0;">
+                                                    <b>{{ item.np_name }}</b><br>
+                                                    <b>{{ item.np_contact_no }}</b><br>
+                                                    <b>{{ item.np_address }}</b><br>
+                                                    <b>{{ item.cnt_name }}</b>
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </template>
                                     
-                                        <template v-if="item.total_notify_party_row === 'Odd' ">
+                                    <template v-if="item.delivery_address && item.notify_party_contacts.length > 0">
+                                        <tr>
+                                            <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
+                                                <p style="margin:0;">
+                                                    <b>{{ item.b_name }}</b><br>
+                                                    <b>{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
+                                                    <b>{{ item.cnt_name }}</b>
+                                                </p>
+                                            </td>
+                                            <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
+                                                <p style="margin:0;">
+                                                    <b>{{ item.np_name }}</b><br>
+                                                    <b>{{ item.np_contact_no }}</b><br>
+                                                    <b>{{ item.np_address }}</b><br>
+                                                    <b>{{ item.cnt_name }}</b>
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
+                                                <p style="margin:0;">
+                                                    <b>{{ item.delivery_address }}</b><br>
+                                                </p>
+                                            </td>
+                                            <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <template v-for="(party,i) in item.notify_party_contacts">
+                                                    <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ i+1 }}:</b></p>
+                                                    <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
+                                                        <b>{{ party.name }}</b><br>
+                                                        <b>{{ party.contact_no }}</b><br>
+                                                        <b>{{ party.address }}</b><br>
+                                                        <b>{{ item.cnt_name }}</b>
+                                                    </p>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                   
+                                    <template v-if="item.delivery_address && item.notify_party_contacts.length === 0">
+                                        <tr>
+                                            <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
+                                                <p style="margin:0;margin-bottom:10px;">
+                                                    <b>{{ item.b_name }}</b><br>
+                                                    <b>{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
+                                                    <b>{{ item.cnt_name }}</b>
+                                                </p>
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
+                                                <p style="margin:0;">
+                                                    <b>{{ item.np_name }}</b><br>
+                                                    <b>{{ item.np_contact_no }}</b><br>
+                                                    <b>{{ item.np_address }}</b><br>
+                                                    <b>{{ item.cnt_name }}</b>
+                                                </p>
+                                            </td>
+                                            <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
+                                                <p style="margin:0;">
+                                                    <b>{{ item.delivery_address }}</b><br>
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                    
+                                    <template v-if="!item.delivery_address && item.notify_party_contacts.length > 0">
+                                        <tr>
+                                            <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
+                                                <p style="margin:0;margin-bottom:10px;">
+                                                    <b>{{ item.b_name }}</b><br>
+                                                    <b>{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
+                                                    <b>{{ item.cnt_name }}</b>
+                                                </p>
+                                                <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
+                                                <p style="margin:0;">
+                                                    <b>{{ item.np_name }}</b><br>
+                                                    <b>{{ item.np_contact_no }}</b><br>
+                                                    <b>{{ item.np_address }}</b><br>
+                                                    <b>{{ item.cnt_name }}</b>
+                                                </p>
+                                            </td>
+                                            <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
+                                                <template v-for="(party,i) in item.notify_party_contacts">
+                                                    <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ i+1 }}:</b></p>
+                                                    <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
+                                                        <b>{{ party.name }}</b><br>
+                                                        <b>{{ party.contact_no }}</b><br>
+                                                        <b>{{ party.address }}</b><br>
+                                                        <b>{{ item.cnt_name }}</b>
+                                                    </p>
+                                                </template>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                    
+                                    
+
+                                        <!-- <template v-if="item.total_notify_party_row === 'Odd' ">
                                             <tr>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
@@ -171,64 +292,31 @@
                                                     </template>
                                                 </td>
                                             </tr>
-                                        </template>
+                                        </template> -->
                                 </tbody>
                             </table>
+
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
-                                   
-                                    <template v-if="item.ship_mode_id === '2'">
-                                        <tr>
-                                            <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country of Origin</b></td>
-                                            <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Bangladesh</b></td>
-                                            <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Shipment Mode</b></td>
-                                            <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;">
-                                                <b v-if="item.ship_mode_id === '2'">: Sea</b>
-                                                <b v-if="item.ship_mode_id === '3'">: Air</b>
-                                            </td>
-                                            <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading</b></td>
-                                            <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Chittagong Port, Bangladesh</b></td>
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Final Destination</b></td>
-                                            <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.port_name }}, {{ item.cnt_name }}</b></td>
-                                            <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Sailing On/Or About</b></td>
-                                            <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: </b></td>
-                                            <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Payment Term</b></td>
-                                            <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.incoterm }}</b></td>
-                                        </tr>
-                                    </template>
-                                   
-                                    
-                                    <template v-if="item.ship_mode_id === '3'">
-                                        <tr>
-                                            <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country of Origin</b></td>
-                                            <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Bangladesh</b></td>
-                                            <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Shipment Mode</b></td>
-                                            <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;">
-                                                <b v-if="item.ship_mode_id === '2'">: Sea</b>
-                                                <b v-if="item.ship_mode_id === '3'">: Air</b>
-                                            </td>
-                                            <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading</b></td>
-                                            <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Dhaka, Bangladesh</b></td>
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Pre Carriage By</b></td>
-                                            <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Truck</b></td>
-                                            <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Place of Receipt Pre-Carrier</b></td>
-                                            <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Dhaka</b></td>
-                                            <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Final Destination</b></td>
-                                            <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.port_name }}, {{ item.cnt_name }}</b></td>
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Sailing On/Or About</b></td>
-                                            <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: </b></td>
-                                            <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Payment Term</b></td>
-                                            <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.incoterm }}</b></td>
-                                            <td colspan="2"></td>
-                                        </tr>
-                                    </template>
-                                    
+                                    <tr>
+                                        <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Country of Origin</b></td>
+                                        <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Bangladesh</b></td>
+                                        <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Shipment Mode</b></td>
+                                        <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;">
+                                            <b v-if="item.ship_mode_id === '2'">: Sea</b>
+                                            <b v-if="item.ship_mode_id === '3'">: Air</b>
+                                        </td>
+                                        <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading</b></td>
+                                        <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.port_of_loading }}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Final Destination</b></td>
+                                        <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.port_name }}, {{ item.cnt_name }}</b></td>
+                                        <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Sailing On/Or About</b></td>
+                                        <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: </b></td>
+                                        <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Inco Term</b></td>
+                                        <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.incoterm }}</b></td>
+                                    </tr>
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%">
@@ -297,6 +385,7 @@
                             </table>
                         </div>
 
+                        <!-- Invoice Files -->
                         <div class="panel w100 mt-5" v-if="item.files.length > 0">
                             <table class="table table-bordered table-heading" style="width:100%;">
                             <thead>
@@ -312,9 +401,11 @@
                                     <td class="text-center">{{index+1}}</td>
                                     <td class="text-center" v-html="file.icon"></td>
                                     <td class="text-left">{{file.file_name}}</td>
-                                    <td class="text-center"><a :href="file.file_path" download class="btn btn-sm btn-success"><i
+                                    <td class="text-center">
+                                        <a :href="file.file_path" download class="btn btn-sm btn-success"><i
                                                         class="ace-icon fa fa-download bigger-120"
-                                                    ></i></a></td>
+                                                    ></i></a>
+                                    </td>
                                 </tr>
                                 <!-- <tr :key="item.files.length+1">
                                     <td class="text-center">{{item.files.length+1}}</td>

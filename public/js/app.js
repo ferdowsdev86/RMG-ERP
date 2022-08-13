@@ -40939,6 +40939,13 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ComplianceItem",
   data: function data() {
@@ -40988,6 +40995,13 @@ __webpack_require__.r(__webpack_exports__);
       sub_categories: [],
       errors: {},
       is_transaction: [{
+        key: 1,
+        value: 'Yes'
+      }, {
+        key: 2,
+        value: 'No'
+      }],
+      is_approval: [{
         key: 1,
         value: 'Yes'
       }, {
@@ -41078,6 +41092,7 @@ __webpack_require__.r(__webpack_exports__);
         name: '',
         description: '',
         is_transaction: 2,
+        is_approval: 2,
         dependencies: [],
         department: ''
       };
@@ -41093,6 +41108,7 @@ __webpack_require__.r(__webpack_exports__);
         name: '',
         description: '',
         is_transaction: 2,
+        is_approval: 2,
         dependencies: [],
         department: ''
       };
@@ -41102,6 +41118,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.name = data.name;
       this.fields.description = data.description;
       this.fields.is_transaction = parseInt(data.is_transaction);
+      this.fields.is_approval = parseInt(data.is_approval);
       this.fields.dependencies = data.dependencies;
       this.fields.department = data.department;
       this.fields.index = k;
@@ -41121,6 +41138,7 @@ __webpack_require__.r(__webpack_exports__);
             _this3.filteredData[k].description = response.data.value.description;
             _this3.filteredData[k].dependencies = response.data.value.dependencies;
             _this3.filteredData[k].is_transaction = response.data.value.is_transaction;
+            _this3.filteredData[k].is_approval = response.data.value.is_approval;
             _this3.filteredData[k].department = response.data.value.department;
             _this3.dialog = false;
 
@@ -42159,6 +42177,9 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -42202,7 +42223,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         to_renewal_date: "",
         from_expiry_date: "",
         to_expiry_date: "",
-        show_expired: false
+        show_expired: false,
+        report_type: 1
       }
     };
   },
@@ -42240,7 +42262,17 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }
     },
     filter: function filter(flag) {
-      this.fields.show_expired = flag === 1 ? true : false;
+      if (flag === 1) {
+        this.fields.show_expired = true;
+        this.fields.report_type = 1;
+      } else if (flag === 2) {
+        this.fields.show_expired = false;
+        this.fields.report_type = 1;
+      } else {
+        this.fields.show_expired = false;
+        this.fields.report_type = 2;
+      }
+
       var data = $.param(this.fields);
       this.reportShow = true;
       this.$router.push({
@@ -42517,6 +42549,139 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "filterComplianceReport",
@@ -42541,7 +42706,9 @@ __webpack_require__.r(__webpack_exports__);
       item: "",
       unit: "",
       dependency_data: [],
-      dependency_unit_data: []
+      sub_dependency_data: [],
+      new_dependency_data: [],
+      new_sub_dependency_data: []
     };
   },
   props: ["attributes", "fields"],
@@ -42728,8 +42895,42 @@ __webpack_require__.r(__webpack_exports__);
       } else {
         this.dependency_data.push(item.item_id + unit.unit_name.toLowerCase());
       }
+    },
+    showSubDependentDcouments: function showSubDependentDcouments(unit, item, sub_item) {
+      if (this.sub_dependency_data.includes(item.item_id + unit.unit_name.toLowerCase() + sub_item.id)) {
+        var index = this.sub_dependency_data.indexOf(item.item_id + unit.unit_name.toLowerCase() + sub_item.id);
 
-      console.log(this.dependency_data);
+        if (index > -1) {
+          // only splice array when item is found
+          this.sub_dependency_data.splice(index, 1); // 2nd parameter means remove one item only
+        }
+      } else {
+        this.sub_dependency_data.push(item.item_id + unit.unit_name.toLowerCase() + sub_item.id);
+      }
+    },
+    showNewDependentDcouments: function showNewDependentDcouments(item) {
+      if (this.new_dependency_data.includes(item.id)) {
+        var index = this.new_dependency_data.indexOf(item.id);
+
+        if (index > -1) {
+          // only splice array when item is found
+          this.new_dependency_data.splice(index, 1); // 2nd parameter means remove one item only
+        }
+      } else {
+        this.new_dependency_data.push(item.id);
+      }
+    },
+    showNewSubDependentDcouments: function showNewSubDependentDcouments(item, sub_item) {
+      if (this.new_sub_dependency_data.includes(item.id + '_' + sub_item.id)) {
+        var index = this.new_sub_dependency_data.indexOf(item.id + '_' + sub_item.id);
+
+        if (index > -1) {
+          // only splice array when item is found
+          this.new_sub_dependency_data.splice(index, 1); // 2nd parameter means remove one item only
+        }
+      } else {
+        this.new_sub_dependency_data.push(item.id + '_' + sub_item.id);
+      }
     }
   },
   mounted: function mounted() {
@@ -52776,6 +52977,13 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: 'ProformaInvoice',
   props: ['pi_data'],
@@ -52788,8 +52996,8 @@ __webpack_require__.r(__webpack_exports__);
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css" // base_url + "/assets/css/print/store/requisitionview.css",
-        ]
+        styles: [// base_url + "/assets/css/bootstrap-5-2-0.css",
+        base_url + "/assets/css/print/commercial/pi-veiw.css"]
       });
       print.render(document.getElementById("printArea"));
     }
@@ -100264,7 +100472,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-220f13bb] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-220f13bb] {\r\n    background: yellow;\n}\n.delivery_date[data-v-220f13bb] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-220f13bb] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-220f13bb] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-220f13bb] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-220f13bb] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-220f13bb] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-220f13bb] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-220f13bb] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-220f13bb] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-220f13bb] {\r\n        background: yellow;\n}\n.delivery_date[data-v-220f13bb] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-220f13bb] {\r\n        border: none;\n}\n}\n.text-block[data-v-220f13bb] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-220f13bb] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-220f13bb] {\r\n    background: yellow;\n}\n.modal[data-v-220f13bb] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-220f13bb] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-220f13bb] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.accordion-icon[data-v-220f13bb]{\r\n    position: absolute;\r\n    left: 10px;\r\n    top: 6px;\r\n    font-size: 15px;\n}\n.sticky-heading[data-v-220f13bb]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:0;\r\n    z-index: 999;\n}\n.sticky-heading-hide[data-v-220f13bb]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:0;\r\n    display: none;\n}\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-220f13bb] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-220f13bb] {\r\n    background: yellow;\n}\n.delivery_date[data-v-220f13bb] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-220f13bb] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-220f13bb] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-220f13bb] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.custom-control[data-v-220f13bb] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-220f13bb] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-220f13bb] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-220f13bb] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-220f13bb] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-220f13bb] {\r\n        background: yellow;\n}\n.delivery_date[data-v-220f13bb] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-220f13bb] {\r\n        border: none;\n}\n}\n.text-block[data-v-220f13bb] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-220f13bb] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-220f13bb] {\r\n    background: yellow;\n}\n.modal[data-v-220f13bb] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-220f13bb] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-220f13bb] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\n.accordion-icon[data-v-220f13bb]{\r\n    position: absolute;\r\n    left: 10px;\r\n    top: 6px;\r\n    font-size: 15px;\n}\n.sticky-heading[data-v-220f13bb]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:0;\r\n    z-index: 999;\n}\n.fa[data-v-220f13bb]{\r\n    cursor: pointer;\n}\r\n", ""]);
 
 // exports
 
@@ -238577,6 +238785,59 @@ var render = function () {
                                   [
                                     _c("v-select", {
                                       attrs: {
+                                        options: _vm.is_approval,
+                                        id: "is_approval",
+                                        label: "value",
+                                        reduce: function (item) {
+                                          return item.key
+                                        },
+                                        placeholder: "Select Please",
+                                      },
+                                      model: {
+                                        value: _vm.fields.is_approval,
+                                        callback: function ($$v) {
+                                          _vm.$set(
+                                            _vm.fields,
+                                            "is_approval",
+                                            $$v
+                                          )
+                                        },
+                                        expression: "fields.is_approval",
+                                      },
+                                    }),
+                                    _vm._v(" "),
+                                    _c(
+                                      "label",
+                                      { attrs: { for: "is_approval" } },
+                                      [_vm._v("Is Approval?")]
+                                    ),
+                                    _vm._v(" "),
+                                    _vm.errors.is_approval
+                                      ? _c(
+                                          "small",
+                                          { staticClass: "text-danger" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(_vm.errors.is_approval[0])
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ],
+                                  1
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("div", { staticClass: "col-md-12" }, [
+                                _c(
+                                  "div",
+                                  {
+                                    staticClass:
+                                      "form-group has-required has-float-label",
+                                  },
+                                  [
+                                    _c("v-select", {
+                                      attrs: {
                                         options: _vm.is_transaction,
                                         id: "is_transaction",
                                         label: "value",
@@ -240909,7 +241170,7 @@ var render = function () {
             ),
           ]),
           _vm._v(" "),
-          _c("div", { staticClass: "col-md-4", attrs: { id: "range-form" } }, [
+          _c("div", { staticClass: "col-md-3", attrs: { id: "range-form" } }, [
             _c("div", { staticClass: "row" }, [
               _c("div", { staticClass: "col" }, [
                 _c("div", { staticClass: "form-group has-float-label" }, [
@@ -240993,7 +241254,7 @@ var render = function () {
             ]),
           ]),
           _vm._v(" "),
-          _c("div", { staticClass: "col-md-4", attrs: { id: "range-form" } }, [
+          _c("div", { staticClass: "col-md-3", attrs: { id: "range-form" } }, [
             _c("div", { staticClass: "row" }, [
               _c("div", { staticClass: "col" }, [
                 _c("div", { staticClass: "form-group has-float-label" }, [
@@ -241081,13 +241342,13 @@ var render = function () {
             "div",
             {
               staticClass:
-                "form-group d-flex justify-content-between pull-right col-md-4 pt-2",
+                "form-group d-flex justify-content-end pull-right col-md-6 pt-2",
             },
             [
               _c(
                 "button",
                 {
-                  staticClass: "btn btn-success",
+                  staticClass: "btn btn-success mr-2",
                   staticStyle: { "font-size": "12px" },
                   attrs: { type: "button" },
                   on: {
@@ -241105,7 +241366,7 @@ var render = function () {
               _c(
                 "button",
                 {
-                  staticClass: "btn btn-danger",
+                  staticClass: "btn btn-danger mr-2",
                   staticStyle: { "font-size": "12px" },
                   attrs: { type: "button" },
                   on: {
@@ -241117,6 +241378,24 @@ var render = function () {
                 [
                   _c("i", { staticClass: "fa fa-search" }),
                   _vm._v(" Generate Expire Report \n                    "),
+                ]
+              ),
+              _vm._v(" "),
+              _c(
+                "button",
+                {
+                  staticClass: "btn btn-primary",
+                  staticStyle: { "font-size": "12px" },
+                  attrs: { type: "button" },
+                  on: {
+                    click: function ($event) {
+                      return _vm.filter(3)
+                    },
+                  },
+                },
+                [
+                  _c("i", { staticClass: "fa fa-search" }),
+                  _vm._v(" Documents For New Entity\n                    "),
                 ]
               ),
             ]
@@ -241172,7 +241451,11 @@ var render = function () {
         : _c("div", { staticClass: "row" }, [
             _c(
               "div",
-              { staticClass: "col-sm-12", attrs: { id: "printArea" } },
+              {
+                staticClass: "col-sm-12",
+                staticStyle: { margin: "0" },
+                attrs: { id: "printArea" },
+              },
               [
                 _c("div", { staticClass: "panel" }, [
                   _c(
@@ -241268,7 +241551,55 @@ var render = function () {
                               ]
                             ),
                             _vm._v(" "),
-                            _vm._m(1),
+                            parseInt(_vm.fields.report_type) === 1
+                              ? _c(
+                                  "div",
+                                  {
+                                    staticClass: "col-md-12",
+                                    staticStyle: {
+                                      width: "100%",
+                                      "margin-bottom": "15px",
+                                    },
+                                  },
+                                  [
+                                    _c(
+                                      "h4",
+                                      {
+                                        staticStyle: {
+                                          margin: "10px",
+                                          "font-weight": "bold",
+                                          "text-align": "center",
+                                          "text-transform": "capitalize",
+                                        },
+                                      },
+                                      [
+                                        _vm._v(
+                                          "\n                                        Document Management Report\n                                    "
+                                        ),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _vm._m(1),
+                                  ]
+                                )
+                              : _c("div", { staticClass: "col-md-12" }, [
+                                  _c(
+                                    "h4",
+                                    {
+                                      staticStyle: {
+                                        margin: "10px",
+                                        "font-weight": "bold",
+                                        "text-align": "center",
+                                        "text-transform": "capitalize",
+                                      },
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                        Document For New Entity\n                                    "
+                                      ),
+                                    ]
+                                  ),
+                                ]),
                           ]
                         ),
                       ]),
@@ -241281,352 +241612,157 @@ var render = function () {
                           on: { scroll: _vm.onScroll },
                         },
                         [
-                          _c(
-                            "table",
-                            {
-                              staticClass: "table table-bordered table-head",
-                              staticStyle: { width: "100%" },
-                              attrs: { border: "1", cellpadding: "5" },
-                            },
-                            [
-                              _c(
-                                "tbody",
+                          parseInt(_vm.fields.report_type) === 1
+                            ? _c(
+                                "table",
+                                {
+                                  staticClass:
+                                    "table table-bordered table-head",
+                                  staticStyle: { width: "100%", margin: "0" },
+                                  attrs: { border: "1", cellpadding: "5" },
+                                },
                                 [
-                                  _vm.resultData.length === 0
-                                    ? _c("tr", [_vm._m(2)])
-                                    : [
-                                        _vm._l(
-                                          _vm.resultData,
-                                          function (unit, key) {
-                                            return [
-                                              _c("tr", { key: key }, [
-                                                _c(
-                                                  "td",
-                                                  {
-                                                    staticStyle: {
-                                                      "background-color":
-                                                        "#00c6db !important",
-                                                      color: "white",
-                                                    },
-                                                    attrs: { colspan: "6" },
-                                                  },
-                                                  [
-                                                    _c("b", [
-                                                      _vm._v(
-                                                        _vm._s(unit.unit_name)
-                                                      ),
-                                                    ]),
-                                                  ]
-                                                ),
-                                              ]),
-                                              _vm._v(" "),
-                                              _vm._l(
-                                                unit.sub_categories,
-                                                function (sub_category, skey) {
-                                                  return [
+                                  _c(
+                                    "tbody",
+                                    [
+                                      _vm.resultData.length === 0
+                                        ? _c("tr", [_vm._m(2)])
+                                        : [
+                                            _vm._l(
+                                              _vm.resultData,
+                                              function (unit, key) {
+                                                return [
+                                                  _c("tr", { key: key }, [
                                                     _c(
-                                                      "tr",
+                                                      "td",
                                                       {
-                                                        key:
-                                                          skey +
-                                                          key +
-                                                          unit.unit_name,
+                                                        staticStyle: {
+                                                          "background-color":
+                                                            "#00c6db !important",
+                                                          color:
+                                                            "#fff !important",
+                                                        },
+                                                        attrs: { colspan: "6" },
                                                       },
                                                       [
                                                         _c(
-                                                          "td",
+                                                          "b",
                                                           {
-                                                            attrs: {
-                                                              colspan: "6",
+                                                            staticStyle: {
+                                                              color: "white",
                                                             },
                                                           },
                                                           [
-                                                            _c("b", [
-                                                              _vm._v(
-                                                                _vm._s(
-                                                                  sub_category.name
-                                                                ) +
-                                                                  " - (Category)"
-                                                              ),
-                                                            ]),
+                                                            _vm._v(
+                                                              _vm._s(
+                                                                unit.unit_name
+                                                              )
+                                                            ),
                                                           ]
                                                         ),
                                                       ]
                                                     ),
-                                                    _vm._v(" "),
-                                                    parseInt(skey) === 0 &&
-                                                    parseInt(key) === 0
-                                                      ? _c(
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _vm._l(
+                                                    unit.sub_categories,
+                                                    function (
+                                                      sub_category,
+                                                      skey
+                                                    ) {
+                                                      return [
+                                                        _c(
                                                           "tr",
                                                           {
                                                             key:
                                                               skey +
-                                                              "1" +
+                                                              key +
                                                               unit.unit_name,
-                                                            staticClass:
-                                                              "sticky-heading",
-                                                            staticStyle: {
-                                                              background:
-                                                                "rgb(229 223 223)",
-                                                            },
                                                           },
                                                           [
-                                                            _vm._m(3, true),
-                                                            _vm._v(" "),
-                                                            _vm._m(4, true),
-                                                            _vm._v(" "),
-                                                            _vm._m(5, true),
-                                                            _vm._v(" "),
-                                                            _vm._m(6, true),
-                                                            _vm._v(" "),
-                                                            _vm._m(7, true),
-                                                            _vm._v(" "),
-                                                            _vm._m(8, true),
+                                                            _c(
+                                                              "td",
+                                                              {
+                                                                attrs: {
+                                                                  colspan: "6",
+                                                                },
+                                                              },
+                                                              [
+                                                                _c("b", [
+                                                                  _vm._v(
+                                                                    _vm._s(
+                                                                      sub_category.name
+                                                                    ) +
+                                                                      " - (Category)"
+                                                                  ),
+                                                                ]),
+                                                              ]
+                                                            ),
                                                           ]
-                                                        )
-                                                      : _vm._e(),
-                                                    _vm._v(" "),
-                                                    _vm._l(
-                                                      sub_category.items,
-                                                      function (item, ikey) {
-                                                        return [
-                                                          _c(
-                                                            "tr",
-                                                            {
-                                                              key:
-                                                                key +
-                                                                skey +
-                                                                ikey +
-                                                                item.item_id,
-                                                              staticStyle: {
-                                                                cursor:
-                                                                  "pointer",
+                                                        ),
+                                                        _vm._v(" "),
+                                                        parseInt(skey) === 0 &&
+                                                        parseInt(key) === 0
+                                                          ? _c(
+                                                              "tr",
+                                                              {
+                                                                key:
+                                                                  skey +
+                                                                  "1" +
+                                                                  unit.unit_name,
+                                                                staticClass:
+                                                                  "sticky-heading",
+                                                                staticStyle: {
+                                                                  background:
+                                                                    "rgb(229 223 223)",
+                                                                },
                                                               },
-                                                              on: {
-                                                                click:
-                                                                  function (
-                                                                    $event
-                                                                  ) {
-                                                                    return _vm.showDependentDcouments(
-                                                                      unit,
-                                                                      item
-                                                                    )
-                                                                  },
-                                                              },
-                                                            },
-                                                            [
+                                                              [
+                                                                _vm._m(3, true),
+                                                                _vm._v(" "),
+                                                                _vm._m(4, true),
+                                                                _vm._v(" "),
+                                                                _vm._m(5, true),
+                                                                _vm._v(" "),
+                                                                _vm._m(6, true),
+                                                                _vm._v(" "),
+                                                                _vm._m(7, true),
+                                                                _vm._v(" "),
+                                                                _vm._m(8, true),
+                                                              ]
+                                                            )
+                                                          : _vm._e(),
+                                                        _vm._v(" "),
+                                                        _vm._l(
+                                                          sub_category.items,
+                                                          function (
+                                                            item,
+                                                            ikey
+                                                          ) {
+                                                            return [
                                                               _c(
-                                                                "td",
-                                                                {
-                                                                  staticStyle: {
-                                                                    "text-align":
-                                                                      "center",
-                                                                    position:
-                                                                      "relative",
-                                                                  },
-                                                                  attrs: {
-                                                                    width: "5%",
-                                                                  },
-                                                                },
-                                                                [
-                                                                  _vm._v(
-                                                                    _vm._s(
-                                                                      ikey + 1
-                                                                    )
-                                                                  ),
-                                                                ]
-                                                              ),
-                                                              _vm._v(" "),
-                                                              _c(
-                                                                "td",
-                                                                {
-                                                                  staticStyle: {
-                                                                    "text-align":
-                                                                      "left",
-                                                                  },
-                                                                  attrs: {
-                                                                    width:
-                                                                      "40%",
-                                                                  },
-                                                                },
-                                                                [
-                                                                  _c("i", {
-                                                                    class:
-                                                                      parseInt(
-                                                                        item.total_dependencies
-                                                                      ) > 0
-                                                                        ? _vm.dependency_data.includes(
-                                                                            item.item_id +
-                                                                              unit.unit_name.toLowerCase()
-                                                                          )
-                                                                          ? "fa fa-minus-square text-danger"
-                                                                          : "fa fa-plus-square text-primary"
-                                                                        : "",
-                                                                    attrs: {
-                                                                      "data-toggle":
-                                                                        "tooltip",
-                                                                      "data-placement":
-                                                                        "top",
-                                                                      title:
-                                                                        "Dependent Documents",
-                                                                      "data-original-title":
-                                                                        "Dependent Documents",
-                                                                    },
-                                                                  }),
-                                                                  _vm._v(" "),
-                                                                  _c(
-                                                                    "span",
-                                                                    {
-                                                                      style:
-                                                                        parseInt(
-                                                                          item.total_dependencies_expired
-                                                                        ) > 0
-                                                                          ? "font-weight:bold;"
-                                                                          : "",
-                                                                    },
-                                                                    [
-                                                                      _vm._v(
-                                                                        _vm._s(
-                                                                          item.item_name
-                                                                        )
-                                                                      ),
-                                                                    ]
-                                                                  ),
-                                                                ]
-                                                              ),
-                                                              _vm._v(" "),
-                                                              _c(
-                                                                "td",
-                                                                {
-                                                                  staticStyle: {
-                                                                    "text-align":
-                                                                      "center",
-                                                                  },
-                                                                  attrs: {
-                                                                    width:
-                                                                      "15%",
-                                                                  },
-                                                                },
-                                                                [
-                                                                  _vm._v(
-                                                                    _vm._s(
-                                                                      item.renewal_date
-                                                                        ? item.renewal_date
-                                                                        : "na"
-                                                                    )
-                                                                  ),
-                                                                ]
-                                                              ),
-                                                              _vm._v(" "),
-                                                              _c(
-                                                                "td",
-                                                                {
-                                                                  staticStyle: {
-                                                                    "text-align":
-                                                                      "center",
-                                                                  },
-                                                                  style:
-                                                                    item.bg_color
-                                                                      ? "background:" +
-                                                                        item.bg_color +
-                                                                        ";color:white;"
-                                                                      : "",
-                                                                  attrs: {
-                                                                    width:
-                                                                      "15%",
-                                                                  },
-                                                                },
-                                                                [
-                                                                  _vm._v(
-                                                                    _vm._s(
-                                                                      item.expiry_date
-                                                                        ? item.expiry_date
-                                                                        : "na"
-                                                                    )
-                                                                  ),
-                                                                ]
-                                                              ),
-                                                              _vm._v(" "),
-                                                              _c(
-                                                                "td",
-                                                                {
-                                                                  staticStyle: {
-                                                                    "text-align":
-                                                                      "center",
-                                                                  },
-                                                                  attrs: {
-                                                                    width:
-                                                                      "15%",
-                                                                  },
-                                                                },
-                                                                [
-                                                                  _vm._v(
-                                                                    _vm._s(
-                                                                      item.department
-                                                                    )
-                                                                  ),
-                                                                ]
-                                                              ),
-                                                              _vm._v(" "),
-                                                              _c(
-                                                                "td",
-                                                                {
-                                                                  staticStyle: {
-                                                                    "text-align":
-                                                                      "center",
-                                                                  },
-                                                                  attrs: {
-                                                                    width:
-                                                                      "10%",
-                                                                  },
-                                                                },
-                                                                [
-                                                                  item.file_path
-                                                                    ? _c(
-                                                                        "a",
-                                                                        {
-                                                                          staticClass:
-                                                                            "btn btn-sm btn-success",
-                                                                          attrs:
-                                                                            {
-                                                                              href: item.file_path,
-                                                                              download:
-                                                                                "",
-                                                                            },
-                                                                        },
-                                                                        [
-                                                                          _c(
-                                                                            "i",
-                                                                            {
-                                                                              staticClass:
-                                                                                "ace-icon fa fa-download",
-                                                                            }
-                                                                          ),
-                                                                        ]
-                                                                      )
-                                                                    : _vm._e(),
-                                                                ]
-                                                              ),
-                                                            ]
-                                                          ),
-                                                          _vm._v(" "),
-                                                          parseInt(
-                                                            item.total_dependencies
-                                                          ) > 0 &&
-                                                          _vm.dependency_data.includes(
-                                                            item.item_id +
-                                                              unit.unit_name.toLowerCase()
-                                                          )
-                                                            ? _c(
                                                                 "tr",
                                                                 {
                                                                   key:
                                                                     key +
                                                                     skey +
                                                                     ikey +
-                                                                    "" +
-                                                                    item.item_id +
-                                                                    6,
+                                                                    item.item_id,
+                                                                  staticStyle: {
+                                                                    cursor:
+                                                                      "pointer",
+                                                                  },
+                                                                  on: {
+                                                                    click:
+                                                                      function (
+                                                                        $event
+                                                                      ) {
+                                                                        return _vm.showDependentDcouments(
+                                                                          unit,
+                                                                          item
+                                                                        )
+                                                                      },
+                                                                  },
                                                                 },
                                                                 [
                                                                   _c(
@@ -241634,570 +241770,1723 @@ var render = function () {
                                                                     {
                                                                       staticStyle:
                                                                         {
-                                                                          padding:
-                                                                            "0",
+                                                                          "text-align":
+                                                                            "center",
+                                                                          position:
+                                                                            "relative",
                                                                         },
                                                                       attrs: {
-                                                                        colspan:
-                                                                          "6",
+                                                                        width:
+                                                                          "5%",
                                                                       },
                                                                     },
                                                                     [
-                                                                      _c(
-                                                                        "table",
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          ikey +
+                                                                            1
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  ),
+                                                                  _vm._v(" "),
+                                                                  _c(
+                                                                    "td",
+                                                                    {
+                                                                      staticStyle:
                                                                         {
-                                                                          staticClass:
-                                                                            "table table-bordered",
-                                                                          staticStyle:
-                                                                            {
-                                                                              width:
-                                                                                "100%",
-                                                                              margin:
-                                                                                "0",
-                                                                            },
+                                                                          "text-align":
+                                                                            "left",
+                                                                        },
+                                                                      attrs: {
+                                                                        width:
+                                                                          "40%",
+                                                                      },
+                                                                    },
+                                                                    [
+                                                                      _c("i", {
+                                                                        class:
+                                                                          parseInt(
+                                                                            item.total_dependencies
+                                                                          ) > 0
+                                                                            ? _vm.dependency_data.includes(
+                                                                                item.item_id +
+                                                                                  unit.unit_name.toLowerCase()
+                                                                              )
+                                                                              ? "fa fa-minus-square text-danger"
+                                                                              : "fa fa-plus-square text-primary"
+                                                                            : "",
+                                                                        attrs: {
+                                                                          "data-toggle":
+                                                                            "tooltip",
+                                                                          "data-placement":
+                                                                            "top",
+                                                                          title:
+                                                                            "Dependent Documents",
+                                                                          "data-original-title":
+                                                                            "Dependent Documents",
+                                                                        },
+                                                                      }),
+                                                                      _vm._v(
+                                                                        " "
+                                                                      ),
+                                                                      _c(
+                                                                        "span",
+                                                                        {
+                                                                          style:
+                                                                            parseInt(
+                                                                              item.total_dependencies_expired
+                                                                            ) >
+                                                                            0
+                                                                              ? "font-weight:bold;"
+                                                                              : "",
                                                                         },
                                                                         [
-                                                                          _c(
-                                                                            "tbody",
-                                                                            [
-                                                                              _vm._l(
-                                                                                item.dependencies,
-                                                                                function (
-                                                                                  dependency,
-                                                                                  i
-                                                                                ) {
-                                                                                  return [
-                                                                                    parseInt(
-                                                                                      i
-                                                                                    ) ===
-                                                                                    2
-                                                                                      ? [
-                                                                                          _vm._l(
-                                                                                            dependency,
-                                                                                            function (
-                                                                                              ditem,
-                                                                                              k
-                                                                                            ) {
-                                                                                              return [
-                                                                                                _c(
-                                                                                                  "tr",
-                                                                                                  {
-                                                                                                    key:
-                                                                                                      i +
-                                                                                                      k,
-                                                                                                  },
-                                                                                                  [
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "background-color":
-                                                                                                              "#00c6db !important",
-                                                                                                            color:
-                                                                                                              "white",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "5%",
-                                                                                                          },
-                                                                                                      }
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "center",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "5%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        _vm._v(
-                                                                                                          _vm._s(
-                                                                                                            k +
-                                                                                                              1
-                                                                                                          )
-                                                                                                        ),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "left",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "35%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        _vm._v(
-                                                                                                          _vm._s(
-                                                                                                            ditem.name
-                                                                                                          )
-                                                                                                        ),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "center",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "15%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        _vm._v(
-                                                                                                          _vm._s(
-                                                                                                            ditem.renewal_date
-                                                                                                              ? ditem.renewal_date
-                                                                                                              : "na"
-                                                                                                          )
-                                                                                                        ),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "center",
-                                                                                                          },
-                                                                                                        style:
-                                                                                                          ditem.bg_color
-                                                                                                            ? "background:" +
-                                                                                                              ditem.bg_color +
-                                                                                                              ";color:white;"
-                                                                                                            : "",
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "15%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        _vm._v(
-                                                                                                          _vm._s(
-                                                                                                            ditem.expiry_date
-                                                                                                              ? ditem.expiry_date
-                                                                                                              : "na"
-                                                                                                          )
-                                                                                                        ),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "center",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "15%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        _vm._v(
-                                                                                                          _vm._s(
-                                                                                                            ditem.department
-                                                                                                          )
-                                                                                                        ),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "center",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "10%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        ditem.file_path
-                                                                                                          ? _c(
-                                                                                                              "a",
-                                                                                                              {
-                                                                                                                staticClass:
-                                                                                                                  "btn btn-sm btn-success",
-                                                                                                                attrs:
-                                                                                                                  {
-                                                                                                                    href: ditem.file_path,
-                                                                                                                    download:
-                                                                                                                      "",
-                                                                                                                  },
-                                                                                                              },
-                                                                                                              [
-                                                                                                                _c(
-                                                                                                                  "i",
-                                                                                                                  {
-                                                                                                                    staticClass:
-                                                                                                                      "ace-icon fa fa-download",
-                                                                                                                  }
-                                                                                                                ),
-                                                                                                              ]
-                                                                                                            )
-                                                                                                          : _vm._e(),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                  ]
-                                                                                                ),
-                                                                                              ]
-                                                                                            }
-                                                                                          ),
-                                                                                        ]
-                                                                                      : _vm._e(),
-                                                                                  ]
-                                                                                }
-                                                                              ),
-                                                                              _vm._v(
-                                                                                " "
-                                                                              ),
-                                                                              _vm._l(
-                                                                                item.dependencies,
-                                                                                function (
-                                                                                  dependency,
-                                                                                  i
-                                                                                ) {
-                                                                                  return [
-                                                                                    parseInt(
-                                                                                      i
-                                                                                    ) ===
-                                                                                    1
-                                                                                      ? [
-                                                                                          _c(
-                                                                                            "tr",
-                                                                                            {
-                                                                                              key: i,
-                                                                                            },
-                                                                                            [
-                                                                                              _c(
-                                                                                                "td",
-                                                                                                {
-                                                                                                  staticStyle:
-                                                                                                    {
-                                                                                                      "background-color":
-                                                                                                        "#00c6db !important",
-                                                                                                      color:
-                                                                                                        "white",
-                                                                                                    },
-                                                                                                  attrs:
-                                                                                                    {
-                                                                                                      width:
-                                                                                                        "5%",
-                                                                                                    },
-                                                                                                }
-                                                                                              ),
-                                                                                              _vm._v(
-                                                                                                " "
-                                                                                              ),
-                                                                                              _vm._m(
-                                                                                                9,
-                                                                                                true
-                                                                                              ),
-                                                                                              _vm._v(
-                                                                                                " "
-                                                                                              ),
-                                                                                              _vm._m(
-                                                                                                10,
-                                                                                                true
-                                                                                              ),
-                                                                                              _vm._v(
-                                                                                                " "
-                                                                                              ),
-                                                                                              _vm._m(
-                                                                                                11,
-                                                                                                true
-                                                                                              ),
-                                                                                              _vm._v(
-                                                                                                " "
-                                                                                              ),
-                                                                                              _vm._m(
-                                                                                                12,
-                                                                                                true
-                                                                                              ),
-                                                                                              _vm._v(
-                                                                                                " "
-                                                                                              ),
-                                                                                              _vm._m(
-                                                                                                13,
-                                                                                                true
-                                                                                              ),
-                                                                                              _vm._v(
-                                                                                                " "
-                                                                                              ),
-                                                                                              _vm._m(
-                                                                                                14,
-                                                                                                true
-                                                                                              ),
-                                                                                            ]
-                                                                                          ),
-                                                                                          _vm._v(
-                                                                                            " "
-                                                                                          ),
-                                                                                          _vm._l(
-                                                                                            dependency,
-                                                                                            function (
-                                                                                              ditem,
-                                                                                              k
-                                                                                            ) {
-                                                                                              return [
-                                                                                                _c(
-                                                                                                  "tr",
-                                                                                                  {
-                                                                                                    key:
-                                                                                                      i +
-                                                                                                      k,
-                                                                                                  },
-                                                                                                  [
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "background-color":
-                                                                                                              "#00c6db !important",
-                                                                                                            color:
-                                                                                                              "white",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "5%",
-                                                                                                          },
-                                                                                                      }
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "center",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "5%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        _vm._v(
-                                                                                                          _vm._s(
-                                                                                                            k +
-                                                                                                              1
-                                                                                                          )
-                                                                                                        ),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "left",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "35%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        _vm._v(
-                                                                                                          _vm._s(
-                                                                                                            ditem.name
-                                                                                                          )
-                                                                                                        ),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "center",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "15%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        _vm._v(
-                                                                                                          _vm._s(
-                                                                                                            ditem.paid_date
-                                                                                                              ? ditem.paid_date
-                                                                                                              : "na"
-                                                                                                          )
-                                                                                                        ),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "right",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "15%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        _vm._v(
-                                                                                                          _vm._s(
-                                                                                                            ditem.paid_amount
-                                                                                                              ? parseFloat(
-                                                                                                                  ditem.paid_amount
-                                                                                                                ).toFixed(
-                                                                                                                  2
-                                                                                                                )
-                                                                                                              : "0.00"
-                                                                                                          )
-                                                                                                        ),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "center",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "15%",
-                                                                                                          },
-                                                                                                      },
-                                                                                                      [
-                                                                                                        _vm._v(
-                                                                                                          _vm._s(
-                                                                                                            ditem.department
-                                                                                                          )
-                                                                                                        ),
-                                                                                                      ]
-                                                                                                    ),
-                                                                                                    _vm._v(
-                                                                                                      " "
-                                                                                                    ),
-                                                                                                    _c(
-                                                                                                      "td",
-                                                                                                      {
-                                                                                                        staticStyle:
-                                                                                                          {
-                                                                                                            "text-align":
-                                                                                                              "center",
-                                                                                                          },
-                                                                                                        attrs:
-                                                                                                          {
-                                                                                                            width:
-                                                                                                              "10%",
-                                                                                                          },
-                                                                                                      }
-                                                                                                    ),
-                                                                                                  ]
-                                                                                                ),
-                                                                                              ]
-                                                                                            }
-                                                                                          ),
-                                                                                        ]
-                                                                                      : _vm._e(),
-                                                                                  ]
-                                                                                }
-                                                                              ),
-                                                                            ],
-                                                                            2
+                                                                          _vm._v(
+                                                                            _vm._s(
+                                                                              item.item_name
+                                                                            )
                                                                           ),
                                                                         ]
                                                                       ),
                                                                     ]
                                                                   ),
-                                                                ]
+                                                                  _vm._v(" "),
+                                                                  !item.renewal_date &&
+                                                                  item.renewal_bg_color ===
+                                                                    "yellow"
+                                                                    ? [
+                                                                        _c(
+                                                                          "td",
+                                                                          {
+                                                                            staticStyle:
+                                                                              {
+                                                                                "text-align":
+                                                                                  "center",
+                                                                              },
+                                                                            style:
+                                                                              item.renewal_bg_color
+                                                                                ? "background:" +
+                                                                                  item.renewal_bg_color +
+                                                                                  ";color:black;"
+                                                                                : "",
+                                                                            attrs:
+                                                                              {
+                                                                                width:
+                                                                                  "30%",
+                                                                                colspan:
+                                                                                  "2",
+                                                                              },
+                                                                          },
+                                                                          [
+                                                                            _vm._v(
+                                                                              _vm._s(
+                                                                                item.renewal_date
+                                                                                  ? item.renewal_date
+                                                                                  : "Not Registered Yet"
+                                                                              )
+                                                                            ),
+                                                                          ]
+                                                                        ),
+                                                                      ]
+                                                                    : [
+                                                                        _c(
+                                                                          "td",
+                                                                          {
+                                                                            staticStyle:
+                                                                              {
+                                                                                "text-align":
+                                                                                  "center",
+                                                                              },
+                                                                            style:
+                                                                              item.renewal_bg_color
+                                                                                ? "background:" +
+                                                                                  item.renewal_bg_color +
+                                                                                  ";color:black;"
+                                                                                : "",
+                                                                            attrs:
+                                                                              {
+                                                                                width:
+                                                                                  "15%",
+                                                                              },
+                                                                          },
+                                                                          [
+                                                                            _vm._v(
+                                                                              _vm._s(
+                                                                                item.renewal_date
+                                                                                  ? item.renewal_date
+                                                                                  : "Not Registered Yet"
+                                                                              )
+                                                                            ),
+                                                                          ]
+                                                                        ),
+                                                                        _vm._v(
+                                                                          " "
+                                                                        ),
+                                                                        _c(
+                                                                          "td",
+                                                                          {
+                                                                            staticStyle:
+                                                                              {
+                                                                                "text-align":
+                                                                                  "center",
+                                                                              },
+                                                                            style:
+                                                                              item.expiry_bg_color
+                                                                                ? "background:" +
+                                                                                  item.expiry_bg_color +
+                                                                                  ";color:white;"
+                                                                                : "",
+                                                                            attrs:
+                                                                              {
+                                                                                width:
+                                                                                  "15%",
+                                                                              },
+                                                                          },
+                                                                          [
+                                                                            _vm._v(
+                                                                              _vm._s(
+                                                                                item.expiry_date
+                                                                                  ? item.expiry_date
+                                                                                  : !item.renewal_date
+                                                                                  ? ""
+                                                                                  : "na"
+                                                                              )
+                                                                            ),
+                                                                          ]
+                                                                        ),
+                                                                      ],
+                                                                  _vm._v(" "),
+                                                                  _c(
+                                                                    "td",
+                                                                    {
+                                                                      staticStyle:
+                                                                        {
+                                                                          "text-align":
+                                                                            "center",
+                                                                        },
+                                                                      attrs: {
+                                                                        width:
+                                                                          "15%",
+                                                                      },
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          item.department
+                                                                        )
+                                                                      ),
+                                                                    ]
+                                                                  ),
+                                                                  _vm._v(" "),
+                                                                  _c(
+                                                                    "td",
+                                                                    {
+                                                                      staticClass:
+                                                                        "hidden-print",
+                                                                      staticStyle:
+                                                                        {
+                                                                          "text-align":
+                                                                            "center",
+                                                                        },
+                                                                      attrs: {
+                                                                        width:
+                                                                          "10%",
+                                                                      },
+                                                                    },
+                                                                    [
+                                                                      item.file_path
+                                                                        ? _c(
+                                                                            "a",
+                                                                            {
+                                                                              staticClass:
+                                                                                "btn btn-sm btn-success",
+                                                                              attrs:
+                                                                                {
+                                                                                  href: item.file_path,
+                                                                                  download:
+                                                                                    "",
+                                                                                },
+                                                                            },
+                                                                            [
+                                                                              _c(
+                                                                                "i",
+                                                                                {
+                                                                                  staticClass:
+                                                                                    "ace-icon fa fa-download",
+                                                                                }
+                                                                              ),
+                                                                            ]
+                                                                          )
+                                                                        : _vm._e(),
+                                                                    ]
+                                                                  ),
+                                                                ],
+                                                                2
+                                                              ),
+                                                              _vm._v(" "),
+                                                              parseInt(
+                                                                item.total_dependencies
+                                                              ) > 0 &&
+                                                              _vm.dependency_data.includes(
+                                                                item.item_id +
+                                                                  unit.unit_name.toLowerCase()
                                                               )
-                                                            : _vm._e(),
+                                                                ? _c(
+                                                                    "tr",
+                                                                    {
+                                                                      key:
+                                                                        key +
+                                                                        skey +
+                                                                        ikey +
+                                                                        "" +
+                                                                        item.item_id +
+                                                                        6,
+                                                                    },
+                                                                    [
+                                                                      _c(
+                                                                        "td",
+                                                                        {
+                                                                          staticStyle:
+                                                                            {
+                                                                              padding:
+                                                                                "0",
+                                                                            },
+                                                                          attrs:
+                                                                            {
+                                                                              colspan:
+                                                                                "6",
+                                                                            },
+                                                                        },
+                                                                        [
+                                                                          _c(
+                                                                            "table",
+                                                                            {
+                                                                              staticClass:
+                                                                                "table table-bordered",
+                                                                              staticStyle:
+                                                                                {
+                                                                                  width:
+                                                                                    "100%",
+                                                                                  margin:
+                                                                                    "0",
+                                                                                },
+                                                                            },
+                                                                            [
+                                                                              _c(
+                                                                                "tbody",
+                                                                                [
+                                                                                  _vm._l(
+                                                                                    item.dependencies,
+                                                                                    function (
+                                                                                      dependency,
+                                                                                      i
+                                                                                    ) {
+                                                                                      return [
+                                                                                        parseInt(
+                                                                                          i
+                                                                                        ) ===
+                                                                                        2
+                                                                                          ? [
+                                                                                              _vm._l(
+                                                                                                dependency,
+                                                                                                function (
+                                                                                                  ditem,
+                                                                                                  k
+                                                                                                ) {
+                                                                                                  return [
+                                                                                                    _c(
+                                                                                                      "tr",
+                                                                                                      {
+                                                                                                        key:
+                                                                                                          i +
+                                                                                                          k,
+                                                                                                        on: {
+                                                                                                          click:
+                                                                                                            function (
+                                                                                                              $event
+                                                                                                            ) {
+                                                                                                              return _vm.showSubDependentDcouments(
+                                                                                                                unit,
+                                                                                                                item,
+                                                                                                                ditem
+                                                                                                              )
+                                                                                                            },
+                                                                                                        },
+                                                                                                      },
+                                                                                                      [
+                                                                                                        _c(
+                                                                                                          "td",
+                                                                                                          {
+                                                                                                            staticStyle:
+                                                                                                              {
+                                                                                                                "text-align":
+                                                                                                                  "left",
+                                                                                                                "padding-left":
+                                                                                                                  "6%",
+                                                                                                              },
+                                                                                                            attrs:
+                                                                                                              {
+                                                                                                                width:
+                                                                                                                  "45%",
+                                                                                                              },
+                                                                                                          },
+                                                                                                          [
+                                                                                                            _vm._v(
+                                                                                                              _vm._s(
+                                                                                                                ikey +
+                                                                                                                  1
+                                                                                                              ) +
+                                                                                                                "." +
+                                                                                                                _vm._s(
+                                                                                                                  k +
+                                                                                                                    1
+                                                                                                                ) +
+                                                                                                                ".\n                                                                                                "
+                                                                                                            ),
+                                                                                                            _c(
+                                                                                                              "i",
+                                                                                                              {
+                                                                                                                class:
+                                                                                                                  parseInt(
+                                                                                                                    ditem.total_dependencies
+                                                                                                                  ) >
+                                                                                                                    0 &&
+                                                                                                                  parseInt(
+                                                                                                                    ditem.is_approval
+                                                                                                                  ) ===
+                                                                                                                    1
+                                                                                                                    ? _vm.sub_dependency_data.includes(
+                                                                                                                        item.item_id +
+                                                                                                                          unit.unit_name.toLowerCase() +
+                                                                                                                          ditem.id
+                                                                                                                      )
+                                                                                                                      ? "fa fa-minus-square text-danger"
+                                                                                                                      : "fa fa-plus-square text-primary"
+                                                                                                                    : "",
+                                                                                                                attrs:
+                                                                                                                  {
+                                                                                                                    "data-toggle":
+                                                                                                                      "tooltip",
+                                                                                                                    "data-placement":
+                                                                                                                      "top",
+                                                                                                                    title:
+                                                                                                                      "Dependent Documents",
+                                                                                                                    "data-original-title":
+                                                                                                                      "Dependent Documents",
+                                                                                                                  },
+                                                                                                              }
+                                                                                                            ),
+                                                                                                            _vm._v(
+                                                                                                              " \n                                                                                                " +
+                                                                                                                _vm._s(
+                                                                                                                  ditem.name
+                                                                                                                ) +
+                                                                                                                "\n                                                                                            "
+                                                                                                            ),
+                                                                                                          ]
+                                                                                                        ),
+                                                                                                        _vm._v(
+                                                                                                          " "
+                                                                                                        ),
+                                                                                                        !ditem.renewal_date &&
+                                                                                                        ditem.renewal_bg_color ===
+                                                                                                          "yellow"
+                                                                                                          ? [
+                                                                                                              _c(
+                                                                                                                "td",
+                                                                                                                {
+                                                                                                                  staticStyle:
+                                                                                                                    {
+                                                                                                                      "text-align":
+                                                                                                                        "center",
+                                                                                                                    },
+                                                                                                                  style:
+                                                                                                                    ditem.renewal_bg_color
+                                                                                                                      ? "background:" +
+                                                                                                                        ditem.renewal_bg_color +
+                                                                                                                        ";color:black;"
+                                                                                                                      : "",
+                                                                                                                  attrs:
+                                                                                                                    {
+                                                                                                                      width:
+                                                                                                                        "30%",
+                                                                                                                      colspan:
+                                                                                                                        "2",
+                                                                                                                    },
+                                                                                                                },
+                                                                                                                [
+                                                                                                                  _vm._v(
+                                                                                                                    _vm._s(
+                                                                                                                      ditem.renewal_date
+                                                                                                                        ? ditem.renewal_date
+                                                                                                                        : "Not Registered Yet"
+                                                                                                                    )
+                                                                                                                  ),
+                                                                                                                ]
+                                                                                                              ),
+                                                                                                            ]
+                                                                                                          : [
+                                                                                                              _c(
+                                                                                                                "td",
+                                                                                                                {
+                                                                                                                  staticStyle:
+                                                                                                                    {
+                                                                                                                      "text-align":
+                                                                                                                        "center",
+                                                                                                                    },
+                                                                                                                  style:
+                                                                                                                    ditem.renewal_bg_color
+                                                                                                                      ? "background:" +
+                                                                                                                        ditem.renewal_bg_color +
+                                                                                                                        ";color:black;"
+                                                                                                                      : "",
+                                                                                                                  attrs:
+                                                                                                                    {
+                                                                                                                      width:
+                                                                                                                        "15%",
+                                                                                                                    },
+                                                                                                                },
+                                                                                                                [
+                                                                                                                  _vm._v(
+                                                                                                                    _vm._s(
+                                                                                                                      ditem.renewal_date
+                                                                                                                        ? ditem.renewal_date
+                                                                                                                        : "Not Registered Yet"
+                                                                                                                    )
+                                                                                                                  ),
+                                                                                                                ]
+                                                                                                              ),
+                                                                                                              _vm._v(
+                                                                                                                " "
+                                                                                                              ),
+                                                                                                              _c(
+                                                                                                                "td",
+                                                                                                                {
+                                                                                                                  staticStyle:
+                                                                                                                    {
+                                                                                                                      "text-align":
+                                                                                                                        "center",
+                                                                                                                    },
+                                                                                                                  style:
+                                                                                                                    ditem.expiry_bg_color
+                                                                                                                      ? "background:" +
+                                                                                                                        ditem.expiry_bg_color +
+                                                                                                                        ";color:white;"
+                                                                                                                      : "",
+                                                                                                                  attrs:
+                                                                                                                    {
+                                                                                                                      width:
+                                                                                                                        "15%",
+                                                                                                                    },
+                                                                                                                },
+                                                                                                                [
+                                                                                                                  _vm._v(
+                                                                                                                    _vm._s(
+                                                                                                                      ditem.expiry_date
+                                                                                                                        ? ditem.expiry_date
+                                                                                                                        : !ditem.renewal_date
+                                                                                                                        ? ""
+                                                                                                                        : "na"
+                                                                                                                    )
+                                                                                                                  ),
+                                                                                                                ]
+                                                                                                              ),
+                                                                                                            ],
+                                                                                                        _vm._v(
+                                                                                                          " "
+                                                                                                        ),
+                                                                                                        _c(
+                                                                                                          "td",
+                                                                                                          {
+                                                                                                            staticStyle:
+                                                                                                              {
+                                                                                                                "text-align":
+                                                                                                                  "center",
+                                                                                                              },
+                                                                                                            attrs:
+                                                                                                              {
+                                                                                                                width:
+                                                                                                                  "15%",
+                                                                                                              },
+                                                                                                          },
+                                                                                                          [
+                                                                                                            _vm._v(
+                                                                                                              _vm._s(
+                                                                                                                ditem.department
+                                                                                                              )
+                                                                                                            ),
+                                                                                                          ]
+                                                                                                        ),
+                                                                                                        _vm._v(
+                                                                                                          " "
+                                                                                                        ),
+                                                                                                        _c(
+                                                                                                          "td",
+                                                                                                          {
+                                                                                                            staticClass:
+                                                                                                              "hidden-print",
+                                                                                                            staticStyle:
+                                                                                                              {
+                                                                                                                "text-align":
+                                                                                                                  "center",
+                                                                                                              },
+                                                                                                            attrs:
+                                                                                                              {
+                                                                                                                width:
+                                                                                                                  "10%",
+                                                                                                              },
+                                                                                                          },
+                                                                                                          [
+                                                                                                            ditem.file_path
+                                                                                                              ? _c(
+                                                                                                                  "a",
+                                                                                                                  {
+                                                                                                                    staticClass:
+                                                                                                                      "btn btn-sm btn-success",
+                                                                                                                    attrs:
+                                                                                                                      {
+                                                                                                                        href: ditem.file_path,
+                                                                                                                        download:
+                                                                                                                          "",
+                                                                                                                      },
+                                                                                                                  },
+                                                                                                                  [
+                                                                                                                    _c(
+                                                                                                                      "i",
+                                                                                                                      {
+                                                                                                                        staticClass:
+                                                                                                                          "ace-icon fa fa-download",
+                                                                                                                      }
+                                                                                                                    ),
+                                                                                                                  ]
+                                                                                                                )
+                                                                                                              : _vm._e(),
+                                                                                                          ]
+                                                                                                        ),
+                                                                                                      ],
+                                                                                                      2
+                                                                                                    ),
+                                                                                                    _vm._v(
+                                                                                                      " "
+                                                                                                    ),
+                                                                                                    parseInt(
+                                                                                                      ditem.total_dependencies
+                                                                                                    ) >
+                                                                                                      0 &&
+                                                                                                    _vm.sub_dependency_data.includes(
+                                                                                                      item.item_id +
+                                                                                                        unit.unit_name.toLowerCase() +
+                                                                                                        ditem.id
+                                                                                                    )
+                                                                                                      ? _c(
+                                                                                                          "tr",
+                                                                                                          {
+                                                                                                            key:
+                                                                                                              key +
+                                                                                                              skey +
+                                                                                                              ikey +
+                                                                                                              k +
+                                                                                                              "" +
+                                                                                                              ditem.id +
+                                                                                                              89,
+                                                                                                          },
+                                                                                                          [
+                                                                                                            _c(
+                                                                                                              "td",
+                                                                                                              {
+                                                                                                                staticStyle:
+                                                                                                                  {
+                                                                                                                    padding:
+                                                                                                                      "0",
+                                                                                                                  },
+                                                                                                                attrs:
+                                                                                                                  {
+                                                                                                                    colspan:
+                                                                                                                      "7",
+                                                                                                                  },
+                                                                                                              },
+                                                                                                              [
+                                                                                                                _c(
+                                                                                                                  "table",
+                                                                                                                  {
+                                                                                                                    staticClass:
+                                                                                                                      "table table-bordered",
+                                                                                                                    staticStyle:
+                                                                                                                      {
+                                                                                                                        width:
+                                                                                                                          "100%",
+                                                                                                                        margin:
+                                                                                                                          "0",
+                                                                                                                      },
+                                                                                                                  },
+                                                                                                                  [
+                                                                                                                    _c(
+                                                                                                                      "tbody",
+                                                                                                                      [
+                                                                                                                        _vm._l(
+                                                                                                                          ditem.dependencies,
+                                                                                                                          function (
+                                                                                                                            sdependency,
+                                                                                                                            si
+                                                                                                                          ) {
+                                                                                                                            return [
+                                                                                                                              parseInt(
+                                                                                                                                si
+                                                                                                                              ) ===
+                                                                                                                              2
+                                                                                                                                ? [
+                                                                                                                                    _vm._l(
+                                                                                                                                      sdependency,
+                                                                                                                                      function (
+                                                                                                                                        sditem,
+                                                                                                                                        sk
+                                                                                                                                      ) {
+                                                                                                                                        return [
+                                                                                                                                          _c(
+                                                                                                                                            "tr",
+                                                                                                                                            {
+                                                                                                                                              key:
+                                                                                                                                                i +
+                                                                                                                                                k +
+                                                                                                                                                si +
+                                                                                                                                                sk,
+                                                                                                                                            },
+                                                                                                                                            [
+                                                                                                                                              _c(
+                                                                                                                                                "td",
+                                                                                                                                                {
+                                                                                                                                                  staticStyle:
+                                                                                                                                                    {
+                                                                                                                                                      "text-align":
+                                                                                                                                                        "left",
+                                                                                                                                                      "padding-left":
+                                                                                                                                                        "8.2%",
+                                                                                                                                                    },
+                                                                                                                                                  attrs:
+                                                                                                                                                    {
+                                                                                                                                                      width:
+                                                                                                                                                        "45%",
+                                                                                                                                                    },
+                                                                                                                                                },
+                                                                                                                                                [
+                                                                                                                                                  _vm._v(
+                                                                                                                                                    _vm._s(
+                                                                                                                                                      ikey +
+                                                                                                                                                        1
+                                                                                                                                                    ) +
+                                                                                                                                                      "." +
+                                                                                                                                                      _vm._s(
+                                                                                                                                                        k +
+                                                                                                                                                          1
+                                                                                                                                                      ) +
+                                                                                                                                                      "." +
+                                                                                                                                                      _vm._s(
+                                                                                                                                                        sk +
+                                                                                                                                                          1
+                                                                                                                                                      ) +
+                                                                                                                                                      ". " +
+                                                                                                                                                      _vm._s(
+                                                                                                                                                        sditem.name
+                                                                                                                                                      )
+                                                                                                                                                  ),
+                                                                                                                                                ]
+                                                                                                                                              ),
+                                                                                                                                              _vm._v(
+                                                                                                                                                " "
+                                                                                                                                              ),
+                                                                                                                                              !sditem.renewal_date &&
+                                                                                                                                              sditem.renewal_bg_color ===
+                                                                                                                                                "yellow"
+                                                                                                                                                ? [
+                                                                                                                                                    _c(
+                                                                                                                                                      "td",
+                                                                                                                                                      {
+                                                                                                                                                        staticStyle:
+                                                                                                                                                          {
+                                                                                                                                                            "text-align":
+                                                                                                                                                              "center",
+                                                                                                                                                          },
+                                                                                                                                                        style:
+                                                                                                                                                          sditem.renewal_bg_color
+                                                                                                                                                            ? "background:" +
+                                                                                                                                                              sditem.renewal_bg_color +
+                                                                                                                                                              ";color:black;"
+                                                                                                                                                            : "",
+                                                                                                                                                        attrs:
+                                                                                                                                                          {
+                                                                                                                                                            width:
+                                                                                                                                                              "30%",
+                                                                                                                                                            colspan:
+                                                                                                                                                              "2",
+                                                                                                                                                          },
+                                                                                                                                                      },
+                                                                                                                                                      [
+                                                                                                                                                        _vm._v(
+                                                                                                                                                          _vm._s(
+                                                                                                                                                            sditem.renewal_date
+                                                                                                                                                              ? sditem.renewal_date
+                                                                                                                                                              : "Not Registered Yet"
+                                                                                                                                                          )
+                                                                                                                                                        ),
+                                                                                                                                                      ]
+                                                                                                                                                    ),
+                                                                                                                                                  ]
+                                                                                                                                                : [
+                                                                                                                                                    _c(
+                                                                                                                                                      "td",
+                                                                                                                                                      {
+                                                                                                                                                        staticStyle:
+                                                                                                                                                          {
+                                                                                                                                                            "text-align":
+                                                                                                                                                              "center",
+                                                                                                                                                          },
+                                                                                                                                                        style:
+                                                                                                                                                          sditem.renewal_bg_color
+                                                                                                                                                            ? "background:" +
+                                                                                                                                                              sditem.renewal_bg_color +
+                                                                                                                                                              ";color:black;"
+                                                                                                                                                            : "",
+                                                                                                                                                        attrs:
+                                                                                                                                                          {
+                                                                                                                                                            width:
+                                                                                                                                                              "15%",
+                                                                                                                                                          },
+                                                                                                                                                      },
+                                                                                                                                                      [
+                                                                                                                                                        _vm._v(
+                                                                                                                                                          _vm._s(
+                                                                                                                                                            sditem.renewal_date
+                                                                                                                                                              ? sditem.renewal_date
+                                                                                                                                                              : "Not Registered Yet"
+                                                                                                                                                          )
+                                                                                                                                                        ),
+                                                                                                                                                      ]
+                                                                                                                                                    ),
+                                                                                                                                                    _vm._v(
+                                                                                                                                                      " "
+                                                                                                                                                    ),
+                                                                                                                                                    _c(
+                                                                                                                                                      "td",
+                                                                                                                                                      {
+                                                                                                                                                        staticStyle:
+                                                                                                                                                          {
+                                                                                                                                                            "text-align":
+                                                                                                                                                              "center",
+                                                                                                                                                          },
+                                                                                                                                                        style:
+                                                                                                                                                          sditem.expiry_bg_color
+                                                                                                                                                            ? "background:" +
+                                                                                                                                                              sditem.expiry_bg_color +
+                                                                                                                                                              ";color:white;"
+                                                                                                                                                            : "",
+                                                                                                                                                        attrs:
+                                                                                                                                                          {
+                                                                                                                                                            width:
+                                                                                                                                                              "15%",
+                                                                                                                                                          },
+                                                                                                                                                      },
+                                                                                                                                                      [
+                                                                                                                                                        _vm._v(
+                                                                                                                                                          _vm._s(
+                                                                                                                                                            sditem.expiry_date
+                                                                                                                                                              ? sditem.expiry_date
+                                                                                                                                                              : !sditem.renewal_date
+                                                                                                                                                              ? ""
+                                                                                                                                                              : "na"
+                                                                                                                                                          )
+                                                                                                                                                        ),
+                                                                                                                                                      ]
+                                                                                                                                                    ),
+                                                                                                                                                  ],
+                                                                                                                                              _vm._v(
+                                                                                                                                                " "
+                                                                                                                                              ),
+                                                                                                                                              _c(
+                                                                                                                                                "td",
+                                                                                                                                                {
+                                                                                                                                                  staticStyle:
+                                                                                                                                                    {
+                                                                                                                                                      "text-align":
+                                                                                                                                                        "center",
+                                                                                                                                                    },
+                                                                                                                                                  attrs:
+                                                                                                                                                    {
+                                                                                                                                                      width:
+                                                                                                                                                        "15%",
+                                                                                                                                                    },
+                                                                                                                                                },
+                                                                                                                                                [
+                                                                                                                                                  _vm._v(
+                                                                                                                                                    _vm._s(
+                                                                                                                                                      sditem.department
+                                                                                                                                                    )
+                                                                                                                                                  ),
+                                                                                                                                                ]
+                                                                                                                                              ),
+                                                                                                                                              _vm._v(
+                                                                                                                                                " "
+                                                                                                                                              ),
+                                                                                                                                              _c(
+                                                                                                                                                "td",
+                                                                                                                                                {
+                                                                                                                                                  staticClass:
+                                                                                                                                                    "hidden-print",
+                                                                                                                                                  staticStyle:
+                                                                                                                                                    {
+                                                                                                                                                      "text-align":
+                                                                                                                                                        "center",
+                                                                                                                                                    },
+                                                                                                                                                  attrs:
+                                                                                                                                                    {
+                                                                                                                                                      width:
+                                                                                                                                                        "10%",
+                                                                                                                                                    },
+                                                                                                                                                },
+                                                                                                                                                [
+                                                                                                                                                  sditem.file_path
+                                                                                                                                                    ? _c(
+                                                                                                                                                        "a",
+                                                                                                                                                        {
+                                                                                                                                                          staticClass:
+                                                                                                                                                            "btn btn-sm btn-success",
+                                                                                                                                                          attrs:
+                                                                                                                                                            {
+                                                                                                                                                              href: sditem.file_path,
+                                                                                                                                                              download:
+                                                                                                                                                                "",
+                                                                                                                                                            },
+                                                                                                                                                        },
+                                                                                                                                                        [
+                                                                                                                                                          _c(
+                                                                                                                                                            "i",
+                                                                                                                                                            {
+                                                                                                                                                              staticClass:
+                                                                                                                                                                "ace-icon fa fa-download",
+                                                                                                                                                            }
+                                                                                                                                                          ),
+                                                                                                                                                        ]
+                                                                                                                                                      )
+                                                                                                                                                    : _vm._e(),
+                                                                                                                                                ]
+                                                                                                                                              ),
+                                                                                                                                            ],
+                                                                                                                                            2
+                                                                                                                                          ),
+                                                                                                                                        ]
+                                                                                                                                      }
+                                                                                                                                    ),
+                                                                                                                                  ]
+                                                                                                                                : _vm._e(),
+                                                                                                                            ]
+                                                                                                                          }
+                                                                                                                        ),
+                                                                                                                        _vm._v(
+                                                                                                                          " "
+                                                                                                                        ),
+                                                                                                                        _vm._l(
+                                                                                                                          ditem.dependencies,
+                                                                                                                          function (
+                                                                                                                            sdependency,
+                                                                                                                            si
+                                                                                                                          ) {
+                                                                                                                            return [
+                                                                                                                              parseInt(
+                                                                                                                                si
+                                                                                                                              ) ===
+                                                                                                                              1
+                                                                                                                                ? [
+                                                                                                                                    _c(
+                                                                                                                                      "tr",
+                                                                                                                                      {
+                                                                                                                                        key:
+                                                                                                                                          si +
+                                                                                                                                          i +
+                                                                                                                                          k,
+                                                                                                                                      },
+                                                                                                                                      [
+                                                                                                                                        _vm._m(
+                                                                                                                                          9,
+                                                                                                                                          true
+                                                                                                                                        ),
+                                                                                                                                        _vm._v(
+                                                                                                                                          " "
+                                                                                                                                        ),
+                                                                                                                                        _vm._m(
+                                                                                                                                          10,
+                                                                                                                                          true
+                                                                                                                                        ),
+                                                                                                                                        _vm._v(
+                                                                                                                                          " "
+                                                                                                                                        ),
+                                                                                                                                        _vm._m(
+                                                                                                                                          11,
+                                                                                                                                          true
+                                                                                                                                        ),
+                                                                                                                                        _vm._v(
+                                                                                                                                          " "
+                                                                                                                                        ),
+                                                                                                                                        _vm._m(
+                                                                                                                                          12,
+                                                                                                                                          true
+                                                                                                                                        ),
+                                                                                                                                      ]
+                                                                                                                                    ),
+                                                                                                                                    _vm._v(
+                                                                                                                                      " "
+                                                                                                                                    ),
+                                                                                                                                    _vm._l(
+                                                                                                                                      sdependency,
+                                                                                                                                      function (
+                                                                                                                                        sditem,
+                                                                                                                                        sk
+                                                                                                                                      ) {
+                                                                                                                                        return [
+                                                                                                                                          _c(
+                                                                                                                                            "tr",
+                                                                                                                                            {
+                                                                                                                                              key:
+                                                                                                                                                i +
+                                                                                                                                                k +
+                                                                                                                                                sk +
+                                                                                                                                                si,
+                                                                                                                                            },
+                                                                                                                                            [
+                                                                                                                                              _c(
+                                                                                                                                                "td",
+                                                                                                                                                {
+                                                                                                                                                  staticStyle:
+                                                                                                                                                    {
+                                                                                                                                                      "text-align":
+                                                                                                                                                        "left",
+                                                                                                                                                    },
+                                                                                                                                                  attrs:
+                                                                                                                                                    {
+                                                                                                                                                      width:
+                                                                                                                                                        "45%",
+                                                                                                                                                    },
+                                                                                                                                                },
+                                                                                                                                                [
+                                                                                                                                                  _vm._v(
+                                                                                                                                                    _vm._s(
+                                                                                                                                                      ikey +
+                                                                                                                                                        1
+                                                                                                                                                    ) +
+                                                                                                                                                      "." +
+                                                                                                                                                      _vm._s(
+                                                                                                                                                        k +
+                                                                                                                                                          1
+                                                                                                                                                      ) +
+                                                                                                                                                      "." +
+                                                                                                                                                      _vm._s(
+                                                                                                                                                        sk +
+                                                                                                                                                          1
+                                                                                                                                                      ) +
+                                                                                                                                                      ". " +
+                                                                                                                                                      _vm._s(
+                                                                                                                                                        sditem.name
+                                                                                                                                                      )
+                                                                                                                                                  ),
+                                                                                                                                                ]
+                                                                                                                                              ),
+                                                                                                                                              _vm._v(
+                                                                                                                                                " "
+                                                                                                                                              ),
+                                                                                                                                              _c(
+                                                                                                                                                "td",
+                                                                                                                                                {
+                                                                                                                                                  staticStyle:
+                                                                                                                                                    {
+                                                                                                                                                      "text-align":
+                                                                                                                                                        "center",
+                                                                                                                                                    },
+                                                                                                                                                  attrs:
+                                                                                                                                                    {
+                                                                                                                                                      width:
+                                                                                                                                                        "30%",
+                                                                                                                                                      colspan:
+                                                                                                                                                        "2",
+                                                                                                                                                    },
+                                                                                                                                                },
+                                                                                                                                                [
+                                                                                                                                                  _vm._v(
+                                                                                                                                                    _vm._s(
+                                                                                                                                                      sditem.paid_date
+                                                                                                                                                        ? sditem.paid_date
+                                                                                                                                                        : "na"
+                                                                                                                                                    )
+                                                                                                                                                  ),
+                                                                                                                                                ]
+                                                                                                                                              ),
+                                                                                                                                              _vm._v(
+                                                                                                                                                " "
+                                                                                                                                              ),
+                                                                                                                                              _c(
+                                                                                                                                                "td",
+                                                                                                                                                {
+                                                                                                                                                  staticStyle:
+                                                                                                                                                    {
+                                                                                                                                                      "text-align":
+                                                                                                                                                        "center",
+                                                                                                                                                    },
+                                                                                                                                                  attrs:
+                                                                                                                                                    {
+                                                                                                                                                      width:
+                                                                                                                                                        "15%",
+                                                                                                                                                    },
+                                                                                                                                                },
+                                                                                                                                                [
+                                                                                                                                                  _vm._v(
+                                                                                                                                                    _vm._s(
+                                                                                                                                                      sditem.department
+                                                                                                                                                    )
+                                                                                                                                                  ),
+                                                                                                                                                ]
+                                                                                                                                              ),
+                                                                                                                                              _vm._v(
+                                                                                                                                                " "
+                                                                                                                                              ),
+                                                                                                                                              _c(
+                                                                                                                                                "td",
+                                                                                                                                                {
+                                                                                                                                                  staticClass:
+                                                                                                                                                    "hidden-print",
+                                                                                                                                                  staticStyle:
+                                                                                                                                                    {
+                                                                                                                                                      "text-align":
+                                                                                                                                                        "center",
+                                                                                                                                                    },
+                                                                                                                                                  attrs:
+                                                                                                                                                    {
+                                                                                                                                                      width:
+                                                                                                                                                        "10%",
+                                                                                                                                                    },
+                                                                                                                                                }
+                                                                                                                                              ),
+                                                                                                                                            ]
+                                                                                                                                          ),
+                                                                                                                                        ]
+                                                                                                                                      }
+                                                                                                                                    ),
+                                                                                                                                  ]
+                                                                                                                                : _vm._e(),
+                                                                                                                            ]
+                                                                                                                          }
+                                                                                                                        ),
+                                                                                                                      ],
+                                                                                                                      2
+                                                                                                                    ),
+                                                                                                                  ]
+                                                                                                                ),
+                                                                                                              ]
+                                                                                                            ),
+                                                                                                          ]
+                                                                                                        )
+                                                                                                      : _vm._e(),
+                                                                                                  ]
+                                                                                                }
+                                                                                              ),
+                                                                                            ]
+                                                                                          : _vm._e(),
+                                                                                      ]
+                                                                                    }
+                                                                                  ),
+                                                                                  _vm._v(
+                                                                                    " "
+                                                                                  ),
+                                                                                  _vm._l(
+                                                                                    item.dependencies,
+                                                                                    function (
+                                                                                      dependency,
+                                                                                      i
+                                                                                    ) {
+                                                                                      return [
+                                                                                        parseInt(
+                                                                                          i
+                                                                                        ) ===
+                                                                                        1
+                                                                                          ? [
+                                                                                              _c(
+                                                                                                "tr",
+                                                                                                {
+                                                                                                  key: i,
+                                                                                                },
+                                                                                                [
+                                                                                                  _vm._m(
+                                                                                                    13,
+                                                                                                    true
+                                                                                                  ),
+                                                                                                  _vm._v(
+                                                                                                    " "
+                                                                                                  ),
+                                                                                                  _vm._m(
+                                                                                                    14,
+                                                                                                    true
+                                                                                                  ),
+                                                                                                  _vm._v(
+                                                                                                    " "
+                                                                                                  ),
+                                                                                                  _vm._m(
+                                                                                                    15,
+                                                                                                    true
+                                                                                                  ),
+                                                                                                  _vm._v(
+                                                                                                    " "
+                                                                                                  ),
+                                                                                                  _vm._m(
+                                                                                                    16,
+                                                                                                    true
+                                                                                                  ),
+                                                                                                ]
+                                                                                              ),
+                                                                                              _vm._v(
+                                                                                                " "
+                                                                                              ),
+                                                                                              _vm._l(
+                                                                                                dependency,
+                                                                                                function (
+                                                                                                  ditem,
+                                                                                                  k
+                                                                                                ) {
+                                                                                                  return [
+                                                                                                    _c(
+                                                                                                      "tr",
+                                                                                                      {
+                                                                                                        key:
+                                                                                                          i +
+                                                                                                          k,
+                                                                                                      },
+                                                                                                      [
+                                                                                                        _c(
+                                                                                                          "td",
+                                                                                                          {
+                                                                                                            staticStyle:
+                                                                                                              {
+                                                                                                                "text-align":
+                                                                                                                  "left",
+                                                                                                                "padding-left":
+                                                                                                                  "6%",
+                                                                                                              },
+                                                                                                            attrs:
+                                                                                                              {
+                                                                                                                width:
+                                                                                                                  "45%",
+                                                                                                              },
+                                                                                                          },
+                                                                                                          [
+                                                                                                            _vm._v(
+                                                                                                              _vm._s(
+                                                                                                                ikey +
+                                                                                                                  1
+                                                                                                              ) +
+                                                                                                                "." +
+                                                                                                                _vm._s(
+                                                                                                                  k +
+                                                                                                                    1
+                                                                                                                ) +
+                                                                                                                ". " +
+                                                                                                                _vm._s(
+                                                                                                                  ditem.name
+                                                                                                                )
+                                                                                                            ),
+                                                                                                          ]
+                                                                                                        ),
+                                                                                                        _vm._v(
+                                                                                                          " "
+                                                                                                        ),
+                                                                                                        _c(
+                                                                                                          "td",
+                                                                                                          {
+                                                                                                            staticStyle:
+                                                                                                              {
+                                                                                                                "text-align":
+                                                                                                                  "center",
+                                                                                                              },
+                                                                                                            attrs:
+                                                                                                              {
+                                                                                                                width:
+                                                                                                                  "30%",
+                                                                                                                colspan:
+                                                                                                                  "2",
+                                                                                                              },
+                                                                                                          },
+                                                                                                          [
+                                                                                                            _vm._v(
+                                                                                                              _vm._s(
+                                                                                                                ditem.paid_date
+                                                                                                                  ? ditem.paid_date
+                                                                                                                  : "na"
+                                                                                                              )
+                                                                                                            ),
+                                                                                                          ]
+                                                                                                        ),
+                                                                                                        _vm._v(
+                                                                                                          " "
+                                                                                                        ),
+                                                                                                        _c(
+                                                                                                          "td",
+                                                                                                          {
+                                                                                                            staticStyle:
+                                                                                                              {
+                                                                                                                "text-align":
+                                                                                                                  "center",
+                                                                                                              },
+                                                                                                            attrs:
+                                                                                                              {
+                                                                                                                width:
+                                                                                                                  "15%",
+                                                                                                              },
+                                                                                                          },
+                                                                                                          [
+                                                                                                            _vm._v(
+                                                                                                              _vm._s(
+                                                                                                                ditem.department
+                                                                                                              )
+                                                                                                            ),
+                                                                                                          ]
+                                                                                                        ),
+                                                                                                        _vm._v(
+                                                                                                          " "
+                                                                                                        ),
+                                                                                                        _c(
+                                                                                                          "td",
+                                                                                                          {
+                                                                                                            staticClass:
+                                                                                                              "hidden-print",
+                                                                                                            staticStyle:
+                                                                                                              {
+                                                                                                                "text-align":
+                                                                                                                  "center",
+                                                                                                              },
+                                                                                                            attrs:
+                                                                                                              {
+                                                                                                                width:
+                                                                                                                  "10%",
+                                                                                                              },
+                                                                                                          }
+                                                                                                        ),
+                                                                                                      ]
+                                                                                                    ),
+                                                                                                  ]
+                                                                                                }
+                                                                                              ),
+                                                                                            ]
+                                                                                          : _vm._e(),
+                                                                                      ]
+                                                                                    }
+                                                                                  ),
+                                                                                ],
+                                                                                2
+                                                                              ),
+                                                                            ]
+                                                                          ),
+                                                                        ]
+                                                                      ),
+                                                                    ]
+                                                                  )
+                                                                : _vm._e(),
+                                                            ]
+                                                          }
+                                                        ),
+                                                      ]
+                                                    }
+                                                  ),
+                                                ]
+                                              }
+                                            ),
+                                          ],
+                                    ],
+                                    2
+                                  ),
+                                ]
+                              )
+                            : _c(
+                                "table",
+                                {
+                                  staticClass:
+                                    "table table-bordered table-head",
+                                  staticStyle: { width: "100%", margin: "0" },
+                                  attrs: { border: "1", cellpadding: "5" },
+                                },
+                                [
+                                  _c(
+                                    "tbody",
+                                    [
+                                      _vm._m(17),
+                                      _vm._v(" "),
+                                      _vm.resultData.length === 0
+                                        ? _c("tr", [_vm._m(18)])
+                                        : [
+                                            _vm._l(
+                                              _vm.resultData,
+                                              function (item, ikey) {
+                                                return [
+                                                  _c(
+                                                    "tr",
+                                                    {
+                                                      key: ikey + item.id,
+                                                      staticStyle: {
+                                                        cursor: "pointer",
+                                                      },
+                                                      on: {
+                                                        click: function (
+                                                          $event
+                                                        ) {
+                                                          return _vm.showNewDependentDcouments(
+                                                            item
+                                                          )
+                                                        },
+                                                      },
+                                                    },
+                                                    [
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "left",
+                                                          },
+                                                          attrs: {
+                                                            width: "70%",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(ikey + 1) +
+                                                              ". "
+                                                          ),
+                                                          _c("i", {
+                                                            class:
+                                                              parseInt(
+                                                                item.total_dependencies
+                                                              ) > 0
+                                                                ? _vm.new_dependency_data.includes(
+                                                                    item.id
+                                                                  )
+                                                                  ? "fa fa-minus-square text-danger"
+                                                                  : "fa fa-plus-square text-primary"
+                                                                : "",
+                                                            attrs: {
+                                                              "data-toggle":
+                                                                "tooltip",
+                                                              "data-placement":
+                                                                "top",
+                                                              title:
+                                                                "Dependent Documents",
+                                                              "data-original-title":
+                                                                "Dependent Documents",
+                                                            },
+                                                          }),
+                                                          _vm._v(
+                                                            " " +
+                                                              _vm._s(item.name)
+                                                          ),
                                                         ]
-                                                      }
-                                                    ),
-                                                  ]
-                                                }
-                                              ),
-                                            ]
-                                          }
-                                        ),
-                                      ],
-                                ],
-                                2
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "center",
+                                                          },
+                                                          attrs: {
+                                                            width: "30%",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              item.department
+                                                            )
+                                                          ),
+                                                        ]
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  parseInt(
+                                                    item.total_dependencies
+                                                  ) > 0 &&
+                                                  _vm.new_dependency_data.includes(
+                                                    item.id
+                                                  )
+                                                    ? _c(
+                                                        "tr",
+                                                        {
+                                                          key:
+                                                            ikey +
+                                                            "" +
+                                                            item.id +
+                                                            2,
+                                                        },
+                                                        [
+                                                          _c(
+                                                            "td",
+                                                            {
+                                                              staticStyle: {
+                                                                padding: "0",
+                                                              },
+                                                              attrs: {
+                                                                colspan: "6",
+                                                              },
+                                                            },
+                                                            [
+                                                              _c(
+                                                                "table",
+                                                                {
+                                                                  staticClass:
+                                                                    "table table-bordered",
+                                                                  staticStyle: {
+                                                                    width:
+                                                                      "100%",
+                                                                    margin: "0",
+                                                                  },
+                                                                },
+                                                                [
+                                                                  _c(
+                                                                    "tbody",
+                                                                    [
+                                                                      _vm._l(
+                                                                        item.dependencies,
+                                                                        function (
+                                                                          dependency,
+                                                                          i
+                                                                        ) {
+                                                                          return [
+                                                                            _c(
+                                                                              "tr",
+                                                                              {
+                                                                                key:
+                                                                                  ikey +
+                                                                                  i +
+                                                                                  dependency.id,
+                                                                                on: {
+                                                                                  click:
+                                                                                    function (
+                                                                                      $event
+                                                                                    ) {
+                                                                                      return _vm.showNewSubDependentDcouments(
+                                                                                        item,
+                                                                                        dependency
+                                                                                      )
+                                                                                    },
+                                                                                },
+                                                                              },
+                                                                              [
+                                                                                _c(
+                                                                                  "td",
+                                                                                  {
+                                                                                    staticStyle:
+                                                                                      {
+                                                                                        "text-align":
+                                                                                          "left",
+                                                                                        "padding-left":
+                                                                                          "50px",
+                                                                                      },
+                                                                                    attrs:
+                                                                                      {
+                                                                                        width:
+                                                                                          "70%",
+                                                                                      },
+                                                                                  },
+                                                                                  [
+                                                                                    _vm._v(
+                                                                                      _vm._s(
+                                                                                        ikey +
+                                                                                          1
+                                                                                      ) +
+                                                                                        "." +
+                                                                                        _vm._s(
+                                                                                          i +
+                                                                                            1
+                                                                                        ) +
+                                                                                        ". "
+                                                                                    ),
+                                                                                    _c(
+                                                                                      "i",
+                                                                                      {
+                                                                                        class:
+                                                                                          parseInt(
+                                                                                            dependency.total_dependencies
+                                                                                          ) >
+                                                                                          0
+                                                                                            ? _vm.new_sub_dependency_data.includes(
+                                                                                                item.id +
+                                                                                                  "_" +
+                                                                                                  dependency.id
+                                                                                              )
+                                                                                              ? "fa fa-minus-square text-danger"
+                                                                                              : "fa fa-plus-square text-primary"
+                                                                                            : "",
+                                                                                        attrs:
+                                                                                          {
+                                                                                            "data-toggle":
+                                                                                              "tooltip",
+                                                                                            "data-placement":
+                                                                                              "top",
+                                                                                            title:
+                                                                                              "Dependent Documents",
+                                                                                            "data-original-title":
+                                                                                              "Dependent Documents",
+                                                                                          },
+                                                                                      }
+                                                                                    ),
+                                                                                    _vm._v(
+                                                                                      " \n                                                                            " +
+                                                                                        _vm._s(
+                                                                                          dependency.name
+                                                                                        )
+                                                                                    ),
+                                                                                  ]
+                                                                                ),
+                                                                                _vm._v(
+                                                                                  " "
+                                                                                ),
+                                                                                _c(
+                                                                                  "td",
+                                                                                  {
+                                                                                    staticStyle:
+                                                                                      {
+                                                                                        "text-align":
+                                                                                          "center",
+                                                                                      },
+                                                                                    attrs:
+                                                                                      {
+                                                                                        width:
+                                                                                          "30%",
+                                                                                      },
+                                                                                  },
+                                                                                  [
+                                                                                    _vm._v(
+                                                                                      _vm._s(
+                                                                                        dependency.department
+                                                                                      )
+                                                                                    ),
+                                                                                  ]
+                                                                                ),
+                                                                              ]
+                                                                            ),
+                                                                            _vm._v(
+                                                                              " "
+                                                                            ),
+                                                                            parseInt(
+                                                                              dependency.total_dependencies
+                                                                            ) >
+                                                                              0 &&
+                                                                            _vm.new_sub_dependency_data.includes(
+                                                                              item.id +
+                                                                                "_" +
+                                                                                dependency.id
+                                                                            )
+                                                                              ? _vm._l(
+                                                                                  dependency.dependencies,
+                                                                                  function (
+                                                                                    sdependency,
+                                                                                    si
+                                                                                  ) {
+                                                                                    return _c(
+                                                                                      "tr",
+                                                                                      {
+                                                                                        key:
+                                                                                          ikey +
+                                                                                          i +
+                                                                                          si +
+                                                                                          sdependency.id,
+                                                                                      },
+                                                                                      [
+                                                                                        _c(
+                                                                                          "td",
+                                                                                          {
+                                                                                            staticStyle:
+                                                                                              {
+                                                                                                "text-align":
+                                                                                                  "left",
+                                                                                                "padding-left":
+                                                                                                  "50px",
+                                                                                              },
+                                                                                            attrs:
+                                                                                              {
+                                                                                                width:
+                                                                                                  "70%",
+                                                                                              },
+                                                                                          },
+                                                                                          [
+                                                                                            _vm._v(
+                                                                                              _vm._s(
+                                                                                                ikey +
+                                                                                                  1
+                                                                                              ) +
+                                                                                                "." +
+                                                                                                _vm._s(
+                                                                                                  i +
+                                                                                                    1
+                                                                                                ) +
+                                                                                                "." +
+                                                                                                _vm._s(
+                                                                                                  si +
+                                                                                                    1
+                                                                                                ) +
+                                                                                                ". " +
+                                                                                                _vm._s(
+                                                                                                  sdependency.name
+                                                                                                )
+                                                                                            ),
+                                                                                          ]
+                                                                                        ),
+                                                                                        _vm._v(
+                                                                                          " "
+                                                                                        ),
+                                                                                        _c(
+                                                                                          "td",
+                                                                                          {
+                                                                                            staticStyle:
+                                                                                              {
+                                                                                                "text-align":
+                                                                                                  "center",
+                                                                                              },
+                                                                                            attrs:
+                                                                                              {
+                                                                                                width:
+                                                                                                  "30%",
+                                                                                              },
+                                                                                          },
+                                                                                          [
+                                                                                            _vm._v(
+                                                                                              _vm._s(
+                                                                                                sdependency.department
+                                                                                              )
+                                                                                            ),
+                                                                                          ]
+                                                                                        ),
+                                                                                      ]
+                                                                                    )
+                                                                                  }
+                                                                                )
+                                                                              : _vm._e(),
+                                                                          ]
+                                                                        }
+                                                                      ),
+                                                                    ],
+                                                                    2
+                                                                  ),
+                                                                ]
+                                                              ),
+                                                            ]
+                                                          ),
+                                                        ]
+                                                      )
+                                                    : _vm._e(),
+                                                ]
+                                              }
+                                            ),
+                                          ],
+                                    ],
+                                    2
+                                  ),
+                                ]
                               ),
-                            ]
-                          ),
                         ]
                       ),
                     ]
@@ -242244,63 +243533,41 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c(
       "div",
-      {
-        staticClass: "col-md-12",
-        staticStyle: { width: "100%", "margin-bottom": "15px" },
-      },
+      { staticStyle: { width: "100%", "text-align": "right" } },
       [
         _c(
-          "h4",
+          "span",
           {
             staticStyle: {
-              margin: "10px",
+              background: "#fc9e5b",
+              padding: "5px",
+              color: "white",
               "font-weight": "bold",
-              "text-align": "center",
-              "text-transform": "capitalize",
+              "font-size": "10px",
+            },
+            attrs: {
+              "data-toggle": "tooltip",
+              "data-placement": "top",
+              title: "Expire Within Next 15 Days",
+              "data-original-title": "Expire Within Next 15 Days",
             },
           },
-          [
-            _vm._v(
-              "\n                                        Document Management Report\n                                    "
-            ),
-          ]
+          [_vm._v("Expire Soon")]
         ),
         _vm._v(" "),
-        _c("div", { staticStyle: { width: "100%", "text-align": "right" } }, [
-          _c(
-            "span",
-            {
-              staticStyle: {
-                background: "#fc9e5b",
-                padding: "5px",
-                color: "white",
-                "font-weight": "bold",
-                "font-size": "10px",
-              },
-              attrs: {
-                "data-toggle": "tooltip",
-                "data-placement": "top",
-                title: "Expire Within Next 15 Days",
-                "data-original-title": "Expire Within Next 15 Days",
-              },
+        _c(
+          "span",
+          {
+            staticStyle: {
+              background: "red",
+              padding: "5px",
+              color: "white",
+              "font-weight": "bold",
+              "font-size": "10px",
             },
-            [_vm._v("Expire Soon")]
-          ),
-          _vm._v(" "),
-          _c(
-            "span",
-            {
-              staticStyle: {
-                background: "red",
-                padding: "5px",
-                color: "white",
-                "font-weight": "bold",
-                "font-size": "10px",
-              },
-            },
-            [_vm._v("Expired")]
-          ),
-        ]),
+          },
+          [_vm._v("Expired")]
+        ),
       ]
     )
   },
@@ -242372,7 +243639,11 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c(
       "td",
-      { staticStyle: { "text-align": "center" }, attrs: { width: "10%" } },
+      {
+        staticClass: "hidden-print",
+        staticStyle: { "text-align": "center" },
+        attrs: { width: "10%" },
+      },
       [_c("b", [_vm._v("Action")])]
     )
   },
@@ -242382,8 +243653,8 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c(
       "td",
-      { staticStyle: { "text-align": "center" }, attrs: { width: "5%" } },
-      [_c("b", [_vm._v("SL")])]
+      { staticStyle: { "text-align": "left" }, attrs: { width: "45%" } },
+      [_c("b", [_vm._v("Payment For")])]
     )
   },
   function () {
@@ -242392,28 +243663,11 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c(
       "td",
-      { staticStyle: { "text-align": "left" }, attrs: { width: "35%" } },
-      [_c("b", [_vm._v("Type")])]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      { staticStyle: { "text-align": "center" }, attrs: { width: "15%" } },
-      [_c("b", [_vm._v("Paid Date")])]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      { staticStyle: { "text-align": "center" }, attrs: { width: "15%" } },
-      [_c("b", [_vm._v("Paid Amount")])]
+      {
+        staticStyle: { "text-align": "center" },
+        attrs: { width: "30%", colspan: "2" },
+      },
+      [_c("b", [_vm._v("Payment Date")])]
     )
   },
   function () {
@@ -242432,9 +243686,100 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c(
       "td",
-      { staticStyle: { "text-align": "center" }, attrs: { width: "10%" } },
+      {
+        staticClass: "hidden-print",
+        staticStyle: { "text-align": "center" },
+        attrs: { width: "10%" },
+      },
       [_c("b")]
     )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: { "text-align": "left", "padding-left": "6%" },
+        attrs: { width: "45%" },
+      },
+      [_c("b", [_vm._v("Payment For")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: { "text-align": "center" },
+        attrs: { colspan: "2", width: "30%" },
+      },
+      [_c("b", [_vm._v("Payment Date")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      { staticStyle: { "text-align": "center" }, attrs: { width: "15%" } },
+      [_c("b", [_vm._v("Responsible Department")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticClass: "hidden-print",
+        staticStyle: { "text-align": "center" },
+        attrs: { width: "10%" },
+      },
+      [_c("b")]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "tr",
+      {
+        staticClass: "sticky-heading",
+        staticStyle: { background: "rgb(229 223 223)" },
+      },
+      [
+        _c(
+          "td",
+          { staticStyle: { "text-align": "left" }, attrs: { width: "70%" } },
+          [_c("b", [_vm._v("Document Type")])]
+        ),
+        _vm._v(" "),
+        _c(
+          "td",
+          { staticStyle: { "text-align": "center" }, attrs: { width: "30%" } },
+          [_c("b", [_vm._v("Responsible Department")])]
+        ),
+      ]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { colspan: "4" } }, [
+      _c("p", { staticClass: "text-center" }, [
+        _vm._v(
+          "\n                                                No Data Found!\n                                            "
+        ),
+      ]),
+    ])
   },
 ]
 render._withStripped = true
@@ -267943,7 +269288,7 @@ var render = function () {
                 {
                   staticClass: "col-sm-12 text-center page-header",
                   staticStyle: {
-                    "margin-bottom": "15px",
+                    "margin-bottom": "25px",
                     position: "relative",
                     width: "100%",
                   },
@@ -268142,11 +269487,14 @@ var render = function () {
               _vm._v(" "),
               _c("br"),
               _vm._v(" "),
+              _c("br"),
+              _vm._v(" "),
               _c(
                 "table",
                 {
                   staticClass: "table table-bordered",
                   staticStyle: { width: "100%" },
+                  attrs: { width: "100%;" },
                 },
                 [
                   _vm._m(7),
@@ -268155,80 +269503,189 @@ var render = function () {
                     "tbody",
                     _vm._l(_vm.pi_data.pi_details, function (pi, index) {
                       return _c("tr", { key: index }, [
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.booking_id)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "5%" },
+                          },
+                          [_vm._v(_vm._s(pi.booking_id))]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.mcat_name)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "5%" },
+                          },
+                          [_vm._v(_vm._s(pi.mcat_name))]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.item_name)),
-                          _c("br"),
-                          _vm._v(" " + _vm._s(pi.item_description)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "10%" },
+                          },
+                          [
+                            _vm._v(_vm._s(pi.item_name)),
+                            _c("br"),
+                            _vm._v(" " + _vm._s(pi.item_description)),
+                          ]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.stl_no)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "10%" },
+                          },
+                          [_vm._v(_vm._s(pi.stl_no))]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(
-                            _vm._s(
-                              _vm.pi_data.get_article[pi.mr_article_id] != null
-                                ? _vm.pi_data.get_article[pi.mr_article_id]
-                                    .art_name
-                                : _vm.N / _vm.A
-                            )
-                          ),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "5%" },
+                          },
+                          [
+                            _vm._v(
+                              _vm._s(
+                                _vm.pi_data.get_article[pi.mr_article_id] !=
+                                  null
+                                  ? _vm.pi_data.get_article[pi.mr_article_id]
+                                      .art_name
+                                  : _vm.N / _vm.A
+                              )
+                            ),
+                          ]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.consumption)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "5%" },
+                          },
+                          [_vm._v(_vm._s(pi.consumption))]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.construction)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "5%" },
+                          },
+                          [_vm._v(_vm._s(pi.construction))]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.uom)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "5%" },
+                          },
+                          [_vm._v(_vm._s(pi.uom))]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.pi_unit_price)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            staticStyle: { "text-align": "right" },
+                            attrs: { width: "5%" },
+                          },
+                          [_vm._v(_vm._s(pi.pi_unit_price))]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.clr_name)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "5%" },
+                          },
+                          [_vm._v(_vm._s(pi.clr_name))]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.tex_count) + " - "),
-                          _c("br"),
-                          _vm._v(_vm._s(pi.size)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "5%" },
+                          },
+                          [
+                            _vm._v(_vm._s(pi.tex_count) + " - "),
+                            _c("br"),
+                            _vm._v(_vm._s(pi.size)),
+                          ]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.currency)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "5%" },
+                          },
+                          [_vm._v(_vm._s(pi.currency))]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.delivery_date)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            attrs: { width: "5%" },
+                          },
+                          [_vm._v(_vm._s(pi.delivery_date))]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.booking_qty)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            staticStyle: { "text-align": "right" },
+                            attrs: { width: "5%" },
+                          },
+                          [
+                            _vm._v(
+                              _vm._s(parseFloat(pi.garments_qty).toFixed(2))
+                            ),
+                          ]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.pi_qty)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            staticStyle: { "text-align": "right" },
+                            attrs: { width: "5%" },
+                          },
+                          [
+                            _vm._v(
+                              _vm._s(parseFloat(pi.booking_qty).toFixed(2))
+                            ),
+                          ]
+                        ),
                         _vm._v(" "),
-                        _c("td", { staticClass: "vertical-align-center" }, [
-                          _vm._v(_vm._s(pi.pi_value)),
-                        ]),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            staticStyle: { "text-align": "right" },
+                            attrs: { width: "5%" },
+                          },
+                          [_vm._v(_vm._s(parseFloat(pi.pi_qty).toFixed(2)))]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "td",
+                          {
+                            staticClass: "vertical-align-center",
+                            staticStyle: { "text-align": "right" },
+                            attrs: { width: "10%" },
+                          },
+                          [_vm._v(_vm._s(parseFloat(pi.pi_value).toFixed(2)))]
+                        ),
                       ])
                     }),
                     0
@@ -268243,6 +269700,16 @@ var render = function () {
                     [
                       _c("tr", { staticClass: "tr_visible" }, [
                         _vm._m(8),
+                        _vm._v(" "),
+                        _c("td", { staticStyle: { "text-align": "right" } }, [
+                          _vm._v(
+                            _vm._s(
+                              parseFloat(
+                                _vm.pi_data.fab_total_garments_qty
+                              ).toFixed(2)
+                            )
+                          ),
+                        ]),
                         _vm._v(" "),
                         _c("td", { staticStyle: { "text-align": "right" } }, [
                           _vm._v(
@@ -268283,6 +269750,16 @@ var render = function () {
                         },
                         [
                           _vm._m(9),
+                          _vm._v(" "),
+                          _c("td", { staticStyle: { "text-align": "right" } }, [
+                            _vm._v(
+                              _vm._s(
+                                parseFloat(
+                                  _vm.pi_data.sw_total_garments_qty
+                                ).toFixed(2)
+                              )
+                            ),
+                          ]),
                           _vm._v(" "),
                           _c("td", { staticStyle: { "text-align": "right" } }, [
                             _vm._v(
@@ -268329,6 +269806,16 @@ var render = function () {
                             _vm._v(
                               _vm._s(
                                 parseFloat(
+                                  _vm.pi_data.fin_total_garments_qty
+                                ).toFixed(2)
+                              )
+                            ),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { staticStyle: { "text-align": "right" } }, [
+                            _vm._v(
+                              _vm._s(
+                                parseFloat(
                                   _vm.pi_data.fin_total_booking_qty
                                 ).toFixed(2)
                               )
@@ -268365,6 +269852,16 @@ var render = function () {
                         },
                         [
                           _vm._m(11),
+                          _vm._v(" "),
+                          _c("td", { staticStyle: { "text-align": "right" } }, [
+                            _vm._v(
+                              _vm._s(
+                                parseFloat(
+                                  _vm.pi_data.grand_total_garments_qty
+                                ).toFixed(2)
+                              )
+                            ),
+                          ]),
                           _vm._v(" "),
                           _c("td", { staticStyle: { "text-align": "right" } }, [
                             _vm._v(
@@ -268510,61 +270007,107 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("thead", [
       _c("tr", [
-        _c("th", { staticClass: "vertical-align-center" }, [
-          _vm._v("Booking Reference"),
-        ]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Booking "), _c("br"), _vm._v("Reference")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [
-          _vm._v("Main Category"),
-        ]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Main "), _c("br"), _vm._v("Category")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [
-          _vm._v("Item Description"),
-        ]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "10%" } },
+          [_vm._v("Item Description")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [_vm._v("Style")]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "10%" } },
+          [_vm._v("Style")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [_vm._v("Article")]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Article")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [
-          _vm._v("Consumption "),
-          _c("br"),
-          _vm._v("& Extra (%)"),
-        ]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Consumption "), _c("br"), _vm._v("& Extra (%)")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [
-          _vm._v("Construction"),
-        ]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Construction")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [_vm._v("UOM")]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("UOM")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [
-          _vm._v("Unit Price"),
-        ]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Unit Price")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [_vm._v("Color")]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Color")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [_vm._v("Size")]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Size")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [
-          _vm._v("Currency"),
-        ]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Currency")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [
-          _vm._v("Shipment "),
-          _c("br"),
-          _vm._v(" Date"),
-        ]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Shipment "), _c("br"), _vm._v(" Date")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [
-          _vm._v("Booking Qty"),
-        ]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Garments Qty")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [_vm._v("PI Qty")]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("Booking Qty")]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align-center" }, [
-          _vm._v("PI Value"),
-        ]),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "5%" } },
+          [_vm._v("PI Qty")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          { staticClass: "vertical-align-center", attrs: { width: "10%" } },
+          [_vm._v("PI Value")]
+        ),
       ]),
     ])
   },

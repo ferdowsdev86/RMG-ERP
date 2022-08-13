@@ -20,7 +20,7 @@
                         </div>
                     </div>
                     <div class="panel w100"  id="printArea" style="width:100%;">
-                        <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;position: relative;width:100%;">
+                        <div class="col-sm-12 text-center page-header" style="margin-bottom: 25px;position: relative;width:100%;">
                             <div style="position: absolute;left:0;top:5px;">
                                 <img :src="pi_data.unit_logo" :alt="pi_data.pi_master.hr_unit.hr_unit_name" style="max-height:50px;" />
                             </div>
@@ -60,54 +60,58 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <br>
-                        <table class="table table-bordered"  style="width:100%;">
+                       <br>
+                       <br>
+                        <table class="table table-bordered"  style="width:100%;" width="100%;">
                             <thead>
                                 <tr>
-                                    <th class="vertical-align-center">Booking Reference</th>
-                                    <th class="vertical-align-center">Main Category</th>
-                                    <th class="vertical-align-center">Item Description</th>
-                                    <th class="vertical-align-center">Style</th>
-                                    <th class="vertical-align-center">Article</th>
+                                    <th class="vertical-align-center" width="5%">Booking <br>Reference</th>
+                                    <th class="vertical-align-center" width="5%">Main <br>Category</th>
+                                    <th class="vertical-align-center" width="10%">Item Description</th>
+                                    <th class="vertical-align-center" width="10%">Style</th>
+                                    <th class="vertical-align-center" width="5%">Article</th>
                                     <!-- <th class="vertical-align-center">Supplier</th> -->
-                                    <th class="vertical-align-center">Consumption <br>& Extra (%)</th>
-                                    <th class="vertical-align-center">Construction</th>
-                                    <th class="vertical-align-center">UOM</th>
-                                    <th class="vertical-align-center">Unit Price</th>
-                                    <th class="vertical-align-center">Color</th>
-                                    <th class="vertical-align-center">Size</th>
-                                    <th class="vertical-align-center">Currency</th>
-                                     <th class="vertical-align-center">Shipment <br> Date</th>
-                                    <th class="vertical-align-center">Booking Qty</th>
-                                    <th class="vertical-align-center">PI Qty</th>
-                                    <th class="vertical-align-center">PI Value</th>
+                                    <th class="vertical-align-center" width="5%">Consumption <br>& Extra (%)</th>
+                                    <th class="vertical-align-center" width="5%">Construction</th>
+                                    <th class="vertical-align-center" width="5%">UOM</th>
+                                    <th class="vertical-align-center" width="5%">Unit Price</th>
+                                    <th class="vertical-align-center" width="5%">Color</th>
+                                    <th class="vertical-align-center" width="5%">Size</th>
+                                    <th class="vertical-align-center" width="5%">Currency</th>
+                                     <th class="vertical-align-center" width="5%">Shipment <br> Date</th>
+                                    <th class="vertical-align-center" width="5%">Garments Qty</th>
+                                    <th class="vertical-align-center" width="5%">Booking Qty</th>
+                                    <th class="vertical-align-center" width="5%">PI Qty</th>
+                                    <th class="vertical-align-center" width="10%">PI Value</th>
 
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="(pi,index) in pi_data.pi_details" :key="index">
-                                    <td class="vertical-align-center">{{ pi.booking_id }}</td>
-                                    <td class="vertical-align-center">{{ pi.mcat_name }}</td>
-                                    <td class="vertical-align-center">{{ pi.item_name }}<br> {{ pi.item_description }}</td>
-                                    <td class="vertical-align-center">{{ pi.stl_no }}</td>
-                                    <td class="vertical-align-center">{{ pi_data.get_article[pi.mr_article_id] != null?pi_data.get_article[pi.mr_article_id].art_name:N/A }}</td>
+                                    <td class="vertical-align-center" width="5%">{{ pi.booking_id }}</td>
+                                    <td class="vertical-align-center" width="5%">{{ pi.mcat_name }}</td>
+                                    <td class="vertical-align-center" width="10%">{{ pi.item_name }}<br> {{ pi.item_description }}</td>
+                                    <td class="vertical-align-center" width="10%">{{ pi.stl_no }}</td>
+                                    <td class="vertical-align-center" width="5%">{{ pi_data.get_article[pi.mr_article_id] != null?pi_data.get_article[pi.mr_article_id].art_name:N/A }}</td>
                                     <!-- <td class="vertical-align-center">{{ pi.sup_name }}</td> -->
-                                    <td class="vertical-align-center">{{ pi.consumption }}</td>
-                                    <td class="vertical-align-center">{{ pi.construction }}</td>
-                                    <td class="vertical-align-center">{{ pi.uom }}</td>
-                                    <td class="vertical-align-center">{{ pi.pi_unit_price }}</td>
-                                    <td class="vertical-align-center">{{ pi.clr_name }}</td>
-                                    <td class="vertical-align-center">{{ pi.tex_count }} - <br>{{ pi.size }}</td>
-                                    <td class="vertical-align-center">{{ pi.currency }}</td>
-                                    <td class="vertical-align-center">{{ pi.delivery_date }}</td>
-                                    <td class="vertical-align-center">{{ pi.booking_qty }}</td>
-                                    <td class="vertical-align-center">{{ pi.pi_qty }}</td>
-                                    <td class="vertical-align-center">{{ pi.pi_value }}</td>
+                                    <td class="vertical-align-center" width="5%">{{ pi.consumption }}</td>
+                                    <td class="vertical-align-center" width="5%">{{ pi.construction }}</td>
+                                    <td class="vertical-align-center" width="5%">{{ pi.uom }}</td>
+                                    <td class="vertical-align-center" style="text-align:right;" width="5%">{{ pi.pi_unit_price }}</td>
+                                    <td class="vertical-align-center" width="5%">{{ pi.clr_name }}</td>
+                                    <td class="vertical-align-center" width="5%">{{ pi.tex_count }} - <br>{{ pi.size }}</td>
+                                    <td class="vertical-align-center" width="5%">{{ pi.currency }}</td>
+                                    <td class="vertical-align-center" width="5%">{{ pi.delivery_date }}</td>
+                                    <td class="vertical-align-center" style="text-align:right;" width="5%">{{ parseFloat(pi.garments_qty).toFixed(2) }}</td>
+                                    <td class="vertical-align-center" style="text-align:right;" width="5%">{{ parseFloat(pi.booking_qty).toFixed(2) }}</td>
+                                    <td class="vertical-align-center" style="text-align:right;" width="5%">{{ parseFloat(pi.pi_qty).toFixed(2) }}</td>
+                                    <td class="vertical-align-center" style="text-align:right;" width="10%">{{ parseFloat(pi.pi_value).toFixed(2) }}</td>
                                 </tr>
                             </tbody>
                             <tfoot class="sum-tfoot" style="text-align: right;">
                                 <tr class="tr_visible">
                                     <td colspan="13" style="text-align: right;"><b>Total Fabric</b></td>
+                                    <td style="text-align: right;">{{ parseFloat(pi_data.fab_total_garments_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fab_total_booking_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fab_total_pi_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fab_total_pi_value).toFixed(2) }}</td>
@@ -115,6 +119,7 @@
                                 </tr>
                                 <tr class="tr_visible" style="text-align: right;">
                                     <td colspan="13" style="text-align: right;"><b>Total Sewing Accessories</b></td>
+                                    <td style="text-align: right;">{{ parseFloat(pi_data.sw_total_garments_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.sw_total_booking_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.sw_total_pi_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.sw_total_pi_value).toFixed(2) }}</td>
@@ -122,6 +127,7 @@
                                 </tr>
                                 <tr class="tr_visible" style="text-align: right;">
                                     <td colspan="13" style="text-align: right;"><b>Total Finishing Accessories</b></td>
+                                    <td style="text-align: right;">{{ parseFloat(pi_data.fin_total_garments_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fin_total_booking_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fin_total_pi_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.fin_total_pi_value).toFixed(2) }}</td>
@@ -130,6 +136,7 @@
 
                                 <tr class="tr_visible" style="text-align: right;">
                                     <td colspan="13" style="text-align: right;"><b>Grand Total</b></td>
+                                    <td style="text-align: right;">{{ parseFloat(pi_data.grand_total_garments_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.grand_total_booking_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.grand_total_pi_qty).toFixed(2) }}</td>
                                     <td style="text-align: right;">{{ parseFloat(pi_data.grand_total_pi_value).toFixed(2) }}</td>
@@ -184,8 +191,8 @@ export default {
             var base_url = window.location.origin;
             var print = new SimplePrint({
                 styles: [
-                    base_url + "/assets/css/bootstrap-5-2-0.css",
-                    // base_url + "/assets/css/print/store/requisitionview.css",
+                    // base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/commercial/pi-veiw.css",
                 ],
             });
 

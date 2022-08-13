@@ -50,7 +50,7 @@
                           <label for="document_type">Document Type</label>
                       </div>
                     </div>
-                    <div class="col-md-4" id="range-form">
+                    <div class="col-md-3" id="range-form">
                         <div class="row">
                             <div class="col">
                                 <div class="form-group has-float-label">
@@ -70,7 +70,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-4" id="range-form">
+                    <div class="col-md-3" id="range-form">
                         <div class="row">
                             <div class="col">
                                 <div class="form-group has-float-label">
@@ -91,12 +91,15 @@
                         </div>
                     </div>
 
-                    <div class="form-group d-flex justify-content-between pull-right col-md-4 pt-2">
-                        <button type="button" class="btn btn-success" @click="filter(2)" style="font-size:12px;">
+                    <div class="form-group d-flex justify-content-end pull-right col-md-6 pt-2">
+                        <button type="button" class="btn btn-success mr-2" @click="filter(2)" style="font-size:12px;">
                             <i class="fa fa-search"></i> Generate Report
                         </button>
-                        <button type="button" class="btn btn-danger" @click="filter(1)" style="font-size:12px;">
+                        <button type="button" class="btn btn-danger mr-2" @click="filter(1)" style="font-size:12px;">
                             <i class="fa fa-search"></i> Generate Expire Report 
+                        </button>
+                        <button type="button" class="btn btn-primary" @click="filter(3)" style="font-size:12px;">
+                            <i class="fa fa-search"></i> Documents For New Entity
                         </button>
                     </div>
                 </div>
@@ -133,26 +136,27 @@ export default {
   name: "ComplianceReport",
   data() {
     return {
-      base_url: window.location.origin,
-      errors: [],
-      reportShow: true,
-      units:[],
-      sub_categories:[],
-      items:[],
-      showAttributes: {
-            unit: { show: false },
-      },
-      fields: {
+        base_url: window.location.origin,
+        errors: [],
+        reportShow: true,
         units:[],
-        sub_categories: [],
-        items: [],
-        from_renewal_date: "",
-        to_renewal_date: "",
-        from_expiry_date: "",
-        to_expiry_date: "",
-        show_expired:false,
-      },
-
+        sub_categories:[],
+        items:[],
+        showAttributes: {
+                unit: { show: false },
+        },
+        fields: {
+            units:[],
+            sub_categories: [],
+            items: [],
+            from_renewal_date: "",
+            to_renewal_date: "",
+            from_expiry_date: "",
+            to_expiry_date: "",
+            show_expired:false,
+            report_type:1
+        },
+        
     };
   },
   props: ["attributes"],
@@ -195,7 +199,19 @@ export default {
     },
 
     filter(flag) {
-        this.fields.show_expired = flag === 1 ? true : false;
+        
+        if(flag === 1)
+        {
+            this.fields.show_expired = true;
+            this.fields.report_type = 1;
+        }else if (flag === 2)
+        {
+            this.fields.show_expired = false;
+            this.fields.report_type = 1;
+        }else{
+            this.fields.show_expired = false;
+            this.fields.report_type = 2;
+        }
         let data = $.param(this.fields);
         this.reportShow = true;
         this.$router.push({

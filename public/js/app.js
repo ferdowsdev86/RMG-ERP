@@ -26652,8 +26652,8 @@ __webpack_require__.r(__webpack_exports__);
           setTimeout(function () {
             self.getData = response.data; // self.resultData = response.data.data.slice(0, self.dataLimit);
 
-            self.resultData = response.data.data;
-            console.log(self.resultData);
+            self.resultData = response.data.data; // console.log(self.resultData);
+
             self.loader = false;
             self.dataCount = self.dataLimit;
             self.availableColumnChagne();
@@ -96345,7 +96345,7 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-8 report-top-section"
-  }, [_vm.fields.report_type !== "style_details" && _vm.fields.report_type !== "capacity_utilization" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "sample" ? _c("div", {
+  }, [_vm.fields.report_type !== "style_details" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "sample" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-3"
@@ -96423,7 +96423,7 @@ var render = function render() {
         "for": "unit-" + key
       }
     }, [_c("p", [_vm._v(_vm._s(unit))])])])]);
-  }), 0) : _vm._e()])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "capacity_utilization" && _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "sample" ? _c("div", {
+  }), 0) : _vm._e()])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "load_vs_capacity" && _vm.fields.report_type !== "tna" && _vm.fields.report_type !== "sample" ? _c("div", {
     staticClass: "row pt-4"
   }, [_c("div", {
     staticClass: "col-sm-3"
@@ -97989,7 +97989,7 @@ var render = function render() {
         }
       }, [_c("a", {
         staticClass: "cursor-pointer font-weight-bold"
-      }, [_vm._v(_vm._s(_vm.resultData.reserveNdevi[u][m] ? _vm.resultData.reserveNdevi[u][m].r_qty : 0))])]);
+      }, [_vm._v(_vm._s(_vm.resultData.reserveNdevi[u] !== null && typeof _vm.resultData.reserveNdevi[u][m] !== "undefined" ? _vm.resultData.reserveNdevi[u][m].r_qty : 0))])]);
     }), _vm._v(" "), _c("td", {
       staticClass: "empty-cell"
     }), _vm._v(" "), _c("td", {
@@ -98010,9 +98010,9 @@ var render = function render() {
         attrs: {
           colspan: "3"
         }
-      }, [parseInt(_vm.resultData.reserveNdevi[u][m] ? _vm.resultData.reserveNdevi[u][m].d_qty : 0) < 0 ? _c("p", {
+      }, [parseInt(_vm.resultData.reserveNdevi[u] != null && typeof _vm.resultData.reserveNdevi[u][m] !== "undefined" ? _vm.resultData.reserveNdevi[u][m].d_qty : 0) < 0 ? _c("p", {
         staticClass: "red-bold"
-      }, [_vm._v(" " + _vm._s(Math.abs(_vm.resultData.reserveNdevi[u][m] ? _vm.resultData.reserveNdevi[u][m].d_qty : 0)) + " ")]) : _c("p", [_vm._v(_vm._s(_vm.resultData.reserveNdevi[u][m] ? _vm.resultData.reserveNdevi[u][m].d_qty : 0))])]);
+      }, [_vm._v(" " + _vm._s(Math.abs(_vm.resultData.reserveNdevi[u] != null && typeof _vm.resultData.reserveNdevi[u][m] !== "undefined" ? _vm.resultData.reserveNdevi[u][m].d_qty : 0)) + " ")]) : _c("p", [_vm._v(_vm._s(_vm.resultData.reserveNdevi[u] != null && typeof _vm.resultData.reserveNdevi[u][m] !== "undefined" ? _vm.resultData.reserveNdevi[u][m].d_qty : 0))])]);
     }), _vm._v(" "), _c("td", {
       staticClass: "empty-cell"
     }), _vm._v(" "), _c("td", {
@@ -98032,7 +98032,7 @@ var render = function render() {
         attrs: {
           colspan: "3"
         }
-      }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.reserveNdevi[u][m] ? _vm.resultData.reserveNdevi[u][m].c_qty : 0) + "\n                                    ")]);
+      }, [_vm._v("\n                                        " + _vm._s(_vm.resultData.reserveNdevi[u] != null && typeof _vm.resultData.reserveNdevi[u][m] !== "undefined" ? _vm.resultData.reserveNdevi[u][m].c_qty : 0) + "\n                                    ")]);
     }), _vm._v(" "), _c("td", {
       staticClass: "empty-cell"
     }), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.resultData.reserveNdeviSum[u] ? _vm.resultData.reserveNdeviSum[u].c_sum_qty : 0))])], 2), _vm._v(" "), _c("tr", [_vm._m(3, true)])];

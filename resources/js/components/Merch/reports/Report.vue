@@ -394,7 +394,7 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey" @click="showReservationReportModal(u,[],m)">
-                                            <a class="cursor-pointer font-weight-bold">{{ resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].r_qty:0 }}</a>
+                                            <a class="cursor-pointer font-weight-bold">{{ (resultData.reserveNdevi[u] !== null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].r_qty:0 }}</a>
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer" v-html="totalReserve(resultData.reserveNdevi[u])"></td>
@@ -407,8 +407,8 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey">
-                                            <p v-if="parseInt(resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].d_qty:0) < 0" class="red-bold"> {{ Math.abs(resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].d_qty:0) }} </p>
-                                            <p v-else>{{ resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].d_qty:0 }}</p>
+                                            <p v-if="parseInt((resultData.reserveNdevi[u] != null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].d_qty:0) < 0" class="red-bold"> {{ Math.abs((resultData.reserveNdevi[u] != null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].d_qty:0) }} </p>
+                                            <p v-else>{{ (resultData.reserveNdevi[u] != null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].d_qty:0 }}</p>
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
@@ -424,7 +424,7 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey">
-                                            {{ resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].c_qty:0 }}
+                                            {{ (resultData.reserveNdevi[u] != null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].c_qty:0 }}
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td >{{ resultData.reserveNdeviSum[u]?resultData.reserveNdeviSum[u].c_sum_qty:0 }}</td>
@@ -444,7 +444,7 @@
         </div>
         <!-- End :: Capacity Utilization Report -->
 
-        <!-- Start :: Load VS Capacity Report (Fuad)-->
+        <!-- Start :: Load VS Capacity Report-->
         <div v-else-if="fields.report_type === 'load_vs_capacity'">
             <div class="row" v-if="loader">
                 <div class="col">
@@ -2651,7 +2651,7 @@ export default {
                             self.getData = response.data;
                             // self.resultData = response.data.data.slice(0, self.dataLimit);
                             self.resultData = response.data.data;
-                            console.log(self.resultData);
+                            // console.log(self.resultData);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             self.availableColumnChagne();

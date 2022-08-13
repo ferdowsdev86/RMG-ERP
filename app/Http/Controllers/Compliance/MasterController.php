@@ -580,7 +580,12 @@ class MasterController extends Controller
                         if($item->total_dependencies > 0)
                         {
                             $item->dependencies = $this->compliance_document_dependency($key,$item->item_id);
-                            $item->total_dependencies_expired = collect($item->dependencies)->where('bg_color','#fc9e5b')->count();
+                            if(isset($item->dependencies[2]))
+                            {
+                                $item->total_dependencies_expired = collect($item->dependencies)[2]->whereIn('bg_color',['#fc9e5b','red'])->count();
+                            }
+                            
+                            
                         }else{
                             $item->dependencies = [];
                         }
@@ -641,7 +646,7 @@ class MasterController extends Controller
                 $item->expiry_date = '';
                 $item->paid_date = '';
                 $item->paid_amount = 0;
-                $item->bg_color = false;
+                $item->bg_color = '';
                 $item->department = $q->department ?? '';
                 if($item->is_transaction == 2)
                 {

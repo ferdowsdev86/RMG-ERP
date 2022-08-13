@@ -241356,11 +241356,24 @@ var render = function () {
                                                                         "Dependent Documents",
                                                                     },
                                                                   }),
-                                                                  _vm._v(
-                                                                    " " +
-                                                                      _vm._s(
-                                                                        item.item_name
-                                                                      )
+                                                                  _vm._v(" "),
+                                                                  _c(
+                                                                    "span",
+                                                                    {
+                                                                      style:
+                                                                        parseInt(
+                                                                          item.total_dependencies_expired
+                                                                        ) > 0
+                                                                          ? "font-weight:bold;"
+                                                                          : "",
+                                                                    },
+                                                                    [
+                                                                      _vm._v(
+                                                                        _vm._s(
+                                                                          item.item_name
+                                                                        )
+                                                                      ),
+                                                                    ]
                                                                   ),
                                                                 ]
                                                               ),
@@ -241611,13 +241624,6 @@ var render = function () {
                                                                                                             "text-align":
                                                                                                               "left",
                                                                                                           },
-                                                                                                        style:
-                                                                                                          parseInt(
-                                                                                                            ditem.total_dependencies_expired
-                                                                                                          ) >
-                                                                                                          0
-                                                                                                            ? "font-weight:bold;"
-                                                                                                            : "",
                                                                                                         attrs:
                                                                                                           {
                                                                                                             width:

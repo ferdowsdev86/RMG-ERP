@@ -464,7 +464,6 @@ export default {
                 contact_no: data.contact_no,
                 index: k,
             };
-
             this.errors = {
                 mr_buyer_id:[],
                 country_id:[],

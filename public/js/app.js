@@ -17091,7 +17091,6 @@ __webpack_require__.r(__webpack_exports__);
   mounted: function mounted() {
     var _this = this;
 
-    parseInt;
     this.fields.file_no = this.files.filter(function (file) {
       return file.id === parseInt(_this.fields.file_id);
     })[0].file_no;

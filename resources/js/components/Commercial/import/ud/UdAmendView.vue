@@ -533,7 +533,7 @@ export default {
     };
   },
   props: ["data"],
-  mounted() {   parseInt
+  mounted() {  
    
     this.fields.file_no = this.files.filter((file) => {
       return file.id === parseInt(this.fields.file_id);

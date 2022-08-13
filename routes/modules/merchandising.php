@@ -485,6 +485,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 	Route::resource('factory-capacity', 'FactoryCapacityController');
 	Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
+	Route::resource('buyer_notify_contact', 'BuyerNotifyContactsController');
+	
 });
 
 

@@ -29,7 +29,7 @@
                                 <div class="row" style="position:relative;">
                                     <div
                                         class="col-md-3 hidden-print"
-                                        style="width: 100%; float: left;position: absolute;top: 0;left: 0;z-index:999;"
+                                        style="width: 100%; float: left;position: absolute;top: 0;left: 0;z-index:9;"
                                     >
                                         <button
                                             type="button"
@@ -109,9 +109,9 @@
                                                 </tr>
                                                 <template v-for="(sub_category,skey) in unit.sub_categories">
                                                     <tr :key="skey+key+unit.unit_name">
-                                                        <td colspan="6" :style="parseInt(skey) !== 0 ? 'padding-left:60px;' : ''"><b>{{ parseInt(skey) === 0 ? 'Category: ' : '' }} {{sub_category.name}}</b></td>
+                                                        <td colspan="6" ><b>{{sub_category.name}} - (Category)</b></td>
                                                     </tr>
-                                                    <tr :key="skey+'1'+unit.unit_name">
+                                                    <tr :key="skey+'1'+unit.unit_name" v-if="parseInt(skey) === 0 && parseInt(key) === 0" style="background:rgb(229 223 223);" class="sticky-heading">
                                                         <td width="5%" style="text-align:center;"><b>SL</b></td>
                                                         <td width="40%" style="text-align:left;"><b>Document Type</b></td>
                                                         <td width="15%" style="text-align:center;"><b>Issue Date</b></td>
@@ -155,10 +155,10 @@
                                                                                             <tr :key="i+k">
                                                                                                 <td width="5%" style="background-color: #00c6db !important;color:white;"></td>
                                                                                                 <td width="5%" style="text-align:center;">{{ k+1 }}</td>
-                                                                                                <td width="35%" style="text-align:left;">{{ ditem.name }}</td>
+                                                                                                <td width="35%" style="text-align:left;" :style="parseInt(ditem.total_dependencies_expired) > 0 ? 'font-weight:bold;' : ''">{{ ditem.name }}</td>
                                                                                                 <td width="15%" style="text-align:center;">{{ ditem.renewal_date ? ditem.renewal_date : 'na' }}</td>
                                                                                                 <td width="15%" style="text-align:center;" :style="ditem.bg_color ? `background:${ditem.bg_color};color:white;` : ''">{{ ditem.expiry_date ? ditem.expiry_date : 'na' }}</td>
-                                                                                                <td width="15%" style="text-align:center;">{{ dependency.department }}</td>
+                                                                                                <td width="15%" style="text-align:center;">{{ ditem.department }}</td>
                                                                                                 <td width="10%" style="text-align:center;"><a :href="ditem.file_path" v-if="ditem.file_path" download class="btn btn-sm btn-success"><i
                                                                                                             class="ace-icon fa fa-download"></i></a>
                                                                                                 </td>
@@ -184,7 +184,7 @@
                                                                                                 <td width="35%" style="text-align:left;">{{ ditem.name }}</td>
                                                                                                 <td width="15%" style="text-align:center;">{{ ditem.paid_date ? ditem.paid_date : 'na' }}</td>
                                                                                                 <td width="15%" style="text-align:right;">{{ ditem.paid_amount ? parseFloat(ditem.paid_amount).toFixed(2) : '0.00' }}</td>
-                                                                                                <td width="15%" style="text-align:center;">{{ dependency.department }}</td>
+                                                                                                <td width="15%" style="text-align:center;">{{ ditem.department }}</td>
                                                                                                 <td width="10%" style="text-align:center;"></td>
                                                                                             </tr>
                                                                                         </template>
@@ -537,8 +537,20 @@ export default {
 }
 .accordion-icon{
     position: absolute;
-left: 10px;
-top: 6px;
-font-size: 15px;
+    left: 10px;
+    top: 6px;
+    font-size: 15px;
+}
+.sticky-heading{
+    position: sticky;
+    top:0;
+    z-index: 999;
+
+}
+.sticky-heading-hide{
+    position: sticky;
+    top:0;
+    display: none;
+
 }
 </style>

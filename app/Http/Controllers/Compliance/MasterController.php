@@ -4,9 +4,10 @@ namespace App\Http\Controllers\Compliance;
 
 use stdClass;
 use Illuminate\Http\Request;
-use DB, Cache, Validator, Excel, PDF;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
+use DB, Cache, Validator, Excel, PDF;
+use Illuminate\Support\Facades\Storage;
 use App\Exports\Compliance\MasterReportExport;
 use App\Models\Compliance\ComplianceItemModel;
 use App\Models\Compliance\ComplianceMasterModel;
@@ -39,7 +40,7 @@ class MasterController extends Controller
 
     public function complianceMaster()
     {
-        $units = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->merge(['MBM2'])->all();
+        $units = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->all();
         $item = ComplianceItemModel::where('is_transaction',2)->get();
         $master_report = DB::table('compliance_master_models as m')
         ->join('compliance_item_models as i','m.item_id','=','i.id')
@@ -134,8 +135,8 @@ class MasterController extends Controller
                 );
 
                 $extension = $request->file1->getClientOriginalExtension();
-                $fileNameToStore = $filename . "." .$extension;
-
+                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
+          
                 $request->file1->storeAs(
                     "Compliance/Master",
                     $fileNameToStore,
@@ -357,7 +358,7 @@ class MasterController extends Controller
                 );
 
                 $extension = $request->file1->getClientOriginalExtension();
-                $fileNameToStore = $filename . "." .$extension;
+                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
 
                 $request->file1->storeAs(
                     "Compliance/Master",
@@ -367,8 +368,9 @@ class MasterController extends Controller
 
                 if($complianceMasterModel->file)
                 {
-                    if(File::exists($complianceMasterModel->file)) {
-                        File::deleteDirectory($complianceMasterModel->file);
+                    if(Storage::exists('public'.'/'.$complianceMasterModel->file))
+                    {
+                        Storage::disk('public')->delete($complianceMasterModel->file);
                     }
                 }
                 $complianceMasterModel->file = 'storage/Compliance/Master/'.$fileNameToStore;
@@ -490,7 +492,7 @@ class MasterController extends Controller
     }
 
     public function compliance_details_report(){
-        $data['units'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->merge(['MBM2'])->all();
+        $data['units'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->all();
         $data['sub_categories'] = DB::table('compliance_sub_category_models')->select('id','sub_category_name')->get();
         $data['items'] = DB::table('compliance_item_models')->select('id','name')->get();
         return view('compliance.detail-reports', compact('data'));
@@ -574,10 +576,11 @@ class MasterController extends Controller
                                 }
                             }
                         }
-                        
+                        $item->total_dependencies_expired = 0;
                         if($item->total_dependencies > 0)
                         {
                             $item->dependencies = $this->compliance_document_dependency($key,$item->item_id);
+                            $item->total_dependencies_expired = collect($item->dependencies)->where('bg_color','#fc9e5b')->count();
                         }else{
                             $item->dependencies = [];
                         }
@@ -624,6 +627,7 @@ class MasterController extends Controller
         ->select('i.id','i.name','d.dependency_id','i.is_transaction','i.department')
         ->join('compliance_item_models as i','d.dependency_id','=','i.id')
         ->where('d.item_id',$item_id)
+        ->orderBy('d.dependency_id','asc')
         ->get();
  
         if(!$dependencies->isEmpty())
@@ -646,8 +650,8 @@ class MasterController extends Controller
                     ->where([['unit',$unit],['item_id',$q->id]])
                     ->orderBy('id','desc')
                     ->first();
-                    $total_dependencies = DB::table('compliance_item_dependencies')->where('item_id',$q->id)->count();
-                    $item->dependencies = $total_dependencies;
+                    // $total_dependencies = DB::table('compliance_item_dependencies')->where('item_id',$q->id)->count();
+                    // $item->dependencies = $total_dependencies;
                     if($document)
                     {
                         $item->renewal_date = $document->renewal_date;

@@ -200,21 +200,24 @@ class ChalanController extends Controller
 
             ]);
             if($import_master_id){
-                $import_child=[];
                 foreach($request->pi as $pi){
-                    $import_child[]=[
+                    $import_child_pi=[];
+                    $import_child_id=DB::table('mbmcomm.import_child')->insertGetId([
                         'import_id' => $import_master_id,
                         'inv_no' => $pi['inv_no']??null,
                         'inv_date' => $pi['inv_date']??null,
-                        'shipped_qty' => $pi['f_qty']??null,
-                        'value' => $pi['value']??null,
-                        'pi_unit_price' => $pi['u_price']??null,
-                        'pi_no' => $pi['pi_no']??null,
                         'created_by' => auth()->user()->id,
-                    ];
+                    ]);
+                    foreach($pi['final_pi_info'] as $final_pi_info){
+                        $import_child_pi[]=[
+                            'import_child_id'=>$import_child_id,
+                            'cm_pi_details_id' => $final_pi_info['cm_pi_details_id']??null,
+                            'qty' => $final_pi_info['qty']??null,
+                        ];
+                    }
 
+                    DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
                 }
-                DB::table('mbmcomm.import_child')->insert($import_child);
 
                 $import_child_container=[];
                 foreach($request->container as $container){
@@ -333,8 +336,43 @@ class ChalanController extends Controller
 
 
             $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
-            $data['import_child'] = DB::table('mbmcomm.import_child')->select('inv_no', 'inv_date', 'pi_no', 'shipped_qty AS f_qty', 'value', 'pi_unit_price AS u_price')->where('import_id',$id)->get()->toArray();
 
+            $data['import_child'] = DB::table('mbmcomm.import_child')
+            ->where('import_id',$id)->get();
+
+            $import_child_pi = DB::table('mbmcomm.import_child_pi as a')
+            ->leftJoin('cm_pi_details as b','a.cm_pi_details_id','=','b.id')
+            ->leftJoin('cm_pi_master as c','b.pi_id','=','c.id')
+            ->leftJoin('mr_material_color as d', 'b.clr_id','d.clr_id')
+            ->leftJoin('mr_order_entry as e', 'b.order_id','e.order_id')
+            ->leftJoin('mr_style as f', 'e.mr_style_stl_id','f.stl_id')
+            ->leftJoin('mr_article as g', 'b.art_id','g.id')
+            ->whereIn('import_child_id', $data['import_child']->pluck('id'))
+            ->select('a.*','b.pi_qty','b.pi_unit_price','b.pi_value', 'c.pi_no','d.clr_name','f.stl_description', 'g.construction')
+            ->get();
+
+
+            $previous_calan_qty =DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id',($import_child_pi->pluck('cm_pi_details_id')??[]))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'),'cm_pi_details_id')->get();
+
+            collect($import_child_pi)->map(function ($q, $k) use($previous_calan_qty) {
+                $q->previous_calan_qty=($previous_calan_qty->where('cm_pi_details_id',$q->cm_pi_details_id)->first()->previous_calan_qty??0)-($q->qty??0);
+                $q->remaining_qty = ($q->pi_qty??0)-(($q->previous_calan_qty??0)+($q->qty??0));
+                $q->check = true;
+                return $q;
+            });
+
+            collect($data['import_child'])->map(function ($q,$k)  use($import_child_pi) {
+                $q->f_qty=$import_child_pi->where('import_child_id',$q->id)->sum('qty')??null;
+                $q->pi_no=$import_child_pi->where('import_child_id',$q->id)->first()->pi_no??null;
+                $q->u_price=$import_child_pi->where('import_child_id',$q->id)->sum('pi_unit_price')??null;
+                $total_inv_value = 0;
+                foreach($import_child_pi->where('import_child_id',$q->id) as $pi_item){
+                    $total_inv_value += ($pi_item->qty??0)*($pi_item->pi_unit_price??0);
+                }
+                $q->value = $total_inv_value;
+                $q->final_pi_info = $import_child_pi->where('import_child_id',$q->id)??null;
+                return $q;
+            });
 
             $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
             $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
@@ -574,22 +612,48 @@ class ChalanController extends Controller
 
             ]);
 
+            $import_child_ids=DB::table('mbmcomm.import_child')->where('import_id',$import_master_id)->pluck('id');
+            DB::table('mbmcomm.import_child_pi')->whereIn('import_child_id',$import_child_ids)->delete();
             DB::table('mbmcomm.import_child')->where('import_id',$import_master_id)->delete();
-            $import_child=[];
+
             foreach($request->pi as $pi){
-                $import_child[]=[
+                $import_child_pi=[];
+                $import_child_id=DB::table('mbmcomm.import_child')->insertGetId([
                     'import_id' => $import_master_id,
                     'inv_no' => $pi['inv_no']??null,
                     'inv_date' => $pi['inv_date']??null,
-                    'shipped_qty' => $pi['f_qty']??null,
-                    'value' => $pi['value']??null,
-                    'pi_unit_price' => $pi['u_price']??null,
-                    'pi_no' => $pi['pi_no']??null,
                     'created_by' => auth()->user()->id,
-                ];
+                ]);
+                foreach($pi['final_pi_info'] as $final_pi_info){
+                    $import_child_pi[]=[
+                        'import_child_id'=>$import_child_id,
+                        'cm_pi_details_id' => $final_pi_info['cm_pi_details_id']??null,
+                        'qty' => $final_pi_info['qty']??null,
+                    ];
+                }
 
+                DB::table('mbmcomm.import_child_pi')->insert($import_child_pi);
             }
-            DB::table('mbmcomm.import_child')->insert($import_child);
+
+
+
+
+
+            // $import_child=[];
+            // foreach($request->pi as $pi){
+            //     $import_child[]=[
+            //         'import_id' => $import_master_id,
+            //         'inv_no' => $pi['inv_no']??null,
+            //         'inv_date' => $pi['inv_date']??null,
+            //         'shipped_qty' => $pi['f_qty']??null,
+            //         'value' => $pi['value']??null,
+            //         'pi_unit_price' => $pi['u_price']??null,
+            //         'pi_no' => $pi['pi_no']??null,
+            //         'created_by' => auth()->user()->id,
+            //     ];
+
+            // }
+            // DB::table('mbmcomm.import_child')->insert($import_child);
 
             DB::table('mbmcomm.import_child_container')->where('import_id',$import_master_id)->delete();
             $import_child_container=[];
@@ -695,19 +759,25 @@ class ChalanController extends Controller
             ->join('mr_order_entry as f', 'b.order_id','f.order_id')
             ->leftJoin('mr_style as h', 'f.mr_style_stl_id','h.stl_id')
             ->leftJoin('mr_article as i', 'b.art_id','i.id')
+            ->leftJoin('mr_material_color as c', 'b.clr_id','c.clr_id')
             ->select([
                     'a.*',
+                    'b.id as cm_pi_details_id',
                     'b.pi_qty',
                     'b.pi_value',
                     'b.pi_unit_price',
+                    'c.clr_name',
                     'h.stl_description',
                     'i.construction',
                 ])
-
             ->where('a.pi_no', $request->pi_no)
             ->orderBy('a.pi_no','ASC')
             ->get();
-
+            $previous_calan_qty =DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id',($pi->pluck('cm_pi_details_id')??[]))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'),'cm_pi_details_id')->get();
+            collect($pi)->map(function ($q, $k) use($previous_calan_qty) {
+                $q->previous_calan_qty=$previous_calan_qty->where('cm_pi_details_id',$q->cm_pi_details_id)->first()->previous_calan_qty??0;
+                return $q;
+            });
             $data['value'] = $pi;
             $data['type'] = 'success';
             return $data;

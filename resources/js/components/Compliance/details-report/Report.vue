@@ -111,7 +111,7 @@
                                                     <tr :key="skey+key+unit.unit_name">
                                                         <td colspan="6" ><b>{{sub_category.name}} - (Category)</b></td>
                                                     </tr>
-                                                    <tr :key="skey+'1'+unit.unit_name" v-if="parseInt(skey) === 0" style="background:rgb(229 223 223);" :class="parseInt(skey) === 0 ? 'sticky-heading' : 'sticky-heading-hide'">
+                                                    <tr :key="skey+'1'+unit.unit_name" v-if="parseInt(skey) === 0 && parseInt(key) === 0" style="background:rgb(229 223 223);" class="sticky-heading">
                                                         <td width="5%" style="text-align:center;"><b>SL</b></td>
                                                         <td width="40%" style="text-align:left;"><b>Document Type</b></td>
                                                         <td width="15%" style="text-align:center;"><b>Issue Date</b></td>
@@ -121,8 +121,6 @@
                                                     </tr>
                                                     
                                                     <template v-for="(item, ikey) in sub_category.items">
-                                                        <!-- <accordion :key="ikey" class="mb-4">
-                                                            <template v-slot:title> -->
                                                                 <tr :key="key+skey+ikey+item.item_id" style="cursor:pointer;" @click="showDependentDcouments(unit,item)">
                                                                     <td width="5%" style="text-align:center;position:relative;">{{ ikey+1 }}</td>
                                                                     <td width="40%" style="text-align:left;"><i data-toggle="tooltip"
@@ -136,26 +134,24 @@
                                                                                 class="ace-icon fa fa-download"></i></a>
                                                                     </td>
                                                                 </tr>
-                                                            <!-- </template>
-                                                            <template v-slot:content> -->
+
                                                                 <tr v-if="parseInt(item.total_dependencies) > 0 && dependency_data.includes(item.item_id+unit.unit_name.toLowerCase())" :key="key+skey+ikey+`${item.item_id}`+6">
-                                                                    <td colspan="6" style="padding:0;">
+                                                                    <td colspan="7" style="padding:0;">
                                                                         <table class="table table-bordered" style="width:100%;margin:0;">
                                                                             <tbody>
                                                                                 <template v-for="(dependency,i) in item.dependencies">
                                                                                     <template v-if="parseInt(i) === 2">
-                                                                                        <!-- <tr :key="i">
-                                                                                            <td width="5%" style="background-color: #00c6db !important;color:white;"></td>
-                                                                                            <td width="5%"  style="text-align:center;"><b>SL</b></td>
-                                                                                            <td width="50%" style="text-align:left;"><b>Document Type</b></td>
-                                                                                            <td width="20%" style="text-align:center;"><b>Renewal Date</b></td>
-                                                                                            <td width="20%" style="text-align:center;"><b>Expiry Date</b></td>
-                                                                                        </tr> -->
                                                                                         <template v-for="(ditem, k) in dependency">
-                                                                                            <tr :key="i+k">
-                                                                                                <td width="5%" style="background-color: #00c6db !important;color:white;"></td>
-                                                                                                <td width="5%" style="text-align:center;">{{ k+1 }}</td>
-                                                                                                <td width="35%" style="text-align:left;">{{ ditem.name }}</td>
+                                                                                            <tr :key="i+k"  @click="showSubDependentDcouments(unit,item,ditem)">
+                                                                                                <!-- <td width="5%" style="background-color: #fff !important;color:white;border-right:0px !important;"></td>
+                                                                                                <td width="5%" style="text-align:center;border-left:0px !important;">{{ ikey+1 }}.{{ k+1 }}</td> -->
+                                                                                                <td width="45%" style="text-align:left;padding-left:6%;">{{ ikey+1 }}.{{ k+1 }}
+                                                                                                    <i data-toggle="tooltip"
+                                                                                                    data-placement="top"
+                                                                                                    title="Dependent Documents"
+                                                                                                    data-original-title="Dependent Documents"  :class="parseInt(ditem.total_dependencies) > 0 ? sub_dependency_data.includes(item.item_id+unit.unit_name.toLowerCase()+ditem.id) ? 'fa fa-minus-square text-danger' : 'fa fa-plus-square text-primary' : ''"></i> 
+                                                                                                    {{ ditem.name }}
+                                                                                                </td>
                                                                                                 <td width="15%" style="text-align:center;">{{ ditem.renewal_date ? ditem.renewal_date : 'na' }}</td>
                                                                                                 <td width="15%" style="text-align:center;" :style="ditem.bg_color ? `background:${ditem.bg_color};color:white;` : ''">{{ ditem.expiry_date ? ditem.expiry_date : 'na' }}</td>
                                                                                                 <td width="15%" style="text-align:center;">{{ ditem.department }}</td>
@@ -163,13 +159,71 @@
                                                                                                             class="ace-icon fa fa-download"></i></a>
                                                                                                 </td>
                                                                                             </tr>
+
+                                                                                            <!-- Start :: Sub Sub Item-->
+                                                                                            
+                                                                                            <tr v-if="parseInt(ditem.total_dependencies) > 0 && sub_dependency_data.includes(item.item_id+unit.unit_name.toLowerCase()+ditem.id)" :key="key+skey+ikey+k+`${ditem.id}`+89">
+                                                                                                <td colspan="7" style="padding:0;">
+                                                                                                    <table class="table table-bordered" style="width:100%;margin:0;">
+                                                                                                        <tbody>
+                                                                                                            <template v-for="(sdependency,si) in ditem.dependencies">
+                                                                                                                <template v-if="parseInt(si) === 2">
+                                                                                                                    <template v-for="(sditem, sk) in sdependency">
+                                                                                                                        <tr :key="i+k+si+sk">
+                                                                                                                            <!-- <td width="10%" style="background-color: #fff !important;color:white;border-right:0px !important;"></td>
+                                                                                                                            <td width="5%" style="text-align:center;border-left:0px !important;">{{ ikey+1 }}.{{ k+1 }}.{{ sk+1 }}</td> -->
+                                                                                                                            <td width="45%" style="text-align:left;padding-left:8.2%;">{{ ikey+1 }}.{{ k+1 }}.{{ sk+1 }} {{ sditem.name }}</td>
+                                                                                                                            <td width="15%" style="text-align:center;">{{ sditem.renewal_date ? sditem.renewal_date : 'na' }}</td>
+                                                                                                                            <td width="15%" style="text-align:center;" :style="sditem.bg_color ? `background:${sditem.bg_color};color:white;` : ''">{{ sditem.expiry_date ? sditem.expiry_date : 'na' }}</td>
+                                                                                                                            <td width="15%" style="text-align:center;">{{ sditem.department }}</td>
+                                                                                                                            <td width="10%" style="text-align:center;"><a :href="sditem.file_path" v-if="sditem.file_path" download class="btn btn-sm btn-success"><i
+                                                                                                                                        class="ace-icon fa fa-download"></i></a>
+                                                                                                                            </td>
+                                                                                                                        </tr>
+                                                                                                                    </template>
+                                                                                                                </template>
+                                                                                                            </template>
+                                                                                                            <template v-for="(sdependency,si) in ditem.dependencies">
+                                                                                                                <template v-if="parseInt(si) === 1">
+                                                                                                                    <tr :key="si+i+k">
+                                                                                                                        <td width="10%" style="background-color: #fff !important;color:white;"></td>
+                                                                                                                        <td width="5%" style="text-align:center;"><b>SL</b></td>
+                                                                                                                        <td width="30%" style="text-align:left;"><b>Type</b></td>
+                                                                                                                        <td width="15%" style="text-align:center;"><b>Paid Date</b></td>
+                                                                                                                        <td width="15%" style="text-align:center;"><b>Paid Amount</b></td>
+                                                                                                                        <td width="15%" style="text-align:center;"><b>Responsible Department</b></td>
+                                                                                                                        <td width="10%" style="text-align:center;"><b></b></td>
+                                                                                                                    </tr>
+                                                                                                                    <template v-for="(sditem, sk) in sdependency">
+                                                                                                                        <tr :key="i+k+sk+si">
+                                                                                                                            <td width="10%" style="background-color: #fff !important;color:white;"></td>
+                                                                                                                            <td width="5%" style="text-align:center;">{{ ikey+1 }}.{{ k+1 }}.{{ sk+1 }}</td>
+                                                                                                                            <td width="30%" style="text-align:left;">{{ sditem.name }}</td>
+                                                                                                                            <td width="15%" style="text-align:center;">{{ sditem.paid_date ? sditem.paid_date : 'na' }}</td>
+                                                                                                                            <td width="15%" style="text-align:right;">{{ sditem.paid_amount ? parseFloat(sditem.paid_amount).toFixed(2) : '0.00' }}</td>
+                                                                                                                            <td width="15%" style="text-align:center;">{{ sditem.department }}</td>
+                                                                                                                            <td width="10%" style="text-align:center;"></td>
+                                                                                                                        </tr>
+                                                                                                                    </template>
+                                                                                                                </template>
+                                                                                                            </template>
+                                                                                                        </tbody>
+                                                                                                    </table>
+                                                                                                </td>
+                                                                                            </tr>
+
+                                                                                            <!-- End :: Sub Sub Item-->
+
+
+
+
                                                                                         </template>
                                                                                     </template>
                                                                                 </template>
                                                                                 <template v-for="(dependency,i) in item.dependencies">
                                                                                     <template v-if="parseInt(i) === 1">
                                                                                         <tr :key="i">
-                                                                                            <td width="5%" style="background-color: #00c6db !important;color:white;"></td>
+                                                                                            <td width="5%" style="background-color: #fff !important;color:white;"></td>
                                                                                             <td width="5%" style="text-align:center;"><b>SL</b></td>
                                                                                             <td width="35%" style="text-align:left;"><b>Type</b></td>
                                                                                             <td width="15%" style="text-align:center;"><b>Paid Date</b></td>
@@ -179,8 +233,8 @@
                                                                                         </tr>
                                                                                         <template v-for="(ditem, k) in dependency">
                                                                                             <tr :key="i+k">
-                                                                                                <td width="5%" style="background-color: #00c6db !important;color:white;"></td>
-                                                                                                <td width="5%" style="text-align:center;">{{ k+1 }}</td>
+                                                                                                <td width="5%" style="background-color: #fff !important;color:white;"></td>
+                                                                                                <td width="5%" style="text-align:center;">{{ ikey+1 }}.{{ k+1 }}</td>
                                                                                                 <td width="35%" style="text-align:left;">{{ ditem.name }}</td>
                                                                                                 <td width="15%" style="text-align:center;">{{ ditem.paid_date ? ditem.paid_date : 'na' }}</td>
                                                                                                 <td width="15%" style="text-align:right;">{{ ditem.paid_amount ? parseFloat(ditem.paid_amount).toFixed(2) : '0.00' }}</td>
@@ -236,7 +290,7 @@ export default {
             item: "",
             unit: "",
             dependency_data: [],
-            dependency_unit_data: [],
+            sub_dependency_data: [],
         };
     },
     props: ["attributes", "fields"],
@@ -441,6 +495,20 @@ export default {
             }
             console.log(this.dependency_data);
         },
+        showSubDependentDcouments(unit,item,sub_item)
+        {
+            if(this.sub_dependency_data.includes(item.item_id+unit.unit_name.toLowerCase()+sub_item.id))
+            {
+                const index = this.sub_dependency_data.indexOf(item.item_id+unit.unit_name.toLowerCase()+sub_item.id);
+                if (index > -1) { // only splice array when item is found
+                    this.sub_dependency_data.splice(index, 1); // 2nd parameter means remove one item only
+                }
+
+            }else{
+                this.sub_dependency_data.push(item.item_id+unit.unit_name.toLowerCase()+sub_item.id);
+            }
+            console.log(this.sub_dependency_data);
+        },
 
     },
     mounted() {
@@ -544,13 +612,8 @@ export default {
 .sticky-heading{
     position: sticky;
     top:0;
-    z-index: 999;
+    z-index: 99;
 
 }
-.sticky-heading-hide{
-    position: sticky;
-    top:0;
-    display: none;
 
-}
 </style>

@@ -40,7 +40,7 @@ class MasterController extends Controller
 
     public function complianceMaster()
     {
-        $units = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->merge(['MBM2'])->all();
+        $units = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->all();
         $item = ComplianceItemModel::where('is_transaction',2)->get();
         $master_report = DB::table('compliance_master_models as m')
         ->join('compliance_item_models as i','m.item_id','=','i.id')
@@ -492,7 +492,7 @@ class MasterController extends Controller
     }
 
     public function compliance_details_report(){
-        $data['units'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->merge(['MBM2'])->all();
+        $data['units'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name')->all();
         $data['sub_categories'] = DB::table('compliance_sub_category_models')->select('id','sub_category_name')->get();
         $data['items'] = DB::table('compliance_item_models')->select('id','name')->get();
         return view('compliance.detail-reports', compact('data'));
@@ -606,6 +606,7 @@ class MasterController extends Controller
                 return Excel::download(new ComplianceDetailsReportExport($result), $filename);
             }
             if (isset($input['pdf']) && $input['pdf'] == 'download') {
+                ini_set("pcre.backtrack_limit", "5000000");
                 return PDF::loadView('compliance.report.report-pdf', $result)->download('Document-Management-Report-'.date('ymd').'.pdf');
             }
 
@@ -622,16 +623,23 @@ class MasterController extends Controller
         $start_date = date('Y-m-d');
         $end_date = date('Y-m-d',strtotime('+14 days'));
         $result = collect([]);
-        $dependencies = DB::table('compliance_item_dependencies as d')
-        ->select('i.id','i.name','d.dependency_id','i.is_transaction','i.department')
+        $dependencies = collect(DB::table('compliance_item_dependencies as d')
+        ->select('i.id','i.name','d.dependency_id','i.is_transaction','i.department','d.item_id')
         ->join('compliance_item_models as i','d.dependency_id','=','i.id')
-        ->where('d.item_id',$item_id)
+        // ->where('d.item_id',$item_id)
         ->orderBy('d.dependency_id','asc')
-        ->get();
- 
-        if(!$dependencies->isEmpty())
+        ->get())->groupBy('item_id')->all();
+        $item_dependencies = isset($dependencies[$item_id]) ? $dependencies[$item_id] : [];
+        if(count($item_dependencies) > 0)
         {
-            $result = collect($dependencies)->map(function($q) use ($start_date,$end_date,$unit,$item_id){
+        //   dd($dependencies);
+            $documents = collect(DB::table('compliance_master_models')
+            ->select('id','renewal_date','expiry_date','file','item_id')
+            ->where('unit',$unit)
+            ->orderBy('id','desc')
+            ->get())->groupBy('item_id')->all();
+            // dd($documents);
+            $result = collect($item_dependencies)->map(function($q) use ($start_date,$end_date,$unit,$item_id,$dependencies,$documents){
                 $item = new stdClass;
                 $item->id = $q->id;
                 $item->name = $q->name;
@@ -642,20 +650,26 @@ class MasterController extends Controller
                 $item->paid_amount = 0;
                 $item->bg_color = false;
                 $item->department = $q->department ?? '';
+                $item->file_path = "";
                 if($item->is_transaction == 2)
                 {
-                    $document = DB::table('compliance_master_models')
-                    ->select('id','renewal_date','expiry_date','file')
-                    ->where([['unit',$unit],['item_id',$q->id]])
-                    ->orderBy('id','desc')
-                    ->first();
-                    $total_dependencies = DB::table('compliance_item_dependencies')->where('item_id',$q->id)->count();
-                    $item->dependencies = $total_dependencies;
+                    $document = isset($documents[$q->id]) ? $documents[$q->id][0] : "";
+
+                    // dd($documents[$item_id][0]);
+                    // $document = DB::table('compliance_master_models')
+                    // ->select('id','renewal_date','expiry_date','file')
+                    // ->where([['unit',$unit],['item_id',$q->id]])
+                    // ->orderBy('id','desc')
+                    // ->first();
+                    $sub_item_dependencies = isset($dependencies[$q->id]) ? $dependencies[$q->id] : [];
+                    // DB::table('compliance_item_dependencies')->where('item_id',$q->id)->count();
+                    $item->total_dependencies = count($sub_item_dependencies);
                     if($document)
                     {
                         $item->renewal_date = $document->renewal_date;
                         $item->expiry_date = $document->expiry_date;
                         $item->bg_color = '';
+                      
                         if($document->expiry_date)
                         {
                             if($document->expiry_date <= $start_date)
@@ -668,16 +682,68 @@ class MasterController extends Controller
                                 }
                             }
                         }
-                        $item->file_path = "";
+                        
                         if($document->file){
                             $item->file_path = url('/').'/'.$document->file;
                         }
-                        // if($total_dependencies > 0)
-                        // {
-                        //     $item->dependencies = $this->compliance_document_dependency($unit,$q->id);
-                        // }else{
-                        //     $item->dependencies = [];
-                        // }
+                        if($item->total_dependencies > 0)
+                        {
+                            $sitem_id = $item->id;
+                            $item->dependencies = collect($sub_item_dependencies)->map(function($sq) use ($start_date,$end_date,$unit,$sitem_id,$dependencies,$documents){
+                                $sub_item = new stdClass;
+                                $sub_item->id = $sq->id;
+                                $sub_item->name = $sq->name;
+                                $sub_item->is_transaction = $sq->is_transaction;
+                                $sub_item->renewal_date = '';
+                                $sub_item->expiry_date = '';
+                                $sub_item->paid_date = '';
+                                $sub_item->paid_amount = 0;
+                                $sub_item->bg_color = false;
+                                $sub_item->department = $sq->department ?? '';
+                                if($sub_item->is_transaction == 2)
+                                {
+                                    $sdocument = isset($documents[$sq->id]) ? $documents[$sq->id][0] : "";
+
+                                    if($sdocument)
+                                    {
+                                        $sub_item->renewal_date = $sdocument->renewal_date;
+                                        $sub_item->expiry_date = $sdocument->expiry_date;
+                                        $sub_item->bg_color = '';
+                                    
+                                        if($sdocument->expiry_date)
+                                        {
+                                            if($sdocument->expiry_date <= $start_date)
+                                            {
+                                                $sub_item->bg_color = 'red';
+                                            }else{
+                                                if($sdocument->expiry_date >= $start_date && $sdocument->expiry_date <= $end_date)
+                                                {
+                                                    $sub_item->bg_color = '#fc9e5b';
+                                                }
+                                            }
+                                        }
+                                        $sub_item->file_path = "";
+                                        if($sdocument->file){
+                                            $sub_item->file_path = url('/').'/'.$sdocument->file;
+                                        }
+                                        
+                                    }
+                                }else{
+                                    $sdocument = DB::table('compliance_item_transactions')
+                                    ->where([['unit',$unit],['item_id',$sitem_id],['transaction_item_id',$sq->id]])
+                                    ->orderByDesc('id')
+                                    ->first();
+                                    if($sdocument)
+                                    {
+                                        $sub_item->paid_date = $document->paid_date;
+                                        $sub_item->paid_amount = number_format($document->paid_amount,2,'.','');
+                                    }
+                                }
+                                return $sub_item;
+                            })->groupBy('is_transaction')->all();
+                        }else{
+                            $item->dependencies = [];
+                        }
                     }
                 }else{
                     $document = DB::table('compliance_item_transactions')

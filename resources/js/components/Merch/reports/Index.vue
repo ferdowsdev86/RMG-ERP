@@ -163,7 +163,39 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
-
+                            <div v-if="fields.report_type === 'capacity_utilization'">
+                                
+                                <div class="row" id="range-form">
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="month"
+                                                v-model="fields.from_month"
+                                                
+                                                class="report_date form-control"
+                                                id="from_date"
+                                                placeholder="Y-m"
+                                                autocomplete="off" />
+                                            <label for="from_date"
+                                                >From Month</label
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="month"
+                                                v-model="fields.to_month"
+                                                
+                                                class="report_date form-control"
+                                                id="to_date"
+                                                placeholder="Y-m"
+                                                autocomplete="off"/>
+                                            <label for="to_date">To Month</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <div
                                 class="form-group has-float-label has-required select-search-group"
                                 v-if="fields.report_type === 'load_vs_capacity'"
@@ -752,6 +784,9 @@ export default {
                 tna_buyer: "",
                 tna_style: "",
                 tna_order: "",
+                from_month: "",
+                to_month: "",
+                tna_template: "",
                 tna_template: "",
                 columns: [
                     { sl: 1, name: "buyer" },
@@ -1070,6 +1105,8 @@ export default {
                 this.yearSection = true;
             } else if (this.fields.report_type === "capacity_utilization") {
                 this.fields.columns = [];
+                this.fields.from_month = this.attributes.fromMonYear;
+                this.fields.to_month = this.attributes.toMonYear;
             } else if (this.fields.report_type === "style_details") {
                 this.brandSection = true;
                 this.productTypeSection = true;

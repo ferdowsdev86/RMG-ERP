@@ -69,24 +69,26 @@
             @if (!empty($data))
                 @foreach ($data as $unit)
                     <tr>
-                        <td colspan="4" style="border:1px solid #ccc;background: #00c6db;color:white;"><b>{{ $unit->unit_name }}</b></td>
+                        <td colspan="5" style="border:1px solid #ccc;background: #00c6db;color:white;"><b>{{ $unit->unit_name }}</b></td>
                     </tr>
-                    @foreach ($unit->sub_categories as $category)
+                    @foreach ($unit->sub_categories as $ckey => $category)
                         <tr>
-                            <td colspan="4" style="border:1px solid #ccc;"><b>Category : {{ $category->name }}</b></td>
+                            <td colspan="5" style="border:1px solid #ccc; {{ $ckey != 0 ? 'padding-left:70px' : '' }}"><b>{{ $ckey == 0 ? 'Category :' : '' }} {{ $category->name }}</b></td>
                         </tr>
                         <tr>
                             <td width="10%" style="border:1px solid #ccc;text-align:center;"><b>SL</b></td>
-                            <td width="56%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
-                            <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Renewal Date</b></td>
-                            <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td>
+                            <td width="47%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
+                            <td width="14%" style="border:1px solid #ccc;text-align:center;"><b>Issue Date</b></td>
+                            <td width="14%" style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td>
+                            <td width="15%" style="text-align:center;"><b>Responsible Department</b></td>
                         </tr>
                         @foreach ($category->items as $key => $item)
                             <tr>
                                 <td width="10%" style="border:1px solid #ccc;text-align:center;">{{ $key+1 }}</td>
-                                <td width="56%" style="border:1px solid #ccc;">{{ $item->item_name }}</td>
-                                <td width="17%" style="border:1px solid #ccc;text-align:center;">{{ $item->renewal_date }}</td>
-                                <td width="17%" style="border:1px solid #ccc;text-align:center;{{ $item->bg_color ? 'background:'.$item->bg_color.';color:white;' : '' }}">{{ $item->expiry_date }}</td>
+                                <td width="47%" style="border:1px solid #ccc;">{{ $item->item_name }}</td>
+                                <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $item->renewal_date ? $item->renewal_date : 'na' }}</td>
+                                <td width="14%" style="border:1px solid #ccc;text-align:center;{{ $item->bg_color ? 'background:'.$item->bg_color.';color:white;' : '' }}">{{ $item->expiry_date ? $item->expiry_date : 'na' }}</td>
+                                <td width="15%" style="text-align:center;">{{ $item->department ?? '' }}</td>
                             </tr>
                             
 
@@ -101,18 +103,20 @@
                                                 @if($tkey == 2)
                                                     <tr>
                                                         <td rowspan="{{ count($dependency)+1 }}" width="10%" style="border:1px solid #ccc;text-align:center;background: #fff;"></td>
-                                                        {{-- <td style="border:1px solid #ccc;text-align:center;"><b>SL</b></td> --}}
-                                                        <td width="56%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
+                                                        
+                                                        {{-- <td width="56%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
                                                         <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Renewal Date</b></td>
-                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td>
+                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Expiry Date</b></td> --}}
                                                     </tr>
                                                     @foreach ($dependency as $dkey => $document)
                                                     <tr>
                                                         {{-- <td width="10%" style="border:1px solid #ccc;text-align:center;background: #00c6db;"></td> --}}
                                                         {{-- <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td> --}}
-                                                        <td  width="56%" style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
-                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;">{{ $document->renewal_date }}</td>
-                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;{{ $document->bg_color ? 'background:'.$document->bg_color.';color:white;' : ''}}">{{ $document->expiry_date }}</td>
+                                                       
+                                                        <td  width="47%" style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $document->renewal_date ? $document->renewal_date : 'na' }}</td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;{{ $document->bg_color ? 'background:'.$document->bg_color.';color:white;' : ''}}">{{ $document->expiry_date ? $document->expiry_date : 'na' }}</td>
+                                                        <td width="15%" style="text-align:center;">{{  $document->department ?? '' }}</td>
                                                     </tr>
                                                     @endforeach
                                                 @endif
@@ -122,17 +126,19 @@
                                                     <tr>
                                                         <td  width="10%"  rowspan="{{ count($dependency)+1 }}" width="10%" style="border:1px solid #ccc;text-align:center;background: #fff;"></td>
                                                         {{-- <td style="border:1px solid #ccc;text-align:center;"><b>SL</b></td> --}}
-                                                        <td width="56%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
-                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Paid Date</b></td>
-                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;"><b>Paid Amount</b></td>
+                                                        <td width="47%" style="border:1px solid #ccc;text-align:left;"><b>Document Type</b></td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;"><b>Paid Date</b></td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;"><b>Paid Amount</b></td>
+                                                        <td width="15%" style="text-align:center;"><b>Responsible Department</b></td>
                                                     </tr>
                                                     @foreach ($dependency as $dkey => $document)
                                                     <tr>
                                                         {{-- <td width="10%" style="border:1px solid #ccc;text-align:center;background: #00c6db;"></td> --}}
                                                         {{-- <td style="border:1px solid #ccc;text-align:center;">{{ $dkey+1 }}</td> --}}
-                                                        <td width="56%" style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
-                                                        <td width="17%" style="border:1px solid #ccc;text-align:center;">{{ $document->paid_date }}</td>
-                                                        <td width="17%" style="border:1px solid #ccc;text-align:right;">{{ $document->paid_amount }}</td>
+                                                        <td width="47%" style="border:1px solid #ccc;text-align:left;">{{ $document->name }}</td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:center;">{{ $document->paid_date ? $document->paid_date : 'na' }}</td>
+                                                        <td width="14%" style="border:1px solid #ccc;text-align:right;">{{ $document->paid_amount ? $document->paid_amount : '0.00' }}</td>
+                                                        <td width="15%" style="text-align:center;">{{ $document->department ?? '' }}</td>
                                                     </tr>
                                                     @endforeach
                                                 @endif

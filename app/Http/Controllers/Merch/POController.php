@@ -714,24 +714,27 @@ class POController extends Controller
             $getPo->update($input);
 
             // mr_po_size_qty update, delete & check
-            foreach ($input['size_group'] as $key => $value) {
-                if ($value != '' && $value > 0) {
-                    PoSizeQty::updateOrCreate(
-                        [
-                            'po_id' => $id,
-                            'mr_product_size_id' => $key,
-                        ],
-                        [
-                            'qty' => $value,
-                        ]
-                    );
-                } else {
-                    DB::table('mr_po_size_qty')
-                        ->where('po_id', $id)
-                        ->where('mr_product_size_id', $key)
-                        ->delete();
+            if(isset($input['size_group'])){
+                foreach ($input['size_group'] as $key => $value) {
+                    if ($value != '' && $value > 0) {
+                        PoSizeQty::updateOrCreate(
+                            [
+                                'po_id' => $id,
+                                'mr_product_size_id' => $key,
+                            ],
+                            [
+                                'qty' => $value,
+                            ]
+                        );
+                    } else {
+                        DB::table('mr_po_size_qty')
+                            ->where('po_id', $id)
+                            ->where('mr_product_size_id', $key)
+                            ->delete();
+                    }
                 }
             }
+            
             // insert new size
             if(isset($input['new_size_group'])){
                 for ($i=0; $i < count($input['new_size_group']); $i++) { 

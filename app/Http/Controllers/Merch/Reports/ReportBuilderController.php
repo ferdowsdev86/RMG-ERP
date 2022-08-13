@@ -37,6 +37,8 @@ class ReportBuilderController extends Controller
         // $data['reportType'] = ['Style Details' => 'style_details'];
         $data['year'] = $year;
         $data['yearMonth'] = $yearMonth;
+        $data['fromMonYear'] = date('Y-m');
+        $data['toMonYear'] = date('Y-m', strtotime('+5 months'));
         $data['date'] = date('Y-m-d');
         $data['unitList'] = collect(unit_authorization_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         $data['buyers'] = collect(buyer_by_id())->map(function ($buyer) {
@@ -193,7 +195,7 @@ class ReportBuilderController extends Controller
                 }
                 return response()->json($result);
             } elseif ($input['report_type'] == 'capacity_utilization') {
-                $data = $this->capacityUtilizationReport();
+                $data = $this->capacityUtilizationReport($input);
                 $result['input'] = $input;
                 $result['data'] = $data;
                 return response()->json($result);
@@ -240,7 +242,7 @@ class ReportBuilderController extends Controller
                 $result['total_po'] = collect($getData)->sum('total_po');
 
             }
-// dd($result);
+            // dd($result);
             if ($input['report_type'] == 'shipment_schedule') {
                 if (isset($input['unit']) && count($input['unit']) > 0) {
                     $unit = '';
@@ -1380,12 +1382,14 @@ class ReportBuilderController extends Controller
         return $data;
     }
 
-    public function capacityUtilizationReport()
+    public function capacityUtilizationReport($input)
     {
         $data = [];
-        $fromDate = date('Y-m-d');
-        $toDate = date('Y-m-t', strtotime('+5 months'));
-
+        // $fromDate = date('Y-m-d');
+        // $toDate = date('Y-m-t', strtotime('+5 months'));
+        $fromDate = ($input['from_month'] == null || $input['from_month'] == '')?date('Y-m-d'):date('Y-m-d', strtotime($input['from_month'].'-01'));
+        $toDate = ($input['to_month'] == null || $input['to_month'] == '')?date('Y-m-t', strtotime('+5 months')):date('Y-m-t', strtotime($input['to_month'].'-01'));
+       
         $start_month = (new DateTime($fromDate))->modify('first day of this month');
         $end_month = (new DateTime($toDate))->modify('first day of next month');
         $interval = DateInterval::createFromDateString('1 month');
@@ -1394,9 +1398,33 @@ class ReportBuilderController extends Controller
         foreach ($period as $dt) {
             $capacity_months[] = $dt->format("m");
         }
+        $fromMonYear = date('Y-m', strtotime($fromDate));
+        $toMonYear = date('Y-m', strtotime($toDate));
+        $unit = unit_by_id();
+        $buyer = buyer_by_id();
 
-        $capacity_year = date('Y');
-
+        // capacity reservation
+        $getReservation = DB::table('mr_capacity_reservation')
+            ->select('hr_unit_id', 'b_id', DB::raw("CONCAT_WS('-', res_year, res_month) as month_year"), 'res_quantity', 'res_sah', 'res_sewing_smv')
+            ->whereBetween(DB::raw("CONCAT_WS('-', res_year, res_month)"), [$fromMonYear, $toMonYear])
+            ->get();
+        $reservationUnit = collect($getReservation)->map(function($q)use($unit, $buyer){
+            $q->monthyear_f = date('M-Y', strtotime($q->month_year.'-01'));
+            $q->hr_unit_id = in_array($q->hr_unit_id, [1,4,5])?1:$q->hr_unit_id;
+            $q->unit_name = $unit[$q->hr_unit_id]['hr_unit_short_name']??'';
+            $q->buyer_name = $buyer[$q->b_id]->b_shortname??'';
+            return $q;
+        })->groupBy('unit_name',true);
+        $resBuyerUnit = collect($reservationUnit)->map(function($u, $ukey){
+            return collect($u)->groupBy('buyer_name', true)->map(function($b){
+                return collect($b)->groupBy('monthyear_f', true)->map(function($m){
+                    $v = (object)[];
+                    $v->r_qty = $m->sum('res_quantity')??0;
+                    return $v;
+                });
+            });
+        });
+        
         $mornthYear1 = collect(DB::connection('oracle')->table('mbm_order as a')
                 ->select(
                     DB::raw("CASE WHEN a.company = 'CEG' THEN 'CEIL'
@@ -1442,8 +1470,6 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.mon', 'desc')
                 ->get());
 
-        // $oracleOrders = [];
-        // $monthlyOracleOrders = collect($mornthYear1)->whereNotNull('erp_id')->pluck('order_no')->all();
 
         $mornthYear = collect(DB::table('mr_order_entry as a')
                 ->select(DB::raw('(CASE
@@ -1474,13 +1500,6 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.order_month', 'desc')
                 ->get());
 
-        // foreach ($mornthYear as $key => $value) {
-        //     if (!in_array($value->order_no,$monthlyOracleOrders)) {
-        //         $oracleOrders[] = collect($value)->all();
-        //     }
-        // }
-
-        // $oracleOrders = collect($oracleOrders)->all();
         $mornthYear = $mornthYear->merge($mornthYear1);
         // $mornthYear=collect($mornthYear);
         // dd(collect($mornthYear)->whereNull('b_id')->count());
@@ -1509,12 +1528,15 @@ class ReportBuilderController extends Controller
         })->filter();
 
         $mornthbyr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
-            ->map(function ($p) use ($months) {
-                return collect($p)->groupBy('b_name', true)
-                    ->map(function ($q) use ($months) {
-                        $mdata = collect($months)->map(function ($x) use ($q) {
+            ->map(function ($p, $ukey) use ($months, $resBuyerUnit) {
+                return collect($p)->groupBy('b_name', true)->map(function ($q, $bkey) use ($months, $ukey, $resBuyerUnit) {
+                        $mdata = collect($months)->map(function ($x) use ($q, $bkey, $ukey, $resBuyerUnit) {
+                            $rQty = $resBuyerUnit[$ukey][$bkey][$x]->r_qty??0;
+                            $ordQty = collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0;
                             return (object) [
-                                'o_qty' => collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0,
+                                'r_qty' => $rQty,
+                                'o_qty' => $ordQty,
+                                'd_qty' => $ordQty - $rQty,
                                 'month' => $x,
                                 'b_id' => collect($q)->first()->b_id ?? null,
                             ];
@@ -1523,7 +1545,7 @@ class ReportBuilderController extends Controller
                     })->filter();
 
             });
-        // dd($mornthbyr);
+        
         $byr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p) use ($months) {
                 return collect($months)->map(function ($x) use ($p) {
@@ -1554,91 +1576,54 @@ class ReportBuilderController extends Controller
                     });
             });
 
-        $capacityReserv = DB::table('fac_caticity as a')
-            ->select('b.hr_unit_short_name', 'a.quantity')
-            ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
-            ->get();
-
         $factory_capacity = collect(DB::table('factory_capacity as a')
-                ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"))
+                ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"), DB::raw("CONCAT_WS('-', year, month) AS month_year"))
                 ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
-                ->where('year', $capacity_year)
-                ->whereIn('month', $capacity_months)
+                ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [$fromMonYear, $toMonYear])
                 ->get());
-        // dd($factory_capacity);
-        $capacityReserv1 = collect($factory_capacity)->groupBy('hr_unit_short_name', true)
-            ->map(function ($p) use ($capacity_months, $capacity_year, $months) {
-                return (object) [
-                    $months[0] => (int) round(collect($p)->where('month', $capacity_months[0])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-                    $months[1] => (int) round(collect($p)->where('month', $capacity_months[1])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-                    $months[2] => (int) round(collect($p)->where('month', $capacity_months[2])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-                    $months[3] => (int) round(collect($p)->where('month', $capacity_months[3])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-                    $months[4] => (int) round(collect($p)->where('month', $capacity_months[4])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-                    $months[5] => (int) round(collect($p)->where('month', $capacity_months[5])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-
-                    'capacityQty' => (int) round(collect($p)->where('month', $capacity_months[0])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-                    'capacityQty1' => (int) round(collect($p)->where('month', $capacity_months[1])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-                    'capacityQty2' => (int) round(collect($p)->where('month', $capacity_months[2])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-                    'capacityQty3' => (int) round(collect($p)->where('month', $capacity_months[3])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-                    'capacityQty4' => (int) round(collect($p)->where('month', $capacity_months[4])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-                    'capacityQty5' => (int) round(collect($p)->where('month', $capacity_months[5])->where('year', $capacity_year)->sum('quantity')) ?? 0,
-
-                    // 'capacityQty'  => number_format(collect($p)->sum('quantity'),2,'.','')??0,
-                    // 'capacityQty1' => number_format(collect($p)->sum('quantity'),2,'.','')??0,
-                    // 'capacityQty2' => number_format(collect($p)->sum('quantity'),2,'.','')??0,
-                    // 'capacityQty3' => number_format(collect($p)->sum('quantity'),2,'.','')??0,
-                    // 'capacityQty4' => number_format(collect($p)->sum('quantity'),2,'.','')??0,
-                    // 'capacityQty5' => number_format(collect($p)->sum('quantity'),2,'.','')??0,
-
-                ];
+        $factoryCapacity = collect($factory_capacity)->groupBy('hr_unit_short_name', true)->map(function($u){
+            $d = collect($u)->map(function($q){
+                $q->month_year = date('M-Y', strtotime($q->month_year.'-01'));
+                return $q;
             });
-        // dd($capacityReserv1);
-        $mb = [];
-        $capUtilize = collect($byrmnthtot)
-            ->map(function ($p, $b) use ($capacityReserv1) {
-
-                $x = 0;
-
-                return collect($p)->map(function ($value, $key) use ($capacityReserv1, $x, $b) {
-                    //    dd($key);
-                    //     if ($x > 0) {
-                    //         $capacityColumn = 'capacityQty' . $x;
-                    //     } else {
-                    //         $capacityColumn = 'capacityQty';
-                    //     }
-                    //     $capacity_months[0].''.
-                    $capacityResValue = $capacityReserv1[$b] ?? '';
-                    if ($capacityResValue != '') {
-                        $capacityQ = $capacityResValue->{$key} ?? 0;
-
-                        if ($capacityQ) {
-                            $mb = [
-                                'capUtz' => round(($value->o_qty / $capacityQ) * 100, 2),
-                            ];
-                        } else {
-                            $mb = [
-                                'capUtz' => 0,
-                            ];
-                        }
-
-                    } else {
-                        $mb = [
-                            'capUtz' => 0,
-                        ];
+            return collect($d)->groupBy('month_year', true)->map(function($m){
+                return $m->sum('quantity')??0;
+            });
+        });
+       
+        $reserveNdevi = collect($reservationUnit)->map(function($u, $ukey)use($byrmnthtot, $factoryCapacity){
+            return collect($u)->groupBy('monthyear_f', true)->map(function($s, $mKey)use($ukey, $byrmnthtot, $factoryCapacity){
+                $orderQty = $byrmnthtot[$ukey][$mKey]->o_qty??0;
+                $capacity = 0;
+                if(isset($factoryCapacity[$ukey])){
+                    if(isset($factoryCapacity[$ukey][$mKey])){
+                        $capacity = (int)$factoryCapacity[$ukey][$mKey]??0;
                     }
-
-                    return $mb;
-                });
-                $x = $x + 1;
-
+                }
+                $v = (object)[];
+                $v->r_qty = $s->sum('res_quantity')??0;
+                $v->d_qty =  (int)$orderQty - (int)$v->r_qty;
+                $v->c_qty =  $capacity;
+                return $v;
             });
-        // dd($capUtilize);
+        });
+        
+        $reserveNdeviSum = collect($reserveNdevi)->map(function($q){
+            return (object) [
+                'd_sum_qty' => collect($q)->sum('d_qty'),
+                'c_sum_qty' => collect($q)->sum('c_qty'),
+            ];
+        });
+        $data['from_month_year'] = date('M-Y', strtotime($fromMonYear.'-01'));
+        $data['to_month_year'] = date('M-Y', strtotime($toMonYear.'-01'));
+        
         $data['mornthbyr'] = $mornthbyr;
         $data['months'] = $months;
         $data['byrTotal'] = $byrTotal;
         $data['byrmnthtot'] = $byrmnthtot;
-        $data['capacityReserv1'] = $capacityReserv1;
-        $data['capUtilize'] = $capUtilize;
+        // $data['capacityReserv1'] = $capacityReserv1;
+        $data['reserveNdevi'] = $reserveNdevi;
+        $data['reserveNdeviSum'] = $reserveNdeviSum;
 
         return $data;
     }

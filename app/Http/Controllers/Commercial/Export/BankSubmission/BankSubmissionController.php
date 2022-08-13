@@ -84,22 +84,7 @@ class BankSubmissionController extends Controller
      
        $data['status'] = false;
 
-       $validator = Validator::make($request->all(), [
-        "bank_sub_date" => "required",
-        "bank_bill_no" => "required",
-        "negotiation_date" => "required",
-        "courier_no" => "required",
-        "statement_date" => "required",
-        "description_date" => "required"
-    ]);
-
-    if ($validator->fails()) {
-        foreach ($validator->errors()->all() as $message) {
-            $data["message"][] = $message;
-        }
-        return $data;
-    }
-    
+   
        DB::beginTransaction();
        try {
            $bankSubmission = DB::table('mbmcomm.export_master')->where('id',$id)->update(collect($request->all())->except(['id','index'])->merge([

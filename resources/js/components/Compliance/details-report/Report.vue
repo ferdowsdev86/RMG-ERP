@@ -128,7 +128,7 @@
                                                                     <td width="40%" style="text-align:left;"><i data-toggle="tooltip"
                                                                         data-placement="top"
                                                                         title="Dependent Documents"
-                                                                        data-original-title="Dependent Documents"  :class="parseInt(item.total_dependencies) > 0  ? dependency_data.includes(item.item_id+unit.unit_name.toLowerCase()) ? 'fa fa-minus-square text-danger' : 'fa fa-plus-square text-primary' : ''"></i> {{ item.item_name }}</td>
+                                                                        data-original-title="Dependent Documents"  :class="parseInt(item.total_dependencies) > 0  ? dependency_data.includes(item.item_id+unit.unit_name.toLowerCase()) ? 'fa fa-minus-square text-danger' : 'fa fa-plus-square text-primary' : ''" ></i> <span :style="parseInt(item.total_dependencies_expired) > 0 ? 'font-weight:bold;' : ''">{{ item.item_name }}</span></td>
                                                                     <td width="15%" style="text-align:center;">{{ item.renewal_date ? item.renewal_date : 'na' }}</td>
                                                                     <td width="15%" style="text-align:center;" :style="item.bg_color ? `background:${item.bg_color};color:white;` : ''">{{ item.expiry_date ? item.expiry_date : 'na' }}</td>
                                                                     <td width="15%" style="text-align:center;">{{ item.department }}</td>
@@ -155,7 +155,7 @@
                                                                                             <tr :key="i+k">
                                                                                                 <td width="5%" style="background-color: #00c6db !important;color:white;"></td>
                                                                                                 <td width="5%" style="text-align:center;">{{ k+1 }}</td>
-                                                                                                <td width="35%" style="text-align:left;" :style="parseInt(ditem.total_dependencies_expired) > 0 ? 'font-weight:bold;' : ''">{{ ditem.name }}</td>
+                                                                                                <td width="35%" style="text-align:left;">{{ ditem.name }}</td>
                                                                                                 <td width="15%" style="text-align:center;">{{ ditem.renewal_date ? ditem.renewal_date : 'na' }}</td>
                                                                                                 <td width="15%" style="text-align:center;" :style="ditem.bg_color ? `background:${ditem.bg_color};color:white;` : ''">{{ ditem.expiry_date ? ditem.expiry_date : 'na' }}</td>
                                                                                                 <td width="15%" style="text-align:center;">{{ ditem.department }}</td>

@@ -174,7 +174,7 @@
         <div role="document" class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title text-primary">Buyer Notify Party</h4>
+                    <h4 class="modal-title text-primary">{{modalTitle}}</h4>
                     <a
                     data-toggle="tooltip"
                     data-dismiss="modal"
@@ -231,14 +231,14 @@
 
                                    <div class="col-12">
                                         <div class="form-group has-float-label  has-required"
-                                                                                style="margin-bottom: 0px">
-                                                                                <textarea class="form-control" rows="2"
-                                                                                    id="address"
-                                                                                    v-model="fields.address"></textarea>
-                                                                                <label for="address">Address</label>
-                                                                                <small v-if="errors.address" class="text-danger">{{ errors.address[0] }}</small>
-                                                                            </div>
-                                                                        </div>
+                                                            style="margin-bottom: 0px">
+                                                            <textarea class="form-control" rows="2"
+                                                                id="address"
+                                                                v-model="fields.address"></textarea>
+                                                            <label for="address">Address</label>
+                                                            <small v-if="errors.address" class="text-danger">{{ errors.address[0] }}</small>
+                                                        </div>
+                                                    </div>
                                                </div>
                                            </div>
                                       </div>
@@ -263,7 +263,7 @@
                         </v-card-actions>
                     </v-card>
                 </v-dialog>
-                <!-- delete modal -->
+     <!-- delete modal -->
 
 
                 </v-app>
@@ -418,6 +418,16 @@ export default {
                 address: "",
                 contact_no:"",
             };
+            this.errors = {
+            mr_buyer_id:[],
+            country_id:[],
+            name:[],
+            address:[],
+            contact_no:[],
+            };
+            this.modalType = 'Add';
+            this.modalTitle = `Buyer Notify Party`;
+            this.dialog = true;
             this.dialog = true;
         },
          deleteBuyerNotifyParty(data, k){
@@ -444,6 +454,7 @@ export default {
             }
         },
           editItem(data, k){
+
             this.fields = {
                 id: data.id,
                 mr_buyer_id: parseInt(data.mr_buyer_id),
@@ -453,9 +464,18 @@ export default {
                 contact_no: data.contact_no,
                 index: k,
             };
+            this.errors = {
+                mr_buyer_id:[],
+                country_id:[],
+                name:[],
+                address:[],
+                contact_no:[],
+                };
+
             this.modalType = 'Edit';
-            this.modalTitle = `Edit ${data.name} Data`;
+            this.modalTitle = 'Edit Buyer Notify Party';
             this.dialog = true;
+
         },
         update(){
         
@@ -469,6 +489,10 @@ export default {
                             this.filteredData[k].name = response.data.value.name;
                             this.filteredData[k].address = response.data.value.address;
                             this.filteredData[k].contact_no = response.data.value.contact_no;
+                            this.filteredData[k].mr_buyer_id = response.data.value.mr_buyer_id;
+                            this.filteredData[k].country_id = response.data.value.country_id;
+                            this.filteredData[k].b_name = response.data.value.b_name;
+                            this.filteredData[k].cnt_name = response.data.value.cnt_name;
                             
                             this.fields={
                                mr_buyer_id:"",

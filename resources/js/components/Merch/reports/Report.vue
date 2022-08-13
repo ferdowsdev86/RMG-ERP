@@ -394,7 +394,7 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey" @click="showReservationReportModal(u,[],m)">
-                                            <!-- <a class="cursor-pointer font-weight-bold">{{ typeof(resultData.reserveNdevi[u][m]) !== 'undefined'?resultData.reserveNdevi[u][m].r_qty:0 }}</a> -->
+                                            <a class="cursor-pointer font-weight-bold">{{ (resultData.reserveNdevi[u] !== null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].r_qty:0 }}</a>
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer" v-html="totalReserve(resultData.reserveNdevi[u])"></td>

@@ -37004,6 +37004,14 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SalesContract",
   data: function data() {
@@ -38231,6 +38239,17 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -189566,19 +189585,52 @@ var render = function () {
                         _vm._v(" "),
                         _c(
                           "tbody",
-                          _vm._l(_vm.item.files, function (file, index) {
-                            return _c("tr", { key: index }, [
+                          [
+                            _vm._l(_vm.item.files, function (file, index) {
+                              return _c("tr", { key: index }, [
+                                _c("td", { staticClass: "text-center" }, [
+                                  _vm._v(_vm._s(index + 1)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", {
+                                  staticClass: "text-center",
+                                  domProps: { innerHTML: _vm._s(file.icon) },
+                                }),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-left" }, [
+                                  _vm._v(_vm._s(file.file_name)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-center" }, [
+                                  _c(
+                                    "a",
+                                    {
+                                      staticClass: "btn btn-sm btn-success",
+                                      attrs: {
+                                        href: file.file_path,
+                                        download: "",
+                                      },
+                                    },
+                                    [
+                                      _c("i", {
+                                        staticClass:
+                                          "ace-icon fa fa-download bigger-120",
+                                      }),
+                                    ]
+                                  ),
+                                ]),
+                              ])
+                            }),
+                            _vm._v(" "),
+                            _c("tr", { key: _vm.item.files.length + 1 }, [
                               _c("td", { staticClass: "text-center" }, [
-                                _vm._v(_vm._s(index + 1)),
+                                _vm._v(_vm._s(_vm.item.files.length + 1)),
                               ]),
                               _vm._v(" "),
-                              _c("td", {
-                                staticClass: "text-center",
-                                domProps: { innerHTML: _vm._s(file.icon) },
-                              }),
+                              _vm._m(34),
                               _vm._v(" "),
                               _c("td", { staticClass: "text-left" }, [
-                                _vm._v(_vm._s(file.file_name)),
+                                _vm._v("VGM"),
                               ]),
                               _vm._v(" "),
                               _c("td", { staticClass: "text-center" }, [
@@ -189587,8 +189639,10 @@ var render = function () {
                                   {
                                     staticClass: "btn btn-sm btn-success",
                                     attrs: {
-                                      href: file.file_path,
-                                      download: "",
+                                      target: "_blank",
+                                      href:
+                                        "/commercial/export/export-document/vgm-download/" +
+                                        _vm.item.id,
                                     },
                                   },
                                   [
@@ -189599,9 +189653,9 @@ var render = function () {
                                   ]
                                 ),
                               ]),
-                            ])
-                          }),
-                          0
+                            ]),
+                          ],
+                          2
                         ),
                       ]
                     ),
@@ -190316,6 +190370,14 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("Action")]),
       ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center" }, [
+      _c("i", { staticClass: "fa fa-file-pdf-o text-danger fa-3x" }),
     ])
   },
 ]
@@ -229891,6 +229953,10 @@ var render = function () {
                                       ]),
                                       _vm._v(" "),
                                       _c("td", [
+                                        _vm._v(_vm._s(item.req_garment_qty)),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
                                         _vm._v(_vm._s(item.total_pi_qty)),
                                       ]),
                                       _vm._v(" "),
@@ -230466,6 +230532,10 @@ var render = function () {
                                       ]),
                                       _vm._v(" "),
                                       _c("td", [
+                                        _vm._v(_vm._s(item.req_garment_qty)),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
                                         _vm._v(_vm._s(item.total_pi_qty)),
                                       ]),
                                       _vm._v(" "),
@@ -230732,6 +230802,22 @@ var render = function () {
                                                               [
                                                                 _vm._v(
                                                                   _vm._s(
+                                                                    detailsData.req_garment_qty
+                                                                  )
+                                                                ),
+                                                              ]
+                                                            ),
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "td",
+                                                              {
+                                                                attrs: {
+                                                                  width: "10%",
+                                                                },
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  _vm._s(
                                                                     detailsData.total_pi_qty
                                                                   )
                                                                 ),
@@ -230908,6 +230994,8 @@ var render = function () {
                               ]),
                               _vm._v(" "),
                               _c("td", [_vm._v(_vm._s(item.measurement_name))]),
+                              _vm._v(" "),
+                              _c("td", [_vm._v(_vm._s(item.req_garment_qty))]),
                               _vm._v(" "),
                               _c("td", [_vm._v(_vm._s(item.total_pi_qty))]),
                               _vm._v(" "),
@@ -231148,6 +231236,15 @@ var staticRenderFns = [
             staticStyle: { "vertical-align": "middle" },
             attrs: { width: "10%" },
           },
+          [_vm._v("Garment Qty")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
           [_vm._v("Pi Qty")]
         ),
         _vm._v(" "),
@@ -231184,7 +231281,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("th", { attrs: { colspan: "6" } }, [_c("b", [_vm._v("Total :")])])
+    return _c("th", { attrs: { colspan: "7" } }, [_c("b", [_vm._v("Total :")])])
   },
   function () {
     var _vm = this
@@ -231325,6 +231422,15 @@ var staticRenderFns = [
             staticStyle: { "vertical-align": "middle" },
             attrs: { width: "10%" },
           },
+          [_vm._v("Garment Qty")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
           [_vm._v("Pi Qty")]
         ),
         _vm._v(" "),
@@ -231361,7 +231467,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("th", { attrs: { colspan: "6" } }, [_c("b", [_vm._v("Total :")])])
+    return _c("th", { attrs: { colspan: "7" } }, [_c("b", [_vm._v("Total :")])])
   },
   function () {
     var _vm = this
@@ -231381,6 +231487,8 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { attrs: { width: "10%" } }, [_vm._v("UOM")]),
         _vm._v(" "),
+        _c("th", { attrs: { width: "10%" } }, [_vm._v("Garment Qty")]),
+        _vm._v(" "),
         _c("th", { attrs: { width: "10%" } }, [_vm._v("PI Qty")]),
         _vm._v(" "),
         _c("th", { attrs: { width: "10%" } }, [_vm._v("Consumption")]),
@@ -231395,7 +231503,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("th", { attrs: { width: "20%", align: "right", colspan: "6" } }, [
+    return _c("th", { attrs: { width: "20%", align: "right", colspan: "7" } }, [
       _c("b", [_vm._v("Total :")]),
     ])
   },
@@ -231518,6 +231626,15 @@ var staticRenderFns = [
             attrs: { width: "10%" },
           },
           [_vm._v("UOM")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          {
+            staticStyle: { "vertical-align": "middle" },
+            attrs: { width: "10%" },
+          },
+          [_vm._v("Garment Qty")]
         ),
         _vm._v(" "),
         _c(
@@ -234487,44 +234604,89 @@ var render = function () {
                                     _c("div", { staticClass: "col-2" }),
                                     _vm._v(" "),
                                     _c("div", { staticClass: "col-10" }, [
-                                      _c(
-                                        "table",
-                                        {
-                                          staticClass: "table table-borderless",
-                                          staticStyle: { width: "100%" },
-                                        },
-                                        [
-                                          _vm._m(57),
-                                          _vm._v(" "),
-                                          _c(
-                                            "tbody",
+                                      _vm.resultData.cnt_id != 142
+                                        ? _c(
+                                            "table",
+                                            {
+                                              staticClass:
+                                                "table table-borderless",
+                                              staticStyle: { width: "100%" },
+                                            },
                                             [
-                                              _vm._l(
-                                                _vm.resultData.po_info,
-                                                function (po) {
-                                                  return _c("tr", [
+                                              _vm._m(57),
+                                              _vm._v(" "),
+                                              _c(
+                                                "tbody",
+                                                [
+                                                  _vm._l(
+                                                    _vm.resultData.po_info,
+                                                    function (po) {
+                                                      return _c("tr", [
+                                                        _c("td"),
+                                                        _vm._v(" "),
+                                                        _c("td", [
+                                                          _vm._v(
+                                                            _vm._s(po.cartons) +
+                                                              " CTNS"
+                                                          ),
+                                                        ]),
+                                                        _vm._v(" "),
+                                                        _c("td", [
+                                                          _vm._v(
+                                                            _vm._s(po.material)
+                                                          ),
+                                                        ]),
+                                                        _vm._v(" "),
+                                                        _c("td", [
+                                                          _vm._v(
+                                                            _vm._s(po.po_no)
+                                                          ),
+                                                        ]),
+                                                        _vm._v(" "),
+                                                        _c("td", [
+                                                          _vm._v(
+                                                            _vm._s(po.po_qty) +
+                                                              " PCS"
+                                                          ),
+                                                        ]),
+                                                        _vm._v(" "),
+                                                        _c("td", [
+                                                          _vm._v(
+                                                            "US$ " +
+                                                              _vm._s(
+                                                                po.po_value
+                                                              )
+                                                          ),
+                                                        ]),
+                                                      ])
+                                                    }
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c("tr", [
+                                                    _c(
+                                                      "td",
+                                                      {
+                                                        staticClass:
+                                                          "text-right",
+                                                      },
+                                                      [_vm._v("TOTAL:")]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c("td", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          this.total_carton
+                                                        ) + " CTNS"
+                                                      ),
+                                                    ]),
+                                                    _vm._v(" "),
+                                                    _c("td"),
+                                                    _vm._v(" "),
                                                     _c("td"),
                                                     _vm._v(" "),
                                                     _c("td", [
                                                       _vm._v(
-                                                        _vm._s(po.cartons) +
-                                                          " CTNS"
-                                                      ),
-                                                    ]),
-                                                    _vm._v(" "),
-                                                    _c("td", [
-                                                      _vm._v(
-                                                        _vm._s(po.material)
-                                                      ),
-                                                    ]),
-                                                    _vm._v(" "),
-                                                    _c("td", [
-                                                      _vm._v(_vm._s(po.po_no)),
-                                                    ]),
-                                                    _vm._v(" "),
-                                                    _c("td", [
-                                                      _vm._v(
-                                                        _vm._s(po.po_qty) +
+                                                        _vm._s(this.total_po) +
                                                           " PCS"
                                                       ),
                                                     ]),
@@ -234532,50 +234694,60 @@ var render = function () {
                                                     _c("td", [
                                                       _vm._v(
                                                         "US$ " +
-                                                          _vm._s(po.po_value)
+                                                          _vm._s(
+                                                            this.total_value
+                                                          )
                                                       ),
                                                     ]),
-                                                  ])
-                                                }
+                                                  ]),
+                                                ],
+                                                2
                                               ),
-                                              _vm._v(" "),
-                                              _c("tr", [
-                                                _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [_vm._v("TOTAL:")]
-                                                ),
-                                                _vm._v(" "),
-                                                _c("td", [
-                                                  _vm._v(
-                                                    _vm._s(this.total_carton) +
-                                                      " CTNS"
-                                                  ),
-                                                ]),
-                                                _vm._v(" "),
-                                                _c("td"),
-                                                _vm._v(" "),
-                                                _c("td"),
-                                                _vm._v(" "),
-                                                _c("td", [
-                                                  _vm._v(
-                                                    _vm._s(this.total_po) +
-                                                      " PCS"
-                                                  ),
-                                                ]),
-                                                _vm._v(" "),
-                                                _c("td", [
-                                                  _vm._v(
-                                                    "US$ " +
-                                                      _vm._s(this.total_value)
-                                                  ),
+                                            ]
+                                          )
+                                        : _c(
+                                            "table",
+                                            {
+                                              staticClass:
+                                                "table table-borderless",
+                                              staticStyle: { width: "100%" },
+                                            },
+                                            [
+                                              _c("tbody", [
+                                                _c("tr", [
+                                                  _c("td", {
+                                                    staticClass: "text-right",
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        this.total_carton
+                                                      ) + " CTNS"
+                                                    ),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td"),
+                                                  _vm._v(" "),
+                                                  _c("td"),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      _vm._s(this.total_po) +
+                                                        " PCS"
+                                                    ),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      "US$ " +
+                                                        _vm._s(this.total_value)
+                                                    ),
+                                                  ]),
                                                 ]),
                                               ]),
-                                            ],
-                                            2
+                                            ]
                                           ),
-                                        ]
-                                      ),
                                     ]),
                                   ]),
                                   _vm._v(" "),

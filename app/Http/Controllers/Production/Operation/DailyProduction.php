@@ -119,7 +119,7 @@ class DailyProduction extends Controller
         $data['type'] = 'success';
         try {
             $production = DB::table('group_production_status')
-                ->select('prod_plan', 'prod_achive', 'sah_plan', 'sah_achive', 'eff_plan', 'eff_achive', 'hour_plan')
+                ->select('prod_plan', 'prod_achive', 'sah_plan', 'sah_achive', 'eff_plan', 'eff_achive', 'hour_plan', 'cm_plan', 'cm_achive')
                 ->where('production_date', $request->production_date)
                 ->where('unit_id', $request->unit_id)
                 ->first();
@@ -127,6 +127,8 @@ class DailyProduction extends Controller
                 $production = (object)[];
                 $production->prod_plan = 0;
                 $production->prod_achive = 0;
+                $production->cm_plan = 0;
+                $production->cm_achive = 0;
                 $production->sah_plan = 0;
                 $production->sah_achive = 0;
                 $production->eff_plan = 0;
@@ -135,6 +137,7 @@ class DailyProduction extends Controller
             }
 
             $production->prod_deviation = ($production->prod_plan - $production->prod_achive);
+            $production->cm_deviation = number_format((float)($production->cm_plan - $production->cm_achive), 2, '.', '');
             // $production->prod_deviation_percent = 0;
             $production->sah_deviation = ($production->sah_plan - $production->sah_achive);
             // $production->sah_deviation_percent = 0;

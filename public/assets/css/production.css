@@ -76,4 +76,21 @@
         line-height: 1.5;
         color: #3f414d;
     }
+    .td-fields-text{
+        padding: 3px 4px !important;
+    }
+    .table-customization{
+        color: #fff;
+        background: linear-gradient(to right,#089bab 0,#0db5c8 100%);
+        padding: 8px;
+    }
+    .red-bold{
+        color: red;
+        font-weight: bold;
+    }
+
+    .table-info b{
+        font-weight: 700;
+        color: #535353;
+    }
 }

@@ -17,7 +17,7 @@ class DashboardController extends Controller
     {
         $data['report_date'] = date('Y-m-d', strtotime('-1 day'));
         $data['current_date'] = date('Y-m-d');
-        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8])->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9])->pluck('hr_unit_short_name', 'hr_unit_id');
         return view('production.dashboard', compact('data'));
     }
 

@@ -42,7 +42,9 @@
 
          @if(auth()->user()->module_permission('Document-Management'))
          <li>
-            <a href="{{ url('/document-management') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Document Management</span></a>
+            <a href="{{ url('/document-management') }}" class="iq-waves-effect" data-toggle="tooltip"
+            data-placement="top" title="Document Management System"
+            data-original-title="Document Management System"><i class="lab la-opencart"></i><span>Document Management(DMS)</span></a>
          </li>
          @endif
          @if(auth()->user()->module_permission('Production'))

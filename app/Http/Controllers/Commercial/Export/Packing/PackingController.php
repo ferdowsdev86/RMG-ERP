@@ -42,10 +42,38 @@ class PackingController extends Controller
     {
         DB::beginTransaction();
         try{
+            $export_master_info = DB::table('mbmcomm.export_master as a')
+                ->leftJoin('mbmcomm.export_child_po_info as b','a.id','b.export_master_id')
+                ->where('a.status',0)
+                ->select([
+                    'a.*',
+                    'b.mr_purchase_order_id',
+                    'b.id as export_child_po_info_id',
+                ])
+                ->get();
+
             foreach($request->field as $key=>$value){
                 $pr_po_packing=[];
                 $total_packing_qty = 0;
                 $packing_status = 0;
+
+                $export_child_po_info_id = $export_master_info->where('mr_purchase_order_id',$key)->last()->export_child_po_info_id??null;
+
+                if($export_child_po_info_id){
+                    DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->update([
+                        'cbm' => $value['carton_information']['cbm'],
+                        'net_weight' => $value['carton_information']['net_weight'],
+                        'gross_weight' => $value['carton_information']['gross_weight'],
+                        'net_net_weight' => $value['carton_information']['net_net_weight'],
+                    ]);
+                }else{
+                    $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
+                        'cbm' => $value['carton_information']['cbm'],
+                        'net_weight' => $value['carton_information']['net_weight'],
+                        'gross_weight' => $value['carton_information']['gross_weight'],
+                        'net_net_weight' => $value['carton_information']['net_net_weight'],
+                    ]);
+                }
                 foreach($value['size_information'] as $size_info){
                     if(!isset($size_info['packing_qty'])){
                         continue;
@@ -55,6 +83,7 @@ class PackingController extends Controller
                     }
                     $pr_po_packing[]=[
                         'po_id' => $size_info['po_id'],
+                        'export_child_po_info_id' => $export_child_po_info_id,
                         'mr_product_size_id' => $size_info['mr_product_size_id'],
                         'packing_qty' => $size_info['packing_qty'],
                         'packing_date' => date("Y-m-d"),

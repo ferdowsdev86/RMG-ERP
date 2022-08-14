@@ -22,6 +22,7 @@ class ItemController extends Controller
         $data['item_list'] = collect(DB::table('compliance_item_models as i')
         ->select('i.*','s.sub_category_name')
         ->leftJoin('compliance_sub_category_models as s','i.sub_category_id','=','s.id')
+        ->whereNull('i.deleted_at')
         ->orderByDesc('i.id')
         ->get())->map(function($q) use ($item_dependencies){
             $q->dependencies = [];
@@ -46,7 +47,7 @@ class ItemController extends Controller
      */
     public function item_list()
     {
-        $items = ComplianceItemModel::orderBy('id','asc')->orderBy('sub_category_id','asc')->get();
+        $items = ComplianceItemModel::orderBy('id','asc')->orderBy('sub_category_id','asc')->whereNull('deleted_at')->get();
         return response()->json($items);
     }
 
@@ -65,6 +66,7 @@ class ItemController extends Controller
             'sub_category_id' => 'required',
             'name' => 'required|unique:compliance_item_models,name',
             'is_transaction' => 'required',
+            'is_approval' => 'required',
             'department' => 'required',
 
         ]);
@@ -148,6 +150,7 @@ class ItemController extends Controller
             'sub_category_id' => 'required',
             'name' => 'required|unique:compliance_item_models,name,'.$id,
             'is_transaction' => 'required',
+            'is_approval' => 'required',
             'department' => 'required',
         ]);
 
@@ -163,10 +166,14 @@ class ItemController extends Controller
             $item->update(collect($request->all())->except('dependencies','id','index')->merge([
                 'updated_by' => auth()->user()->id
             ])->all());
+            
             if(count($request->dependencies) > 0)
             {
                 $item->item_dependency()->sync($request->dependencies);
+            }else{
+                $item->item_dependency()->detach();
             }
+           
             $item_dependencies = ComplianceItemDependency::select('dependency_id','item_id')->get();
             $value = DB::table('compliance_item_models as i')
             ->select('i.*','s.sub_category_name')
@@ -180,6 +187,7 @@ class ItemController extends Controller
                 })->all();
                 $value->dependencies = isset($dependencies[$value->id]) ? $dependencies[$value->id] : [];
             }
+           
             $data['value'] = $value;
             $data['status'] = true;
             $data['message']= 'Successfully Created';

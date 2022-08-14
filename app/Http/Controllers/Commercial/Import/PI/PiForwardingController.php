@@ -722,7 +722,7 @@ public function view($pi_id)
           'd.art_name','d.construction',
           'e.sup_name',
           'f.clr_name',
-          'h.stl_no','bcb.item_description', 'bcb.mr_article_id', 'bcb.uom', 'bcb.tex_count','uom.measurement_short_name'
+          'h.stl_no','bcb.item_description', 'bcb.mr_article_id', 'bcb.uom', 'bcb.tex_count','uom.measurement_short_name','bcb.garments_qty'
 				])
 				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
 				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
@@ -743,6 +743,12 @@ public function view($pi_id)
 				$pi_data->buyer = $buyerList[$piMaster->mr_buyer_b_id] ?? '';
 				$pi_data->supplier = collect($piDetails)->first()->sup_name;
 				$pi_data->pi_details = $piDetails;
+				$pi_data->fab_total_garments_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('garments_qty');
+        $pi_data->sw_total_garments_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('garments_qty');
+				$pi_data->fin_total_garments_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('garments_qty');
+
+        
+
 				$pi_data->fab_total_booking_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('booking_qty');
 				$pi_data->sw_total_booking_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('booking_qty');
 				$pi_data->fin_total_booking_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('booking_qty');
@@ -755,10 +761,11 @@ public function view($pi_id)
 				$pi_data->sw_total_pi_value = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('pi_value');
 				$pi_data->fin_total_pi_value = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('pi_value');
 
+				$pi_data->grand_total_garments_qty = $pi_data->fab_total_garments_qty + $pi_data->sw_total_garments_qty + $pi_data->fin_total_garments_qty;
 				$pi_data->grand_total_booking_qty = $pi_data->fab_total_booking_qty + $pi_data->sw_total_booking_qty + $pi_data->fin_total_booking_qty;
 				$pi_data->grand_total_pi_qty = $pi_data->fab_total_pi_qty + $pi_data->sw_total_pi_qty + $pi_data->fin_total_pi_qty;
 				$pi_data->grand_total_pi_value = $pi_data->fab_total_pi_value + $pi_data->sw_total_pi_value + $pi_data->fin_total_pi_value;
-
+        // dd($pi_data->grand_total_garments_qty);
 				$pi_data->total_pi_qty = $pi_data->grand_total_pi_qty;
 				$pi_data->total_pi_value = $pi_data->grand_total_pi_value;
         $pi_data->get_article = article_by_id();

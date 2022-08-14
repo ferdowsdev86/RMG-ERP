@@ -62,14 +62,14 @@
                             <tbody class="attendance-section">
                                 <tr>
                                     <td rowspan="6"><h4 class="text-center">Attendance</h4></td>
-                                    <td>Workers Present</td>
+                                    <td>OT Holder Present</td>
                                     <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.worker }}</td>
                                     <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.worker }}</td>
                                     <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.worker }}</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.worker }}</b></td>
                                 </tr>
                                 <tr>
-                                    <td>Staff/Management Present</td>
+                                    <td>Staff Present</td>
                                     <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.staff_mana }}</td>
                                     <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.staff_mana }}</td>
                                     <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.staff_mana }}</td>
@@ -83,12 +83,19 @@
                                     <td colspan="2" class="text-center"><b>{{ summary.total }}</b></td>
                                 </tr>
                                 <tr>
+                                    <td>Working Hour</td>
+                                    <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.working_hour }}</td>
+                                    <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.working_hour }}</td>
+                                    <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.working_hour }}</td>
+                                    <td colspan="2" class="text-center"><b>{{ summary.working_hour }}</b></td>
+                                </tr>
+                                <!-- <tr>
                                     <td>OT</td>
                                     <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.ot }}(w- {{ resultData.MBM.worker }} , Avg- {{ resultData.MBM.avgOt }} )</td>
                                     <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.ot }}(w- {{ resultData.CEIL.worker }} , Avg- {{ resultData.CEIL.avgOt }} )</td>
                                     <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.ot }}(w- {{ resultData.AQL.worker }} , Avg- {{ resultData.AQL.avgOt }} )</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.avgOtHour }}</b></td>
-                                </tr>
+                                </tr> -->
                                 <tr>
                                     <td>MMR</td>
                                     <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.mmr }}</td>
@@ -104,63 +111,6 @@
                                     <td colspan="2" class="text-center"><b>{{ summary.absentPer }} %</b></td>
                                 </tr>
                                 
-                            </tbody>
-                            <tbody class="production-section">
-                                <tr>
-                                    <td rowspan="5"><h4 class="text-center">Production</h4></td>
-                                    <td>&nbsp; </td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Cumulative</b></td>
-                                    <td class="text-center table-info"><b>Daily</b></td>
-                                    <td class="text-center table-info"><b>Cumulative</b></td>
-                                </tr>
-                                <tr>
-                                    <td>Plan</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_plan }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_plan }}</td>
-                                    <td class="text-center"><b>{{ summary.prod_plan }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_prod_plan }}</b></td>
-                                </tr>
-                                <tr>
-                                    <td>Actual</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_achive }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_achive }}</td>
-                                    <td class="text-center"><b>{{ summary.prod_achive }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_prod_achive }}</b></td>
-                                </tr>
-                                <tr>
-                                    <td>Variation</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.prod_divi < 0 ? 'bg-danger' : 'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.prod_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_prod_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.prod_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.cumulative_prod_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_divi }}</td>
-                                    <td class="text-center" :class="summary.prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.prod_divi }}</b></td>
-                                    <td class="text-center" :class="summary.cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_prod_divi }}</b></td>
-                                </tr>
-                                <tr>
-                                    <td>Variation %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_divi_per }} %</td>
-                                    
-                                </tr>
                             </tbody>
                             <tbody class="sah-section">
                                 <tr>
@@ -267,9 +217,9 @@
                                     
                                 </tr>
                             </tbody>
-                            <tbody class="ship-section">
+                            <tbody class="production-section">
                                 <tr>
-                                    <td rowspan="3"><h4 class="text-center">Shipment</h4></td>
+                                    <td rowspan="5"><h4 class="text-center">Production</h4></td>
                                     <td>&nbsp; </td>
                                     <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
                                     <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
@@ -281,7 +231,133 @@
                                     <td class="text-center table-info"><b>Cumulative</b></td>
                                 </tr>
                                 <tr>
-                                    <td>Quantity</td>
+                                    <td>Plan</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_plan }}</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_plan }}</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_plan }}</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_plan }}</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_plan }}</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_plan }}</td>
+                                    <td class="text-center"><b>{{ summary.prod_plan }}</b></td>
+                                    <td class="text-center"><b>{{ summary.cumulative_prod_plan }}</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Actual</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_achive }}</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_achive }}</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_achive }}</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_achive }}</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_achive }}</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_achive }}</td>
+                                    <td class="text-center"><b>{{ summary.prod_achive }}</b></td>
+                                    <td class="text-center"><b>{{ summary.cumulative_prod_achive }}</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Variation</td>
+                                    <td class="text-center" :class="resultData.prodSta.MBM.prod_divi < 0 ? 'bg-danger' : 'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_divi }}</td>
+                                    <td class="text-center" :class="resultData.prodSta.MBM.cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_divi }}</td>
+                                    <td class="text-center" :class="resultData.prodSta.CEIL.prod_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_divi }}</td>
+                                    <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_prod_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_divi }}</td>
+                                    <td class="text-center" :class="resultData.prodSta.AQL.prod_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_divi }}</td>
+                                    <td class="text-center" :class="resultData.prodSta.AQL.cumulative_prod_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_divi }}</td>
+                                    <td class="text-center" :class="summary.prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.prod_divi }}</b></td>
+                                    <td class="text-center" :class="summary.cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_prod_divi }}</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Variation %</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_divi_per }} %</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_divi_per }} %</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_divi_per }} %</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_divi_per }} %</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_divi_per }} %</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_divi_per }} %</td>
+                                    
+                                </tr>
+                            </tbody>
+                            <tbody class="cm-section">
+                                <tr>
+                                    <td rowspan="5"><h4 class="text-center">CM</h4></td>
+                                    <td>&nbsp; </td>
+                                    <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
+                                    <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
+                                    <td class="text-center table-info" v-if="column.CEIL"><b>Daily</b></td>
+                                    <td class="text-center table-info" v-if="column.CEIL"><b>Cumulative</b></td>
+                                    <td class="text-center table-info" v-if="column.AQL"><b>Daily</b></td>
+                                    <td class="text-center table-info" v-if="column.AQL"><b>Cumulative</b></td>
+                                    <td class="text-center table-info"><b>Daily</b></td>
+                                    <td class="text-center table-info"><b>Cumulative</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Plan</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cm_plan }}</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_cm_plan }}</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cm_plan }}</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_cm_plan }}</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cm_plan }}</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_cm_plan }}</td>
+                                    <td class="text-center"><b>{{ summary.cm_plan }}</b></td>
+                                    <td class="text-center"><b>{{ summary.cumulative_cm_plan }}</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Actual</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cm_achive }}</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_cm_achive }}</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cm_achive }}</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_cm_achive }}</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cm_achive }}</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_cm_achive }}</td>
+                                    <td class="text-center"><b>{{ summary.cm_achive }}</b></td>
+                                    <td class="text-center"><b>{{ summary.cumulative_cm_achive }}</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Variation</td>
+                                    <td class="text-center" :class="resultData.prodSta.MBM.cm_divi < 0 ? 'bg-danger' : 'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.cm_divi }}</td>
+                                    <td class="text-center" :class="resultData.prodSta.MBM.cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_cm_divi }}</td>
+                                    <td class="text-center" :class="resultData.prodSta.CEIL.cm_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cm_divi }}</td>
+                                    <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_cm_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_cm_divi }}</td>
+                                    <td class="text-center" :class="resultData.prodSta.AQL.cm_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cm_divi }}</td>
+                                    <td class="text-center" :class="resultData.prodSta.AQL.cumulative_cm_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_cm_divi }}</td>
+                                    <td class="text-center" :class="summary.cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cm_divi }}</b></td>
+                                    <td class="text-center" :class="summary.cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_cm_divi }}</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Variation %</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cm_divi_per }} %</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_cm_divi_per }} %</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cm_divi_per }} %</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_cm_divi_per }} %</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cm_divi_per }} %</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_cm_divi_per }} %</td>
+                                    
+                                </tr>
+                            </tbody>
+                            
+                            <tbody class="ship-section">
+                                <tr>
+                                    <td rowspan="5"><h4 class="text-center">Shipment</h4></td>
+                                    <td>&nbsp; </td>
+                                    <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
+                                    <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
+                                    <td class="text-center table-info" v-if="column.CEIL"><b>Daily</b></td>
+                                    <td class="text-center table-info" v-if="column.CEIL"><b>Cumulative</b></td>
+                                    <td class="text-center table-info" v-if="column.AQL"><b>Daily</b></td>
+                                    <td class="text-center table-info" v-if="column.AQL"><b>Cumulative</b></td>
+                                    <td class="text-center table-info"><b>Daily</b></td>
+                                    <td class="text-center table-info"><b>Cumulative</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Plan</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.ship_plan }}</td>
+                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_ship_plan }}</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.ship_plan }}</td>
+                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_ship_plan }}</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.ship_plan }}</td>
+                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_ship_plan }}</td>
+                                    <td class="text-center"><b>{{ summary.ship_plan }}</b></td>
+                                    <td class="text-center"><b>{{ summary.cumulative_ship_plan }}</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Actual</td>
                                     <td class="text-center" v-if="column.MBM">{{ resultData.ship.MBM.daily_pcs }}</td>
                                     <td class="text-center" v-if="column.MBM">{{ resultData.ship.MBM.cumulative_pcs }}</td>
                                     <td class="text-center" v-if="column.CEIL">{{ resultData.ship.CEIL.daily_pcs }}</td>
@@ -290,6 +366,17 @@
                                     <td class="text-center" v-if="column.AQL">{{ resultData.ship.AQL.cumulative_pcs }}</td>
                                     <td class="text-center"><b>{{ summary.ship_pcs }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_ship_pcs }}</b></td>
+                                </tr>
+                                <tr>
+                                    <td>Variation</td>
+                                    <td class="text-center" v-if="column.MBM" v-html="differenceValue(resultData.ship.MBM.daily_pcs, resultData.prodSta.MBM.ship_plan)"></td>
+                                    <td class="text-center" v-if="column.MBM" v-html="differenceValue(resultData.ship.MBM.cumulative_pcs, resultData.prodSta.MBM.cumulative_ship_plan)"></td>
+                                    <td class="text-center" v-if="column.CEIL" v-html="differenceValue(resultData.ship.CEIL.daily_pcs, resultData.prodSta.CEIL.ship_plan)"></td>
+                                    <td class="text-center" v-if="column.CEIL" v-html="differenceValue(resultData.ship.CEIL.cumulative_pcs, resultData.prodSta.CEIL.cumulative_ship_plan)"></td>
+                                    <td class="text-center" v-if="column.AQL" v-html="differenceValue(resultData.ship.AQL.daily_pcs, resultData.prodSta.AQL.ship_plan)"></td>
+                                    <td class="text-center" v-if="column.AQL" v-html="differenceValue(resultData.ship.AQL.cumulative_pcs, resultData.prodSta.AQL.cumulative_ship_plan)"></td>
+                                    <td class="text-center" v-html="differenceValue(summary.ship_pcs, summary.ship_plan)"></td>
+                                    <td class="text-center" v-html="differenceValue(summary.cumulative_ship_pcs, summary.cumulative_ship_plan)"></td>
                                 </tr>
                                 <tr>
                                     <td>Values</td>
@@ -1538,6 +1625,7 @@ export default {
         let data = this.resultData;
         this.summary.worker = parseInt(this.column.MBM?data.MBM.worker:0) + parseInt(this.column.CEIL?data.CEIL.worker:0) + parseInt(this.column.AQL?data.AQL.worker:0);
         this.summary.staff_mana = parseInt(this.column.MBM?data.MBM.staff_mana:0) + parseInt(this.column.CEIL?data.CEIL.staff_mana:0) + parseInt(this.column.AQL?data.AQL.staff_mana:0);
+        this.summary.working_hour = parseInt(this.column.MBM?data.MBM.working_hour:0) + parseInt(this.column.CEIL?data.CEIL.working_hour:0) + parseInt(this.column.AQL?data.AQL.working_hour:0);
         this.summary.total = parseInt(this.column.MBM?data.MBM.total:0) + parseInt(this.column.CEIL?data.CEIL.total:0) + parseInt(this.column.AQL?data.AQL.total:0);
         let avgOt = parseFloat(this.column.MBM?data.MBM.avgOtHour:0) + parseFloat(this.column.CEIL?data.CEIL.avgOtHour:0) + parseFloat(this.column.AQL?data.AQL.avgOtHour:0);
         this.summary.avgOtHour = parseFloat(avgOt/totalcol).toFixed(2);
@@ -1547,6 +1635,7 @@ export default {
         this.summary.absentPer = parseFloat(absent/totalcol).toFixed(2);
 
         this.typeWiseSummary('prod', 'positive');
+        this.typeWiseSummary('cm', 'positive');
         this.typeWiseSummary('sah', 'positive');
         this.typeWiseSummary('eff', 'positive');
         this.typeWiseSummary('hour', 'negative');
@@ -1556,6 +1645,8 @@ export default {
         this.summary.cumulative_ship_pcs = parseInt(this.column.MBM?data.ship.MBM.cumulative_pcs:0) + parseInt(this.column.CEIL?data.ship.CEIL.cumulative_pcs:0) + parseInt(this.column.AQL?data.ship.AQL.cumulative_pcs:0);
         this.summary.ship_value = parseInt(this.column.MBM?data.ship.MBM.daily_value:0) + parseInt(this.column.CEIL?data.ship.CEIL.daily_value:0) + parseInt(this.column.AQL?data.ship.AQL.daily_value:0);
         this.summary.cumulative_ship_value = parseInt(this.column.MBM?data.ship.MBM.cumulative_value:0) + parseInt(this.column.CEIL?data.ship.CEIL.cumulative_value:0) + parseInt(this.column.AQL?data.ship.AQL.cumulative_value:0);
+        this.summary['ship_plan'] = parseInt(this.column.MBM?data.prodSta.MBM['ship_plan']:0) + parseInt(this.column.CEIL?data.prodSta.CEIL['ship_plan']:0) + parseInt(this.column.AQL?data.prodSta.AQL['ship_plan']:0);
+        this.summary['cumulative_'+'ship_plan'] = parseInt(this.column.MBM?data.prodSta.MBM['cumulative_'+'ship_plan']:0) + parseInt(this.column.CEIL?data.prodSta.CEIL['cumulative_'+'ship_plan']:0) + parseInt(this.column.AQL?data.prodSta.AQL['cumulative_'+'ship_plan']:0);
         // recruit
         this.summary.requirement = parseInt(this.column.MBM?data.prodSta.MBM.requirement:0) + parseInt(this.column.CEIL?data.prodSta.CEIL.requirement:0) + parseInt(this.column.AQL?data.prodSta.AQL.requirement:0);
         this.summary.cumulative_requirement = parseInt(this.column.MBM?data.prodSta.MBM.cumulative_requirement:0) + parseInt(this.column.CEIL?data.prodSta.CEIL.cumulative_requirement:0) + parseInt(this.column.AQL?data.prodSta.AQL.cumulative_requirement:0);
@@ -1580,6 +1671,9 @@ export default {
             this.summary['cumulative_'+cat+'_divi'] = this.summary['cumulative_'+cat+'_plan'] - this.summary['cumulative_'+cat+'_achive'];
         }
         
+    },
+    differenceValue(val1, val2){
+        return parseFloat(val1 - val2);
     },
     excelDownload() {
         var url =

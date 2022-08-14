@@ -21250,6 +21250,93 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SalesContract",
   data: function data() {
@@ -21258,6 +21345,11 @@ __webpack_require__.r(__webpack_exports__);
       filterBuyer: "",
       dialogDelete: false,
       dialog: false,
+      selectedIndex: "",
+      inputField: {
+        comment: "",
+        selected_sales_contact_id: null
+      },
       fields: {
         name: "",
         symbol: ""
@@ -21322,7 +21414,7 @@ __webpack_require__.r(__webpack_exports__);
         text: "Actions",
         value: "actions",
         align: "center",
-        width: "130px",
+        // width: "130px",
         sortable: false,
         divider: true
       }],
@@ -21364,6 +21456,35 @@ __webpack_require__.r(__webpack_exports__);
     },
     filterBuyerData: function filterBuyerData(item) {
       return item.b_name.toLowerCase().includes(this.filterBuyer.toLowerCase());
+    },
+    returnModal: function returnModal(sales_contact_id, index) {
+      this.selectedIndex = index;
+      this.inputField.selected_sales_contact_id = sales_contact_id;
+
+      if (confirm("Are you sure?")) {
+        this.dialog = true;
+      }
+    },
+    returnToMerch: function returnToMerch() {
+      var _this = this;
+
+      if ("return", this.inputField.comment.trim() == "") {
+        $.notify("Provide a valid Reason", "error");
+      } else {
+        try {
+          axios.post("/commercial/export/sales_contract/return_to_merch", this.inputField).then(function (response) {
+            $.notify(response.data.message, response.data.type);
+
+            if (response.data.type == "success") {
+              _this.tableData.splice(_this.selectedIndex, 1);
+
+              _this.dialog = false;
+            }
+          });
+        } catch (e) {
+          console.log(e);
+        }
+      }
     }
   }
 });
@@ -195418,69 +195539,144 @@ var render = function () {
                                   fn: function (ref) {
                                     var item = ref.item
                                     return [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs btn-warning text-white article-update",
-                                          attrs: {
-                                            href:
-                                              "/commercial/export/sales_contract/sales_contract_view/" +
-                                              item.id,
-                                            type: "button",
-                                          },
-                                        },
-                                        [
-                                          _c("i", {
+                                      _c("div", { staticClass: "btn-group" }, [
+                                        _c(
+                                          "a",
+                                          {
                                             staticClass:
-                                              "ace-icon fa fa-eye bigger-120",
-                                          }),
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs btn-primary text-white article-update",
-                                          attrs: {
-                                            href:
-                                              "/commercial/export/sales_contract/sales_contract_edit/" +
-                                              item.id,
-                                            type: "button",
+                                              "action-btn dropdown-toggle",
+                                            attrs: {
+                                              type: "button",
+                                              "data-toggle": "dropdown",
+                                              "aria-haspopup": "true",
+                                              "aria-expanded": "false",
+                                              title: "Action",
+                                            },
                                           },
-                                        },
-                                        [
-                                          _c("i", {
-                                            staticClass:
-                                              "ace-icon fa fa-pencil bigger-120",
-                                          }),
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs text-white article-update",
-                                          class: item.file_exists
-                                            ? "btn-success"
-                                            : "btn-secondary",
-                                          attrs: {
-                                            href: item.file_exists
-                                              ? "/commercial/export/sales_contract/sales_contract_download/" +
-                                                item.id
-                                              : "#",
-                                            type: "button",
-                                          },
-                                        },
-                                        [
-                                          _c("i", {
-                                            staticClass:
-                                              "ace-icon fa fa-download bigger-120",
-                                          }),
-                                        ]
-                                      ),
+                                          [
+                                            _c("i", {
+                                              staticClass:
+                                                "las la-cog action-icon-group",
+                                            }),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "div",
+                                          { staticClass: "dropdown-menu" },
+                                          [
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                attrs: {
+                                                  href:
+                                                    "/commercial/export/sales_contract/sales_contract_view/" +
+                                                    item.id,
+                                                  type: "button",
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "ace-icon fa fa-eye bigger-120",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [_vm._v("View")]
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                attrs: {
+                                                  href:
+                                                    "/commercial/export/sales_contract/sales_contract_edit/" +
+                                                    item.id,
+                                                  type: "button",
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "text-warning fa fa-pencil bigger-120",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [_vm._v("Edit")]
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                attrs: {
+                                                  href: item.file_exists
+                                                    ? "/commercial/export/sales_contract/sales_contract_download/" +
+                                                      item.id
+                                                    : "#",
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass: "fa fa-download",
+                                                  class: item.file_exists
+                                                    ? "text-success"
+                                                    : "text-muted",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [_vm._v("Download")]
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                on: {
+                                                  click: function ($event) {
+                                                    _vm.returnModal(
+                                                      item.id,
+                                                      _vm.tableData.indexOf(
+                                                        item
+                                                      )
+                                                    )
+                                                  },
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "fa fa-arrow-circle-left",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [_vm._v("Return")]
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]),
                                     ]
                                   },
                                 },
@@ -195490,6 +195686,123 @@ var render = function () {
                           1
                         ),
                       ]),
+                    ],
+                    1
+                  ),
+                ],
+                1
+              ),
+              _vm._v(" "),
+              _c(
+                "v-dialog",
+                {
+                  attrs: { persistent: "", "max-width": "500px" },
+                  model: {
+                    value: _vm.dialog,
+                    callback: function ($$v) {
+                      _vm.dialog = $$v
+                    },
+                    expression: "dialog",
+                  },
+                },
+                [
+                  _c(
+                    "v-card",
+                    [
+                      _c(
+                        "v-card-title",
+                        { staticClass: "modal-card-title" },
+                        [
+                          _c("h6", [_vm._v("Return to Merchandiser")]),
+                          _vm._v(" "),
+                          _c("v-spacer"),
+                          _vm._v(" "),
+                          _c(
+                            "button",
+                            {
+                              staticClass: "close",
+                              attrs: { type: "button" },
+                              on: {
+                                click: function ($event) {
+                                  _vm.dialog = false
+                                },
+                              },
+                            },
+                            [_c("i", { staticClass: "fa fa-times" })]
+                          ),
+                        ],
+                        1
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "v-card-text",
+                        { staticClass: "card-padding" },
+                        [
+                          _c("v-container", [
+                            _c(
+                              "div",
+                              {
+                                staticClass:
+                                  "form-group has-required has-float-label",
+                              },
+                              [
+                                _c("textarea", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.inputField.comment,
+                                      expression: "inputField.comment",
+                                    },
+                                  ],
+                                  staticClass: "form-control",
+                                  attrs: { rows: "3", autocomplete: "off" },
+                                  domProps: { value: _vm.inputField.comment },
+                                  on: {
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.inputField,
+                                        "comment",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "comment" } }, [
+                                  _vm._v("Comment"),
+                                ]),
+                              ]
+                            ),
+                          ]),
+                        ],
+                        1
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "v-card-actions",
+                        [
+                          _c("v-spacer"),
+                          _vm._v(" "),
+                          _c(
+                            "v-btn",
+                            {
+                              staticStyle: { color: "white" },
+                              attrs: { color: "cyan darken-1" },
+                              on: { click: _vm.returnToMerch },
+                            },
+                            [
+                              _vm._v(
+                                "\n                                Return\n                            "
+                              ),
+                            ]
+                          ),
+                        ],
+                        1
+                      ),
                     ],
                     1
                   ),

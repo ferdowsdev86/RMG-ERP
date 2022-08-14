@@ -19,7 +19,7 @@
                             ></v-select>
                             <label for="unit">Unit</label>
                         </div>
-                        <!-- <div class="form-group has-float-label">
+                        <div class="form-group has-float-label">
                             <v-select
                                 class="select-data"
                                 v-model="inputField.packing_type"
@@ -34,7 +34,7 @@
                             ></v-select>
 
                             <label for="packing_type">Packing Type</label>
-                        </div> -->
+                        </div>
                     </div>
                     <div class="col-3">
                         <div class="form-group has-required has-float-label">
@@ -417,7 +417,7 @@
                                         <tr>
                                             <th scope="col">Size</th>
                                             <th scope="col">Qty</th>
-                                            <!-- <th
+                                            <th
                                                 v-if="
                                                     previous_packing_qty_column
                                                 "
@@ -425,7 +425,7 @@
                                                 style="width: 82px"
                                             >
                                                 Previous Packing Qty
-                                            </th> -->
+                                            </th>
                                             <th
                                                 scope="col"
                                                 style="width: 100px"
@@ -447,13 +447,13 @@
                                             </td>
 
                                             <td>{{ item.qty }}</td>
-                                            <!-- <td
+                                            <td
                                                 v-if="
                                                     previous_packing_qty_column
                                                 "
                                             >
                                                 {{ item.previous_packing_qty }}
-                                            </td> -->
+                                            </td>
                                             <td>
                                                 <input
                                                     type="number"

@@ -504,7 +504,7 @@ class MasterController extends Controller
         $result['type'] = 'success';
         $input = $request->all();
         $start_date = date('Y-m-d');
-        $end_date = date('Y-m-d',strtotime('+14 days'));
+        $end_date = date('Y-m-d',strtotime('+30 days'));
         try {
             if($input['report_type'] == 1)
             {
@@ -685,7 +685,7 @@ class MasterController extends Controller
     {
 
         $start_date = date('Y-m-d');
-        $end_date = date('Y-m-d',strtotime('+14 days'));
+        $end_date = date('Y-m-d',strtotime('+30 days'));
         $result = collect([]);
         $dependencies = collect(DB::table('compliance_item_dependencies as d')
         ->select('i.id','i.name','d.dependency_id','i.is_transaction','i.department','d.item_id','i.is_approval')

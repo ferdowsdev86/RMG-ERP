@@ -311,7 +311,7 @@
                         </div>
 
                         <!-- Invoice Files -->
-                        <div class="panel w100 mt-5" v-if="item.files.length > 0">
+                        <div class="panel w100 mt-5">
                             <table class="table table-bordered table-heading" style="width:100%;">
                             <thead>
                                 <tr>
@@ -322,16 +322,20 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="(file,index) in item.files" :key="index">
-                                    <td class="text-center">{{index+1}}</td>
-                                    <td class="text-center" v-html="file.icon"></td>
-                                    <td class="text-left">{{file.file_name}}</td>
-                                    <td class="text-center">
-                                        <a :href="file.file_path" download class="btn btn-sm btn-success"><i
-                                                        class="ace-icon fa fa-download bigger-120"
-                                                    ></i></a>
-                                    </td>
-                                </tr>
+                                <template  v-if="item.files.length > 0">
+                                    <tr v-for="(file,index) in item.files" :key="index">
+                                        <td class="text-center">{{index+1}}</td>
+                                        <td class="text-center" v-html="file.icon"></td>
+                                        <td class="text-left">{{file.file_name}}</td>
+                                        <td class="text-center">
+
+                                            <a v-if="file.file_name !== 'Packaging'" :href="file.file_path" download class="btn btn-sm btn-success"><i
+                                                            class="ace-icon fa fa-download bigger-120"
+                                                        ></i></a>
+                                            <a target='_blank' :href="`/commercial/export/export-entry/packaging-files-download/${item.id}`"  v-if="file.file_name === 'Packaging' && file.total_files > 0" class="btn btn-sm btn-success"><i class="ace-icon fa fa-download bigger-120"></i></a>
+                                        </td>
+                                    </tr>
+                                </template>
                                 <tr :key="item.files.length+1">
                                     <td class="text-center">{{item.files.length+1}}</td>
                                     <td class="text-center"> <i class="fa fa-file-pdf-o text-danger fa-3x"></i></td>
@@ -375,7 +379,8 @@ export default {
                     encodeURIComponent($("#printArea").html());
                 location.href = url;
                 return false;
-        }
+        },
+
     },
    
     

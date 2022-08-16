@@ -216,15 +216,19 @@
                                       </tr>
                                   </thead>
                                   <tbody>
-                                      <tr v-for="(d, key) in sortedData" :key="key" @click="showOrderPoReportModal(d)">
+                                      <tr v-for="(d, key) in sortedData" :key="key">
                                           <td v-for="(col, key2) in columnSequence" :key="key2">
+
+                                                <p v-if="col.name === 'order_no'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" class="text-primary">
+                                                      {{ d[col.name] }}
+                                                </p>
+                                                <p v-else-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor:pointer;" class="text-success">
+                                                  {{ d[col.name] }}
+                                                </p>
+                                                <p v-else>
+                                                    {{ d[col.name] }}
+                                                </p>
                                               
-                                              <p v-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor:pointer;" class="text-success">
-                                                  {{ d[col.name] }}
-                                              </p>
-                                              <p v-else>
-                                                  {{ d[col.name] }}
-                                              </p>
                                           </td>
                                       </tr>
                                       <tr v-if="resultData.length === 0">

@@ -446,7 +446,7 @@
 		                    					<input v-if="newItem.precost_fob > 0 || newItem.precost_lc > 0 || newItem.precost_freight > 0" type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
 		                    					<input v-else type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
 
-		                    					<label for="size">Unit Price</label>
+		                    					<label for="size">Unit Price <span v-if="parseInt(newItem.mr_cat_item_id) === 167">(Con)</span></label>
 		                    				</div>
 		                    			</div>
 		                    		</div>
@@ -469,7 +469,7 @@
 
                                 		<!-- <p>Total Price</p>  -->
                                 		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number">{{ newItem.total }}</a>
-                                		<p>Total Price</p>
+                                		<p>Unit Price (Pcs)</p>
 									</div>
                                 	<div class="info-box1 has-float-text">
 
@@ -640,7 +640,7 @@
 		                    				<div class="form-group has-float-label has-required">
 		                    					<input v-if="upItem.precost_fob > 0 || upItem.precost_lc > 0 || upItem.precost_freight > 0" type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" readonly>
 		                    					<input v-else type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" >
-		                    					<label for="size">Unit Price</label>
+		                    					<label for="size">Unit Price <span v-if="parseInt(upItem.mr_cat_item_id) === 167">(Con)</span></label>
 		                    				</div>
 		                    			</div>
 		                    		</div>
@@ -660,7 +660,7 @@
 									</div>
                                 	<div class="info-box1 has-float-text">
                                 		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number">{{ upItem.total }}</a>
-                                		<p>Total Price</p>
+                                		<p>Unit Price (Pcs)</p>
 									</div>
                                 	<div class="info-box1 has-float-text">
                                 		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Value Price"  class="number">{{ upItem.total_value }}</a>

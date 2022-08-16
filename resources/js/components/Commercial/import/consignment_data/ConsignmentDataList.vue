@@ -105,14 +105,14 @@
                                                 class="ace-icon fa fa-pencil bigger-120"
                                             ></i
                                         ></a>
-                                        <!-- <a
+                                        <a
                                             type="button"
                                             class="btn btn-xs btn-info text-white"
                                             :href="`view/${item.id}`"
                                             ><i
                                                 class="ace-icon fa fa-eye bigger-120"
                                             ></i
-                                        ></a> -->
+                                        ></a>
                                     </template>
                                 </v-data-table>
                             </div>

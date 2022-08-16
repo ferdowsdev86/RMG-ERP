@@ -66,6 +66,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('entry', 'ChalanController@showForm');
 		Route::post('store', 'ChalanController@storeForm');
 		Route::get('edit/{id}', 'ChalanController@editForm');
+		Route::get('view/{id}', 'ChalanController@viewForm');
         Route::post('edit/{id}', 'ChalanController@updateData');
 		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
 		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
@@ -114,6 +115,8 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
 	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
+
+	Route::get('commercial/export/sales_contract/branch/{id}', 'Commercial\Export\Salescontract\SalesContractController@branch');
 
 	Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubmission\BankSubmissionController');
 
@@ -244,6 +247,7 @@ Route::group(['prefix' => 'commercial'], function(){
             Route::post('consignment/seas/{id}', 'ImportDataUpdateController@saveData');
             Route::get('consignment/port/{id}', 'ImportDataUpdateController@portInfo');
             Route::post('consignment/port/{id}', 'ImportDataUpdateController@savePortData');
+			Route::get('consignment/view/{id}', 'ImportDataUpdateController@viewInfo');
         });
 
         //asset/others pi entry section

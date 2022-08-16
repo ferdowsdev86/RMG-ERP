@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Commercial\Export\Salescontract;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\Buyer;
-use App\Models\Commercial\Bank;
 use App\Models\Commercial\BankAccNo;
 use App\Models\Commercial\SalesContract;
 use App\Models\Commercial\SalesContractOrder;
@@ -12,6 +11,8 @@ use App\Models\Commercial\SalesContractAmend;
 use App\Models\Merch\Country;
 use App\Models\Hr\Unit;
 use App\Models\Merch\OrderEntry;
+use App\Models\GlobalSetting\Bank;
+use App\Models\GlobalSetting\Branch;
 use Illuminate\Support\Facades\File;
 use ZipArchive;
 use App\Models\Currency;
@@ -253,7 +254,7 @@ class SalesContractController extends Controller
 						'elc_amend_date' => $request->elc_date,
 						'contract_qty' => $request->contract_qty,
 						'contract_value' => $request->contract_value,
-		        'expire_date'     => $request->exp_date,
+		                'expire_date'     => $request->exp_date,
 						'cm_sales_contract_id' => $last_id
 					]);
 					if(!empty($request->order_id)){
@@ -605,7 +606,14 @@ class SalesContractController extends Controller
         $data['total_qty'] = collect($amend)->sum('contract_qty');
         $data['total_value'] = collect($amend)->sum('contract_value');
 
-		$data['bank']=DB::table('bank')->whereNull('deleted_at')->select('bank_name','id')->get();
+
+
+		// $data['bank']=DB::table('bank')->whereNull('deleted_at')->select('bank_name','id')->get();
+
+        $data['bank'] = Bank::with('branch')->orderByDesc('id')->get();
+        $data['branch'] = Branch::get();
+
+
         $data['file']=DB::table('cm_file')->select('id','file_no')->get();
         // $data['currency_mode']=collect(currency_mode())->map(function ($value,$key) {
         //     $q=[];
@@ -961,8 +969,6 @@ class SalesContractController extends Controller
             'file' => "required",
             'supplier_bank' => "required",
             'buyer_bank' => "required",
-            // 'value' => "required",
-            // 'currency' => "required",
         ]);
 
         if($validator->fails()){
@@ -970,11 +976,12 @@ class SalesContractController extends Controller
                 $data['message'][] = $message;
             }
             return $data;
+            
         }
         DB::beginTransaction();
         try {
             DB::table('cm_sales_contract')->where('id',$request->id)
-            ->update(['file_no_id' => $request->file,'btb_bank_id' => $request->supplier_bank,'lc_open_bank_id' => $request->buyer_bank,'initial_value' => $request->value,'currency_id' => $request->currency]);
+            ->update(['supplier_bank_branch' => $request->supplier_bank_branch,'buyer_bank_branch' => $request->buyer_bank_branch,'file_no_id' => $request->file,'btb_bank_id' => $request->buyer_bank,'lc_open_bank_id' => $request->supplier_bank,'initial_value' => $request->value,'currency_id' => $request->currency]);
 
             $this->logFileWrite("Sales Contract bank info Save", $request->id);
 
@@ -989,6 +996,12 @@ class SalesContractController extends Controller
             return response($data);
         }
 
+    }
+
+   
+    public function branch($id)
+    {
+      return $data['value'] = Branch::where('bank_id',$id)->get();
     }
     public function download($id){
         $salesContractFiles=DB::table('mr_file')->where('subject_type','sales_contract')->where('subject_id',$id)->get();

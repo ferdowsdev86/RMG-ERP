@@ -404,6 +404,86 @@ class ChalanController extends Controller
         }
     }
 
+
+       //View form
+       public function viewForm($id){
+        try {
+            $data=[];
+            $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
+
+
+            $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
+            $data['import_child'] = DB::table('mbmcomm.import_child')->select('inv_no', 'inv_date', 'pi_no', 'shipped_qty AS f_qty', 'value', 'pi_unit_price AS u_price')->where('import_id',$id)->get()->toArray();
+
+
+            $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
+            $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+            $data['document_type']=document_type();
+            $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
+            $data['importCode']= $data['import_master']->imp_code;
+            $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
+            $data['currencyList']= Currency::get();
+            $data['uomList']= DB::table('uom')->get();
+            $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
+            ->select('btb.*','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
+            ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+            ->join('cm_file as f','btb.file_id','=','f.id')
+            ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+            ->leftJoin('bank as b','btb.bank_id','=','b.id')
+            ->where('btb.id', $data['import_master']->btb_master_id)
+            ->orderByDesc('btb.id')
+            ->get();
+            // master ids
+            $master_ids=$data['btb_list']->pluck('id') ?? [];
+            $pi_quantities = DB::table('mbmcomm.btb_child_pi as btb_pi')
+            ->whereIn('btb_pi.btb_master_id',$master_ids)
+            ->join('cm_pi_master as pi','btb_pi.cm_pi_master_id','pi.id')
+            ->select('btb_pi.btb_master_id',
+            DB::raw('SUM(pi.total_pi_qty) as pi_qty')
+            )
+            ->groupBy('btb_pi.btb_master_id')
+            ->get();
+            $btb_child=collect(DB::table('mbmcomm.btb_child')->whereIn('btb_master_id',$master_ids)->get());
+            collect($data['btb_list'])->map(function ($q,$k)  use($btb_child, $pi_quantities) {
+                $q->total_pi_qty = $pi_quantities->where('btb_master_id',$q->id)->first()->pi_qty ?? 0;
+                $q->insurance_cover_no="";
+                $numItems = count($btb_child->where('btb_master_id',$q->id));
+                $i = 0;
+                foreach($btb_child->where('btb_master_id',$q->id) as $btb_child_item){
+                    $q->insurance_cover_no .=$btb_child_item->marine_cover_no;
+                    if(++$i != $numItems) {
+                        $q->insurance_cover_no .=', ';
+                    }
+
+                }
+                $q->item_name="";
+                $mr_cat_ids=explode(',',$q->mr_cat_id);
+                $q->item_ids=$mr_cat_ids;
+
+                $numItems = count($mr_cat_ids);
+                $i = 0;
+                foreach($mr_cat_ids as $key => $cat_id){
+                    if($cat_id=='1'){
+                        $q->item_name .='Fab';
+                    }else{
+                        $q->item_name .='Acc';
+                    }
+                    if(++$i != $numItems) {
+                        $q->item_name .=', ';
+                    }
+
+                }
+                return $q;
+            });
+
+            return view('commercial/import/consignment_data/consignment_data_view', compact('data'));
+        } catch (\Exception $e) {
+            $msg= $e->getMessage();
+            return redirect('commercial/import/local_chalan/list')
+                    ->with('error', $msg);
+        }
+    }
+
     public function getCatItemsConsClr($where, $groupBy){
         $categories = DB::table('mr_order_booking As mob')
                         ->Join("cm_pi_bom as cpb","mob.id" ,"cpb.mr_order_booking_id")

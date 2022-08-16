@@ -1,0 +1,1564 @@
+<template>
+    <div class="panel panel-info">
+        <div class="panel-body">
+            <input
+                type="hidden"
+                v-model="inputField.import_code"
+                autocomplete="off"
+            />
+            <div class="row">
+                <div class="col-sm-5">
+                    <div class="row">
+                        <div class="col-6 pr-1">
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.ship_mode"
+                                    :options="resultData.ship_mode"
+                                    label="shipping_mode_name"
+                                    :reduce="
+                                        (shipping_mode_name) =>
+                                            shipping_mode_name.id
+                                    "
+                                    @input="shipModeWiseBlDateNameAndField"
+                                    placeholder="Choose Ship Mode..."
+                                ></v-select>
+
+                                <label for="ship_mode"> Ship Mode 1</label>
+                            </div>
+                            <div
+                                v-if="!epz_ship_mode"
+                                class="form-group has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.country"
+                                    :options="resultData.countryList"
+                                    label="cnt_name"
+                                    :reduce="(cnt_name) => cnt_name.cnt_id"
+                                    @input="getCountryWisePortData"
+                                    placeholder="Choose Country..."
+                                ></v-select>
+
+                                <label for="country"> Country </label>
+                            </div>
+                            <div
+                                v-if="!epz_ship_mode"
+                                class="form-group has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.port"
+                                    :options="port_list"
+                                    label="port_name"
+                                    :reduce="(port_name) => port_name.id"
+                                    placeholder="Choose Port..."
+                                ></v-select>
+
+                                <label for="port"> Port </label>
+                            </div>
+                            <div
+                                v-if="!epz_ship_mode"
+                                class="form-group has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.ship_co"
+                                    :options="resultData.shipping_company"
+                                    label="short_name"
+                                    :reduce="(short_name) => short_name.id"
+                                    placeholder="Choose Ship. Co..."
+                                ></v-select>
+                                <label for="ship_co">Ship. Co.</label>
+                            </div>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.freight"
+                                    :options="['Collected', 'Prepaid']"
+                                    placeholder="Choose Freight..."
+                                ></v-select>
+
+                                <label for="freight"> Freight </label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.doc_type"
+                                    :options="resultData.document_type"
+                                    placeholder="Choose Doc Type..."
+                                ></v-select>
+
+                                <label for="doc_type">Doc Type </label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.mother_vessel"
+                                    :options="resultData.vesselList"
+                                    label="vessel_name"
+                                    :reduce="(vessel_name) => vessel_name.id"
+                                    placeholder="Choose Mother Vessel..."
+                                ></v-select>
+
+                                <label for="mother_vessel">Mother Vessel</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.mother_voyage_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="res_no">Mother voyage No.</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.mother_vessel1"
+                                    :options="resultData.vesselList"
+                                    label="vessel_name"
+                                    :reduce="(vessel_name) => vessel_name.id"
+                                    placeholder="Choose Feeder Vessel..."
+                                ></v-select>
+
+                                <label for="mother_vessel1"
+                                    >Feeder Vessel</label
+                                >
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.feeder_voyage_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="res_no">Feeder voyage No.</label>
+                            </div>
+
+                            <a
+                                type="button"
+                                class="btn btn-sm btn-primary text-white col-12"
+                                @click="dialog = true"
+                                >Container
+                                <i class="ace-icon fa fa-plus bigger-120"></i
+                            ></a>
+                        </div>
+                        <div class="col-6 pl-1">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="date"
+                                    v-model="inputField.rcv_date"
+                                    class="datepicker form-control"
+                                    id="rcv_date"
+                                    autocomplete="off"
+                                />
+                                <label for="rcv_date">Doc Rcv. Date :</label>
+                            </div>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <input
+                                    type="text"
+                                    id="doc_no"
+                                    v-model="inputField.transport_doc_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    placeholder="Enter Transport Doc No."
+                                />
+                                <label for="doc_no">Master BL#</label>
+                            </div>
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    id="doc_ref"
+                                    v-model="inputField.transport_doc_ref"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    placeholder="Enter Transport Doc Ref."
+                                />
+                                <label for="doc_ref">House BL#</label>
+                            </div>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <input
+                                    type="date"
+                                    v-model="inputField.transport_doc_date"
+                                    class="datepicker form-control"
+                                    id="doc_date"
+                                    autocomplete="off"
+                                />
+                                <label for="doc_date">{{ doc_date }}</label>
+                            </div>
+
+                            <div class="row my-0">
+                                <div class="col py-0 pr-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            v-model="inputField.weight"
+                                            class="form-control"
+                                            id="weight"
+                                            autocomplete="off"
+                                        />
+                                        <label for="weight">Weight(KG)</label>
+                                    </div>
+                                </div>
+                                <div class="col py-0 pl-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            v-model="inputField.cbm"
+                                            class="form-control"
+                                            id="cbm"
+                                            autocomplete="off"
+                                        />
+                                        <label for="cbm">CBM</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="form-group has-required has-float-label"
+                            >
+                                <input
+                                    type="number"
+                                    v-model="inputField.package"
+                                    class="form-control"
+                                    autocomplete="off"
+                                />
+                                <label for="package">Package</label>
+                            </div>
+
+                            <div v-if="Fabric_field">
+                                <div class="row my-0">
+                                    <div class="col-6 py-0 pr-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="number"
+                                                v-model="inputField.fab_qty"
+                                                class="form-control"
+                                                autocomplete="off"
+                                                @input="checkTotalQuantity"
+                                            />
+                                            <label for="fab_qty">Fab Qty</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 py-0 pl-1">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                class="select-data"
+                                                v-model="inputField.f_uom"
+                                                :options="resultData.uomList"
+                                                label="measurement_short_name"
+                                                :reduce="
+                                                    (measurement_short_name) =>
+                                                        measurement_short_name.id
+                                                "
+                                                placeholder="UOM"
+                                            ></v-select>
+
+                                            <label for="f_uom">UOM</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row my-0">
+                                    <div class="col-6 py-0 pr-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="number"
+                                                v-model="inputField.f_value"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="f_value"
+                                                >Fab Value</label
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="col-6 py-0 pl-1">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                class="select-data"
+                                                v-model="inputField.f_currency"
+                                                :options="
+                                                    resultData.currencyList
+                                                "
+                                                label="currency_name"
+                                                :reduce="
+                                                    (currency_name) =>
+                                                        currency_name.id
+                                                "
+                                                placeholder="Currency"
+                                            ></v-select>
+
+                                            <label for="f_currency"
+                                                >Currency</label
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div v-if="Accessories_field">
+                                <div class="row my-0">
+                                    <div class="col-6 py-0 pr-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="number"
+                                                v-model="inputField.acc_qty"
+                                                class="form-control"
+                                                autocomplete="off"
+                                                @input="checkTotalQuantity"
+                                            />
+                                            <label for="acc_qty">Acc Qty</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 py-0 pl-1">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                class="select-data"
+                                                v-model="inputField.acc_uom"
+                                                :options="resultData.uomList"
+                                                label="measurement_short_name"
+                                                :reduce="
+                                                    (measurement_short_name) =>
+                                                        measurement_short_name.id
+                                                "
+                                                placeholder="UOM"
+                                            ></v-select>
+
+                                            <label for="acc_uom">UOM</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row my-0">
+                                    <div class="col-6 py-0 pr-1">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="number"
+                                                v-model="inputField.acc_value"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="f_value"
+                                                >Acc Value</label
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="col-6 py-0 pl-1">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                class="select-data"
+                                                v-model="
+                                                    inputField.acc_currency
+                                                "
+                                                :options="
+                                                    resultData.currencyList
+                                                "
+                                                label="currency_name"
+                                                :reduce="
+                                                    (currency_name) =>
+                                                        currency_name.id
+                                                "
+                                                placeholder="Currency"
+                                            ></v-select>
+
+                                            <label for="f_currency"
+                                                >Currency</label
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-7">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="row">
+                                <div class="col pr-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="text"
+                                            v-model="inputField.item"
+                                            class="form-control"
+                                            autocomplete="off"
+                                            readonly="readonly"
+                                        />
+                                        <label for="item">Item</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="text"
+                                            v-model="
+                                                inputField.total_amend_amount
+                                            "
+                                            class="form-control"
+                                            autocomplete="off"
+                                            readonly="readonly"
+                                            :style="
+                                                totalQtyCheck
+                                                    ? 'background: red;'
+                                                    : ''
+                                            "
+                                        />
+                                        <label for="total_amend_amount"
+                                            >Total Qty</label
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="row">
+                                <div class="col pr-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="text"
+                                            v-model="inputField.file"
+                                            class="form-control"
+                                            autocomplete="off"
+                                            readonly="readonly"
+                                        />
+
+                                        <label for="file"> File </label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="text"
+                                            v-model="inputField.unit"
+                                            class="form-control"
+                                            autocomplete="off"
+                                            readonly="readonly"
+                                        />
+                                        <label for="unit">Unit</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="row">
+                                <div class="col pr-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="text"
+                                            v-model="inputField.supplier"
+                                            class="form-control"
+                                            autocomplete="off"
+                                            readonly="readonly"
+                                        />
+                                        <label for="supplier">Supplier</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="text"
+                                            v-model="inputField.bank"
+                                            class="form-control"
+                                            autocomplete="off"
+                                            readonly="readonly"
+                                        />
+                                        <label for="bank">Bank</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top: 0px">
+                        <div class="col-sm-4" style="padding-top: 0px">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.bbk_reference_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    readonly="readonly"
+                                />
+                                <label for="bbk_reference_no"
+                                    >BD Bank Ref.#</label
+                                >
+                            </div>
+                        </div>
+                        <div class="col-sm-4" style="padding-top: 0px">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.insurance_cover_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    readonly="readonly"
+                                />
+                                <label for="insurance_cover_no"
+                                    >Insurance Cover #</label
+                                >
+                            </div>
+                        </div>
+                        <div class="col-sm-4" style="padding-top: 0px">
+                            <div class="form-group has-float-label">
+                                <input
+                                    type="text"
+                                    v-model="inputField.total_amend_value"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    readonly="readonly"
+                                />
+                                <label for="total_amend_value"
+                                    >Total value</label
+                                >
+                            </div>
+                        </div>
+                    </div>
+                    <hr />
+                    <a
+                        type="button"
+                        class="btn btn-sm btn-outline-success"
+                        @click="addPiInfo"
+                    >
+                        <i class="ace-icon fa fa-plus bigger-120"></i> Add New
+                        PI
+                    </a>
+                    <div
+                        class="row consignment-pi-table table-responsive"
+                        style="height: 340px; width: auto"
+                    >
+                        <table
+                            class="table table-hover table-sm table-bordered"
+                            style="text-align: center"
+                        >
+                            <thead>
+                                <tr>
+                                    <th scope="col"></th>
+                                    <th scope="col">Inv. No.</th>
+                                    <th scope="col">Inv. Date</th>
+                                    <th scope="col">PI. No.</th>
+                                    <th scope="col">U. Price</th>
+                                    <th scope="col">Qty</th>
+                                    <th scope="col">Value</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr
+                                    v-for="(pi_data, index) in inputField.pi"
+                                    :key="index"
+                                >
+                                    <td>
+                                        <button
+                                            class="btn btn-xs btn-outline-danger"
+                                            @click="removePiRow(index)"
+                                        >
+                                            <i class="ace-icon fa fa-trash">
+                                            </i>
+                                        </button>
+                                    </td>
+
+                                    <td>
+                                        <a
+                                            href="#"
+                                            @click="editPiInfo(pi_data, index)"
+                                        >
+                                            {{ pi_data.inv_no }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {{ pi_data.inv_date }}
+                                    </td>
+                                    <td>
+                                        {{ pi_data.pi_no }}
+                                    </td>
+                                    <td>
+                                        {{ pi_data.u_price }}
+                                    </td>
+
+                                    <td>
+                                        {{ pi_data.f_qty }}
+                                    </td>
+
+                                    <td>
+                                        {{ pi_data.value }}
+                                    </td>
+                                </tr>
+                                <tr v-if="inputField.pi.length > 0">
+                                    <td colspan="5">Total</td>
+                                    <td
+                                        :style="
+                                            totalPiInputedQtyCheck
+                                                ? 'background: red;'
+                                                : ''
+                                        "
+                                    >
+                                        {{ totalPiQuantity }}
+                                    </td>
+                                    <td>{{ totalPiValue }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="row my-0">
+                        <div class="col-sm-12 py-0">
+                            <div
+                                class="submit-invoice invoice-save-btn pull-right"
+                            >
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-success"
+                                    @click="update"
+                                >
+                                    <i class="fa fa-save"></i> Update
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <v-app>
+            <!-- container  modal -->
+            <v-dialog v-model="dialog" persistent max-width="500px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <h6 class="font-weight-bold modal-h4 text-center">
+                            Container Information
+                        </h6>
+                    </v-card-title>
+
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group has-float-label">
+                                        <v-select
+                                            class="select-data"
+                                            v-model="inputField.fcl"
+                                            :options="[
+                                                { label: 'FCL', value: 1 },
+                                                { label: 'LCL', value: 0 },
+                                            ]"
+                                            label="label"
+                                            :reduce="(label) => label.value"
+                                            placeholder="Choose Container Type..."
+                                        ></v-select>
+
+                                        <label for="fcl">Container Type</label>
+                                    </div>
+                                </div>
+                                <div class="col-6"></div>
+                            </div>
+                            <div
+                                class="row consignment-pi-table table-responsive mt-1"
+                                style="height: 320px; width: auto"
+                            >
+                                <table
+                                    class="table table-hover table-sm table-bordered"
+                                    style="text-align: center"
+                                >
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="width: 50px">
+                                                <button
+                                                    class="btn btn-xs btn-outline-success"
+                                                    @click="addContainerRow"
+                                                >
+                                                    <i
+                                                        class="ace-icon fa fa-plus"
+                                                    ></i>
+                                                </button>
+                                            </th>
+                                            <th scope="col">Container</th>
+                                            <th scope="col">Size</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <tr
+                                            v-for="(
+                                                container_data, index
+                                            ) in inputField.container"
+                                            :key="index"
+                                        >
+                                            <td>
+                                                <button
+                                                    class="btn btn-xs btn-outline-danger"
+                                                    @click="
+                                                        removeContainerRow(
+                                                            index
+                                                        )
+                                                    "
+                                                >
+                                                    <i
+                                                        class="ace-icon fa fa-trash"
+                                                    >
+                                                    </i>
+                                                </button>
+                                            </td>
+
+                                            <td>
+                                                <input
+                                                    type="text"
+                                                    v-model="
+                                                        container_data.container_name
+                                                    "
+                                                    class="form-control"
+                                                    autocomplete="off"
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="text"
+                                                    v-model="
+                                                        container_data.container_size
+                                                    "
+                                                    class="form-control"
+                                                    autocomplete="off"
+                                                />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn
+                            color="blue darken-1"
+                            text
+                            @click="dialog = false"
+                        >
+                            Close
+                        </v-btn>
+                        <v-btn color="blue darken-1" @click="dialog = false">
+                            Done
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+            <!-- container modal -->
+            <!-- PI modal -->
+            <v-dialog v-model="pi_dialog" persistent max-width="750px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <h6 class="font-weight-bold modal-h4 text-center">
+                            {{ pi_dialog_header_title }}
+                        </h6>
+                    </v-card-title>
+
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <div class="row" style="margin-top: 0px">
+                                <div class="row" style="margin-top: 8px">
+                                    <div class="col">
+                                        <div
+                                            class="form-group has-required has-float-label"
+                                        >
+                                            <input
+                                                type="text"
+                                                v-model="pi_input.inv_no"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="inv_no">Inv. No.</label>
+                                        </div>
+
+                                        <div
+                                            class="form-group has-required has-float-label"
+                                        >
+                                            <vue-autosuggest
+                                                v-model="pi_input.pi_no"
+                                                :suggestions="filteredOptions"
+                                                @focus="focusMe"
+                                                @click="clickHandler"
+                                                @input="onInputChange"
+                                                @selected="onSelected"
+                                                :get-suggestion-value="
+                                                    getSuggestionValue
+                                                "
+                                                :input-props="{
+                                                    id: 'autosuggest__input',
+                                                    class: 'form-control',
+                                                }"
+                                            >
+                                                <div
+                                                    slot-scope="{ suggestion }"
+                                                    style="
+                                                        display: flex;
+                                                        align-items: center;
+                                                    "
+                                                >
+                                                    <div
+                                                        style="{ display: 'flex', color: 'navyblue'}"
+                                                    >
+                                                        {{
+                                                            suggestion.item
+                                                                .pi_no
+                                                        }}
+                                                    </div>
+                                                </div>
+                                            </vue-autosuggest>
+                                            <label for="pi_no">PI. No.</label>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="date"
+                                                v-model="pi_input.inv_date"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="inv_date"
+                                                >Inv. Date</label
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="number"
+                                                v-model="pi_input.u_price"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="u_price"
+                                                >Unit Price</label
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div
+                                            class="form-group has-required has-float-label"
+                                        >
+                                            <input
+                                                type="number"
+                                                v-model="pi_input.f_qty"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="f_qty">Qty</label>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group has-float-label">
+                                            <input
+                                                type="number"
+                                                v-model="pi_input.value"
+                                                class="form-control"
+                                                autocomplete="off"
+                                            />
+                                            <label for="value">Value</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    class="row consignment-pi-table table-responsive"
+                                    style="height: 220px; width: auto"
+                                >
+                                    <table
+                                        class="table table-hover table-sm table-bordered"
+                                        style="text-align: center"
+                                    >
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">DESC.</th>
+                                                <th scope="col">CONS.</th>
+                                                <th scope="col">U. PRICE</th>
+                                                <th scope="col">QTY</th>
+                                                <th scope="col">VALUE</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <tr
+                                                v-for="(
+                                                    pi_info_data, index
+                                                ) in pi_information"
+                                                :key="index"
+                                            >
+                                                <td>
+                                                    {{
+                                                        pi_info_data.stl_description
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{
+                                                        pi_info_data.construction
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{
+                                                        pi_info_data.pi_unit_price
+                                                    }}
+                                                </td>
+                                                <td>
+                                                    {{ pi_info_data.pi_qty }}
+                                                </td>
+
+                                                <td>
+                                                    {{ pi_info_data.pi_value }}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn
+                            color="blue darken-1"
+                            text
+                            @click="pi_dialog = false"
+                        >
+                            Close
+                        </v-btn>
+                        <v-btn
+                            color="blue darken-1"
+                            v-if="pi_dialog_done_btn_for_add"
+                            @click="savePiInfo"
+                        >
+                            Done
+                        </v-btn>
+                        <v-btn
+                            color="blue darken-1"
+                            v-if="pi_dialog_done_btn_for_edit"
+                            @click="updatePiInfo"
+                        >
+                            Done
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+            <!-- PI modal -->
+        </v-app>
+    </div>
+
+    <!-- /.page-content -->
+</template>
+
+<script>
+export default {
+    name: "Consignment_Data_Entry",
+    data() {
+        return {
+            epz_ship_mode: true,
+            doc_date: "B.L. Date",
+            dialog: false,
+            pi_dialog: false,
+            pi_dialog_header_title: "",
+            pi_dialog_done_btn_for_add: false,
+            pi_dialog_done_btn_for_edit: false,
+            pi_field_edit_index: false,
+            resultData: [],
+            port_list: [],
+            pi_information: [],
+            totalQtyCheck: false,
+            totalPiInputedQtyCheck: false,
+            totalPiValue: "",
+            totalPiQuantity: 0,
+            total_inputed_qty: 0,
+            inputField: {
+                import_master_id: "",
+                f_uom: "",
+                f_currency: "",
+                acc_uom: "",
+                acc_currency: "",
+                import_code: "",
+
+                ilc_nbr: "",
+                country: "",
+                port: "",
+                ship_mode: "",
+                ship_co: "",
+                freight: "",
+                doc_type: "",
+                mother_vessel1: "",
+                mother_vessel: "",
+                rcv_date: "",
+                transport_doc_no: "",
+                transport_doc_ref: "",
+                transport_doc_date: "",
+                weight: "",
+                cbm: "",
+                package: "",
+                mother_voyage_no: "",
+                feeder_voyage_no: "",
+                fab_qty: "",
+                f_value: "",
+                acc_qty: "",
+                acc_value: "",
+                fcl: "",
+                pi: [],
+                container: [],
+            },
+            pi_input: [
+                {
+                    inv_no: "",
+                    inv_date: "",
+                    pi_no: "",
+                    u_price: "",
+                    f_qty: "",
+                    value: "",
+                },
+            ],
+            query: "",
+            selected: false,
+            selected_pi_no: "",
+            suggestions: { data: [] },
+            Fabric_field: false,
+            Accessories_field: false,
+        };
+    },
+
+    props: ["data"],
+
+    mounted() {},
+    created() {
+        this.resultData = this.data;
+        this.inputField.import_code = this.resultData.importCode;
+        this.inputField.import_master_id = this.resultData.import_master.id;
+
+        this.inputField.ilc_nbr = this.resultData.import_master.btb_master_id;
+        this.setIlcWiseBtbInfo();
+        this.inputField.country =
+            this.resultData.import_master.country_id != 0
+                ? parseInt(this.resultData.import_master.country_id)
+                : "";
+        this.getCountryWisePortData();
+        this.inputField.port =
+            this.resultData.import_master.port_id != 0
+                ? this.resultData.import_master.port_id
+                : "";
+        this.inputField.ship_mode = this.resultData.import_master.ship_mode_id;
+        this.inputField.ship_co =
+            this.resultData.import_master.ship_company_id != 0
+                ? this.resultData.import_master.ship_company_id
+                : null;
+        this.inputField.freight = this.resultData.import_master.freight;
+        this.inputField.doc_type = this.resultData.import_master.doc_type;
+        this.inputField.mother_vessel1 =
+            this.resultData.import_master.vessel_id_1;
+        this.inputField.mother_vessel = this.resultData.import_master.vessel_id;
+        this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
+        this.inputField.transport_doc_no =
+            this.resultData.import_master.transp_doc_no1;
+        this.inputField.transport_doc_ref =
+            this.resultData.import_master.transp_doc_no2;
+        this.inputField.transport_doc_date =
+            this.resultData.import_master.transp_doc_date;
+        this.inputField.weight = this.resultData.import_master.weight;
+        this.inputField.cbm = this.resultData.import_master.cubic_measurement;
+        this.inputField.package = this.resultData.import_master.package;
+        this.inputField.mother_voyage_no =
+            this.resultData.import_master.mother_voyage_vessel_no;
+        this.inputField.feeder_voyage_no =
+            this.resultData.import_master.feeder_voyage_vessel_no;
+
+        this.inputField.fab_qty = this.resultData.import_master.fab_qty;
+        this.inputField.f_uom = this.resultData.import_master.fab_uom_id;
+        this.inputField.f_value = this.resultData.import_master.fab_value;
+        this.inputField.f_currency = this.resultData.import_master
+            .fab_currency_id
+            ? parseInt(this.resultData.import_master.fab_currency_id)
+            : "";
+
+        this.inputField.acc_qty = this.resultData.import_master.acc_qty;
+        this.inputField.acc_uom = this.resultData.import_master.acc_uom_id;
+
+        this.inputField.acc_value = this.resultData.import_master.acc_value;
+        this.inputField.acc_currency = this.resultData.import_master
+            .acc_currency_id
+            ? parseInt(this.resultData.import_master.acc_currency_id)
+            : "";
+        this.checkTotalQuantity();
+        this.inputField.fcl = this.resultData.import_master.fcl
+            ? parseInt(this.resultData.import_master.fcl)
+            : "";
+        this.inputField.container = this.resultData.import_child_container;
+
+        this.inputField.pi = this.resultData.import_child;
+        this.totalPiQty();
+        this.shipModeWiseBlDateNameAndField();
+    },
+    computed: {
+        filteredOptions() {
+            return [
+                {
+                    data: this.suggestions.data.filter((option) => {
+                        return (
+                            option.pi_no
+                                .toLowerCase()
+                                .indexOf(this.query.toLowerCase()) > -1
+                        );
+                    }),
+                },
+            ];
+        },
+    },
+    methods: {
+        clickHandler(item) {
+            // event fired when clicking on the input
+            if (typeof this.inputField.ilc_nbr == "undefined") {
+                $.notify("Please select ILC Nbr. First!", "error");
+            } else {
+                axios
+                    .get(
+                        "/commercial/import/local_chalan/getPiDataAtSuggestions",
+                        {
+                            params: {
+                                btb_id: this.inputField.ilc_nbr,
+                            },
+                        }
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.suggestions.data = response.data.value;
+                        } else {
+                            this.suggestions.data = [];
+                        }
+                    });
+            }
+        },
+        onSelected(item) {
+            this.pi_input.pi_no = item.item.pi_no;
+            this.getPiInformation(item.item.pi_no);
+        },
+        onInputChange(text) {
+            // event fired when the input changes
+            text = text.trim();
+            this.query = text;
+        },
+
+        getSuggestionValue(suggestion) {
+            // This is what the <input/> value is set to when you are selecting a suggestion.
+            this.selected_pi_no = suggestion.item.pi_no;
+            return suggestion.item.pi_no;
+        },
+        focusMe(e) {
+            // FocusEvent
+        },
+        addContainerRow() {
+            this.inputField.container.push({
+                container_name: "",
+                container_size: "",
+            });
+        },
+        removeContainerRow(index) {
+            var result = confirm("Want to delete?");
+            if (result) {
+                this.inputField.container.splice(index, 1);
+            }
+        },
+        addPiInfo() {
+            this.pi_input.inv_no = "";
+            this.pi_input.inv_date = "";
+            this.pi_input.pi_no = "";
+            this.pi_input.u_price = "";
+            this.pi_input.f_qty = "";
+            this.pi_input.value = "";
+            this.pi_information = [];
+            if (
+                typeof this.inputField.ilc_nbr == "undefined" ||
+                this.inputField.ilc_nbr == null ||
+                this.inputField.ilc_nbr == ""
+            ) {
+                $.notify("Please select ILC Nbr. First!", "error");
+            } else {
+                this.pi_dialog_header_title = "Add New Item for PI";
+                this.pi_dialog_done_btn_for_add = true;
+                this.pi_dialog_done_btn_for_edit = false;
+                this.pi_dialog = true;
+            }
+        },
+        editPiInfo(pi_data, index) {
+            this.pi_input.inv_no = pi_data.inv_no;
+            this.pi_input.inv_date = pi_data.inv_date;
+            this.pi_input.pi_no = pi_data.pi_no;
+            this.pi_input.u_price = pi_data.u_price;
+            this.pi_input.f_qty = pi_data.f_qty;
+            this.pi_input.value = pi_data.value;
+
+            this.pi_dialog_header_title = "Edit Item for PI";
+            this.pi_dialog_done_btn_for_add = false;
+            this.pi_dialog_done_btn_for_edit = true;
+            this.pi_field_edit_index = index;
+            this.getPiInformation(pi_data.pi_no);
+            this.pi_dialog = true;
+        },
+        savePiInfo() {
+            if (
+                this.pi_input.inv_no.trim() != "" &&
+                this.pi_input.pi_no.trim() != "" &&
+                this.pi_input.f_qty != ""
+            ) {
+                var totalQty = 0;
+                this.inputField.pi.forEach((val) => {
+                    totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+                });
+                totalQty += parseFloat(this.pi_input.f_qty);
+                if (totalQty > this.total_inputed_qty) {
+                    $.notify(
+                        "Quantity must be less than or equal total Quantity!total Qty=" +
+                            this.total_inputed_qty,
+                        "error"
+                    );
+                } else {
+                    this.inputField.pi.push({
+                        inv_no: this.pi_input.inv_no.trim(),
+                        inv_date: this.pi_input.inv_date,
+                        pi_no: this.pi_input.pi_no,
+                        f_qty: this.pi_input.f_qty,
+                        value: this.pi_input.value,
+                        u_price: this.pi_input.u_price,
+                    });
+                    this.totalPiQty();
+                    this.pi_dialog = false;
+                }
+            } else {
+                $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
+            }
+        },
+        updatePiInfo() {
+            if (
+                this.pi_input.inv_no.trim() != "" &&
+                this.pi_input.pi_no.trim() != "" &&
+                this.pi_input.f_qty != ""
+            ) {
+                var totalQty = 0;
+                var piFieldIndex = this.pi_field_edit_index;
+                this.inputField.pi.forEach(function callback(val, index) {
+                    if (index != piFieldIndex) {
+                        totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+                    }
+                });
+                totalQty += parseFloat(this.pi_input.f_qty);
+                if (totalQty > this.total_inputed_qty) {
+                    $.notify(
+                        "Quantity must be less than or equal total Quantity!total Qty=" +
+                            this.total_inputed_qty,
+                        "error"
+                    );
+                } else {
+                    this.inputField.pi[this.pi_field_edit_index].inv_no =
+                        this.pi_input.inv_no.trim();
+                    this.inputField.pi[this.pi_field_edit_index].inv_date =
+                        this.pi_input.inv_date;
+                    this.inputField.pi[this.pi_field_edit_index].pi_no =
+                        this.pi_input.pi_no;
+                    this.inputField.pi[this.pi_field_edit_index].f_qty =
+                        this.pi_input.f_qty;
+                    this.inputField.pi[this.pi_field_edit_index].value =
+                        this.pi_input.value;
+                    this.inputField.pi[this.pi_field_edit_index].u_price =
+                        this.pi_input.u_price;
+                    this.totalPiQty();
+                    this.pi_dialog = false;
+                }
+            } else {
+                $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
+            }
+        },
+        totalPiQty() {
+            var totalQty = 0;
+            var totalValue = 0;
+            this.inputField.pi.forEach((val) => {
+                totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+                totalValue += val.value ? parseFloat(val.value) : 0;
+            });
+            this.totalPiQuantity = totalQty;
+            this.totalPiValue = totalValue;
+            this.checkPiQtyAndInputedQty();
+        },
+        checkPiQtyAndInputedQty() {
+            if (
+                parseFloat(this.totalPiQuantity) >
+                parseFloat(this.total_inputed_qty)
+            ) {
+                this.totalPiInputedQtyCheck = true;
+            } else {
+                this.totalPiInputedQtyCheck = false;
+            }
+        },
+        removePiRow(index) {
+            var result = confirm("Want to delete?");
+            if (result) {
+                this.inputField.pi.splice(index, 1);
+                this.totalPiQty();
+            }
+        },
+        getPiInformation(pi_no) {
+            axios
+                .get("/commercial/import/local_chalan/getPiInformation", {
+                    params: {
+                        pi_no: pi_no,
+                    },
+                })
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.pi_information = response.data.value;
+                    } else {
+                        this.pi_information = [];
+                    }
+                });
+        },
+        getCountryWisePortData() {
+            this.inputField.port = "";
+            if (this.inputField.country) {
+                axios
+                    .get(
+                        "/commercial/import/local_chalan/getCountryWisePortData",
+                        {
+                            params: { cnt_id: this.inputField.country },
+                        }
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            if (response.data.value.length == 0) {
+                                $.notify(
+                                    "This country has no port information!",
+                                    "error"
+                                );
+                            }
+                            this.port_list = response.data.value;
+                        }
+                    });
+            }
+        },
+        setIlcWiseBtbInfo() {
+            this.Accessories_field = false;
+            this.Fabric_field = false;
+            this.inputField.bbk_reference_no = "";
+            this.inputField.insurance_cover_no = "";
+            this.inputField.supplier = "";
+            this.inputField.unit = "";
+            this.inputField.file = "";
+            this.inputField.item = "";
+            this.inputField.bank = "";
+            this.inputField.total_amend_amount = "";
+            this.inputField.total_amend_value = "";
+            this.inputField.fab_qty = "";
+            this.inputField.f_uom = "";
+            this.inputField.f_value = "";
+            this.inputField.f_currency = "";
+            this.inputField.acc_qty = "";
+            this.inputField.acc_uom = "";
+            this.inputField.acc_value = "";
+            this.inputField.acc_currency = "";
+            this.totalQtyCheck = false;
+            this.total_inputed_qty = 0;
+            this.totalPiInputedQtyCheck = false;
+            this.inputField.pi = [];
+            if (this.inputField.ilc_nbr) {
+                this.resultData.btb_list.forEach((val) => {
+                    if (val.id == this.inputField.ilc_nbr) {
+                        this.inputField.supplier = val.sup_name;
+                        this.inputField.unit = val.hr_unit_short_name;
+                        this.inputField.file = val.file_no;
+                        this.inputField.item = val.item_name;
+                        this.inputField.bank = val.bank_short_name;
+                        this.inputField.bbk_reference_no = val.bbk_reference_no;
+                        this.inputField.insurance_cover_no =
+                            val.insurance_cover_no;
+                        this.inputField.total_amend_amount = val.total_pi_qty;
+                        this.inputField.total_amend_value =
+                            val.total_amend_amount;
+                        if (val.item_ids) {
+                            val.item_ids.forEach((itemval) => {
+                                if (itemval == "1") {
+                                    this.Fabric_field = true;
+                                } else if (itemval == "2" || itemval == "3") {
+                                    this.Accessories_field = true;
+                                }
+                            });
+                        }
+                    }
+                });
+            }
+        },
+        checkTotalQuantity() {
+            var fab_qty = this.inputField.fab_qty
+                ? parseFloat(this.inputField.fab_qty)
+                : 0;
+            var acc_qty = this.inputField.acc_qty
+                ? parseFloat(this.inputField.acc_qty)
+                : 0;
+            var total_amend_amount = this.inputField.total_amend_amount
+                ? parseFloat(this.inputField.total_amend_amount)
+                : 0;
+            this.total_inputed_qty = fab_qty + acc_qty;
+            if (fab_qty + acc_qty > total_amend_amount) {
+                this.totalQtyCheck = true;
+            } else {
+                this.totalQtyCheck = false;
+            }
+            this.checkPiQtyAndInputedQty();
+        },
+        shipModeWiseBlDateNameAndField() {
+            var shipping_mode_name = "";
+            this.resultData.ship_mode.forEach((val) => {
+                if (val.id == this.inputField.ship_mode) {
+                    shipping_mode_name = val.shipping_mode_name
+                        .toLowerCase()
+                        .trim();
+                }
+            });
+            this.doc_date = "B.L. Dt";
+            this.epz_ship_mode = false;
+
+            if (shipping_mode_name == "air") {
+                this.doc_date = "Air Way B.L. Dt";
+            } else if (shipping_mode_name == "truck") {
+                this.doc_date = "Tr. Dt";
+            } else if (shipping_mode_name == "road") {
+                this.doc_date = "Road Dt";
+            } else if (shipping_mode_name == "epz") {
+                this.epz_ship_mode = true;
+                this.inputField.country = "";
+                this.inputField.port = "";
+                this.inputField.ship_co = "";
+            }
+        },
+        update() {
+            try {
+                if (this.totalQtyCheck || this.totalPiInputedQtyCheck) {
+                    $.notify(
+                        "Quantity must be less than or equal total Quantity!",
+                        "error"
+                    );
+                } else {
+                    axios
+                        .post(
+                            "/commercial/import/local_chalan/edit/" +
+                                this.inputField.import_master_id,
+                            this.inputField
+                        )
+                        .then(function (response) {
+                            if (response.data.type === "success") {
+                                setTimeout(function () {
+                                    window.location.href =
+                                        window.location.origin +
+                                        "/commercial/import/local_chalan/list";
+                                }, 500);
+                            }
+
+                            $.notify(response.data.message, response.data.type);
+                        });
+                }
+            } catch (e) {
+                console.log(e);
+            }
+        },
+    },
+};
+</script>
+<style>
+.consignment-pi-table .v-select.select-data.vs--single.vs--searchable {
+    width: 95px;
+}
+
+.select-data .vs__selected-options {
+    white-space: nowrap;
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+.consignment-pi-table {
+    padding-top: 15px;
+    padding-left: 15px;
+    padding-right: 15px;
+}
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+#autosuggest__input {
+    outline: none;
+    position: relative;
+    display: block;
+    border: 1px solid #616161;
+    padding: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+}
+
+#autosuggest__input.autosuggest__input-open {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.autosuggest__results-container {
+    position: relative;
+    width: 100%;
+}
+
+.autosuggest__results {
+    font-weight: 300;
+    margin: 0;
+    position: absolute;
+    z-index: 10000001;
+    width: 100%;
+    border: 1px solid #e0e0e0;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+    background: white;
+    padding: 0px;
+}
+
+.autosuggest__results ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.autosuggest__results .autosuggest__results-item {
+    cursor: pointer;
+    padding: 15px;
+}
+
+#autosuggest ul:nth-child(1) > .autosuggest__results_title {
+    border-top: none;
+}
+
+.autosuggest__results .autosuggest__results_title {
+    color: gray;
+    font-size: 11px;
+    margin-left: 0;
+    padding: 15px 13px 5px;
+    border-top: 1px solid lightgray;
+}
+
+.autosuggest__results .autosuggest__results-item:active,
+.autosuggest__results .autosuggest__results-item:hover,
+.autosuggest__results .autosuggest__results-item:focus,
+.autosuggest__results
+    .autosuggest__results-item.autosuggest__results-item--highlighted {
+    background-color: #f6f6f6;
+}
+.autosuggest__results ul {
+    height: 200px;
+    overflow: auto;
+}
+</style>

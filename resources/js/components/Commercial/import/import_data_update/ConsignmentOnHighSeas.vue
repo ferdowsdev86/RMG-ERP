@@ -124,12 +124,12 @@
                     <div class="form-group has-float-label">
                         <input
                             type="date"
-                            v-model="inputField.doc_date"
+                            v-model="inputField.doc_recv_date"
                             class="datepicker form-control"
-                            id="doc_date"
+                            id="doc_recv_date"
                             autocomplete="off"
                         />
-                        <label for="doc_date">Doc. Date :</label>
+                        <label for="doc_recv_date">Docoument Received Date :</label>
                     </div>
                     <div class="form-group has-float-label">
                         <input
@@ -197,14 +197,14 @@
                             v-model="inputField.orig_s_g"
                             :options="[
                                 { label: 'Original', value: 1 },
-                                { label: 'S.G.', value: 0 },
+                                { label: 'Shipping Guarantee', value: 0 },
                             ]"
                             label="label"
                             :reduce="(label) => label.value"
-                            placeholder="Choose Orig/S. G...."
+                            placeholder="Choose Orig/Shipping Guarantee..."
                         ></v-select>
 
-                        <label for="orig_s_g">Orig/S. G.</label>
+                        <label for="orig_s_g">Orig/Shipping Guarantee</label>
                     </div>
                     <div class="form-group has-float-label">
                         <input
@@ -213,7 +213,7 @@
                             class="form-control"
                             autocomplete="off"
                         />
-                        <label for="s_g">S.G.#</label>
+                        <label for="s_g">Shipping Guarantee No</label>
                     </div>
                     <div class="form-group has-float-label">
                         <input
@@ -223,7 +223,7 @@
                             id="s_g_date"
                             autocomplete="off"
                         />
-                        <label for="s_g_date">S.G. date</label>
+                        <label for="s_g_date">Shipping Guarantee date</label>
                     </div>
                 </div>
 
@@ -629,8 +629,8 @@ export default {
         this.inputField.container = this.resultData.import_child_container;
         this.Fabric_field = this.resultData.fab_item;
         this.Accessories_field = this.resultData.acc_item;
-        this.inputField.doc_date =
-            this.resultData.import_master.transp_doc_date;
+        this.inputField.doc_recv_date =
+            this.resultData.import_master.doc_recv_date;
     },
     computed: {},
     methods: {

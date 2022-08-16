@@ -39,16 +39,30 @@
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
-                                            <a
+                                          <a
                                                 type="button"
                                                 class="btn btn-sm btn-success"
                                                 style="color: white"
                                                 @click="edit(item.id)"
                                                 ><i
-                                                    class="ace-icon fa fa-pencil bigger-120"
+                                                    class="fa fa-pencil"
+                                                    
                                                 ></i>
                                                 <!--
-                                                @click="viewModal = true"
+                                                @click="viewModalUpdate = true"
+
+                                                -->
+                                            </a>
+                                            <a
+                                                type="button"
+                                                class="btn btn-sm btn-warning"
+                                                style="color: white"
+                                                @click="view(item.id)"
+                                                ><i
+                                                 class="fa fa-eye"
+                                                ></i>
+                                                <!--
+                                                @click="viewModalUpdate = true"
 
                                                 -->
                                             </a>
@@ -61,10 +75,15 @@
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
-                    <ViewModal
+                    <UpdateModal
+                        v-if="viewModalUpdate"
+                        :data="shippingInfoData"
+                        @hideModal="viewModalUpdate = false"
+                    />
+                       <ViewModal
                         v-if="viewModal"
                         :data="shippingInfoData"
-                        @hideModal="viewModal = false"
+                        @hideModalview="viewModal = false"
                     />
                 </v-app>
                 <!-- </div> -->
@@ -75,14 +94,16 @@
 </template>
 
 <script>
-import ViewModal from "./ShippingInfoEntryOrUpdateModal";
+import UpdateModal from "./ShippingInfoEntryOrUpdateModal";
+import ViewModal from "./ShippingInfoEntryOrViewModal";
 export default {
     name: "Shipping_List",
     components: {
-        ViewModal,
+        UpdateModal,ViewModal,
     },
     data() {
         return {
+            viewModalUpdate: false,
             viewModal: false,
             shippingInfoData: {},
             tableData: [],
@@ -214,6 +235,21 @@ export default {
 
     methods: {
         edit(id) {
+            let self = this;
+            try {
+                axios
+                    .get("/commercial/export/shipping_info/" + id + "/edit")
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.shippingInfoData = response.data;
+                            self.viewModalUpdate = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+          view(id) {
             let self = this;
             try {
                 axios

@@ -52,17 +52,17 @@
                 <br>
                 <div class="row">
                     <div class="col">
-                        <p class="text-uppercase line-height-1 mb-0">shipper: {{$data->hr_unit_name}} </p>
-                        <p class="text-uppercase line-height-1 mb-0">address:  {{$data->hr_unit_address}}</p>
+                        <p class="text-uppercase line-height-1 mb-0">shipper: {{$data->hr_unit_name??''}} </p>
+                        <p class="text-uppercase line-height-1 mb-0">address:  {{$data->hr_unit_address??''}}</p>
                         <br>
-                        <p class="text-uppercase line-height-1">exp no: {{$data->exp_no}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; type of commodity:&nbsp;&nbsp;{{$data->garment_description}} </p>
-                        <p class="text-uppercase line-height-1">invoice no:{{$data->invoice_no}}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  date:{{ (!empty($data->invoice_date)?(date("d-M-y",strtotime($data->invoice_date))):null) }} </p>
+                        <p class="text-uppercase line-height-1">exp no: {{$data->exp_no??''}} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; type of commodity:&nbsp;&nbsp;{{$data->garment_description??''}} </p>
+                        <p class="text-uppercase line-height-1">invoice no:{{$data->invoice_no??''}}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  date:{{ (!empty($data->invoice_date)?(date("d-M-y",strtotime($data->invoice_date))):null) }} </p>
                         
 
                         <br>
                         <br>
-                        <p class="text-uppercase line-height-1">number of packages/boxes/cartons: {{$total_cartons}} Cartons</p>
-                        <p class="text-uppercase line-height-1">total gross mass weight in kg<span>s</span> of goods to be shipped:  {{$gross_weight}} KG</p>
+                        <p class="text-uppercase line-height-1">number of packages/boxes/cartons: {{$total_cartons??''}} Cartons</p>
+                        <p class="text-uppercase line-height-1">total gross mass weight in kg<span>s</span> of goods to be shipped:  {{$gross_weight??''}} KG</p>
                         <br>
                         <br>
                         <p class="text-uppercase line-height-1 mb-0">weight taken by calibrated and certified equipment: yes/no </p>
@@ -70,7 +70,7 @@
                         <p >(By authorized company signatory) </p>
                         <br>
                         <p class="text-uppercase line-height-1 mb-0">designation: manager commercial</p>
-                        <p >I/We the undersigned, duly mandated and authorized to sign the verified Gross Mass Declaration For related to SOLAS, do confirm that the informantion mentioned in this form are correct. If the declared wieght is found incorrect or questionable, we authorize our forwarder, {{$data->forwarder_name}}, to correct/amend the weight. Moreover, I/We agree that we will be solely liable for any kind of wrong declaration of VGM and carrier/forwarder can impose penalty on us for such faulty declaration. I/We agree that Carrier is entitled to rely on the accuracy of such weights and to counter-sign or endorse it as Carrier's own certified weight, to the {{$data->vessel_name}} carrying the cargo. If there is any wrong declaration of VGM from our end, we know & agree that there will be penalty, claims or other costs resulting from any incorrect or questionable certification of the weight provided by us. We are also confirming that we have mentioned the same weight in the custom document, invoice and packing list.</p>
+                        <p >I/We the undersigned, duly mandated and authorized to sign the verified Gross Mass Declaration For related to SOLAS, do confirm that the informantion mentioned in this form are correct. If the declared wieght is found incorrect or questionable, we authorize our forwarder, {{$data->forwarder_name??''}}, to correct/amend the weight. Moreover, I/We agree that we will be solely liable for any kind of wrong declaration of VGM and carrier/forwarder can impose penalty on us for such faulty declaration. I/We agree that Carrier is entitled to rely on the accuracy of such weights and to counter-sign or endorse it as Carrier's own certified weight, to the {{$data->vessel_name??''}} carrying the cargo. If there is any wrong declaration of VGM from our end, we know & agree that there will be penalty, claims or other costs resulting from any incorrect or questionable certification of the weight provided by us. We are also confirming that we have mentioned the same weight in the custom document, invoice and packing list.</p>
                     </div>
                 </div>
 
@@ -91,9 +91,9 @@
                 <div class="row">
                     <div class="col">
                         <p>Signature:</p>
-                        <p>{{$data->hr_unit_name}}</p>
+                        <p>{{$data->hr_unit_name??''}}</p>
                         <p>National Export Trophy winner, Gold - 2007 -2008</p>
-                        <p>{{$data->hr_unit_address}} Phone: {{$data->hr_unit_telephone}}</p>
+                        <p>{{$data->hr_unit_address??''}} Phone: {{$data->hr_unit_telephone??''}}</p>
                         <p>E-mail: mbmcomm@mbmdhaka.com</p>
                     </div>
                     

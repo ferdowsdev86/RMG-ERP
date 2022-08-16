@@ -2,6 +2,7 @@
 
 namespace App\Models\Commercial;
 
+use App\Models\Hr\Unit;
 use App\Models\Commercial\CmFile;
 use Illuminate\Database\Eloquent\Model;
 
@@ -29,5 +30,10 @@ class CmFile extends Model
         //statud=0,file closed
         if($status == 1) return true;
         return false;
+    }
+
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class,'hr_unit','hr_unit_id');
     }
 }

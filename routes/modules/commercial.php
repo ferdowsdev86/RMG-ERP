@@ -37,6 +37,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::post('store', 'BTBController@store');
 		Route::post('update', 'BTBController@update');
 		Route::get('show/{id}', 'BTBController@show');
+		Route::get('odcfrom-bank/{id}', 'BTBController@original_doc_collection_from_bank');
 		Route::get('edit/{id}', 'BTBController@edit');
 		Route::delete('delete/{id}', 'BTBController@destroy');
 		Route::post('file-and-supplier-wise-pi-data', 'BTBController@file_and_supplier_wise_pi_data');

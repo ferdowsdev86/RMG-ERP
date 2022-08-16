@@ -507,5 +507,27 @@ class BTBController extends Controller
         }
         
     }
+    public function original_doc_collection_from_bank($id)
+    {
+
+        $data['status']=false;
+        $btb_master = BTBMaster::with('file','bank','supplier')->findOrFail($id);
+        $btb_master->unit = $btb_master->file->unit;
+
+        // $btb_master = DB::table('mbmcomm.btb_master as a')
+        // ->join('mr_supplier as b','a.mr_supplier_id','b.sup_id')
+        // ->where('id',$id)
+        // ->select('a.id','a.file_id','a.bank_id','a.lc_number','a.total_amend_amount','a.mr_supplier_id')
+        // ->get();
+                // dd($btb_master);
+                // dd($btb_master->file->unit);
+        if($btb_master)
+        {
+            $data['status'] = true;
+            $data['data'] = $btb_master;
+        }
+        return response()->json($data);
+        
+    }
     
 }

@@ -52649,9 +52649,18 @@ var render = function render() {
         return [_vm._v("\n                                        " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                    ")];
       }
     }, {
-      key: "item.actions",
+      key: "item.lc_contract_no",
       fn: function fn(_ref6) {
         var item = _ref6.item;
+        return [_c("td", {
+          staticClass: "text-center v-data-table__divider",
+          "class": item.buyer_status == 2 ? "bg-warning" : ""
+        }, [_vm._v("\n                                            " + _vm._s(item.lc_contract_no) + "\n                                        ")])];
+      }
+    }, {
+      key: "item.actions",
+      fn: function fn(_ref7) {
+        var item = _ref7.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {

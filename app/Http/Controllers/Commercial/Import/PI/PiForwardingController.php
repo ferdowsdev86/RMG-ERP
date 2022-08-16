@@ -292,7 +292,6 @@ class PiForwardingController extends Controller
 					'a.pi_status',
                     'b.sup_name as supplier'
 				])
-
 				->orderBy('a.id','DESC')
 				->get();
 
@@ -747,7 +746,7 @@ public function view($pi_id)
         $pi_data->sw_total_garments_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('garments_qty');
 				$pi_data->fin_total_garments_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('garments_qty');
 
-        
+
 
 				$pi_data->fab_total_booking_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('booking_qty');
 				$pi_data->sw_total_booking_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('booking_qty');

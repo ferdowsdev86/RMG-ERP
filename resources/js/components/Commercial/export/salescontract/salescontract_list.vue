@@ -154,6 +154,20 @@
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template
+                                            #item.lc_contract_no="{ item }"
+                                        >
+                                            <td
+                                                class="text-center v-data-table__divider"
+                                                :class="
+                                                    item.buyer_status == 2
+                                                        ? 'bg-warning'
+                                                        : ''
+                                                "
+                                            >
+                                                {{ item.lc_contract_no }}
+                                            </td>
+                                        </template>
+                                        <template
                                             v-slot:item.actions="{ item }"
                                         >
                                             <div class="btn-group">

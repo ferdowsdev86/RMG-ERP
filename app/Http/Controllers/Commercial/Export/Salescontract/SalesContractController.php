@@ -343,7 +343,7 @@ class SalesContractController extends Controller
                 ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'co.hr_unit_id')
                 ->leftJoin('cm_sales_contract_order AS sordr', 'co.id', '=', 'sordr.cm_sales_contract_id')
                 ->leftJoin('mr_order_entry', 'sordr.mr_order_entry_order_id', 'mr_order_entry.order_id')
-                ->where('co.buyer_status',1)
+                ->whereIn('co.buyer_status',[1, 2])
                 ->whereIn('mr_order_entry.created_by', $team)
                 ->orderBy('co.id', 'desc')
                 ->groupBy('co.id')
@@ -362,7 +362,7 @@ class SalesContractController extends Controller
                 ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'co.hr_unit_id')
                 ->leftJoin('cm_sales_contract_order AS sordr', 'co.id', '=', 'sordr.cm_sales_contract_id')
                 ->leftJoin('mr_order_entry', 'sordr.mr_order_entry_order_id', 'mr_order_entry.order_id')
-                ->where('co.buyer_status',1)
+                ->whereIn('co.buyer_status', [1, 2])
                 ->orderBy('co.id', 'desc')
                 ->groupBy('co.id')
                 ->get();

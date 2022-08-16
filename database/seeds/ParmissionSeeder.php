@@ -904,6 +904,14 @@ class ParmissionSeeder extends Seeder
                 'groups' => 'Sample',
                 'created_at' => now()->toDateTimeString(),
                 'updated_at' => now()->toDateTimeString(),
+            ],
+            [
+                'name' => 'Receiver for Return Salse Contact',
+                'guard_name' => 'web',
+                'module' => 'Commercial',
+                'groups' => 'Salse_Contact',
+                'created_at' => now()->toDateTimeString(),
+                'updated_at' => now()->toDateTimeString(),
             ]
         ];
 // store permission

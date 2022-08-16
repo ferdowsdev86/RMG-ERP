@@ -73,6 +73,43 @@
                         </div>
                         <div class="iq-card-spacial pb-0">
                             <div class="iq-sp-head">
+                                <p class="card-title">CM </p>
+                            </div>
+                            <div class="iq-sp-body pb-0">
+                                <div class="row">
+                                    <div class="offset-sm-3 col-sm-6">
+                                        <table class="table table-bordered table-hover table-head table-quick">
+                                            <thead>
+                                                <tr>
+                                                    <th>Plan</th>
+                                                    <th>Achievement</th>
+                                                    <th>Deviation</th>
+                                                    <!-- <th>%</th> -->
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td> <input type="number" v-model="fields.cm_plan" class="form-control" required  autocomplete="off" @input="calPer('cm')"> </td>
+                                                    <td>
+                                                        <input type="number" v-model="fields.cm_achive" class="form-control" required  autocomplete="off" @input="calPer('cm')">
+                                                    </td>
+                                                    <td>
+                                                        <b class="text-center">{{ fields.cm_deviation }}</b>
+                                                    </td>
+                                                    <!-- <td>
+                                                        <b class="text-center">0</b>
+                                                    </td> -->
+                                                </tr>
+                                                
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <div class="iq-card-spacial pb-0">
+                            <div class="iq-sp-head">
                                 <p class="card-title">SAH </p>
                             </div>
                             <div class="iq-sp-body pb-0">
@@ -189,6 +226,9 @@ export default {
            	prod_plan: 0,
            	prod_achive: 0,
            	prod_deviation: 0,
+            cm_plan: 0,
+            cm_achive: 0,
+            cm_deviation: 0,
            	sah_plan: 0,
            	sah_achive: 0,
            	sah_deviation: 0,
@@ -239,8 +279,8 @@ export default {
   	calPer(type){
   		let plan = this.fields[type+'_plan'];
   		let achive = this.fields[type+'_achive'];
-  		let divi = parseInt(plan) - parseInt(achive);
-  		this.fields[type+'_deviation'] = divi;
+  		let divi = parseFloat(plan) - parseFloat(achive);
+  		this.fields[type+'_deviation'] = parseFloat(divi).toFixed(2);
   	},
     generate() {
     	$('.app-loader').show();

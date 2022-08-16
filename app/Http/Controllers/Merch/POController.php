@@ -521,6 +521,7 @@ class POController extends Controller
     public function sizeBreakdown(Request $request)
     {
         $input = $request->all();
+        dd($input);
         try {
             $getPoList = PurchaseOrder::getPOListOrderIdWise($input['order_id']);
             $order = OrderEntry::orderInfoWithStyle($input['order_id']);

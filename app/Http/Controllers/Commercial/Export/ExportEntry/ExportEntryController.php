@@ -428,8 +428,8 @@ class ExportEntryController extends Controller
             ->leftJoin('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
             ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
+            ->leftJoin('mr_buyer as g','b.mr_buyer_b_id','=','g.b_id')
             ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
-            ->leftJoin('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
             ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
             ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
             ->leftJoin('mbmcomm.setup_inco_term as it','a.inco_term_id','=','it.id')
@@ -749,24 +749,56 @@ class ExportEntryController extends Controller
                     $request->exp_file->getClientOriginalName(),
                     PATHINFO_FILENAME
                 );
-
                 $extension = $request->exp_file->getClientOriginalExtension();
-                $fileNameToStore = $filename . "." .$extension;
+                $fileNameToStore = str_replace(' ', '-', $filename).'-'.date('ymdHis').".".$extension;
                 $request->exp_file->storeAs($folder,$fileNameToStore,'public');
 
-                $file_upload = CmUploadFile::updateOrCreate([
+                $export_file = CmUploadFile::where([
                     'subject_id' => $export_data->export_master_id,
                     'subject_type' => 'export_master',
                     'name' => $export_data->file_type,
-                ],[
-                    'subject_id' => $export_data->export_master_id,
-                    'subject_type' => 'export_master',
-                    'file' => $folder.'/'.$fileNameToStore,
-                    'name' => $export_data->file_type,
-                    'created_by' => auth()->user()->id
-                ]);
-                if($file_upload)
+                ])->first();
+                $old_file = '';
+                if($export_file)
                 {
+                    $old_file = $export_file->file;
+                    $export_file->update([
+                        'file' => $folder.'/'.$fileNameToStore,
+                        'name' => $export_data->file_type,
+                        'updated_by' => auth()->user()->id
+                    ]);
+                }else{
+                    $export_file = CmUploadFile::create([
+                        'subject_id' => $export_data->export_master_id,
+                        'subject_type' => 'export_master',
+                        'file' => $folder.'/'.$fileNameToStore,
+                        'name' => $export_data->file_type,
+                        'created_by' => auth()->user()->id
+                    ]);
+                }
+                if($export_file)
+                {
+                    if($old_file)
+                    {
+                        if(Storage::exists('public/'.$old_file))
+                        {
+                            Storage::disk('public')->delete($old_file);
+                        }
+                    }
+
+                    // $export_invoice_and_exchange_file_check = CmUploadFile::where([
+                    //     'subject_id' => $export_data->export_master_id,
+                    //     'subject_type' => 'export_master',
+                    // ])
+                    // ->whereIn('name',['Export Invoice','Bill Of Exchange'])
+                    // ->count();
+                    // if($export_invoice_and_exchange_file_check == 2)
+                    // {
+                    //     Export::findOrFail($export_data->export_master_id)->update([
+
+                    //     ]);
+                    // }
+
                     $data['type'] = "success";
                     $data['message'] = "File Uploaded Successfully";
                 }else{

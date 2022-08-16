@@ -1804,7 +1804,7 @@
                     class="pr-0"
                     :class="availableColumnSection === true ? 'col-md-2' : ''"
                     v-if="availableColumnSection"
-                >
+                    >
                     <div class="panel" style="height: 98%">
                         <div class="panel-body">
                             <div class="form-group mb-2 report-section-fixed">

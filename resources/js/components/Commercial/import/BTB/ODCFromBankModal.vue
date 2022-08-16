@@ -53,7 +53,7 @@
                     </div>
                     <div class="row fixed-a4-height">
                       <div class="col">
-                        <p>REf# {{item.file.file_no}}/I-/LVI</p>
+                        <p>REF# {{item.file.file_no}}/I-/LVI</p>
                         <p>Date: 18-05-2022</p>
                         <br>
                         <br>
@@ -64,10 +64,10 @@
                         <p>8,Gulshan-1, Dhaka-1212</p>
                         <br>
                         <br>
+                        <p>Dear Sir,</p>
+                        <br>
                         <p style="font-weight:600!important;">Subject: <span style="border-bottom:1px solid black !important;font-size:9pt !important;">Endorsement fo document against L/C # {{item.lc_number}}</span></p>
                         <br>
-                        <br>
-                        <p>Dear Sir,</p>
                         <br>
                         <p>Kindly endorse the following original document and deliver to us. Also note that we will accept the discrepancy arising on it.</p>
                         <br>
@@ -148,7 +148,7 @@
 
 <script>
 export default {
-  name: "CustomInfoForm",
+  name: "ODCFromBank",
   data() {
     return {
       image_src: "",      

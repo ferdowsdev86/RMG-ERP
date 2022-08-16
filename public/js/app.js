@@ -56157,6 +56157,10 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -278400,18 +278404,7 @@ var render = function () {
                                                       function (d, key) {
                                                         return _c(
                                                           "tr",
-                                                          {
-                                                            key: key,
-                                                            on: {
-                                                              click: function (
-                                                                $event
-                                                              ) {
-                                                                return _vm.showOrderPoReportModal(
-                                                                  d
-                                                                )
-                                                              },
-                                                            },
-                                                          },
+                                                          { key: key },
                                                           _vm._l(
                                                             _vm.columnSequence,
                                                             function (
@@ -278423,7 +278416,43 @@ var render = function () {
                                                                 { key: key2 },
                                                                 [
                                                                   col.name ===
-                                                                  "wash_type"
+                                                                  "order_no"
+                                                                    ? _c(
+                                                                        "p",
+                                                                        {
+                                                                          staticClass:
+                                                                            "text-primary",
+                                                                          staticStyle:
+                                                                            {
+                                                                              cursor:
+                                                                                "pointer",
+                                                                            },
+                                                                          on: {
+                                                                            click:
+                                                                              function (
+                                                                                $event
+                                                                              ) {
+                                                                                return _vm.showOrderPoReportModal(
+                                                                                  d
+                                                                                )
+                                                                              },
+                                                                          },
+                                                                        },
+                                                                        [
+                                                                          _vm._v(
+                                                                            "\n                                                    " +
+                                                                              _vm._s(
+                                                                                d[
+                                                                                  col
+                                                                                    .name
+                                                                                ]
+                                                                              ) +
+                                                                              "\n                                              "
+                                                                          ),
+                                                                        ]
+                                                                      )
+                                                                    : col.name ===
+                                                                      "wash_type"
                                                                     ? _c(
                                                                         "p",
                                                                         {
@@ -278454,20 +278483,20 @@ var render = function () {
                                                                                     .name
                                                                                 ]
                                                                               ) +
-                                                                              "\n                                            "
+                                                                              "\n                                              "
                                                                           ),
                                                                         ]
                                                                       )
                                                                     : _c("p", [
                                                                         _vm._v(
-                                                                          "\n                                                " +
+                                                                          "\n                                                  " +
                                                                             _vm._s(
                                                                               d[
                                                                                 col
                                                                                   .name
                                                                               ]
                                                                             ) +
-                                                                            "\n                                            "
+                                                                            "\n                                              "
                                                                         ),
                                                                       ]),
                                                                 ]
@@ -278806,7 +278835,7 @@ var render = function () {
                       staticStyle: { float: "left" },
                       attrs: { id: "modal-title-right" },
                     },
-                    [_vm._v("\n          Order Details Report\n        ")]
+                    [_vm._v("\n          Order PO Details Report\n        ")]
                   ),
                 ]),
                 _vm._v(" "),

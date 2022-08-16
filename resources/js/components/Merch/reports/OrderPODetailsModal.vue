@@ -27,7 +27,7 @@
             id="modal-title-right"
             class="modal-title right-modal-title text-center"
           >
-            Order Details Report
+            Order PO Details Report
           </h5>
             </div>
             <div class="col-md-4">

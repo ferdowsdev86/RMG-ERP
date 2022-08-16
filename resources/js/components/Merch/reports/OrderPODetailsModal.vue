@@ -1,0 +1,584 @@
+<template>
+  <div
+    id="right_modal_item"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="right_modal_item"
+    class="modal right fade show"
+    style="display: block"
+    aria-modal="true"
+  >
+    <div role="document" class="modal-dialog modal-lg right-modal-width">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="row w-100">
+            <div class="col-md-8">
+              <a style="float:left;"
+            data-toggle="tooltip"
+            data-dismiss="modal"
+            data-placement="top"
+            title=""
+            data-original-title="Back"
+            class="view prev_btn"
+            @click="$emit('hideModal', '')"
+            ><i class="las la-chevron-left"></i
+          ></a>
+          <h5  style="float:left;"
+            id="modal-title-right"
+            class="modal-title right-modal-title text-center"
+          >
+            Order PO Details Report
+          </h5>
+            </div>
+            <div class="col-md-4">
+              <div class="icon-input">
+                <input
+                  class="form-control float-right"
+                  style="width: 250px"
+                  type="text"
+                  v-model="searchValue"
+                  @input="setSearchBoxTextToUrlParam"
+                />
+                <i class="fa fa-search"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div id="content-result" class="modal-content-result">
+            <div class="panel">
+              <div class="panel-body pb-5" id="panel-body-section">
+                <div class="row" v-if="loader">
+                  <div class="col">
+                    <div class="panel">
+                      <div class="panel-body pt-5">
+                        <div class="pageload report-section-fixed">
+                          <div class="animationLoading">
+                            <div id="container-loader">
+                              <div id="one"></div>
+                              <div id="two"></div>
+                              <div id="three"></div>
+                            </div>
+                            <div id="four"></div>
+                            <div id="five"></div>
+                            <div id="six"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div v-else class="row">
+                  <div class="pr-0"
+                        :class="availableColumnSection === true ? 'col-md-2' : ''"
+                        v-if="availableColumnSection"
+                        >
+                        <div class="panel" style="height: 98%">
+                            <div class="panel-body">
+                                <div class="form-group mb-2 report-section-fixed">
+                                    <label for="" class="m-0 fwb"
+                                        ><h5>Available Column</h5></label
+                                    >
+                                    <hr class="mt-2" />
+                                    <div
+                                        class="custom-control custom-checkbox custom-checkbox-color-check"
+                                        v-for="column in availcolumn"
+                                        :key="column.sl"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            v-model="fields.columns"
+                                            :value="column"
+                                            :id="column.sl"
+                                            checked="checked"
+                                            class="custom-control-input bg-primary sta"
+                                            @change="availableColumnChange"
+                                        />
+                                        <label
+                                            :for="column.sl"
+                                            class="custom-control-label capitalize"
+                                            v-html="columnName(column)"
+                                        ></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                  </div>
+                  <div :class="availableColumnSection === true ? 'col-md-10' : 'col-md-12'" id="printArea">
+                    <div class="row">
+                      <div class="col-md-3">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-success hidden-print mr-3"
+                          @click="
+                              availableColumnSection =
+                                  !availableColumnSection
+                          "
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title=""
+                          data-original-title="Available Column"
+                          
+                      >
+                          <i :class="!availableColumnSection ? 'las la-bars' : 'las la-times'"></i>
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary hidden-print mr-3"
+                        @click="printReport"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Print Report"
+                        
+                      >
+                        <i class="las la-print"></i>
+                      </button>
+
+                      <a
+                        :href="urldata"
+                        target="_blank"
+                        class="btn btn-sm btn-info hidden-print"
+                        id="excel"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Excel Download"
+                        
+                        ><i class="fa fa-file-excel-o"></i
+                      ></a>
+
+                      </div>
+                      <div class="col-md-6 text-center">
+                        <h5 class="font-weight-bold">Order {{ order_data.order_no }} PO Details Report</h5>
+                      </div>
+                      <div class="col-md-3"></div>
+
+                      <div class="col-md-12">
+                        <table class="table table-borderless">
+                          <tr>
+                            <td style="text-align: left;">
+                              <b>Total Order Qty: </b> {{ fields.order_qty }}
+                            </td>
+                            <td style="text-align: center;">
+                              <b>Total PO Qty: </b> {{ total_po_qty }}
+                            </td>
+                            <td style="text-align: center;">
+                              <b>Total CM: </b> {{ total_cm > 0 ? parseFloat(total_cm).toFixed(4) :'0' }}
+                            </td>
+                            <td style="text-align: center;">
+                              <b>Total Wash: </b> {{ total_wash > 0 ? parseFloat(total_wash).toFixed(4) : '0' }}
+                            </td>
+                            <td style="text-align: center;">
+                              <b>Total Fob: </b> {{ total_fob > 0 ? parseFloat(total_fob).toFixed(4) : '0' }}
+                            </td>
+                          </tr>
+                        </table>
+                      </div>
+
+
+                      <div class="col-md-12" style="width:100%;">
+                         <div class="report-section-fixed" style="width:100%;">
+                                <table  class="table table-bordered table-hover table-head"
+                                    style=" width: 100%;border: 0 !important; margin-bottom: 0;font-size: 14px;text-align: left;" border="1" cellpadding="5">
+                                    <thead>
+                                        <tr>
+                                            <th
+                                                v-for="(
+                                                    col, key
+                                                ) in columnSequence"
+                                                :key="key"
+                                                class="capitalize cursor-pointer text-center"
+                                                @click="sortBy(col.name)"
+                                            >
+                                                <span
+                                                    v-html="columnName(col)"
+                                                ></span>
+                                                <span class="dataTables_filter">
+                                                    <i
+                                                        :class="
+                                                            sort.field ===
+                                                                col.name &&
+                                                            sort.desc
+                                                                ? 'las la-sort-amount-down'
+                                                                : 'las la-sort-amount-up'
+                                                        "
+                                                    ></i>
+                                                </span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(d, key) in sortedData" :key="key" @click="showOrderPoReportModal(d)">
+                                            <td v-for="(col, key2) in columnSequence" :key="key2">
+                                               
+                                                <p v-if="col.name === 'wash_type'" @click="washTypeData(d)" style="cursor:pointer;" class="text-success">
+                                                    {{ d[col.name] }}
+                                                </p>
+                                                <p v-else>
+                                                    {{ d[col.name] }}
+                                                </p>
+                                            </td>
+                                        </tr>
+                                        <tr v-if="resultData.length === 0">
+                                            <td
+                                                :colspan="fields.columns.length"
+                                            >
+                                                <p class="text-center">
+                                                    No Data Found!
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+     <div id="splTrack-modal" v-if="washTypeModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+            <div role="document" class="modal-dialog modal-lg" style="width: 500px;
+                margin: 50px auto;
+                left: 0;">
+                <div class="modal-content" style="height: auto !important;">
+                    <div class="modal-header">
+                        <h4 class="modal-title text-primary">{{ washTypeModalTitle }}</h4>
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="padding: 0px;">
+                            <div class="container">
+                                <table class="table table-bordered mt-3">
+                                    <tbody>
+                                        <tr v-for="(wash,i) in washType" :key="i" style="cursor:pointer;">
+                                            <td>{{ wash.name }}</td>
+                                            <td>
+                                                <ol style="margin: 0;padding: 0 15px;">
+                                                    <li v-for="(w,k) in wash.types" :key="k">{{ w }}</li>
+                                                </ol>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid #d7dbda;padding: 10px 30px;text-align: right;">
+                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="washTypeModal = false">Close</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+      </div>
+
+      
+  </div>
+</template>
+
+<script>
+import moment from "moment";
+export default {
+  name: "OrderPODetailsModal",
+  props: ["order_data"],
+  data() {
+    return {
+      base_url: window.location.origin,
+      loader: true,
+      availableColumnSection: false,
+      washTypeModal: false,
+      washTypeModalTitle: false,
+      poDetailsModal: false,
+      resultData: [],
+      getData: [],
+      sort: {
+        field: "",
+        format: "text",
+        desc: false,
+      },
+      searchValue: "",
+      fields: {
+        order_no: "",
+        order_qty:"",
+        unit:"",
+        style:"",
+        buyer:"",
+        brand:"",
+        ex_factory_date:"",
+        excel: "",
+        columns: []
+      },
+      urldata: "",
+      po_data:{},
+      total_po_qty:0,
+      total_cm:0,
+      total_wash:0,
+      total_fob:0,
+      availcolumn:[
+        { sl: 1, name: "unit" },
+        { sl: 2, name: "order_no" },
+        { sl: 3, name: "buyer" },
+        { sl: 4, name: "brand" },
+        { sl: 5, name: "buyer_style" },
+        { sl: 6, name: "po_no" },
+        { sl: 7, name: "country" },
+        { sl: 8, name: "po_qty" },
+        { sl: 9, name: "color_name" },
+        { sl: 10, name: "color_qty" },
+        { sl: 11, name: "final_inspection_date" },
+        { sl: 12, name: "po_ex_fty" },
+        { sl: 13, name: "tod" },
+        { sl: 14, name: "cm" },
+        { sl: 15, name: "wash" },
+        { sl: 16, name: "wash_type" },
+        { sl: 17, name: "fob" },
+        { sl: 18, name: "smv" },
+        ]
+    };
+  },
+  computed: {
+    columnSequence() {
+        $(".app-loader").hide();
+        return _.orderBy(this.fields.columns, "sl", "asc");
+    },
+    sortedData: function () {
+      let self = this;
+      let field = self.sort.field;
+      $(".app-loader").hide();
+      this.$nextTick(() => {
+        $('[data-toggle="tooltip"]').tooltip();
+      });
+      try {
+        let resultArray = $.map(self.resultData, function (value, index) {
+          return [value];
+        });
+        if (this.searchValue != "" && this.searchValue) {
+          console.log(this.searchValue);
+          resultArray = resultArray.filter((item) => {
+            return (
+              item.order_no
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) ||
+              item.brand
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) ||
+                item.buyer
+                  ?.toLowerCase()
+                  .includes(
+                      this.searchValue.toLowerCase().trim()) ||
+              item.style
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim())
+            );
+          });
+        }
+        $(".app-loader").hide();
+        let total_po_qty = 0;
+        let total_cm = 0;
+        let total_wash = 0;
+        let total_fob = 0;
+        Object.values(resultArray).forEach((item) => {
+            total_po_qty += item.po_qty ? parseFloat(item.po_qty) : 0;
+            total_cm += item.cm ? parseFloat(item.cm) : 0;
+            total_wash += item.wsh ? parseFloat(item.wsh) : 0;
+            total_fob += item.fob ? parseFloat(item.fob) : 0;
+        });
+        this.total_po_qty = total_po_qty;
+        this.total_cm = total_cm;
+        this.total_wash = total_wash;
+        this.total_fob = total_fob;
+        return resultArray.sort((a, b) => {
+          let modifier = 1;
+          if (self.sort.desc) modifier = -1;
+          if (self.sort.format === "digit") {
+            if (self.sort.desc) {
+              return a[field] - b[field];
+            } else {
+              return b[field] - a[field];
+            }
+          } else {
+            if (a[field] < b[field]) return -1 * modifier;
+            if (a[field] > b[field]) return 1 * modifier;
+            return 0;
+          }
+        });
+      } catch (error) {
+        console.log(error);
+      }
+    },
+  },
+  methods: {
+    sortBy: function (field) {
+            $(".app-loader").show();
+
+              if (
+                  [
+                    "year",
+                    "order_qty",
+                    "cm",
+                    "total_fob",
+                    "po_quantity",
+                    "total_po",
+                  ].includes(field)
+              ) {
+                  this.sort.format = "digit";
+              } else {
+                  this.sort.format = "text";
+              }
+            
+            if (field == this.sort.field) {
+                this.sort.desc = !this.sort.desc;
+            } else {
+                this.sort.field = field;
+                this.sort.desc = true;
+            }
+        },
+    columnName(text) {
+            return text.name.replace(/(?:_)/g, " ");
+        },
+    report_preview() {
+      let self = this;
+      self.loader = true;
+      axios
+        .get("builder/capacity_utilization_order_po_details_report_data", {
+          params: self.fields,
+        })
+        .then((response) => {
+          self.resultData = [];
+          if (response.data.type === "success") {
+            setTimeout(function () {
+              self.getData = response.data;
+              self.resultData = response.data.data;
+              self.loader = false;
+              // self.dataCount = self.dataLimit;
+              self.availableColumnChange();
+              console.log(response.data.input.columns);
+              this.fields.columns = response.data.input.columns;
+              $(".app-loader").hide();
+            }, 1000);
+          } else {
+            $.notify(response.data.message, response.data.type);
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    },
+    availableColumnChange() {
+        $(".app-loader").show();
+        let self = this;
+        var query = $.param(self.fields);
+        self.urldata =
+            "/merch/reports/builder/capacity_utilization_order_po_details_report_data?" +
+            query +
+            "&global_search=" +
+            encodeURIComponent(this.searchValue) +
+            "&excel=download";
+    },
+    download_excel() {
+      this.fields.excel = "download";
+      // this.report_preview();
+      let self = this;
+      var query = $.param(self.fields);
+      self.urldata =
+        "/merch/reports/builder/capacity_utilization_order_po_details_report_data?" +
+        query;
+    },
+    printReport() {
+      var base_url = window.location.origin;
+      // console.log(base_url + "/assets/css/your.css");
+      var print = new SimplePrint({
+        styles: [
+          base_url + "/assets/css/bootstrap-5-2-0.css",
+          base_url + "/assets/css/print/merch/order-details-report.css",
+        ],
+      });
+      print.render(document.getElementById("printArea"));
+    },
+    setSearchBoxTextToUrlParam() {
+      this.fields.excel = "download";
+      // this.report_preview();
+      let self = this;
+      var query = $.param(self.fields);
+      self.urldata =
+        "/merch/reports/builder/capacity_utilization_order_po_details_report_data?" +
+        query +
+        "&global_search=" +
+        encodeURIComponent(this.searchValue);
+    },
+    washTypeData(wash)
+        {
+            if(wash.wash_type_data.length)
+            {
+                this.washTypeModalTitle =`${wash.buyer_style}, ${wash.order_no}, ${wash.po_no} Wash Type`;
+                this.washType = [];
+                this.washType = wash.wash_type_data;
+                this.washTypeModal = true;
+            }
+        },
+    showOrderPoReportModal(order){
+        console.log(order);
+        this.order_data = order;
+        this.orderPoListModal = true;
+    },
+  },
+  created() {
+    this.fields.order_no = this.order_data.order_no;
+    this.fields.order_qty = this.order_data.order_qty;
+    this.fields.unit = this.order_data.unit;
+    this.fields.style = this.order_data.style;
+    this.fields.buyer = this.order_data.buyer;
+    this.fields.brand = this.order_data.brand;
+    this.fields.ex_factory_date = this.order_data.ex_factory_date;
+    this.fields.columns = this.availcolumn;
+    this.report_preview();
+    this.fields.excel = "download";
+    this.urldata =
+      "/merch/reports/builder/capacity_utilization_order_po_details_report_data?" +
+      $.param(this.fields);
+  },
+};
+</script>
+
+<style scoped>
+.modal-header {
+  position: sticky;
+  top: 0;
+  background-color: inherit;
+  z-index: 1055;
+}
+
+.icon-input {
+  margin-bottom: 10px;
+  position: relative;
+  top: 0px;
+  /* left: 574px; */
+}
+.icon-input i {
+  position: absolute;
+  top: 0;
+  right: 0px;
+  width: 30px;
+  height: 35px;
+  background: #0796a5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 0 6px 6px 0;
+  color: white;
+}
+.available-column{
+    position: absolute;
+  right: 0px;
+  top: 69px;
+  z-index: 999;
+  border: 1px solid #dee2e6;
+  background: white;
+  height: 100%;
+}
+</style>

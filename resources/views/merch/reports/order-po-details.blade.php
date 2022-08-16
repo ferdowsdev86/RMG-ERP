@@ -1,0 +1,73 @@
+<div class="panel">
+    <div class="panel-body">
+        <div id="report_section" class="report_section">
+            <div class="top_summery_section">
+                <div class="page-header">
+
+                    <table style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1">
+
+                        <tr>
+                            <td colspan="17" style="margin:4px 10px; font-weight: bold; text-align: center; "><h4 style="text-transform: capitalize;">Order {{ $order_no }} PO Details Report</h4> </td>
+                        </tr>
+                        <tr>
+ 
+                            <td colspan="3" style="text-align: left;"><b>Total Order Qty: </b> {{ $order_qty > 0 ? number_format($order_qty,4,'.','') : '0' }}</td>
+                            <td colspan="3" style="text-align: center;"><b>Total PO Qty: </b> {{ $total_po_qty > 0 ? number_format($total_po_qty,4,'.','') : '0' }}</td>
+                            <td colspan="3" style="text-align: center;"><b>Total CM: </b> {{ $total_cm > 0 ? number_format($total_cm,4,'.','') : '0' }}</td>
+                            <td colspan="3" style="text-align: center;"><b>Total Wash: </b> {{ $total_wash > 0 ? number_format($total_wash,4,'.','') : '0' }}</td>
+                            <td colspan="3" style="text-align: right;"><b>Total Fob: </b> {{ $total_fob > 0 ? number_format($total_fob,4,'.','') : '0'}}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="content_list_section">
+                <table class="table table-bordered table-hover table-head" style="width:100%;border:1px solid #ccc;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+                    <thead style="font-weight: bold; font-size:14px; text-align: center;">
+                        <tr>
+
+                            <th style="border:1px solid #ccc !important;">SL</th>
+                            
+                            @foreach($input['columns'] as $col)
+                                @if($col['name'] != 'wash_type')
+                                <th style="border:1px solid #ccc !important;">{{ ucwords(str_replace('_',' ',$col['name'])) }}</th>
+                                @endif
+                            @endforeach
+                            @foreach ($wash_columns as $value)
+                            <th style="border:1px solid #ccc !important;">{{ ucwords(str_replace('_',' ',$value)) }}</th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @php $i = 0; @endphp
+                        @if(count($data) > 0)
+                            @foreach($data as $d)
+                                <?php //dd($d); ?>
+                                <tr>
+                                    <td style="border:1px solid #ccc !important;"> {{ ++$i }} </td>
+                                    @foreach($input['columns'] as $col)
+                                        @if($col['name'] != 'wash_type')
+                                        <td style="border:1px solid #ccc !important;">
+                                            @php
+                                                $cols = $col['name'];
+                                            @endphp
+                                            {{ $d->$cols }}
+                                        </td>
+                                        @endif
+                                    @endforeach    
+                                
+                                    @foreach ($wash_columns as $value)
+                                        <td style="border:1px solid #ccc !important;">
+                                        @if(isset($d->wash_type_data[$value]))
+                                            {{ $d->wash_type_data[$value] }}
+                                        @endif
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        @endif
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -143,6 +143,13 @@
                                     </div>
                                     <div class="col-md-12">
                                         <div class="form-group has-required has-float-label">
+                                            <v-select v-model="fields.is_approval" :options="is_approval" id="is_approval" label="value" :reduce="item=>item.key" placeholder="Select Please"></v-select>
+                                            <label for="is_approval" >Is Approval?</label>
+                                            <small v-if="errors.is_approval" class="text-danger">{{ errors.is_approval[0] }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group has-required has-float-label">
                                             <v-select v-model="fields.is_transaction" :options="is_transaction" id="is_transaction" label="value" :reduce="item=>item.key" placeholder="Select Please"></v-select>
                                             <label for="is_transaction" >Is Transactional?</label>
                                             <small v-if="errors.is_transaction" class="text-danger">{{ errors.is_transaction[0] }}</small>
@@ -216,7 +223,8 @@ export default {
             items:[],
             sub_categories:[],
             errors:{},
-            is_transaction:[{key:1,value:'Yes'},{key:2,value:'No'}]
+            is_transaction:[{key:1,value:'Yes'},{key:2,value:'No'}],
+            is_approval:[{key:1,value:'Yes'},{key:2,value:'No'}]
         };
     },
    props: ["attributes"],
@@ -292,6 +300,7 @@ export default {
                 name:'', 
                 description:'',
                 is_transaction:2,
+                is_approval:2,
                 dependencies:[],
                 department:''
             };
@@ -307,6 +316,7 @@ export default {
                 name:'', 
                 description:'',
                 is_transaction:2,
+                is_approval:2,
                 dependencies:[],
                 department:''
             };
@@ -316,6 +326,7 @@ export default {
             this.fields.name= data.name;
             this.fields.description= data.description;
             this.fields.is_transaction= parseInt(data.is_transaction);
+            this.fields.is_approval= parseInt(data.is_approval);
             this.fields.dependencies = data.dependencies;
             this.fields.department = data.department;
             this.fields.index = k;
@@ -335,6 +346,7 @@ export default {
                         this.filteredData[k].description = response.data.value.description;
                         this.filteredData[k].dependencies = response.data.value.dependencies;
                         this.filteredData[k].is_transaction = response.data.value.is_transaction;
+                        this.filteredData[k].is_approval = response.data.value.is_approval;
                         this.filteredData[k].department = response.data.value.department;
                         this.dialog = false;
                         this.item_list();

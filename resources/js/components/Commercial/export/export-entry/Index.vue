@@ -905,7 +905,7 @@ export default {
                 old_file_delete:false,
             },
             upload_file:"",
-            export_file_types:['Export Invoice','Bill Of Exchange','Shipping Order']
+            export_file_types:['Export Invoice','Bill Of Exchange','Shipping Order','Bill Of Lading']
         };
     },
     props: ['attributes'],

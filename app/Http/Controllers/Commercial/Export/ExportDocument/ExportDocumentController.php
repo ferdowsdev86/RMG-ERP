@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Commercial\Export\ExportDocument;
 
+use PDF;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -293,99 +294,45 @@ class ExportDocumentController extends Controller
 
     public function verifiedGrossMassDownload($id)
     {
-        dd($id);
-        $data['type'] = 'error';
-        try {
-            $data['export'] = DB::table('mbmcomm.export_master as a')
+
+        
+            $data = DB::table('mbmcomm.export_master as a')
                 ->join('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
                 ->join('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
-                ->join('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
+                ->join('mbmcomm.setup_vessel_name as d','a.mother_vessel_id','=','d.id')
                 ->join('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
-                ->join('buyer_addresses as f','a.buyer_address_id','=','f.id')
-                ->join('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
-                ->join('mr_country as h','f.country_id','=','h.cnt_id')
-                ->join('mr_port as j','a.mr_port_id','=','j.id')
                 ->select(
                     'a.cm_sales_contract_id',
                     'a.invoice_no',
                     'a.invoice_date',
                     'a.exp_no',
-                    'a.exp_date',
-                    'a.shipping_bill_no',
-                    'a.shipping_bill_date',
                     'a.garment_description',
                     'a.fcr_no',
                     'a.voyage',
-                    'a.notify_party_id',
+                    'a.forwarder_name',
                     'a.ship_mode_id',
-                    'b.lc_contract_no',
-                    'b.contract_issue_date',
                     'c.hr_unit_name',
                     'c.hr_unit_address',
+                    'c.hr_unit_telephone',
                     'd.vessel_name',
                     'e.ship_company_name',
-                    'g.b_name',
-                    'h.cnt_name',
-                    'f.road',
-                    'f.city',
-                    'f.zip',
-                    'f.address',
-                    'j.port_name',
+                    
                     )
                 ->where('a.id', $id)
                 ->first();
-            $notify_id = explode(",",$data['export']->notify_party_id);
 
-            $notify_party = DB::table('mr_buyer_notify_parties as a')
-            ->join('mr_buyer as b','a.mr_buyer_id','=','b.b_id')
-                ->join('mr_country as c','a.country_id','=','c.cnt_id')
-                ->select(
-                    'a.name',
-                    'a.contact_no',
-                    'a.address',
-                    'b.b_name',
-                    'c.cnt_name'
-                    )
-                ->whereIn('id',$notify_id)
-                ->get();
-            $data['export']->notify_party = $notify_party;
-
-            $export_po = DB::table('mbmcomm.export_child_po_info as a')
-                ->join('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
-                ->join('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
-                ->join('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
-                ->join('mbmcomm.garment_hs_code as e','a.hs_code_id','=','e.id')
+                $export_po = DB::table('mbmcomm.export_child_po_info as a')
                 ->select(
                     'a.cartons',
-                    'a.po_qty',
-                    'a.net_net_weight',
-                    'a.cbm',
-                    'c.stl_no as material',
-                    'd.po_no',
-                    'e.hs_code',
+                    'a.gross_weight'
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
-
-
-            $hs_code = collect($export_po)
-					->pluck('hs_code')
-					->unique()
-					->toArray();
-            if(count($hs_code)>1){
-                $data['export']->hs_code  = $hs_code = implode(", ",$hs_code);
-            }else{
-                $data['export']->hs_code  = $hs_code = implode("",$hs_code);
-            }
-            
-            
-            $data['export']->po_info = $export_po;
+                $total_cartons = collect($export_po)->sum('cartons');
+                $gross_weight = collect($export_po)->sum('gross_weight');
         
-            $data['type'] = 'success';  
-            return response()->json($data);
-        } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
-            return response($data);
-        }
+            // return view('commercial.export.export_document.verified_gross_mass', compact('data','total_cartons','gross_weight'));
+            return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
+        
     }
 }

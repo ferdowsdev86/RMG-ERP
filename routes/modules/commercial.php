@@ -111,7 +111,8 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/sales_contract/sales_contract_download/{id}', 'Commercial\Export\Salescontract\SalesContractController@download');
 
     Route::post('commercial/export/sales_contract/insert_bank_and_file_data/', 'Commercial\Export\Salescontract\SalesContractController@insert_bank_and_file_data');
-	Route::post('commercial/export/sales_contract/sales_contract_update', 'Commercial\Export\Salescontract\SalesContractController@salesUpdate');
+    Route::post('commercial/export/sales_contract/return_to_merch/', 'Commercial\Export\Salescontract\SalesContractController@returnToMerch');
+    Route::post('commercial/export/sales_contract/sales_contract_update', 'Commercial\Export\Salescontract\SalesContractController@salesUpdate');
 
 	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
 	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
@@ -147,7 +148,7 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::resource('/', 'ExportDocumentController');
 			Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
 			Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
-			
+
 
 
         });

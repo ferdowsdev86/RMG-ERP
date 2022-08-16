@@ -771,6 +771,7 @@ Route::post('merch/reports/builder/tna_traffic_light_report_data', 'Merch\Report
 Route::post('merch/reports/builder/store-tna-action-data', 'Merch\Reports\ReportBuilderController@store_tna_action_data');
 Route::post('merch/reports/builder/get_dependent_data', 'Merch\Reports\ReportBuilderController@getDependentDataList');
 Route::get('merch/reports/builder/capacity_utilization_order_details_report_data', 'Merch\Reports\ReportBuilderController@capacity_utilization_order_details_report_data');
+Route::get('merch/reports/builder/capacity_utilization_order_po_details_report_data', 'Merch\Reports\ReportBuilderController@capacity_utilization_order_po_details_report_data');
 //Query
 Route::group(['prefix' => 'merch/query/','namespace' => 'Merch\Query'], function(){
 

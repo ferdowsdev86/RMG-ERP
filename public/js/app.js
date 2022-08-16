@@ -18147,7 +18147,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         old_file_delete: false
       },
       upload_file: "",
-      export_file_types: ['Export Invoice', 'Bill Of Exchange', 'Shipping Order']
+      export_file_types: ['Export Invoice', 'Bill Of Exchange', 'Shipping Order', 'Bill Of Lading']
     };
   },
   props: ['attributes'],
@@ -18742,81 +18742,6 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -21250,6 +21175,93 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "SalesContract",
   data: function data() {
@@ -21258,6 +21270,11 @@ __webpack_require__.r(__webpack_exports__);
       filterBuyer: "",
       dialogDelete: false,
       dialog: false,
+      selectedIndex: "",
+      inputField: {
+        comment: "",
+        selected_sales_contact_id: null
+      },
       fields: {
         name: "",
         symbol: ""
@@ -21322,7 +21339,7 @@ __webpack_require__.r(__webpack_exports__);
         text: "Actions",
         value: "actions",
         align: "center",
-        width: "130px",
+        // width: "130px",
         sortable: false,
         divider: true
       }],
@@ -21364,6 +21381,35 @@ __webpack_require__.r(__webpack_exports__);
     },
     filterBuyerData: function filterBuyerData(item) {
       return item.b_name.toLowerCase().includes(this.filterBuyer.toLowerCase());
+    },
+    returnModal: function returnModal(sales_contact_id, index) {
+      this.selectedIndex = index;
+      this.inputField.selected_sales_contact_id = sales_contact_id;
+
+      if (confirm("Are you sure?")) {
+        this.dialog = true;
+      }
+    },
+    returnToMerch: function returnToMerch() {
+      var _this = this;
+
+      if ("return", this.inputField.comment.trim() == "") {
+        $.notify("Provide a valid Reason", "error");
+      } else {
+        try {
+          axios.post("/commercial/export/sales_contract/return_to_merch", this.inputField).then(function (response) {
+            $.notify(response.data.message, response.data.type);
+
+            if (response.data.type == "success") {
+              _this.tableData.splice(_this.selectedIndex, 1);
+
+              _this.dialog = false;
+            }
+          });
+        } catch (e) {
+          console.log(e);
+        }
+      }
     }
   }
 });
@@ -55816,6 +55862,650 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _OrderPODetailsModal__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./OrderPODetailsModal */ "./resources/js/components/Merch/reports/OrderPODetailsModal.vue");
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "OrderDetailsModal",
+  components: {
+    OrderPODetailsModal: _OrderPODetailsModal__WEBPACK_IMPORTED_MODULE_1__["default"]
+  },
+  props: ["serach_params"],
+  data: function data() {
+    return {
+      base_url: window.location.origin,
+      loader: true,
+      availableColumnSection: false,
+      washTypeModal: false,
+      washTypeModalTitle: false,
+      orderPoListModal: false,
+      resultData: [],
+      getData: [],
+      sort: {
+        field: "",
+        format: "text",
+        desc: false
+      },
+      searchValue: "",
+      fields: {
+        buyer: [],
+        unit: "",
+        month_year: "",
+        excel: "",
+        columns: []
+      },
+      urldata: "",
+      order_data: {},
+      total_order_qty: 0,
+      total_cm: 0,
+      total_wash: 0,
+      total_fob: 0,
+      availcolumn: [{
+        sl: 1,
+        name: "unit"
+      }, {
+        sl: 2,
+        name: "order_no"
+      }, {
+        sl: 3,
+        name: "file_no"
+      }, {
+        sl: 4,
+        name: "month"
+      }, {
+        sl: 5,
+        name: "year"
+      }, {
+        sl: 6,
+        name: "buyer"
+      }, {
+        sl: 7,
+        name: "brand"
+      }, {
+        sl: 8,
+        name: "style"
+      }, {
+        sl: 9,
+        name: "season"
+      }, {
+        sl: 10,
+        name: "order_qty"
+      }, {
+        sl: 11,
+        name: "pcd_date"
+      }, {
+        sl: 12,
+        name: "ex_factory_date"
+      }, {
+        sl: 13,
+        name: "smv"
+      }, {
+        sl: 14,
+        name: "cm"
+      }, {
+        sl: 15,
+        name: "wash_cm"
+      }, {
+        sl: 16,
+        name: "wash_type"
+      }, {
+        sl: 17,
+        name: "total_fob"
+      }, {
+        sl: 18,
+        name: "sah"
+      }]
+    };
+  },
+  computed: {
+    columnSequence: function columnSequence() {
+      $(".app-loader").hide();
+      return _.orderBy(this.fields.columns, "sl", "asc");
+    },
+    sortedData: function sortedData() {
+      var _this = this;
+
+      var self = this;
+      var field = self.sort.field;
+      $(".app-loader").hide();
+      this.$nextTick(function () {
+        $('[data-toggle="tooltip"]').tooltip();
+      });
+
+      try {
+        var resultArray = $.map(self.resultData, function (value, index) {
+          return [value];
+        });
+
+        if (this.searchValue != "" && this.searchValue) {
+          console.log(this.searchValue);
+          resultArray = resultArray.filter(function (item) {
+            var _item$order_no, _item$brand, _item$buyer, _item$style;
+
+            return ((_item$order_no = item.order_no) === null || _item$order_no === void 0 ? void 0 : _item$order_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$brand = item.brand) === null || _item$brand === void 0 ? void 0 : _item$brand.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$buyer = item.buyer) === null || _item$buyer === void 0 ? void 0 : _item$buyer.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$style = item.style) === null || _item$style === void 0 ? void 0 : _item$style.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+          });
+        }
+
+        $(".app-loader").hide();
+        var total_order_qty = 0;
+        var total_cm = 0;
+        var total_wash = 0;
+        var total_fob = 0;
+        Object.values(resultArray).forEach(function (item) {
+          total_order_qty += item.order_qty ? parseFloat(item.order_qty) : 0;
+          total_cm += item.cm ? parseFloat(item.cm) : 0;
+          total_wash += item.wash ? parseFloat(item.wash) : 0;
+          total_fob += item.total_fob ? parseFloat(item.total_fob) : 0;
+        });
+        this.total_order_qty = total_order_qty;
+        this.total_cm = total_cm;
+        this.total_wash = total_wash;
+        this.total_fob = total_fob;
+        return resultArray.sort(function (a, b) {
+          var modifier = 1;
+          if (self.sort.desc) modifier = -1;
+
+          if (self.sort.format === "digit") {
+            if (self.sort.desc) {
+              return a[field] - b[field];
+            } else {
+              return b[field] - a[field];
+            }
+          } else {
+            if (a[field] < b[field]) return -1 * modifier;
+            if (a[field] > b[field]) return 1 * modifier;
+            return 0;
+          }
+        });
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  },
+  methods: {
+    sortBy: function sortBy(field) {
+      $(".app-loader").show();
+
+      if (["year", "order_qty", "pcd_date", "ex_factory_date", "smv", "cm", "wash_cm", "total_fob", "sah"].includes(field)) {
+        this.sort.format = "digit";
+      } else {
+        this.sort.format = "text";
+      }
+
+      if (field == this.sort.field) {
+        this.sort.desc = !this.sort.desc;
+      } else {
+        this.sort.field = field;
+        this.sort.desc = true;
+      }
+    },
+    columnName: function columnName(text) {
+      return text.name.replace(/(?:_)/g, " ");
+    },
+    report_preview: function report_preview() {
+      var self = this;
+      self.loader = true;
+      axios.get("builder/capacity_utilization_order_details_report_data", {
+        params: self.fields
+      }).then(function (response) {
+        self.resultData = [];
+
+        if (response.data.type === "success") {
+          setTimeout(function () {
+            self.getData = response.data;
+            self.resultData = response.data.report;
+            self.loader = false; // self.dataCount = self.dataLimit;
+
+            self.availableColumnChange();
+            this.fields.columns = response.data.input.columns;
+            $(".app-loader").hide();
+          }, 1000);
+        } else {
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    },
+    availableColumnChange: function availableColumnChange() {
+      $(".app-loader").show();
+      var self = this;
+      var query = $.param(self.fields);
+      self.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + query + "&global_search=" + encodeURIComponent(this.searchValue) + "&excel=download";
+    },
+    download_excel: function download_excel() {
+      this.fields.excel = "download"; // this.report_preview();
+
+      var self = this;
+      var query = $.param(self.fields);
+      self.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + query;
+    },
+    printReport: function printReport() {
+      var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
+
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/merch/order-details-report.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    },
+    setSearchBoxTextToUrlParam: function setSearchBoxTextToUrlParam() {
+      this.fields.excel = "download"; // this.report_preview();
+
+      var self = this;
+      var query = $.param(self.fields);
+      self.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + query + "&global_search=" + encodeURIComponent(this.searchValue);
+    },
+    washTypeData: function washTypeData(wash) {
+      if (wash.wash_type_data.length) {
+        this.washTypeModalTitle = "".concat(wash.style, ", ").concat(wash.order_no, " Wash Type");
+        this.washType = [];
+        this.washType = wash.wash_type_data;
+        this.washTypeModal = true;
+      }
+    },
+    showOrderPoReportModal: function showOrderPoReportModal(order) {
+      this.order_data = order;
+      this.orderPoListModal = true;
+    }
+  },
+  created: function created() {
+    this.fields.buyer = this.serach_params.buyer;
+    this.fields.unit = this.serach_params.unit;
+    this.fields.month_year = this.serach_params.month_year;
+    this.fields.columns = this.availcolumn;
+    this.report_preview();
+    this.fields.excel = "download";
+    this.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + $.param(this.fields);
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=script&lang=js&":
+/*!********************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=script&lang=js& ***!
+  \********************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -56021,13 +56711,16 @@ __webpack_require__.r(__webpack_exports__);
 //
 
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "OrderDetailsModal",
-  props: ["serach_params"],
+  name: "OrderPODetailsModal",
+  props: ["order_data"],
   data: function data() {
     return {
       base_url: window.location.origin,
       loader: true,
       availableColumnSection: false,
+      washTypeModal: false,
+      washTypeModalTitle: false,
+      poDetailsModal: false,
       resultData: [],
       getData: [],
       sort: {
@@ -56037,15 +56730,84 @@ __webpack_require__.r(__webpack_exports__);
       },
       searchValue: "",
       fields: {
-        buyer: [],
+        order_no: "",
+        order_qty: "",
         unit: "",
-        month_year: "",
-        excel: ""
+        style: "",
+        buyer: "",
+        brand: "",
+        ex_factory_date: "",
+        excel: "",
+        columns: []
       },
-      urldata: ""
+      urldata: "",
+      po_data: {},
+      total_po_qty: 0,
+      total_cm: 0,
+      total_wash: 0,
+      total_fob: 0,
+      availcolumn: [{
+        sl: 1,
+        name: "unit"
+      }, {
+        sl: 2,
+        name: "order_no"
+      }, {
+        sl: 3,
+        name: "buyer"
+      }, {
+        sl: 4,
+        name: "brand"
+      }, {
+        sl: 5,
+        name: "buyer_style"
+      }, {
+        sl: 6,
+        name: "po_no"
+      }, {
+        sl: 7,
+        name: "country"
+      }, {
+        sl: 8,
+        name: "po_qty"
+      }, {
+        sl: 9,
+        name: "color_name"
+      }, {
+        sl: 10,
+        name: "color_qty"
+      }, {
+        sl: 11,
+        name: "final_inspection_date"
+      }, {
+        sl: 12,
+        name: "po_ex_fty"
+      }, {
+        sl: 13,
+        name: "tod"
+      }, {
+        sl: 14,
+        name: "cm"
+      }, {
+        sl: 15,
+        name: "wash"
+      }, {
+        sl: 16,
+        name: "wash_type"
+      }, {
+        sl: 17,
+        name: "fob"
+      }, {
+        sl: 18,
+        name: "smv"
+      }]
     };
   },
   computed: {
+    columnSequence: function columnSequence() {
+      $(".app-loader").hide();
+      return _.orderBy(this.fields.columns, "sl", "asc");
+    },
     sortedData: function sortedData() {
       var _this = this;
 
@@ -56071,6 +56833,20 @@ __webpack_require__.r(__webpack_exports__);
         }
 
         $(".app-loader").hide();
+        var total_po_qty = 0;
+        var total_cm = 0;
+        var total_wash = 0;
+        var total_fob = 0;
+        Object.values(resultArray).forEach(function (item) {
+          total_po_qty += item.po_qty ? parseFloat(item.po_qty) : 0;
+          total_cm += item.cm ? parseFloat(item.cm) : 0;
+          total_wash += item.wsh ? parseFloat(item.wsh) : 0;
+          total_fob += item.fob ? parseFloat(item.fob) : 0;
+        });
+        this.total_po_qty = total_po_qty;
+        this.total_cm = total_cm;
+        this.total_wash = total_wash;
+        this.total_fob = total_fob;
         return resultArray.sort(function (a, b) {
           var modifier = 1;
           if (self.sort.desc) modifier = -1;
@@ -56093,10 +56869,29 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
+    sortBy: function sortBy(field) {
+      $(".app-loader").show();
+
+      if (["year", "order_qty", "cm", "total_fob", "po_quantity", "total_po"].includes(field)) {
+        this.sort.format = "digit";
+      } else {
+        this.sort.format = "text";
+      }
+
+      if (field == this.sort.field) {
+        this.sort.desc = !this.sort.desc;
+      } else {
+        this.sort.field = field;
+        this.sort.desc = true;
+      }
+    },
+    columnName: function columnName(text) {
+      return text.name.replace(/(?:_)/g, " ");
+    },
     report_preview: function report_preview() {
       var self = this;
       self.loader = true;
-      axios.get("builder/capacity_utilization_order_details_report_data", {
+      axios.get("builder/capacity_utilization_order_po_details_report_data", {
         params: self.fields
       }).then(function (response) {
         self.resultData = [];
@@ -56104,9 +56899,12 @@ __webpack_require__.r(__webpack_exports__);
         if (response.data.type === "success") {
           setTimeout(function () {
             self.getData = response.data;
-            self.resultData = response.data.report;
+            self.resultData = response.data.data;
             self.loader = false; // self.dataCount = self.dataLimit;
 
+            self.availableColumnChange();
+            console.log(response.data.input.columns);
+            this.fields.columns = response.data.input.columns;
             $(".app-loader").hide();
           }, 1000);
         } else {
@@ -56116,19 +56914,24 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
+    availableColumnChange: function availableColumnChange() {
+      $(".app-loader").show();
+      var self = this;
+      var query = $.param(self.fields);
+      self.urldata = "/merch/reports/builder/capacity_utilization_order_po_details_report_data?" + query + "&global_search=" + encodeURIComponent(this.searchValue) + "&excel=download";
+    },
     download_excel: function download_excel() {
       this.fields.excel = "download"; // this.report_preview();
 
       var self = this;
       var query = $.param(self.fields);
-      self.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + query;
+      self.urldata = "/merch/reports/builder/capacity_utilization_order_po_details_report_data?" + query;
     },
     printReport: function printReport() {
       var base_url = window.location.origin; // console.log(base_url + "/assets/css/your.css");
 
       var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css" // base_url + "/assets/css/print/store/stock.css",
-        ]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/merch/order-details-report.css"]
       });
       print.render(document.getElementById("printArea"));
     },
@@ -56137,16 +56940,34 @@ __webpack_require__.r(__webpack_exports__);
 
       var self = this;
       var query = $.param(self.fields);
-      self.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + query + "&global_search=" + encodeURIComponent(this.searchValue);
+      self.urldata = "/merch/reports/builder/capacity_utilization_order_po_details_report_data?" + query + "&global_search=" + encodeURIComponent(this.searchValue);
+    },
+    washTypeData: function washTypeData(wash) {
+      if (wash.wash_type_data.length) {
+        this.washTypeModalTitle = "".concat(wash.buyer_style, ", ").concat(wash.order_no, ", ").concat(wash.po_no, " Wash Type");
+        this.washType = [];
+        this.washType = wash.wash_type_data;
+        this.washTypeModal = true;
+      }
+    },
+    showOrderPoReportModal: function showOrderPoReportModal(order) {
+      console.log(order);
+      this.order_data = order;
+      this.orderPoListModal = true;
     }
   },
   created: function created() {
-    this.fields.buyer = this.serach_params.buyer;
-    this.fields.unit = this.serach_params.unit;
-    this.fields.month_year = this.serach_params.month_year;
+    this.fields.order_no = this.order_data.order_no;
+    this.fields.order_qty = this.order_data.order_qty;
+    this.fields.unit = this.order_data.unit;
+    this.fields.style = this.order_data.style;
+    this.fields.buyer = this.order_data.buyer;
+    this.fields.brand = this.order_data.brand;
+    this.fields.ex_factory_date = this.order_data.ex_factory_date;
+    this.fields.columns = this.availcolumn;
     this.report_preview();
     this.fields.excel = "download";
-    this.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + $.param(this.fields);
+    this.urldata = "/merch/reports/builder/capacity_utilization_order_po_details_report_data?" + $.param(this.fields);
   }
 });
 
@@ -67755,6 +68576,43 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "DailyProductionCreate",
   data: function data() {
@@ -67767,6 +68625,9 @@ __webpack_require__.r(__webpack_exports__);
         prod_plan: 0,
         prod_achive: 0,
         prod_deviation: 0,
+        cm_plan: 0,
+        cm_achive: 0,
+        cm_deviation: 0,
         sah_plan: 0,
         sah_achive: 0,
         sah_deviation: 0,
@@ -67818,8 +68679,8 @@ __webpack_require__.r(__webpack_exports__);
     calPer: function calPer(type) {
       var plan = this.fields[type + '_plan'];
       var achive = this.fields[type + '_achive'];
-      var divi = parseInt(plan) - parseInt(achive);
-      this.fields[type + '_deviation'] = divi;
+      var divi = parseFloat(plan) - parseFloat(achive);
+      this.fields[type + '_deviation'] = parseFloat(divi).toFixed(2);
     },
     generate: function generate() {
       $('.app-loader').show();
@@ -68260,6 +69121,1137 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "DailyProductionCreate",
   data: function data() {
@@ -68267,6 +70259,8 @@ __webpack_require__.r(__webpack_exports__);
       base_url: window.location.origin,
       errors: [],
       loader: true,
+      loaderDetails: false,
+      loaderWait: false,
       fields: {
         current_date: '',
         report_date: '',
@@ -68350,6 +70344,7 @@ __webpack_require__.r(__webpack_exports__);
       var data = this.resultData;
       this.summary.worker = parseInt(this.column.MBM ? data.MBM.worker : 0) + parseInt(this.column.CEIL ? data.CEIL.worker : 0) + parseInt(this.column.AQL ? data.AQL.worker : 0);
       this.summary.staff_mana = parseInt(this.column.MBM ? data.MBM.staff_mana : 0) + parseInt(this.column.CEIL ? data.CEIL.staff_mana : 0) + parseInt(this.column.AQL ? data.AQL.staff_mana : 0);
+      this.summary.working_hour = parseInt(this.column.MBM ? data.MBM.working_hour : 0) + parseInt(this.column.CEIL ? data.CEIL.working_hour : 0) + parseInt(this.column.AQL ? data.AQL.working_hour : 0);
       this.summary.total = parseInt(this.column.MBM ? data.MBM.total : 0) + parseInt(this.column.CEIL ? data.CEIL.total : 0) + parseInt(this.column.AQL ? data.AQL.total : 0);
       var avgOt = parseFloat(this.column.MBM ? data.MBM.avgOtHour : 0) + parseFloat(this.column.CEIL ? data.CEIL.avgOtHour : 0) + parseFloat(this.column.AQL ? data.AQL.avgOtHour : 0);
       this.summary.avgOtHour = parseFloat(avgOt / totalcol).toFixed(2);
@@ -68358,6 +70353,7 @@ __webpack_require__.r(__webpack_exports__);
       var absent = parseFloat(this.column.MBM ? data.MBM.absentPer : 0) + parseFloat(this.column.CEIL ? data.CEIL.absentPer : 0) + parseFloat(this.column.AQL ? data.AQL.absentPer : 0);
       this.summary.absentPer = parseFloat(absent / totalcol).toFixed(2);
       this.typeWiseSummary('prod', 'positive');
+      this.typeWiseSummary('cm', 'positive');
       this.typeWiseSummary('sah', 'positive');
       this.typeWiseSummary('eff', 'positive');
       this.typeWiseSummary('hour', 'negative'); // ship
@@ -68365,7 +70361,9 @@ __webpack_require__.r(__webpack_exports__);
       this.summary.ship_pcs = parseInt(this.column.MBM ? data.ship.MBM.daily_pcs : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.daily_pcs : 0) + parseInt(this.column.AQL ? data.ship.AQL.daily_pcs : 0);
       this.summary.cumulative_ship_pcs = parseInt(this.column.MBM ? data.ship.MBM.cumulative_pcs : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.cumulative_pcs : 0) + parseInt(this.column.AQL ? data.ship.AQL.cumulative_pcs : 0);
       this.summary.ship_value = parseInt(this.column.MBM ? data.ship.MBM.daily_value : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.daily_value : 0) + parseInt(this.column.AQL ? data.ship.AQL.daily_value : 0);
-      this.summary.cumulative_ship_value = parseInt(this.column.MBM ? data.ship.MBM.cumulative_value : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.cumulative_value : 0) + parseInt(this.column.AQL ? data.ship.AQL.cumulative_value : 0); // recruit
+      this.summary.cumulative_ship_value = parseInt(this.column.MBM ? data.ship.MBM.cumulative_value : 0) + parseInt(this.column.CEIL ? data.ship.CEIL.cumulative_value : 0) + parseInt(this.column.AQL ? data.ship.AQL.cumulative_value : 0);
+      this.summary['ship_plan'] = parseInt(this.column.MBM ? data.prodSta.MBM['ship_plan'] : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL['ship_plan'] : 0) + parseInt(this.column.AQL ? data.prodSta.AQL['ship_plan'] : 0);
+      this.summary['cumulative_' + 'ship_plan'] = parseInt(this.column.MBM ? data.prodSta.MBM['cumulative_' + 'ship_plan'] : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL['cumulative_' + 'ship_plan'] : 0) + parseInt(this.column.AQL ? data.prodSta.AQL['cumulative_' + 'ship_plan'] : 0); // recruit
 
       this.summary.requirement = parseInt(this.column.MBM ? data.prodSta.MBM.requirement : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL.requirement : 0) + parseInt(this.column.AQL ? data.prodSta.AQL.requirement : 0);
       this.summary.cumulative_requirement = parseInt(this.column.MBM ? data.prodSta.MBM.cumulative_requirement : 0) + parseInt(this.column.CEIL ? data.prodSta.CEIL.cumulative_requirement : 0) + parseInt(this.column.AQL ? data.prodSta.AQL.cumulative_requirement : 0); // lefty
@@ -68388,6 +70386,9 @@ __webpack_require__.r(__webpack_exports__);
         this.summary['cumulative_' + cat + '_divi'] = this.summary['cumulative_' + cat + '_plan'] - this.summary['cumulative_' + cat + '_achive'];
       }
     },
+    differenceValue: function differenceValue(val1, val2) {
+      return parseFloat(val1 - val2);
+    },
     excelDownload: function excelDownload() {
       var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#result-data").html());
       location.href = url;
@@ -68400,6 +70401,16 @@ __webpack_require__.r(__webpack_exports__);
         base_url + "/assets/css/production.css"]
       });
       print.render(document.getElementById("result-data"));
+    },
+    loadDetails: function loadDetails() {
+      var _this2 = this;
+
+      this.loaderWait = true; // setTimeout(() => this.loaderDetails = true, 3000);
+
+      setTimeout(function () {
+        _this2.loaderWait = false;
+        _this2.loaderDetails = true;
+      }, 3000);
     }
   },
   mounted: function mounted() {
@@ -101082,7 +103093,26 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\r\n  left: 574px;\n}\n.icon-input i[data-v-3c4701c4] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-3c4701c4] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-3c4701c4] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\r\n  /* left: 574px; */\n}\n.icon-input i[data-v-3c4701c4] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\n.available-column[data-v-3c4701c4]{\r\n    position: absolute;\r\n  left: 0px;\r\n  top: 69px;\r\n  z-index: 999;\r\n  border: 1px solid #dee2e6;\r\n  background: white;\r\n  height: 100%;\n}\n.sticky-heading[data-v-3c4701c4]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:0;\r\n    z-index: 999;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css&":
+/*!***************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css& ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-4d2b005d] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-4d2b005d] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\r\n  /* left: 574px; */\n}\n.icon-input i[data-v-4d2b005d] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\n.available-column[data-v-4d2b005d]{\r\n    position: absolute;\r\n  right: 0px;\r\n  top: 69px;\r\n  z-index: 999;\r\n  border: 1px solid #dee2e6;\r\n  background: white;\r\n  height: 100%;\n}\r\n", ""]);
 
 // exports
 
@@ -101330,6 +103360,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.form-control[data-v-c3148634]{\r\n    height: 40px !important;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&":
+/*!**************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& ***!
+  \**************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.fixed_making[data-v-78fdde89]{\n    height: calc(100vh - 305px);\n    overflow: auto;\n}\n.auto_fixed_ma[data-v-78fdde89]{\n    position: -webkit-sticky;\n    position: sticky;\n    top: 36px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.auto_fixed_sec[data-v-78fdde89]{\n    position: -webkit-sticky;\n    position: sticky;\n    top: 67px;\n    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);\n    color: #000;\n    z-index: 1;\n    border-bottom: 1px solid #ccc;\n}\n.td-fields-text[data-v-78fdde89]{\n    padding: 3px 4px !important;\n}\n.table-customization[data-v-78fdde89]{\n    color: #fff;\n    background: linear-gradient(to right,#089bab 0,#0db5c8 100%);\n    padding: 8px;\n}\n.red-bold[data-v-78fdde89]{\n    color: red;\n    font-weight: bold;\n}\ntable.table-head th[data-v-78fdde89] {\n    top: -1px;\n}\n.table-info b[data-v-78fdde89]{\n    font-weight: 700;\n    color: #535353;\n}\n", ""]);
 
 // exports
 
@@ -160124,6 +162173,36 @@ if(false) {}
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css&":
+/*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css& ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/Report.vue?vue&type=style&index=0&id=0c6d8adf&scoped=true&lang=css&":
 /*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/Report.vue?vue&type=style&index=0&id=0c6d8adf&scoped=true&lang=css& ***!
@@ -160507,6 +162586,36 @@ options.transform = transform
 options.insertInto = undefined;
 
 var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&":
+/*!******************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& ***!
+  \******************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
 
 if(content.locals) module.exports = content.locals;
 
@@ -189076,15 +191185,17 @@ var render = function () {
                                           ]),
                                           _c("br"),
                                           _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(
-                                              _vm._s(_vm.item.address) +
-                                                ", " +
-                                                _vm._s(_vm.item.city) +
-                                                " - " +
-                                                _vm._s(_vm.item.zip)
-                                            ),
-                                          ]),
+                                          _vm.item.address
+                                            ? _c("b", [
+                                                _vm._v(
+                                                  _vm._s(_vm.item.address) +
+                                                    ", " +
+                                                    _vm._s(_vm.item.city) +
+                                                    " - " +
+                                                    _vm._s(_vm.item.zip)
+                                                ),
+                                              ])
+                                            : _vm._e(),
                                           _c("br"),
                                           _vm._v(" "),
                                           _c("b", [
@@ -189166,15 +191277,17 @@ var render = function () {
                                           ]),
                                           _c("br"),
                                           _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(
-                                              _vm._s(_vm.item.address) +
-                                                ", " +
-                                                _vm._s(_vm.item.city) +
-                                                " - " +
-                                                _vm._s(_vm.item.zip)
-                                            ),
-                                          ]),
+                                          _vm.item.address
+                                            ? _c("b", [
+                                                _vm._v(
+                                                  _vm._s(_vm.item.address) +
+                                                    ", " +
+                                                    _vm._s(_vm.item.city) +
+                                                    " - " +
+                                                    _vm._s(_vm.item.zip)
+                                                ),
+                                              ])
+                                            : _vm._e(),
                                           _c("br"),
                                           _vm._v(" "),
                                           _c("b", [
@@ -189379,15 +191492,17 @@ var render = function () {
                                           ]),
                                           _c("br"),
                                           _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(
-                                              _vm._s(_vm.item.address) +
-                                                ", " +
-                                                _vm._s(_vm.item.city) +
-                                                " - " +
-                                                _vm._s(_vm.item.zip)
-                                            ),
-                                          ]),
+                                          _vm.item.address
+                                            ? _c("b", [
+                                                _vm._v(
+                                                  _vm._s(_vm.item.address) +
+                                                    ", " +
+                                                    _vm._s(_vm.item.city) +
+                                                    " - " +
+                                                    _vm._s(_vm.item.zip)
+                                                ),
+                                              ])
+                                            : _vm._e(),
                                           _c("br"),
                                           _vm._v(" "),
                                           _c("b", [
@@ -189489,15 +191604,17 @@ var render = function () {
                                           ]),
                                           _c("br"),
                                           _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(
-                                              _vm._s(_vm.item.address) +
-                                                ", " +
-                                                _vm._s(_vm.item.city) +
-                                                " - " +
-                                                _vm._s(_vm.item.zip)
-                                            ),
-                                          ]),
+                                          _vm.item.address
+                                            ? _c("b", [
+                                                _vm._v(
+                                                  _vm._s(_vm.item.address) +
+                                                    ", " +
+                                                    _vm._s(_vm.item.city) +
+                                                    " - " +
+                                                    _vm._s(_vm.item.zip)
+                                                ),
+                                              ])
+                                            : _vm._e(),
                                           _c("br"),
                                           _vm._v(" "),
                                           _c("b", [
@@ -194179,69 +196296,144 @@ var render = function () {
                                   fn: function (ref) {
                                     var item = ref.item
                                     return [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs btn-warning text-white article-update",
-                                          attrs: {
-                                            href:
-                                              "/commercial/export/sales_contract/sales_contract_view/" +
-                                              item.id,
-                                            type: "button",
-                                          },
-                                        },
-                                        [
-                                          _c("i", {
+                                      _c("div", { staticClass: "btn-group" }, [
+                                        _c(
+                                          "a",
+                                          {
                                             staticClass:
-                                              "ace-icon fa fa-eye bigger-120",
-                                          }),
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs btn-primary text-white article-update",
-                                          attrs: {
-                                            href:
-                                              "/commercial/export/sales_contract/sales_contract_edit/" +
-                                              item.id,
-                                            type: "button",
+                                              "action-btn dropdown-toggle",
+                                            attrs: {
+                                              type: "button",
+                                              "data-toggle": "dropdown",
+                                              "aria-haspopup": "true",
+                                              "aria-expanded": "false",
+                                              title: "Action",
+                                            },
                                           },
-                                        },
-                                        [
-                                          _c("i", {
-                                            staticClass:
-                                              "ace-icon fa fa-pencil bigger-120",
-                                          }),
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs text-white article-update",
-                                          class: item.file_exists
-                                            ? "btn-success"
-                                            : "btn-secondary",
-                                          attrs: {
-                                            href: item.file_exists
-                                              ? "/commercial/export/sales_contract/sales_contract_download/" +
-                                                item.id
-                                              : "#",
-                                            type: "button",
-                                          },
-                                        },
-                                        [
-                                          _c("i", {
-                                            staticClass:
-                                              "ace-icon fa fa-download bigger-120",
-                                          }),
-                                        ]
-                                      ),
+                                          [
+                                            _c("i", {
+                                              staticClass:
+                                                "las la-cog action-icon-group",
+                                            }),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "div",
+                                          { staticClass: "dropdown-menu" },
+                                          [
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                attrs: {
+                                                  href:
+                                                    "/commercial/export/sales_contract/sales_contract_view/" +
+                                                    item.id,
+                                                  type: "button",
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "ace-icon fa fa-eye bigger-120",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [_vm._v("View")]
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                attrs: {
+                                                  href:
+                                                    "/commercial/export/sales_contract/sales_contract_edit/" +
+                                                    item.id,
+                                                  type: "button",
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "text-warning fa fa-pencil bigger-120",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [_vm._v("Edit")]
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                attrs: {
+                                                  href: item.file_exists
+                                                    ? "/commercial/export/sales_contract/sales_contract_download/" +
+                                                      item.id
+                                                    : "#",
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass: "fa fa-download",
+                                                  class: item.file_exists
+                                                    ? "text-success"
+                                                    : "text-muted",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [_vm._v("Download")]
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                on: {
+                                                  click: function ($event) {
+                                                    _vm.returnModal(
+                                                      item.id,
+                                                      _vm.tableData.indexOf(
+                                                        item
+                                                      )
+                                                    )
+                                                  },
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "fa fa-arrow-circle-left",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [_vm._v("Return")]
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]),
                                     ]
                                   },
                                 },
@@ -194251,6 +196443,123 @@ var render = function () {
                           1
                         ),
                       ]),
+                    ],
+                    1
+                  ),
+                ],
+                1
+              ),
+              _vm._v(" "),
+              _c(
+                "v-dialog",
+                {
+                  attrs: { persistent: "", "max-width": "500px" },
+                  model: {
+                    value: _vm.dialog,
+                    callback: function ($$v) {
+                      _vm.dialog = $$v
+                    },
+                    expression: "dialog",
+                  },
+                },
+                [
+                  _c(
+                    "v-card",
+                    [
+                      _c(
+                        "v-card-title",
+                        { staticClass: "modal-card-title" },
+                        [
+                          _c("h6", [_vm._v("Return to Merchandiser")]),
+                          _vm._v(" "),
+                          _c("v-spacer"),
+                          _vm._v(" "),
+                          _c(
+                            "button",
+                            {
+                              staticClass: "close",
+                              attrs: { type: "button" },
+                              on: {
+                                click: function ($event) {
+                                  _vm.dialog = false
+                                },
+                              },
+                            },
+                            [_c("i", { staticClass: "fa fa-times" })]
+                          ),
+                        ],
+                        1
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "v-card-text",
+                        { staticClass: "card-padding" },
+                        [
+                          _c("v-container", [
+                            _c(
+                              "div",
+                              {
+                                staticClass:
+                                  "form-group has-required has-float-label",
+                              },
+                              [
+                                _c("textarea", {
+                                  directives: [
+                                    {
+                                      name: "model",
+                                      rawName: "v-model",
+                                      value: _vm.inputField.comment,
+                                      expression: "inputField.comment",
+                                    },
+                                  ],
+                                  staticClass: "form-control",
+                                  attrs: { rows: "3", autocomplete: "off" },
+                                  domProps: { value: _vm.inputField.comment },
+                                  on: {
+                                    input: function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.inputField,
+                                        "comment",
+                                        $event.target.value
+                                      )
+                                    },
+                                  },
+                                }),
+                                _vm._v(" "),
+                                _c("label", { attrs: { for: "comment" } }, [
+                                  _vm._v("Comment"),
+                                ]),
+                              ]
+                            ),
+                          ]),
+                        ],
+                        1
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "v-card-actions",
+                        [
+                          _c("v-spacer"),
+                          _vm._v(" "),
+                          _c(
+                            "v-btn",
+                            {
+                              staticStyle: { color: "white" },
+                              attrs: { color: "cyan darken-1" },
+                              on: { click: _vm.returnToMerch },
+                            },
+                            [
+                              _vm._v(
+                                "\n                                Return\n                            "
+                              ),
+                            ]
+                          ),
+                        ],
+                        1
+                      ),
                     ],
                     1
                   ),
@@ -275481,130 +277790,76 @@ var render = function () {
         [
           _c("div", { staticClass: "modal-content" }, [
             _c("div", { staticClass: "modal-header" }, [
-              _c(
-                "a",
-                {
-                  staticClass: "view prev_btn",
-                  attrs: {
-                    "data-toggle": "tooltip",
-                    "data-dismiss": "modal",
-                    "data-placement": "top",
-                    title: "",
-                    "data-original-title": "Back",
-                  },
-                  on: {
-                    click: function ($event) {
-                      return _vm.$emit("hideModal", "")
-                    },
-                  },
-                },
-                [_c("i", { staticClass: "las la-chevron-left" })]
-              ),
-              _vm._v(" "),
-              _c(
-                "h5",
-                {
-                  staticClass: "modal-title right-modal-title text-center",
-                  attrs: { id: "modal-title-right" },
-                },
-                [_vm._v("\n          Order Details Report\n        ")]
-              ),
-              _vm._v(" "),
-              _c("div", { staticClass: "icon-input" }, [
-                _c("input", {
-                  directives: [
+              _c("div", { staticClass: "row w-100" }, [
+                _c("div", { staticClass: "col-md-8" }, [
+                  _c(
+                    "a",
                     {
-                      name: "model",
-                      rawName: "v-model",
-                      value: _vm.searchValue,
-                      expression: "searchValue",
-                    },
-                  ],
-                  staticClass: "form-control float-right",
-                  staticStyle: { width: "250px" },
-                  attrs: { type: "text" },
-                  domProps: { value: _vm.searchValue },
-                  on: {
-                    input: [
-                      function ($event) {
-                        if ($event.target.composing) {
-                          return
-                        }
-                        _vm.searchValue = $event.target.value
+                      staticClass: "view prev_btn",
+                      staticStyle: { float: "left" },
+                      attrs: {
+                        "data-toggle": "tooltip",
+                        "data-dismiss": "modal",
+                        "data-placement": "top",
+                        title: "",
+                        "data-original-title": "Back",
                       },
-                      _vm.setSearchBoxTextToUrlParam,
-                    ],
-                  },
-                }),
-                _vm._v(" "),
-                _c("i", { staticClass: "fa fa-search" }),
-              ]),
-              _vm._v(" "),
-              _c(
-                "button",
-                {
-                  staticClass: "btn btn-md btn-primary hidden-print",
-                  staticStyle: {
-                    "font-size": "14px",
-                    position: "absolute",
-                    top: "12px",
-                    right: "70px",
-                  },
-                  attrs: {
-                    type: "button",
-                    "data-toggle": "tooltip",
-                    "data-placement": "top",
-                    title: "",
-                    "data-original-title": "Print Report",
-                  },
-                  on: { click: _vm.printReport },
-                },
-                [_c("i", { staticClass: "las la-print" })]
-              ),
-              _vm._v(" "),
-              _c(
-                "a",
-                {
-                  staticClass: "btn btn-md btn-info hidden-print",
-                  staticStyle: {
-                    position: "absolute",
-                    right: "28px",
-                    top: "12px",
-                  },
-                  attrs: {
-                    href: _vm.urldata,
-                    target: "_blank",
-                    id: "excel",
-                    "data-toggle": "tooltip",
-                    "data-placement": "top",
-                    title: "",
-                    "data-original-title": "Excel Download",
-                  },
-                },
-                [_c("i", { staticClass: "fa fa-file-excel-o" })]
-              ),
-              _vm._v(" "),
-              _c(
-                "button",
-                {
-                  staticClass: "close",
-                  attrs: {
-                    type: "button",
-                    "data-dismiss": "modal",
-                    "aria-label": "Close",
-                  },
-                  on: {
-                    click: function ($event) {
-                      return _vm.$emit("hideModal", "")
+                      on: {
+                        click: function ($event) {
+                          return _vm.$emit("hideModal", "")
+                        },
+                      },
                     },
-                  },
-                },
-                [
-                  _c("span", { attrs: { "aria-hidden": "true" } }, [
-                    _vm._v("×"),
+                    [_c("i", { staticClass: "las la-chevron-left" })]
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "h5",
+                    {
+                      staticClass: "modal-title right-modal-title text-center",
+                      staticStyle: { float: "left" },
+                      attrs: { id: "modal-title-right" },
+                    },
+                    [
+                      _vm._v(
+                        "\n              Order Details Report\n            "
+                      ),
+                    ]
+                  ),
+                ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "col-md-4" }, [
+                  _c("div", { staticClass: "icon-input" }, [
+                    _c("input", {
+                      directives: [
+                        {
+                          name: "model",
+                          rawName: "v-model",
+                          value: _vm.searchValue,
+                          expression: "searchValue",
+                        },
+                      ],
+                      staticClass: "form-control float-right",
+                      staticStyle: { width: "250px" },
+                      attrs: { type: "text" },
+                      domProps: { value: _vm.searchValue },
+                      on: {
+                        input: [
+                          function ($event) {
+                            if ($event.target.composing) {
+                              return
+                            }
+                            _vm.searchValue = $event.target.value
+                          },
+                          _vm.setSearchBoxTextToUrlParam,
+                        ],
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c("i", { staticClass: "fa fa-search" }),
                   ]),
-                ]
-              ),
+                ]),
+              ]),
             ]),
             _vm._v(" "),
             _c("div", { staticClass: "modal-body" }, [
@@ -275626,17 +277881,282 @@ var render = function () {
                         _vm.loader
                           ? _c("div", { staticClass: "row" }, [_vm._m(0)])
                           : _c("div", { staticClass: "row" }, [
+                              _vm.availableColumnSection
+                                ? _c(
+                                    "div",
+                                    {
+                                      staticClass: "pr-0",
+                                      class:
+                                        _vm.availableColumnSection === true
+                                          ? "col-md-2"
+                                          : "",
+                                    },
+                                    [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass: "panel",
+                                          staticStyle: { height: "98%" },
+                                        },
+                                        [
+                                          _c(
+                                            "div",
+                                            { staticClass: "panel-body" },
+                                            [
+                                              _c(
+                                                "div",
+                                                {
+                                                  staticClass:
+                                                    "form-group mb-2 report-section-fixed",
+                                                },
+                                                [
+                                                  _vm._m(1),
+                                                  _vm._v(" "),
+                                                  _c("hr", {
+                                                    staticClass: "mt-2",
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _vm._l(
+                                                    _vm.availcolumn,
+                                                    function (column) {
+                                                      return _c(
+                                                        "div",
+                                                        {
+                                                          key: column.sl,
+                                                          staticClass:
+                                                            "custom-control custom-checkbox custom-checkbox-color-check",
+                                                        },
+                                                        [
+                                                          _c("input", {
+                                                            directives: [
+                                                              {
+                                                                name: "model",
+                                                                rawName:
+                                                                  "v-model",
+                                                                value:
+                                                                  _vm.fields
+                                                                    .columns,
+                                                                expression:
+                                                                  "fields.columns",
+                                                              },
+                                                            ],
+                                                            staticClass:
+                                                              "custom-control-input bg-primary sta",
+                                                            attrs: {
+                                                              type: "checkbox",
+                                                              id: column.sl,
+                                                              checked:
+                                                                "checked",
+                                                            },
+                                                            domProps: {
+                                                              value: column,
+                                                              checked:
+                                                                Array.isArray(
+                                                                  _vm.fields
+                                                                    .columns
+                                                                )
+                                                                  ? _vm._i(
+                                                                      _vm.fields
+                                                                        .columns,
+                                                                      column
+                                                                    ) > -1
+                                                                  : _vm.fields
+                                                                      .columns,
+                                                            },
+                                                            on: {
+                                                              change: [
+                                                                function (
+                                                                  $event
+                                                                ) {
+                                                                  var $$a =
+                                                                      _vm.fields
+                                                                        .columns,
+                                                                    $$el =
+                                                                      $event.target,
+                                                                    $$c =
+                                                                      $$el.checked
+                                                                        ? true
+                                                                        : false
+                                                                  if (
+                                                                    Array.isArray(
+                                                                      $$a
+                                                                    )
+                                                                  ) {
+                                                                    var $$v =
+                                                                        column,
+                                                                      $$i =
+                                                                        _vm._i(
+                                                                          $$a,
+                                                                          $$v
+                                                                        )
+                                                                    if (
+                                                                      $$el.checked
+                                                                    ) {
+                                                                      $$i < 0 &&
+                                                                        _vm.$set(
+                                                                          _vm.fields,
+                                                                          "columns",
+                                                                          $$a.concat(
+                                                                            [
+                                                                              $$v,
+                                                                            ]
+                                                                          )
+                                                                        )
+                                                                    } else {
+                                                                      $$i >
+                                                                        -1 &&
+                                                                        _vm.$set(
+                                                                          _vm.fields,
+                                                                          "columns",
+                                                                          $$a
+                                                                            .slice(
+                                                                              0,
+                                                                              $$i
+                                                                            )
+                                                                            .concat(
+                                                                              $$a.slice(
+                                                                                $$i +
+                                                                                  1
+                                                                              )
+                                                                            )
+                                                                        )
+                                                                    }
+                                                                  } else {
+                                                                    _vm.$set(
+                                                                      _vm.fields,
+                                                                      "columns",
+                                                                      $$c
+                                                                    )
+                                                                  }
+                                                                },
+                                                                _vm.availableColumnChange,
+                                                              ],
+                                                            },
+                                                          }),
+                                                          _vm._v(" "),
+                                                          _c("label", {
+                                                            staticClass:
+                                                              "custom-control-label capitalize",
+                                                            attrs: {
+                                                              for: column.sl,
+                                                            },
+                                                            domProps: {
+                                                              innerHTML: _vm._s(
+                                                                _vm.columnName(
+                                                                  column
+                                                                )
+                                                              ),
+                                                            },
+                                                          }),
+                                                        ]
+                                                      )
+                                                    }
+                                                  ),
+                                                ],
+                                                2
+                                              ),
+                                            ]
+                                          ),
+                                        ]
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
                               _c(
                                 "div",
                                 {
-                                  staticClass: "col-sm-12",
+                                  class:
+                                    _vm.availableColumnSection === true
+                                      ? "col-md-10"
+                                      : "col-md-12",
                                   attrs: { id: "printArea" },
                                 },
                                 [
                                   _c("div", { staticClass: "row" }, [
-                                    _vm._m(1),
+                                    _c("div", { staticClass: "col-md-4" }, [
+                                      _c(
+                                        "button",
+                                        {
+                                          staticClass:
+                                            "btn btn-sm btn-success hidden-print mr-3",
+                                          staticStyle: { "font-size": "14px" },
+                                          attrs: {
+                                            type: "button",
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Available Column",
+                                          },
+                                          on: {
+                                            click: function ($event) {
+                                              _vm.availableColumnSection =
+                                                !_vm.availableColumnSection
+                                            },
+                                          },
+                                        },
+                                        [
+                                          _c("i", {
+                                            class: !_vm.availableColumnSection
+                                              ? "las la-bars"
+                                              : "las la-times",
+                                          }),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "button",
+                                        {
+                                          staticClass:
+                                            "btn btn-sm btn-primary hidden-print mr-3",
+                                          staticStyle: { "font-size": "14px" },
+                                          attrs: {
+                                            type: "button",
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Print Report",
+                                          },
+                                          on: { click: _vm.printReport },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass: "las la-print",
+                                          }),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-sm btn-info hidden-print",
+                                          attrs: {
+                                            href: _vm.urldata,
+                                            target: "_blank",
+                                            id: "excel",
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Excel Download",
+                                          },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass: "fa fa-file-excel-o",
+                                          }),
+                                        ]
+                                      ),
+                                    ]),
                                     _vm._v(" "),
-                                    _vm.getData.total_qty
+                                    _vm._m(2),
+                                    _vm._v(" "),
+                                    _c("div", { staticClass: "col-md-4" }),
+                                    _vm._v(" "),
+                                    _vm.total_order_qty
                                       ? _c(
                                           "div",
                                           {
@@ -275647,7 +278167,7 @@ var render = function () {
                                             _c("b", [
                                               _vm._v(
                                                 "Total Order Quantity: " +
-                                                  _vm._s(_vm.getData.total_qty)
+                                                  _vm._s(_vm.total_order_qty)
                                               ),
                                             ]),
                                           ]
@@ -275670,9 +278190,10 @@ var render = function () {
                                                 },
                                               },
                                               [
-                                                _c("b", [_vm._v("Unit:")]),
+                                                _c("b", [_vm._v("Unit: ")]),
                                                 _vm._v(
-                                                  _vm._s(_vm.getData.unit) +
+                                                  " " +
+                                                    _vm._s(_vm.getData.unit) +
                                                     "\n                          "
                                                 ),
                                               ]
@@ -275686,15 +278207,16 @@ var render = function () {
                                                 },
                                               },
                                               [
-                                                _c("b", [_vm._v("Total CM:")]),
+                                                _c("b", [_vm._v("Total CM: ")]),
                                                 _vm._v(
-                                                  _vm._s(
-                                                    _vm.getData.total_cm > 0
-                                                      ? parseFloat(
-                                                          _vm.getData.total_cm
-                                                        ).toFixed(4)
-                                                      : "0"
-                                                  ) +
+                                                  " " +
+                                                    _vm._s(
+                                                      _vm.total_cm > 0
+                                                        ? parseFloat(
+                                                            _vm.total_cm
+                                                          ).toFixed(4)
+                                                        : "0"
+                                                    ) +
                                                     "\n                          "
                                                 ),
                                               ]
@@ -275709,16 +278231,17 @@ var render = function () {
                                               },
                                               [
                                                 _c("b", [
-                                                  _vm._v("Total Wash:"),
+                                                  _vm._v("Total Wash: "),
                                                 ]),
                                                 _vm._v(
-                                                  _vm._s(
-                                                    _vm.getData.total_wash > 0
-                                                      ? parseFloat(
-                                                          _vm.getData.total_wash
-                                                        ).toFixed(4)
-                                                      : "0"
-                                                  ) +
+                                                  " " +
+                                                    _vm._s(
+                                                      _vm.total_wash > 0
+                                                        ? parseFloat(
+                                                            _vm.total_wash
+                                                          ).toFixed(4)
+                                                        : "0"
+                                                    ) +
                                                     "\n                          "
                                                 ),
                                               ]
@@ -275732,31 +278255,18 @@ var render = function () {
                                                 },
                                               },
                                               [
-                                                _c("b", [_vm._v("Total Fob:")]),
+                                                _c("b", [
+                                                  _vm._v("Total Fob: "),
+                                                ]),
                                                 _vm._v(
-                                                  _vm._s(
-                                                    _vm.getData.total_fob > 0
-                                                      ? parseFloat(
-                                                          _vm.getData.total_fob
-                                                        ).toFixed(4)
-                                                      : "0"
-                                                  ) +
-                                                    "\n                          "
-                                                ),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticStyle: {
-                                                  "text-align": "center",
-                                                },
-                                              },
-                                              [
-                                                _c("b", [_vm._v("Month:")]),
-                                                _vm._v(
-                                                  _vm._s(_vm.getData.month) +
+                                                  " " +
+                                                    _vm._s(
+                                                      _vm.total_fob > 0
+                                                        ? parseFloat(
+                                                            _vm.total_fob
+                                                          ).toFixed(4)
+                                                        : "0"
+                                                    ) +
                                                     "\n                          "
                                                 ),
                                               ]
@@ -275770,9 +278280,12 @@ var render = function () {
                                                 },
                                               },
                                               [
-                                                _c("b", [_vm._v("Year:")]),
+                                                _c("b", [_vm._v("Year: ")]),
                                                 _vm._v(
-                                                  _vm._s(_vm.getData.year) +
+                                                  " " +
+                                                    _vm._s(
+                                                      _vm.getData.month_year
+                                                    ) +
                                                     "\n                          "
                                                 ),
                                               ]
@@ -275782,136 +278295,228 @@ var render = function () {
                                       ),
                                     ]),
                                     _vm._v(" "),
-                                    _c("div", { staticClass: "col-md-12" }, [
-                                      _c(
-                                        "table",
-                                        { staticClass: "table table-bordered" },
-                                        [
-                                          _vm._m(2),
-                                          _vm._v(" "),
-                                          _c(
-                                            "tbody",
-                                            [
-                                              _vm.resultData.length === 0
-                                                ? [_vm._m(3)]
-                                                : _vm._e(),
-                                              _vm._v(" "),
-                                              _vm._l(
-                                                _vm.sortedData,
-                                                function (item, index) {
-                                                  return [
-                                                    _c("tr", { key: index }, [
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(index + 1)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.order_no)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.file_no)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.month)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.year)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.buyer)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.brand)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.style)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.season)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.order_qty)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.pcd_date)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(
-                                                            item.ex_factory_date
-                                                          )
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.smv)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(_vm._s(item.cm)),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.wash_cm)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.total_fob)
-                                                        ),
-                                                      ]),
-                                                      _vm._v(" "),
-                                                      _c("td", [
-                                                        _vm._v(
-                                                          _vm._s(item.sah)
-                                                        ),
-                                                      ]),
-                                                    ]),
-                                                  ]
-                                                }
-                                              ),
-                                            ],
-                                            2
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
+                                    _c(
+                                      "div",
+                                      {
+                                        staticClass: "col-md-12",
+                                        staticStyle: { width: "100%" },
+                                      },
+                                      [
+                                        _c(
+                                          "div",
+                                          {
+                                            staticClass: "report-section-fixed",
+                                            staticStyle: { width: "100%" },
+                                          },
+                                          [
+                                            _c(
+                                              "table",
+                                              {
+                                                staticClass:
+                                                  "table table-bordered table-hover table-head",
+                                                staticStyle: {
+                                                  width: "100%",
+                                                  border: "0 !important",
+                                                  "margin-bottom": "0",
+                                                  "font-size": "14px",
+                                                  "text-align": "left",
+                                                },
+                                                attrs: {
+                                                  border: "1",
+                                                  cellpadding: "5",
+                                                },
+                                              },
+                                              [
+                                                _c("thead", [
+                                                  _c(
+                                                    "tr",
+                                                    {
+                                                      staticClass:
+                                                        "sticky-heading",
+                                                    },
+                                                    _vm._l(
+                                                      _vm.columnSequence,
+                                                      function (col, key) {
+                                                        return _c(
+                                                          "th",
+                                                          {
+                                                            key: key,
+                                                            staticClass:
+                                                              "capitalize cursor-pointer text-center",
+                                                            on: {
+                                                              click: function (
+                                                                $event
+                                                              ) {
+                                                                return _vm.sortBy(
+                                                                  col.name
+                                                                )
+                                                              },
+                                                            },
+                                                          },
+                                                          [
+                                                            _c("span", {
+                                                              domProps: {
+                                                                innerHTML:
+                                                                  _vm._s(
+                                                                    _vm.columnName(
+                                                                      col
+                                                                    )
+                                                                  ),
+                                                              },
+                                                            }),
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "span",
+                                                              {
+                                                                staticClass:
+                                                                  "dataTables_filter",
+                                                              },
+                                                              [
+                                                                _c("i", {
+                                                                  class:
+                                                                    _vm.sort
+                                                                      .field ===
+                                                                      col.name &&
+                                                                    _vm.sort
+                                                                      .desc
+                                                                      ? "las la-sort-amount-down"
+                                                                      : "las la-sort-amount-up",
+                                                                }),
+                                                              ]
+                                                            ),
+                                                          ]
+                                                        )
+                                                      }
+                                                    ),
+                                                    0
+                                                  ),
+                                                ]),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "tbody",
+                                                  [
+                                                    _vm._l(
+                                                      _vm.sortedData,
+                                                      function (d, key) {
+                                                        return _c(
+                                                          "tr",
+                                                          {
+                                                            key: key,
+                                                            on: {
+                                                              click: function (
+                                                                $event
+                                                              ) {
+                                                                return _vm.showOrderPoReportModal(
+                                                                  d
+                                                                )
+                                                              },
+                                                            },
+                                                          },
+                                                          _vm._l(
+                                                            _vm.columnSequence,
+                                                            function (
+                                                              col,
+                                                              key2
+                                                            ) {
+                                                              return _c(
+                                                                "td",
+                                                                { key: key2 },
+                                                                [
+                                                                  col.name ===
+                                                                  "wash_type"
+                                                                    ? _c(
+                                                                        "p",
+                                                                        {
+                                                                          staticClass:
+                                                                            "text-success",
+                                                                          staticStyle:
+                                                                            {
+                                                                              cursor:
+                                                                                "pointer",
+                                                                            },
+                                                                          on: {
+                                                                            click:
+                                                                              function (
+                                                                                $event
+                                                                              ) {
+                                                                                return _vm.washTypeData(
+                                                                                  d
+                                                                                )
+                                                                              },
+                                                                          },
+                                                                        },
+                                                                        [
+                                                                          _vm._v(
+                                                                            "\n                                                " +
+                                                                              _vm._s(
+                                                                                d[
+                                                                                  col
+                                                                                    .name
+                                                                                ]
+                                                                              ) +
+                                                                              "\n                                            "
+                                                                          ),
+                                                                        ]
+                                                                      )
+                                                                    : _c("p", [
+                                                                        _vm._v(
+                                                                          "\n                                                " +
+                                                                            _vm._s(
+                                                                              d[
+                                                                                col
+                                                                                  .name
+                                                                              ]
+                                                                            ) +
+                                                                            "\n                                            "
+                                                                        ),
+                                                                      ]),
+                                                                ]
+                                                              )
+                                                            }
+                                                          ),
+                                                          0
+                                                        )
+                                                      }
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _vm.resultData.length === 0
+                                                      ? _c("tr", [
+                                                          _c(
+                                                            "td",
+                                                            {
+                                                              attrs: {
+                                                                colspan:
+                                                                  _vm.fields
+                                                                    .columns
+                                                                    .length,
+                                                              },
+                                                            },
+                                                            [
+                                                              _c(
+                                                                "p",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-center",
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    "\n                                                No Data Found!\n                                            "
+                                                                  ),
+                                                                ]
+                                                              ),
+                                                            ]
+                                                          ),
+                                                        ])
+                                                      : _vm._e(),
+                                                  ],
+                                                  2
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]
+                                    ),
                                   ]),
                                 ]
                               ),
@@ -275925,6 +278530,1125 @@ var render = function () {
           ]),
         ]
       ),
+      _vm._v(" "),
+      _vm.washTypeModal
+        ? _c(
+            "div",
+            {
+              staticClass: "modal fade show",
+              staticStyle: {
+                display: "block",
+                "padding-left": "0px",
+                background: "rgba(0,0,0,0.5)",
+                overflow: "scroll",
+              },
+              attrs: {
+                id: "splTrack-modal",
+                tabindex: "-1",
+                role: "dialog",
+                "aria-labelledby": "sizeLabel",
+                "aria-modal": "true",
+              },
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-dialog modal-lg",
+                  staticStyle: {
+                    width: "500px",
+                    margin: "50px auto",
+                    left: "0",
+                  },
+                  attrs: { role: "document" },
+                },
+                [
+                  _c(
+                    "div",
+                    {
+                      staticClass: "modal-content",
+                      staticStyle: { height: "auto !important" },
+                    },
+                    [
+                      _c("div", { staticClass: "modal-header" }, [
+                        _c("h4", { staticClass: "modal-title text-primary" }, [
+                          _vm._v(_vm._s(_vm.washTypeModalTitle)),
+                        ]),
+                      ]),
+                      _vm._v(" "),
+                      _c("form", { attrs: { id: "sampleModal" } }, [
+                        _c(
+                          "div",
+                          {
+                            staticClass: "modal-body",
+                            staticStyle: { padding: "0px" },
+                          },
+                          [
+                            _c("div", { staticClass: "container" }, [
+                              _c(
+                                "table",
+                                { staticClass: "table table-bordered mt-3" },
+                                [
+                                  _c(
+                                    "tbody",
+                                    _vm._l(_vm.washType, function (wash, i) {
+                                      return _c(
+                                        "tr",
+                                        {
+                                          key: i,
+                                          staticStyle: { cursor: "pointer" },
+                                        },
+                                        [
+                                          _c("td", [_vm._v(_vm._s(wash.name))]),
+                                          _vm._v(" "),
+                                          _c("td", [
+                                            _c(
+                                              "ol",
+                                              {
+                                                staticStyle: {
+                                                  margin: "0",
+                                                  padding: "0 15px",
+                                                },
+                                              },
+                                              _vm._l(
+                                                wash.types,
+                                                function (w, k) {
+                                                  return _c("li", { key: k }, [
+                                                    _vm._v(_vm._s(w)),
+                                                  ])
+                                                }
+                                              ),
+                                              0
+                                            ),
+                                          ]),
+                                        ]
+                                      )
+                                    }),
+                                    0
+                                  ),
+                                ]
+                              ),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          {
+                            staticStyle: {
+                              "border-top": "1px solid #d7dbda",
+                              padding: "10px 30px",
+                              "text-align": "right",
+                            },
+                          },
+                          [
+                            _c(
+                              "button",
+                              {
+                                staticClass:
+                                  "btn btn-danger btn-sm text-white mr-2",
+                                attrs: {
+                                  type: "button",
+                                  "data-dismiss": "modal",
+                                },
+                                on: {
+                                  click: function ($event) {
+                                    _vm.washTypeModal = false
+                                  },
+                                },
+                              },
+                              [_vm._v("Close")]
+                            ),
+                          ]
+                        ),
+                      ]),
+                    ]
+                  ),
+                ]
+              ),
+            ]
+          )
+        : _vm._e(),
+      _vm._v(" "),
+      _vm.orderPoListModal
+        ? _c("OrderPODetailsModal", {
+            attrs: { order_data: _vm.order_data },
+            on: {
+              hideModal: function ($event) {
+                _vm.orderPoListModal = false
+              },
+            },
+          })
+        : _vm._e(),
+    ],
+    1
+  )
+}
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col" }, [
+      _c("div", { staticClass: "panel" }, [
+        _c("div", { staticClass: "panel-body pt-5" }, [
+          _c("div", { staticClass: "pageload report-section-fixed" }, [
+            _c("div", { staticClass: "animationLoading" }, [
+              _c("div", { attrs: { id: "container-loader" } }, [
+                _c("div", { attrs: { id: "one" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "two" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "three" } }),
+              ]),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "four" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "five" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "six" } }),
+            ]),
+          ]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("label", { staticClass: "m-0 fwb", attrs: { for: "" } }, [
+      _c("h5", [_vm._v("Available Column")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col-md-4 text-center" }, [
+      _c("h5", { staticClass: "font-weight-bold" }, [
+        _vm._v("Order Details Report"),
+      ]),
+    ])
+  },
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=template&id=4d2b005d&scoped=true&":
+/*!************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=template&id=4d2b005d&scoped=true& ***!
+  \************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c(
+    "div",
+    {
+      staticClass: "modal right fade show",
+      staticStyle: { display: "block" },
+      attrs: {
+        id: "right_modal_item",
+        tabindex: "-1",
+        role: "dialog",
+        "aria-labelledby": "right_modal_item",
+        "aria-modal": "true",
+      },
+    },
+    [
+      _c(
+        "div",
+        {
+          staticClass: "modal-dialog modal-lg right-modal-width",
+          attrs: { role: "document" },
+        },
+        [
+          _c("div", { staticClass: "modal-content" }, [
+            _c("div", { staticClass: "modal-header" }, [
+              _c("div", { staticClass: "row w-100" }, [
+                _c("div", { staticClass: "col-md-8" }, [
+                  _c(
+                    "a",
+                    {
+                      staticClass: "view prev_btn",
+                      staticStyle: { float: "left" },
+                      attrs: {
+                        "data-toggle": "tooltip",
+                        "data-dismiss": "modal",
+                        "data-placement": "top",
+                        title: "",
+                        "data-original-title": "Back",
+                      },
+                      on: {
+                        click: function ($event) {
+                          return _vm.$emit("hideModal", "")
+                        },
+                      },
+                    },
+                    [_c("i", { staticClass: "las la-chevron-left" })]
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "h5",
+                    {
+                      staticClass: "modal-title right-modal-title text-center",
+                      staticStyle: { float: "left" },
+                      attrs: { id: "modal-title-right" },
+                    },
+                    [_vm._v("\n          Order Details Report\n        ")]
+                  ),
+                ]),
+                _vm._v(" "),
+                _c("div", { staticClass: "col-md-4" }, [
+                  _c("div", { staticClass: "icon-input" }, [
+                    _c("input", {
+                      directives: [
+                        {
+                          name: "model",
+                          rawName: "v-model",
+                          value: _vm.searchValue,
+                          expression: "searchValue",
+                        },
+                      ],
+                      staticClass: "form-control float-right",
+                      staticStyle: { width: "250px" },
+                      attrs: { type: "text" },
+                      domProps: { value: _vm.searchValue },
+                      on: {
+                        input: [
+                          function ($event) {
+                            if ($event.target.composing) {
+                              return
+                            }
+                            _vm.searchValue = $event.target.value
+                          },
+                          _vm.setSearchBoxTextToUrlParam,
+                        ],
+                      },
+                    }),
+                    _vm._v(" "),
+                    _c("i", { staticClass: "fa fa-search" }),
+                  ]),
+                ]),
+              ]),
+            ]),
+            _vm._v(" "),
+            _c("div", { staticClass: "modal-body" }, [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-content-result",
+                  attrs: { id: "content-result" },
+                },
+                [
+                  _c("div", { staticClass: "panel" }, [
+                    _c(
+                      "div",
+                      {
+                        staticClass: "panel-body pb-5",
+                        attrs: { id: "panel-body-section" },
+                      },
+                      [
+                        _vm.loader
+                          ? _c("div", { staticClass: "row" }, [_vm._m(0)])
+                          : _c("div", { staticClass: "row" }, [
+                              _vm.availableColumnSection
+                                ? _c(
+                                    "div",
+                                    {
+                                      staticClass: "pr-0",
+                                      class:
+                                        _vm.availableColumnSection === true
+                                          ? "col-md-2"
+                                          : "",
+                                    },
+                                    [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass: "panel",
+                                          staticStyle: { height: "98%" },
+                                        },
+                                        [
+                                          _c(
+                                            "div",
+                                            { staticClass: "panel-body" },
+                                            [
+                                              _c(
+                                                "div",
+                                                {
+                                                  staticClass:
+                                                    "form-group mb-2 report-section-fixed",
+                                                },
+                                                [
+                                                  _vm._m(1),
+                                                  _vm._v(" "),
+                                                  _c("hr", {
+                                                    staticClass: "mt-2",
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _vm._l(
+                                                    _vm.availcolumn,
+                                                    function (column) {
+                                                      return _c(
+                                                        "div",
+                                                        {
+                                                          key: column.sl,
+                                                          staticClass:
+                                                            "custom-control custom-checkbox custom-checkbox-color-check",
+                                                        },
+                                                        [
+                                                          _c("input", {
+                                                            directives: [
+                                                              {
+                                                                name: "model",
+                                                                rawName:
+                                                                  "v-model",
+                                                                value:
+                                                                  _vm.fields
+                                                                    .columns,
+                                                                expression:
+                                                                  "fields.columns",
+                                                              },
+                                                            ],
+                                                            staticClass:
+                                                              "custom-control-input bg-primary sta",
+                                                            attrs: {
+                                                              type: "checkbox",
+                                                              id: column.sl,
+                                                              checked:
+                                                                "checked",
+                                                            },
+                                                            domProps: {
+                                                              value: column,
+                                                              checked:
+                                                                Array.isArray(
+                                                                  _vm.fields
+                                                                    .columns
+                                                                )
+                                                                  ? _vm._i(
+                                                                      _vm.fields
+                                                                        .columns,
+                                                                      column
+                                                                    ) > -1
+                                                                  : _vm.fields
+                                                                      .columns,
+                                                            },
+                                                            on: {
+                                                              change: [
+                                                                function (
+                                                                  $event
+                                                                ) {
+                                                                  var $$a =
+                                                                      _vm.fields
+                                                                        .columns,
+                                                                    $$el =
+                                                                      $event.target,
+                                                                    $$c =
+                                                                      $$el.checked
+                                                                        ? true
+                                                                        : false
+                                                                  if (
+                                                                    Array.isArray(
+                                                                      $$a
+                                                                    )
+                                                                  ) {
+                                                                    var $$v =
+                                                                        column,
+                                                                      $$i =
+                                                                        _vm._i(
+                                                                          $$a,
+                                                                          $$v
+                                                                        )
+                                                                    if (
+                                                                      $$el.checked
+                                                                    ) {
+                                                                      $$i < 0 &&
+                                                                        _vm.$set(
+                                                                          _vm.fields,
+                                                                          "columns",
+                                                                          $$a.concat(
+                                                                            [
+                                                                              $$v,
+                                                                            ]
+                                                                          )
+                                                                        )
+                                                                    } else {
+                                                                      $$i >
+                                                                        -1 &&
+                                                                        _vm.$set(
+                                                                          _vm.fields,
+                                                                          "columns",
+                                                                          $$a
+                                                                            .slice(
+                                                                              0,
+                                                                              $$i
+                                                                            )
+                                                                            .concat(
+                                                                              $$a.slice(
+                                                                                $$i +
+                                                                                  1
+                                                                              )
+                                                                            )
+                                                                        )
+                                                                    }
+                                                                  } else {
+                                                                    _vm.$set(
+                                                                      _vm.fields,
+                                                                      "columns",
+                                                                      $$c
+                                                                    )
+                                                                  }
+                                                                },
+                                                                _vm.availableColumnChange,
+                                                              ],
+                                                            },
+                                                          }),
+                                                          _vm._v(" "),
+                                                          _c("label", {
+                                                            staticClass:
+                                                              "custom-control-label capitalize",
+                                                            attrs: {
+                                                              for: column.sl,
+                                                            },
+                                                            domProps: {
+                                                              innerHTML: _vm._s(
+                                                                _vm.columnName(
+                                                                  column
+                                                                )
+                                                              ),
+                                                            },
+                                                          }),
+                                                        ]
+                                                      )
+                                                    }
+                                                  ),
+                                                ],
+                                                2
+                                              ),
+                                            ]
+                                          ),
+                                        ]
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  class:
+                                    _vm.availableColumnSection === true
+                                      ? "col-md-10"
+                                      : "col-md-12",
+                                  attrs: { id: "printArea" },
+                                },
+                                [
+                                  _c("div", { staticClass: "row" }, [
+                                    _c("div", { staticClass: "col-md-3" }, [
+                                      _c(
+                                        "button",
+                                        {
+                                          staticClass:
+                                            "btn btn-sm btn-success hidden-print mr-3",
+                                          attrs: {
+                                            type: "button",
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Available Column",
+                                          },
+                                          on: {
+                                            click: function ($event) {
+                                              _vm.availableColumnSection =
+                                                !_vm.availableColumnSection
+                                            },
+                                          },
+                                        },
+                                        [
+                                          _c("i", {
+                                            class: !_vm.availableColumnSection
+                                              ? "las la-bars"
+                                              : "las la-times",
+                                          }),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "button",
+                                        {
+                                          staticClass:
+                                            "btn btn-sm btn-primary hidden-print mr-3",
+                                          attrs: {
+                                            type: "button",
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Print Report",
+                                          },
+                                          on: { click: _vm.printReport },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass: "las la-print",
+                                          }),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-sm btn-info hidden-print",
+                                          attrs: {
+                                            href: _vm.urldata,
+                                            target: "_blank",
+                                            id: "excel",
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Excel Download",
+                                          },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass: "fa fa-file-excel-o",
+                                          }),
+                                        ]
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c(
+                                      "div",
+                                      { staticClass: "col-md-6 text-center" },
+                                      [
+                                        _c(
+                                          "h5",
+                                          { staticClass: "font-weight-bold" },
+                                          [
+                                            _vm._v(
+                                              "Order " +
+                                                _vm._s(
+                                                  _vm.order_data.order_no
+                                                ) +
+                                                " PO Details Report"
+                                            ),
+                                          ]
+                                        ),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c("div", { staticClass: "col-md-3" }),
+                                    _vm._v(" "),
+                                    _c("div", { staticClass: "col-md-12" }, [
+                                      _c(
+                                        "table",
+                                        {
+                                          staticClass: "table table-borderless",
+                                        },
+                                        [
+                                          _c("tr", [
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "left",
+                                                },
+                                              },
+                                              [
+                                                _c("b", [
+                                                  _vm._v("Total Order Qty: "),
+                                                ]),
+                                                _vm._v(
+                                                  " " +
+                                                    _vm._s(
+                                                      _vm.fields.order_qty
+                                                    ) +
+                                                    "\n                          "
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _c("b", [
+                                                  _vm._v("Total PO Qty: "),
+                                                ]),
+                                                _vm._v(
+                                                  " " +
+                                                    _vm._s(_vm.total_po_qty) +
+                                                    "\n                          "
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _c("b", [_vm._v("Total CM: ")]),
+                                                _vm._v(
+                                                  " " +
+                                                    _vm._s(
+                                                      _vm.total_cm > 0
+                                                        ? parseFloat(
+                                                            _vm.total_cm
+                                                          ).toFixed(4)
+                                                        : "0"
+                                                    ) +
+                                                    "\n                          "
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _c("b", [
+                                                  _vm._v("Total Wash: "),
+                                                ]),
+                                                _vm._v(
+                                                  " " +
+                                                    _vm._s(
+                                                      _vm.total_wash > 0
+                                                        ? parseFloat(
+                                                            _vm.total_wash
+                                                          ).toFixed(4)
+                                                        : "0"
+                                                    ) +
+                                                    "\n                          "
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _c("b", [
+                                                  _vm._v("Total Fob: "),
+                                                ]),
+                                                _vm._v(
+                                                  " " +
+                                                    _vm._s(
+                                                      _vm.total_fob > 0
+                                                        ? parseFloat(
+                                                            _vm.total_fob
+                                                          ).toFixed(4)
+                                                        : "0"
+                                                    ) +
+                                                    "\n                          "
+                                                ),
+                                              ]
+                                            ),
+                                          ]),
+                                        ]
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c(
+                                      "div",
+                                      {
+                                        staticClass: "col-md-12",
+                                        staticStyle: { width: "100%" },
+                                      },
+                                      [
+                                        _c(
+                                          "div",
+                                          {
+                                            staticClass: "report-section-fixed",
+                                            staticStyle: { width: "100%" },
+                                          },
+                                          [
+                                            _c(
+                                              "table",
+                                              {
+                                                staticClass:
+                                                  "table table-bordered table-hover table-head",
+                                                staticStyle: {
+                                                  width: "100%",
+                                                  border: "0 !important",
+                                                  "margin-bottom": "0",
+                                                  "font-size": "14px",
+                                                  "text-align": "left",
+                                                },
+                                                attrs: {
+                                                  border: "1",
+                                                  cellpadding: "5",
+                                                },
+                                              },
+                                              [
+                                                _c("thead", [
+                                                  _c(
+                                                    "tr",
+                                                    _vm._l(
+                                                      _vm.columnSequence,
+                                                      function (col, key) {
+                                                        return _c(
+                                                          "th",
+                                                          {
+                                                            key: key,
+                                                            staticClass:
+                                                              "capitalize cursor-pointer text-center",
+                                                            on: {
+                                                              click: function (
+                                                                $event
+                                                              ) {
+                                                                return _vm.sortBy(
+                                                                  col.name
+                                                                )
+                                                              },
+                                                            },
+                                                          },
+                                                          [
+                                                            _c("span", {
+                                                              domProps: {
+                                                                innerHTML:
+                                                                  _vm._s(
+                                                                    _vm.columnName(
+                                                                      col
+                                                                    )
+                                                                  ),
+                                                              },
+                                                            }),
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "span",
+                                                              {
+                                                                staticClass:
+                                                                  "dataTables_filter",
+                                                              },
+                                                              [
+                                                                _c("i", {
+                                                                  class:
+                                                                    _vm.sort
+                                                                      .field ===
+                                                                      col.name &&
+                                                                    _vm.sort
+                                                                      .desc
+                                                                      ? "las la-sort-amount-down"
+                                                                      : "las la-sort-amount-up",
+                                                                }),
+                                                              ]
+                                                            ),
+                                                          ]
+                                                        )
+                                                      }
+                                                    ),
+                                                    0
+                                                  ),
+                                                ]),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "tbody",
+                                                  [
+                                                    _vm._l(
+                                                      _vm.sortedData,
+                                                      function (d, key) {
+                                                        return _c(
+                                                          "tr",
+                                                          {
+                                                            key: key,
+                                                            on: {
+                                                              click: function (
+                                                                $event
+                                                              ) {
+                                                                return _vm.showOrderPoReportModal(
+                                                                  d
+                                                                )
+                                                              },
+                                                            },
+                                                          },
+                                                          _vm._l(
+                                                            _vm.columnSequence,
+                                                            function (
+                                                              col,
+                                                              key2
+                                                            ) {
+                                                              return _c(
+                                                                "td",
+                                                                { key: key2 },
+                                                                [
+                                                                  col.name ===
+                                                                  "wash_type"
+                                                                    ? _c(
+                                                                        "p",
+                                                                        {
+                                                                          staticClass:
+                                                                            "text-success",
+                                                                          staticStyle:
+                                                                            {
+                                                                              cursor:
+                                                                                "pointer",
+                                                                            },
+                                                                          on: {
+                                                                            click:
+                                                                              function (
+                                                                                $event
+                                                                              ) {
+                                                                                return _vm.washTypeData(
+                                                                                  d
+                                                                                )
+                                                                              },
+                                                                          },
+                                                                        },
+                                                                        [
+                                                                          _vm._v(
+                                                                            "\n                                                  " +
+                                                                              _vm._s(
+                                                                                d[
+                                                                                  col
+                                                                                    .name
+                                                                                ]
+                                                                              ) +
+                                                                              "\n                                              "
+                                                                          ),
+                                                                        ]
+                                                                      )
+                                                                    : _c("p", [
+                                                                        _vm._v(
+                                                                          "\n                                                  " +
+                                                                            _vm._s(
+                                                                              d[
+                                                                                col
+                                                                                  .name
+                                                                              ]
+                                                                            ) +
+                                                                            "\n                                              "
+                                                                        ),
+                                                                      ]),
+                                                                ]
+                                                              )
+                                                            }
+                                                          ),
+                                                          0
+                                                        )
+                                                      }
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _vm.resultData.length === 0
+                                                      ? _c("tr", [
+                                                          _c(
+                                                            "td",
+                                                            {
+                                                              attrs: {
+                                                                colspan:
+                                                                  _vm.fields
+                                                                    .columns
+                                                                    .length,
+                                                              },
+                                                            },
+                                                            [
+                                                              _c(
+                                                                "p",
+                                                                {
+                                                                  staticClass:
+                                                                    "text-center",
+                                                                },
+                                                                [
+                                                                  _vm._v(
+                                                                    "\n                                                  No Data Found!\n                                              "
+                                                                  ),
+                                                                ]
+                                                              ),
+                                                            ]
+                                                          ),
+                                                        ])
+                                                      : _vm._e(),
+                                                  ],
+                                                  2
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]
+                                    ),
+                                  ]),
+                                ]
+                              ),
+                            ]),
+                      ]
+                    ),
+                  ]),
+                ]
+              ),
+            ]),
+          ]),
+        ]
+      ),
+      _vm._v(" "),
+      _vm.washTypeModal
+        ? _c(
+            "div",
+            {
+              staticClass: "modal fade show",
+              staticStyle: {
+                display: "block",
+                "padding-left": "0px",
+                background: "rgba(0,0,0,0.5)",
+                overflow: "scroll",
+              },
+              attrs: {
+                id: "splTrack-modal",
+                tabindex: "-1",
+                role: "dialog",
+                "aria-labelledby": "sizeLabel",
+                "aria-modal": "true",
+              },
+            },
+            [
+              _c(
+                "div",
+                {
+                  staticClass: "modal-dialog modal-lg",
+                  staticStyle: {
+                    width: "500px",
+                    margin: "50px auto",
+                    left: "0",
+                  },
+                  attrs: { role: "document" },
+                },
+                [
+                  _c(
+                    "div",
+                    {
+                      staticClass: "modal-content",
+                      staticStyle: { height: "auto !important" },
+                    },
+                    [
+                      _c("div", { staticClass: "modal-header" }, [
+                        _c("h4", { staticClass: "modal-title text-primary" }, [
+                          _vm._v(_vm._s(_vm.washTypeModalTitle)),
+                        ]),
+                      ]),
+                      _vm._v(" "),
+                      _c("form", { attrs: { id: "sampleModal" } }, [
+                        _c(
+                          "div",
+                          {
+                            staticClass: "modal-body",
+                            staticStyle: { padding: "0px" },
+                          },
+                          [
+                            _c("div", { staticClass: "container" }, [
+                              _c(
+                                "table",
+                                { staticClass: "table table-bordered mt-3" },
+                                [
+                                  _c(
+                                    "tbody",
+                                    _vm._l(_vm.washType, function (wash, i) {
+                                      return _c(
+                                        "tr",
+                                        {
+                                          key: i,
+                                          staticStyle: { cursor: "pointer" },
+                                        },
+                                        [
+                                          _c("td", [_vm._v(_vm._s(wash.name))]),
+                                          _vm._v(" "),
+                                          _c("td", [
+                                            _c(
+                                              "ol",
+                                              {
+                                                staticStyle: {
+                                                  margin: "0",
+                                                  padding: "0 15px",
+                                                },
+                                              },
+                                              _vm._l(
+                                                wash.types,
+                                                function (w, k) {
+                                                  return _c("li", { key: k }, [
+                                                    _vm._v(_vm._s(w)),
+                                                  ])
+                                                }
+                                              ),
+                                              0
+                                            ),
+                                          ]),
+                                        ]
+                                      )
+                                    }),
+                                    0
+                                  ),
+                                ]
+                              ),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          {
+                            staticStyle: {
+                              "border-top": "1px solid #d7dbda",
+                              padding: "10px 30px",
+                              "text-align": "right",
+                            },
+                          },
+                          [
+                            _c(
+                              "button",
+                              {
+                                staticClass:
+                                  "btn btn-danger btn-sm text-white mr-2",
+                                attrs: {
+                                  type: "button",
+                                  "data-dismiss": "modal",
+                                },
+                                on: {
+                                  click: function ($event) {
+                                    _vm.washTypeModal = false
+                                  },
+                                },
+                              },
+                              [_vm._v("Close")]
+                            ),
+                          ]
+                        ),
+                      ]),
+                    ]
+                  ),
+                ]
+              ),
+            ]
+          )
+        : _vm._e(),
     ]
   )
 }
@@ -275961,60 +279685,8 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "col-md-12 text-center" }, [
-      _c("h5", { staticClass: "font-weight-bold" }, [
-        _vm._v("Order Details Report"),
-      ]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("thead", [
-      _c("tr", [
-        _c("th", [_vm._v("SL")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Order No.")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("File No.")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Month")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Year")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Buyer")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Brand")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Style")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Season")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Order Qty")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("PCD Date")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Ex Factory Date")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("SMV")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("CM")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Wash CM")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("Total FOB")]),
-        _vm._v(" "),
-        _c("th", [_vm._v("SAH")]),
-      ]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("tr", [
-      _c("td", { attrs: { colspan: "17" } }, [_vm._v("No Data Found")]),
+    return _c("label", { staticClass: "m-0 fwb", attrs: { for: "" } }, [
+      _c("h5", [_vm._v("Available Column")]),
     ])
   },
 ]
@@ -308209,6 +311881,111 @@ var render = function () {
                                   {
                                     name: "model",
                                     rawName: "v-model",
+                                    value: _vm.fields.cm_plan,
+                                    expression: "fields.cm_plan",
+                                  },
+                                ],
+                                staticClass: "form-control",
+                                attrs: {
+                                  type: "number",
+                                  required: "",
+                                  autocomplete: "off",
+                                },
+                                domProps: { value: _vm.fields.cm_plan },
+                                on: {
+                                  input: [
+                                    function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "cm_plan",
+                                        $event.target.value
+                                      )
+                                    },
+                                    function ($event) {
+                                      return _vm.calPer("cm")
+                                    },
+                                  ],
+                                },
+                              }),
+                            ]),
+                            _vm._v(" "),
+                            _c("td", [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: _vm.fields.cm_achive,
+                                    expression: "fields.cm_achive",
+                                  },
+                                ],
+                                staticClass: "form-control",
+                                attrs: {
+                                  type: "number",
+                                  required: "",
+                                  autocomplete: "off",
+                                },
+                                domProps: { value: _vm.fields.cm_achive },
+                                on: {
+                                  input: [
+                                    function ($event) {
+                                      if ($event.target.composing) {
+                                        return
+                                      }
+                                      _vm.$set(
+                                        _vm.fields,
+                                        "cm_achive",
+                                        $event.target.value
+                                      )
+                                    },
+                                    function ($event) {
+                                      return _vm.calPer("cm")
+                                    },
+                                  ],
+                                },
+                              }),
+                            ]),
+                            _vm._v(" "),
+                            _c("td", [
+                              _c("b", { staticClass: "text-center" }, [
+                                _vm._v(_vm._s(_vm.fields.cm_deviation)),
+                              ]),
+                            ]),
+                          ]),
+                        ]),
+                      ]
+                    ),
+                  ]),
+                ]),
+              ]),
+            ]),
+            _vm._v(" "),
+            _c("div", { staticClass: "iq-card-spacial pb-0" }, [
+              _vm._m(6),
+              _vm._v(" "),
+              _c("div", { staticClass: "iq-sp-body pb-0" }, [
+                _c("div", { staticClass: "row" }, [
+                  _c("div", { staticClass: "offset-sm-3 col-sm-6" }, [
+                    _c(
+                      "table",
+                      {
+                        staticClass:
+                          "table table-bordered table-hover table-head table-quick",
+                      },
+                      [
+                        _vm._m(7),
+                        _vm._v(" "),
+                        _c("tbody", [
+                          _c("tr", [
+                            _c("td", [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
                                     value: _vm.fields.sah_plan,
                                     expression: "fields.sah_plan",
                                   },
@@ -308292,7 +312069,7 @@ var render = function () {
             ]),
             _vm._v(" "),
             _c("div", { staticClass: "iq-card-spacial pb-0" }, [
-              _vm._m(6),
+              _vm._m(8),
               _vm._v(" "),
               _c("div", { staticClass: "iq-sp-body pb-0" }, [
                 _c("div", { staticClass: "row" }, [
@@ -308304,7 +312081,7 @@ var render = function () {
                           "table table-bordered table-hover table-head table-quick",
                       },
                       [
-                        _vm._m(7),
+                        _vm._m(9),
                         _vm._v(" "),
                         _c("tbody", [
                           _c("tr", [
@@ -308397,7 +312174,7 @@ var render = function () {
             ]),
             _vm._v(" "),
             _c("div", { staticClass: "iq-card-spacial pb-0" }, [
-              _vm._m(8),
+              _vm._m(10),
               _vm._v(" "),
               _c("div", { staticClass: "iq-sp-body pb-0" }, [
                 _c("div", { staticClass: "row" }, [
@@ -308504,6 +312281,28 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("div", { staticClass: "iq-sp-head" }, [
       _c("p", { staticClass: "card-title" }, [_vm._v("Production ")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", [
+        _c("th", [_vm._v("Plan")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Achievement")]),
+        _vm._v(" "),
+        _c("th", [_vm._v("Deviation")]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "iq-sp-head" }, [
+      _c("p", { staticClass: "card-title" }, [_vm._v("CM ")]),
     ])
   },
   function () {
@@ -308636,7 +312435,7 @@ var render = function () {
                       _c(
                         "button",
                         {
-                          staticClass: "btn btn-sm btn-primary hidden-print",
+                          staticClass: "btn btn-sm btn-info hidden-print",
                           staticStyle: { "margin-top": "3px" },
                           attrs: {
                             type: "button",
@@ -308815,7 +312614,7 @@ var render = function () {
             ]),
           ]),
           _vm._v(" "),
-          _c("div", { staticClass: "iq-card-body no-padding" }, [
+          _c("div", { staticClass: "iq-card-body" }, [
             _vm.loader == true
               ? _c("div", { staticClass: "pageload" }, [_vm._m(0)])
               : _c(
@@ -308830,30 +312629,34 @@ var render = function () {
                       _vm._v("Report Date: " + _vm._s(_vm.fields.report_date)),
                     ]),
                     _vm._v(" "),
-                    _c("div", { staticClass: "section-content" }, [
+                    _c("div", { staticClass: "section-content fixed_making" }, [
                       _c(
                         "table",
                         {
                           staticClass:
-                            "table table-bordered table-hover table-fixed table-head item-table-head",
+                            "table table-bordered table-hover table-fixed table-head item-table-head1 w-100",
                           staticStyle: { border: "1" },
                         },
                         [
-                          _c("thead", { staticClass: "bg-warning-t" }, [
+                          _c("thead", {}, [
                             _c("tr", [
-                              _c("th", { staticClass: "center" }, [
-                                _vm._v("Category"),
-                              ]),
+                              _c(
+                                "th",
+                                { staticClass: "center table-customization" },
+                                [_vm._v("Category")]
+                              ),
                               _vm._v(" "),
-                              _c("th", { staticClass: "center" }, [
-                                _vm._v("Report Type"),
-                              ]),
+                              _c(
+                                "th",
+                                { staticClass: "center table-customization" },
+                                [_vm._v("Report Type")]
+                              ),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c(
                                     "th",
                                     {
-                                      staticClass: "center",
+                                      staticClass: "center table-customization",
                                       attrs: { colspan: "2" },
                                     },
                                     [_vm._v("MBM")]
@@ -308864,7 +312667,7 @@ var render = function () {
                                 ? _c(
                                     "th",
                                     {
-                                      staticClass: "center",
+                                      staticClass: "center table-customization",
                                       attrs: { colspan: "2" },
                                     },
                                     [_vm._v("CEIL")]
@@ -308875,7 +312678,7 @@ var render = function () {
                                 ? _c(
                                     "th",
                                     {
-                                      staticClass: "center",
+                                      staticClass: "center table-customization",
                                       attrs: { colspan: "2" },
                                     },
                                     [_vm._v("AQL")]
@@ -308885,7 +312688,7 @@ var render = function () {
                               _c(
                                 "th",
                                 {
-                                  staticClass: "center",
+                                  staticClass: "center table-customization",
                                   attrs: { colspan: "2" },
                                 },
                                 [_vm._v("Total")]
@@ -308897,7 +312700,7 @@ var render = function () {
                             _c("tr", [
                               _vm._m(1),
                               _vm._v(" "),
-                              _c("td", [_vm._v("Workers Present")]),
+                              _c("td", [_vm._v("OT Holder Present")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c(
@@ -308943,7 +312746,7 @@ var render = function () {
                             ]),
                             _vm._v(" "),
                             _c("tr", [
-                              _c("td", [_vm._v("Staff/Management Present")]),
+                              _c("td", [_vm._v("Staff Present")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c(
@@ -309051,7 +312854,7 @@ var render = function () {
                             ]),
                             _vm._v(" "),
                             _c("tr", [
-                              _c("td", [_vm._v("OT")]),
+                              _c("td", [_vm._v("Working Hour")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c(
@@ -309062,12 +312865,7 @@ var render = function () {
                                     },
                                     [
                                       _vm._v(
-                                        _vm._s(_vm.resultData.MBM.ot) +
-                                          "(w- " +
-                                          _vm._s(_vm.resultData.MBM.worker) +
-                                          " , Avg- " +
-                                          _vm._s(_vm.resultData.MBM.avgOt) +
-                                          " )"
+                                        _vm._s(_vm.resultData.MBM.working_hour)
                                       ),
                                     ]
                                   )
@@ -309082,12 +312880,7 @@ var render = function () {
                                     },
                                     [
                                       _vm._v(
-                                        _vm._s(_vm.resultData.CEIL.ot) +
-                                          "(w- " +
-                                          _vm._s(_vm.resultData.CEIL.worker) +
-                                          " , Avg- " +
-                                          _vm._s(_vm.resultData.CEIL.avgOt) +
-                                          " )"
+                                        _vm._s(_vm.resultData.CEIL.working_hour)
                                       ),
                                     ]
                                   )
@@ -309102,12 +312895,7 @@ var render = function () {
                                     },
                                     [
                                       _vm._v(
-                                        _vm._s(_vm.resultData.AQL.ot) +
-                                          "(w- " +
-                                          _vm._s(_vm.resultData.AQL.worker) +
-                                          " , Avg- " +
-                                          _vm._s(_vm.resultData.AQL.avgOt) +
-                                          " )"
+                                        _vm._s(_vm.resultData.AQL.working_hour)
                                       ),
                                     ]
                                   )
@@ -309121,7 +312909,7 @@ var render = function () {
                                 },
                                 [
                                   _c("b", [
-                                    _vm._v(_vm._s(_vm.summary.avgOtHour)),
+                                    _vm._v(_vm._s(_vm.summary.working_hour)),
                                   ]),
                                 ]
                               ),
@@ -309241,7 +313029,7 @@ var render = function () {
                             ]),
                           ]),
                           _vm._v(" "),
-                          _c("tbody", { staticClass: "production-section" }, [
+                          _c("tbody", { staticClass: "sah-section" }, [
                             _c("tr", [
                               _vm._m(2),
                               _vm._v(" "),
@@ -309250,7 +313038,7 @@ var render = function () {
                               _vm.column.MBM
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -309258,7 +313046,7 @@ var render = function () {
                               _vm.column.MBM
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
@@ -309266,7 +313054,7 @@ var render = function () {
                               _vm.column.CEIL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -309274,7 +313062,7 @@ var render = function () {
                               _vm.column.CEIL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
@@ -309282,7 +313070,7 @@ var render = function () {
                               _vm.column.AQL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -309290,7 +313078,7 @@ var render = function () {
                               _vm.column.AQL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
@@ -309298,6 +313086,807 @@ var render = function () {
                               _vm._m(3),
                               _vm._v(" "),
                               _vm._m(4),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Plan")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [_vm._v(_vm._s(_vm.summary.sah_plan))]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_sah_plan)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Actual")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.sah_achive)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_sah_achive)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM.sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL.sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL.sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_sah_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  class:
+                                    _vm.summary.sah_divi < 0
+                                      ? "bg-danger"
+                                      : "bg-success",
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(_vm._s(_vm.summary.sah_divi)),
+                                  ]),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  class:
+                                    _vm.summary.cumulative_sah_divi < 0
+                                      ? "bg-danger"
+                                      : "bg-success",
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(
+                                      _vm._s(_vm.summary.cumulative_sah_divi)
+                                    ),
+                                  ]),
+                                ]
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_sah_divi_per
+                                      ) + " %"
+                                    ),
+                                  ])
+                                : _vm._e(),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("tbody", { staticClass: "eff-section" }, [
+                            _c("tr", [
+                              _vm._m(5),
+                              _vm._v(" "),
+                              _c("td", [_vm._v("  ")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(6),
+                              _vm._v(" "),
+                              _vm._m(7),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Plan %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_eff_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [_vm._v(_vm._s(_vm.summary.eff_plan))]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_eff_plan)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Actual %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_eff_achive
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.eff_achive)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_eff_achive)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation %")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM.eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM.eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL.eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL.eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL.eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL.eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "text-center",
+                                      class:
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_eff_divi < 0
+                                          ? "bg-danger"
+                                          : "bg-success",
+                                    },
+                                    [
+                                      _vm._v(
+                                        _vm._s(
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_eff_divi
+                                        )
+                                      ),
+                                    ]
+                                  )
+                                : _vm._e(),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("tbody", { staticClass: "production-section" }, [
+                            _c("tr", [
+                              _vm._m(8),
+                              _vm._v(" "),
+                              _c("td", [_vm._v("  ")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Daily")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c(
+                                    "td",
+                                    { staticClass: "text-center table-info" },
+                                    [_c("b", [_vm._v("Cumulative")])]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm._m(9),
+                              _vm._v(" "),
+                              _vm._m(10),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -309696,16 +314285,16 @@ var render = function () {
                             ]),
                           ]),
                           _vm._v(" "),
-                          _c("tbody", { staticClass: "sah-section" }, [
+                          _c("tbody", { staticClass: "cm-section" }, [
                             _c("tr", [
-                              _vm._m(5),
+                              _vm._m(11),
                               _vm._v(" "),
                               _c("td", [_vm._v("  ")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -309713,7 +314302,7 @@ var render = function () {
                               _vm.column.MBM
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
@@ -309721,7 +314310,7 @@ var render = function () {
                               _vm.column.CEIL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -309729,7 +314318,7 @@ var render = function () {
                               _vm.column.CEIL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
@@ -309737,7 +314326,7 @@ var render = function () {
                               _vm.column.AQL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -309745,14 +314334,14 @@ var render = function () {
                               _vm.column.AQL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
                               _vm._v(" "),
-                              _vm._m(6),
+                              _vm._m(12),
                               _vm._v(" "),
-                              _vm._m(7),
+                              _vm._m(13),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -309761,9 +314350,7 @@ var render = function () {
                               _vm.column.MBM
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.sah_plan
-                                      )
+                                      _vm._s(_vm.resultData.prodSta.MBM.cm_plan)
                                     ),
                                   ])
                                 : _vm._e(),
@@ -309773,7 +314360,7 @@ var render = function () {
                                     _vm._v(
                                       _vm._s(
                                         _vm.resultData.prodSta.MBM
-                                          .cumulative_sah_plan
+                                          .cumulative_cm_plan
                                       )
                                     ),
                                   ])
@@ -309783,7 +314370,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.sah_plan
+                                        _vm.resultData.prodSta.CEIL.cm_plan
                                       )
                                     ),
                                   ])
@@ -309794,7 +314381,7 @@ var render = function () {
                                     _vm._v(
                                       _vm._s(
                                         _vm.resultData.prodSta.CEIL
-                                          .cumulative_sah_plan
+                                          .cumulative_cm_plan
                                       )
                                     ),
                                   ])
@@ -309803,9 +314390,7 @@ var render = function () {
                               _vm.column.AQL
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.sah_plan
-                                      )
+                                      _vm._s(_vm.resultData.prodSta.AQL.cm_plan)
                                     ),
                                   ])
                                 : _vm._e(),
@@ -309815,20 +314400,20 @@ var render = function () {
                                     _vm._v(
                                       _vm._s(
                                         _vm.resultData.prodSta.AQL
-                                          .cumulative_sah_plan
+                                          .cumulative_cm_plan
                                       )
                                     ),
                                   ])
                                 : _vm._e(),
                               _vm._v(" "),
                               _c("td", { staticClass: "text-center" }, [
-                                _c("b", [_vm._v(_vm._s(_vm.summary.sah_plan))]),
+                                _c("b", [_vm._v(_vm._s(_vm.summary.cm_plan))]),
                               ]),
                               _vm._v(" "),
                               _c("td", { staticClass: "text-center" }, [
                                 _c("b", [
                                   _vm._v(
-                                    _vm._s(_vm.summary.cumulative_sah_plan)
+                                    _vm._s(_vm.summary.cumulative_cm_plan)
                                   ),
                                 ]),
                               ]),
@@ -309841,7 +314426,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.sah_achive
+                                        _vm.resultData.prodSta.MBM.cm_achive
                                       )
                                     ),
                                   ])
@@ -309852,7 +314437,7 @@ var render = function () {
                                     _vm._v(
                                       _vm._s(
                                         _vm.resultData.prodSta.MBM
-                                          .cumulative_sah_achive
+                                          .cumulative_cm_achive
                                       )
                                     ),
                                   ])
@@ -309862,7 +314447,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.sah_achive
+                                        _vm.resultData.prodSta.CEIL.cm_achive
                                       )
                                     ),
                                   ])
@@ -309873,7 +314458,7 @@ var render = function () {
                                     _vm._v(
                                       _vm._s(
                                         _vm.resultData.prodSta.CEIL
-                                          .cumulative_sah_achive
+                                          .cumulative_cm_achive
                                       )
                                     ),
                                   ])
@@ -309883,7 +314468,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.sah_achive
+                                        _vm.resultData.prodSta.AQL.cm_achive
                                       )
                                     ),
                                   ])
@@ -309894,7 +314479,7 @@ var render = function () {
                                     _vm._v(
                                       _vm._s(
                                         _vm.resultData.prodSta.AQL
-                                          .cumulative_sah_achive
+                                          .cumulative_cm_achive
                                       )
                                     ),
                                   ])
@@ -309902,14 +314487,14 @@ var render = function () {
                               _vm._v(" "),
                               _c("td", { staticClass: "text-center" }, [
                                 _c("b", [
-                                  _vm._v(_vm._s(_vm.summary.sah_achive)),
+                                  _vm._v(_vm._s(_vm.summary.cm_achive)),
                                 ]),
                               ]),
                               _vm._v(" "),
                               _c("td", { staticClass: "text-center" }, [
                                 _c("b", [
                                   _vm._v(
-                                    _vm._s(_vm.summary.cumulative_sah_achive)
+                                    _vm._s(_vm.summary.cumulative_cm_achive)
                                   ),
                                 ]),
                               ]),
@@ -309924,14 +314509,14 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.MBM.sah_divi < 0
+                                        _vm.resultData.prodSta.MBM.cm_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.MBM.sah_divi
+                                          _vm.resultData.prodSta.MBM.cm_divi
                                         )
                                       ),
                                     ]
@@ -309945,7 +314530,7 @@ var render = function () {
                                       staticClass: "text-center",
                                       class:
                                         _vm.resultData.prodSta.MBM
-                                          .cumulative_sah_divi < 0
+                                          .cumulative_cm_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
@@ -309953,7 +314538,7 @@ var render = function () {
                                       _vm._v(
                                         _vm._s(
                                           _vm.resultData.prodSta.MBM
-                                            .cumulative_sah_divi
+                                            .cumulative_cm_divi
                                         )
                                       ),
                                     ]
@@ -309966,14 +314551,14 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.CEIL.sah_divi < 0
+                                        _vm.resultData.prodSta.CEIL.cm_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.CEIL.sah_divi
+                                          _vm.resultData.prodSta.CEIL.cm_divi
                                         )
                                       ),
                                     ]
@@ -309987,7 +314572,7 @@ var render = function () {
                                       staticClass: "text-center",
                                       class:
                                         _vm.resultData.prodSta.CEIL
-                                          .cumulative_sah_divi < 0
+                                          .cumulative_cm_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
@@ -309995,7 +314580,7 @@ var render = function () {
                                       _vm._v(
                                         _vm._s(
                                           _vm.resultData.prodSta.CEIL
-                                            .cumulative_sah_divi
+                                            .cumulative_cm_divi
                                         )
                                       ),
                                     ]
@@ -310008,14 +314593,14 @@ var render = function () {
                                     {
                                       staticClass: "text-center",
                                       class:
-                                        _vm.resultData.prodSta.AQL.sah_divi < 0
+                                        _vm.resultData.prodSta.AQL.cm_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
                                     [
                                       _vm._v(
                                         _vm._s(
-                                          _vm.resultData.prodSta.AQL.sah_divi
+                                          _vm.resultData.prodSta.AQL.cm_divi
                                         )
                                       ),
                                     ]
@@ -310029,7 +314614,7 @@ var render = function () {
                                       staticClass: "text-center",
                                       class:
                                         _vm.resultData.prodSta.AQL
-                                          .cumulative_sah_divi < 0
+                                          .cumulative_cm_divi < 0
                                           ? "bg-danger"
                                           : "bg-success",
                                     },
@@ -310037,7 +314622,7 @@ var render = function () {
                                       _vm._v(
                                         _vm._s(
                                           _vm.resultData.prodSta.AQL
-                                            .cumulative_sah_divi
+                                            .cumulative_cm_divi
                                         )
                                       ),
                                     ]
@@ -310049,15 +314634,11 @@ var render = function () {
                                 {
                                   staticClass: "text-center",
                                   class:
-                                    _vm.summary.sah_divi < 0
+                                    _vm.summary.cm_divi < 0
                                       ? "bg-danger"
                                       : "bg-success",
                                 },
-                                [
-                                  _c("b", [
-                                    _vm._v(_vm._s(_vm.summary.sah_divi)),
-                                  ]),
-                                ]
+                                [_c("b", [_vm._v(_vm._s(_vm.summary.cm_divi))])]
                               ),
                               _vm._v(" "),
                               _c(
@@ -310065,14 +314646,14 @@ var render = function () {
                                 {
                                   staticClass: "text-center",
                                   class:
-                                    _vm.summary.cumulative_sah_divi < 0
+                                    _vm.summary.cumulative_cm_divi < 0
                                       ? "bg-danger"
                                       : "bg-success",
                                 },
                                 [
                                   _c("b", [
                                     _vm._v(
-                                      _vm._s(_vm.summary.cumulative_sah_divi)
+                                      _vm._s(_vm.summary.cumulative_cm_divi)
                                     ),
                                   ]),
                                 ]
@@ -310086,7 +314667,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.MBM.sah_divi_per
+                                        _vm.resultData.prodSta.MBM.cm_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -310097,7 +314678,7 @@ var render = function () {
                                     _vm._v(
                                       _vm._s(
                                         _vm.resultData.prodSta.MBM
-                                          .cumulative_sah_divi_per
+                                          .cumulative_cm_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -310107,7 +314688,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.CEIL.sah_divi_per
+                                        _vm.resultData.prodSta.CEIL.cm_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -310118,7 +314699,7 @@ var render = function () {
                                     _vm._v(
                                       _vm._s(
                                         _vm.resultData.prodSta.CEIL
-                                          .cumulative_sah_divi_per
+                                          .cumulative_cm_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -310128,7 +314709,7 @@ var render = function () {
                                 ? _c("td", { staticClass: "text-center" }, [
                                     _vm._v(
                                       _vm._s(
-                                        _vm.resultData.prodSta.AQL.sah_divi_per
+                                        _vm.resultData.prodSta.AQL.cm_divi_per
                                       ) + " %"
                                     ),
                                   ])
@@ -310139,374 +314720,24 @@ var render = function () {
                                     _vm._v(
                                       _vm._s(
                                         _vm.resultData.prodSta.AQL
-                                          .cumulative_sah_divi_per
+                                          .cumulative_cm_divi_per
                                       ) + " %"
                                     ),
                                   ])
-                                : _vm._e(),
-                            ]),
-                          ]),
-                          _vm._v(" "),
-                          _c("tbody", { staticClass: "eff-section" }, [
-                            _c("tr", [
-                              _vm._m(8),
-                              _vm._v(" "),
-                              _c("td", [_vm._v("  ")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm._m(9),
-                              _vm._v(" "),
-                              _vm._m(10),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Plan %")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM
-                                          .cumulative_eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL
-                                          .cumulative_eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL
-                                          .cumulative_eff_plan
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _c("td", { staticClass: "text-center" }, [
-                                _c("b", [_vm._v(_vm._s(_vm.summary.eff_plan))]),
-                              ]),
-                              _vm._v(" "),
-                              _c("td", { staticClass: "text-center" }, [
-                                _c("b", [
-                                  _vm._v(
-                                    _vm._s(_vm.summary.cumulative_eff_plan)
-                                  ),
-                                ]),
-                              ]),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Actual %")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM
-                                          .cumulative_eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL
-                                          .cumulative_eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL
-                                          .cumulative_eff_achive
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _c("td", { staticClass: "text-center" }, [
-                                _c("b", [
-                                  _vm._v(_vm._s(_vm.summary.eff_achive)),
-                                ]),
-                              ]),
-                              _vm._v(" "),
-                              _c("td", { staticClass: "text-center" }, [
-                                _c("b", [
-                                  _vm._v(
-                                    _vm._s(_vm.summary.cumulative_eff_achive)
-                                  ),
-                                ]),
-                              ]),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Variation %")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.MBM.eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.MBM.eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.MBM
-                                          .cumulative_eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.MBM
-                                            .cumulative_eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.CEIL.eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.CEIL.eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.CEIL
-                                          .cumulative_eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.CEIL
-                                            .cumulative_eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.AQL.eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.AQL.eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "text-center",
-                                      class:
-                                        _vm.resultData.prodSta.AQL
-                                          .cumulative_eff_divi < 0
-                                          ? "bg-danger"
-                                          : "bg-success",
-                                    },
-                                    [
-                                      _vm._v(
-                                        _vm._s(
-                                          _vm.resultData.prodSta.AQL
-                                            .cumulative_eff_divi
-                                        )
-                                      ),
-                                    ]
-                                  )
                                 : _vm._e(),
                             ]),
                           ]),
                           _vm._v(" "),
                           _c("tbody", { staticClass: "ship-section" }, [
                             _c("tr", [
-                              _vm._m(11),
+                              _vm._m(14),
                               _vm._v(" "),
                               _c("td", [_vm._v("  ")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -310514,7 +314745,7 @@ var render = function () {
                               _vm.column.MBM
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
@@ -310522,7 +314753,7 @@ var render = function () {
                               _vm.column.CEIL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -310530,7 +314761,7 @@ var render = function () {
                               _vm.column.CEIL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
@@ -310538,7 +314769,7 @@ var render = function () {
                               _vm.column.AQL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -310546,18 +314777,99 @@ var render = function () {
                               _vm.column.AQL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
                               _vm._v(" "),
-                              _vm._m(12),
+                              _vm._m(15),
                               _vm._v(" "),
-                              _vm._m(13),
+                              _vm._m(16),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
-                              _c("td", [_vm._v("Quantity")]),
+                              _c("td", [_vm._v("Plan")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM.ship_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.MBM
+                                          .cumulative_ship_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL.ship_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.CEIL
+                                          .cumulative_ship_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL.ship_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", { staticClass: "text-center" }, [
+                                    _vm._v(
+                                      _vm._s(
+                                        _vm.resultData.prodSta.AQL
+                                          .cumulative_ship_plan
+                                      )
+                                    ),
+                                  ])
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.summary.ship_plan)),
+                                ]),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", { staticClass: "text-center" }, [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(_vm.summary.cumulative_ship_plan)
+                                  ),
+                                ]),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Actual")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c("td", { staticClass: "text-center" }, [
@@ -310624,6 +314936,124 @@ var render = function () {
                                   ),
                                 ]),
                               ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [_vm._v("Variation")]),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", {
+                                    staticClass: "text-center",
+                                    domProps: {
+                                      innerHTML: _vm._s(
+                                        _vm.differenceValue(
+                                          _vm.resultData.ship.MBM.daily_pcs,
+                                          _vm.resultData.prodSta.MBM.ship_plan
+                                        )
+                                      ),
+                                    },
+                                  })
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.MBM
+                                ? _c("td", {
+                                    staticClass: "text-center",
+                                    domProps: {
+                                      innerHTML: _vm._s(
+                                        _vm.differenceValue(
+                                          _vm.resultData.ship.MBM
+                                            .cumulative_pcs,
+                                          _vm.resultData.prodSta.MBM
+                                            .cumulative_ship_plan
+                                        )
+                                      ),
+                                    },
+                                  })
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", {
+                                    staticClass: "text-center",
+                                    domProps: {
+                                      innerHTML: _vm._s(
+                                        _vm.differenceValue(
+                                          _vm.resultData.ship.CEIL.daily_pcs,
+                                          _vm.resultData.prodSta.CEIL.ship_plan
+                                        )
+                                      ),
+                                    },
+                                  })
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.CEIL
+                                ? _c("td", {
+                                    staticClass: "text-center",
+                                    domProps: {
+                                      innerHTML: _vm._s(
+                                        _vm.differenceValue(
+                                          _vm.resultData.ship.CEIL
+                                            .cumulative_pcs,
+                                          _vm.resultData.prodSta.CEIL
+                                            .cumulative_ship_plan
+                                        )
+                                      ),
+                                    },
+                                  })
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", {
+                                    staticClass: "text-center",
+                                    domProps: {
+                                      innerHTML: _vm._s(
+                                        _vm.differenceValue(
+                                          _vm.resultData.ship.AQL.daily_pcs,
+                                          _vm.resultData.prodSta.AQL.ship_plan
+                                        )
+                                      ),
+                                    },
+                                  })
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _vm.column.AQL
+                                ? _c("td", {
+                                    staticClass: "text-center",
+                                    domProps: {
+                                      innerHTML: _vm._s(
+                                        _vm.differenceValue(
+                                          _vm.resultData.ship.AQL
+                                            .cumulative_pcs,
+                                          _vm.resultData.prodSta.AQL
+                                            .cumulative_ship_plan
+                                        )
+                                      ),
+                                    },
+                                  })
+                                : _vm._e(),
+                              _vm._v(" "),
+                              _c("td", {
+                                staticClass: "text-center",
+                                domProps: {
+                                  innerHTML: _vm._s(
+                                    _vm.differenceValue(
+                                      _vm.summary.ship_pcs,
+                                      _vm.summary.ship_plan
+                                    )
+                                  ),
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("td", {
+                                staticClass: "text-center",
+                                domProps: {
+                                  innerHTML: _vm._s(
+                                    _vm.differenceValue(
+                                      _vm.summary.cumulative_ship_pcs,
+                                      _vm.summary.cumulative_ship_plan
+                                    )
+                                  ),
+                                },
+                              }),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -310708,14 +315138,14 @@ var render = function () {
                           _vm._v(" "),
                           _c("tbody", { staticClass: "ot-section" }, [
                             _c("tr", [
-                              _vm._m(14),
+                              _vm._m(17),
                               _vm._v(" "),
                               _c("td", [_vm._v("  ")]),
                               _vm._v(" "),
                               _vm.column.MBM
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -310723,7 +315153,7 @@ var render = function () {
                               _vm.column.MBM
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
@@ -310731,7 +315161,7 @@ var render = function () {
                               _vm.column.CEIL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -310739,7 +315169,7 @@ var render = function () {
                               _vm.column.CEIL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
@@ -310747,7 +315177,7 @@ var render = function () {
                               _vm.column.AQL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Daily")])]
                                   )
                                 : _vm._e(),
@@ -310755,14 +315185,14 @@ var render = function () {
                               _vm.column.AQL
                                 ? _c(
                                     "td",
-                                    { staticClass: "text-center bg-custom" },
+                                    { staticClass: "text-center table-info" },
                                     [_c("b", [_vm._v("Cumulative")])]
                                   )
                                 : _vm._e(),
                               _vm._v(" "),
-                              _vm._m(15),
+                              _vm._m(18),
                               _vm._v(" "),
-                              _vm._m(16),
+                              _vm._m(19),
                             ]),
                             _vm._v(" "),
                             _c("tr", [
@@ -311161,218 +315591,6885 @@ var render = function () {
                             ]),
                           ]),
                           _vm._v(" "),
-                          _c("tbody", { staticClass: "other-section" }, [
-                            _c("tr", [
-                              _vm._m(17),
-                              _vm._v(" "),
-                              _c("td", [_vm._v("  ")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Daily")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c(
-                                    "td",
-                                    { staticClass: "text-center bg-custom" },
-                                    [_c("b", [_vm._v("Cumulative")])]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm._m(18),
-                              _vm._v(" "),
-                              _vm._m(19),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Recruitment")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM.requirement
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM
-                                          .cumulative_requirement
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL.requirement
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL
-                                          .cumulative_requirement
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL.requirement
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL
-                                          .cumulative_requirement
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _c("td", { staticClass: "text-center" }, [
-                                _c("b", [
-                                  _vm._v(_vm._s(_vm.summary.requirement)),
+                          !_vm.loaderDetails && !_vm.loaderWait
+                            ? _c("tbody", [
+                                _c("tr", [
+                                  _c("td", { attrs: { colspan: "10" } }, [
+                                    _c("h3", { staticClass: "text-center" }, [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "btn btn-outline-primary btn-md",
+                                          on: { click: _vm.loadDetails },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass: "las la-sync-alt",
+                                          }),
+                                          _vm._v(" Load Details "),
+                                        ]
+                                      ),
+                                    ]),
+                                  ]),
                                 ]),
-                              ]),
-                              _vm._v(" "),
-                              _c("td", { staticClass: "text-center" }, [
-                                _c("b", [
-                                  _vm._v(
-                                    _vm._s(_vm.summary.cumulative_requirement)
-                                  ),
+                              ])
+                            : _vm._e(),
+                          _vm._v(" "),
+                          _vm.loaderWait
+                            ? _c("tbody", [
+                                _c("tr", [
+                                  _c("td", { attrs: { colspan: "10" } }, [
+                                    _c("h3", { staticClass: "text-center" }, [
+                                      _c("img", {
+                                        staticStyle: { height: "50px" },
+                                        attrs: {
+                                          src:
+                                            _vm.base_url +
+                                            "/assets/img/loader-cycle-old.gif",
+                                          alt: "",
+                                        },
+                                      }),
+                                    ]),
+                                  ]),
                                 ]),
-                              ]),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _c("td", [_vm._v("Lefty")]),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(_vm.resultData.prodSta.MBM.lefty)
+                              ])
+                            : _vm._e(),
+                          _vm._v(" "),
+                          _vm.loaderDetails
+                            ? [
+                                _vm._m(20),
+                                _vm._v(" "),
+                                _c(
+                                  "tbody",
+                                  { staticClass: "attendance-section" },
+                                  [
+                                    _c("tr", [
+                                      _vm._m(21),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v("OT Holder Present Budget"),
+                                      ]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(22),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("OT Holder Actual ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(23),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Variation ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(24),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [
+                                        _vm._v("Staff Present Budget"),
+                                      ]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(25),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Staff Actual ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(26),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Variation ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(27),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Total Present ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(28),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Total On Roll  ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(29),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Variation ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(30),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("MMR Budget ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(31),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("MMR Actual ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(32),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Variation ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(33),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Working Hour Plan  ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(34),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [
+                                        _vm._v("Working Hour Actual  "),
+                                      ]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(35),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Variation  ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(36),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [
+                                        _vm._v(
+                                          "Average Monthly Working Hour Budget "
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(37),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [
+                                        _vm._v(
+                                          "Average Monthly Working Hour Actual  "
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(38),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Variation ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(39),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [
+                                        _vm._v("Absent Percentage Target "),
+                                      ]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(40),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [
+                                        _vm._v("Absent Percentage Actual "),
+                                      ]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(41),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Variation ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: { colspan: "2" },
+                                            },
+                                            [_vm._v("0")]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(42),
+                                    ]),
+                                  ]
+                                ),
+                                _vm._v(" "),
+                                _c(
+                                  "tbody",
+                                  { staticClass: "production-section" },
+                                  [
+                                    _c("tr", [
+                                      _vm._m(43),
+                                      _vm._v(" "),
+                                      _c(
+                                        "td",
+                                        {
+                                          staticClass:
+                                            "auto_fixed_sec text-center table-info",
+                                        },
+                                        [_vm._v("Production Details ")]
+                                      ),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass:
+                                                "auto_fixed_sec text-center table-info",
+                                            },
+                                            [_c("b", [_vm._v("Daily")])]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass:
+                                                "auto_fixed_sec text-center table-info",
+                                            },
+                                            [_c("b", [_vm._v("Cumulative")])]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass:
+                                                "auto_fixed_sec text-center table-info",
+                                            },
+                                            [_c("b", [_vm._v("Daily")])]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass:
+                                                "auto_fixed_sec text-center table-info",
+                                            },
+                                            [_c("b", [_vm._v("Cumulative")])]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass:
+                                                "auto_fixed_sec text-center table-info",
+                                            },
+                                            [_c("b", [_vm._v("Daily")])]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass:
+                                                "auto_fixed_sec text-center table-info",
+                                            },
+                                            [_c("b", [_vm._v("Cumulative")])]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._m(44),
+                                      _vm._v(" "),
+                                      _vm._m(45),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Plan")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .prod_plan
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .cumulative_prod_plan
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .prod_plan
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .cumulative_prod_plan
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .prod_plan
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .cumulative_prod_plan
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _c("td", { staticClass: "text-center" }, [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                        ]),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", { staticClass: "text-center" }, [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(
+                                              _vm.summary.cumulative_prod_plan
+                                            )
+                                          ),
+                                        ]),
+                                      ]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Actual")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .prod_achive
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .cumulative_prod_achive
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .prod_achive
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .cumulative_prod_achive
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .prod_achive
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .cumulative_prod_achive
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _c("td", { staticClass: "text-center" }, [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(_vm.summary.prod_achive)
+                                          ),
+                                        ]),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", { staticClass: "text-center" }, [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(
+                                              _vm.summary.cumulative_prod_achive
+                                            )
+                                          ),
+                                        ]),
+                                      ]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Variation")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .cumulative_prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .cumulative_prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .cumulative_prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _c(
+                                        "td",
+                                        {
+                                          staticClass: "text-center",
+                                          class:
+                                            _vm.summary.prod_divi < 0
+                                              ? "bg-danger"
+                                              : "bg-success",
+                                        },
+                                        [
+                                          _c("b", [
+                                            _vm._v(
+                                              _vm._s(_vm.summary.prod_divi)
+                                            ),
+                                          ]),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "td",
+                                        {
+                                          staticClass: "text-center",
+                                          class:
+                                            _vm.summary.cumulative_prod_divi < 0
+                                              ? "bg-danger"
+                                              : "bg-success",
+                                        },
+                                        [
+                                          _c("b", [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.summary.cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]),
+                                        ]
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Planned CM ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .cumulative_prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .cumulative_prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .cumulative_prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Actual CM  ")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .cumulative_prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .cumulative_prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .cumulative_prod_divi_per
+                                                ) + " %"
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("tr", [
+                                      _c("td", [_vm._v("Variation")]),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.MBM
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.MBM
+                                                    .cumulative_prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.CEIL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.CEIL
+                                                    .cumulative_prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm.column.AQL
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              class:
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi < 0
+                                                  ? "bg-danger"
+                                                  : "bg-success",
+                                            },
+                                            [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.resultData.prodSta.AQL
+                                                    .cumulative_prod_divi
+                                                )
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _c(
+                                        "td",
+                                        {
+                                          staticClass: "text-center",
+                                          class:
+                                            _vm.summary.prod_divi < 0
+                                              ? "bg-danger"
+                                              : "bg-success",
+                                        },
+                                        [
+                                          _c("b", [
+                                            _vm._v(
+                                              _vm._s(_vm.summary.prod_divi)
+                                            ),
+                                          ]),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "td",
+                                        {
+                                          staticClass: "text-center",
+                                          class:
+                                            _vm.summary.cumulative_prod_divi < 0
+                                              ? "bg-danger"
+                                              : "bg-success",
+                                        },
+                                        [
+                                          _c("b", [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.summary.cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]),
+                                        ]
+                                      ),
+                                    ]),
+                                  ]
+                                ),
+                                _vm._v(" "),
+                                _c("tbody", [
+                                  _c("tr", [
+                                    _vm._m(46),
+                                    _vm._v(" "),
+                                    _c("td", [_vm._v("Weekly Plan ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                        ]),
+                                      ]
                                     ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.MBM
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.MBM
-                                          .cumulative_lefty
-                                      )
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Weekly Achieved")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(_vm.summary.prod_achive)
+                                          ),
+                                        ]),
+                                      ]
                                     ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(_vm.resultData.prodSta.CEIL.lefty)
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Difference ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
                                     ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.CEIL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.CEIL
-                                          .cumulative_lefty
-                                      )
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Planned CM ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Actual CM  ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Variation")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
                                     ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(_vm.resultData.prodSta.AQL.lefty)
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.cumulative_prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(
+                                              _vm.summary.cumulative_prod_divi
+                                            )
+                                          ),
+                                        ]),
+                                      ]
                                     ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _vm.column.AQL
-                                ? _c("td", { staticClass: "text-center" }, [
-                                    _vm._v(
-                                      _vm._s(
-                                        _vm.resultData.prodSta.AQL
-                                          .cumulative_lefty
-                                      )
-                                    ),
-                                  ])
-                                : _vm._e(),
-                              _vm._v(" "),
-                              _c("td", { staticClass: "text-center" }, [
-                                _c("b", [_vm._v(_vm._s(_vm.summary.lefty))]),
-                              ]),
-                              _vm._v(" "),
-                              _c("td", { staticClass: "text-center" }, [
-                                _c("b", [
-                                  _vm._v(_vm._s(_vm.summary.cumulative_lefty)),
+                                  ]),
                                 ]),
-                              ]),
-                            ]),
-                          ]),
-                        ]
+                                _vm._v(" "),
+                                _c("tbody", [
+                                  _c("tr", [
+                                    _vm._m(47),
+                                    _vm._v(" "),
+                                    _c("td", [_vm._v("Weekly Plan ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Weekly Achieved")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(_vm.summary.prod_achive)
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Difference ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Planned CM ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Actual CM  ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Variation")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.cumulative_prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(
+                                              _vm.summary.cumulative_prod_divi
+                                            )
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("tbody", { staticClass: "sah-section" }, [
+                                  _c("tr", [
+                                    _vm._m(48),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass:
+                                          "auto_fixed_sec text-center table-info",
+                                      },
+                                      [_vm._v("SAH Details ")]
+                                    ),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Daily")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Cumulative")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Daily")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Cumulative")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Daily")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Cumulative")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm._m(49),
+                                    _vm._v(" "),
+                                    _vm._m(50),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Plan")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(_vm._s(_vm.summary.sah_plan)),
+                                      ]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(
+                                          _vm._s(
+                                            _vm.summary.cumulative_sah_plan
+                                          )
+                                        ),
+                                      ]),
+                                    ]),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Actual")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(_vm._s(_vm.summary.sah_achive)),
+                                      ]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(
+                                          _vm._s(
+                                            _vm.summary.cumulative_sah_achive
+                                          )
+                                        ),
+                                      ]),
+                                    ]),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Variation")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .cumulative_sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .cumulative_sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .cumulative_sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.sah_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.sah_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.cumulative_sah_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(
+                                              _vm.summary.cumulative_sah_divi
+                                            )
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("tbody", [
+                                  _c("tr", [
+                                    _vm._m(51),
+                                    _vm._v(" "),
+                                    _c("td", [_vm._v("Weekly Plan ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Weekly Achieved")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(_vm.summary.prod_achive)
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Difference ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("tbody", [
+                                  _c("tr", [
+                                    _vm._m(52),
+                                    _vm._v(" "),
+                                    _c("td", [_vm._v("Weekly Plan ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Weekly Achieved")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(_vm.summary.prod_achive)
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Difference ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("tbody", { staticClass: "eff-section" }, [
+                                  _c("tr", [
+                                    _vm._m(53),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass:
+                                          "auto_fixed_sec text-center table-info",
+                                      },
+                                      [_vm._v("Efficiency Details ")]
+                                    ),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Daily")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Cumulative")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Daily")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Cumulative")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Daily")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Cumulative")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm._m(54),
+                                    _vm._v(" "),
+                                    _vm._m(55),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Plan")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_sah_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(_vm._s(_vm.summary.sah_plan)),
+                                      ]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(
+                                          _vm._s(
+                                            _vm.summary.cumulative_sah_plan
+                                          )
+                                        ),
+                                      ]),
+                                    ]),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Actual")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_sah_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(_vm._s(_vm.summary.sah_achive)),
+                                      ]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(
+                                          _vm._s(
+                                            _vm.summary.cumulative_sah_achive
+                                          )
+                                        ),
+                                      ]),
+                                    ]),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Variation")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .cumulative_sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .cumulative_sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .cumulative_sah_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_sah_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.sah_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.sah_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.cumulative_sah_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(
+                                              _vm.summary.cumulative_sah_divi
+                                            )
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("tbody", [
+                                  _c("tr", [
+                                    _vm._m(56),
+                                    _vm._v(" "),
+                                    _c("td", [_vm._v("Weekly Plan ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Weekly Achieved")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(_vm.summary.prod_achive)
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Difference ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("tbody", [
+                                  _c("tr", [
+                                    _vm._m(57),
+                                    _vm._v(" "),
+                                    _c("td", [_vm._v("Weekly Plan ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Weekly Achieved")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(_vm.summary.prod_achive)
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Difference ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("tbody", { staticClass: "ship-section" }, [
+                                  _c("tr", [
+                                    _vm._m(58),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass:
+                                          "auto_fixed_sec text-center table-info",
+                                      },
+                                      [_vm._v("Shipment Details ")]
+                                    ),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Daily")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Cumulative")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Daily")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Cumulative")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Daily")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass:
+                                              "auto_fixed_sec text-center table-info",
+                                          },
+                                          [_c("b", [_vm._v("Cumulative")])]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm._m(59),
+                                    _vm._v(" "),
+                                    _vm._m(60),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Plan")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                      ]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(
+                                          _vm._s(
+                                            _vm.summary.cumulative_prod_plan
+                                          )
+                                        ),
+                                      ]),
+                                    ]),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Actual")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(_vm._s(_vm.summary.prod_achive)),
+                                      ]),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-center" }, [
+                                      _c("b", [
+                                        _vm._v(
+                                          _vm._s(
+                                            _vm.summary.cumulative_prod_achive
+                                          )
+                                        ),
+                                      ]),
+                                    ]),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Variation")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.cumulative_prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(
+                                              _vm.summary.cumulative_prod_divi
+                                            )
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Planned CM ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Actual CM  ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Variation")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.cumulative_prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(
+                                              _vm.summary.cumulative_prod_divi
+                                            )
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("tbody", [
+                                  _c("tr", [
+                                    _vm._m(61),
+                                    _vm._v(" "),
+                                    _c("td", [_vm._v("Weekly Plan ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Weekly Achieved")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(_vm.summary.prod_achive)
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Difference ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Planned CM ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Actual CM  ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Variation")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.cumulative_prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(
+                                              _vm.summary.cumulative_prod_divi
+                                            )
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                ]),
+                                _vm._v(" "),
+                                _c("tbody", [
+                                  _c("tr", [
+                                    _vm._m(62),
+                                    _vm._v(" "),
+                                    _c("td", [_vm._v("Weekly Plan ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_plan
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_plan)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Weekly Achieved")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_achive
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(_vm.summary.prod_achive)
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Difference ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                            attrs: { colspan: "2" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                        attrs: { colspan: "2" },
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Planned CM ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Actual CM  ")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          { staticClass: "text-center" },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi_per
+                                              ) + " %"
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("tr", [
+                                    _c("td", [_vm._v("Variation")]),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.MBM
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.MBM
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.MBM
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.CEIL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.CEIL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.CEIL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.column.AQL
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticClass: "text-center",
+                                            class:
+                                              _vm.resultData.prodSta.AQL
+                                                .cumulative_prod_divi < 0
+                                                ? "bg-danger"
+                                                : "bg-success",
+                                          },
+                                          [
+                                            _vm._v(
+                                              _vm._s(
+                                                _vm.resultData.prodSta.AQL
+                                                  .cumulative_prod_divi
+                                              )
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.summary.prod_divi)),
+                                        ]),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "td",
+                                      {
+                                        staticClass: "text-center",
+                                        class:
+                                          _vm.summary.cumulative_prod_divi < 0
+                                            ? "bg-danger"
+                                            : "bg-success",
+                                      },
+                                      [
+                                        _c("b", [
+                                          _vm._v(
+                                            _vm._s(
+                                              _vm.summary.cumulative_prod_divi
+                                            )
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
+                                  ]),
+                                ]),
+                              ]
+                            : _vm._e(),
+                        ],
+                        2
                       ),
                     ]),
                   ]
@@ -311416,30 +322513,6 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { rowspan: "5" } }, [
-      _c("h4", { staticClass: "text-center" }, [_vm._v("Production")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
-      _c("b", [_vm._v("Daily")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
-      _c("b", [_vm._v("Cumulative")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("td", { attrs: { rowspan: "5" } }, [
       _c("h4", { staticClass: "text-center" }, [_vm._v("SAH")]),
     ])
   },
@@ -311447,7 +322520,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
+    return _c("td", { staticClass: "text-center table-info" }, [
       _c("b", [_vm._v("Daily")]),
     ])
   },
@@ -311455,7 +322528,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
+    return _c("td", { staticClass: "text-center table-info" }, [
       _c("b", [_vm._v("Cumulative")]),
     ])
   },
@@ -311471,7 +322544,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
+    return _c("td", { staticClass: "text-center table-info" }, [
       _c("b", [_vm._v("Daily")]),
     ])
   },
@@ -311479,7 +322552,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
+    return _c("td", { staticClass: "text-center table-info" }, [
       _c("b", [_vm._v("Cumulative")]),
     ])
   },
@@ -311487,15 +322560,15 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { attrs: { rowspan: "3" } }, [
-      _c("h4", { staticClass: "text-center" }, [_vm._v("Shipment")]),
+    return _c("td", { attrs: { rowspan: "5" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Production")]),
     ])
   },
   function () {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
+    return _c("td", { staticClass: "text-center table-info" }, [
       _c("b", [_vm._v("Daily")]),
     ])
   },
@@ -311503,7 +322576,55 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
+    return _c("td", { staticClass: "text-center table-info" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "5" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("CM")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center table-info" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center table-info" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "5" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Shipment")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center table-info" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center table-info" }, [
       _c("b", [_vm._v("Cumulative")]),
     ])
   },
@@ -311519,7 +322640,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
+    return _c("td", { staticClass: "text-center table-info" }, [
       _c("b", [_vm._v("Daily")]),
     ])
   },
@@ -311527,7 +322648,268 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
+    return _c("td", { staticClass: "text-center table-info" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("tbody", [
+      _c("tr", [
+        _c(
+          "td",
+          {
+            staticClass: "table-secondary auto_fixed_ma",
+            attrs: { colspan: "10" },
+          },
+          [
+            _c("h4", { staticClass: "text-center" }, [
+              _vm._v(" Detail Analysis Reports "),
+            ]),
+          ]
+        ),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "21" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Attendance")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center", attrs: { colspan: "2" } }, [
+      _c("b", [_vm._v("0")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "7" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Production")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "auto_fixed_sec text-center table-info" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "auto_fixed_sec text-center table-info" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "6" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Week 1")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "6" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Week 2")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "4" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("SAH")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "auto_fixed_sec text-center table-info" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "auto_fixed_sec text-center table-info" }, [
       _c("b", [_vm._v("Cumulative")]),
     ])
   },
@@ -311536,18 +322918,30 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { attrs: { rowspan: "3" } }, [
-      _c("h4", { staticClass: "text-center" }, [
-        _vm._v("Employee "),
-        _c("br"),
-        _vm._v("(Recruit & Lefty)"),
-      ]),
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Week 1")]),
     ])
   },
   function () {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
+    return _c("td", { attrs: { rowspan: "3" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Week 2")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "4" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Efficiency")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center table-info" }, [
       _c("b", [_vm._v("Daily")]),
     ])
   },
@@ -311555,8 +322949,64 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center bg-custom" }, [
+    return _c("td", { staticClass: "text-center table-info" }, [
       _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "3" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Week 1")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "3" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Week 2")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "7" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Shipment")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "auto_fixed_sec text-center table-info" }, [
+      _c("b", [_vm._v("Daily")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "auto_fixed_sec text-center table-info" }, [
+      _c("b", [_vm._v("Cumulative")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "6" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Week 1")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { rowspan: "6" } }, [
+      _c("h4", { staticClass: "text-center" }, [_vm._v("Week 2")]),
     ])
   },
 ]
@@ -407419,6 +418869,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Merch/reports/OrderPODetailsModal.vue":
+/*!***********************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/OrderPODetailsModal.vue ***!
+  \***********************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _OrderPODetailsModal_vue_vue_type_template_id_4d2b005d_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./OrderPODetailsModal.vue?vue&type=template&id=4d2b005d&scoped=true& */ "./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=template&id=4d2b005d&scoped=true&");
+/* harmony import */ var _OrderPODetailsModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./OrderPODetailsModal.vue?vue&type=script&lang=js& */ "./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _OrderPODetailsModal_vue_vue_type_style_index_0_id_4d2b005d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css& */ "./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _OrderPODetailsModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _OrderPODetailsModal_vue_vue_type_template_id_4d2b005d_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _OrderPODetailsModal_vue_vue_type_template_id_4d2b005d_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "4d2b005d",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Merch/reports/OrderPODetailsModal.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=script&lang=js&":
+/*!************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=script&lang=js& ***!
+  \************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderPODetailsModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./OrderPODetailsModal.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderPODetailsModal_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css&":
+/*!********************************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css& ***!
+  \********************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderPODetailsModal_vue_vue_type_style_index_0_id_4d2b005d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=style&index=0&id=4d2b005d&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderPODetailsModal_vue_vue_type_style_index_0_id_4d2b005d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderPODetailsModal_vue_vue_type_style_index_0_id_4d2b005d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderPODetailsModal_vue_vue_type_style_index_0_id_4d2b005d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderPODetailsModal_vue_vue_type_style_index_0_id_4d2b005d_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=template&id=4d2b005d&scoped=true&":
+/*!******************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=template&id=4d2b005d&scoped=true& ***!
+  \******************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderPODetailsModal_vue_vue_type_template_id_4d2b005d_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./OrderPODetailsModal.vue?vue&type=template&id=4d2b005d&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/reports/OrderPODetailsModal.vue?vue&type=template&id=4d2b005d&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderPODetailsModal_vue_vue_type_template_id_4d2b005d_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_OrderPODetailsModal_vue_vue_type_template_id_4d2b005d_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Merch/reports/Report.vue":
 /*!**********************************************************!*\
   !*** ./resources/js/components/Merch/reports/Report.vue ***!
@@ -408768,7 +420305,9 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Dashboard.vue?vue&type=template&id=78fdde89&scoped=true& */ "./resources/js/components/Production/Dashboard.vue?vue&type=template&id=78fdde89&scoped=true&");
 /* harmony import */ var _Dashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Dashboard.vue?vue&type=script&lang=js& */ "./resources/js/components/Production/Dashboard.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* empty/unused harmony star reexport *//* harmony import */ var _Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& */ "./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
 
 
 
@@ -408776,7 +420315,7 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _Dashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
   _Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
   _Dashboard_vue_vue_type_template_id_78fdde89_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
@@ -408805,6 +420344,22 @@ component.options.__file = "resources/js/components/Production/Dashboard.vue"
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib??vue-loader-options!./Dashboard.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=script&lang=js&");
 /* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&":
+/*!*******************************************************************************************************************!*\
+  !*** ./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& ***!
+  \*******************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader!../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Dashboard.vue?vue&type=style&index=0&id=78fdde89&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Dashboard_vue_vue_type_style_index_0_id_78fdde89_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
 
 /***/ }),
 

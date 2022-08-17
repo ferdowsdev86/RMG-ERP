@@ -1601,13 +1601,48 @@ class ReportBuilderController extends Controller
                 $v->r_qty = $s->sum('res_quantity')??0;
                 $v->d_qty =  (int)$orderQty - (int)$v->r_qty;
                 $v->c_qty =  $capacity;
+                if($v->r_qty > 0 && $v->c_qty > 0)
+                {
+                    $v->booking_percentage = round((($v->r_qty/$v->c_qty) * 100));
+                }else{
+                    $v->booking_percentage = 0;
+                }
+                if($v->r_qty > 0 && $v->c_qty > 0)
+                {
+                    $v->over_booked = $v->booking_percentage > 100 ? true : false;
+                }elseif($v->r_qty > 0 && $v->c_qty == 0)
+                {
+                    $v->over_booked = true;
+                }else{
+                    $v->over_booked = false;
+                }
+                
                 return $v;
             });
         })->filter();
         $reserveNdeviSum = collect($reserveNdevi)->map(function($q){
+            $booking_percentage = 0;
+            $over_booked = false;
+            $total_reservation = collect($q)->sum('r_qty');
+            $total_capacity = collect($q)->sum('c_qty');
+            if($total_reservation > 0 && $total_capacity > 0)
+            {
+                $booking_percentage = ($total_reservation/$total_capacity) * 100;
+            }
+
+            if($total_reservation > 0 && $total_capacity > 0)
+            {
+                $over_booked = $booking_percentage > 100 ? true : false;
+            }elseif($total_reservation > 0 && $total_capacity == 0)
+            {
+                $over_booked = true;
+            }
             return (object) [
+                'r_sum_qty' => $total_reservation,
                 'd_sum_qty' => collect($q)->sum('d_qty'),
-                'c_sum_qty' => collect($q)->sum('c_qty'),
+                'c_sum_qty' => $total_capacity,
+                'booking_percentage' => $booking_percentage > 0 ? round($booking_percentage) : 0,
+                'over_booked'        => $over_booked,
             ];
         });
         $data['from_month_year'] = date('M-Y', strtotime($fromMonYear.'-01'));
@@ -1619,8 +1654,9 @@ class ReportBuilderController extends Controller
         $data['byrmnthtot'] = $byrmnthtot;
         // $data['capacityReserv1'] = $capacityReserv1;
         $data['reserveNdevi'] = $reserveNdevi;
+        // dd($data['reserveNdevi']);
         $data['reserveNdeviSum'] = $reserveNdeviSum;
-        // dd($data);
+        // dd($data['reserveNdeviSum']);
         return $data;
     }
 

@@ -236,7 +236,7 @@
                                     </tr>
                                     <tr>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Final Destination</b></td>
-                                        <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.port_name }}, {{ item.cnt_name }}</b></td>
+                                        <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.port_name }}, {{ item.destination }}</b></td>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Sailing On/Or About</b></td>
                                         <td style="text-align:left;border-left:0px;text-transform:uppercase;padding:5px;"><b>: </b></td>
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Inco Term</b></td>
@@ -257,7 +257,7 @@
                                         <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
                                         <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Carton Qty</b></td>
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Unit Price <br> Fob/Pc </b></td>
-                                        <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Amount <br> Fob USD </b></td>
+                                        <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Amount <br> Fob {{ item.currency_name }} </b></td>
                                     </tr>
                                     
                                     <tr v-for="(po,i) in item.po_info" :key="i">
@@ -269,9 +269,9 @@
                                         <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
                                         <!-- <td style="text-align:center;">889797</td> -->
                                         <td style="text-align:center;" class="pt-6">{{ parseFloat(po.inv_qty).toFixed(2) }}</td>
-                                        <td style="text-align:center;" class="pt-6">{{ parseFloat(po.cartons).toFixed(2) }}</td>
-                                        <td style="text-align:right;" class="pt-6">$ {{ parseFloat(po.unit_price).toFixed(2) }}</td>
-                                        <td style="text-align:right;" class="pt-6">$ {{ parseFloat(po.value).toFixed(2) }}</td>
+                                        <td style="text-align:center;" class="pt-6">{{ parseFloat(po.carton_qty).toFixed(2) }}</td>
+                                        <td style="text-align:right;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
+                                        <td style="text-align:right;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
                                     </tr>
 
                                     <tr>
@@ -279,7 +279,7 @@
                                         <td style="text-align:center;"><b>{{ parseFloat(item.total_invoice_qty).toFixed(2) }}</b></td>
                                         <td style="text-align:center;"><b>{{ parseFloat(item.total_ctn_qty).toFixed(2) }}</b></td>
                                         <td></td>
-                                        <td style="text-align:right;"><b>$ {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
+                                        <td style="text-align:right;"><b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
                                     </tr>
                                     <tr>
                                         <td colspan="9" style="text-align:center;text-transform:uppercase;">

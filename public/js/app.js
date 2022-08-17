@@ -11487,6 +11487,8 @@ __webpack_require__.r(__webpack_exports__);
     generate: function generate() {
       var _this2 = this;
 
+      this.inputField.final_size_qty_and_carton_info = {};
+
       if (!this.inputField.unit) {
         $.notify("Unit is required", "error");
       } else if (!this.inputField.buyer) {

@@ -374,17 +374,17 @@
                                             {{
                                                 resultData.byrmnthtot[u][m]
                                                     .o_qty
-                                            }}
+                                            }} <span v-if="(resultData.reserveNdevi[u] !== null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')" :title="resultData.reserveNdevi[u][m].over_booked === true ? 'Over Booked' : ''" :class="resultData.reserveNdevi[u][m].over_booked === true ? 'font-weight-bold text-danger' : 'text-black'" style="font-size:8px;"> ({{ resultData.reserveNdevi[u][m].booking_percentage }}%)</span>
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer"
-                                            v-html="
+                                           
+                                        > <span  v-html="
                                                 combainTotal(
                                                     resultData.byrTotal[u]
                                                 )
                                             "
-                                            @click="showOrderDetailsReportData(u,unitData)"
-                                        ></td>
+                                            @click="showOrderDetailsReportData(u,unitData)"></span> <span v-if=" resultData.reserveNdeviSum[u]" :title="resultData.reserveNdeviSum[u].over_booked === true ? 'Over Booked' : ''" :class="resultData.reserveNdeviSum[u].over_booked === true ? 'font-weight-bold text-danger' : 'text-black'" style="font-size:8px;"> ({{  resultData.reserveNdeviSum[u].booking_percentage }}%)</span></td>
                                     </tr>
                                     <tr class="table-primary text-center">
                                         <td class="text-left uppercase">Reservation</td>
@@ -394,10 +394,18 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey" @click="showReservationReportModal(u,[],m)">
-                                            <a class="cursor-pointer font-weight-bold">{{ (resultData.reserveNdevi[u] !== null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].r_qty:0 }}</a>
+                                            <a class="cursor-pointer font-weight-bold">
+                                                {{ (resultData.reserveNdevi[u] !== null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined') ? resultData.reserveNdevi[u][m].r_qty:0 }}  
+                                                
+                                            </a>
                                         </td>
                                         <td class="empty-cell"></td>
-                                        <td class="cursor-pointer" v-html="totalReserve(resultData.reserveNdevi[u])"></td>
+                                        <!-- <td class="cursor-pointer" v-html="totalReserve(resultData.reserveNdevi[u])"></td> -->
+                                        <td class="cursor-pointer">
+                                            {{ resultData.reserveNdeviSum[u]?resultData.reserveNdeviSum[u].r_sum_qty:0 }} 
+                                            
+
+                                        </td>
                                     </tr>
                                     <tr class="table-warning text-center">
                                         <td class="text-left uppercase">Deviation</td>

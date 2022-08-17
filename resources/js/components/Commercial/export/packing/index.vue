@@ -219,7 +219,7 @@
                                                 Final Qty
                                                 <i class="fa fa-plus"></i>
                                             </th>
-                                            <th scope="col">deviation</th>
+                                            <th scope="col">Difference</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -257,6 +257,7 @@
                                                         po.total_packing_qty
                                                     )
                                                 "
+                                                style="text-align: center"
                                             >
                                                 <a href="#">
                                                     {{ po.total_packing_qty }}
@@ -463,6 +464,7 @@
                                                         border: 1px solid
                                                             cadetblue;
                                                         border-radius: 5px;
+                                                        text-align: center;
                                                     "
                                                 />
                                             </td>

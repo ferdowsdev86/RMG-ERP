@@ -71,7 +71,7 @@ class PackingController extends Controller
 
                 $export_child_po_info = $export_master_info->where('mr_purchase_order_id',$key)->last() ?? null;
                 $export_child_po_info_id = $export_child_po_info->export_child_po_info_id??null;
-                $mr_order_entry_order_id=DB::table('mr_purchase_order')->where('po_id',$key)->first()->mr_order_entry_order_id??null;
+
                 if($export_child_po_info_id){
                     $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
 
@@ -86,6 +86,7 @@ class PackingController extends Controller
                         'size' => $value['carton_information']['carton_size'],
                     ]);
                 }else{
+                    $mr_order_entry_order_id=DB::table('mr_purchase_order')->where('po_id',$key)->first()->mr_order_entry_order_id??null;
                     $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
                         'cbm' => $value['carton_information']['cbm'],
                         'net_weight' => $value['carton_information']['net_weight'],
@@ -94,7 +95,7 @@ class PackingController extends Controller
                         'inv_qty' => $total_packing_qty,
                         'carton_qty' => $value['carton_information']['carton_qty'],
                         'size' => $value['carton_information']['carton_size'],
-                        'mr_purchase_order_id' => $export_child_po_info_id,
+                        'mr_purchase_order_id' => $key,
                         'mr_order_entry_order_id' =>$mr_order_entry_order_id
                     ]);
                 }
@@ -111,6 +112,7 @@ class PackingController extends Controller
                         'mr_product_size_id' => $size_info['mr_product_size_id'],
                         'packing_qty' => $size_info['packing_qty'],
                         'packing_date' => date("Y-m-d"),
+                        'packing_no' =>date("Ymd").time(),
                     ];
                     $total_packing_qty += $size_info['packing_qty'];
 
@@ -310,9 +312,10 @@ class PackingController extends Controller
         ->join('mbm_production.pr_po_packing AS b', 'a.po_id', 'b.po_id')
         ->leftJoin('mr_order_entry AS c', 'a.mr_order_entry_order_id', 'c.order_id')
         ->leftJoin('mr_style AS d', 'c.mr_style_stl_id', 'd.stl_id')
-        ->groupBy('a.po_id')
+        ->groupBy('b.packing_no')
         ->select([
             'a.*',
+            'b.packing_no',
             DB::raw('sum(b.packing_qty) as total_packing_qty'),
             'c.order_code',
             'd.stl_no'

@@ -281207,8 +281207,55 @@ var render = function () {
                                                           .byrmnthtot[u][m]
                                                           .o_qty
                                                       ) +
-                                                      "\n                                    "
+                                                      " "
                                                   ),
+                                                  _vm.resultData.reserveNdevi[
+                                                    u
+                                                  ] !== null &&
+                                                  typeof _vm.resultData
+                                                    .reserveNdevi[u][m] !==
+                                                    "undefined"
+                                                    ? _c(
+                                                        "span",
+                                                        {
+                                                          class:
+                                                            _vm.resultData
+                                                              .reserveNdevi[u][
+                                                              m
+                                                            ].over_booked ===
+                                                            true
+                                                              ? "font-weight-bold text-danger"
+                                                              : "text-black",
+                                                          staticStyle: {
+                                                            "font-size": "8px",
+                                                          },
+                                                          attrs: {
+                                                            title:
+                                                              _vm.resultData
+                                                                .reserveNdevi[
+                                                                u
+                                                              ][m]
+                                                                .over_booked ===
+                                                              true
+                                                                ? "Over Booked"
+                                                                : "",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            " (" +
+                                                              _vm._s(
+                                                                _vm.resultData
+                                                                  .reserveNdevi[
+                                                                  u
+                                                                ][m]
+                                                                  .booking_percentage
+                                                              ) +
+                                                              "%)"
+                                                          ),
+                                                        ]
+                                                      )
+                                                    : _vm._e(),
                                                 ]
                                               )
                                             }
@@ -281218,24 +281265,67 @@ var render = function () {
                                             staticClass: "empty-cell",
                                           }),
                                           _vm._v(" "),
-                                          _c("td", {
-                                            staticClass: "cursor-pointer",
-                                            domProps: {
-                                              innerHTML: _vm._s(
-                                                _vm.combainTotal(
-                                                  _vm.resultData.byrTotal[u]
-                                                )
-                                              ),
-                                            },
-                                            on: {
-                                              click: function ($event) {
-                                                return _vm.showOrderDetailsReportData(
-                                                  u,
-                                                  unitData
-                                                )
-                                              },
-                                            },
-                                          }),
+                                          _c(
+                                            "td",
+                                            { staticClass: "cursor-pointer" },
+                                            [
+                                              _c("span", {
+                                                domProps: {
+                                                  innerHTML: _vm._s(
+                                                    _vm.combainTotal(
+                                                      _vm.resultData.byrTotal[u]
+                                                    )
+                                                  ),
+                                                },
+                                                on: {
+                                                  click: function ($event) {
+                                                    return _vm.showOrderDetailsReportData(
+                                                      u,
+                                                      unitData
+                                                    )
+                                                  },
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _vm.resultData.reserveNdeviSum[u]
+                                                ? _c(
+                                                    "span",
+                                                    {
+                                                      class:
+                                                        _vm.resultData
+                                                          .reserveNdeviSum[u]
+                                                          .over_booked === true
+                                                          ? "font-weight-bold text-danger"
+                                                          : "text-black",
+                                                      staticStyle: {
+                                                        "font-size": "8px",
+                                                      },
+                                                      attrs: {
+                                                        title:
+                                                          _vm.resultData
+                                                            .reserveNdeviSum[u]
+                                                            .over_booked ===
+                                                          true
+                                                            ? "Over Booked"
+                                                            : "",
+                                                      },
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " (" +
+                                                          _vm._s(
+                                                            _vm.resultData
+                                                              .reserveNdeviSum[
+                                                              u
+                                                            ].booking_percentage
+                                                          ) +
+                                                          "%)"
+                                                      ),
+                                                    ]
+                                                  )
+                                                : _vm._e(),
+                                            ]
+                                          ),
                                         ],
                                         2
                                       ),
@@ -281306,58 +281396,8 @@ var render = function () {
                                                                 ][m].r_qty
                                                               : 0
                                                           ) +
-                                                          "  \n                                            "
+                                                          "  \n                                            \n                                        "
                                                       ),
-                                                      _vm.resultData
-                                                        .reserveNdevi[u] !==
-                                                        null &&
-                                                      typeof _vm.resultData
-                                                        .reserveNdevi[u][m] !==
-                                                        "undefined"
-                                                        ? _c(
-                                                            "span",
-                                                            {
-                                                              class:
-                                                                _vm.resultData
-                                                                  .reserveNdevi[
-                                                                  u
-                                                                ][m]
-                                                                  .over_booked ===
-                                                                true
-                                                                  ? "font-weight-bold text-danger"
-                                                                  : "text-black",
-                                                              staticStyle: {
-                                                                "font-size":
-                                                                  "8px",
-                                                              },
-                                                              attrs: {
-                                                                title:
-                                                                  _vm.resultData
-                                                                    .reserveNdevi[
-                                                                    u
-                                                                  ][m]
-                                                                    .over_booked ===
-                                                                  true
-                                                                    ? "Over Booked"
-                                                                    : "",
-                                                              },
-                                                            },
-                                                            [
-                                                              _vm._v(
-                                                                " (" +
-                                                                  _vm._s(
-                                                                    _vm
-                                                                      .resultData
-                                                                      .reserveNdevi[
-                                                                      u
-                                                                    ][m]
-                                                                      .booking_percentage
-                                                                  ) +
-                                                                  "%)"
-                                                              ),
-                                                            ]
-                                                          )
-                                                        : _vm._e(),
                                                     ]
                                                   ),
                                                 ]
@@ -281383,45 +281423,8 @@ var render = function () {
                                                           .r_sum_qty
                                                       : 0
                                                   ) +
-                                                  " \n                                        "
+                                                  " \n                                        \n\n                                    "
                                               ),
-                                              _vm.resultData.reserveNdeviSum[u]
-                                                ? _c(
-                                                    "span",
-                                                    {
-                                                      class:
-                                                        _vm.resultData
-                                                          .reserveNdeviSum[u]
-                                                          .over_booked === true
-                                                          ? "font-weight-bold text-danger"
-                                                          : "text-black",
-                                                      staticStyle: {
-                                                        "font-size": "8px",
-                                                      },
-                                                      attrs: {
-                                                        title:
-                                                          _vm.resultData
-                                                            .reserveNdeviSum[u]
-                                                            .over_booked ===
-                                                          true
-                                                            ? "Over Booked"
-                                                            : "",
-                                                      },
-                                                    },
-                                                    [
-                                                      _vm._v(
-                                                        " (" +
-                                                          _vm._s(
-                                                            _vm.resultData
-                                                              .reserveNdeviSum[
-                                                              u
-                                                            ].booking_percentage
-                                                          ) +
-                                                          "%)"
-                                                      ),
-                                                    ]
-                                                  )
-                                                : _vm._e(),
                                             ]
                                           ),
                                         ],

@@ -37,6 +37,9 @@
          }
 
       }
+      #po_no .vs__selected{
+    font-size: 10px !important;
+}
    </style>
 </head>
 

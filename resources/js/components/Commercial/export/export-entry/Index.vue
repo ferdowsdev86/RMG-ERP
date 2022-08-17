@@ -111,7 +111,7 @@
                                                         <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-if="modalType === 'Add'">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="po_id" :filterable="false" @input="getPOData" :options="pos" label="po_no"
-                                                                 :reduce="po=>po.po_id" @search="onPOSearch" id="po_no" placeholder="Search PO No. ... ...">
+                                                                 :reduce="po=>po.po_id" @search="onPOSearch" id="po_no" placeholder="Search PO No. ...">
                                                                 <template slot="no-options">
                                                                 Type to search PO No. ...
                                                                 </template>
@@ -136,7 +136,7 @@
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="hidden" id="file_id" class="form-control" v-model="fields.file_id" autocomplete="off" readonly />
                                                                 <input type="text" id="file_no" class="form-control" v-model="fields.file_no" autocomplete="off" readonly />
-                                                                <label for="file_no">Invoice No.</label>
+                                                                <label for="file_no">File No.</label>
                                                                 <small v-if="errors.file_id" class="text-danger">{{ errors.file_id[0] }}</small>
                                                             </div>
                                                         </div> 
@@ -213,7 +213,7 @@
                                                                 <small v-if="errors.ship_mode_id" class="text-danger">{{ errors.ship_mode_id[0] }}</small>
                                                             </div>
                                                         </div> 
-                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                        <div class="px-1 pt-0 pb-3" :class="modalType === 'Add' ? 'col-md-2' : 'col-md-3'">
                                                             <div class="form-group has-float-label">
                                                                 <input type="text" id="port_of_loading" class="form-control" v-model="fields.port_of_loading" autocomplete="off"  />
                                                                 <label for="port_of_loading">Port Of Loading</label>
@@ -237,7 +237,7 @@
                                                             </div>
                                                         </div> 
 
-                                                        <div class="col-md-4 col-sm-6 px-1 pt-0 pb-3">
+                                                        <div class="px-1 pt-0 pb-3"  :class="modalType === 'Add' ? 'col-md-4' : 'col-md-5'">
                                                             <div class="form-group has-float-label">
                                                                 <input type="text" id="fabric_description" class="form-control" v-model="fields.fabric_description" autocomplete="off" readonly />
                                                                 <label for="fabric_description">Fabric Description</label>
@@ -354,7 +354,7 @@
                                                                         <input type="text" @keyup="calculateValue(i,1)" class="form-control text-right" style="width:100px;" v-model="po_list.invoice_qty">
                                                                         <small v-if="errors[`po_list.${i}.invoice_qty`]" class="text-danger">{{ errors[`po_list.${i}.invoice_qty`][0] }}</small>
                                                                     </td><td class="text-right">
-                                                                        <input type="text" class="form-control wd100 text-right" v-model="po_list.cartons">
+                                                                        <input type="text" class="form-control wd100 text-right" v-model="po_list.carton_qty">
                                                                     </td><td class="text-right">
                                                                         <input type="text" class="form-control wd100 text-right" v-model="po_list.value" readonly>
                                                                         <small v-if="errors[`po_list.${i}.value`]" class="text-danger">{{ errors[`po_list.${i}.value`][0] }}</small>
@@ -437,31 +437,31 @@
                                     </div>  -->
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="cbm" class="form-control" v-model="editRowData.cbm" autocomplete="off" />
+                                            <input type="text" id="cbm" class="form-control text-right" v-model="editRowData.cbm" autocomplete="off" />
                                             <label for="cbm">CBM</label>
                                         </div>
                                     </div> 
-                                   <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                   <!-- <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="cbm" class="form-control" v-model="editRowData.qty_dzn" autocomplete="off" />
                                             <label for="cbm">Qty Dozen</label>
                                         </div>
-                                    </div> 
+                                    </div>  -->
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="gross_weight" class="form-control" v-model="editRowData.gross_weight" autocomplete="off" />
+                                            <input type="text" id="gross_weight" class="form-control text-right" v-model="editRowData.gross_weight" autocomplete="off" />
                                             <label for="gross_weight">Gross Weight</label>
                                         </div>
                                     </div> 
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="net_weight" class="form-control" v-model="editRowData.net_weight" autocomplete="off" />
+                                            <input type="text" id="net_weight" class="form-control text-right" v-model="editRowData.net_weight" autocomplete="off" />
                                             <label for="net_weight">Net Weight</label>
                                         </div>
                                     </div> 
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="n_n_weight" class="form-control" v-model="editRowData.n_n_weight" autocomplete="off" />
+                                            <input type="text" id="n_n_weight" class="form-control text-right" v-model="editRowData.n_n_weight" autocomplete="off" />
                                             <label for="n_n_weight">N N Weight</label>
                                         </div>
                                     </div> 
@@ -494,49 +494,49 @@
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="total_export_qty" class="form-control" v-model="editRowData.total_export_qty" autocomplete="off" />
-                                            <label for="total_export_qty">Total Exp. Qty</label>
+                                            <input type="text" id="total_export_qty" class="form-control text-right" v-model="editRowData.total_export_qty" autocomplete="off" />
+                                            <label for="total_export_qty">Total Export Qty</label>
                                         </div>
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="invoice_qty" @keyup="calculateValue(editRowData.index,1)" class="form-control" v-model="editRowData.invoice_qty" autocomplete="off" />
+                                            <input type="text" id="invoice_qty" @keyup="calculateValue(editRowData.index,1)" class="form-control text-right" v-model="editRowData.invoice_qty" autocomplete="off" />
                                             <label for="invoice_qty">Invoice Qty</label>
                                         </div>
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="cartons" class="form-control" v-model="editRowData.cartons" autocomplete="off" />
-                                            <label for="cartons">Cartons</label>
+                                            <input type="text" id="carton_qty" class="form-control text-right" v-model="editRowData.carton_qty" autocomplete="off" />
+                                            <label for="carton_qty">Cartons</label>
                                         </div>
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="value" class="form-control" v-model="editRowData.value" autocomplete="off" />
+                                            <input type="text" id="value" class="form-control text-right" v-model="editRowData.value" autocomplete="off" />
                                             <label for="value">Value $</label>
                                         </div>
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="gs_upx" class="form-control" v-model="editRowData.gs_upx" autocomplete="off" />
+                                            <input type="text" id="gs_upx" class="form-control text-right" v-model="editRowData.gs_upx" autocomplete="off" />
                                             <label for="gs_upx">GS UPX $</label>
                                         </div>
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="gs_value" class="form-control" v-model="editRowData.gs_value" autocomplete="off" />
+                                            <input type="text" id="gs_value" class="form-control text-right" v-model="editRowData.gs_value" autocomplete="off" />
                                             <label for="gs_value">GS Value $</label>
                                         </div>
                                     </div> 
                                    
-                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                    <!-- <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <v-select v-model="editRowData.type" id="type" :options="type" placeholder="Select Type">
 
                                             </v-select>
                                             <label for="type" >Type</label>
                                         </div>
-                                    </div> 
+                                    </div>  -->
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="hidden" id="clr_id" class="form-control" v-model="editRowData.clr_id" autocomplete="off" readonly />
@@ -552,7 +552,7 @@
                                     </div> 
                                     <div class="col-md-6 col-sm-4 pt-0 pb-3 pr-3">
                                         <div class="form-group has-float-label">
-                                            <v-select v-model="editRowData.hs_code_id" id="hs_code_id" :options="hs_codes" label="hs_code" :reduce="hs_code => hs_code.id" placeholder="Type to search HS Code ...">
+                                            <v-select v-model="editRowData.hs_code_id" multiple id="hs_code_id" :options="hs_codes" label="hs_code" :reduce="hs_code => hs_code.id" placeholder="Type to search HS Code ...">
                                                 
                                             </v-select>
                                             <label for="hs_code_id">HS Code</label>
@@ -564,12 +564,12 @@
                                             <label for="fabric_code">Fabric Code</label>
                                         </div>
                                     </div> 
-                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
+                                    <!-- <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="mon" class="form-control" v-model="editRowData.mon" autocomplete="off" />
                                             <label for="mon">Mon</label>
                                         </div>
-                                    </div> 
+                                    </div>  -->
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="cat_no" class="form-control" v-model="editRowData.cat_no" autocomplete="off" />
@@ -1069,8 +1069,7 @@ export default {
         },
         getPOData()
         {
-            this.pos = [];
-            this.po_id = "";
+
             this.lc_list = [];
             this.ports = [];
             this.po_list = [];
@@ -1083,6 +1082,8 @@ export default {
             this.fields.po_list = [];
             this.fields.invoice_no = "";
             this.fields.invoice_date = "";
+            this.fields.file_id = "";
+            this.fields.file_no = "";
             this.fields.exp_no = "";
             this.fields.exp_date = "";
             this.fields.ship_mode_id = "";
@@ -1390,7 +1391,7 @@ export default {
             this.fields.po_list[index].po_qty = this.editRowData.po_qty;
             this.fields.po_list[index].total_export_qty = this.editRowData.total_export_qty;
             this.fields.po_list[index].invoice_qty = this.editRowData.invoice_qty;
-            this.fields.po_list[index].cartons = this.editRowData.cartons;
+            this.fields.po_list[index].carton_qty = this.editRowData.carton_qty;
             this.fields.po_list[index].value = this.editRowData.value;
             this.fields.po_list[index].gs_upx = this.editRowData.gs_upx;
             this.fields.po_list[index].gs_value = this.editRowData.gs_value;
@@ -1827,7 +1828,5 @@ export default {
     background: white;
     border-radius: 50%;
 }
-.vs--single .vs__selected{
-    font-size: 10px !important;
-}
+
 </style>

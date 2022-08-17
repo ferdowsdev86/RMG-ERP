@@ -18,7 +18,7 @@
         font-family: Poppins, sans-serif;
         margin: 0;
         line-height: 1.5;
-        font-size: 11pt !important;
+        font-size: 10pt !important;
     }
 
     td{
@@ -40,26 +40,28 @@
         border-bottom: 2px solid #000;
         
       }
-
-      .bb-2 p{
-        margin-left: 10px !important;
-        font-family: "Z003";
-        font-size: 18px !important;
+    .bb-1{
+      border-bottom: 1px solid #000;
+      font-size: 11pt !important;
       }
+    .bb-2 p{
+      margin-left: 10px !important;
+      font-family: "Z003";
+      font-size: 18px !important;
+    }
     .br-2 {
         border-right: 2px solid #000;
         margin-top: 5px;
       }
 
       .fixed-a4-height{
-        height:900px !important;
-        min-height:900px !important;
+        height:885px !important;
+        max-height:885px !important;
+        min-height:885px !important;
         margin:5mm 18mm 0mm 18mm !important;
       }
 
-      .footer-address-section p{
-        font-size:9pt !important;
-      }
+      
     
 
 

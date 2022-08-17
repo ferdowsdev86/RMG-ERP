@@ -407,7 +407,7 @@
 		                    				<div class="form-group has-float-label has-required">
 		                    					<input v-if="newItem.precost_fob > 0 || newItem.precost_lc > 0 || newItem.precost_freight > 0" type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
 		                    					<input v-else type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
-		                    					<label for="size">Unit Price <span v-if="parseInt(newItem.mr_cat_item_id) === 167">(Cone)</span></label>
+		                    					<label for="size">Unit Price <span v-if="parseInt(newItem.mr_cat_item_id) === 167">(Con)</span></label>
 		                    				</div>
 		                    			</div>
 		                    		</div>
@@ -570,7 +570,7 @@
 		                    				<div class="form-group has-float-label has-required">
 		                    					<input v-if="upItem.precost_fob > 0 || upItem.precost_lc > 0 || upItem.precost_freight > 0" type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" readonly>
 		                    					<input v-else type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" >
-		                    					<label for="size">Unit Price <span v-if="parseInt(upItem.mr_cat_item_id) === 167">(Cone)</span></label>
+		                    					<label for="size">Unit Price <span v-if="parseInt(upItem.mr_cat_item_id) === 167">(Con)</span></label>
 		                    				</div>
 		                    			</div>
 		                    		</div>

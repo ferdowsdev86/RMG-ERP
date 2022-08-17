@@ -265391,7 +265391,7 @@ var render = function () {
                                 _c("label", { attrs: { for: "size" } }, [
                                   _vm._v("Unit Price "),
                                   parseInt(_vm.newItem.mr_cat_item_id) === 167
-                                    ? _c("span", [_vm._v("(Cone)")])
+                                    ? _c("span", [_vm._v("(Con)")])
                                     : _vm._e(),
                                 ]),
                               ]
@@ -266631,7 +266631,7 @@ var render = function () {
                                 _c("label", { attrs: { for: "size" } }, [
                                   _vm._v("Unit Price "),
                                   parseInt(_vm.upItem.mr_cat_item_id) === 167
-                                    ? _c("span", [_vm._v("(Cone)")])
+                                    ? _c("span", [_vm._v("(Con)")])
                                     : _vm._e(),
                                 ]),
                               ]
@@ -270927,7 +270927,7 @@ var render = function () {
                                 _c("label", { attrs: { for: "size" } }, [
                                   _vm._v("Unit Price "),
                                   parseInt(_vm.newItem.mr_cat_item_id) === 167
-                                    ? _c("span", [_vm._v("(Cone)")])
+                                    ? _c("span", [_vm._v("(Con)")])
                                     : _vm._e(),
                                 ]),
                               ]
@@ -272167,7 +272167,7 @@ var render = function () {
                                 _c("label", { attrs: { for: "size" } }, [
                                   _vm._v("Unit Price "),
                                   parseInt(_vm.upItem.mr_cat_item_id) === 167
-                                    ? _c("span", [_vm._v("(Cone)")])
+                                    ? _c("span", [_vm._v("(Con)")])
                                     : _vm._e(),
                                 ]),
                               ]
@@ -309116,7 +309116,7 @@ var render = function () {
                                 _c("label", { attrs: { for: "size" } }, [
                                   _vm._v("Unit Price "),
                                   parseInt(_vm.newItem.mr_cat_item_id) === 167
-                                    ? _c("span", [_vm._v("(Cone)")])
+                                    ? _c("span", [_vm._v("(Con)")])
                                     : _vm._e(),
                                 ]),
                               ]
@@ -310126,7 +310126,7 @@ var render = function () {
                                 _c("label", { attrs: { for: "size" } }, [
                                   _vm._v("Unit Price "),
                                   parseInt(_vm.upItem.mr_cat_item_id) === 167
-                                    ? _c("span", [_vm._v("(Cone)")])
+                                    ? _c("span", [_vm._v("(Con)")])
                                     : _vm._e(),
                                 ]),
                               ]

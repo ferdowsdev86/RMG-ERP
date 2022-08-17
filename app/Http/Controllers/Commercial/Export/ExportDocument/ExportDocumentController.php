@@ -311,9 +311,11 @@ class ExportDocumentController extends Controller
                     'a.voyage',
                     'a.forwarder_name',
                     'a.ship_mode_id',
+                    'c.hr_unit_id',
                     'c.hr_unit_name',
                     'c.hr_unit_address',
                     'c.hr_unit_telephone',
+                    'c.hr_unit_logo',
                     'd.vessel_name',
                     'e.ship_company_name',
                     
@@ -323,12 +325,12 @@ class ExportDocumentController extends Controller
 
                 $export_po = DB::table('mbmcomm.export_child_po_info as a')
                 ->select(
-                    'a.cartons',
+                    'a.carton_qty',
                     'a.gross_weight'
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
-                $total_cartons = collect($export_po)->sum('cartons');
+                $total_cartons = collect($export_po)->sum('carton_qty');
                 $gross_weight = collect($export_po)->sum('gross_weight');
         
             // return view('commercial.export.export_document.verified_gross_mass', compact('data','total_cartons','gross_weight'));

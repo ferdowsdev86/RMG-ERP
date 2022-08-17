@@ -184,7 +184,7 @@ class ProformaInvoiceController extends Controller
 						<center><i class=\"ace-icon fa fa-upload icon-color-edit\"></i></center>
 
 						</a>
-						
+
 
 						<a href=".url('merch/proforma_invoice/view/'.$data->id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
 						<center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
@@ -444,7 +444,7 @@ class ProformaInvoiceController extends Controller
 								$dataName[] = $directory.$fileFullName;
 							}
 						}
-						
+
 						for($i=0; $i < count($dataName); $i++){
 							DB::table('mr_file')->insert([
 								'subject_id'=>$piMaster->id,
@@ -464,7 +464,7 @@ class ProformaInvoiceController extends Controller
 							// foreach ($input['data'] as  $value) {
 								$pidata=json_decode($request->data[$i]);
 
-								
+
 								//  dd($pidata);
 								DB::table('cm_pi_details')->insert([
 									'pi_id'=>$piMaster->id,
@@ -606,15 +606,15 @@ class ProformaInvoiceController extends Controller
 							 }elseif ($extension == '.docx')
 							 {
 								 $q->icon = '<i class="fa fa-file-word-o text-primary fa-3x"></i>';
- 
+
 							 }elseif ($extension == '.csv' || $extension == '.xls' || $extension == '.xlsx')
 							 {
 								 $q->icon = '<i class="fa fa-file-excel-o text-success fa-3x"></i>';
- 
+
 							 }else{
 								 $q->icon = '<i class="fa fa-file-image-o fa-3x"></i>';
 							 }
- 
+
 						 }
 						 $q->file_name = collect(explode('-',$q->file))->last();
 							 $q->file_path = url('/').'/'.$q->file;
@@ -634,7 +634,7 @@ class ProformaInvoiceController extends Controller
 					'd.art_name','d.construction',
 					'e.sup_name',
 					'f.clr_name',
-          			'h.stl_no','bcb.item_description', 'bcb.mr_article_id', 'bcb.uom', 'bcb.tex_count','uom.measurement_short_name'
+          			'h.stl_no','bcb.item_description', 'bcb.mr_article_id', 'bcb.uom', 'bcb.tex_count','uom.measurement_short_name','bcb.garments_qty'
 				])
 				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
 				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
@@ -655,6 +655,11 @@ class ProformaInvoiceController extends Controller
 				$pi_data->buyer = $buyerList[$piMaster->mr_buyer_b_id] ?? '';
 				$pi_data->supplier = collect($piDetails)->first()->sup_name;
 				$pi_data->pi_details = $piDetails;
+
+				$pi_data->fab_total_garments_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('garments_qty');
+       			$pi_data->sw_total_garments_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('garments_qty');
+				$pi_data->fin_total_garments_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('garments_qty');
+
 				$pi_data->fab_total_booking_qty = collect($piDetails)->where('mcat_name','Fabric')->sum('booking_qty');
 				$pi_data->sw_total_booking_qty = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('booking_qty');
 				$pi_data->fin_total_booking_qty = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('booking_qty');
@@ -667,6 +672,7 @@ class ProformaInvoiceController extends Controller
 				$pi_data->sw_total_pi_value = collect($piDetails)->where('mcat_name','Sewing Accessories')->sum('pi_value');
 				$pi_data->fin_total_pi_value = collect($piDetails)->where('mcat_name','Finishing Accessories')->sum('pi_value');
 
+				$pi_data->grand_total_garments_qty = $pi_data->fab_total_garments_qty + $pi_data->sw_total_garments_qty + $pi_data->fin_total_garments_qty;
 				$pi_data->grand_total_booking_qty = $pi_data->fab_total_booking_qty + $pi_data->sw_total_booking_qty + $pi_data->fin_total_booking_qty;
 				$pi_data->grand_total_pi_qty = $pi_data->fab_total_pi_qty + $pi_data->sw_total_pi_qty + $pi_data->fin_total_pi_qty;
 				$pi_data->grand_total_pi_value = $pi_data->fab_total_pi_value + $pi_data->sw_total_pi_value + $pi_data->fin_total_pi_value;
@@ -731,7 +737,7 @@ class ProformaInvoiceController extends Controller
 							$dataName[] = $directory.$fileFullName;
 						}
 					}
-					
+
 					for($i=0; $i < count($dataName); $i++){
 						DB::table('mr_file')->insert([
 							'subject_id'=>$request->pi_id,
@@ -892,7 +898,7 @@ class ProformaInvoiceController extends Controller
 
 	public function getBookingOrderList($booking_no)
 	{
-		
+
 		$booking_master = DB::table('mr_booking_masters')->where('mr_booking_id',$booking_no)->first();
 		if($booking_master){
 			$booked=DB::table('mr_booking as a')
@@ -937,7 +943,7 @@ class ProformaInvoiceController extends Controller
 			$booking_master->booked = view('merch.proforma_invoice.avalible_booking_list_render',compact('booked'))->render();
 			return collect($booking_master)->all();
 		}
-		
+
 	}
 
 	public function getBookingItemPi(Request $request)

@@ -10,12 +10,9 @@
                             class="row"
                             v-if="
                                 fields.report_type !== 'style_details' &&
-                                fields.report_type !== 'capacity_utilization' &&
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
-                                fields.report_type !== 'sample'
-                            "
-                        >
+                                fields.report_type !== 'sample'">
                             <div class="col-sm-3">
                                 <button
                                     class="btn btn-sm w-100p btn-outline-primary"
@@ -26,8 +23,7 @@
                                     "
                                     @click="openNav('unit', 'click')"
                                     @mouseover="openNav('unit', 'mouseover')"
-                                    @mouseleave="openNav('unit', 'mouseleave')"
-                                >
+                                    @mouseleave="openNav('unit', 'mouseleave')">
                                     Unit
                                 </button>
                             </div>
@@ -36,18 +32,15 @@
                                     <div
                                         class="row"
                                         style="padding-left: 15px"
-                                        v-if="showAttributes.unit.show"
-                                    >
+                                        v-if="showAttributes.unit.show">
                                         <div
                                             class="col p-0 pr-1"
                                             v-for="(
                                                 unit, key
                                             ) in attributes.unitList"
-                                            :key="key"
-                                        >
+                                            :key="key">
                                             <div
-                                                class="custom-control custom-checkbox custom-checkbox-color-check text-left"
-                                            >
+                                                class="custom-control custom-checkbox custom-checkbox-color-check text-left">
                                                 <input
                                                     type="checkbox"
                                                     class="custom-control-input bg-primary unit"
@@ -86,7 +79,6 @@
                         <div
                             class="row pt-4"
                             v-if="
-                                fields.report_type !== 'capacity_utilization' &&
                                 fields.report_type !== 'load_vs_capacity' &&
                                 fields.report_type !== 'tna' &&
                                 fields.report_type !== 'sample'

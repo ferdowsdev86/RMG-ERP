@@ -25,7 +25,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	#--------- Import ------------------ #
 	// PI Master_Fabric / Accessories file assign by commercial
 	Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
-
+    Route::post('import/pi/return_to_merch/', 'Commercial\Import\PI\PiForwardingController@returnToMerch');
 
 	// BTB Entry
 
@@ -111,7 +111,8 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/sales_contract/sales_contract_download/{id}', 'Commercial\Export\Salescontract\SalesContractController@download');
 
     Route::post('commercial/export/sales_contract/insert_bank_and_file_data/', 'Commercial\Export\Salescontract\SalesContractController@insert_bank_and_file_data');
-	Route::post('commercial/export/sales_contract/sales_contract_update', 'Commercial\Export\Salescontract\SalesContractController@salesUpdate');
+    Route::post('commercial/export/sales_contract/return_to_merch/', 'Commercial\Export\Salescontract\SalesContractController@returnToMerch');
+    Route::post('commercial/export/sales_contract/sales_contract_update', 'Commercial\Export\Salescontract\SalesContractController@salesUpdate');
 
 	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
 	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
@@ -128,14 +129,19 @@ Route::group(['prefix' => 'commercial'], function(){
             Route::resource('shipping_info', ShippingController::class);
         });
 		Route::group(['prefix' => 'export-entry'], function(){
+			Route::get('po_list/{search_text}', 'ExportEntry\ExportEntryController@po_list');
 			Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
 			Route::get('file_information/{file_id}', 'ExportEntry\ExportEntryController@file_information');
+			Route::get('po_information/{po_id}', 'ExportEntry\ExportEntryController@po_information');
 			Route::get('notify-party-list/{country_id}/{buyer_id}', 'ExportEntry\ExportEntryController@notify_party_list');
 			Route::post('store', 'ExportEntry\ExportEntryController@store');
 			Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');
 			Route::put('update/{id}', 'ExportEntry\ExportEntryController@update');
 			Route::get('show/{id}', 'ExportEntry\ExportEntryController@show');
 			Route::post('file-upload', 'ExportEntry\ExportEntryController@upload_file');
+			Route::get('packaging-files-download/{id}', 'ExportEntry\ExportEntryController@packaging_files_download');
+			Route::post('type-wise-file-show', 'ExportEntry\ExportEntryController@type_wise_file_show');
+			Route::get('export-file-delete/{id}', 'ExportEntry\ExportEntryController@export_file_delete');
 
 
 		});
@@ -145,7 +151,7 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::resource('/', 'ExportDocumentController');
 			Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
 			Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
-			
+
 
 
         });

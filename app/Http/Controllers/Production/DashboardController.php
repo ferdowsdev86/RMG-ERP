@@ -17,7 +17,7 @@ class DashboardController extends Controller
     {
         $data['report_date'] = date('Y-m-d', strtotime('-1 day'));
         $data['current_date'] = date('Y-m-d');
-        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8])->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9])->pluck('hr_unit_short_name', 'hr_unit_id');
         return view('production.dashboard', compact('data'));
     }
 
@@ -60,14 +60,22 @@ class DashboardController extends Controller
             $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2]??0);
             $value['AQL'] = $this->getProData($aqlData, $absentUnit[3]??0);
 
+            // shipping status
+            $shipmentPo = DB::table('mr_purchase_order AS po')
+                ->select('po.po_id', 'o.unit_id', 'o.order_qty', 'po.po_ex_fty')
+                ->leftJoin('mr_order_entry AS o', 'po.mr_order_entry_order_id', 'o.order_id')
+                ->whereBetween('po.po_ex_fty', [$startDate, $endDate])
+                ->get()
+                ->groupBy('unit_id', true);
+            
             // production status
             $production = DB::table('group_production_status')
-                ->select('unit_id', 'production_date', 'prod_plan', 'prod_achive', 'sah_plan', 'sah_achive', 'eff_plan', 'eff_achive', 'hour_plan')
+                ->select('unit_id', 'production_date', 'prod_plan', 'prod_achive', 'sah_plan', 'sah_achive', 'eff_plan', 'eff_achive', 'hour_plan', 'cm_plan', 'cm_achive')
                 ->whereBetween('production_date', [$startDate, $endDate])
                 ->get()
                 ->groupBy('unit_id', true);
-            $unit = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8])->pluck('hr_unit_id', 'hr_unit_short_name');
-            $productionInfo = collect($unit)->map(function($q, $k)use($date, $production, $requirement, $lefty, $value){
+            $unit = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9])->pluck('hr_unit_id', 'hr_unit_short_name');
+            $productionInfo = collect($unit)->map(function($q, $k)use($date, $production, $requirement, $lefty, $value, $shipmentPo){
                 $p = (object)[];
                 $prod = null;
                 if(isset($production[$q])){
@@ -80,6 +88,13 @@ class DashboardController extends Controller
                             $prod['prod_divi_per'] = number_format((float)($prod['prod_divi']/$prod['prod_plan'])*100??0, 2, '.', '');
                         }elseif($prod['prod_plan'] == 0){
                             $prod['prod_divi_per'] = 100.00;
+                        }
+                        $prod['cm_divi'] = $prod['cm_achive'] - $prod['cm_plan'];
+                        $prod['cm_divi_per'] = 0;
+                        if($prod['cm_divi'] != 0 && $prod['cm_plan'] != 0){
+                            $prod['cm_divi_per'] = number_format((float)($prod['cm_divi']/$prod['cm_plan'])*100??0, 2, '.', '');
+                        }elseif($prod['cm_plan'] == 0){
+                            $prod['cm_divi_per'] = 0.00;
                         }
                         $prod['sah_divi'] = $prod['sah_achive'] - $prod['sah_plan'];
                         $prod['sah_divi_per'] = 0;
@@ -95,8 +110,6 @@ class DashboardController extends Controller
                         }elseif($prod['eff_plan'] == 0){
                             $prod['eff_divi_per'] = 100.00;
                         }
-
-
                         
                     }
                 }
@@ -106,6 +119,10 @@ class DashboardController extends Controller
                         'prod_achive' => 0,
                         'prod_divi' => 0,
                         'prod_divi_per' => 0,
+                        'cm_plan' => 0,
+                        'cm_achive' => 0,
+                        'cm_divi' => 0,
+                        'cm_divi_per' => 0,
                         'sah_plan' => 0,
                         'sah_achive' => 0,
                         'sah_divi' => 0,
@@ -125,6 +142,7 @@ class DashboardController extends Controller
                 }elseif($prod['hour_plan'] !=0){
                     $prod['hour_divi_per'] = -100.00;
                 }
+                
                 
                 // $p->daily = $prod;
                 $p = (object)$prod;
@@ -147,9 +165,20 @@ class DashboardController extends Controller
                     $p->lefty = 0;
                     $p->cumulative_lefty = 0;
                 }
+                // shipping po
+                if(isset($shipmentPo[$q])){
+                    $p->ship_plan = collect($shipmentPo[$q])->where('po_ex_fty', $date)->sum('order_qty')??0;
+                    $p->cumulative_ship_plan = collect($shipmentPo[$q])->sum('order_qty')??0;
+                }else{
+                    $p->ship_plan = 0;
+                    $p->cumulative_ship_plan = 0;
+                }
+
                 $totalDay = isset($production[$q])?collect($production[$q])->count():0;
                 $p->cumulative_prod_plan = isset($production[$q])?collect($production[$q])->sum('prod_plan'):0;
                 $p->cumulative_prod_achive = isset($production[$q])?collect($production[$q])->sum('prod_achive'):0;
+                $p->cumulative_cm_plan = isset($production[$q])?collect($production[$q])->sum('cm_plan'):0;
+                $p->cumulative_cm_achive = isset($production[$q])?collect($production[$q])->sum('cm_achive'):0;
                 $p->cumulative_sah_plan = isset($production[$q])?collect($production[$q])->sum('sah_plan'):0;
                 $p->cumulative_sah_achive = isset($production[$q])?collect($production[$q])->sum('sah_achive'):0;
                 $cEffPlan = isset($production[$q])?collect($production[$q])->sum('eff_plan'):0;
@@ -162,6 +191,13 @@ class DashboardController extends Controller
                     $p->cumulative_prod_divi_per = number_format((float)($p->cumulative_prod_divi/$p->cumulative_prod_plan)*100??0, 2, '.', '');
                 }elseif($p->cumulative_prod_plan == 0){
                     $p->cumulative_prod_divi_per = 100.00;
+                }
+                $p->cumulative_cm_divi = ($p->cumulative_cm_achive - $p->cumulative_cm_plan)??0;
+                $p->cumulative_cm_divi_per = 0;
+                if($p->cumulative_cm_divi != 0 && $p->cumulative_cm_plan != 0){
+                    $p->cumulative_cm_divi_per = number_format((float)($p->cumulative_cm_divi/$p->cumulative_cm_plan)*100??0, 2, '.', '');
+                }elseif($p->cumulative_cm_plan == 0){
+                    $p->cumulative_cm_divi_per = 0.00;
                 }
                 $p->cumulative_sah_divi = ($p->cumulative_sah_achive - $p->cumulative_sah_plan)??0;
                 $p->cumulative_sah_divi_per = 0;
@@ -177,7 +213,6 @@ class DashboardController extends Controller
                 }elseif($p->cumulative_eff_plan == 0){
                     $p->cumulative_eff_divi_per = 100.00;
                 }
-                
                 
                 
                 $hourPlan = $totalDay * ($prod['hour_plan']??0);
@@ -251,6 +286,8 @@ class DashboardController extends Controller
         
         $present = $proData->count();
         $ot = collect($data)->sum('ot_hour');
+        $workingHour = collect($data)->sum('working_hour');
+        $workingHour = numberToTimeClockFormat($workingHour);
         $otHour = numberToTimeClockFormat($ot);
         $cumulaOt = numberToTimeClockFormat($cumulaOt);
         $otEmp = collect($data)->where('as_emp_type_id', 3)->count();
@@ -261,6 +298,7 @@ class DashboardController extends Controller
             'total' => $present,
             'ot' => $otHour,
             'ot_hour' => str_replace(':', '.', $otHour),
+            'working_hour' => $workingHour,
             'avgOt' => $avgOt,
             'avgOtHour' => str_replace(':', '.', $avgOt),
             'cumulaOt' => $cumulaOt,
@@ -281,13 +319,22 @@ class DashboardController extends Controller
 
         $data = DB::connection('hrm')
             ->table($tableName)
-            ->select('as_id', 'ot_hour')
+            ->select('as_id', 'ot_hour', 'in_time', 'out_time')
             ->where('in_date', $date)
             ->get();
+        
         $att = collect($data)->map(function($q)use($employee){
             $q->as_emp_type_id = $employee[$q->as_id]->as_emp_type_id;
             $q->as_subsection_id = $employee[$q->as_id]->as_subsection_id;
             $q->as_department_id = $employee[$q->as_id]->as_department_id;
+            if($q->in_time != null && $q->out_time != null){
+                $starttimestamp = strtotime($q->in_time);
+                $endtimestamp = strtotime($q->out_time);
+                $q->working_hour = abs($endtimestamp - $starttimestamp)/3600;
+            }else{
+                $q->working_hour = 0;
+            }
+            unset($q->in_time, $q->out_time);
             return $q;
         });
 

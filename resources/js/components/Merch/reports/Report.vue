@@ -374,17 +374,17 @@
                                             {{
                                                 resultData.byrmnthtot[u][m]
                                                     .o_qty
-                                            }}
+                                            }} <span v-if="(resultData.reserveNdevi[u] !== null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')" :title="resultData.reserveNdevi[u][m].over_booked === true ? 'Over Booked' : ''" :class="resultData.reserveNdevi[u][m].over_booked === true ? 'font-weight-bold text-danger' : 'text-black'" style="font-size:8px;"> ({{ resultData.reserveNdevi[u][m].booking_percentage }}%)</span>
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer"
-                                            v-html="
+                                           
+                                        > <span  v-html="
                                                 combainTotal(
                                                     resultData.byrTotal[u]
                                                 )
                                             "
-                                            @click="showOrderDetailsReportData(u,unitData)"
-                                        ></td>
+                                            @click="showOrderDetailsReportData(u,unitData)"></span> <span v-if=" resultData.reserveNdeviSum[u]" :title="resultData.reserveNdeviSum[u].over_booked === true ? 'Over Booked' : ''" :class="resultData.reserveNdeviSum[u].over_booked === true ? 'font-weight-bold text-danger' : 'text-black'" style="font-size:8px;"> ({{  resultData.reserveNdeviSum[u].booking_percentage }}%)</span></td>
                                     </tr>
                                     <tr class="table-primary text-center">
                                         <td class="text-left uppercase">Reservation</td>
@@ -394,10 +394,18 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey" @click="showReservationReportModal(u,[],m)">
-                                            <a class="cursor-pointer font-weight-bold">{{ resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].r_qty:0 }}</a>
+                                            <a class="cursor-pointer font-weight-bold">
+                                                {{ (resultData.reserveNdevi[u] !== null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined') ? resultData.reserveNdevi[u][m].r_qty:0 }}  
+                                                
+                                            </a>
                                         </td>
                                         <td class="empty-cell"></td>
-                                        <td class="cursor-pointer" v-html="totalReserve(resultData.reserveNdevi[u])"></td>
+                                        <!-- <td class="cursor-pointer" v-html="totalReserve(resultData.reserveNdevi[u])"></td> -->
+                                        <td class="cursor-pointer">
+                                            {{ resultData.reserveNdeviSum[u]?resultData.reserveNdeviSum[u].r_sum_qty:0 }} 
+                                            
+
+                                        </td>
                                     </tr>
                                     <tr class="table-warning text-center">
                                         <td class="text-left uppercase">Deviation</td>
@@ -407,8 +415,8 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey">
-                                            <p v-if="parseInt(resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].d_qty:0) < 0" class="red-bold"> {{ Math.abs(resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].d_qty:0) }} </p>
-                                            <p v-else>{{ resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].d_qty:0 }}</p>
+                                            <p v-if="parseInt((resultData.reserveNdevi[u] != null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].d_qty:0) < 0" class="red-bold"> {{ Math.abs((resultData.reserveNdevi[u] != null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].d_qty:0) }} </p>
+                                            <p v-else>{{ (resultData.reserveNdevi[u] != null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].d_qty:0 }}</p>
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
@@ -424,7 +432,7 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey">
-                                            {{ resultData.reserveNdevi[u][m]?resultData.reserveNdevi[u][m].c_qty:0 }}
+                                            {{ (resultData.reserveNdevi[u] != null && typeof(resultData.reserveNdevi[u][m]) !== 'undefined')?resultData.reserveNdevi[u][m].c_qty:0 }}
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td >{{ resultData.reserveNdeviSum[u]?resultData.reserveNdeviSum[u].c_sum_qty:0 }}</td>
@@ -444,7 +452,7 @@
         </div>
         <!-- End :: Capacity Utilization Report -->
 
-        <!-- Start :: Load VS Capacity Report (Fuad)-->
+        <!-- Start :: Load VS Capacity Report-->
         <div v-else-if="fields.report_type === 'load_vs_capacity'">
             <div class="row" v-if="loader">
                 <div class="col">
@@ -1804,7 +1812,7 @@
                     class="pr-0"
                     :class="availableColumnSection === true ? 'col-md-2' : ''"
                     v-if="availableColumnSection"
-                >
+                    >
                     <div class="panel" style="height: 98%">
                         <div class="panel-body">
                             <div class="form-group mb-2 report-section-fixed">
@@ -2651,7 +2659,7 @@ export default {
                             self.getData = response.data;
                             // self.resultData = response.data.data.slice(0, self.dataLimit);
                             self.resultData = response.data.data;
-                            console.log(self.resultData);
+                            // console.log(self.resultData);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
                             self.availableColumnChagne();

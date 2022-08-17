@@ -127,7 +127,9 @@ class OrderCostingController extends Controller
                     if($q->item_name == 'Thread'){
                         $size = $q->size??0;
                         if(isset($q->unit_of_measurement->measurement_name) && $q->unit_of_measurement->measurement_name == 'Cone' && $size > 0){
-                            $q->required_qty = number_format((float)(($q->garments_qty * $q->unit_consumption) / $size), 4, '.', '');
+                            // $q->required_qty = number_format((float)(($q->garments_qty * $q->unit_consumption) / $size), 4, '.', '');
+                            // $q->required_qty = number_format((float)(($q->garments_qty * $q->unit_consumption) / $size), 4, '.', '');
+                            $q->required_qty = ceil(($q->garments_qty * $q->unit_consumption) / $size);
                         }
                         if($size > 0){
                             $q->total = number_format((float)(($q->unit_consumption * $q->precost_unit_price) / $size), 4, '.', '');

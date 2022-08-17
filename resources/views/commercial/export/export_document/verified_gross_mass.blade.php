@@ -16,6 +16,7 @@
         p{
             font-weight: bold !important;
             font-size: 13px !important;
+            text-align: justify !important;
         }
         .type-of-commodity{
             font-weight: bold !important;
@@ -79,15 +80,24 @@
                         <tbody style="width: 100%">
                             <tr>
                                 <td>Name in full: MI</td>
-                                <td>Signature Image</td>
-                                <td>Date: {{date("d-M-y")}}</td>
+                                <td></td>
+                                <td style="text-align: right;">Date: {{date("d-M-y")}}</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align: left;">
+                                    @if($data->hr_unit_id == 1)
+                                    <img src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png') }}" class="img-fluid mb-4 radius-10" width="150" height="100" alt="logo">
+                                    @elseif($data->hr_unit_id == 2)
+                                    <img src="{{ public_path('assets/commercial/images/signature/ceil_zahead.png') }}" class="img-fluid mb-4 radius-10" width="150" height="100" alt="logo">
+                                    @elseif ($data->hr_unit_id == 3)
+                                    <img src="{{ public_path('assets/commercial/images/signature/aql_zahead.png') }}" class="img-fluid mb-4 radius-10" width="150" height="100" alt="logo">
+                                    @endif
+                                </td>
                             </tr>
                         </tbody>
                     </table>
                     
                 </div>
-                <br>
-                <br>
                 <div class="row">
                     <div class="col">
                         <p>Signature:</p>
@@ -95,8 +105,7 @@
                         <p>National Export Trophy winner, Gold - 2007 -2008</p>
                         <p>{{$data->hr_unit_address??''}} Phone: {{$data->hr_unit_telephone??''}}</p>
                         <p>E-mail: mbmcomm@mbmdhaka.com</p>
-                    </div>
-                    
+                    </div>  
                 </div>
             </div>
         </div>

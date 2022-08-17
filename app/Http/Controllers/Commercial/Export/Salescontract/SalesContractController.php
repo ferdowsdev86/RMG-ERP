@@ -15,7 +15,10 @@ use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Facades\File;
 use ZipArchive;
 use App\Models\Currency;
-
+use App\Notifications\Commercial\SalesContactReturn;
+use App\Models\Merch\MrTeam;
+use App\User;
+use Illuminate\Notifications\Notification;
 use Validator, DB, ACL, Auth, DataTables;
 class SalesContractController extends Controller
 {
@@ -340,7 +343,7 @@ class SalesContractController extends Controller
                 ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'co.hr_unit_id')
                 ->leftJoin('cm_sales_contract_order AS sordr', 'co.id', '=', 'sordr.cm_sales_contract_id')
                 ->leftJoin('mr_order_entry', 'sordr.mr_order_entry_order_id', 'mr_order_entry.order_id')
-                ->where('co.buyer_status',1)
+                ->whereIn('co.buyer_status',[1, 2])
                 ->whereIn('mr_order_entry.created_by', $team)
                 ->orderBy('co.id', 'desc')
                 ->groupBy('co.id')
@@ -359,7 +362,7 @@ class SalesContractController extends Controller
                 ->leftJoin('hr_unit AS u', 'u.hr_unit_id', '=', 'co.hr_unit_id')
                 ->leftJoin('cm_sales_contract_order AS sordr', 'co.id', '=', 'sordr.cm_sales_contract_id')
                 ->leftJoin('mr_order_entry', 'sordr.mr_order_entry_order_id', 'mr_order_entry.order_id')
-                ->where('co.buyer_status',1)
+                ->whereIn('co.buyer_status', [1, 2])
                 ->orderBy('co.id', 'desc')
                 ->groupBy('co.id')
                 ->get();
@@ -1011,5 +1014,54 @@ class SalesContractController extends Controller
         }
         toastr()->error('File not Found');
         return back();
+    }
+    public function returnToMerch(Request $request){
+        DB::beginTransaction();
+        try {
+            $user = Auth::user();
+            DB::table('mbmcomm.return_history')->insert([
+                'master_id' => $request->selected_sales_contact_id,
+                'type' => 'sales_contract',
+                'comment' => $request->comment,
+                'returned_by' => $user->id,
+            ]);
+            DB::table('cm_sales_contract')->where('id', $request->selected_sales_contact_id)->update(['buyer_status' => 2]);
+
+            $userName=$user->name;
+            // Notification
+            $mr_buyer_b_id=DB::table('cm_sales_contract')->where('id', $request->selected_sales_contact_id)->first()->mr_buyer_b_id??null;
+
+            if($mr_buyer_b_id){
+                $users = User::permission('Receiver for Return Salse Contact')->get();
+                $users = collect($users)->map(function($q) use ($mr_buyer_b_id){
+                    $buyerData = explode(',', $q->buyer_permissions);
+                    if(in_array($mr_buyer_b_id,$buyerData)){
+                        return $q;
+                    }
+                    return null;
+                })->filter();
+
+                if(count($users)!=0){
+                    foreach ($users as $user) {
+                        $notification_data = [];
+                        $notification_data['url'] = url('/merch/sales_contract/sales_contract_report/'.$request->selected_sales_contact_id);
+                        $notification_data['title'] = 'Sales Contact return from Commercial '.$userName.' for this reason- '.$request->comment;
+
+                        $user->notify((new SalesContactReturn($notification_data))->delay(now()->addSeconds(2)));
+                    }
+                }
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Return to Merchandiser';
+
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+
     }
 }

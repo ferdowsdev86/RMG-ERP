@@ -154,54 +154,166 @@
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
                                         <template
+                                            #item.lc_contract_no="{ item }"
+                                        >
+                                            <td
+                                                class="text-center v-data-table__divider"
+                                                :class="
+                                                    item.buyer_status == 2
+                                                        ? 'bg-warning'
+                                                        : ''
+                                                "
+                                            >
+                                                {{ item.lc_contract_no }}
+                                            </td>
+                                        </template>
+                                        <template
                                             v-slot:item.actions="{ item }"
                                         >
-                                        <a
-                                                :href="
-                                                    '/commercial/export/sales_contract/sales_contract_view/' +
-                                                    item.id
-                                                "
-                                                type="button"
-                                                class="btn btn-xs btn-warning text-white article-update"
-                                                ><i
-                                                    class="ace-icon fa fa-eye bigger-120"
-                                                ></i
-                                            ></a>
-                                            <a
-                                                :href="
-                                                    '/commercial/export/sales_contract/sales_contract_edit/' +
-                                                    item.id
-                                                "
-                                                type="button"
-                                                class="btn btn-xs btn-primary text-white article-update"
-                                                ><i
-                                                    class="ace-icon fa fa-pencil bigger-120"
-                                                ></i
-                                            ></a>
-                                            <a
-                                                :href="
-                                                    item.file_exists
-                                                        ? '/commercial/export/sales_contract/sales_contract_download/' +
-                                                          item.id
-                                                        : '#'
-                                                "
-                                                type="button"
-                                                class="btn btn-xs text-white article-update"
-                                                :class="
-                                                    item.file_exists
-                                                        ? 'btn-success'
-                                                        : 'btn-secondary'
-                                                "
-                                                ><i
-                                                    class="ace-icon fa fa-download bigger-120"
-                                                ></i
-                                            ></a>
+                                            <div class="btn-group">
+                                                <a
+                                                    type="button"
+                                                    class="action-btn dropdown-toggle"
+                                                    data-toggle="dropdown"
+                                                    aria-haspopup="true"
+                                                    aria-expanded="false"
+                                                    title="Action"
+                                                >
+                                                    <i
+                                                        class="las la-cog action-icon-group"
+                                                    ></i>
+                                                </a>
+                                                <div class="dropdown-menu">
+                                                    <a
+                                                        :href="
+                                                            '/commercial/export/sales_contract/sales_contract_view/' +
+                                                            item.id
+                                                        "
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        ><i
+                                                            class="ace-icon fa fa-eye bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >View</span
+                                                        >
+                                                    </a>
+                                                    <a
+                                                        :href="
+                                                            '/commercial/export/sales_contract/sales_contract_edit/' +
+                                                            item.id
+                                                        "
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        ><i
+                                                            class="text-warning fa fa-pencil bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Edit</span
+                                                        >
+                                                    </a>
+                                                    <a
+                                                        :href="
+                                                            item.file_exists
+                                                                ? '/commercial/export/sales_contract/sales_contract_download/' +
+                                                                  item.id
+                                                                : '#'
+                                                        "
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        ><i
+                                                            class="fa fa-download"
+                                                            :class="
+                                                                item.file_exists
+                                                                    ? 'text-success'
+                                                                    : 'text-muted'
+                                                            "
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Download</span
+                                                        >
+                                                    </a>
+                                                    <a
+                                                        @click="
+                                                            returnModal(
+                                                                item.id,
+                                                                tableData.indexOf(
+                                                                    item
+                                                                )
+                                                            )
+                                                        "
+                                                        :disabled="
+                                                            item.buyer_status ==
+                                                            2
+                                                                ? true
+                                                                : false
+                                                        "
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        ><i
+                                                            class="fa fa-arrow-circle-left"
+                                                            :class="
+                                                                item.buyer_status ==
+                                                                2
+                                                                    ? 'text-muted'
+                                                                    : ''
+                                                            "
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Return</span
+                                                        >
+                                                    </a>
+                                                </div>
+                                            </div>
                                         </template>
                                     </v-data-table>
                                 </div>
                             </v-col>
                         </v-row>
                     </v-main>
+
+                    <!-- Return modal -->
+                    <v-dialog v-model="dialog" persistent max-width="500px">
+                        <v-card>
+                            <v-card-title class="modal-card-title">
+                                <h6>Return to Merchandiser</h6>
+                                <v-spacer></v-spacer>
+                                <button
+                                    type="button"
+                                    class="close"
+                                    @click="dialog = false"
+                                >
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </v-card-title>
+
+                            <v-card-text class="card-padding">
+                                <v-container>
+                                    <div
+                                        class="form-group has-required has-float-label"
+                                    >
+                                        <textarea
+                                            rows="3"
+                                            v-model="inputField.comment"
+                                            class="form-control"
+                                            autocomplete="off"
+                                        ></textarea>
+                                        <label for="comment">Comment</label>
+                                    </div>
+                                </v-container>
+                            </v-card-text>
+                            <v-card-actions>
+                                <v-spacer></v-spacer>
+
+                                <v-btn
+                                    color="cyan darken-1"
+                                    style="color: white"
+                                    @click="returnToMerch"
+                                >
+                                    Return
+                                </v-btn>
+                            </v-card-actions>
+                        </v-card>
+                    </v-dialog>
+                    <!-- Return modal -->
                 </v-app>
             </div>
         </div>
@@ -217,6 +329,11 @@ export default {
             filterBuyer: "",
             dialogDelete: false,
             dialog: false,
+            selectedIndex: "",
+            inputField: {
+                comment: "",
+                selected_sales_contact_id: null,
+            },
             fields: {
                 name: "",
                 symbol: "",
@@ -297,7 +414,7 @@ export default {
                     text: "Actions",
                     value: "actions",
                     align: "center",
-                    width: "130px",
+                    // width: "130px",
                     sortable: false,
                     divider: true,
                 },
@@ -347,6 +464,35 @@ export default {
             return item.b_name
                 .toLowerCase()
                 .includes(this.filterBuyer.toLowerCase());
+        },
+        returnModal(sales_contact_id, index) {
+            this.selectedIndex = index;
+            this.inputField.selected_sales_contact_id = sales_contact_id;
+            if (confirm("Are you sure?")) {
+                this.dialog = true;
+            }
+        },
+        returnToMerch() {
+            if (("return", this.inputField.comment.trim() == "")) {
+                $.notify("Provide a valid Reason", "error");
+            } else {
+                try {
+                    axios
+                        .post(
+                            "/commercial/export/sales_contract/return_to_merch",
+                            this.inputField
+                        )
+                        .then((response) => {
+                            $.notify(response.data.message, response.data.type);
+                            if (response.data.type == "success") {
+                                this.tableData.splice(this.selectedIndex, 1);
+                                this.dialog = false;
+                            }
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
+            }
         },
     },
 };

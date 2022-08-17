@@ -32,7 +32,7 @@ $segment5 = request()->segment(5);
                 <li><a href="{{ url('commercial/import/pi/pi_forwarding') }}"><i class="las la-folder-plus"></i>PI Forwarding</a></li>
                 @endif --}}
                 @if(auth()->user()->canany(['PI Forwarding List']) || $user->hasRole('Super Admin'))
-                <li><a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a></li>
+                <li class="@if($segment1 == 'commercial' && $segment2 == 'import' && $segment3 == 'pi' && $segment4 == 'pi_forwarding_list') active @endif"><a href="{{ url('commercial/import/pi/pi_forwarding_list') }}"><i class="las la-folder-plus"></i>PI Forwarding List</a></li>
                 @endif
 
                 @if($user->hasRole('Super Admin'))

@@ -446,7 +446,7 @@
 		                    					<input v-if="newItem.precost_fob > 0 || newItem.precost_lc > 0 || newItem.precost_freight > 0" type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
 		                    					<input v-else type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
 
-		                    					<label for="size">Unit Price <span v-if="parseInt(newItem.mr_cat_item_id) === 167">(Con)</span></label>
+		                    					<label for="size">Unit Price <span v-if="categtoryType.category !== '1' && newItem.item_name === 'Thread'">(Cone)</span></label>
 		                    				</div>
 		                    			</div>
 		                    		</div>
@@ -460,7 +460,9 @@
 		                    <div class="col-sm-6 pr-0">
                                 <div style="display: flex; justify-content: center;">
                                 	<div class="info-box1 has-float-text">
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ newItem.required_qty }}</a>
+                                		<a v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement.measurement_name === 'Cone'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="cone_requ" class="number">{{ newItem.required_qty }}</a>
+                                		<a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ newItem.required_qty }}</a>
+
                                 		<p v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
                                 		<p v-else>Required Qty</p>
 									</div>
@@ -640,7 +642,7 @@
 		                    				<div class="form-group has-float-label has-required">
 		                    					<input v-if="upItem.precost_fob > 0 || upItem.precost_lc > 0 || upItem.precost_freight > 0" type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" readonly>
 		                    					<input v-else type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" >
-		                    					<label for="size">Unit Price <span v-if="parseInt(upItem.mr_cat_item_id) === 167">(Con)</span></label>
+		                    					<label for="size">Unit Price <span v-if="categtoryType.category !== '1' && upItem.item_name === 'Thread'">(Cone)</span></label>
 		                    				</div>
 		                    			</div>
 		                    		</div>
@@ -654,7 +656,9 @@
 		                    <div class="col-sm-6 pr-0">
                                 <div style="display: flex; justify-content: center;">
                                 	<div class="info-box1 has-float-text">
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Quantity"  class="number">{{ upItem.required_qty }}</a>
+                                		<a v-if="upItem.item_name === 'Thread' && upItem.unit_of_measurement.measurement_name === 'Cone'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="cone_requ" class="number">{{ upItem.required_qty }}</a>
+                                		<a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ upItem.required_qty }}</a>
+                                		
                                 		<p v-if="upItem.item_name === 'Thread' && upItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
                                 		<p v-else>Required Qty</p>
 									</div>
@@ -787,6 +791,7 @@
             getSupplier: [],
             getArticle: [],
             getUom: [],
+            cone_requ:0,
             getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
             getTerms: ['FOB', 'C&F', 'EXW'],
             availColumn: {
@@ -962,7 +967,9 @@
 	            if(this[type].item_name === 'Thread'){
 	            	let size = this[type].size??0
 	            	if(this[type].unit_of_measurement.measurement_name === 'Cone' && size > 0){
-	            		this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
+	            		// this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
+	            		this.cone_requ = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
+	            		this[type].required_qty = Math.ceil((garmentQty * this[type].unit_consumption) / size);
 	            	}else{
 	            		this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
 	            	}
@@ -970,12 +977,11 @@
 	            		this[type].total = parseFloat((this[type].unit_consumption * totalPrice) / size).toFixed(4);
 	            	}
 	            	
-	            	this[type].total_value = parseFloat(this[type].total * garmentQty).toFixed(4);
+	            	// this[type].total_value = parseFloat(this[type].total * garmentQty).toFixed(4);
 	            }else{
 	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
-	            	this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
 	            }
-	            
+	            this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
 	            // this.calculateTotal();
 	            // this.summaryChange();
 	        },

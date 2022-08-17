@@ -53,7 +53,7 @@ class DailyProduction extends Controller
         }
         
         $input = $request->all();
-        unset($input['unit_id'], $input['production_date'], $input['sah_deviation'], $input['eff_deviation'], $input['prod_deviation']);
+        unset($input['unit_id'], $input['production_date'], $input['sah_deviation'], $input['eff_deviation'], $input['prod_deviation'], $input['cm_deviation']);
         try {
             DB::table('group_production_status')
                 ->updateOrInsert(

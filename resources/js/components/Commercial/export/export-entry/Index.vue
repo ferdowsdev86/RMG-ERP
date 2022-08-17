@@ -103,15 +103,27 @@
                                         </div>
                                     </div>
                                     <div class="row" v-else>
-                                        <div class="col-md-9">
+                                        <div class="col-md-9 px-0">
                                             <div class="card" style="z-index: 9 !important;">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">ELC Information</h5>
                                                     <div class="row py-3">
                                                         <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-if="modalType === 'Add'">
                                                             <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="po_id" :filterable="false" @input="getPOData" :options="pos" label="po_no"
+                                                                 :reduce="po=>po.po_id" @search="onPOSearch" id="po_no" placeholder="Search PO No. ... ...">
+                                                                <template slot="no-options">
+                                                                Type to search PO No. ...
+                                                                </template>
+                                                                </v-select>
+                                                                <label for="po_no" >PO No.</label>
+                                                                <small v-if="errors.po_id" class="text-danger">{{ errors.po_id[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-if="modalType === 'Add'">
+                                                            <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.file_id" :filterable="false" @input="getFileData" :options="files" label="file_no"
-                                                                 :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Type to search File No. ... ...">
+                                                                 :reduce="file=>file.id" @search="onSearch" id="file_no" placeholder="Search File No. ... ...">
                                                                 <template slot="no-options">
                                                                 Type to search File No. ...
                                                                 </template>
@@ -201,7 +213,7 @@
                                                                 <small v-if="errors.ship_mode_id" class="text-danger">{{ errors.ship_mode_id[0] }}</small>
                                                             </div>
                                                         </div> 
-                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
                                                             <div class="form-group has-float-label">
                                                                 <input type="text" id="port_of_loading" class="form-control" v-model="fields.port_of_loading" autocomplete="off"  />
                                                                 <label for="port_of_loading">Port Of Loading</label>
@@ -217,8 +229,29 @@
                                                                 <small v-if="errors.inco_term_id" class="text-danger">{{ errors.inco_term_id[0] }}</small>
                                                             </div>
                                                         </div> 
-                                                        
-                                                        <div class="col-md-4 col-sm-4 px-1 pt-0 pb-3">
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="item" class="form-control" v-model="fields.item" autocomplete="off" readonly />
+                                                                <label for="item">Item</label>
+                                                                <small v-if="errors.item" class="text-danger">{{ errors.item[0] }}</small>
+                                                            </div>
+                                                        </div> 
+
+                                                        <div class="col-md-4 col-sm-6 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="fabric_description" class="form-control" v-model="fields.fabric_description" autocomplete="off" readonly />
+                                                                <label for="fabric_description">Fabric Description</label>
+                                                                <small v-if="errors.fabric_description" class="text-danger">{{ errors.fabric_description[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                        <div class="col-md-5 col-sm-6 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="garment_description" class="form-control" v-model="fields.garment_description" autocomplete="off" readonly />
+                                                                <label for="garment_description">Garment Description</label>
+                                                                <small v-if="errors.garment_description" class="text-danger">{{ errors.garment_description[0] }}</small>
+                                                            </div>
+                                                        </div> 
+                                                       <div class="col-md-4 col-sm-4 px-1 pt-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="fields.country_id" @input="getBuyerNotifyParty" :options="countries" id="country_id" label="cnt_name" :reduce="country=>country.cnt_id" placeholder="Select Country">
 
@@ -237,44 +270,11 @@
                                                                 <small v-if="errors.mr_port_id" class="text-danger">{{ errors.mr_port_id[0] }}</small>
                                                             </div>
                                                         </div> 
-                                                        
-                                                       <!-- <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
-                                                             <div class="form-group has-required has-float-label">
-                                                                <v-select v-model="fields.lc_open_bank_id" id="lc_open_bank_id" :options="banks" label="bank_name" :reduce="bank=>bank.id" placeholder="Select Bank">
-
-                                                                </v-select>
-                                                                <label for="lc_open_bank_id" >ELC Open Bank</label>
-                                                                <small v-if="errors.lc_open_bank_id" class="text-danger">{{ errors.lc_open_bank_id[0] }}</small>
-                                                            </div>
-                                                        </div>  -->
-                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" id="item" class="form-control" v-model="fields.item" autocomplete="off" readonly />
-                                                                <label for="item">Item</label>
-                                                                <small v-if="errors.item" class="text-danger">{{ errors.item[0] }}</small>
-                                                            </div>
-                                                        </div> 
-
-                                                        <div class="col-md-5 col-sm-6 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" id="fabric_description" class="form-control" v-model="fields.fabric_description" autocomplete="off" readonly />
-                                                                <label for="fabric_description">Fabric Description</label>
-                                                                <small v-if="errors.fabric_description" class="text-danger">{{ errors.fabric_description[0] }}</small>
-                                                            </div>
-                                                        </div> 
-                                                        <div class="col-md-5 col-sm-6 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" id="garment_description" class="form-control" v-model="fields.garment_description" autocomplete="off" readonly />
-                                                                <label for="garment_description">Garment Description</label>
-                                                                <small v-if="errors.garment_description" class="text-danger">{{ errors.garment_description[0] }}</small>
-                                                            </div>
-                                                        </div> 
-                                                      
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-md-3">
+                                        <div class="col-md-3 pr-0">
                                             <div class="card" style="z-index: 9 !important;">
                                                 <div class="card-body bordered" style="min-height: 234px;">
                                                     <h5 class="floating-title">Notify Party & Delivery Address</h5>
@@ -311,7 +311,7 @@
                                             </div>
                                         </div>
                                         <!-- ===== -->
-                                        <div class="col-md-12">
+                                        <div class="col-md-12 px-0">
                                             <div class="card">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">PO Information</h5>
@@ -721,7 +721,7 @@
                         <div class="modal-body px-2" style="padding-top: 20px;">
                             <div class="col-md-12 col-sm-12 pt-0 pb-3 px-1">
                                     <div class="form-group has-required has-float-label">
-                                    <v-select v-model="upload_export_info.file_type" id="file_type" :options="export_file_types" placeholder="Select File Type">
+                                    <v-select v-model="upload_export_info.file_type" @input="type_wise_file_show()" id="file_type" :options="export_file_types" placeholder="Select File Type">
 
                                     </v-select>
                                     <label for="file_type" >File Type</label>
@@ -736,6 +736,14 @@
                                     <small v-if="errors.file_type" class="text-danger">{{ errors.file_type[0] }}</small>
                                 </div>
                             </div> 
+                            <div v-if="fileShow" class="col-md-2 col-sm-2 pt-0 pb-3 px-1" style="padding-left:5px;">
+                                
+                                <div style="position:relative;">
+                                    <span v-html="file.icon"></span> 
+                                    <i @click="export_upload_file_delete(file.id)" class="fa fa-times-circle remove-icon" aria-hidden="true"></i>
+                                </div>
+                                
+                            </div>
                         </div>
                         <div style="border-top: 1px solid #d7dbda;padding: 10px;text-align: right;">
                             <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="uploadFileModal = false">Close</button> 
@@ -783,6 +791,8 @@ export default {
             countries:[],
             ports:[],
             po_list:[],
+            pos:[],
+            po_id:"",
             checkedPO:[],
             parties:[],
             ship_mode:[],
@@ -905,7 +915,13 @@ export default {
                 old_file_delete:false,
             },
             upload_file:"",
-            export_file_types:['Export Invoice','Bill Of Exchange','Shipping Order','Bill Of Lading']
+            export_file_types:['Export Invoice','Bill Of Exchange','Shipping Order','Bill Of Lading'],
+            fileShow:false,
+            file:{
+                id:'',
+                icon:'',
+                path:'',
+            }
         };
     },
     props: ['attributes'],
@@ -1035,6 +1051,92 @@ export default {
             });
             this.fields.total_amend_amount = sum_value;
         },
+        onPOSearch(search, loading){
+            if(search.length) {
+                loading(true);
+                axios.get(`/commercial/export/export-entry/po_list/${search}`)
+                .then(response => {
+                    this.pos = response.data;
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                })
+                .finally(() => {
+                    loading(false);
+                })
+            }
+        },
+        getPOData()
+        {
+            this.pos = [];
+            this.po_id = "";
+            this.lc_list = [];
+            this.ports = [];
+            this.po_list = [];
+            this.ports = [];
+            this.checkedPO = [];
+            this.parties = [];
+            this.contacts = [];
+            this.checkedLC="";
+            this.checkedParty="";
+            this.fields.po_list = [];
+            this.fields.invoice_no = "";
+            this.fields.invoice_date = "";
+            this.fields.exp_no = "";
+            this.fields.exp_date = "";
+            this.fields.ship_mode_id = "";
+            this.fields.port_of_loading = "";
+            this.fields.inco_term_id = "";
+            this.fields.buyer_id = "";
+            this.fields.buyer = "";
+            this.fields.bank = "";
+            this.fields.buyer_bank = "";
+            this.fields.country_id = "";
+            this.fields.mr_port_id = "";
+            this.fields.elc_id = "";
+            this.fields.elc_no = "";
+            this.fields.elc_date = "";
+            this.fields.lc_open_bank_id = "";
+            this.fields.item = "";
+            this.fields.fabric_description = "";
+            this.fields.garment_description = "";
+            this.fields.notify_party_id="";
+            this.fields.notify_party_contact_id=[];
+            this.fields.notify_party_name="";
+            this.fields.notify_party_address="";
+            this.fields.delivery_address = "";
+            this.fields.total_po_qty = "";
+            this.fields.total_export_qty = "";
+            this.fields.total_invoice_qty = "";
+            this.fields.total_invoice_value = "";
+            axios.get(`/commercial/export/export-entry/po_information/${this.po_id}`)
+                .then(response => {
+                    if(response.data.lc_list.length)
+                    {
+                        this.fields.invoice_no = response.data.invoice_no;
+                        this.fields.invoice_date = response.data.invoice_date;
+                        this.fields.exp_date = response.data.exp_date;
+                        this.lc_list = response.data.lc_list;
+                        this.checkedLC = this.lc_list[0].elc_id;
+                        this.files = [{id:this.lc_list[0].file_id,file_no:this.lc_list[0].file_no}];
+                        this.fields.file_id = this.lc_list[0].file_id;
+                        this.fields.file_no = this.lc_list[0].file_no;
+                        this.showPOList(this.lc_list[0]);
+                        this.poListDataModal = false;
+                        this.checkedPO.push(this.po_id);
+                        this.confirmSelectedPo();
+                        
+                    }else{
+                        $.notify('No ELC Data Found','error');
+                    }
+                    
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true
+                });
+        },
         onSearch(search, loading){
             if(search.length) {
                 loading(true);
@@ -1054,6 +1156,8 @@ export default {
 
         getFileData()
         {
+            this.pos = [];
+            this.po_id = "";
             this.lc_list = [];
             this.ports = [];
             this.po_list = [];
@@ -1103,7 +1207,7 @@ export default {
                         this.lc_list = response.data.lc_list;
                         this.lcDataModal = true;
                     }else{
-                        $.notify('No Data Found','error');
+                        $.notify('No ELC Data Found','error');
                     }
                     
                 })
@@ -1332,7 +1436,7 @@ export default {
 
                 this.poListDataModal = true;
             }else{
-                $.notify('No Po Data Found!','error');
+                $.notify('No PO Data Found!','error');
                 this.poListDataModal = false;
             }
             
@@ -1533,6 +1637,41 @@ export default {
             } catch (e) {
                 console.log(e);
             }
+        },
+        type_wise_file_show()
+        {
+            if(this.upload_export_info.export_master_id && this.upload_export_info.file_type)
+            {
+                axios.post("/commercial/export/export-entry/type-wise-file-show", this.upload_export_info).then((response) => {
+                    if (response.data.type === "success") {
+                        this.fileShow = true;
+                        this.file.id = response.data.export_file.id;
+                        this.file.icon = response.data.export_file.icon;
+                        this.file.path = response.data.export_file.path; 
+                    }else{
+                        this.fileShow = false;
+                        this.file = {
+                            id:'',
+                            icon:'',
+                            path:'',
+                        };
+                    }
+                });
+            }
+        },
+        export_upload_file_delete(id)
+        {
+            axios.get(`/commercial/export/export-entry/export-file-delete/${id}`).then((response) => {
+                if (response.data.type === "success") {
+                    this.fileShow = false;
+                    this.file = {
+                        id:'',
+                        icon:'',
+                        path:'',
+                    };
+                }
+                $.notify(response.data.message, response.data.type);
+            });
         }
 
     }
@@ -1677,5 +1816,18 @@ export default {
   align-items: center;
   border-radius: 0 6px 6px 0;
   color: white;
+}
+.remove-icon{
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    z-index: 99;
+    font-size: 17px;
+    color: red;
+    background: white;
+    border-radius: 50%;
+}
+.vs--single .vs__selected{
+    font-size: 10px !important;
 }
 </style>

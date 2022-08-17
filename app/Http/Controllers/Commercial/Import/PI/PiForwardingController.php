@@ -292,6 +292,7 @@ class PiForwardingController extends Controller
 					'a.ship_mode',
 					'a.pi_date',
 					'a.pi_status',
+                    'a.status',
                     'b.sup_name as supplier'
 				])
 				->orderBy('a.id','DESC')
@@ -810,7 +811,7 @@ public function view($pi_id)
                 if(count($users)!=0){
                     foreach ($users as $user) {
                         $notification_data = [];
-                        $notification_data['url'] = url('/merch/sales_contract/sales_contract_report/'.$request->selected_pi_id);
+                        $notification_data['url'] = url('/merch/proforma_invoice/view/'.$request->selected_pi_id);
                         $notification_data['title'] = 'PI return from Commercial '.$userName.' for this reason- '.$request->comment;
 
                         $user->notify((new PiReturn($notification_data))->delay(now()->addSeconds(2)));

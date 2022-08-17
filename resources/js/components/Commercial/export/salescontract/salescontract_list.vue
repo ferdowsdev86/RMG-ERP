@@ -241,9 +241,21 @@
                                                                 )
                                                             )
                                                         "
+                                                        :disabled="
+                                                            item.buyer_status ==
+                                                            2
+                                                                ? true
+                                                                : false
+                                                        "
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         ><i
                                                             class="fa fa-arrow-circle-left"
+                                                            :class="
+                                                                item.buyer_status ==
+                                                                2
+                                                                    ? 'text-muted'
+                                                                    : ''
+                                                            "
                                                         ></i>
                                                         <span class="text-black"
                                                             >Return</span
@@ -259,7 +271,6 @@
                     </v-main>
 
                     <!-- Return modal -->
-
                     <v-dialog v-model="dialog" persistent max-width="500px">
                         <v-card>
                             <v-card-title class="modal-card-title">

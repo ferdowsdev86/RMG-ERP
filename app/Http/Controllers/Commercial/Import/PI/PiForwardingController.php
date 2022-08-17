@@ -9,7 +9,9 @@ use App\Models\Commercial\CmPiMaster;
 use DB, ACL, DataTables, Auth, Validator;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\File;
+use App\Notifications\Commercial\PiReturn;
 use ZipArchive;
+use App\User;
 
 class PiForwardingController extends Controller
 {
@@ -781,6 +783,53 @@ public function view($pi_id)
 		 	return back()->with('error', $bug);
 		 }
 	}
+    public function returnToMerch(Request $request){
+        DB::beginTransaction();
+        try {
+            $user = Auth::user();
+            DB::table('mbmcomm.return_history')->insert([
+                'master_id' => $request->selected_pi_id,
+                'type' => 'pi',
+                'comment' => $request->comment,
+                'returned_by' => $user->id,
+            ]);
+            DB::table('cm_pi_master')->where('id', $request->selected_pi_id)->update(['status' => 2]);
+
+            $userName=$user->name;
+            // Notification
+            $mr_buyer_b_id=DB::table('cm_pi_master')->where('id', $request->selected_pi_id)->first()->mr_buyer_b_id??null;
+            if($mr_buyer_b_id){
+                $users = User::permission('Receiver for Return PI')->get();
+                $users = collect($users)->map(function($q) use ($mr_buyer_b_id){
+                    $buyerData = explode(',', $q->buyer_permissions);
+                    if(in_array($mr_buyer_b_id,$buyerData)){
+                        return $q;
+                    }
+                    return null;
+                })->filter();
+                if(count($users)!=0){
+                    foreach ($users as $user) {
+                        $notification_data = [];
+                        $notification_data['url'] = url('/merch/sales_contract/sales_contract_report/'.$request->selected_pi_id);
+                        $notification_data['title'] = 'PI return from Commercial '.$userName.' for this reason- '.$request->comment;
+
+                        $user->notify((new PiReturn($notification_data))->delay(now()->addSeconds(2)));
+                    }
+                }
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Return to Merchandiser';
+
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+
+    }
 
 
 }

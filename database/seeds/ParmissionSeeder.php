@@ -908,8 +908,16 @@ class ParmissionSeeder extends Seeder
             [
                 'name' => 'Receiver for Return Salse Contact',
                 'guard_name' => 'web',
-                'module' => 'Commercial',
-                'groups' => 'Salse_Contact',
+                'module' => 'Merchandising',
+                'groups' => 'Sales Contract',
+                'created_at' => now()->toDateTimeString(),
+                'updated_at' => now()->toDateTimeString(),
+            ],
+            [
+                'name' => 'Receiver for Return PI',
+                'guard_name' => 'web',
+                'module' => 'Merchandising',
+                'groups' => 'PI',
                 'created_at' => now()->toDateTimeString(),
                 'updated_at' => now()->toDateTimeString(),
             ]

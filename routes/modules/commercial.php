@@ -25,7 +25,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	#--------- Import ------------------ #
 	// PI Master_Fabric / Accessories file assign by commercial
 	Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
-
+    Route::post('import/pi/return_to_merch/', 'Commercial\Import\PI\PiForwardingController@returnToMerch');
 
 	// BTB Entry
 
@@ -90,6 +90,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
 
 	Route::get('commercial/export/po-list', 'Commercial\Export\PO\POController@index');
+    Route::post('commercial/export/po/return_to_merch/', 'Commercial\Export\PO\POController@returnToMerch');
 	Route::post('commercial/export/po-list/data', 'Commercial\Export\PO\POController@report_data');
 	Route::get('commercial/export/po-download/{id}', 'Commercial\Export\PO\POController@download_po');
 
@@ -132,14 +133,19 @@ Route::group(['prefix' => 'commercial'], function(){
             Route::resource('shipping_info', ShippingController::class);
         });
 		Route::group(['prefix' => 'export-entry'], function(){
+			Route::get('po_list/{search_text}', 'ExportEntry\ExportEntryController@po_list');
 			Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
 			Route::get('file_information/{file_id}', 'ExportEntry\ExportEntryController@file_information');
+			Route::get('po_information/{po_id}', 'ExportEntry\ExportEntryController@po_information');
 			Route::get('notify-party-list/{country_id}/{buyer_id}', 'ExportEntry\ExportEntryController@notify_party_list');
 			Route::post('store', 'ExportEntry\ExportEntryController@store');
 			Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');
 			Route::put('update/{id}', 'ExportEntry\ExportEntryController@update');
 			Route::get('show/{id}', 'ExportEntry\ExportEntryController@show');
 			Route::post('file-upload', 'ExportEntry\ExportEntryController@upload_file');
+			Route::get('packaging-files-download/{id}', 'ExportEntry\ExportEntryController@packaging_files_download');
+			Route::post('type-wise-file-show', 'ExportEntry\ExportEntryController@type_wise_file_show');
+			Route::get('export-file-delete/{id}', 'ExportEntry\ExportEntryController@export_file_delete');
 
 
 		});

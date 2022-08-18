@@ -311,6 +311,15 @@
 			                                <label :for="k" class="custom-control-label capitalize">{{ k }} Cost</label>
 			                            </div>
 			                        </div>
+			                        <hr>
+			                        <div class="form-group mb-2 report-section-fixed">
+			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
+			                            <hr class="mt-2"> 
+			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
+			                                <input type="radio" :value="k" :id="'new'+k" class="custom-control-input bg-primary" name="new_dependent_on" v-model="newItem.depends_on"> 
+			                                <label :for="'new'+k" class="custom-control-label capitalize">{{ column }}</label>
+			                            </div>
+			                        </div>
 		                    	</div>
 		                    	<div class="col-10">
 		                    		<div class="row">
@@ -446,7 +455,7 @@
 		                    					<input v-if="newItem.precost_fob > 0 || newItem.precost_lc > 0 || newItem.precost_freight > 0" type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
 		                    					<input v-else type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
 
-		                    					<label for="size">Unit Price <span v-if="parseInt(newItem.mr_cat_item_id) === 167">(Con)</span></label>
+		                    					<label for="size">Unit Price <span v-if="categtoryType.category !== '1' && newItem.item_name === 'Thread'">(Cone)</span></label>
 		                    				</div>
 		                    			</div>
 		                    		</div>
@@ -460,16 +469,18 @@
 		                    <div class="col-sm-6 pr-0">
                                 <div style="display: flex; justify-content: center;">
                                 	<div class="info-box1 has-float-text">
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ newItem.required_qty }}</a>
-                                		<p v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
-                                		<p v-else>Required Qty</p>
-									</div>
-									
-                                	<div class="info-box1 has-float-text">
 
                                 		<!-- <p>Total Price</p>  -->
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number">{{ newItem.total }}</a>
-                                		<p>Unit Price (Pcs)</p>
+                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">{{ newItem.total }}</a>
+                                		<p><b>Unit Price (Pcs)</b></p>
+									</div>
+
+                                	<div class="info-box1 has-float-text">
+                                		<a v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement.measurement_name === 'Cone'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="cone_requ" class="number">{{ newItem.required_qty }}</a>
+                                		<a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ newItem.required_qty }}</a>
+
+                                		<p v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
+                                		<p v-else>Required Qty</p>
 									</div>
                                 	<div class="info-box1 has-float-text">
 
@@ -507,6 +518,15 @@
 			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
 			                                <input type="checkbox" :value="'update'+k" :id="'update'+k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
 			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ k }} Cost</label>
+			                            </div>
+			                        </div>
+			                        <hr>
+			                        <div class="form-group mb-2 report-section-fixed">
+			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
+			                            <hr class="mt-2"> 
+			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
+			                                <input type="radio" :value="k" :id="'update'+k" class="custom-control-input bg-primary" name="update_dependent_on" v-model="upItem.depends_on"> 
+			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ column }}</label>
 			                            </div>
 			                        </div>
 		                    	</div>
@@ -640,7 +660,7 @@
 		                    				<div class="form-group has-float-label has-required">
 		                    					<input v-if="upItem.precost_fob > 0 || upItem.precost_lc > 0 || upItem.precost_freight > 0" type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" readonly>
 		                    					<input v-else type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" >
-		                    					<label for="size">Unit Price <span v-if="parseInt(upItem.mr_cat_item_id) === 167">(Con)</span></label>
+		                    					<label for="size">Unit Price <span v-if="categtoryType.category !== '1' && upItem.item_name === 'Thread'">(Cone)</span></label>
 		                    				</div>
 		                    			</div>
 		                    		</div>
@@ -654,14 +674,17 @@
 		                    <div class="col-sm-6 pr-0">
                                 <div style="display: flex; justify-content: center;">
                                 	<div class="info-box1 has-float-text">
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Quantity"  class="number">{{ upItem.required_qty }}</a>
+                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">{{ upItem.total }}</a>
+                                		<p><b>Unit Price (Pcs)</b></p>
+									</div>
+                                	<div class="info-box1 has-float-text">
+                                		<a v-if="upItem.item_name === 'Thread' && upItem.unit_of_measurement.measurement_name === 'Cone'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="cone_requ" class="number">{{ upItem.required_qty }}</a>
+                                		<a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ upItem.required_qty }}</a>
+                                		
                                 		<p v-if="upItem.item_name === 'Thread' && upItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
                                 		<p v-else>Required Qty</p>
 									</div>
-                                	<div class="info-box1 has-float-text">
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number">{{ upItem.total }}</a>
-                                		<p>Unit Price (Pcs)</p>
-									</div>
+                                	
                                 	<div class="info-box1 has-float-text">
                                 		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Value Price"  class="number">{{ upItem.total_value }}</a>
                                 		<p>Total Value</p>
@@ -760,6 +783,7 @@
                 mr_supplier_sup_id: '',
                 mr_article_id: '',
                 uom: '',
+                depends_on: '0',
                 extra_qty: '0',
                 unit_consumption: '0',
                 garments_qty: '0',
@@ -787,12 +811,19 @@
             getSupplier: [],
             getArticle: [],
             getUom: [],
+            cone_requ:0,
             getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
             getTerms: ['FOB', 'C&F', 'EXW'],
             availColumn: {
             	'fob': false,
             	'lc': false,
             	'freight': false,
+            },
+            dependencyColumn: {
+            	'1': 'Color',
+            	'2': 'Size',
+            	'3': 'Color & Size',
+            	'0': 'None',
             },
             categtoryType:{},
             area:{
@@ -920,6 +951,7 @@
 	        		this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
 	        		this.newItem.mcat_id = item.item.mcat_id;
 	        		this.newItem.item_name = item.item.item_name;
+	        		this.newItem.depends_on = item.item.dependent_on;
 	        	}
 	        	
 		    },
@@ -962,7 +994,9 @@
 	            if(this[type].item_name === 'Thread'){
 	            	let size = this[type].size??0
 	            	if(this[type].unit_of_measurement.measurement_name === 'Cone' && size > 0){
-	            		this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
+	            		// this[type].required_qty = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
+	            		this.cone_requ = parseFloat((garmentQty * this[type].unit_consumption) / size).toFixed(4);
+	            		this[type].required_qty = Math.ceil((garmentQty * this[type].unit_consumption) / size);
 	            	}else{
 	            		this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
 	            	}
@@ -970,12 +1004,11 @@
 	            		this[type].total = parseFloat((this[type].unit_consumption * totalPrice) / size).toFixed(4);
 	            	}
 	            	
-	            	this[type].total_value = parseFloat(this[type].total * garmentQty).toFixed(4);
+	            	// this[type].total_value = parseFloat(this[type].total * garmentQty).toFixed(4);
 	            }else{
 	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
-	            	this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
 	            }
-	            
+	            this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
 	            // this.calculateTotal();
 	            // this.summaryChange();
 	        },
@@ -1255,13 +1288,15 @@
             	}
             },
             copyItems(cat){
+            	const today = new Date();
             	var self = this;
             	let selectItems = this.area[cat];
             	let list = this.fields[cat+'_bom'];
             	selectItems.map(function(value) {
             		let newValue = JSON.parse(JSON.stringify(value));
+            		let time = today.getMinutes() +''+today.getSeconds() +''+today.getMilliseconds();
             		newValue.id = null;
-            		newValue.sl = Math.floor(Math.random() * (10 - 1 + 1)) + 1+99;
+            		newValue.sl = Math.floor(Math.random() * (100 - 1 + 1)) + 1 +time;
 				    // list.push(newValue);
 				    let index = list.indexOf(value);
 				    list.splice(index, 0, newValue);
@@ -1312,7 +1347,7 @@
 	    color: #089eaf;
 	}
 	.info-box1{
-	    width: 100px;
+	    width: 110px;
 	    border: 1px solid #d1d1d1;
 	    border-radius: 5px;
 	    padding: 5px;

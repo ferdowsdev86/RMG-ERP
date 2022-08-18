@@ -146,6 +146,18 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
+                                        <template #item.pi_no="{ item }">
+                                            <td
+                                                class="text-center v-data-table__divider"
+                                                :class="
+                                                    item.status == 2
+                                                        ? 'bg-warning'
+                                                        : ''
+                                                "
+                                            >
+                                                {{ item.pi_no }}
+                                            </td>
+                                        </template>
                                         <template
                                             v-slot:item.actions="{ item }"
                                         >
@@ -219,9 +231,19 @@
                                                                 )
                                                             )
                                                         "
+                                                        :disabled="
+                                                            item.status == 2
+                                                                ? true
+                                                                : false
+                                                        "
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         ><i
                                                             class="fa fa-arrow-circle-left"
+                                                            :class="
+                                                                item.status == 2
+                                                                    ? 'text-muted'
+                                                                    : ''
+                                                            "
                                                         ></i>
                                                         <span class="text-black"
                                                             >Return</span
@@ -524,7 +546,8 @@ export default {
                         .then((response) => {
                             $.notify(response.data.message, response.data.type);
                             if (response.data.type == "success") {
-                                this.tableData.splice(this.selectedIndex, 1);
+                                this.tableData[this.selectedIndex].status = 2;
+                                // this.tableData.splice(this.selectedIndex, 1);
                                 this.dialog = false;
                             }
                         });

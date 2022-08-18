@@ -6,6 +6,9 @@ use ZipArchive;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
+use Auth;
+use App\User;
+use App\Notifications\Commercial\PoReturn;
 
 class POController extends Controller
 {
@@ -57,7 +60,8 @@ class POController extends Controller
                 'g.cm',
                 'g.buyer_fob as fob',
                 'c.stl_smv as smv',
-                'wsh.unit_price as wash')
+                'wsh.unit_price as wash',
+                'a.po_status')
             ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
             ->leftJoin('mr_country as cnt', 'a.po_delivery_country', '=', 'cnt.cnt_id')
             ->leftJoin('mr_material_color as mc', 'a.clr_id','=','mc.clr_id')
@@ -114,7 +118,7 @@ class POController extends Controller
 
     public function download_po($id){
         $poFiles=DB::table('mr_po_file')->where('po_id',$id)->get();
-    
+
         $fileName = 'assets/files/po/po_'.$id.'.zip';
         File::delete(public_path($fileName));
         $zip      = new ZipArchive;
@@ -130,7 +134,60 @@ class POController extends Controller
         if(File::exists(public_path($fileName))){
             return response()->download(public_path($fileName));
         }
-        
+
         return response()->json(['messages'=>'No File Found!']);
+    }
+    public function returnToMerch(Request $request){
+        DB::beginTransaction();
+        try {
+            $user = Auth::user();
+            DB::table('mbmcomm.return_history')->insert([
+                'master_id' => $request->selected_po_id,
+                'type' => 'po',
+                'comment' => $request->comment,
+                'returned_by' => $user->id,
+            ]);
+            DB::table('mr_purchase_order')->where('po_id', $request->selected_po_id)->update(['po_status' => 2]);
+
+            $userName=$user->name;
+            // Notification
+            $mr_buyer_b_id=DB::table('mr_purchase_order as a')
+            ->leftJoin('mr_order_entry as b', 'a.mr_order_entry_order_id', 'b.order_id')
+            ->where('a.po_id', $request->selected_po_id)
+            ->select('a.*','b.mr_buyer_b_id')
+
+            ->first()->mr_buyer_b_id??null;
+            if($mr_buyer_b_id){
+                $users = User::permission('Receiver for Return PO')->get();
+                $users = collect($users)->map(function($q) use ($mr_buyer_b_id){
+                    $buyerData = explode(',', $q->buyer_permissions);
+                    if(in_array($mr_buyer_b_id,$buyerData)){
+                        return $q;
+                    }
+                    return null;
+                })->filter();
+
+                if(count($users)!=0){
+                    foreach ($users as $user) {
+                        $notification_data = [];
+                        $notification_data['url'] = url('/merch/po-profile/'.$request->selected_po_id);
+                        $notification_data['title'] = 'PO return from Commercial '.$userName.' for this reason- '.$request->comment;
+
+                        $user->notify((new PoReturn($notification_data))->delay(now()->addSeconds(2)));
+                    }
+                }
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message']= 'Successfully Return to Merchandiser';
+
+            return response($data);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+            return response($data);
+        }
+
     }
 }

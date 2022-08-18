@@ -270518,7 +270518,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("p", [_c("b", [_vm._v("Unit Price (Pcs)")])])
+    return _c("p", [_c("b", [_vm._v("Total Price")])])
   },
   function () {
     var _vm = this
@@ -270557,7 +270557,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("p", [_c("b", [_vm._v("Unit Price (Pcs)")])])
+    return _c("p", [_c("b", [_vm._v("Total Price")])])
   },
   function () {
     var _vm = this

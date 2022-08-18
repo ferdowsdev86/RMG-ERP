@@ -262,7 +262,7 @@ class PackingController extends Controller
             }
             }else{
                 $po=DB::table('mr_purchase_order')
-                    ->where('po_id', $po_ids)
+                    ->whereIn('po_id', $po_ids)
                     ->get();
                 foreach($po_ids as $po_id){
                     $packing_status = 0;

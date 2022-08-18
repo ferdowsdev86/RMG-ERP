@@ -141,6 +141,7 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::get('packaging-files-download/{id}', 'ExportEntry\ExportEntryController@packaging_files_download');
 			Route::post('type-wise-file-show', 'ExportEntry\ExportEntryController@type_wise_file_show');
 			Route::get('export-file-delete/{id}', 'ExportEntry\ExportEntryController@export_file_delete');
+			Route::get('download_invoice/{id}/{type}', 'ExportEntry\ExportEntryController@download_invoice');
 
 
 		});

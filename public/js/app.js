@@ -11619,48 +11619,53 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": "custom-header"
       }, {
-        text: "Po NO",
-        value: "po_no",
+        text: "Packing NO",
+        value: "packing_no",
         align: "center",
         // width: "20%",
         filterable: true,
         divider: true
-      }, {
-        text: "Order Code",
-        value: "order_code",
-        align: "center",
-        // width: "20%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Style No",
-        value: "stl_no",
-        align: "center",
-        // width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Country",
-        value: "po_delivery_country_name",
-        align: "center",
-        // width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Color",
-        value: "color",
-        align: "center",
-        // width: "25%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Po Delivery Date",
-        value: "po_ex_fty",
-        align: "center",
-        // width: "25%",
-        filterable: true,
-        divider: true
-      }, {
+      }, // {
+      //     text: "Order Code",
+      //     value: "order_code",
+      //     align: "center",
+      //     // width: "20%",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Style No",
+      //     value: "stl_no",
+      //     align: "center",
+      //     // width: "25%",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Country",
+      //     value: "po_delivery_country_name",
+      //     align: "center",
+      //     // width: "25%",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Color",
+      //     value: "color",
+      //     align: "center",
+      //     // width: "25%",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      // {
+      //     text: "Po Delivery Date",
+      //     value: "po_ex_fty",
+      //     align: "center",
+      //     // width: "25%",
+      //     filterable: true,
+      //     divider: true,
+      // },
+      {
         text: "Po Qty",
         value: "po_qty",
         align: "center",
@@ -11720,10 +11725,10 @@ __webpack_require__.r(__webpack_exports__);
 
       return (_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(this.filterPoNOInput.toLowerCase());
     },
-    deletePackingInfo: function deletePackingInfo(po_id, index) {
+    deletePackingInfo: function deletePackingInfo(packing_no, index) {
       var _this = this;
 
-      if (confirm("are you sure?")) axios["delete"]("/production/packing/entry/" + po_id).then(function (resp) {
+      if (confirm("are you sure?")) axios["delete"]("/production/packing/entry/" + packing_no).then(function (resp) {
         $.notify("SuccessFully Packing Info delete", "success");
 
         _this.tableData.splice(index, 1);
@@ -52143,7 +52148,7 @@ var render = function render() {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           on: {
             click: function click($event) {
-              _vm.deletePackingInfo(item.po_id, _vm.tableData.indexOf(item));
+              _vm.deletePackingInfo(item.packing_no, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {

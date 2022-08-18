@@ -2,18 +2,107 @@
 
 namespace App\Http\Controllers\Merch;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use DB;
+use Illuminate\Http\Request;
+use App\Models\Merch\Reservation;
+use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
 
 class TestController extends Controller
 {
     public function check()
     {
-        return $this->bom_cost();
+        // $this->check_activity();
+        $data = $this->check_activity();
+        return view("merch.test", compact("data"));
     }
+    
 
+    public function check_activity(){
+
+        $miss_match_order_id = DB::table('mr_order_entry')
+        ->where('mr_buyer_b_id',123)
+        ->pluck('order_id');
+        $orders = DB::table('mr_order_entry as a')
+        ->leftJoin('mr_style as s','a.mr_style_stl_id','s.stl_id')
+        ->leftJoin('mr_capacity_reservation as r','a.res_id','r.id')
+        ->whereIn('order_id', $miss_match_order_id)
+        ->select('a.order_id','a.unit_id','a.order_code','a.order_qty','a.res_id','a.order_month',
+        'a.order_year', 'r.res_month', 'r.res_year','a.mr_buyer_b_id','s.prd_type_id',
+        DB::raw("CONCAT_WS('-', res_year, res_month) AS resMonthYear"))
+        ->get();
+        $d = [];
+        foreach($orders as $o){
+            if(strlen($o->order_month) == 1){
+              $o->order_month = '0'.$o->order_month; 
+            }
+            $orderMonthYear = $o->order_year.'-'.$o->order_month;
+            if($o->resMonthYear != $orderMonthYear){
+                $d[] = $o;
+            }
+        }
+
+        for($i = 0;$i<sizeof($d);$i++){
+            // $reservation = Reservation::where([
+            //     'hr_unit_id' => $d[$i]->unit_id,
+            //     'b_id' => $d[$i]->mr_buyer_b_id,
+            //     'res_month' => $d[$i]->order_month,
+               
+            //     'res_year' => $d[$i]->order_year,
+            //     'prd_type_id' => $d[$i]->prd_type_id,
+            // ])->first();
+            
+            // if($reservation != null){
+                
+            //     DB::table('mr_order_entry')
+            //   ->where('order_id', $d[$i]->order_id)
+            //   ->update(['res_id' => $reservation->id]);
+            // }
+            
+            
+        }
+
+        
+
+        return $d;
+        // dd($reservation);
+        // dd(json_decode($activity_data[0]->properties));
+        // $properties = collect($data)->pluck('properties');
+        
+        
+
+        
+        
+    }
+    public function check_res_id_for_order(){
+
+        $activity_data = DB::table('activity_log')
+        ->where('log_name','order')
+        ->where('description','updated')
+        ->where('properties','!=','{"attributes":[],"old":[]}')
+        ->get();
+
+        // $properties = collect($data)->pluck('properties');
+
+        foreach($activity_data as $item){
+            $properties[] = json_decode($item->properties);
+        }
+
+        $order_data = DB::table('mr_order_entry as a')
+        ->leftJoin('mr_style as s','a.mr_style_stl_id','s.stl_id')
+        ->where('a.order_month',8)
+        ->where('a.order_year',2022)
+        ->where('a.mr_buyer_b_id',68)
+        ->where('a.unit_id',1)
+        ->where('s.prd_type_id',9)
+        ->select('a.order_id','a.order_code','a.res_id','a.order_month','a.order_year','a.mr_buyer_b_id','s.prd_type_id')
+        ->get();
+        
+        $data = $order_data;
+        // dd($data);
+        return view("merch.test", compact("data"));
+        
+    }
     public function bom_cost($value='')
     {
         $d = DB::table('mr_order_bom_costing_booking')

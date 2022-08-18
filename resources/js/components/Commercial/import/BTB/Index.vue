@@ -47,6 +47,15 @@
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="viewBTB(item)"><i class="text-warning fa fa-eye bigger-120"></i> <span class="text-black">View</span>
                                                 </a>
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="viewODCFromBank(item)"><i class="text-warning fa fa-file bigger-120"></i> <span class="text-black">ODC</span>
+                                                </a>
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="viewODCCopyFromBank(item)"><i class="text-warning fa fa-file bigger-120"></i> <span class="text-black">ODC Copy</span>
+                                                </a>
+                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="viewShippingGuarantee(item)"><i class="text-warning fa fa-file bigger-120"></i> <span class="text-black">SG</span>
+                                                </a>
                                                 <a class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="deleteBTB(item, tableData.indexOf(item))"><i class="fa fa-trash text-danger"></i> <span class="text-black">Delete</span>
                                                 </a>
@@ -579,17 +588,27 @@
         </v-dialog>
         <!-- delete modal -->
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
+        <ODCFromBankModal v-if="ODCFromBankModal" :item="viewODCFromBankData" @hideModal="ODCFromBankModal = false"  />
+        <ODCCopyFromBankModal v-if="ODCCopyFromBankModal" :item="viewODCCopyFromBankData" @hideModal="ODCCopyFromBankModal = false"  />
+        <ShippingGuaranteeModal v-if="ShippingGuaranteeModal" :item="viewShippingGuaranteeData" @hideModal="ShippingGuaranteeModal = false"  />
         <EditModal v-if="editModal" :item="editData" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" :amend_currencies="amend_currencies" @update="update"  @hideModal="editModal = false"  />
     </div><!-- /.page-content -->
 </template>
 
 <script>
 import ViewModal from './ViewModal';
+import ODCFromBankModal from './ODCFromBankModal';
+import ODCCopyFromBankModal from './ODCCopyFromBankModal';
+import ShippingGuaranteeModal from './ShippingGuaranteeModal';
 import EditModal from './EditModal';
 export default {
     name: "BTB",
     components: {
-        ViewModal,EditModal
+        ViewModal,
+        EditModal,
+        ODCFromBankModal,
+        ODCCopyFromBankModal,
+        ShippingGuaranteeModal
     },
     data() {
         return {
@@ -602,6 +621,9 @@ export default {
             modalTitle:'',
             tableClass:false,
             viewModal:false,
+            ODCFromBankModal:false,
+            ODCCopyFromBankModal:false,
+            ShippingGuaranteeModal:false,
             editModal:false,
             editRowDataModal:false,
             fields:{
@@ -834,6 +856,9 @@ export default {
             ],
             viewData:[],
             editData:[],
+            viewODCFromBankData:[],
+            viewODCCopyFromBankData:[],
+            viewShippingGuaranteeData:[],
             editIndex:'',
             editRowData:{},
             errorsRow:{}
@@ -1244,6 +1269,52 @@ export default {
                         if(response.data.status === true){
                             this.viewData = response.data.data;
                             this.viewModal = true;
+                        }
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        viewODCFromBank(data)
+        {
+            this.viewODCFromBankData = [];
+            try{
+                axios.get('btb/odcfrom-bank/'+data.id)
+                .then(response => {
+                        if(response.data.status === true){
+                            this.viewODCFromBankData = response.data.data;
+                            this.ODCFromBankModal = true;
+                        }
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+
+        viewODCCopyFromBank(data)
+        {
+            this.viewODCCopyFromBankData = [];
+            try{
+                axios.get('btb/odcfrom-bank/'+data.id)
+                .then(response => {
+                        if(response.data.status === true){
+                            this.viewODCCopyFromBankData = response.data.data;
+                            this.ODCCopyFromBankModal = true;
+                        }
+                    })
+            } catch (e){
+                console.log(e)
+            }
+        },
+        viewShippingGuarantee(data)
+        {
+            this.viewShippingGuaranteeData = [];
+            try{
+                axios.get('btb/odcfrom-bank/'+data.id)
+                .then(response => {
+                        if(response.data.status === true){
+                            this.viewShippingGuaranteeData = response.data.data;
+                            this.ShippingGuaranteeModal = true;
                         }
                     })
             } catch (e){

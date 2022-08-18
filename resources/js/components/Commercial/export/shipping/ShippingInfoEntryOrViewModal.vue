@@ -81,14 +81,14 @@
                                                       
                                                         <tbody>
                                                            <tr>
-                                                                <th >Shipping Co.</th>
-                                                                <td >{{inputField.shipping_co}}</td>
+                                                                <th >Shipping Company</th>
+                                                                <td >{{inputField.shipping_co.short_name}}</td>
                                                                 <th >Voyage</th>
                                                                 <td >{{inputField.voyage}}</td>
                                                                 <th >Staffing Dt.</th>
                                                                 <td >{{inputField.staffing_dt}}</td>
                                                                 <th >Feeder Vessel</th>
-                                                                <td >{{inputField.feeder_vessel}}</td>
+                                                                <td >{{inputField.feeder_vessel.vessel_name}}</td>
                                                             </tr>
                                                               <tr>
                                                                 <th >Vessel Berth</th>
@@ -143,9 +143,9 @@
                                                         <tbody>
                                                            <tr>
                                                                 <th >Hub</th>
-                                                                <td >{{inputField.hub}}</td>
+                                                                <td >{{inputField.hub.hub_name}}</td>
                                                                 <th >Mother Vessel</th>
-                                                                <td >{{inputField.mother_vessel}}</td>
+                                                                <td >{{inputField.mother_vessel.vessel_name}}</td>
                                                                 <th >Etd. Hub</th>
                                                                 <td >{{inputField.etd_hub}}</td>
                                                                 <th >Eta. Dest</th>
@@ -338,23 +338,23 @@ export default {
     created() {
         this.resultData = this.data;
         this.inputField.export_master_id = this.resultData.value.id;
-        this.inputField.shipping_co = this.resultData.value.shipping_company_id
-            ? this.resultData.value.shipping_company_id
+        this.inputField.shipping_co = this.resultData.shipping_company
+            ? this.resultData.shipping_company
             : "";
         this.inputField.voyage = this.resultData.value.voyage;
         this.inputField.staffing_dt = this.resultData.value.staffing_date;
         this.inputField.vsl_berth = this.resultData.value.vessel_berth;
       
-        this.inputField.mother_vessel = this.resultData.value.mother_vessel_id
-            ? this.resultData.value.mother_vessel_id
+        this.inputField.mother_vessel = this.resultData.motherVessel
+            ? this.resultData.motherVessel
             : "";
-        this.inputField.feeder_vessel = this.resultData.value.feeder_vessel_id
-            ? this.resultData.value.feeder_vessel_id
+        this.inputField.feeder_vessel = this.resultData.feederVessel
+            ? this.resultData.feederVessel
             : "";
         this.inputField.vessel_sail = this.resultData.value.vessel_sail;
         this.inputField.forwarder_name = this.resultData.value.forwarder_name;
-        this.inputField.hub = this.resultData.value.hub_id
-            ? this.resultData.value.hub_id
+        this.inputField.hub = this.resultData.hub
+            ? this.resultData.hub
             : "";
         this.inputField.etd_hub = this.resultData.value.etd_hub_date;
         this.inputField.eta_dest = this.resultData.value.eta_destination_date;

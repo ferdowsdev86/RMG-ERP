@@ -92,13 +92,35 @@ class ImportDataUpdateController extends Controller
                 $data['acc_item'] =true;
             }
         }
-        $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
+        $data['feeder_vessel'] = DB::table('mbmcomm.setup_vessel_name')
+        ->where('id',$data['import_master']->vessel_id_1)
+        ->first();
+        $data['mother_vessel'] = DB::table('mbmcomm.setup_vessel_name')
+        ->where('id',$data['import_master']->vessel_id)
+        ->first();
 
-        $data['uomList']= DB::table('uom')->get();
-        $data['currencyList']= DB::table('currencies')->get();
+        $data['fab_uom']= DB::table('uom')
+        ->where('id',$data['import_master']->fab_uom_id)
+        ->first();
+
+        $data['acc_uom']= DB::table('uom')
+        ->where('id',$data['import_master']->acc_uom_id)
+        ->first();
+
+        $data['f_currency']= DB::table('currencies')
+        ->where('id',$data['import_master']->fab_currency_id)
+        ->first();
+
+        $data['acc_currency']= DB::table('currencies')
+        ->where('id',$data['import_master']->acc_currency_id)
+        ->first();
+
+      
         $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
 
-        $data['portList']= Port::select('port_name', 'id')->get();
+        $data['portList']= Port::select('port_name', 'id')
+        ->where('id',$data['import_master']->port_id)
+        ->first();
         $data['document_type']=document_type();
 
         return view('commercial/import/import_data_update/consignment_view', compact('data'));

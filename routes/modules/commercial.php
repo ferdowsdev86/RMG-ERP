@@ -128,6 +128,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function(){
 		Route::get('export-entry','ExportEntry\ExportEntryController@index');
         Route::group(['namespace' => 'Shipping'], function(){
+			Route::get('shipping_info/{id}/view', 'ShippingController@view');
             Route::resource('shipping_info', ShippingController::class);
         });
 		Route::group(['prefix' => 'export-entry'], function(){

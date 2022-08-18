@@ -448,20 +448,98 @@ class ChalanController extends Controller
         try {
             $data=[];
             $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
-
-
             $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
-            $data['import_child'] = DB::table('mbmcomm.import_child')->select('inv_no', 'inv_date', 'pi_no', 'shipped_qty AS f_qty', 'value', 'pi_unit_price AS u_price')->where('import_id',$id)->get()->toArray();
+
+            $data['import_child'] = DB::table('mbmcomm.import_child')
+            ->where('import_id',$id)->get();
+
+            $import_child_pi = DB::table('mbmcomm.import_child_pi as a')
+            ->leftJoin('cm_pi_details as b','a.cm_pi_details_id','=','b.id')
+            ->leftJoin('cm_pi_master as c','b.pi_id','=','c.id')
+            ->leftJoin('mr_material_color as d', 'b.clr_id','d.clr_id')
+            ->leftJoin('mr_order_entry as e', 'b.order_id','e.order_id')
+            ->leftJoin('mr_style as f', 'e.mr_style_stl_id','f.stl_id')
+            ->leftJoin('mr_article as g', 'b.art_id','g.id')
+            ->whereIn('import_child_id', $data['import_child']->pluck('id'))
+            ->select('a.*','b.pi_qty','b.pi_unit_price','b.pi_value', 'c.pi_no','d.clr_name','f.stl_description', 'g.construction')
+            ->get();
 
 
-            $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
-            $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+            $previous_calan_qty =DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id',($import_child_pi->pluck('cm_pi_details_id')??[]))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'),'cm_pi_details_id')->get();
+
+            collect($import_child_pi)->map(function ($q, $k) use($previous_calan_qty) {
+                $q->previous_calan_qty=($previous_calan_qty->where('cm_pi_details_id',$q->cm_pi_details_id)->first()->previous_calan_qty??0)-($q->qty??0);
+                $q->remaining_qty = ($q->pi_qty??0)-(($q->previous_calan_qty??0)+($q->qty??0));
+                $q->check = true;
+                return $q;
+            });
+
+            collect($data['import_child'])->map(function ($q,$k)  use($import_child_pi) {
+                $q->f_qty=$import_child_pi->where('import_child_id',$q->id)->sum('qty')??null;
+                $q->pi_no=$import_child_pi->where('import_child_id',$q->id)->first()->pi_no??null;
+                $q->u_price=$import_child_pi->where('import_child_id',$q->id)->sum('pi_unit_price')??null;
+                $total_inv_value = 0;
+                foreach($import_child_pi->where('import_child_id',$q->id) as $pi_item){
+                    $total_inv_value += ($pi_item->qty??0)*($pi_item->pi_unit_price??0);
+                }
+                $q->value = $total_inv_value;
+                $q->final_pi_info = $import_child_pi->where('import_child_id',$q->id)??null;
+                return $q;
+            });
+
+            $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')
+            ->where('id',$data['import_master']->ship_company_id)
+            ->first();
+           
+
+            $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')
+            ->where('id',$data['import_master']->fab_uom_id)
+            ->first();
+   
             $data['document_type']=document_type();
-            $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
+
+         
+            $data['countryList'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+            
             $data['importCode']= $data['import_master']->imp_code;
-            $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
-            $data['currencyList']= Currency::get();
-            $data['uomList']= DB::table('uom')->get();
+
+            
+
+            $data['feeder_vessel'] = DB::table('mbmcomm.setup_vessel_name')
+            ->where('id',$data['import_master']->vessel_id_1)
+            ->first();
+            $data['mother_vessel'] = DB::table('mbmcomm.setup_vessel_name')
+            ->where('id',$data['import_master']->vessel_id)
+            ->first();
+    
+            $data['fab_uom']= DB::table('uom')
+            ->where('id',$data['import_master']->fab_uom_id)
+            ->first();
+    
+            $data['acc_uom']= DB::table('uom')
+            ->where('id',$data['import_master']->acc_uom_id)
+            ->first();
+    
+            $data['f_currency']= DB::table('currencies')
+            ->where('id',$data['import_master']->fab_currency_id)
+            ->first();
+    
+            $data['acc_currency']= DB::table('currencies')
+            ->where('id',$data['import_master']->acc_currency_id)
+            ->first();
+
+
+
+
+
+
+
+
+
+
+
+
+
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
             ->select('btb.*','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
@@ -870,6 +948,8 @@ class ChalanController extends Controller
     public function getCountryWisePortData(Request $request){
         try {
             $portList = DB::table('mr_port')->where('cnt_id',$request->cnt_id)->select('port_name', 'id')->get();
+            $data['port_list']  = DB::table('mr_port')->where('cnt_id',$request->cnt_id)->select('port_name', 'id')->first();
+            
             $data['value'] = $portList;
             $data['type'] = 'success';
             return $data;

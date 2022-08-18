@@ -11809,29 +11809,29 @@ __webpack_require__.r(__webpack_exports__);
         file: null,
         buyer_bank: null,
         supplier_bank: null,
-        buyer_bank_branch: null,
-        supplier_bank_branch: null,
+        buyer_bank_branch_id: null,
+        lc_bank_branch_id: null,
         value: null,
         currency: null
       },
-      supplier_bank_branch: [],
-      buyer_bank_branch: []
+      lc_bank_branch_id: [],
+      buyer_bank_branch_id: []
     };
   },
   props: ["data"],
   mounted: function mounted() {
     this.inputField.file = this.resultData.sales.file_no_id;
     this.inputField.buyer_bank = this.resultData.sales.btb_bank_id ? parseInt(this.resultData.sales.btb_bank_id) : null;
-    this.inputField.buyer_bank_branch = this.resultData.sales.buyer_bank_branch ? parseInt(this.resultData.sales.buyer_bank_branch) : null;
+    this.inputField.buyer_bank_branch_id = this.resultData.sales.buyer_bank_branch_id ? parseInt(this.resultData.sales.buyer_bank_branch_id) : null;
     this.inputField.supplier_bank = this.resultData.sales.lc_open_bank_id ? parseInt(this.resultData.sales.lc_open_bank_id) : null;
-    this.inputField.supplier_bank_branch = this.resultData.sales.supplier_bank_branch ? parseInt(this.resultData.sales.supplier_bank_branch) : null;
+    this.inputField.lc_bank_branch_id = this.resultData.sales.lc_bank_branch_id ? parseInt(this.resultData.sales.lc_bank_branch_id) : null;
     this.inputField.value = this.resultData.sales.initial_value;
     this.inputField.currency = this.resultData.sales.currency_id ? parseInt(this.resultData.sales.currency_id) : '';
   },
   created: function created() {
     this.resultData = this.data;
-    this.buyer_bank_branch = this.data.branch;
-    this.supplier_bank_branch = this.data.branch;
+    this.buyer_bank_branch_id = this.data.branch;
+    this.lc_bank_branch_id = this.data.branch;
     this.inputField.id = this.resultData.sales.id;
   },
   computed: {},
@@ -11841,11 +11841,11 @@ __webpack_require__.r(__webpack_exports__);
 
       axios.get('/commercial/export/sales_contract/branch/' + data).then(function (response) {
         if (condition == 1) {
-          _this.buyer_bank_branch = response.data;
-          _this.inputField.buyer_bank_branch = null;
+          _this.buyer_bank_branch_id = response.data;
+          _this.inputField.buyer_bank_branch_id = null;
         } else {
-          _this.supplier_bank_branch = response.data;
-          _this.inputField.supplier_bank_branch = null;
+          _this.lc_bank_branch_id = response.data;
+          _this.inputField.lc_bank_branch_id = null;
         }
       })["catch"](function (error) {
         console.log(error);
@@ -12320,6 +12320,7 @@ __webpack_require__.r(__webpack_exports__);
       var _this = this;
 
       var self = this;
+      this.shippingInfoData = [];
 
       try {
         axios.get("/commercial/export/shipping_info/" + id + "/edit").then(function (response) {
@@ -12336,9 +12337,10 @@ __webpack_require__.r(__webpack_exports__);
       var _this2 = this;
 
       var self = this;
+      this.shippingInfoData = [];
 
       try {
-        axios.get("/commercial/export/shipping_info/" + id + "/edit").then(function (response) {
+        axios.get("/commercial/export/shipping_info/" + id + "/view").then(function (response) {
           if (response.data.type === "success") {
             _this2.shippingInfoData = response.data;
             self.viewModal = true;
@@ -12500,15 +12502,15 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.resultData = this.data;
     this.inputField.export_master_id = this.resultData.value.id;
-    this.inputField.shipping_co = this.resultData.value.shipping_company_id ? this.resultData.value.shipping_company_id : "";
+    this.inputField.shipping_co = this.resultData.shipping_company ? this.resultData.shipping_company : "";
     this.inputField.voyage = this.resultData.value.voyage;
     this.inputField.staffing_dt = this.resultData.value.staffing_date;
     this.inputField.vsl_berth = this.resultData.value.vessel_berth;
-    this.inputField.mother_vessel = this.resultData.value.mother_vessel_id ? this.resultData.value.mother_vessel_id : "";
-    this.inputField.feeder_vessel = this.resultData.value.feeder_vessel_id ? this.resultData.value.feeder_vessel_id : "";
+    this.inputField.mother_vessel = this.resultData.motherVessel ? this.resultData.motherVessel : "";
+    this.inputField.feeder_vessel = this.resultData.feederVessel ? this.resultData.feederVessel : "";
     this.inputField.vessel_sail = this.resultData.value.vessel_sail;
     this.inputField.forwarder_name = this.resultData.value.forwarder_name;
-    this.inputField.hub = this.resultData.value.hub_id ? this.resultData.value.hub_id : "";
+    this.inputField.hub = this.resultData.hub ? this.resultData.hub : "";
     this.inputField.etd_hub = this.resultData.value.etd_hub_date;
     this.inputField.eta_dest = this.resultData.value.eta_destination_date;
     this.inputField.fcr_no = this.resultData.value.fcr_no;
@@ -15836,7 +15838,7 @@ __webpack_require__.r(__webpack_exports__);
         ship_co: "",
         freight: "",
         doc_type: "",
-        mother_vessel1: "",
+        feeder_vessel: "",
         mother_vessel: "",
         rcv_date: "",
         transport_doc_no: "",
@@ -15863,6 +15865,7 @@ __webpack_require__.r(__webpack_exports__);
         f_qty: "",
         value: ""
       }],
+      port_list_single: '',
       query: "",
       selected: false,
       selected_pi_no: "",
@@ -15884,12 +15887,12 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.country = this.resultData.import_master.country_id != 0 ? parseInt(this.resultData.import_master.country_id) : "";
     this.getCountryWisePortData();
     this.inputField.port = this.resultData.import_master.port_id != 0 ? this.resultData.import_master.port_id : "";
-    this.inputField.ship_mode = this.resultData.import_master.ship_mode_id;
-    this.inputField.ship_co = this.resultData.import_master.ship_company_id != 0 ? this.resultData.import_master.ship_company_id : null;
+    this.inputField.ship_mode = this.resultData.ship_mode;
+    this.inputField.ship_co = this.resultData.ship_mode;
     this.inputField.freight = this.resultData.import_master.freight;
     this.inputField.doc_type = this.resultData.import_master.doc_type;
-    this.inputField.mother_vessel1 = this.resultData.import_master.vessel_id_1;
-    this.inputField.mother_vessel = this.resultData.import_master.vessel_id;
+    this.inputField.feeder_vessel = this.resultData.feeder_vessel;
+    this.inputField.mother_vessel = this.resultData.mother_vessel;
     this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
     this.inputField.transport_doc_no = this.resultData.import_master.transp_doc_no1;
     this.inputField.transport_doc_ref = this.resultData.import_master.transp_doc_no2;
@@ -15900,13 +15903,13 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.mother_voyage_no = this.resultData.import_master.mother_voyage_vessel_no;
     this.inputField.feeder_voyage_no = this.resultData.import_master.feeder_voyage_vessel_no;
     this.inputField.fab_qty = this.resultData.import_master.fab_qty;
-    this.inputField.f_uom = this.resultData.import_master.fab_uom_id;
+    this.inputField.f_uom = this.resultData.fab_uom;
     this.inputField.f_value = this.resultData.import_master.fab_value;
-    this.inputField.f_currency = this.resultData.import_master.fab_currency_id ? parseInt(this.resultData.import_master.fab_currency_id) : "";
+    this.inputField.f_currency = this.resultData.f_currency;
     this.inputField.acc_qty = this.resultData.import_master.acc_qty;
-    this.inputField.acc_uom = this.resultData.import_master.acc_uom_id;
+    this.inputField.acc_uom = this.resultData.acc_uom;
     this.inputField.acc_value = this.resultData.import_master.acc_value;
-    this.inputField.acc_currency = this.resultData.import_master.acc_currency_id ? parseInt(this.resultData.import_master.acc_currency_id) : "";
+    this.inputField.acc_currency = this.resultData.acc_currency;
     this.checkTotalQuantity();
     this.inputField.fcl = this.resultData.import_master.fcl ? parseInt(this.resultData.import_master.fcl) : "";
     this.inputField.container = this.resultData.import_child_container;
@@ -15926,140 +15929,6 @@ __webpack_require__.r(__webpack_exports__);
     }
   },
   methods: {
-    clickHandler: function clickHandler(item) {
-      var _this2 = this;
-
-      // event fired when clicking on the input
-      if (typeof this.inputField.ilc_nbr == "undefined") {
-        $.notify("Please select ILC Nbr. First!", "error");
-      } else {
-        axios.get("/commercial/import/local_chalan/getPiDataAtSuggestions", {
-          params: {
-            btb_id: this.inputField.ilc_nbr
-          }
-        }).then(function (response) {
-          if (response.data.type === "success") {
-            _this2.suggestions.data = response.data.value;
-          } else {
-            _this2.suggestions.data = [];
-          }
-        });
-      }
-    },
-    onSelected: function onSelected(item) {
-      this.pi_input.pi_no = item.item.pi_no;
-      this.getPiInformation(item.item.pi_no);
-    },
-    onInputChange: function onInputChange(text) {
-      // event fired when the input changes
-      text = text.trim();
-      this.query = text;
-    },
-    getSuggestionValue: function getSuggestionValue(suggestion) {
-      // This is what the <input/> value is set to when you are selecting a suggestion.
-      this.selected_pi_no = suggestion.item.pi_no;
-      return suggestion.item.pi_no;
-    },
-    focusMe: function focusMe(e) {// FocusEvent
-    },
-    addContainerRow: function addContainerRow() {
-      this.inputField.container.push({
-        container_name: "",
-        container_size: ""
-      });
-    },
-    removeContainerRow: function removeContainerRow(index) {
-      var result = confirm("Want to delete?");
-
-      if (result) {
-        this.inputField.container.splice(index, 1);
-      }
-    },
-    addPiInfo: function addPiInfo() {
-      this.pi_input.inv_no = "";
-      this.pi_input.inv_date = "";
-      this.pi_input.pi_no = "";
-      this.pi_input.u_price = "";
-      this.pi_input.f_qty = "";
-      this.pi_input.value = "";
-      this.pi_information = [];
-
-      if (typeof this.inputField.ilc_nbr == "undefined" || this.inputField.ilc_nbr == null || this.inputField.ilc_nbr == "") {
-        $.notify("Please select ILC Nbr. First!", "error");
-      } else {
-        this.pi_dialog_header_title = "Add New Item for PI";
-        this.pi_dialog_done_btn_for_add = true;
-        this.pi_dialog_done_btn_for_edit = false;
-        this.pi_dialog = true;
-      }
-    },
-    editPiInfo: function editPiInfo(pi_data, index) {
-      this.pi_input.inv_no = pi_data.inv_no;
-      this.pi_input.inv_date = pi_data.inv_date;
-      this.pi_input.pi_no = pi_data.pi_no;
-      this.pi_input.u_price = pi_data.u_price;
-      this.pi_input.f_qty = pi_data.f_qty;
-      this.pi_input.value = pi_data.value;
-      this.pi_dialog_header_title = "Edit Item for PI";
-      this.pi_dialog_done_btn_for_add = false;
-      this.pi_dialog_done_btn_for_edit = true;
-      this.pi_field_edit_index = index;
-      this.getPiInformation(pi_data.pi_no);
-      this.pi_dialog = true;
-    },
-    savePiInfo: function savePiInfo() {
-      if (this.pi_input.inv_no.trim() != "" && this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
-        var totalQty = 0;
-        this.inputField.pi.forEach(function (val) {
-          totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
-        });
-        totalQty += parseFloat(this.pi_input.f_qty);
-
-        if (totalQty > this.total_inputed_qty) {
-          $.notify("Quantity must be less than or equal total Quantity!total Qty=" + this.total_inputed_qty, "error");
-        } else {
-          this.inputField.pi.push({
-            inv_no: this.pi_input.inv_no.trim(),
-            inv_date: this.pi_input.inv_date,
-            pi_no: this.pi_input.pi_no,
-            f_qty: this.pi_input.f_qty,
-            value: this.pi_input.value,
-            u_price: this.pi_input.u_price
-          });
-          this.totalPiQty();
-          this.pi_dialog = false;
-        }
-      } else {
-        $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
-      }
-    },
-    updatePiInfo: function updatePiInfo() {
-      if (this.pi_input.inv_no.trim() != "" && this.pi_input.pi_no.trim() != "" && this.pi_input.f_qty != "") {
-        var totalQty = 0;
-        var piFieldIndex = this.pi_field_edit_index;
-        this.inputField.pi.forEach(function callback(val, index) {
-          if (index != piFieldIndex) {
-            totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
-          }
-        });
-        totalQty += parseFloat(this.pi_input.f_qty);
-
-        if (totalQty > this.total_inputed_qty) {
-          $.notify("Quantity must be less than or equal total Quantity!total Qty=" + this.total_inputed_qty, "error");
-        } else {
-          this.inputField.pi[this.pi_field_edit_index].inv_no = this.pi_input.inv_no.trim();
-          this.inputField.pi[this.pi_field_edit_index].inv_date = this.pi_input.inv_date;
-          this.inputField.pi[this.pi_field_edit_index].pi_no = this.pi_input.pi_no;
-          this.inputField.pi[this.pi_field_edit_index].f_qty = this.pi_input.f_qty;
-          this.inputField.pi[this.pi_field_edit_index].value = this.pi_input.value;
-          this.inputField.pi[this.pi_field_edit_index].u_price = this.pi_input.u_price;
-          this.totalPiQty();
-          this.pi_dialog = false;
-        }
-      } else {
-        $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
-      }
-    },
     totalPiQty: function totalPiQty() {
       var totalQty = 0;
       var totalValue = 0;
@@ -16078,31 +15947,40 @@ __webpack_require__.r(__webpack_exports__);
         this.totalPiInputedQtyCheck = false;
       }
     },
-    removePiRow: function removePiRow(index) {
-      var result = confirm("Want to delete?");
+    checkTotalQuantity: function checkTotalQuantity() {
+      var fab_qty = this.inputField.fab_qty ? parseFloat(this.inputField.fab_qty) : 0;
+      var acc_qty = this.inputField.acc_qty ? parseFloat(this.inputField.acc_qty) : 0;
+      var total_amend_amount = this.inputField.total_amend_amount ? parseFloat(this.inputField.total_amend_amount) : 0;
+      this.total_inputed_qty = fab_qty + acc_qty;
 
-      if (result) {
-        this.inputField.pi.splice(index, 1);
-        this.totalPiQty();
+      if (fab_qty + acc_qty > total_amend_amount) {
+        this.totalQtyCheck = true;
+      } else {
+        this.totalQtyCheck = false;
+      }
+
+      this.checkPiQtyAndInputedQty();
+    },
+    shipModeWiseBlDateNameAndField: function shipModeWiseBlDateNameAndField() {
+      var shipping_mode_name = this.inputField.ship_mode.shipping_mode_name;
+      this.doc_date = "B.L. Dt";
+      this.epz_ship_mode = false;
+
+      if (shipping_mode_name == "air") {
+        this.doc_date = "Air Way B.L. Dt";
+      } else if (shipping_mode_name == "truck") {
+        this.doc_date = "Truck Data";
+      } else if (shipping_mode_name == "road") {
+        this.doc_date = "Road Data";
+      } else if (shipping_mode_name == "epz") {
+        this.epz_ship_mode = true;
+        this.inputField.country = "";
+        this.inputField.port = "";
+        this.inputField.ship_co = "";
       }
     },
-    getPiInformation: function getPiInformation(pi_no) {
-      var _this3 = this;
-
-      axios.get("/commercial/import/local_chalan/getPiInformation", {
-        params: {
-          pi_no: pi_no
-        }
-      }).then(function (response) {
-        if (response.data.type === "success") {
-          _this3.pi_information = response.data.value;
-        } else {
-          _this3.pi_information = [];
-        }
-      });
-    },
     getCountryWisePortData: function getCountryWisePortData() {
-      var _this4 = this;
+      var _this2 = this;
 
       this.inputField.port = "";
 
@@ -16117,13 +15995,14 @@ __webpack_require__.r(__webpack_exports__);
               $.notify("This country has no port information!", "error");
             }
 
-            _this4.port_list = response.data.value;
+            _this2.port_list = response.data.value;
+            _this2.port_list_single = response.data.port_list;
           }
         });
       }
     },
     setIlcWiseBtbInfo: function setIlcWiseBtbInfo() {
-      var _this5 = this;
+      var _this3 = this;
 
       this.Accessories_field = false;
       this.Fabric_field = false;
@@ -16151,86 +16030,28 @@ __webpack_require__.r(__webpack_exports__);
 
       if (this.inputField.ilc_nbr) {
         this.resultData.btb_list.forEach(function (val) {
-          if (val.id == _this5.inputField.ilc_nbr) {
-            _this5.inputField.supplier = val.sup_name;
-            _this5.inputField.unit = val.hr_unit_short_name;
-            _this5.inputField.file = val.file_no;
-            _this5.inputField.item = val.item_name;
-            _this5.inputField.bank = val.bank_short_name;
-            _this5.inputField.bbk_reference_no = val.bbk_reference_no;
-            _this5.inputField.insurance_cover_no = val.insurance_cover_no;
-            _this5.inputField.total_amend_amount = val.total_pi_qty;
-            _this5.inputField.total_amend_value = val.total_amend_amount;
+          if (val.id == _this3.inputField.ilc_nbr) {
+            _this3.inputField.supplier = val.sup_name;
+            _this3.inputField.unit = val.hr_unit_short_name;
+            _this3.inputField.file = val.file_no;
+            _this3.inputField.item = val.item_name;
+            _this3.inputField.bank = val.bank_short_name;
+            _this3.inputField.bbk_reference_no = val.bbk_reference_no;
+            _this3.inputField.insurance_cover_no = val.insurance_cover_no;
+            _this3.inputField.total_amend_amount = val.total_pi_qty;
+            _this3.inputField.total_amend_value = val.total_amend_amount;
 
             if (val.item_ids) {
               val.item_ids.forEach(function (itemval) {
                 if (itemval == "1") {
-                  _this5.Fabric_field = true;
+                  _this3.Fabric_field = true;
                 } else if (itemval == "2" || itemval == "3") {
-                  _this5.Accessories_field = true;
+                  _this3.Accessories_field = true;
                 }
               });
             }
           }
         });
-      }
-    },
-    checkTotalQuantity: function checkTotalQuantity() {
-      var fab_qty = this.inputField.fab_qty ? parseFloat(this.inputField.fab_qty) : 0;
-      var acc_qty = this.inputField.acc_qty ? parseFloat(this.inputField.acc_qty) : 0;
-      var total_amend_amount = this.inputField.total_amend_amount ? parseFloat(this.inputField.total_amend_amount) : 0;
-      this.total_inputed_qty = fab_qty + acc_qty;
-
-      if (fab_qty + acc_qty > total_amend_amount) {
-        this.totalQtyCheck = true;
-      } else {
-        this.totalQtyCheck = false;
-      }
-
-      this.checkPiQtyAndInputedQty();
-    },
-    shipModeWiseBlDateNameAndField: function shipModeWiseBlDateNameAndField() {
-      var _this6 = this;
-
-      var shipping_mode_name = "";
-      this.resultData.ship_mode.forEach(function (val) {
-        if (val.id == _this6.inputField.ship_mode) {
-          shipping_mode_name = val.shipping_mode_name.toLowerCase().trim();
-        }
-      });
-      this.doc_date = "B.L. Dt";
-      this.epz_ship_mode = false;
-
-      if (shipping_mode_name == "air") {
-        this.doc_date = "Air Way B.L. Dt";
-      } else if (shipping_mode_name == "truck") {
-        this.doc_date = "Tr. Dt";
-      } else if (shipping_mode_name == "road") {
-        this.doc_date = "Road Dt";
-      } else if (shipping_mode_name == "epz") {
-        this.epz_ship_mode = true;
-        this.inputField.country = "";
-        this.inputField.port = "";
-        this.inputField.ship_co = "";
-      }
-    },
-    update: function update() {
-      try {
-        if (this.totalQtyCheck || this.totalPiInputedQtyCheck) {
-          $.notify("Quantity must be less than or equal total Quantity!", "error");
-        } else {
-          axios.post("/commercial/import/local_chalan/edit/" + this.inputField.import_master_id, this.inputField).then(function (response) {
-            if (response.data.type === "success") {
-              setTimeout(function () {
-                window.location.href = window.location.origin + "/commercial/import/local_chalan/list";
-              }, 500);
-            }
-
-            $.notify(response.data.message, response.data.type);
-          });
-        }
-      } catch (e) {
-        console.log(e);
       }
     }
   }
@@ -17221,7 +17042,7 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.priority = this.portData.import_master.priority;
     this.inputField.sg_no = this.portData.import_master.sg_no;
     this.inputField.orig_s_g = this.portData.import_master.orig_s_g ? parseInt(this.portData.import_master.orig_s_g) : "";
-    this.inputField.loading_port = this.portData.import_master.port_id != 0 ? parseInt(this.portData.import_master.port_id) : "";
+    this.inputField.loading_port = this.portData.portList != 0 ? this.portData.portList : "";
     this.inputField.sg_date = this.portData.import_master.sg_date;
     this.inputField.doc_sub_date = this.portData.import_master.doc_sub_date;
     this.inputField.container_unstaff_date = this.portData.import_master.container_unstaff_date;
@@ -17253,8 +17074,8 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.orig_s_g = this.portData.import_master.orig_s_g ? parseInt(this.portData.import_master.orig_s_g) : "";
     this.inputField.bank_sub_date = this.portData.import_master.bank_sub_date;
     this.inputField.sg_no = this.portData.import_master.sg_no;
-    this.inputField.feeder_vessel = this.portData.import_master.vessel_id_1;
-    this.inputField.mother_vessel = this.portData.import_master.vessel_id;
+    this.inputField.feeder_vessel = this.portData.feeder_vessel;
+    this.inputField.mother_vessel = this.portData.mother_vessel;
     this.inputField.fcl_lcl = this.portData.import_master.fcl ? parseInt(this.portData.import_master.fcl) : "";
     this.inputField.doc_type = this.portData.import_master.doc_type;
     this.inputField.weight = this.portData.import_master.weight;
@@ -17263,12 +17084,12 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.house_bL = this.portData.import_master.transp_doc_no2;
     this.inputField.fab_qty = this.portData.import_master.fab_qty;
     this.inputField.fab_value = this.portData.import_master.fab_value;
-    this.inputField.f_uom = this.portData.import_master.fab_uom_id;
-    this.inputField.f_currency = this.portData.import_master.fab_currency_id;
+    this.inputField.f_uom = this.portData.fab_uom;
+    this.inputField.f_currency = this.portData.f_currency;
     this.inputField.acc_qty = this.portData.import_master.acc_qty;
-    this.inputField.acc_uom = this.portData.import_master.acc_uom_id;
+    this.inputField.acc_uom = this.portData.acc_uom;
     this.inputField.acc_value = this.portData.import_master.acc_value;
-    this.inputField.acc_currency = this.portData.import_master.acc_currency_id;
+    this.inputField.acc_currency = this.portData.acc_currency;
     this.inputField.container = this.portData.import_child_container;
     this.Fabric_field = this.portData.fab_item;
     this.Accessories_field = this.portData.acc_item;
@@ -53423,23 +53244,23 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      id: "buyer_bank_branch",
-      options: _vm.buyer_bank_branch,
+      id: "buyer_bank_branch_id",
+      options: _vm.buyer_bank_branch_id,
       label: "branch_name",
       reduce: function reduce(branch_name) {
         return branch_name.id;
       }
     },
     model: {
-      value: _vm.inputField.buyer_bank_branch,
+      value: _vm.inputField.buyer_bank_branch_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "buyer_bank_branch", $$v);
+        _vm.$set(_vm.inputField, "buyer_bank_branch_id", $$v);
       },
-      expression: "inputField.buyer_bank_branch"
+      expression: "inputField.buyer_bank_branch_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "buyer_bank_branch"
+      "for": "buyer_bank_branch_id"
     }
   }, [_vm._v("Buyer Bank Branch")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col"
@@ -53479,23 +53300,23 @@ var render = function render() {
   }, [_c("v-select", {
     staticClass: "select-data",
     attrs: {
-      id: "supplier_bank_branch",
-      options: _vm.supplier_bank_branch,
+      id: "lc_bank_branch_id",
+      options: _vm.lc_bank_branch_id,
       label: "branch_name",
       reduce: function reduce(branch_name) {
         return branch_name.id;
       }
     },
     model: {
-      value: _vm.inputField.supplier_bank_branch,
+      value: _vm.inputField.lc_bank_branch_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "supplier_bank_branch", $$v);
+        _vm.$set(_vm.inputField, "lc_bank_branch_id", $$v);
       },
-      expression: "inputField.supplier_bank_branch"
+      expression: "inputField.lc_bank_branch_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "supplier_bank_branch"
+      "for": "lc_bank_branch_id"
     }
   }, [_vm._v("Lean Bank Branch")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col"
@@ -56263,7 +56084,7 @@ var render = function render() {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover"
-  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("Shipping Co.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.shipping_co))]), _vm._v(" "), _c("th", [_vm._v("Voyage")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.voyage))]), _vm._v(" "), _c("th", [_vm._v("Staffing Dt.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.staffing_dt))]), _vm._v(" "), _c("th", [_vm._v("Feeder Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_vessel))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Vessel Berth")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vsl_berth))]), _vm._v(" "), _c("th", [_vm._v("Vessel Sail")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vessel_sail))]), _vm._v(" "), _c("th", [_vm._v("Forwarder Name")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.forwarder_name))]), _vm._v(" "), _c("th", [_vm._v("B.L. No. of Forwarder")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.forwarder_bl_no))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("FCR No.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fcr_no))]), _vm._v(" "), _c("th", [_vm._v("FCR Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fcr_date))]), _vm._v(" "), _c("th", [_vm._v("B.L. date of Forwarder")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.forwarder_bl_no))]), _vm._v(" "), _c("th", [_vm._v("BL Release Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_release_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("BL Surrender Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_surrender_date))])])])])])])]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("Shipping Company")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.shipping_co.short_name))]), _vm._v(" "), _c("th", [_vm._v("Voyage")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.voyage))]), _vm._v(" "), _c("th", [_vm._v("Staffing Dt.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.staffing_dt))]), _vm._v(" "), _c("th", [_vm._v("Feeder Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_vessel.vessel_name))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Vessel Berth")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vsl_berth))]), _vm._v(" "), _c("th", [_vm._v("Vessel Sail")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vessel_sail))]), _vm._v(" "), _c("th", [_vm._v("Forwarder Name")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.forwarder_name))]), _vm._v(" "), _c("th", [_vm._v("B.L. No. of Forwarder")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.forwarder_bl_no))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("FCR No.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fcr_no))]), _vm._v(" "), _c("th", [_vm._v("FCR Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fcr_date))]), _vm._v(" "), _c("th", [_vm._v("B.L. date of Forwarder")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.forwarder_bl_no))]), _vm._v(" "), _c("th", [_vm._v("BL Release Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_release_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("BL Surrender Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bl_surrender_date))])])])])])])]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-12"
@@ -56271,7 +56092,7 @@ var render = function render() {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover"
-  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("Hub")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.hub))]), _vm._v(" "), _c("th", [_vm._v("Mother Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.mother_vessel))]), _vm._v(" "), _c("th", [_vm._v("Etd. Hub")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.etd_hub))]), _vm._v(" "), _c("th", [_vm._v("Eta. Dest")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.eta_dest))])])])])])])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("Hub")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.hub.hub_name))]), _vm._v(" "), _c("th", [_vm._v("Mother Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.mother_vessel.vessel_name))]), _vm._v(" "), _c("th", [_vm._v("Etd. Hub")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.etd_hub))]), _vm._v(" "), _c("th", [_vm._v("Eta. Dest")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.eta_dest))])])])])])])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-12"
@@ -68311,1547 +68132,70 @@ var render = function render() {
     staticClass: "panel panel-info"
   }, [_c("div", {
     staticClass: "panel-body"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.import_code,
-      expression: "inputField.import_code"
-    }],
-    attrs: {
-      type: "hidden",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.import_code
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "import_code", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("div", {
-    staticClass: "row"
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
   }, [_c("div", {
-    staticClass: "col-sm-5"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-6 pr-1"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.ship_mode,
-      label: "shipping_mode_name",
-      reduce: function reduce(shipping_mode_name) {
-        return shipping_mode_name.id;
-      },
-      placeholder: "Choose Ship Mode..."
-    },
-    on: {
-      input: _vm.shipModeWiseBlDateNameAndField
-    },
-    model: {
-      value: _vm.inputField.ship_mode,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "ship_mode", $$v);
-      },
-      expression: "inputField.ship_mode"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "ship_mode"
-    }
-  }, [_vm._v(" Ship Mode 1")])], 1), _vm._v(" "), !_vm.epz_ship_mode ? _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.countryList,
-      label: "cnt_name",
-      reduce: function reduce(cnt_name) {
-        return cnt_name.cnt_id;
-      },
-      placeholder: "Choose Country..."
-    },
-    on: {
-      input: _vm.getCountryWisePortData
-    },
-    model: {
-      value: _vm.inputField.country,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "country", $$v);
-      },
-      expression: "inputField.country"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "country"
-    }
-  }, [_vm._v(" Country ")])], 1) : _vm._e(), _vm._v(" "), !_vm.epz_ship_mode ? _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.port_list,
-      label: "port_name",
-      reduce: function reduce(port_name) {
-        return port_name.id;
-      },
-      placeholder: "Choose Port..."
-    },
-    model: {
-      value: _vm.inputField.port,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "port", $$v);
-      },
-      expression: "inputField.port"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "port"
-    }
-  }, [_vm._v(" Port ")])], 1) : _vm._e(), _vm._v(" "), !_vm.epz_ship_mode ? _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.shipping_company,
-      label: "short_name",
-      reduce: function reduce(short_name) {
-        return short_name.id;
-      },
-      placeholder: "Choose Ship. Co..."
-    },
-    model: {
-      value: _vm.inputField.ship_co,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "ship_co", $$v);
-      },
-      expression: "inputField.ship_co"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "ship_co"
-    }
-  }, [_vm._v("Ship. Co.")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: ["Collected", "Prepaid"],
-      placeholder: "Choose Freight..."
-    },
-    model: {
-      value: _vm.inputField.freight,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "freight", $$v);
-      },
-      expression: "inputField.freight"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "freight"
-    }
-  }, [_vm._v(" Freight ")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.document_type,
-      placeholder: "Choose Doc Type..."
-    },
-    model: {
-      value: _vm.inputField.doc_type,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "doc_type", $$v);
-      },
-      expression: "inputField.doc_type"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "doc_type"
-    }
-  }, [_vm._v("Doc Type ")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.vesselList,
-      label: "vessel_name",
-      reduce: function reduce(vessel_name) {
-        return vessel_name.id;
-      },
-      placeholder: "Choose Mother Vessel..."
-    },
-    model: {
-      value: _vm.inputField.mother_vessel,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "mother_vessel", $$v);
-      },
-      expression: "inputField.mother_vessel"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "mother_vessel"
-    }
-  }, [_vm._v("Mother Vessel")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.mother_voyage_no,
-      expression: "inputField.mother_voyage_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.mother_voyage_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "mother_voyage_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "res_no"
-    }
-  }, [_vm._v("Mother voyage No.")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.vesselList,
-      label: "vessel_name",
-      reduce: function reduce(vessel_name) {
-        return vessel_name.id;
-      },
-      placeholder: "Choose Feeder Vessel..."
-    },
-    model: {
-      value: _vm.inputField.mother_vessel1,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "mother_vessel1", $$v);
-      },
-      expression: "inputField.mother_vessel1"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "mother_vessel1"
-    }
-  }, [_vm._v("Feeder Vessel")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.feeder_voyage_no,
-      expression: "inputField.feeder_voyage_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.feeder_voyage_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "feeder_voyage_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "res_no"
-    }
-  }, [_vm._v("Feeder voyage No.")])]), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-primary text-white col-12",
-    attrs: {
-      type: "button"
-    },
-    on: {
-      click: function click($event) {
-        _vm.dialog = true;
-      }
-    }
-  }, [_vm._v("Container\n                            "), _c("i", {
-    staticClass: "ace-icon fa fa-plus bigger-120"
-  })])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.rcv_date,
-      expression: "inputField.rcv_date"
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "rcv_date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.rcv_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "rcv_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "rcv_date"
-    }
-  }, [_vm._v("Doc Rcv. Date :")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.transport_doc_no,
-      expression: "inputField.transport_doc_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "doc_no",
-      autocomplete: "off",
-      placeholder: "Enter Transport Doc No."
-    },
-    domProps: {
-      value: _vm.inputField.transport_doc_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "transport_doc_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "doc_no"
-    }
-  }, [_vm._v("Master BL#")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.transport_doc_ref,
-      expression: "inputField.transport_doc_ref"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "doc_ref",
-      autocomplete: "off",
-      placeholder: "Enter Transport Doc Ref."
-    },
-    domProps: {
-      value: _vm.inputField.transport_doc_ref
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "transport_doc_ref", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "doc_ref"
-    }
-  }, [_vm._v("House BL#")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.transport_doc_date,
-      expression: "inputField.transport_doc_date"
-    }],
-    staticClass: "datepicker form-control",
-    attrs: {
-      type: "date",
-      id: "doc_date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.transport_doc_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "transport_doc_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "doc_date"
-    }
-  }, [_vm._v(_vm._s(_vm.doc_date))])]), _vm._v(" "), _c("div", {
-    staticClass: "row my-0"
-  }, [_c("div", {
-    staticClass: "col py-0 pr-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.weight,
-      expression: "inputField.weight"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "weight",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.weight
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "weight", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "weight"
-    }
-  }, [_vm._v("Weight(KG)")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col py-0 pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.cbm,
-      expression: "inputField.cbm"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "cbm",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.cbm
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "cbm", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "cbm"
-    }
-  }, [_vm._v("CBM")])])])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField["package"],
-      expression: "inputField.package"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField["package"]
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "package", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "package"
-    }
-  }, [_vm._v("Package")])]), _vm._v(" "), _vm.Fabric_field ? _c("div", [_c("div", {
-    staticClass: "row my-0"
-  }, [_c("div", {
-    staticClass: "col-6 py-0 pr-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.fab_qty,
-      expression: "inputField.fab_qty"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.fab_qty
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "fab_qty", $event.target.value);
-      }, _vm.checkTotalQuantity]
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "fab_qty"
-    }
-  }, [_vm._v("Fab Qty")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 py-0 pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.uomList,
-      label: "measurement_short_name",
-      reduce: function reduce(measurement_short_name) {
-        return measurement_short_name.id;
-      },
-      placeholder: "UOM"
-    },
-    model: {
-      value: _vm.inputField.f_uom,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "f_uom", $$v);
-      },
-      expression: "inputField.f_uom"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "f_uom"
-    }
-  }, [_vm._v("UOM")])], 1)])]), _vm._v(" "), _c("div", {
-    staticClass: "row my-0"
-  }, [_c("div", {
-    staticClass: "col-6 py-0 pr-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.f_value,
-      expression: "inputField.f_value"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.f_value
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "f_value", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "f_value"
-    }
-  }, [_vm._v("Fab Value")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 py-0 pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.currencyList,
-      label: "currency_name",
-      reduce: function reduce(currency_name) {
-        return currency_name.id;
-      },
-      placeholder: "Currency"
-    },
-    model: {
-      value: _vm.inputField.f_currency,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "f_currency", $$v);
-      },
-      expression: "inputField.f_currency"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "f_currency"
-    }
-  }, [_vm._v("Currency")])], 1)])])]) : _vm._e(), _vm._v(" "), _vm.Accessories_field ? _c("div", [_c("div", {
-    staticClass: "row my-0"
-  }, [_c("div", {
-    staticClass: "col-6 py-0 pr-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.acc_qty,
-      expression: "inputField.acc_qty"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.acc_qty
-    },
-    on: {
-      input: [function ($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "acc_qty", $event.target.value);
-      }, _vm.checkTotalQuantity]
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "acc_qty"
-    }
-  }, [_vm._v("Acc Qty")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 py-0 pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.uomList,
-      label: "measurement_short_name",
-      reduce: function reduce(measurement_short_name) {
-        return measurement_short_name.id;
-      },
-      placeholder: "UOM"
-    },
-    model: {
-      value: _vm.inputField.acc_uom,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "acc_uom", $$v);
-      },
-      expression: "inputField.acc_uom"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "acc_uom"
-    }
-  }, [_vm._v("UOM")])], 1)])]), _vm._v(" "), _c("div", {
-    staticClass: "row my-0"
-  }, [_c("div", {
-    staticClass: "col-6 py-0 pr-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.acc_value,
-      expression: "inputField.acc_value"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.inputField.acc_value
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "acc_value", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "f_value"
-    }
-  }, [_vm._v("Acc Value")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6 py-0 pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.currencyList,
-      label: "currency_name",
-      reduce: function reduce(currency_name) {
-        return currency_name.id;
-      },
-      placeholder: "Currency"
-    },
-    model: {
-      value: _vm.inputField.acc_currency,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "acc_currency", $$v);
-      },
-      expression: "\n                                                inputField.acc_currency\n                                            "
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "f_currency"
-    }
-  }, [_vm._v("Currency")])], 1)])])]) : _vm._e()])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-7"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-sm-4"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col pr-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.item,
-      expression: "inputField.item"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off",
-      readonly: "readonly"
-    },
-    domProps: {
-      value: _vm.inputField.item
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "item", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "item"
-    }
-  }, [_vm._v("Item")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.total_amend_amount,
-      expression: "\n                                            inputField.total_amend_amount\n                                        "
-    }],
-    staticClass: "form-control",
-    style: _vm.totalQtyCheck ? "background: red;" : "",
-    attrs: {
-      type: "text",
-      autocomplete: "off",
-      readonly: "readonly"
-    },
-    domProps: {
-      value: _vm.inputField.total_amend_amount
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "total_amend_amount", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "total_amend_amount"
-    }
-  }, [_vm._v("Total Qty")])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col pr-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.file,
-      expression: "inputField.file"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off",
-      readonly: "readonly"
-    },
-    domProps: {
-      value: _vm.inputField.file
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "file", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "file"
-    }
-  }, [_vm._v(" File ")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.unit,
-      expression: "inputField.unit"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off",
-      readonly: "readonly"
-    },
-    domProps: {
-      value: _vm.inputField.unit
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "unit", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "unit"
-    }
-  }, [_vm._v("Unit")])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col pr-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.supplier,
-      expression: "inputField.supplier"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off",
-      readonly: "readonly"
-    },
-    domProps: {
-      value: _vm.inputField.supplier
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "supplier", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "supplier"
-    }
-  }, [_vm._v("Supplier")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col pl-1"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.bank,
-      expression: "inputField.bank"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off",
-      readonly: "readonly"
-    },
-    domProps: {
-      value: _vm.inputField.bank
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "bank", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "bank"
-    }
-  }, [_vm._v("Bank")])])])])])]), _vm._v(" "), _c("div", {
-    staticClass: "row",
-    staticStyle: {
-      "margin-top": "0px"
-    }
-  }, [_c("div", {
-    staticClass: "col-sm-4",
-    staticStyle: {
-      "padding-top": "0px"
-    }
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.bbk_reference_no,
-      expression: "inputField.bbk_reference_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off",
-      readonly: "readonly"
-    },
-    domProps: {
-      value: _vm.inputField.bbk_reference_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "bbk_reference_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "bbk_reference_no"
-    }
-  }, [_vm._v("BD Bank Ref.#")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4",
-    staticStyle: {
-      "padding-top": "0px"
-    }
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.insurance_cover_no,
-      expression: "inputField.insurance_cover_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off",
-      readonly: "readonly"
-    },
-    domProps: {
-      value: _vm.inputField.insurance_cover_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "insurance_cover_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "insurance_cover_no"
-    }
-  }, [_vm._v("Insurance Cover #")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4",
-    staticStyle: {
-      "padding-top": "0px"
-    }
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.total_amend_value,
-      expression: "inputField.total_amend_value"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off",
-      readonly: "readonly"
-    },
-    domProps: {
-      value: _vm.inputField.total_amend_value
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "total_amend_value", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "total_amend_value"
-    }
-  }, [_vm._v("Total value")])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("a", {
-    staticClass: "btn btn-sm btn-outline-success",
-    attrs: {
-      type: "button"
-    },
-    on: {
-      click: _vm.addPiInfo
-    }
-  }, [_c("i", {
-    staticClass: "ace-icon fa fa-plus bigger-120"
-  }), _vm._v(" Add New\n                    PI\n                ")]), _vm._v(" "), _c("div", {
-    staticClass: "row consignment-pi-table table-responsive",
-    staticStyle: {
-      height: "340px",
-      width: "auto"
-    }
+    staticClass: "table-responsive"
   }, [_c("table", {
-    staticClass: "table table-hover table-sm table-bordered",
-    staticStyle: {
-      "text-align": "center"
-    }
-  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.inputField.pi, function (pi_data, index) {
-    return _c("tr", {
-      key: index
-    }, [_c("td", [_c("button", {
-      staticClass: "btn btn-xs btn-outline-danger",
-      on: {
-        click: function click($event) {
-          return _vm.removePiRow(index);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "ace-icon fa fa-trash"
-    })])]), _vm._v(" "), _c("td", [_c("a", {
-      attrs: {
-        href: "#"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.editPiInfo(pi_data, index);
-        }
-      }
-    }, [_vm._v("\n                                        " + _vm._s(pi_data.inv_no) + "\n                                    ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.inv_date) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.pi_no) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.u_price) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.f_qty) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                    " + _vm._s(pi_data.value) + "\n                                ")])]);
-  }), _vm._v(" "), _vm.inputField.pi.length > 0 ? _c("tr", [_c("td", {
-    attrs: {
-      colspan: "5"
-    }
-  }, [_vm._v("Total")]), _vm._v(" "), _c("td", {
-    style: _vm.totalPiInputedQtyCheck ? "background: red;" : ""
-  }, [_vm._v("\n                                    " + _vm._s(_vm.totalPiQuantity) + "\n                                ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.totalPiValue))])]) : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
-    staticClass: "row my-0"
+    staticClass: "table table-sm table-bordered table-hover"
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("Ship Mode")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.ship_mode.shipping_mode_name))]), _vm._v(" "), _c("th", [_vm._v("Country")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(_vm.inputField.country != null ? _vm.resultData.countryList[_vm.inputField.country] : "") + "\n                                        ")]), _vm._v(" "), _c("th", [_vm._v("Port")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.port_list_single.port_name))]), _vm._v(" "), _c("th", [_vm._v("Shipping Company")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.ship_co.shipping_mode_name))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Freight")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.freight))]), _vm._v(" "), _c("th", [_vm._v("Doc Type")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_type))]), _vm._v(" "), _c("th", [_vm._v("Mother Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.mother_vessel.vessel_name))]), _vm._v(" "), _c("th", [_vm._v("Mother voyage No.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.mother_voyage_no))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Feeder Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_vessel.vessel_name))]), _vm._v(" "), _c("th", [_vm._v("Feeder voyage No.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_voyage_no))]), _vm._v(" "), _c("th", [_vm._v("Docoument Received Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.rcv_date))]), _vm._v(" "), _c("th", [_vm._v("Master BL NO")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.transport_doc_no))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("House BL No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.transport_doc_ref))]), _vm._v(" "), _c("th", [_vm._v(_vm._s(_vm.doc_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.transport_doc_date))]), _vm._v(" "), _c("th", [_vm._v("Bank Submission Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bank_sub_date))]), _vm._v(" "), _c("th", [_vm._v("Weight(KG)")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.weight))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("CBM")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.cbm))]), _vm._v(" "), _c("th", [_vm._v("Package")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField["package"]))])]), _vm._v(" "), _vm.Fabric_field ? _c("tr", [_c("th", [_vm._v("Fab Qty")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fab_qty))]), _vm._v(" "), _c("th", [_vm._v("Fab UOM")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.f_uom.measurement_short_name))]), _vm._v(" "), _c("th", [_vm._v("Fab Value")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.f_value))]), _vm._v(" "), _c("th", [_vm._v("Fab Currency")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.f_currency.currency_name))])]) : _vm._e(), _vm._v(" "), _vm.Accessories_field ? _c("tr", [_c("th", [_vm._v("Acc Qty")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_qty))]), _vm._v(" "), _c("th", [_vm._v("Acc UOM")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_uom.measurement_short_name))]), _vm._v(" "), _c("th", [_vm._v("Acc Value")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_value))]), _vm._v(" "), _c("th", [_vm._v("Acc Currency")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_currency.currency_name))])]) : _vm._e()])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
   }, [_c("div", {
-    staticClass: "col-sm-12 py-0"
-  }, [_c("div", {
-    staticClass: "submit-invoice invoice-save-btn pull-right"
-  }, [_c("button", {
-    staticClass: "btn btn-outline-success",
-    attrs: {
-      type: "button"
-    },
-    on: {
-      click: _vm.update
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-save"
-  }), _vm._v(" Update\n                            ")])])])])])])]), _vm._v(" "), _c("v-app", [_c("v-dialog", {
-    attrs: {
-      persistent: "",
-      "max-width": "500px"
-    },
-    model: {
-      value: _vm.dialog,
-      callback: function callback($$v) {
-        _vm.dialog = $$v;
-      },
-      expression: "dialog"
-    }
-  }, [_c("v-card", [_c("v-card-title", {
-    staticClass: "modal-card-title"
-  }, [_c("h6", {
-    staticClass: "font-weight-bold modal-h4 text-center"
-  }, [_vm._v("\n                        Container Information\n                    ")])]), _vm._v(" "), _c("v-card-text", {
-    staticClass: "card-padding"
-  }, [_c("v-container", [_c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-sm table-bordered table-hover"
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("Item")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.item))]), _vm._v(" "), _c("th", [_vm._v("Total Qty")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.total_amend_amount))]), _vm._v(" "), _c("th", [_vm._v("File")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.file))]), _vm._v(" "), _c("th", [_vm._v("Unit")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.unit))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Supplier")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.supplier))]), _vm._v(" "), _c("th", [_vm._v("Bank")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bank))]), _vm._v(" "), _c("th", [_vm._v("BD Bank Ref. NO")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bbk_reference_no))]), _vm._v(" "), _c("th", [_vm._v("Insurance Cover No.")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.insurance_cover_no))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Total value")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.total_amend_value))])])])])])]), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("h6", [_c("b", [_vm._v("Container Type :")]), _vm._v(" "), _vm.inputField.fcl == 1 ? _c("span", [_vm._v("FCL")]) : _vm._e(), _vm._v(" "), _vm.inputField.fcl == 0 ? _c("span", [_vm._v("LCL")]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: [{
-        label: "FCL",
-        value: 1
-      }, {
-        label: "LCL",
-        value: 0
-      }],
-      label: "label",
-      reduce: function reduce(label) {
-        return label.value;
-      },
-      placeholder: "Choose Container Type..."
-    },
-    model: {
-      value: _vm.inputField.fcl,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "fcl", $$v);
-      },
-      expression: "inputField.fcl"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "fcl"
-    }
-  }, [_vm._v("Container Type")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
-  })]), _vm._v(" "), _c("div", {
-    staticClass: "row consignment-pi-table table-responsive mt-1",
-    staticStyle: {
-      height: "320px",
-      width: "auto"
-    }
   }, [_c("table", {
     staticClass: "table table-hover table-sm table-bordered",
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("thead", [_c("tr", [_c("th", {
-    staticStyle: {
-      width: "50px"
-    },
-    attrs: {
-      scope: "col"
-    }
-  }, [_c("button", {
-    staticClass: "btn btn-xs btn-outline-success",
-    on: {
-      click: _vm.addContainerRow
-    }
-  }, [_c("i", {
-    staticClass: "ace-icon fa fa-plus"
-  })])]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Container")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("Size")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.container, function (container_data, index) {
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.container, function (container_data, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_c("button", {
-      staticClass: "btn btn-xs btn-outline-danger",
-      on: {
-        click: function click($event) {
-          return _vm.removeContainerRow(index);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "ace-icon fa fa-trash"
-    })])]), _vm._v(" "), _c("td", [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: container_data.container_name,
-        expression: "\n                                                    container_data.container_name\n                                                "
-      }],
-      staticClass: "form-control",
-      attrs: {
-        type: "text",
-        autocomplete: "off"
-      },
-      domProps: {
-        value: container_data.container_name
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(container_data, "container_name", $event.target.value);
-        }
-      }
-    })]), _vm._v(" "), _c("td", [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: container_data.container_size,
-        expression: "\n                                                    container_data.container_size\n                                                "
-      }],
-      staticClass: "form-control",
-      attrs: {
-        type: "text",
-        autocomplete: "off"
-      },
-      domProps: {
-        value: container_data.container_size
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(container_data, "container_size", $event.target.value);
-        }
-      }
-    })])]);
-  }), 0)])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
-    attrs: {
-      color: "blue darken-1",
-      text: ""
-    },
-    on: {
-      click: function click($event) {
-        _vm.dialog = false;
-      }
-    }
-  }, [_vm._v("\n                        Close\n                    ")]), _vm._v(" "), _c("v-btn", {
-    attrs: {
-      color: "blue darken-1"
-    },
-    on: {
-      click: function click($event) {
-        _vm.dialog = false;
-      }
-    }
-  }, [_vm._v("\n                        Done\n                    ")])], 1)], 1)], 1), _vm._v(" "), _c("v-dialog", {
-    attrs: {
-      persistent: "",
-      "max-width": "750px"
-    },
-    model: {
-      value: _vm.pi_dialog,
-      callback: function callback($$v) {
-        _vm.pi_dialog = $$v;
-      },
-      expression: "pi_dialog"
-    }
-  }, [_c("v-card", [_c("v-card-title", {
-    staticClass: "modal-card-title"
-  }, [_c("h6", {
-    staticClass: "font-weight-bold modal-h4 text-center"
-  }, [_vm._v("\n                        " + _vm._s(_vm.pi_dialog_header_title) + "\n                    ")])]), _vm._v(" "), _c("v-card-text", {
-    staticClass: "card-padding"
-  }, [_c("v-container", [_c("div", {
-    staticClass: "row",
-    staticStyle: {
-      "margin-top": "0px"
-    }
-  }, [_c("div", {
-    staticClass: "row",
-    staticStyle: {
-      "margin-top": "8px"
-    }
-  }, [_c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.inv_no,
-      expression: "pi_input.inv_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.pi_input.inv_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "inv_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "inv_no"
-    }
-  }, [_vm._v("Inv. No.")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("vue-autosuggest", {
-    attrs: {
-      suggestions: _vm.filteredOptions,
-      "get-suggestion-value": _vm.getSuggestionValue,
-      "input-props": {
-        id: "autosuggest__input",
-        "class": "form-control"
-      }
-    },
-    on: {
-      focus: _vm.focusMe,
-      click: _vm.clickHandler,
-      input: _vm.onInputChange,
-      selected: _vm.onSelected
-    },
-    scopedSlots: _vm._u([{
-      key: "default",
-      fn: function fn(_ref) {
-        var suggestion = _ref.suggestion;
-        return _c("div", {
-          staticStyle: {
-            display: "flex",
-            "align-items": "center"
-          }
-        }, [_c("div", {
-          staticStyle: {
-            "{ display": "'flex', color: 'navyblue'}"
-          }
-        }, [_vm._v("\n                                                    " + _vm._s(suggestion.item.pi_no) + "\n                                                ")])]);
-      }
-    }]),
-    model: {
-      value: _vm.pi_input.pi_no,
-      callback: function callback($$v) {
-        _vm.$set(_vm.pi_input, "pi_no", $$v);
-      },
-      expression: "pi_input.pi_no"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "pi_no"
-    }
-  }, [_vm._v("PI. No.")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.inv_date,
-      expression: "pi_input.inv_date"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.pi_input.inv_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "inv_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "inv_date"
-    }
-  }, [_vm._v("Inv. Date")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.u_price,
-      expression: "pi_input.u_price"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.pi_input.u_price
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "u_price", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "u_price"
-    }
-  }, [_vm._v("Unit Price")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.f_qty,
-      expression: "pi_input.f_qty"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.pi_input.f_qty
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "f_qty", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "f_qty"
-    }
-  }, [_vm._v("Qty")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.pi_input.value,
-      expression: "pi_input.value"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.pi_input.value
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.pi_input, "value", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "value"
-    }
-  }, [_vm._v("Value")])])])]), _vm._v(" "), _c("div", {
-    staticClass: "row consignment-pi-table table-responsive",
-    staticStyle: {
-      height: "220px",
-      width: "auto"
-    }
+    }, [_c("td", [_vm._v("\n                                                " + _vm._s(container_data.container_name) + "\n                                          ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(container_data.container_size) + "\n                                            ")])]);
+  }), 0)])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_vm._m(3), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
   }, [_c("table", {
     staticClass: "table table-hover table-sm table-bordered",
     staticStyle: {
       "text-align": "center"
     }
-  }, [_c("thead", [_c("tr", [_c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("DESC.")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("CONS.")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("U. PRICE")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("QTY")]), _vm._v(" "), _c("th", {
-    attrs: {
-      scope: "col"
-    }
-  }, [_vm._v("VALUE")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.pi_information, function (pi_info_data, index) {
+  }, [_vm._m(4), _vm._v(" "), _c("tbody", _vm._l(_vm.inputField.pi, function (pi_data, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.stl_description) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.construction) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_unit_price) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_qty) + "\n                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                " + _vm._s(pi_info_data.pi_value) + "\n                                            ")])]);
-  }), 0)])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
-    attrs: {
-      color: "blue darken-1",
-      text: ""
-    },
-    on: {
-      click: function click($event) {
-        _vm.pi_dialog = false;
-      }
-    }
-  }, [_vm._v("\n                        Close\n                    ")]), _vm._v(" "), _vm.pi_dialog_done_btn_for_add ? _c("v-btn", {
-    attrs: {
-      color: "blue darken-1"
-    },
-    on: {
-      click: _vm.savePiInfo
-    }
-  }, [_vm._v("\n                        Done\n                    ")]) : _vm._e(), _vm._v(" "), _vm.pi_dialog_done_btn_for_edit ? _c("v-btn", {
-    attrs: {
-      color: "blue darken-1"
-    },
-    on: {
-      click: _vm.updatePiInfo
-    }
-  }, [_vm._v("\n                        Done\n                    ")]) : _vm._e()], 1)], 1)], 1)], 1)], 1);
+    }, [_c("td", [_vm._v(_vm._s(pi_data.inv_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pi_data.inv_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pi_data.pi_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pi_data.u_price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pi_data.f_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(pi_data.value))])]);
+  }), 0)])])])]), _vm._v(" "), _c("v-app")], 1);
 };
 
 var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col-12"
+  }, [_c("h3", {
+    staticClass: "border-left-heading"
+  }, [_vm._v("\n                        Consignment:\n                    ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("h3", {
+    staticClass: "border-left-heading"
+  }, [_vm._v("\n                                    Container Information :\n                                ")])])]);
+}, function () {
   var _vm = this,
       _c = _vm._self._c;
 
@@ -69859,7 +68203,25 @@ var staticRenderFns = [function () {
     attrs: {
       scope: "col"
     }
-  }), _vm._v(" "), _c("th", {
+  }, [_vm._v("Container")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Size")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col-12"
+  }, [_c("h3", {
+    staticClass: "border-left-heading"
+  }, [_vm._v("\n                                    PI Information :\n                                ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("thead", [_c("tr", [_c("th", {
     attrs: {
       scope: "col"
     }
@@ -73406,12 +71768,12 @@ var render = function render() {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover"
-  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("File")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.file))]), _vm._v(" "), _c("th", [_vm._v("Shipment Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.shipment_date))]), _vm._v(" "), _c("th", [_vm._v("Master BL No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.master_bL))]), _vm._v(" "), _c("th", [_vm._v("House BL No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.house_bL))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Feeder Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_vessel))]), _vm._v(" "), _c("th", [_vm._v("Mother Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.mother_vessel))]), _vm._v(" "), _c("th", [_vm._v("LC No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.lc))]), _vm._v(" "), _c("th", [_vm._v("Port of Loading")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.loading_port))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Goods Shipped By")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.shipped_by))]), _vm._v(" "), _c("th", [_vm._v("Doc Type")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_type))]), _vm._v(" "), _c("th", [_vm._v("Docoument Received Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_recv_date))]), _vm._v(" "), _c("th", [_vm._v("Vsl of Outer")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.outer_vsl))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Priority")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.priority))]), _vm._v(" "), _c("th", [_vm._v("Supplier")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.supplier))]), _vm._v(" "), _c("th", [_vm._v("Bank Sub. Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bank_sub_date))]), _vm._v(" "), _c("th", [_vm._v("ETA. Ctg")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.eta_ctg))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Document Dsp")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.document_dsp))]), _vm._v(" "), _c("th", [_vm._v("Orig/Shipping Guarantee")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.orig_s_g))]), _vm._v(" "), _c("th", [_vm._v("Shipping Guarantee No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.sg_no))]), _vm._v(" "), _c("th", [_vm._v("Shipping Guarantee date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.sg_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("PKG")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.pkg))]), _vm._v(" "), _c("th", [_vm._v("Weight(KG)")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.weight))]), _vm._v(" "), _c("th", [_vm._v("CBM")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.cbm))]), _vm._v(" "), _c("th", [_vm._v("Vessel Berth")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vsl_berth))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Fab Qty")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fab_qty))]), _vm._v(" "), _c("th", [_vm._v("Fab UOM")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.f_uom))]), _vm._v(" "), _c("th", [_vm._v("Fab Value")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fab_value))]), _vm._v(" "), _c("th", [_vm._v(" Fab Currency")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.f_currency))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Acc Qty")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_qty))]), _vm._v(" "), _c("th", [_vm._v("Acc UOM")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_uom))]), _vm._v(" "), _c("th", [_vm._v("Acc Value")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_value))]), _vm._v(" "), _c("th", [_vm._v("Acc Currency")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_currency))])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("File")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.file))]), _vm._v(" "), _c("th", [_vm._v("Shipment Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.shipment_date))]), _vm._v(" "), _c("th", [_vm._v("Master BL No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.master_bL))]), _vm._v(" "), _c("th", [_vm._v("House BL No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.house_bL))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Feeder Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_vessel.vessel_name))]), _vm._v(" "), _c("th", [_vm._v("Mother Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.mother_vessel.vessel_name))]), _vm._v(" "), _c("th", [_vm._v("LC No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.lc))]), _vm._v(" "), _c("th", [_vm._v("Port of Loading")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.loading_port.port_name))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Goods Shipped By")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.shipped_by))]), _vm._v(" "), _c("th", [_vm._v("Doc Type")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_type))]), _vm._v(" "), _c("th", [_vm._v("Docoument Received Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_recv_date))]), _vm._v(" "), _c("th", [_vm._v("Vsl of Outer")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.outer_vsl))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Priority")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.priority))]), _vm._v(" "), _c("th", [_vm._v("Supplier")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.supplier))]), _vm._v(" "), _c("th", [_vm._v("Bank Sub. Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bank_sub_date))]), _vm._v(" "), _c("th", [_vm._v("ETA. Ctg")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.eta_ctg))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Document Dsp")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.document_dsp))]), _vm._v(" "), _c("th", [_vm._v("Orig/Shipping Guarantee")]), _vm._v(" "), _c("td", [_vm.inputField.orig_s_g == 1 ? _c("span", [_vm._v("Original")]) : _vm._e(), _vm._v(" "), _vm.inputField.orig_s_g == 0 ? _c("span", [_vm._v("Shipping Guarantee")]) : _vm._e()]), _vm._v(" "), _c("th", [_vm._v("Shipping Guarantee No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.sg_no))]), _vm._v(" "), _c("th", [_vm._v("Shipping Guarantee date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.sg_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("PKG")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.pkg))]), _vm._v(" "), _c("th", [_vm._v("Weight(KG)")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.weight))]), _vm._v(" "), _c("th", [_vm._v("CBM")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.cbm))]), _vm._v(" "), _c("th", [_vm._v("Vessel Berth")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vsl_berth))])]), _vm._v(" "), _vm.Fabric_field ? _c("tr", [_c("th", [_vm._v("Fab Qty")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fab_qty))]), _vm._v(" "), _c("th", [_vm._v("Fab UOM1")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.f_uom.measurement_short_name != null ? _vm.inputField.f_uom.measurement_short_name : ""))]), _vm._v(" "), _c("th", [_vm._v("Fab Value")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.fab_value))]), _vm._v(" "), _c("th", [_vm._v(" Fab Currency")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.f_currency.currency_name))])]) : _vm._e(), _vm._v(" "), _vm.Accessories_field ? _c("tr", [_c("th", [_vm._v("Acc Qty")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_qty))]), _vm._v(" "), _c("th", [_vm._v("Acc UOM")]), _vm._v(" "), _c("td", [_vm._v("\n                                            " + _vm._s(_vm.inputField.acc_uom.measurement_short_name != null ? _vm.inputField.acc_uom.measurement_short_name : "") + "\n                                            ")]), _vm._v(" "), _c("th", [_vm._v("Acc Value")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_value))]), _vm._v(" "), _c("th", [_vm._v("Acc Currency")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.acc_currency.currency_name))])]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_vm._m(1), _vm._v(" "), _c("div", {
     staticClass: "col-12"
-  }, [_c("h6", [_c("b", [_vm._v("FCL/LCL :")]), _vm._v(" " + _vm._s(_vm.inputField.acc_currency))])]), _vm._v(" "), _c("div", {
-    staticClass: "col-12"
+  }, [_c("h6", [_c("b", [_vm._v("FCL/LCL :")]), _vm._v(" "), _vm.inputField.fcl_lcl == 1 ? _c("span", [_vm._v("FCL")]) : _vm._e(), _vm._v(" "), _vm.inputField.fcl_lcl == 0 ? _c("span", [_vm._v("LCL")]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
   }, [_c("table", {
     staticClass: "table table-hover table-sm table-bordered",
     staticStyle: {
@@ -73429,7 +71791,7 @@ var render = function render() {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover"
-  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("File")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.file))]), _vm._v(" "), _c("th", [_vm._v("Feeder Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_vessel))]), _vm._v(" "), _c("th", [_vm._v("ETA. Ctg")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.eta_ctg))]), _vm._v(" "), _c("th", [_vm._v("Document Submission To Bank")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_sub_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("LC No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.lc))]), _vm._v(" "), _c("th", [_vm._v("Document Dsp")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.document_dsp))]), _vm._v(" "), _c("th", [_vm._v("Vessel Berth")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vsl_berth))]), _vm._v(" "), _c("th", [_vm._v("Noting")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.noting))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Value")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.value))]), _vm._v(" "), _c("th", [_vm._v("Container Unstaff Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.container_unstaff_date))]), _vm._v(" "), _c("th", [_vm._v("Goods Unstaff Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.goods_unstaff_date))]), _vm._v(" "), _c("th", [_vm._v("Assessment")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.assessment))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Bank")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bank))]), _vm._v(" "), _c("th", [_vm._v("Examine")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.examine))]), _vm._v(" "), _c("th", [_vm._v("Delivery")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.delivery))]), _vm._v(" "), _c("th", [_vm._v("Doc Type")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_type))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Doc Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_date))]), _vm._v(" "), _c("th", [_vm._v("Shipping Guarantee No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.sg_no))]), _vm._v(" "), _c("th", [_vm._v("Shipping Guarantee Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.sg_date))]), _vm._v(" "), _c("th", [_vm._v("Orig/Shipping Guarantee")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.orig_s_g))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Priority")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.priority))]), _vm._v(" "), _c("th", [_vm._v("Port of Loading")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.loading_port))])])])])])])]) : _vm._e()]), _vm._v(" "), _c("v-app")], 1);
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("File")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.file))]), _vm._v(" "), _c("th", [_vm._v("Feeder Vessel")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.feeder_vessel.vessel_name))]), _vm._v(" "), _c("th", [_vm._v("ETA. Ctg")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.eta_ctg))]), _vm._v(" "), _c("th", [_vm._v("Document Submission To Bank")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_sub_date))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("LC No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.lc))]), _vm._v(" "), _c("th", [_vm._v("Document Dsp")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.document_dsp))]), _vm._v(" "), _c("th", [_vm._v("Vessel Berth")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.vsl_berth))]), _vm._v(" "), _c("th", [_vm._v("Noting")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.noting))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Value")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.value))]), _vm._v(" "), _c("th", [_vm._v("Container Unstaff Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.container_unstaff_date))]), _vm._v(" "), _c("th", [_vm._v("Goods Unstaff Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.goods_unstaff_date))]), _vm._v(" "), _c("th", [_vm._v("Assessment")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.assessment))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Bank")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.bank))]), _vm._v(" "), _c("th", [_vm._v("Examine")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.examine))]), _vm._v(" "), _c("th", [_vm._v("Delivery")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.delivery))]), _vm._v(" "), _c("th", [_vm._v("Doc Type")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_type))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Doc Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.doc_date))]), _vm._v(" "), _c("th", [_vm._v("Shipping Guarantee No")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.sg_no))]), _vm._v(" "), _c("th", [_vm._v("Shipping Guarantee Date")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.sg_date))]), _vm._v(" "), _c("th", [_vm._v("Orig/Shipping Guarantee")]), _vm._v(" "), _c("td", [_vm.inputField.orig_s_g == 1 ? _c("span", [_vm._v("Original")]) : _vm._e(), _vm._v(" "), _vm.inputField.orig_s_g == 0 ? _c("span", [_vm._v("Shipping Guarantee")]) : _vm._e()])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Priority")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.priority))]), _vm._v(" "), _c("th", [_vm._v("Port of Loading")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.inputField.loading_port.port_name))])])])])])])]) : _vm._e()]), _vm._v(" "), _c("v-app")], 1);
 };
 
 var staticRenderFns = [function () {

@@ -85,15 +85,15 @@
                         <div class="form-group has-float-label">
                             <v-select
                                 class="select-data"
-                                 id="buyer_bank_branch"
-                                v-model="inputField.buyer_bank_branch"
-                                :options="buyer_bank_branch"
+                                 id="buyer_bank_branch_id"
+                                v-model="inputField.buyer_bank_branch_id"
+                                :options="buyer_bank_branch_id"
                                 label="branch_name"
                                 :reduce="(branch_name) => branch_name.id"
                                 
                             ></v-select>
 
-                            <label for="buyer_bank_branch">Buyer Bank Branch</label>
+                            <label for="buyer_bank_branch_id">Buyer Bank Branch</label>
                         </div>
                     </div>
                     <div class="col">
@@ -115,13 +115,13 @@
                         <div class="form-group has-float-label">
                             <v-select
                                 class="select-data"
-                                id="supplier_bank_branch"
-                                v-model="inputField.supplier_bank_branch"
-                                :options="supplier_bank_branch"
+                                id="lc_bank_branch_id"
+                                v-model="inputField.lc_bank_branch_id"
+                                :options="lc_bank_branch_id"
                                 label="branch_name"
                                 :reduce="(branch_name) => branch_name.id"
                             ></v-select>
-                            <label for="supplier_bank_branch">Lean Bank Branch</label>
+                            <label for="lc_bank_branch_id">Lean Bank Branch</label>
                         </div>
                     </div>
                     <div class="col">
@@ -193,13 +193,13 @@ export default {
                 file: null,
                 buyer_bank: null,
                 supplier_bank: null,
-                buyer_bank_branch:null,
-                supplier_bank_branch:null,
+                buyer_bank_branch_id:null,
+                lc_bank_branch_id:null,
                 value: null,
                 currency: null,
             },
-            supplier_bank_branch:[],
-            buyer_bank_branch:[],
+            lc_bank_branch_id:[],
+            buyer_bank_branch_id:[],
         };
     },
 
@@ -211,15 +211,15 @@ export default {
         this.inputField.buyer_bank = this.resultData.sales.btb_bank_id
             ? parseInt(this.resultData.sales.btb_bank_id)
             : null;
-        this.inputField.buyer_bank_branch = this.resultData.sales.buyer_bank_branch
-            ? parseInt(this.resultData.sales.buyer_bank_branch)
+        this.inputField.buyer_bank_branch_id = this.resultData.sales.buyer_bank_branch_id
+            ? parseInt(this.resultData.sales.buyer_bank_branch_id)
             : null;
        
         this.inputField.supplier_bank = this.resultData.sales.lc_open_bank_id
             ? parseInt(this.resultData.sales.lc_open_bank_id)
             : null;
-        this.inputField.supplier_bank_branch = this.resultData.sales.supplier_bank_branch
-            ? parseInt(this.resultData.sales.supplier_bank_branch)
+        this.inputField.lc_bank_branch_id = this.resultData.sales.lc_bank_branch_id
+            ? parseInt(this.resultData.sales.lc_bank_branch_id)
             : null;
 
 
@@ -229,8 +229,8 @@ export default {
     },
     created() {
         this.resultData = this.data;
-        this.buyer_bank_branch = this.data.branch;
-        this.supplier_bank_branch = this.data.branch;
+        this.buyer_bank_branch_id = this.data.branch;
+        this.lc_bank_branch_id = this.data.branch;
         this.inputField.id = this.resultData.sales.id;
         
     },
@@ -242,11 +242,11 @@ export default {
             .then((response) => {
 
                   if(condition==1){
-                 this.buyer_bank_branch=response.data;
-                 this.inputField.buyer_bank_branch=null;
+                 this.buyer_bank_branch_id=response.data;
+                 this.inputField.buyer_bank_branch_id=null;
                   }else{
-                 this.supplier_bank_branch=response.data;
-                 this.inputField.supplier_bank_branch=null;
+                 this.lc_bank_branch_id=response.data;
+                 this.inputField.lc_bank_branch_id=null;
                   }
             })
             .catch((error) => {

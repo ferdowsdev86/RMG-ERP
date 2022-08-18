@@ -26,13 +26,13 @@
                                         </tr>
                                             <tr>
                                             <th >Feeder Vessel</th>
-                                            <td >{{inputField.feeder_vessel}}</td>
+                                            <td >{{inputField.feeder_vessel.vessel_name}}</td>
                                             <th >Mother Vessel</th>
-                                            <td >{{inputField.mother_vessel}}</td>
+                                            <td >{{inputField.mother_vessel.vessel_name}}</td>
                                             <th >LC No</th>
                                             <td >{{inputField.lc}}</td>
                                             <th >Port of Loading</th>
-                                            <td >{{inputField.loading_port}}</td>
+                                            <td >{{inputField.loading_port.port_name}}</td>
                                         </tr>
                                             <tr>
                                             <th >Goods Shipped By</th>
@@ -58,7 +58,10 @@
                                             <th >Document Dsp</th>
                                             <td >{{inputField.document_dsp}}</td>
                                             <th >Orig/Shipping Guarantee</th>
-                                            <td >{{inputField.orig_s_g}}</td>
+                                            <td >
+                                             <span v-if="inputField.orig_s_g==1" >Original</span>
+                                             <span v-if="inputField.orig_s_g==0">Shipping Guarantee</span>
+                                            </td>
                                             <th >Shipping Guarantee No</th>
                                             <td >{{inputField.sg_no}}</td>
                                             <th >Shipping Guarantee date</th>
@@ -73,29 +76,31 @@
                                             <td >{{inputField.cbm}}</td>
                                             <th >Vessel Berth</th>
                                             <td >{{inputField.vsl_berth}}</td>
-                                            
                                         </tr>
-                                           <tr>
-                                             <th >Fab Qty</th>
+                                        <tr v-if="Fabric_field">
+                                            <th >Fab Qty</th>
                                             <td >{{inputField.fab_qty}}</td>
                                             <th >Fab UOM</th>
-                                            <td >{{inputField.f_uom}}</td>
+                                            <td >{{inputField.f_uom.measurement_short_name!=null? inputField.f_uom.measurement_short_name: "" }}</td>
                                             <th >Fab Value</th>
                                             <td >{{inputField.fab_value}}</td>
-                                             <th > Fab Currency</th>
-                                            <td >{{inputField.f_currency}}</td>
-                                            
+                                            <th > Fab Currency</th>
+                                            <td >{{inputField.f_currency.currency_name}}</td>
                                         </tr>
-                                          <tr>
+
+                                          <tr v-if="Accessories_field">
                                             <th >Acc Qty</th>
                                             <td >{{inputField.acc_qty}}</td>
                                             <th >Acc UOM</th>
-                                            <td >{{inputField.acc_uom}}</td>
+                                            <td >
+                                            {{inputField.acc_uom.measurement_short_name!=null? inputField.acc_uom.measurement_short_name: "" }}
+                                            </td>
                                             <th >Acc Value</th>
                                             <td >{{inputField.acc_value}}</td>
                                              <th >Acc Currency</th>
-                                            <td >{{inputField.acc_currency}}</td>
+                                            <td >{{inputField.acc_currency.currency_name}}</td>
                                         </tr>
+
                                     </tbody>
                                         </table>
                                 </div>
@@ -110,9 +115,12 @@
                                 </h3>
                       </div>
                       	<div class="col-12 ">
-                                <h6><b>FCL/LCL :</b> {{inputField.acc_currency}}</h6>
+                                <h6><b>FCL/LCL :</b> 
+                                 <span v-if="inputField.fcl_lcl==1" >FCL</span>
+                                 <span v-if="inputField.fcl_lcl==0">LCL</span>
+                                </h6>
                      </div>
-                	<div class="col-12">
+                	<div class="col-6">
 
                                    <table
                                     class="table table-hover table-sm table-bordered"
@@ -147,20 +155,6 @@
 
  </div>
   </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             <div class="row" v-if="inputField.vsl_berth">
                 	<div class="col-12">
                                 <h3 class="border-left-heading">
@@ -176,7 +170,7 @@
                                             <th >File</th>
                                             <td >{{inputField.file}}</td>
                                             <th >Feeder Vessel</th>
-                                            <td >{{inputField.feeder_vessel}}</td>
+                                            <td >{{inputField.feeder_vessel.vessel_name}}</td>
                                             <th >ETA. Ctg</th>
                                             <td >{{inputField.eta_ctg}}</td>
                                             <th >Document Submission To Bank</th>
@@ -221,13 +215,16 @@
                                             <th >Shipping Guarantee Date</th>
                                             <td >{{inputField.sg_date}}</td>
                                             <th >Orig/Shipping Guarantee</th>
-                                            <td >{{inputField.orig_s_g}}</td>
+                                            <td >
+                                            <span v-if="inputField.orig_s_g==1" >Original</span>
+                                            <span v-if="inputField.orig_s_g==0">Shipping Guarantee</span>
+                                            </td>
                                         </tr>
                                          <tr>
                                             <th >Priority</th>
                                             <td >{{inputField.priority}}</td>
                                             <th >Port of Loading</th>
-                                            <td >{{inputField.loading_port}}</td>
+                                            <td >{{inputField.loading_port.port_name}}</td>
                                           
                                         </tr>
                                         
@@ -299,8 +296,8 @@ export default {
             ? parseInt(this.portData.import_master.orig_s_g)
             : "";
         this.inputField.loading_port =
-            this.portData.import_master.port_id != 0
-                ? parseInt(this.portData.import_master.port_id)
+            this.portData.portList != 0
+                ? this.portData.portList
                 : "";
         this.inputField.sg_date = this.portData.import_master.sg_date;
         this.inputField.doc_sub_date =
@@ -351,8 +348,8 @@ export default {
             this.portData.import_master.bank_sub_date;
         this.inputField.sg_no = this.portData.import_master.sg_no;
         this.inputField.feeder_vessel =
-            this.portData.import_master.vessel_id_1;
-        this.inputField.mother_vessel = this.portData.import_master.vessel_id;
+            this.portData.feeder_vessel;
+        this.inputField.mother_vessel = this.portData.mother_vessel;
         this.inputField.fcl_lcl = this.portData.import_master.fcl
             ? parseInt(this.portData.import_master.fcl)
             : "";
@@ -364,15 +361,15 @@ export default {
         this.inputField.house_bL = this.portData.import_master.transp_doc_no2;
         this.inputField.fab_qty = this.portData.import_master.fab_qty;
         this.inputField.fab_value = this.portData.import_master.fab_value;
-        this.inputField.f_uom = this.portData.import_master.fab_uom_id;
+        this.inputField.f_uom = this.portData.fab_uom;
         this.inputField.f_currency =
-            this.portData.import_master.fab_currency_id;
+            this.portData.f_currency;
         this.inputField.acc_qty = this.portData.import_master.acc_qty;
-        this.inputField.acc_uom = this.portData.import_master.acc_uom_id;
+        this.inputField.acc_uom = this.portData.acc_uom;
 
         this.inputField.acc_value = this.portData.import_master.acc_value;
         this.inputField.acc_currency =
-            this.portData.import_master.acc_currency_id;
+            this.portData.acc_currency;
         this.inputField.container = this.portData.import_child_container;
         this.Fabric_field = this.portData.fab_item;
         this.Accessories_field = this.portData.acc_item;

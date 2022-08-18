@@ -125,7 +125,7 @@
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         deletePackingInfo(
-                                                            item.po_id,
+                                                            item.packing_no,
                                                             tableData.indexOf(
                                                                 item
                                                             )
@@ -272,53 +272,53 @@ export default {
                     class: "custom-header",
                 },
                 {
-                    text: "Po NO",
-                    value: "po_no",
+                    text: "Packing NO",
+                    value: "packing_no",
                     align: "center",
                     // width: "20%",
                     filterable: true,
                     divider: true,
                 },
-                {
-                    text: "Order Code",
-                    value: "order_code",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Style No",
-                    value: "stl_no",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Country",
-                    value: "po_delivery_country_name",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Color",
-                    value: "color",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
-                {
-                    text: "Po Delivery Date",
-                    value: "po_ex_fty",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
+                // {
+                //     text: "Order Code",
+                //     value: "order_code",
+                //     align: "center",
+                //     // width: "20%",
+                //     filterable: true,
+                //     divider: true,
+                // },
+                // {
+                //     text: "Style No",
+                //     value: "stl_no",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
+                // {
+                //     text: "Country",
+                //     value: "po_delivery_country_name",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
+                // {
+                //     text: "Color",
+                //     value: "color",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
+                // {
+                //     text: "Po Delivery Date",
+                //     value: "po_ex_fty",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
                 {
                     text: "Po Qty",
                     value: "po_qty",
@@ -382,10 +382,10 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterPoNOInput.toLowerCase());
         },
-        deletePackingInfo(po_id, index) {
+        deletePackingInfo(packing_no, index) {
             if (confirm("are you sure?"))
                 axios
-                    .delete("/production/packing/entry/" + po_id)
+                    .delete("/production/packing/entry/" + packing_no)
                     .then((resp) => {
                         $.notify("SuccessFully Packing Info delete", "success");
                         this.tableData.splice(index, 1);

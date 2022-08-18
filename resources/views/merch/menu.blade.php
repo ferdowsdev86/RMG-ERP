@@ -215,6 +215,12 @@
                                 PI</a>
                         </li>
                     @endif
+                    @if($user->can('Manual PI') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'style' && $segment3=='style_new') active @endif">
+                            <a href="{{url('merch/manual-pi')}}"><i class="las la-folder-plus"></i> Manual
+                                PI</a>
+                        </li>
+                    @endif
                     @if($user->can('PI List') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'style' && $segment3=='style_list') active @endif">
                             <a href="{{url('merch/proforma_invoice')}}"><i class="las la-list-ol"></i> PI List</a>

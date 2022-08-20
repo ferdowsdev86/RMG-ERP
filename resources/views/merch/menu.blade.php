@@ -187,7 +187,7 @@
                 <ul id="order_booking" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     @if($user->can('Create Booking') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'order_po_booking' && $segment3=='showForm') active @endif">
-                            <a href="{{url('merch/order_po_booking/showForm')}}"><i class="las la-folder-plus"></i>
+                            <a href="{{url('merch/order-booking/create')}}"><i class="las la-folder-plus"></i>
                                 Create Order Booking</a>
                         </li>
                     @endif

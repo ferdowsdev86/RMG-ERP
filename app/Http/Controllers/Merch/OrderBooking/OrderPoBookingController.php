@@ -1981,6 +1981,15 @@ class OrderPoBookingController extends Controller
     public function bookingReport($booking_id)
     {
         $data = $this->bookingReportData($booking_id);
+        
+        $booking = DB::table('mr_booking')
+            ->where('mr_booking_id', $booking_id)
+            ->first();
+        $getDetails = DB::table('mr_booking_details')
+            ->where('booking_id', $booking->id)
+            ->get();
+        $color = material_color_by_id();
+        $size = size_by_id();
         $bookingDetails = $data['bookingDetails'];
         $styleWash = $data['styleWash'];
         $bookingTerms = $data['bookingTerms'];
@@ -1994,7 +2003,7 @@ class OrderPoBookingController extends Controller
         $uniqueBooking = $data['uniqueBooking'];
         $orderQty = $data['orderQty'];
         // dd($bookingDetails);
-        return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingDetails', 'styleWash', 'bookingTerms', 'userName', 'amountInWords', 'totalBooking', 'totalPrice', 'currency', 'cuSymbol', 'uniqueBooking', 'orderQty'));
+        return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingDetails', 'styleWash', 'bookingTerms', 'userName', 'amountInWords', 'totalBooking', 'totalPrice', 'currency', 'cuSymbol', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size'));
     }
 
     public function poBookingEdit($booking_id)

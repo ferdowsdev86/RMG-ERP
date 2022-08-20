@@ -101,39 +101,40 @@ class OrderBookingController extends Controller
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
                         ]);
-                        // if($bookingdetail['depends_on'] == '1'){
-                        //     foreach ($bookingdetail['orderPo'] as $key => $po) {
-                        //         DB::table('mr_po_booking_detail')
-                        //             ->insert([
-                        //                 'booking_id' => $id,
-                        //                 'crl_id' => $po['clr_id'],
-                        //                 'qty' => $po['booking_qty'],
-                        //             ]);
-                        //     }
-                        // }
-                        // if($bookingdetail['depends_on'] == '2'){
-                        //     foreach ($bookingdetail['orderPo'] as $key => $po) {
-                        //         DB::table('mr_po_booking_detail')
-                        //             ->insert([
-                        //                 'booking_id' => $id,
-                        //                 'size_id' => $po['size_id'],
-                        //                 'qty' => $po['booking_qty'],
-                        //             ]);
-                        //     }
-                        // }
-                        // if($bookingdetail['depends_on'] == '3'){
-                        //     foreach ($bookingdetail['orderPo'] as $key => $po) {
-                        //         foreach ($bookingdetail['orderPo'] as $key => $value) {
-                        //             // code...
-                        //         }
-                        //             DB::table('mr_po_booking_detail')
-                        //                 ->insert([
-                        //                     'booking_id' => $id,
-                        //                     'size_id' => $po['size_id'],
-                        //                     'qty' => $po['booking_qty'],
-                        //                 ]);
-                        //     }
-                        // }
+                        if($bookingdetail['depends_on'] == '1'){
+                            foreach ($bookItemdetails['orderPo'] as $key => $po) {
+                                DB::table('mr_booking_details')
+                                    ->insert([
+                                        'booking_id' => $id,
+                                        'crl_id' => $po['clr_id'],
+                                        'qty' => $po['req_qty'],
+                                    ]);
+                            }
+                        }
+                        if($bookingdetail['depends_on'] == '2'){
+                            foreach ($bookItemdetails['poSize'] as $key => $po) {
+                                DB::table('mr_booking_details')
+                                    ->insert([
+                                        'booking_id' => $id,
+                                        'size_id' => $po['mr_product_size_id'],
+                                        'qty' => $po['req_qty'],
+                                    ]);
+                            }
+                        }
+                        if($bookingdetail['depends_on'] == '3'){
+                            foreach ($bookItemdetails['orderPo'] as $key => $po) {
+                                foreach ($bookItemdetails['poSize'] as $key => $value) {
+                                    DB::table('mr_booking_details')
+                                        ->insert([
+                                            'booking_id' => $id,
+                                            'crl_id' => $po['clr_id'],
+                                            'size_id' => $value['mr_product_size_id'],
+                                            'qty' => $value['req_qty'],
+                                        ]);
+                                }
+                                    
+                            }
+                        }
                     }
                     
                 }

@@ -1003,33 +1003,35 @@
                             <div class="col-4 text-center">
                                 <b>Created&nbsp;By</b>
                                 <hr class="m-1" />
-                                {{$order->prepared_by->name}}
+                                {{$order->prepared_by->name??''}}
                                 <br />
 
-                                {{$order->prepared_by->designation_name}}
+                                {{$order->prepared_by->designation_name??''}}
                                 <span>
-                                    {{$order->prepared_by->department_name?'('.$order->prepared_by->department_name.')':''}}
+                                    {{isset($order->prepared_by->department_name)?'('.$order->prepared_by->department_name.')':''}}
                                 </span>
                             </div>
                             <div class="col-4 text-center">
                                 <b>Checked&nbsp;By</b>
                                 <hr class="m-1" />
-
-                                <br />
-
-                                <span>
-
-                                </span>
+                                @if ($order->costing_status==1)
+                                    {{$order->checked_by->name??''}}
+                                    {{$order->checked_by->designation_name??''}}
+                                    <span>
+                                        {{isset($order->checked_by->department_name)?'('.$order->checked_by->department_name.')':''}}
+                                    </span>
+                                @endif
                             </div>
                             <div class="col-4 text-center">
                                 <b>Approved&nbsp;By</b>
                                 <hr class="m-1" />
-
-                                <br />
-
-                                <span>
-
-                                </span>
+                                @if ($order->costing_status==1)
+                                    {{$order->approved_by->name??''}}
+                                    {{$order->approved_by->designation_name??''}}
+                                    <span>
+                                        {{isset($order->approved_by->department_name)?'('.$order->approved_by->department_name.')':''}}
+                                    </span>
+                                @endif
                             </div>
 
                         </div>

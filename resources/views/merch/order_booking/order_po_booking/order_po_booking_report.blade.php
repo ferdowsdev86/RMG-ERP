@@ -270,7 +270,14 @@
                                             <td>{{ $booking->stl_description??'' }}</td>
                                             <td>{{ $booking->construction??'' }}</td>
                                             <td>{{ $booking->uom??'' }}</td>
-                                            <td>{{ $size[$details->size_id]->mr_product_pallete_name??'' }}</td>
+                                            <td>
+                                                @if($details->tex_id != '')
+                                                {{ $getTex[$details->tex_id]->tex_name??'' }} - 
+                                                {{ $getTex[$details->tex_id]->length??'' }}
+                                                @else
+                                                {{ $size[$details->size_id]->mr_product_pallete_name??'' }}
+                                                @endif
+                                            </td>
                                             <td>{{ $color[$details->crl_id]->clr_name??'' }}</td>
                                             <td>{{ $details->qty??0 }}</td>
                                             {{-- <td>{{ $booking->order_qty??'' }}</td> --}}

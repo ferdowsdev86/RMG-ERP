@@ -983,6 +983,7 @@
                     <hr class="m-1" />
                     @if ($order->costing_status==1)
                         {{$order->checked_by->name??''}}
+                        <br />
                         {{$order->checked_by->designation_name??''}}
                         <span>
                             {{isset($order->checked_by->department_name)?'('.$order->checked_by->department_name.')':''}}
@@ -994,6 +995,7 @@
                     <hr class="m-1" />
                     @if ($order->costing_status==1)
                         {{$order->approved_by->name??''}}
+                         <br />
                         {{$order->approved_by->designation_name??''}}
                         <span>
                             {{isset($order->approved_by->department_name)?'('.$order->approved_by->department_name.')':''}}

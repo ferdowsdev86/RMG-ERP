@@ -17,8 +17,6 @@
     </tr>
 </template>
 <script>
-    import moment from 'moment'
-    // import Report from './Report';
     
     export default {
         name: "Booking-Create-table",
@@ -39,7 +37,9 @@
                 let len = parseInt(tex1.length);
                 let cons = parseFloat(tex1.unit_consumption);
                 let gQty = this.color.qty;
+                console.log(len, cons, gQty)
                 this.texCo.req_qty = Math.ceil((gQty * cons) / len);
+                this.texCo.booking_qty = this.texCo.req_qty;
             },
             
         },

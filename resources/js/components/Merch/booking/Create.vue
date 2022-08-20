@@ -349,7 +349,7 @@
                                                         <input type="number" step="any" class="form-control cursor-pointer" v-model="orderDeta.orderBom.booking_qty">
                                                     </td>
                                                     <td v-if="singleBom.item_name === 'Zipper'">
-                                                        <input type="text" step="any" class="form-control cursor-pointer" v-model="data.size_length" @input="singleDetailChange()">
+                                                        <input type="text" step="any" class="form-control cursor-pointer" @input="singleDetailChange()">
                                                     </td>
                                                 </tr>
                                             </template>
@@ -375,7 +375,7 @@
                                                         <input type="number" step="any" class="form-control cursor-pointer" v-model="data.booking_qty">
                                                     </td>
                                                     <td v-if="singleBom.item_name === 'Zipper'">
-                                                        <input type="text" step="any" class="form-control cursor-pointer" v-model="data.size_length" @input="singleDetailChange()">
+                                                        <input type="text" step="any" class="form-control cursor-pointer" @input="singleDetailChange()">
                                                     </td>
                                                 </tr>
                                             </template>
@@ -451,7 +451,7 @@
                                                             
                                                         </td>
                                                         <td v-if="singleBom.item_name === 'Zipper'">
-                                                            <input type="text" step="any" class="form-control cursor-pointer" v-model="data.size_length" @input="singleDetailChange()">
+                                                            <input type="text" step="any" class="form-control cursor-pointer" @input="singleDetailChange()">
                                                         </td>
                                                     </tr>
                                                 </template>

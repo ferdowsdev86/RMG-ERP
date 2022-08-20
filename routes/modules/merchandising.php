@@ -697,7 +697,16 @@ Route::post('merch/costing/list-data', 'Merch\Costing\CostingController@listData
 
 
 
-
+/*
+*--------------------------------------------------------------
+* Order Booking
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+	Route::resource('order-booking', 'OrderBookingController');
+	Route::get('order-booking-get-item', 'OrderBookingController@getItem');
+	Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');
+});
 
 
 // booking

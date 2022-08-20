@@ -101,39 +101,39 @@ class OrderBookingController extends Controller
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
                         ]);
-                        if($bookingdetail['depends_on'] == '1'){
-                            foreach ($bookingdetail['orderPo'] as $key => $po) {
-                                DB::table('mr_po_booking_detail')
-                                    ->insert([
-                                        'booking_id' => $id,
-                                        'crl_id' => $po['clr_id'],
-                                        'qty' => $po['booking_qty'],
-                                    ]);
-                            }
-                        }
-                        if($bookingdetail['depends_on'] == '2'){
-                            foreach ($bookingdetail['orderPo'] as $key => $po) {
-                                DB::table('mr_po_booking_detail')
-                                    ->insert([
-                                        'booking_id' => $id,
-                                        'size_id' => $po['size_id'],
-                                        'qty' => $po['booking_qty'],
-                                    ]);
-                            }
-                        }
-                        if($bookingdetail['depends_on'] == '3'){
-                            foreach ($bookingdetail['orderPo'] as $key => $po) {
-                                foreach ($bookingdetail['orderPo'] as $key => $value) {
-                                    // code...
-                                }
-                                    DB::table('mr_po_booking_detail')
-                                        ->insert([
-                                            'booking_id' => $id,
-                                            'size_id' => $po['size_id'],
-                                            'qty' => $po['booking_qty'],
-                                        ]);
-                            }
-                        }
+                        // if($bookingdetail['depends_on'] == '1'){
+                        //     foreach ($bookingdetail['orderPo'] as $key => $po) {
+                        //         DB::table('mr_po_booking_detail')
+                        //             ->insert([
+                        //                 'booking_id' => $id,
+                        //                 'crl_id' => $po['clr_id'],
+                        //                 'qty' => $po['booking_qty'],
+                        //             ]);
+                        //     }
+                        // }
+                        // if($bookingdetail['depends_on'] == '2'){
+                        //     foreach ($bookingdetail['orderPo'] as $key => $po) {
+                        //         DB::table('mr_po_booking_detail')
+                        //             ->insert([
+                        //                 'booking_id' => $id,
+                        //                 'size_id' => $po['size_id'],
+                        //                 'qty' => $po['booking_qty'],
+                        //             ]);
+                        //     }
+                        // }
+                        // if($bookingdetail['depends_on'] == '3'){
+                        //     foreach ($bookingdetail['orderPo'] as $key => $po) {
+                        //         foreach ($bookingdetail['orderPo'] as $key => $value) {
+                        //             // code...
+                        //         }
+                        //             DB::table('mr_po_booking_detail')
+                        //                 ->insert([
+                        //                     'booking_id' => $id,
+                        //                     'size_id' => $po['size_id'],
+                        //                     'qty' => $po['booking_qty'],
+                        //                 ]);
+                        //     }
+                        // }
                     }
                     
                 }

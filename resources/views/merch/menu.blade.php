@@ -477,6 +477,12 @@
                         </li>
                     @endif
 
+                    @if($user->can('Tex Count') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='tex_count') active @endif">
+                            <a href="{{ url('merch/setup/tex_count') }}"><i class="las la-folder-plus"></i> Tex Count</a>
+                        </li>
+                    @endif
+
 
                 </ul>
             </li>

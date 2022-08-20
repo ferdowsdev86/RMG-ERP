@@ -65,6 +65,74 @@ class ImportDataUpdateController extends Controller
   	return view('commercial.xinnah.import.data_update.fileid_wise_value', compact('getValues'));
   }
 
+  public function viewInfo($id)
+  {
+    try {
+        $data=[];
+
+        $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
+        $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
+        ->select('btb.*', 's.sup_name', 's.sup_code','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')
+        ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
+        ->join('cm_file as f','btb.file_id','=','f.id')
+        ->leftJoin('hr_unit as u','f.hr_unit','=','u.hr_unit_id')
+        ->leftJoin('bank as b','btb.bank_id','=','b.id')
+        ->where('btb.id', $data['import_master']->btb_master_id)
+        ->orderByDesc('btb.id')
+        ->first();
+        $item_cat_id = explode(',',$data['btb_list']->mr_cat_id);
+        $data['fab_item'] = false;
+        $data['acc_item'] = false;
+
+        foreach($item_cat_id as $cat_id){
+            if($cat_id=='1'){
+                $data['fab_item'] =true;
+            }else{
+                $data['acc_item'] =true;
+            }
+        }
+        $data['feeder_vessel'] = DB::table('mbmcomm.setup_vessel_name')
+        ->where('id',$data['import_master']->vessel_id_1)
+        ->first();
+        $data['mother_vessel'] = DB::table('mbmcomm.setup_vessel_name')
+        ->where('id',$data['import_master']->vessel_id)
+        ->first();
+
+        $data['fab_uom']= DB::table('uom')
+        ->where('id',$data['import_master']->fab_uom_id)
+        ->first();
+
+        $data['acc_uom']= DB::table('uom')
+        ->where('id',$data['import_master']->acc_uom_id)
+        ->first();
+
+        $data['f_currency']= DB::table('currencies')
+        ->where('id',$data['import_master']->fab_currency_id)
+        ->first();
+
+        $data['acc_currency']= DB::table('currencies')
+        ->where('id',$data['import_master']->acc_currency_id)
+        ->first();
+
+      
+        $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
+
+        $data['portList']= Port::select('port_name', 'id')
+        ->where('id',$data['import_master']->port_id)
+        ->first();
+        $data['document_type']=document_type();
+
+        return view('commercial/import/import_data_update/consignment_view', compact('data'));
+
+    } catch (\Exception $e) {
+        $msg= $e->getMessage();
+        return redirect()->back()->with('error', $msg);
+    }
+  
+   
+  
+  }
+
   public function valueWisePackage($vId)
   {
   	$getPackages = ImportDataEntry::getPackageValueWise($vId);

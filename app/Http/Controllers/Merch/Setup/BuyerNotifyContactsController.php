@@ -56,6 +56,8 @@ class BuyerNotifyContactsController extends Controller
 
         DB::beginTransaction();
         try {
+            $getId = array();
+            
             foreach($request->contact_information as $x => $val) 
             {
                 if(DB::table('mr_notify_party_contacts')->where([['notify_party_id',$request->notify_party_id],['name',$val['name']]])->exists())
@@ -82,10 +84,14 @@ class BuyerNotifyContactsController extends Controller
                 $NotifyPartyContact->created_by = auth()->user()->id;
                 $NotifyPartyContact->created_at = date('Y-m-d H:i:s');
                 $NotifyPartyContact->save();
+                $getId[] = $NotifyPartyContact->id;
               }
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
-            $data["value"] = MrNotifyPartyContact::with('notify_party')->where('notify_party_id',$NotifyPartyContact->notify_party_id)->get();
+            $data["value"] = MrNotifyPartyContact::with('notify_party')
+            ->whereIn('id', $getId)
+            ->where('notify_party_id',$NotifyPartyContact->notify_party_id)
+            ->get();
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -139,6 +145,13 @@ class BuyerNotifyContactsController extends Controller
                 $data["message"][] = $message;
             }
             return $data;
+        }
+        else{
+            if(DB::table('mr_notify_party_contacts')->where([['name',$request->name],['notify_party_id',$request->notify_party_id],['id','<>',$id]])->exists())
+            {
+                $data["message"] = "This record already used!";
+                return $data;
+            }
         }
           DB::beginTransaction();
           try {

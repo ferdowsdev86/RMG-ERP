@@ -95,7 +95,18 @@
                                             title="PassBook And Volume"
                                             @click="edit(item.id)"
                                             ><i
-                                                class="ace-icon fa fa-pencil bigger-120"
+                                                class="ace-icon fa fa-pencil"
+                                            ></i
+                                        ></a>
+                                            <a
+                                            type="button"
+                                            class="btn btn-xs btn-info text-white"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title="View"
+                                            @click="view(item.id)"
+                                            ><i
+                                                class="ace-icon fa fa-eye"
                                             ></i
                                         ></a>
                                     </template>
@@ -133,6 +144,7 @@
                                     </div>
                                     <div class="form-group has-float-label">
                                         <input
+                                            id="supplier"
                                             type="text"
                                             v-model="inputField.supplier"
                                             class="form-control"
@@ -143,22 +155,23 @@
                                     </div>
                                     <div class="form-group has-float-label">
                                         <input
+                                            id="passbook_page_no"
                                             type="text"
                                             v-model="
                                                 inputField.passbook_page_no
                                             "
                                             class="form-control"
                                             autocomplete="off"
-                                            placeholder="Enter Passbook Page No"
+                                            placeholder="Passbook Page No"
                                         />
-                                        <label for="passbook_page_no"
-                                            >Passbook Page No</label
+                                        <label for="passbook_page_no">Passbook Page No</label
                                         >
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="form-group has-float-label">
                                         <input
+                                            id="lc"
                                             type="text"
                                             v-model="inputField.lc"
                                             class="form-control"
@@ -171,6 +184,7 @@
                                         <input
                                             type="text"
                                             v-model="inputField.value"
+                                            id="value"
                                             class="form-control"
                                             autocomplete="off"
                                             readonly="readonly"
@@ -180,12 +194,11 @@
                                     <div class="form-group has-float-label">
                                         <input
                                             type="text"
-                                            v-model="
-                                                inputField.passbook_volume_no
-                                            "
+                                            v-model="inputField.passbook_volume_no"
+                                            id="passbook_volume_no"
                                             class="form-control"
                                             autocomplete="off"
-                                            placeholder="Enter Passbook Page No"
+                                            placeholder="Passbook Volume No"
                                         />
                                         <label for="passbook_volume_no"
                                             >Passbook Volume No</label
@@ -211,6 +224,76 @@
                 </v-card>
             </v-dialog>
             <!-- Passbook & Volume Edit modal -->
+			
+			   <!-- Passbook & Volume View  modal -->
+            <v-dialog v-model="viewDialog" persistent max-width="500px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+
+                        <div class="row">
+                            <div class="col text-info">Passbook & Volume Entry</div>
+                             <div class="col text-right">   
+                                <a
+                    data-toggle="tooltip"
+                    data-dismiss="modal"
+                    data-placement="top"
+                    title=""
+                    data-original-title="Back"
+                    class="btn btn-danger btn-xs"
+                    @click="viewDialog = false"
+                    ><i class="fa fa-window-close text-white"></i
+                    ></a>
+                    </div>
+                        </div>
+                        
+                 
+                    </v-card-title>
+
+                    <v-card-text class="card-padding">
+                        <v-container>
+                            <div class="row">
+                                <div class="col-12">
+                                     <div class="table-responsive">
+                                                    <table
+                                                        class="table table-sm table-bordered table-hover"
+                                                    >
+                                                      
+                                                        <tbody>
+                                                           <tr>
+                                                                <th >File</th>
+                                                                <td >{{inputField.file}}</td>
+                                                                 <th >LC #</th>
+                                                                <td >{{inputField.lc}}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                  <th >Value</th>
+                                                                <td >{{inputField.value}}</td>
+                                                                
+                                                                 <th >Supplier</th>
+                                                                <td >{{inputField.supplier}}</td>
+                                                                
+                                                            </tr>
+                                                              <tr>
+                                                              
+                                                                <th >Passbook Page No</th>
+                                                                <td >{{inputField.passbook_page_no}}</td>
+                                                                <th >Passbook Volume No</th>
+                                                                <td >{{inputField.passbook_volume_no}}</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                </div>
+                            
+                          
+                            </div>
+                        </v-container>
+                    </v-card-text>
+               
+                </v-card>
+            </v-dialog>
+            <!-- Passbook & Volume View modal -->
         </v-app>
     </div>
 </template>
@@ -221,6 +304,7 @@ export default {
     data() {
         return {
             dialog: false,
+            viewDialog: false,
             inputField: {
                 import_master_id: "",
                 file: "",
@@ -339,6 +423,37 @@ export default {
             return item.lc_number
                 ?.toLowerCase()
                 .includes(this.filterIlcNbrInput.toLowerCase());
+        },
+         view(id) {
+            this.inputField.import_master_id = id;
+            this.inputField.file = "";
+            this.inputField.lc = "";
+            this.inputField.supplier = "";
+            this.inputField.value = "";
+            this.inputField.passbook_page_no = "";
+            this.inputField.passbook_volume_no = "";
+            try {
+                axios
+                    .get(
+                        "/commercial/import/passbook_and_volume/" + id + "/edit"
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.inputField.file = response.data.value.file;
+                            this.inputField.lc = response.data.value.lc_number;
+                            this.inputField.supplier =
+                                response.data.value.sup_name;
+                            this.inputField.value = response.data.value.value;
+                            this.inputField.passbook_page_no =
+                                response.data.value.passbook_page_no;
+                            this.inputField.passbook_volume_no =
+                                response.data.value.passbook_volume_no;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+            this.viewDialog= true;
         },
         edit(id) {
             this.inputField.import_master_id = id;

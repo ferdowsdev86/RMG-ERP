@@ -37,6 +37,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::post('store', 'BTBController@store');
 		Route::post('update', 'BTBController@update');
 		Route::get('show/{id}', 'BTBController@show');
+		Route::get('odcfrom-bank/{id}', 'BTBController@original_doc_collection_from_bank');
 		Route::get('edit/{id}', 'BTBController@edit');
 		Route::delete('delete/{id}', 'BTBController@destroy');
 		Route::post('file-and-supplier-wise-pi-data', 'BTBController@file_and_supplier_wise_pi_data');
@@ -146,6 +147,7 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::get('packaging-files-download/{id}', 'ExportEntry\ExportEntryController@packaging_files_download');
 			Route::post('type-wise-file-show', 'ExportEntry\ExportEntryController@type_wise_file_show');
 			Route::get('export-file-delete/{id}', 'ExportEntry\ExportEntryController@export_file_delete');
+			Route::get('download_invoice/{id}/{type}', 'ExportEntry\ExportEntryController@download_invoice');
 
 
 		});

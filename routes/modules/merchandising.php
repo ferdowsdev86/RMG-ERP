@@ -682,6 +682,9 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('selected-booking-info', 'PIController@selectedBook');
 	Route::get('pi-wise-files/{id}', 'PIController@piFile');
 	Route::post('pi-wise-files-store', 'PIController@piFileStore');
+	Route::get('manual-pi', 'PIController@manual_pi');
+	Route::get('manual-pi-order-list', 'PIController@manual_pi_order_list');
+	Route::post('manual-pi-selected-item-info', 'PIController@selectedItemInfo');
 });
 
 //Costing History

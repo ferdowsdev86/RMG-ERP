@@ -121,7 +121,7 @@
                                     </template>
                                     <template v-slot:item.actions="{ item }">  
                                     <a class='btn btn-xs btn-info text-white' @click="editBankSubmission(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                   
+                                    <a class='btn btn-xs btn-warning text-white' @click="viewBankSubmission(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                     </template>
                                   
 
@@ -132,9 +132,76 @@
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
+					
+            <!-- Start :: Veiw Modal -->
+        <div id="splTrack-modal" v-if="dialogView" role="dialogView" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+        <div role="document" class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title text-primary">Bank Submission</h4>
+                      <!-- <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printReport()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button> -->
+                </div>
+                <form id="sampleModal">
+                    <div class="modal-body" style="padding: 0px 15px;">
+                       <div class="container" id="printArea" style="width:100%;">
+                            <div class="row">
+
+
+                               <div class="col-12">
+                                   <div class="table-responsive">
+                                                    <table
+                                                        class="table table-sm table-bordered table-hover"
+                                                    >
+                                                      
+                                                        <tbody>
+                                                              <tr>
+                                                                <th >Bank Submission Date</th>
+                                                                <td >{{fields.bank_sub_date}}</td>
+                                                                <th >Bank Bill No</th>
+                                                                <td >{{fields.bank_bill_no}}</td>
+                                                              </tr>
+                                                              <tr>
+                                                                <th >Courier Date</th>
+                                                                <td >{{fields.negotiation_date}}</td>
+                                                                 <th >Courier No</th>
+                                                                <td >{{fields.courier_no}}</td>
+                                                                
+                                                              </tr>
+                                                              <tr>
+                                                                <th >Statement Date</th>
+                                                                <td >{{fields.statement_date}}</td>
+                                                                <th >Descrivation Date</th>
+                                                                <td >{{fields.description_date}}</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                              </div>
+                                            </div>
+                                         </div>
+                                      </div>
+                                    <div class="modal-footer">
+                                   <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialogView = false">Close</button> 
+                                   </div>
+                                   </form>
+                                   </div>
+                             </div>
+                        </div>
+    <!-- End :: Veiw Modal -->
                      
                    <!-- Start :: Edit Modal -->
-    <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+        <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
         <div role="document" class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -248,6 +315,7 @@ export default {
             dialogDelete: false,
             dialog: false,
             dialogEdit: false,
+			dialogView:false,
             modalType:'Add',
             modalTitle:'',
             message:'',
@@ -421,6 +489,17 @@ export default {
             this.fields.index = k;
             this.dialog = true;
         },
+           viewBankSubmission(data, k){
+            this.fields.id = data.id;
+            this.fields.bank_sub_date = data.bank_sub_date;
+            this.fields.bank_bill_no = data.bank_bill_no;
+            this.fields.negotiation_date = data.negotiation_date;
+            this.fields.courier_no = data.courier_no;
+            this.fields.statement_date = data.statement_date;
+            this.fields.description_date = data.description_date;
+            this.fields.index = k;
+            this.dialogView= true;
+        },
         update(){
                try{
                 axios.put('/commercial/export/bank_submission/'+this.fields.id, this.fields)
@@ -458,6 +537,17 @@ export default {
         {
                   
         },
+        //  printReport(){
+        //      var base_url = window.location.origin;
+        //     // console.log(base_url + "/assets/css/your.css");
+        //     var print = new SimplePrint({
+        //         styles: [
+        //             // base_url + "/assets/css/bootstrap-5-2-0.css",
+        //             base_url + "/assets/css/print/commercial/export-invoice.css",
+        //         ],
+        //     });
+        //     print.render(document.getElementById("printArea"));
+        // },
        
     }
 

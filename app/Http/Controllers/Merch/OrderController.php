@@ -548,6 +548,7 @@ class OrderController extends Controller
         // return $getUnit;
 
         $data = OrderEntry::getOrderListWithStyleResIdWise();
+        
         $orderPoQty = PurchaseOrder::orderWisePoQty();
 
         $orderIds = collect($data)->pluck('order_id');
@@ -572,7 +573,7 @@ class OrderController extends Controller
             })
             ->addColumn('se_name', function ($data) use ($getSeason) {
                 $seName = $getSeason[$data->style->mr_season_se_id]->se_name ?? '';
-                return $seName . '-' . date('y', strtotime($data->style->stl_year)) ?? '';
+                return $seName . '-' . date('y', strtotime($data->style->stl_year.'-01-01')) ?? '';
             })
             ->addColumn('stl_no', function ($data) {
                 // return Str::limit($data->style->stl_no ?? '', 50 , ' ...');

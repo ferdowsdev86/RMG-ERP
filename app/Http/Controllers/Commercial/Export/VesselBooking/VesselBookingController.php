@@ -23,7 +23,6 @@ class VesselBookingController extends Controller
         $data['vesselBooking']  = VesselBooking::with('vessel_booking_details')->orderBy('id', 'desc')->get();
         $data['getColor'] = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
         $data['getCountry'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
-        
         return view('commercial.export.vessel_booking.index', compact('data'));
     }
 

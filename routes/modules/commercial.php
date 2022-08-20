@@ -37,6 +37,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::post('store', 'BTBController@store');
 		Route::post('update', 'BTBController@update');
 		Route::get('show/{id}', 'BTBController@show');
+		Route::get('odcfrom-bank/{id}', 'BTBController@original_doc_collection_from_bank');
 		Route::get('edit/{id}', 'BTBController@edit');
 		Route::delete('delete/{id}', 'BTBController@destroy');
 		Route::post('file-and-supplier-wise-pi-data', 'BTBController@file_and_supplier_wise_pi_data');
@@ -66,6 +67,7 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('entry', 'ChalanController@showForm');
 		Route::post('store', 'ChalanController@storeForm');
 		Route::get('edit/{id}', 'ChalanController@editForm');
+		Route::get('view/{id}', 'ChalanController@viewForm');
         Route::post('edit/{id}', 'ChalanController@updateData');
 		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
 		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
@@ -117,6 +119,8 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
 	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
 
+	Route::get('commercial/export/sales_contract/branch/{id}', 'Commercial\Export\Salescontract\SalesContractController@branch');
+
 	Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubmission\BankSubmissionController');
 
 	//--EXPORT-LC Entry
@@ -126,6 +130,7 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function(){
 		Route::get('export-entry','ExportEntry\ExportEntryController@index');
         Route::group(['namespace' => 'Shipping'], function(){
+			Route::get('shipping_info/{id}/view', 'ShippingController@view');
             Route::resource('shipping_info', ShippingController::class);
         });
 		Route::group(['prefix' => 'export-entry'], function(){
@@ -142,6 +147,7 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::get('packaging-files-download/{id}', 'ExportEntry\ExportEntryController@packaging_files_download');
 			Route::post('type-wise-file-show', 'ExportEntry\ExportEntryController@type_wise_file_show');
 			Route::get('export-file-delete/{id}', 'ExportEntry\ExportEntryController@export_file_delete');
+			Route::get('download_invoice/{id}/{type}', 'ExportEntry\ExportEntryController@download_invoice');
 
 
 		});
@@ -251,6 +257,7 @@ Route::group(['prefix' => 'commercial'], function(){
             Route::post('consignment/seas/{id}', 'ImportDataUpdateController@saveData');
             Route::get('consignment/port/{id}', 'ImportDataUpdateController@portInfo');
             Route::post('consignment/port/{id}', 'ImportDataUpdateController@savePortData');
+			Route::get('consignment/view/{id}', 'ImportDataUpdateController@viewInfo');
         });
 
         //asset/others pi entry section

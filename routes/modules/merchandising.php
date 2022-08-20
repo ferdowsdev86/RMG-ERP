@@ -485,8 +485,15 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('user_wise_team_list', 'TeamController@user_wise_team_list');
 
 	Route::resource('factory-capacity', 'FactoryCapacityController');
+
+	//Buyer Notify
 	Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
 	Route::resource('buyer_notify_contact', 'BuyerNotifyContactsController');
+
+
+	//Tex Count
+	Route::resource('tex_count', 'TexCountController');
+
 
 });
 
@@ -678,6 +685,9 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('selected-booking-info', 'PIController@selectedBook');
 	Route::get('pi-wise-files/{id}', 'PIController@piFile');
 	Route::post('pi-wise-files-store', 'PIController@piFileStore');
+	Route::get('manual-pi', 'PIController@manual_pi');
+	Route::get('manual-pi-order-list', 'PIController@manual_pi_order_list');
+	Route::post('manual-pi-selected-item-info', 'PIController@selectedItemInfo');
 });
 
 //Costing History

@@ -48,6 +48,96 @@ class PIController extends Controller
         return view('merch.pi.create', compact('data'));
     }
 
+    public function manual_pi()
+    {
+        $unit = unit_by_id();
+        unset($unit[4], $unit[5]);
+        $data['unit'] = $unit->values();
+        
+        $data['buyer'] = collect(buyer_by_id())->values();
+        $data['supplier'] = collect(supplier_by_id())->values();
+        $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
+        $data['date'] = date('Y-m-d');
+
+        return view('merch.pi.manual-create', compact('data'));
+    }
+
+    public function manual_pi_order_list(Request $request)
+    {
+        $getItems = $this->bookingPiService->filteredOrderList($request);
+        // $getItems = array_filter($getItems->toArray());
+        // $getItems = collect($getItems)->keyBy('id');
+        $getItems = collect($getItems)->groupBy('category_name')->map(function($q,$key){
+            $category = new \stdClass;
+            $category->name = $key;
+            $category->items = $q;
+            return $category;
+        })->values()->all();
+    //    dd($getItems);
+        return response()->json($getItems);
+
+    }
+
+    public function selectedItemInfo(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $getItems = collect($request->all());
+            $getColor = material_color_by_id();
+            $getSize = size_by_id();
+            $getItems = json_decode($getItems, FALSE);
+            $order_po_bom_costing = [];
+            
+            $purchaseOrder = DB::table('mr_purchase_order')
+                ->select('mr_order_entry_order_id', 'po_id', 'po_no', 'po_qty', 'clr_id')
+                ->get()
+                ->groupBy('mr_order_entry_order_id', true)->map(function($q){
+                    return collect($q)->keyBy('po_id');
+                });
+            
+            $poSizes = DB::table('mr_po_size_qty')
+                ->get()
+                ->groupBy('po_id', true);
+            $data['details'] =  collect($getItems)->groupBy('category_name', true)
+                ->map(function($q)use($poSizes, $purchaseOrder){
+                    return collect($q)->groupBy('item_group', true)->map(function($s)use($poSizes, $purchaseOrder){
+                        $b = (object)[];
+                        $x = array_values($s->toArray());
+                        $b = clone $x[0];
+                        $b->pi_price = 0;
+                        $b->pi_value = 0;
+                        $b->pi_qty = number_format((float)$s->sum('pi_qty'), 4, '.', '');
+                        unset($b->item_group);
+                        $b->details = collect($s)->map(function($bd)use($poSizes, $purchaseOrder){
+                            $bd_data = (object)[];
+                            // if($bd->booking_type == 'po_costing' && $bd->depends_on != '0'){
+                            if($bd->booking_type == 'po_costing'){
+                                $bd_data->orderPo = $purchaseOrder[$bd->order_id]??[];
+                                //dd($bd_data->orderPo);
+                                if(count($bd_data->orderPo) > 0){
+                                    $poId = array_keys($bd_data->orderPo->toArray());
+                                    $poSizeData = [];
+                                    foreach($poId as $pId){
+                                        $poSizeData[] = $poSizes[$pId];
+                                    }
+                                    $bd_data->poSize = $poSizeData;
+                                }
+                            }
+                            return $bd_data;
+                        });
+                        return $b;
+                    });
+                });
+            dd($data['details']['fabric']['23-1803-0-67-N/A']);
+            $data['type'] = 'success';
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+        
+        return response()->json($data);
+
+    }
+
     /**
      * Store a newly created resource in storage.
      *

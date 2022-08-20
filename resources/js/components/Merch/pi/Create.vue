@@ -402,6 +402,7 @@
                 }
             },
             filterBookSearch(){
+                this.selectedItems = [];
                 this.itemLoading = true;
                 axios.get(this.url+'/merch/booking-place-info', {
                     params: this.fields,
@@ -535,5 +536,46 @@
     .fixed_making{
         height: calc(45vh);
         overflow: auto;
+    }
+    .icon-input {
+      position: relative;
+    }
+    .icon-input i {
+      position: absolute;
+      top: 0;
+      right: 0px;
+      width: 30px;
+      height: 35px;
+      background: #0796a5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 0 6px 6px 0;
+      color: white;
+    }
+    .modal-content{
+        position:relative;
+    }
+    .modal-header{
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 100%;
+        z-index: 999999;
+        background: white;
+    }
+    .modal-body{
+        padding-top: 0px;
+        margin-top: 60px;
+        height: 100%;
+        overflow: scroll;
+    }
+    .modal-footer{
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        width: 100%;
+        z-index: 999999;
+        background: white;
     }
 </style>

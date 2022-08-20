@@ -576,8 +576,8 @@
                                                         <tr class="border">
                                                             <td class="py-1">Item&nbsp;:</td>
                                                             <th class="border-right py-1">{!! $order->style->gender ?? '' !!} {!! $order->style->prd_type_name ?? '' !!}</th>
-                                                            <td rowspan="2" class="border-0 py-1">Wash&nbsp;Type&nbsp;:</td>
-                                                            <th class="border-right py-1" rowspan="2" style="width: 300px">
+                                                            <td class="border-0 py-1">Wash&nbsp;Type&nbsp;:</td>
+                                                            <th class="border-right py-1" style="width: 300px">
                                                                 @php
                                                                     $numOfWashItems = count($order->wash_name)??null;
                                                                     $washIndex = 0;
@@ -593,6 +593,10 @@
                                                         <tr class="border">
                                                             <td class="py-1">File&nbsp;:</td>
                                                             <th class="border-right py-1"></th>
+                                                            <td class="py-1">Total&nbsp;Fob:</td>
+                                                            <th class="border-right py-1">
+                                                                {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
+                                                            </th>
                                                         </tr>
                                                     </table>
                                                 </div>
@@ -995,6 +999,40 @@
                                 </div>
                             </div>
                         </div> <!-- end row -->
+                        <div class="row mt-5 mr-3">
+                            <div class="col-4 text-center">
+                                <b>Created&nbsp;By</b>
+                                <hr class="m-1" />
+                                {{$order->prepared_by->name}}
+                                <br />
+
+                                {{$order->prepared_by->designation_name}}
+                                <span>
+                                    {{$order->prepared_by->department_name?'('.$order->prepared_by->department_name.')':''}}
+                                </span>
+                            </div>
+                            <div class="col-4 text-center">
+                                <b>Checked&nbsp;By</b>
+                                <hr class="m-1" />
+
+                                <br />
+
+                                <span>
+
+                                </span>
+                            </div>
+                            <div class="col-4 text-center">
+                                <b>Approved&nbsp;By</b>
+                                <hr class="m-1" />
+
+                                <br />
+
+                                <span>
+
+                                </span>
+                            </div>
+
+                        </div>
                     </div> <!-- panel body  -->
                 </div><!-- panel  -->
             </div> <!--/* page-content */ -->

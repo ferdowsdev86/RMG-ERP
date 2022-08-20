@@ -1,0 +1,340 @@
+<?php
+
+namespace App\Http\Controllers\Merch;
+
+use App\Http\Controllers\Controller;
+use App\Repository\Merch\BookingPiRepository;
+use App\Services\Merch\BookingPiService;
+use DB;
+use Illuminate\Http\Request;
+
+class OrderBookingController extends Controller
+{
+    protected $bookingPiService;
+    protected $bookingPiRepository;
+    public function __construct(BookingPiService $bookingPiService, BookingPiRepository $bookingPiRepository)
+    {
+        $this->bookingPiService = $bookingPiService;
+        $this->bookingPiRepository = $bookingPiRepository;
+    }
+
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        //
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        $unit = unit_by_id();
+        unset($unit[4], $unit[5]);
+        $data['unit'] = $unit->values();
+        
+        $data['buyer'] = collect(buyer_by_id())->values();
+        $data['supplier'] = collect(supplier_by_id())->values();
+        $data['date'] = date('Y-m-d');
+
+        return view('merch.order_booking.create', compact('data'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        $input = $request->all();
+        // dd($request->all());
+        $result['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $randOrder = rand(0, 10000);
+            $total_booking_qty = 0.00;
+            foreach ($request->data as $bookData) {
+                foreach ($bookData['orderDetails'] as $details) {
+                    $total_booking_qty += $details['orderBom']['booking_qty']??0;
+                }
+            }
+
+            $booking_master = DB::table('mr_booking_masters')
+            ->insert([
+                'mr_booking_id' => $randOrder . $request->supplier_id,
+                'mr_buyer_b_id' => $request->buyer_id,
+                'unit_id' => $request->unit_id,
+                'mr_supplier_sup_id' => $request->supplier_id,
+                'delivery_date' => $request->shipment_date,
+                'mr_team_id' => null,
+                'total_booking_qty' => $total_booking_qty,
+                'created_by' => auth()->user()->id,
+            ]);
+            foreach ($request->data as $bookingdetails) {
+                foreach($bookData['orderDetails'] as $bookItemdetails){
+                    $bookingdetail = $bookItemdetails['orderBom'];
+                    if($bookingdetail['booking_qty'] > 0){
+                        $bookingID = $randOrder . $request->supplier_id;
+                        $id = DB::table('mr_booking')
+                        ->insertGetId([
+                            'mr_booking_id' => $bookingID,
+                            'mr_order_bom_costing_booking_id' => $bookingdetail['ord_bom_id'],
+                            'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
+                            'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
+                            'mr_material_color_id' => $bookingdetail['clr_id'],
+                            'size' => $bookingdetail['size'],
+                            'qty' => $bookingdetail['garments_qty'],
+                            'req_qty' => $bookingdetail['precost_req_qty'],
+                            'booking_qty' => $bookingdetail['booking_qty'],
+                            'mr_supplier_sup_id' => $request->supplier_id,
+                            'delivery_date' => $request->shipment_date,
+                            'order_id' => $bookingdetail['order_id'],
+                            'currency' => $bookingdetail['currency'],
+                            'art_id' => $bookingdetail['mr_article_id'],
+                            'created_by' => auth()->user()->id,
+                        ]);
+                        if($bookingdetail['depends_on'] == '1'){
+                            foreach ($bookingdetail['orderPo'] as $key => $po) {
+                                DB::table('mr_po_booking_detail')
+                                    ->insert([
+                                        'booking_id' => $id,
+                                        'crl_id' => $po['clr_id'],
+                                        'qty' => $po['booking_qty'],
+                                    ]);
+                            }
+                        }
+                        if($bookingdetail['depends_on'] == '2'){
+                            foreach ($bookingdetail['orderPo'] as $key => $po) {
+                                DB::table('mr_po_booking_detail')
+                                    ->insert([
+                                        'booking_id' => $id,
+                                        'size_id' => $po['size_id'],
+                                        'qty' => $po['booking_qty'],
+                                    ]);
+                            }
+                        }
+                        if($bookingdetail['depends_on'] == '3'){
+                            foreach ($bookingdetail['orderPo'] as $key => $po) {
+                                foreach ($bookingdetail['orderPo'] as $key => $value) {
+                                    // code...
+                                }
+                                    DB::table('mr_po_booking_detail')
+                                        ->insert([
+                                            'booking_id' => $id,
+                                            'size_id' => $po['size_id'],
+                                            'qty' => $po['booking_qty'],
+                                        ]);
+                            }
+                        }
+                    }
+                    
+                }
+            }
+            $result['type'] = 'success';
+            $result['url'] = url('merch/order_po_booking');
+            $result['message'] = "Booking create successfully!";
+            DB::commit();
+            return response()->json($result);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $result['message'] = $e->getMessage();
+            return response()->json($result);
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+
+    public function getItem(Request $request)
+    {
+        $data['type'] = 'success';
+        try {
+            $getItems = $this->bookingPiService->filteredOrderList($request);
+            $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
+            $data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return response()->json($data);
+        }   
+    }
+
+    public function seletedItem(Request $request)
+    {
+        $data['type'] = 'success';
+        try {
+            $d = $request->all();
+            $supId = $d[0]['mr_supplier_sup_id'];
+            $texCount = DB::table('mr_tex_count')
+            ->select('id', 'supplier_id', 'tex_name', 'length', 'price', DB::raw("'' as unit_consumption"))
+            ->where('supplier_id', $supId)
+            ->get();
+            $bookItems = $this->selectedOrdItemBook($request);
+            $data['value'] = $bookItems;
+            $data['texCount'] = $texCount;
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return response()->json($data);
+        }   
+    }
+
+    public function selectedOrdItemBook($request)
+    {
+        $buyer = buyer_by_id();
+        $supplier = supplier_by_id();
+        $item = item_by_id();
+        $getColor = material_color_by_id();
+        $article = article_by_id();
+        $getSize = size_by_id();
+        $purchaseOrder = DB::table('mr_purchase_order')
+            ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id')
+            ->get()
+            ->groupBy('mr_order_entry_order_id', true);
+        
+        $poSizes = DB::table('mr_po_size_qty')
+            ->select('id', 'po_id', 'mr_product_size_id', 'qty')
+            ->get();
+            // ->groupBy('po_id', true);
+
+        
+        $itemDetails = json_decode(json_encode($request->all()), FALSE);
+        $itemDetails = collect($itemDetails)->sortBy('category_name');
+        // dd(collect($itemDetails)->groupBy('item_group', true));
+        $data = collect($itemDetails)->groupBy('item_group', true)
+            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor){
+                $b = (object)[];
+                $x = array_values($s->toArray());
+                $b = clone $x[0];
+                $b->total_value = number_format((float)$s->sum('precost_value'), 4, '.', '');;
+                $b->precost_req_qty = number_format((float)$s->sum('precost_req_qty'), 4, '.', '');
+                $b->garments_qty = $s->sum('garments_qty');
+                $b->booking_qty = $b->precost_req_qty;
+                // if($b->item_name != 'Thread' && $b->item_name != 'Zipper'){
+                //     $b->booking_qty = $b->precost_req_qty;
+                // }else{
+                //     $b->booking_qty = 0;
+                // }
+                
+                unset($b->item_group);
+                // $b->details = $s;
+                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor){
+                    $bd_data = (object)[];
+                    $rowspan = 1;
+                    $bd->booking_qty = $bd->precost_req_qty;
+                    $bd_data->orderBom = $bd;
+                    if($bd->booking_type == 'po_costing' && $bd->depends_on != '0'){
+                        //if(in_array($bd->depends_on, [1,2,3])){
+                            $orderPo = $purchaseOrder[$bd->order_id]??[];
+                            $orderPo = collect($orderPo)->map(function($op)use($getColor){
+                                $op->color_name = $getColor[$op->clr_id]->clr_name;
+                                return $op;
+                            });
+                            $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
+                                ->map(function ($cn, $ck)use($bd){
+                                    $cs = (object)[];
+                                    $cns = array_values($cn->toArray());
+                                    $cs->color_name = $ck;
+                                    $cs->clr_id = $cns[0]->clr_id;
+                                    $cs->size_length = '';
+                                    $cs->tex_count = '';
+                                    $cs->thread_brand = '';
+                                    $cs->po_id = $cns[0]->po_id;
+                                    $cs->qty = collect($cn)->sum('po_qty');
+                                    $cs->req_qty = number_format((float)$cs->qty * $bd->unit_consumption, 4, '.', '');
+                                    $cs->booking_qty = $cs->req_qty;
+                                    return $cs;
+                                })->sortBy('size_name')->values();
+                            // $rowspan = $bd_data->orderPo != null ?count($bd_data->orderPo):1;
+                        // }else{
+                        //     $bd_data->orderPo = (object)[];
+                        // }
+                        
+                        if(in_array($bd->depends_on, [2,3])){
+                            if(count($bd_data->orderPo) > 0){
+                                $poId = array_column($bd_data->orderPo->toArray(), 'po_id');
+                                $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function($pza)use($getSize){
+                                    $pza->size_name = $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
+                                    return $pza;
+                                });
+                                $bd_data->poSize = collect($poSizeData)->groupBy('size_name', true)
+                                ->map(function ($q, $k) use($bd){
+                                    $ps = (object)[];
+                                    $pzs = array_values($q->toArray());
+                                    $ps->size_name = $k;
+                                    $ps->size_length = '';
+                                    $ps->tex_count = '';
+                                    $ps->thread_brand = '';
+                                    $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
+                                    $ps->qty = collect($q)->sum('qty');
+                                    $ps->req_qty = number_format((float)$ps->qty * $bd->unit_consumption, 4, '.', '');
+                                    $ps->booking_qty = $ps->req_qty;
+                                    return $ps;
+                                })->sortBy('size_name')->values();
+                                // $rowspan += count($bd_data->poSize);
+                            }
+                        }else{
+                            $bd_data->poSize = (object)[];
+                        }
+                    }
+                    $bd_data->rowspan = $rowspan;
+                    return $bd_data;
+                });
+                
+                return $b;
+            });
+        return $data;
+    }
+}

@@ -67,7 +67,7 @@ $getBuyer = buyer_by_id();
         <div class="panel panel-default">
             <div class="panel-heading active" role="tab" id="headingOne">
                 <h4 class="panel-title">
-                    Bom & Costing Information 
+                    Bom & Costing Information
                 </h4>
             </div>
             <div id="collapseOne" class="@if (!isset($pagesize)) panel-collapse collapse in @endif"
@@ -448,6 +448,6 @@ $getBuyer = buyer_by_id();
 
 <!-- Warning :: Never delete this below section. This section only show in approval process details view -->
 <div class="col-md-12 pt-5 text-right" id="approval-btn">
-    
+
 </div>
 </div>

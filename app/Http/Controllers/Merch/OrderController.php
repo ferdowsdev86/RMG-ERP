@@ -26,6 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Response;
 use Yajra\DataTables\DataTables;
+use PDF;
 
 class OrderController extends Controller
 {
@@ -579,7 +580,7 @@ class OrderController extends Controller
             })
             ->addColumn('po_status', function ($data)use($orderPoQty){
                 $totalPoQty = $orderPoQty[$data->order_id]??0;
-                
+
                 if($totalPoQty == 0){
                     return '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="PO Not Entry"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>';
                 }else if($totalPoQty != $data->order_qty){
@@ -594,7 +595,7 @@ class OrderController extends Controller
             ->editColumn('fob', function ($data) use ($orderFOB) {
                 return $orderFOB[$data->order_id] ?? 0;
             })
-            
+
             // ->editColumn('costing_status_color', function ($data) {
             //     $backgroundColor = '';
             //     if ($data->bom_status == 1 && $data->costing_status == 2) {
@@ -654,7 +655,7 @@ class OrderController extends Controller
                     $changeStatus = '<i class="las la-minus text-black f-25"></i>';
                     $msg = 'No Unit Change';
                 }
-                
+
                 return $html = '<a data-toggle="tooltip" data-placement="top" title="" data-original-title="'.$msg.'" href="javascript::void(0);" style="color:white !important" onClick="showApprovalHistory(' . $data->order_id . ',2)">' . $changeStatus . '</a>';
 
             })
@@ -666,7 +667,7 @@ class OrderController extends Controller
                             <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
                             <i class=\"las la-cog icon-action action-icon-group\"></i>
                             </a>";
-                
+
                 $return .= "<div class=\"dropdown-menu text-center\">";
                 if ($data->unit_change_status != 1) {
                     $return .= "<a href='#' class=\"dropdown-item btn-dropdown-icon btn btn-sm btn-secondary add-new\"
@@ -694,7 +695,7 @@ class OrderController extends Controller
 
                 // $costingStatus = ($data->costing_status == 1) ? 'Edit Order Costing' : 'Create Order Costing';
                 $costingStyle = ($data->costing_status == 1) ? 'color: #0ed3fe;' : 'color: #fda363;';
-                
+
                 // $return .= '<a href="' . url('merch/order/costing/' . $data->order_id) . '"
                 //                 class="dropdown-item btn  " data-toggle="tooltip"
                 //                 title="' . $costingStatus . '">
@@ -719,19 +720,23 @@ class OrderController extends Controller
                               </a>";
                 }
 
-                
+
                     $return .= '<a href="' . url('merch/order/orderSingleview/' . $data->order_id) . '"
                     class="dropdown-item btn btn-sm btn-dropdown-icon" data-toggle="tooltip"
                     title="BOM Generate">
                     <i class="las la-file-invoice icon-action"></i>
-    
+
                     </a>';
-                
-                
+
+
                 $return .= '<a href="' . url('merch/orders/' . $data->order_id.'?view_type=view') . '"class="dropdown-item btn btn-sm btn-dropdown-icon" data-toggle="tooltip"
                     title="View Order">
                     <i class="las la-eye icon-action"></i></a>';
-                
+
+                $return .= '<a href="' . url('merch/orders/costingView/' . $data->order_id.'/view') . '"class="dropdown-item btn btn-sm btn-dropdown-icon" data-toggle="tooltip"
+                    title="Costing View">
+                    <i class="las la-eye icon-action"></i></a>';
+
                 if (auth()->user()->hasRole('Super Admin')) {
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
                     <center>
@@ -1008,6 +1013,125 @@ class OrderController extends Controller
 
         }
 
+    }
+
+    public function costingView($id,$view_type)
+    {
+        try {
+            $order = OrderEntry::orderInfoWithStyle($id);
+            $order->style->prd_type_name=product_type_by_id()[(int)$order->style->prd_type_id]->prd_type_name??null;
+
+            $order->wash_name=DB::table('mr_stl_wash_type as a')
+            ->leftjoin('mr_wash_type as b', 'a.mr_wash_type_id','b.id')
+            ->where('a.mr_style_stl_id', $order->style->stl_id)
+            ->select('b.wash_name')
+            ->get()??null;
+            $pagesize = '';
+
+            // bom and costing information;
+            $poBomNCosting = DB::table("mr_order_bom_costing_booking")
+                ->where('order_id', $id)
+                ->get();
+            $materialCategory = collect(item_category_by_id());
+            $catItem = collect(item_by_id());
+            $supplier = collect(supplier_by_id());
+            $article = collect(article_by_id());
+            $materialColor = collect(material_color_by_id());
+
+            if ($poBomNCosting != null) {
+                $poBomNCosting = $poBomNCosting->map(function ($item) use ($materialCategory, $catItem, $supplier, $article, $materialColor) {
+                    $q = collect($item)->toArray();
+                    $q['mcat_id'] = $materialCategory[$q['mr_material_category_mcat_id']]->mcat_id ?? '0';
+                    $q['mcat_name'] = $materialCategory[$q['mr_material_category_mcat_id']]->mcat_name ?? '';
+
+                    $q['item_name'] = $catItem[$q['mr_cat_item_id']]->item_name ?? '';
+                    $q['item_code'] = $catItem[$q['mr_cat_item_id']]->item_code ?? '';
+                    $q['dependent_on'] = $catItem[$q['mr_cat_item_id']]->dependent_on ?? '';
+                    $q['mr_material_sub_cat_id'] = $catItem[$q['mr_cat_item_id']]->mr_material_sub_cat_id ?? '';
+                    $q['description'] = $catItem[$q['mr_cat_item_id']]->description ?? '';
+                    $q['tab_index'] = $catItem[$q['mr_cat_item_id']]->tab_index ?? '';
+
+                    $q['sup_id'] = $supplier[$q['mr_supplier_sup_id']]->sup_id ?? '';
+                    $q['cnt_id'] = $supplier[$q['mr_supplier_sup_id']]->cnt_id ?? '';
+                    $q['sup_name'] = $supplier[$q['mr_supplier_sup_id']]->sup_name ?? '';
+                    $q['sup_address'] = $supplier[$q['mr_supplier_sup_id']]->sup_address ?? '';
+                    $q['sup_type'] = $supplier[$q['mr_supplier_sup_id']]->sup_type ?? '';
+                    $q['status'] = $supplier[$q['mr_supplier_sup_id']]->status ?? '';
+                    $q['unit_id'] = $supplier[$q['mr_supplier_sup_id']]->unit_id ?? '';
+
+                    $q['art_name'] = $article[$q['mr_article_id']]->art_name ?? '';
+                    $q['composition'] = $article[$q['mr_article_id']]->composition ?? '';
+                    $q['construction'] = $article[$q['mr_article_id']]->construction ?? '';
+
+                    $q['clr_name'] = $materialColor[$q['clr_id']]->clr_name ?? '';
+                    $q['clr_code'] = $materialColor[$q['clr_id']]->clr_code ?? '';
+                    $q['clr_description'] = $materialColor[$q['clr_id']]->clr_description ?? '';
+
+                    return $q;
+                });
+            }
+            $orderBomCost = collect($poBomNCosting)->groupBy('mcat_name', true);
+
+            $poCatMcatFabs = $poBomNCosting->where('mr_material_category_mcat_id', 1);
+            $poCatMcatSwings = $poBomNCosting->where('mr_material_category_mcat_id', 2);
+            $poCatMcatFinishing = $poBomNCosting->where('mr_material_category_mcat_id', 3);
+
+            $special_operations = DB::table("mr_order_operation_n_cost AS oc")
+                ->leftJoin("mr_operation AS o", "oc.mr_operation_opr_id", "=", "o.opr_id")
+                ->where("oc.mr_order_entry_order_id", $id)
+                ->where("oc.opr_type", 2)
+                ->get();
+
+            $other_cost = DB::table("mr_order_bom_other_costing")
+                ->where('mr_order_entry_order_id', $id)
+                ->first();
+            $styleImages = DB::table('mr_style_image')->where('mr_stl_id', $order->mr_style_stl_id)->get();
+
+            if ($view_type == 'search' || $view_type == 'view') {
+                return view('merch.order.costing_view', compact(
+                    'order',
+                    'pagesize',
+                    'poCatMcatFabs',
+                    'poCatMcatSwings',
+                    'poCatMcatFinishing',
+                    'special_operations',
+                    'other_cost',
+                    'styleImages',
+                    'orderBomCost'
+                ));
+            }elseif($view_type == 'pdf'){
+                $data['order'] = $order;
+                $data['pagesize'] =$pagesize;
+                $data['poCatMcatFabs'] =$poCatMcatFabs;
+                $data['poCatMcatSwings'] =$poCatMcatSwings;
+                $data['poCatMcatFinishing'] =$poCatMcatFinishing;
+                $data['special_operations'] =$special_operations;
+                $data['other_cost'] =$other_cost;
+                $data['styleImages'] =$styleImages;
+                $data['orderBomCost'] =$orderBomCost;
+                $pdf = PDF::loadView('merch.order.order_costing_pdf', $data);
+                return $pdf->download('order_costing.pdf');
+
+            }else {
+
+                return view('merch.order.show', compact(
+                    'order',
+                    'pagesize',
+
+                    'poCatMcatFabs',
+                    'poCatMcatSwings',
+                    'poCatMcatFinishing',
+                    'special_operations',
+                    'other_cost'
+                ));
+            }
+
+        } catch (\Exception $e) {
+
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return 'error';
+        }
     }
 
 }

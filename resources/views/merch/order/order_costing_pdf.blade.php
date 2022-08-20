@@ -1,4 +1,18 @@
-<link rel="stylesheet" href="{{asset('assets/css/bootstrap-5-2-0.css')}}" media="screen, print">
+{{-- <link rel="stylesheet" href="{{asset('assets/css/bootstrap-5-2-0.css')}}" media="screen, print"> --}}
+ <!-- Styles -->
+<link href="{{ asset('css/app.css') }}" rel="stylesheet" media='screen,print'>
+<link rel="stylesheet" href="{{ asset('assets/css/all.css') }}" media='screen,print'>
+@stack('css')
+{{-- Custom CSS --}}
+<link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" media='screen,print'>
+{{-- merchandising css --}}
+<link rel="stylesheet" href="{{ asset('assets/css/merchandising-custom.css') }}" media='screen,print'>
+<!-- Responsive CSS -->
+<link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
+<link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
+
+
+
 <style type="text/css">
     tr,td,th {
         font-size: 10px !important;

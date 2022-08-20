@@ -365,16 +365,6 @@
 
 
 <!-- end ud -->
-
-
-
-
-
-
-
-
-
-
     <!--New Modal End -->
     <div
       class="modal"
@@ -400,9 +390,6 @@
               class="modal-title right-modal-title text-center"
               id="modal-title-right-group"
             ></h5>
-     
-
-         
           </div>
           <div class="modal-body">
             <div
@@ -423,20 +410,12 @@
                     <th style="vertical-align: middle" width="10%">Item</th>
                     <th style="vertical-align: middle" width="10%">Supplier</th>
                     <th style="vertical-align: middle" width="10%">Pi Qty</th>
-                    <th style="vertical-align: middle" width="10%">
-                      Unit Price
-                    </th>
+                    <th style="vertical-align: middle" width="10%">Unit Price</th>
                     <th style="vertical-align: middle" width="10%">UOM</th>
                     <th style="vertical-align: middle" width="10%">Value</th>
-                    <th style="vertical-align: middle" width="10%">
-                      Garment Qty
-                    </th>
-                    <th style="vertical-align: middle" width="10%">
-                      Delivery Date
-                    </th>
-                    <th style="vertical-align: middle" width="2%">
-                      &nbsp; &nbsp;
-                    </th>
+                    <th style="vertical-align: middle" width="10%">Garment Qty</th>
+                    <th style="vertical-align: middle" width="10%">Delivery date</th>
+                    <th style="vertical-align: middle" width="2%"> &nbsp; &nbsp;</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -511,18 +490,18 @@ export default {
   data() {
     return {
       fields: {
-        file_id: "",
-        file_no: "",
-        ud_id: "",
-        ud_no: "",
-        remarks: "",
-        ud_date: "",
-        ud_amend_id: "",
-        ud_amend_no: "",
-        ud_amend_qty: 0,
-        items: [],
-        isAmend: "",
-      },
+            file_id: "",
+            file_no: "",
+            ud_id: "",
+            ud_no: "",
+            remarks: "",
+            ud_date: "",
+            ud_amend_id: "",
+            ud_amend_no: "",
+            ud_amend_qty: 0,
+            items: [],
+            isAmend: "",
+               },
       amend_no:"",
       checkedItems: [],
       piData: [],
@@ -553,7 +532,6 @@ export default {
   computed: {},
 
   methods: {
-
      printFunction() {
             var base_url = window.location.origin;
             console.log(base_url + "/assets/css/your.css");
@@ -563,7 +541,6 @@ export default {
                     base_url + "/assets/css/print/store/requisitionview.css",
                 ],
             });
-
             print.render(document.getElementById("printArea"));
         },
         printFunctionUd() {
@@ -575,7 +552,6 @@ export default {
                     base_url + "/assets/css/print/store/requisitionview.css",
                 ],
             });
-
             print.render(document.getElementById("printAreaud"));
         },
    
@@ -605,13 +581,11 @@ export default {
           try {
           axios
             .post("/commercial/import/ud/amendment", this.fields)
-
             .then((response) => {
               if (response.data.type === "success") {
                 this.fields.items = [];
                 this.amendMentData = response.data.updated_data;
               }
-
               $.notify(response.data.message, response.data.type);
             });
         } catch (e) {

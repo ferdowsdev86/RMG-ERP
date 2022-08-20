@@ -52,7 +52,7 @@
             </div>
             <div class="panel-body">
                 <div class="row">
-                    <div class="col-sm-3">
+                    <div class="col">
                         <div class="form-group has-required has-float-label">
                             <v-select
                                 class="select-data"
@@ -66,36 +66,67 @@
                             <label for="file">File</label>
                         </div>
                     </div>
-                    <div class="col-sm-3">
+                    <div class="col">
                         <div class="form-group has-required has-float-label">
                             <v-select
                                 class="select-data"
-                                v-model="inputField.supplier_bank"
-                                :options="resultData.bank"
-                                label="bank_name"
-                                :reduce="(bank_name) => bank_name.id"
-                                placeholder="Choose Bank..."
-                            ></v-select>
-
-                            <label for="country"> Buyer Bank </label>
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <div class="form-group has-required has-float-label">
-                            <v-select
-                                class="select-data"
+                                id="buyer_bank"
                                 v-model="inputField.buyer_bank"
                                 :options="resultData.bank"
                                 label="bank_name"
                                 :reduce="(bank_name) => bank_name.id"
                                 placeholder="Choose Bank..."
+                                @input="bankToBranch(inputField.buyer_bank,1)"
                             ></v-select>
-                            <label for="country">Lean Bank</label>
+                            <label for="buyer_bank"> Buyer Bank </label>
                         </div>
                     </div>
-                    <div class="col-sm-3">
+                       <div class="col">
+                        <div class="form-group has-float-label">
+                            <v-select
+                                class="select-data"
+                                 id="buyer_bank_branch_id"
+                                v-model="inputField.buyer_bank_branch_id"
+                                :options="buyer_bank_branch_id"
+                                label="branch_name"
+                                :reduce="(branch_name) => branch_name.id"
+                                
+                            ></v-select>
+
+                            <label for="buyer_bank_branch_id">Buyer Bank Branch</label>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group has-required has-float-label">
+                            <v-select
+                                class="select-data"
+                                id="supplier_bank"
+                                v-model="inputField.supplier_bank"
+                                :options="resultData.bank"
+                                 label="bank_name"
+                                :reduce="(bank_name) => bank_name.id"
+                                placeholder="Choose Bank..."
+                                 @input="bankToBranch(inputField.supplier_bank,2)"
+                            ></v-select>
+                            <label for="supplier_bank">Lean Bank</label>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group has-float-label">
+                            <v-select
+                                class="select-data"
+                                id="lc_bank_branch_id"
+                                v-model="inputField.lc_bank_branch_id"
+                                :options="lc_bank_branch_id"
+                                label="branch_name"
+                                :reduce="(branch_name) => branch_name.id"
+                            ></v-select>
+                            <label for="lc_bank_branch_id">Lean Bank Branch</label>
+                        </div>
+                    </div>
+                    <div class="col">
                         <div class="row">
-                            <div class="col-6">
+                            <div class="col-5">
                                 <div
                                     class="form-group  has-float-label"
                                 >
@@ -110,7 +141,7 @@
                                     <label for="country">Value</label>
                                 </div>
                             </div>
-                            <div class="col-6">
+                            <div class="col-7">
                                 <div
                                     class="form-group  has-float-label"
                                 >
@@ -162,9 +193,13 @@ export default {
                 file: null,
                 buyer_bank: null,
                 supplier_bank: null,
+                buyer_bank_branch_id:null,
+                lc_bank_branch_id:null,
                 value: null,
                 currency: null,
             },
+            lc_bank_branch_id:[],
+            buyer_bank_branch_id:[],
         };
     },
 
@@ -172,21 +207,52 @@ export default {
 
     mounted() {
         this.inputField.file = this.resultData.sales.file_no_id;
-        this.inputField.supplier_bank = this.resultData.sales.btb_bank_id
-            ? this.resultData.sales.btb_bank_id
+
+        this.inputField.buyer_bank = this.resultData.sales.btb_bank_id
+            ? parseInt(this.resultData.sales.btb_bank_id)
             : null;
-        this.inputField.buyer_bank = this.resultData.sales.lc_open_bank_id
-            ? this.resultData.sales.lc_open_bank_id
+        this.inputField.buyer_bank_branch_id = this.resultData.sales.buyer_bank_branch_id
+            ? parseInt(this.resultData.sales.buyer_bank_branch_id)
             : null;
+       
+        this.inputField.supplier_bank = this.resultData.sales.lc_open_bank_id
+            ? parseInt(this.resultData.sales.lc_open_bank_id)
+            : null;
+        this.inputField.lc_bank_branch_id = this.resultData.sales.lc_bank_branch_id
+            ? parseInt(this.resultData.sales.lc_bank_branch_id)
+            : null;
+
+
+
         this.inputField.value = this.resultData.sales.initial_value;
         this.inputField.currency = this.resultData.sales.currency_id? parseInt(this.resultData.sales.currency_id):'';
     },
     created() {
         this.resultData = this.data;
+        this.buyer_bank_branch_id = this.data.branch;
+        this.lc_bank_branch_id = this.data.branch;
         this.inputField.id = this.resultData.sales.id;
+        
     },
     computed: {},
     methods: {
+
+    bankToBranch(data,condition){
+ axios.get('/commercial/export/sales_contract/branch/'+data)
+            .then((response) => {
+
+                  if(condition==1){
+                 this.buyer_bank_branch_id=response.data;
+                 this.inputField.buyer_bank_branch_id=null;
+                  }else{
+                 this.lc_bank_branch_id=response.data;
+                 this.inputField.lc_bank_branch_id=null;
+                  }
+            })
+            .catch((error) => {
+                console.log(error);
+            });
+                },
         save() {
             try {
                 axios

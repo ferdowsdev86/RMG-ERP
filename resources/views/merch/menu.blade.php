@@ -215,6 +215,12 @@
                                 PI</a>
                         </li>
                     @endif
+                    @if($user->can('Manual PI') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'style' && $segment3=='style_new') active @endif">
+                            <a href="{{url('merch/manual-pi')}}"><i class="las la-folder-plus"></i> Manual
+                                PI</a>
+                        </li>
+                    @endif
                     @if($user->can('PI List') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'style' && $segment3=='style_list') active @endif">
                             <a href="{{url('merch/proforma_invoice')}}"><i class="las la-list-ol"></i> PI List</a>
@@ -468,6 +474,12 @@
                         <li class="@if($segment2 == 'setup' && $segment3=='approval') active @endif">
                             <a href="{{ url('merch/setup/approval') }}"><i class="las la-folder-plus"></i> Approval
                                 Hierarchy</a>
+                        </li>
+                    @endif
+
+                    @if($user->can('Tex Count') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='tex_count') active @endif">
+                            <a href="{{ url('merch/setup/tex_count') }}"><i class="las la-folder-plus"></i> Tex Count</a>
                         </li>
                     @endif
 

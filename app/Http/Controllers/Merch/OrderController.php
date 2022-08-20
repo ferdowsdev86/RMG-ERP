@@ -26,7 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Response;
 use Yajra\DataTables\DataTables;
-use PDF;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class OrderController extends Controller
 {
@@ -1145,7 +1145,7 @@ class OrderController extends Controller
                 $data['other_cost'] =$other_cost;
                 $data['styleImages'] =$styleImages;
                 $data['orderBomCost'] =$orderBomCost;
-                $pdf = PDF::loadView('merch.order.order_costing_pdf', $data);
+                $pdf = Pdf::loadView('merch.order.order_costing_pdf', $data);
                 return $pdf->download('order_costing.pdf');
 
             }else {

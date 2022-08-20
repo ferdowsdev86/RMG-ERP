@@ -1026,13 +1026,41 @@ class OrderController extends Controller
             ->where('a.mr_style_stl_id', $order->style->stl_id)
             ->select('b.wash_name')
             ->get()??null;
-            $order->prepared_by = DB::table('users')
+            $user_information=DB::table('users')
             ->leftJoin('hr_as_basic_info', 'users.associate_id', '=', 'hr_as_basic_info.associate_id')
             ->leftJoin('hr_designation', 'hr_as_basic_info.as_designation_id', '=', 'hr_designation.hr_designation_id')
             ->leftJoin('hr_department', 'hr_as_basic_info.as_department_id', '=', 'hr_department.hr_department_id')
-            ->select('users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name')
-            ->where('users.id', $order->created_by)
+            ->select('users.id as user_id', 'users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name')->get();
+            $order->prepared_by = $user_information
+            ->where('user_id', $order->created_by)
             ->first();
+            if($order->costing_status==1){
+                $approval_history=DB::table('mr_common_approval')->where('approval_name','order_costing')->where('subject_id',$id)->get();
+                if(count($approval_history)==0){
+                    if(isset($order->updated_by)){
+                        $order->checked_by = $user_information
+                        ->where('user_id', $order->updated_by)
+                        ->first();
+                        $order->approved_by = $user_information
+                        ->where('user_id', $order->updated_by)
+                        ->first();
+                    }else{
+                        $order->checked_by = $user_information
+                        ->where('user_id', $order->created_by)
+                        ->first();
+                        $order->approved_by = $user_information
+                        ->where('user_id', $order->created_by)
+                        ->first();
+                    }
+                }else{
+                    $order->checked_by = $user_information
+                    ->where('user_id', $approval_history->first()->causer_id)
+                    ->first();
+                    $order->approved_by = $user_information
+                    ->where('user_id', $approval_history->last()->causer_id)
+                    ->first();
+                }
+            }
 
             $pagesize = '';
 

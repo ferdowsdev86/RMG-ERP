@@ -716,7 +716,8 @@
 
 
 
-                                                                        <td>{{ $poCatMcat['extra_percent'] != 0 ? ($poCatMcat['consumption'] * $poCatMcat['extra_percent']) / 100 + $poCatMcat['consumption'] : 0 }}
+                                                                        <td>
+                                                                            {{$poCatMcat['consumption']}}
                                                                         </td>
                                                                         <td width="80"> {{ $poCatMcat['uom'] }}</td>
 
@@ -764,7 +765,7 @@
 
 
 
-                                                                    <td>{{ $poCatMcat['extra_percent'] != 0 ? ($poCatMcat['consumption'] * $poCatMcat['extra_percent']) / 100 + $poCatMcat['consumption'] : 0 }}
+                                                                    <td>{{ $poCatMcat['consumption']}}
                                                                     </td>
                                                                     <td width="80">
                                                                         {{ $poCatMcat['uom'] }}</td>
@@ -812,7 +813,7 @@
                                                                 </td>
 
 
-                                                                <td>{{ $poCatMcat['extra_percent'] != 0 ? ($poCatMcat['consumption'] * $poCatMcat['extra_percent']) / 100 + $poCatMcat['consumption'] : 0 }}
+                                                                <td>{{ $poCatMcat['consumption']}}
                                                                 </td>
                                                                 <td width="80">{{ $poCatMcat['uom'] }}</td>
 

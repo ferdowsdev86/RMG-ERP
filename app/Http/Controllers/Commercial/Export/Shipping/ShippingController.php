@@ -83,6 +83,48 @@ class ShippingController extends Controller
         }
     }
 
+        /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function view($id)
+    {
+        try {
+            $data=[];
+            $data['value'] = DB::table('mbmcomm.export_master')
+            ->where('id', $id)
+            ->first();
+
+            $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')
+            ->get();
+
+            $data['feederVessel']= DB::table('mbmcomm.setup_vessel_name')
+            ->where('id',$data['value']->feeder_vessel_id)
+            ->first();
+
+            $data['motherVessel']= DB::table('mbmcomm.setup_vessel_name')
+            ->where('id',$data['value']->mother_vessel_id)
+            ->first();
+
+            $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')
+            ->where('id',$data['value']->shipping_company_id)
+            ->first();
+           
+            $data['type'] = 'success';
+            $data['hub']= DB::table('mbmcomm.setup_export_hub_name')
+            ->where('id',$data['value']->hub_id)
+            ->first();
+            $data['container'] = DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->select('container_no as container_number', 'size as container_size', 'container_sl', 'qty as container_qty')->get();
+            return $data;
+        } catch (\Exception $e) {
+            $data['message'][]= $e->getMessage();
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+
     /**
      * Update the specified resource in storage.
      *

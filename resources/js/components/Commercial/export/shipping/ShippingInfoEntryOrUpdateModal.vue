@@ -77,23 +77,10 @@
                                             aria-controls="feeder_vessel"
                                             aria-selected="true"
                                         >
-                                            Feeder Vessel
+                                           Vessel
                                         </button>
                                     </li>
-                                    <li class="nav-item" role="presentation">
-                                        <button
-                                            class="nav-link"
-                                            id="mother_vessel-tab"
-                                            data-toggle="tab"
-                                            data-target="#mother_vessel"
-                                            type="button"
-                                            role="tab"
-                                            aria-controls="mother_vessel"
-                                            aria-selected="false"
-                                        >
-                                            Mother Vessel
-                                        </button>
-                                    </li>
+                                 
                                     <li class="nav-item" role="presentation">
                                         <button
                                             class="nav-link"
@@ -117,6 +104,14 @@
                                         role="tabpanel"
                                         aria-labelledby="feeder_vessel-tab"
                                     >
+
+                                      <div class="row">
+											<div class="col-12">
+												<h3 class="border-left-heading">
+													Feeder Vessel:
+												</h3>
+											</div>
+									   </div>
                                         <div class="row">
                                             <div class="col-3">
                                                 <div
@@ -398,6 +393,107 @@
                                             </div>
                                         </div>
 
+									   <div class="row">
+											<div class="col-12">
+												<h3 class="border-left-heading">
+													Mother Vessel:
+												</h3>
+											</div>
+									   </div>
+											
+                                        <div class="row">
+                                            <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <v-select
+                                                        class="select-data"
+                                                        v-model="inputField.hub"
+                                                        :options="
+                                                            resultData.hub
+                                                        "
+                                                        label="hub_name"
+                                                        :reduce="
+                                                            (hub_name) =>
+                                                                hub_name.id
+                                                        "
+                                                        placeholder="Choose Hub..."
+                                                    ></v-select>
+
+                                                    <label for="hub">Hub</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <v-select
+                                                        class="select-data"
+                                                        v-model="
+                                                            inputField.mother_vessel
+                                                        "
+                                                        :options="
+                                                            resultData.vesselList
+                                                        "
+                                                        label="vessel_name"
+                                                        :reduce="
+                                                            (vessel_name) =>
+                                                                vessel_name.id
+                                                        "
+                                                        placeholder="Choose Mother Vessel..."
+                                                    ></v-select>
+
+                                                    <label for="mother_vessel"
+                                                        >Mother Vessel</label
+                                                    >
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="etd_hub"
+                                                        v-model="
+                                                            inputField.etd_hub
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="etd_hub"
+                                                        >Etd. Hub</label
+                                                    >
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="eta_dest"
+                                                        v-model="
+                                                            inputField.eta_dest
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="eta_dest"
+                                                        >Eta. Dest.</label
+                                                    >
+                                                </div>
+                                            </div>
+                                        </div>
+
+									  <div class="row">
+											<div class="col-12">
+												<h3 class="border-left-heading">
+													Container :
+												</h3>
+											</div>
+									   </div>
+
                                         <div
                                             class="row table-responsive mt-1"
                                             style="
@@ -515,99 +611,7 @@
                                         </div>
                                     </div>
                                     <!-- end feeder vessel -->
-                                    <!-- start mother vessel -->
-                                    <div
-                                        class="tab-pane fade"
-                                        id="mother_vessel"
-                                        role="tabpanel"
-                                        aria-labelledby="mother_vessel-tab"
-                                    >
-                                        <div class="row">
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <v-select
-                                                        class="select-data"
-                                                        v-model="inputField.hub"
-                                                        :options="
-                                                            resultData.hub
-                                                        "
-                                                        label="hub_name"
-                                                        :reduce="
-                                                            (hub_name) =>
-                                                                hub_name.id
-                                                        "
-                                                        placeholder="Choose Hub..."
-                                                    ></v-select>
-
-                                                    <label for="hub">Hub</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <v-select
-                                                        class="select-data"
-                                                        v-model="
-                                                            inputField.mother_vessel
-                                                        "
-                                                        :options="
-                                                            resultData.vesselList
-                                                        "
-                                                        label="vessel_name"
-                                                        :reduce="
-                                                            (vessel_name) =>
-                                                                vessel_name.id
-                                                        "
-                                                        placeholder="Choose Mother Vessel..."
-                                                    ></v-select>
-
-                                                    <label for="mother_vessel"
-                                                        >Mother Vessel</label
-                                                    >
-                                                </div>
-                                            </div>
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        id="etd_hub"
-                                                        v-model="
-                                                            inputField.etd_hub
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="etd_hub"
-                                                        >Etd. Hub</label
-                                                    >
-                                                </div>
-                                            </div>
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        id="eta_dest"
-                                                        v-model="
-                                                            inputField.eta_dest
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="eta_dest"
-                                                        >Eta. Dest.</label
-                                                    >
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- end mother vessel -->
+                               
                                     <!-- start export document vessel -->
                                     <div
                                         class="tab-pane fade"

@@ -548,7 +548,7 @@ class OrderController extends Controller
         // return $getUnit;
 
         $data = OrderEntry::getOrderListWithStyleResIdWise();
-        
+
         $orderPoQty = PurchaseOrder::orderWisePoQty();
 
         $orderIds = collect($data)->pluck('order_id');
@@ -1021,12 +1021,19 @@ class OrderController extends Controller
         try {
             $order = OrderEntry::orderInfoWithStyle($id);
             $order->style->prd_type_name=product_type_by_id()[(int)$order->style->prd_type_id]->prd_type_name??null;
-
             $order->wash_name=DB::table('mr_stl_wash_type as a')
             ->leftjoin('mr_wash_type as b', 'a.mr_wash_type_id','b.id')
             ->where('a.mr_style_stl_id', $order->style->stl_id)
             ->select('b.wash_name')
             ->get()??null;
+            $order->prepared_by = DB::table('users')
+            ->leftJoin('hr_as_basic_info', 'users.associate_id', '=', 'hr_as_basic_info.associate_id')
+            ->leftJoin('hr_designation', 'hr_as_basic_info.as_designation_id', '=', 'hr_designation.hr_designation_id')
+            ->leftJoin('hr_department', 'hr_as_basic_info.as_department_id', '=', 'hr_department.hr_department_id')
+            ->select('users.name as name', 'hr_designation.hr_designation_name as designation_name','hr_department.hr_department_name as department_name')
+            ->where('users.id', $order->created_by)
+            ->first();
+
             $pagesize = '';
 
             // bom and costing information;

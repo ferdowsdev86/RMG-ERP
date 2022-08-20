@@ -53467,7 +53467,7 @@ __webpack_require__.r(__webpack_exports__);
       var len = parseInt(tex1.length);
       var cons = parseFloat(tex1.unit_consumption);
       var gQty = this.color.qty;
-      this.texCo.req_qty = Math.ceil(gQty * len / cons);
+      this.texCo.req_qty = Math.ceil(gQty * cons / len);
     }
   }
 });

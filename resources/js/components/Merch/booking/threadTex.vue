@@ -39,7 +39,7 @@
                 let len = parseInt(tex1.length);
                 let cons = parseFloat(tex1.unit_consumption);
                 let gQty = this.color.qty;
-                this.texCo.req_qty = Math.ceil((gQty * len) / cons);
+                this.texCo.req_qty = Math.ceil((gQty * cons) / len);
             },
             
         },

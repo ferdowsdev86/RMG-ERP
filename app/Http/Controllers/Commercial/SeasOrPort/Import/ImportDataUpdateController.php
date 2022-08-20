@@ -67,7 +67,6 @@ class ImportDataUpdateController extends Controller
 
   public function viewInfo($id)
   {
-
     try {
         $data=[];
 

@@ -8,6 +8,7 @@
                                     Consignment on High Seas :
                                 </h3>
                     </div>
+                    
 
                    	<div class="col-12">
                           <div class="table-responsive">
@@ -26,9 +27,9 @@
                                         </tr>
                                             <tr>
                                             <th >Feeder Vessel</th>
-                                            <td >{{inputField.feeder_vessel.vessel_name}}</td>
+                                            <td >{{inputField.feeder_vessel.vessel_name!=null?inputField.feeder_vessel.vessel_name:""}}</td>
                                             <th >Mother Vessel</th>
-                                            <td >{{inputField.mother_vessel.vessel_name}}</td>
+                                            <td >{{inputField.mother_vessel.vessel_name!=null?inputField.mother_vessel.vessel_name:""}}</td>
                                             <th >LC No</th>
                                             <td >{{inputField.lc}}</td>
                                             <th >Port of Loading</th>
@@ -153,9 +154,9 @@
                                     </tbody>
                                 </table>
 
- </div>
-  </div>
-            <div class="row" v-if="inputField.vsl_berth">
+                                </div>
+                                </div>
+                   <div class="row" v-if="inputField.vsl_berth">
                 	<div class="col-12">
                                 <h3 class="border-left-heading">
                                     Consignment on Port :
@@ -175,7 +176,6 @@
                                             <td >{{inputField.eta_ctg}}</td>
                                             <th >Document Submission To Bank</th>
                                             <td >{{inputField.doc_sub_date}}</td>
-                                            
                                         </tr>
                                             <tr>
                                             <th >LC No</th>
@@ -227,20 +227,11 @@
                                             <td >{{inputField.loading_port.port_name}}</td>
                                           
                                         </tr>
-                                        
                                     </tbody>
-                                                    </table>
-                                                </div>
-                                
-                    </div>
-
-              
-          
-             
-            
-            </div>
-           
-      
+                                    </table>
+                                    </div>
+                                    </div>
+                                </div>
         </div>
         <v-app> </v-app>
     </div>
@@ -375,9 +366,6 @@ export default {
         this.Accessories_field = this.portData.acc_item;
         this.inputField.doc_recv_date =
         this.portData.import_master.doc_recv_date;
-
-
-
     },
     computed: {},
     methods: {

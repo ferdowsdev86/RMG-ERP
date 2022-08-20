@@ -16,3 +16,4 @@ Vue.component('pi-create', require('./../components/Merch/pi/Create.vue').defaul
 
 Vue.component('transfer-shipment-schedule', require('./../components/Merch/transfer-shipment-schedule/Index.vue').default);
 Vue.component('buyer-notify-contact', require('./../components/Merch/setup/BuyerNotifyContacts.vue').default);
+Vue.component('tex-count', require('./../components/Merch/setup/TexCount.vue').default);

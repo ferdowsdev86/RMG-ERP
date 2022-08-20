@@ -565,6 +565,8 @@ export default {
 
                 axios.patch('/merch/setup/buyer_notify_contact/'+this.fieldsEdit.id, this.fieldsEdit)
                      .then(response => {
+                         if(response.data.status === true)
+                          {
                             var k = this.fieldsEdit.index;
                             console.log(response.data.value);
                             this.filteredData[k].notify_party = response.data.value.notify_party;
@@ -582,7 +584,7 @@ export default {
                                 contact_no:'',
                                 address:''
                                             };
-
+                            }
                        this.dialogEdit= false;
                        $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                     })

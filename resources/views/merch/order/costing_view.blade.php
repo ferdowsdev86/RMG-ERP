@@ -508,9 +508,13 @@
                     </li>
                     <li class="active">Order Information</li>
                     <li class="top-nav-btn">
-                        <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
+                       <!-- <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
                             style="border-radius: 5px;"><span class="glyphicon glyphicon-print" aria-hidden="true"></span>
                            <i class="fa fa-print"></i> Print
+                        </button> -->
+                        <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printOrderCosting()"
+                            style="border-radius: 5px;"><span class="glyphicon glyphicon-print" aria-hidden="true"></span>
+                           <i class="fa fa-print"></i>
                         </button>
                         &nbsp;
                         <a class="btn btn-sm btn-info hidden-print" href="/merch/order/costingSingleview/{{ $order->order_id }}?export=excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download" style="border-radius: 5px; font-size: 14px; margin-right: 5px;">
@@ -1043,6 +1047,49 @@
             </div> <!--/* page-content */ -->
         </div> <!-- /* main-content-inner */  -->
     </div> <!-- /* main-content */ -->
+    @push('js')
+
+        <script>
+            function printOrderCosting(){
+                var mywindow = window.open('', 'PRINT', 'height=600,width=1000');
+                var base_url = window.location.origin;
+                var css = "";
+                var bootstrap = base_url+"/assets/css/bootstrap-5-2-0.css";
+                var myStylesLocation = base_url+"/assets/css/order_costing_view_print.css";
+
+                $.ajax({
+                    url: bootstrap,
+                    type: "POST",
+                    async: false
+                }).done(function(data){
+                    css += data;
+                })
+
+                $.ajax({
+                    url: myStylesLocation,
+                    type: "POST",
+                    async: false
+                }).done(function(data){
+                    css += data;
+                })
+                mywindow.document.write('<html><title>costing view</title>');
+                mywindow.document.write('<style type="text/css">'+css+'</style>');
+                mywindow.document.write('<body>');
+                mywindow.document.write(document.getElementById('printMe').innerHTML);
+                mywindow.document.write('</body></html>');
+                mywindow.document.close(); // necessary for IE >= 10
+                mywindow.focus(); // necessary for IE >= 10*/
+                setTimeout(function() {
+                    mywindow.print();
+                    mywindow.close();
+                }, 250);
+
+                return true;
+
+            }
+        </script>
+    @endpush
 @endsection
+
 
 

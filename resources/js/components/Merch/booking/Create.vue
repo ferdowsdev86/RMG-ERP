@@ -226,7 +226,7 @@
                                 <div class='row'>
                                     <div class='col-xs-12 col-sm-8 pr0'>
                                         <div class="form-group has-float-label mb-0">
-                                            <textarea v-model="inputs.remarks" id="remarks" class="form-control" rows="2"></textarea>
+                                            <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                             <label for="remarks">Remarks</label>
                                         </div>
                                     </div> 
@@ -266,30 +266,30 @@
                                         <tr class="text-center active">
                                             <!-- <th class="vertical-align">SL</th> -->
                                             <th class="vertical-align">Tex Name</th>
-                                            <th class="vertical-align">Tex Length</th>
+                                            <th class="vertical-align" width="100">Tex Length</th>
                                             <th class="vertical-align" width="140">Brand</th>
                                             <th class="vertical-align" width="80">Unit Consumption</th>
                                             <th class="vertical-align">UOM</th>
-                                            <th class="vertical-align">Cone Qty</th>
+                                            <th class="vertical-align" width="100">Cone Qty</th>
                                             <th width="100" class="vertical-align">Booking Qty</th>
                                         </tr>
                                         
                                     </thead>
                                     <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails">
                                         <template v-for="(d,ck) in orderDeta.orderPo">
-                                            <tr>
-                                                <td colspan="5">{{ d.color_name }}</td>
+                                            <tr class="active">
+                                                <td colspan="7">{{ d.color_name }}</td>
                                             </tr>
-                                            <template v-for="(tex, k) in texCount">
-                                                <threadTex :color="d" :texd="tex" :uom="singleBom.uom"></threadTex>
-                                                <!-- <tr>
+                                            <template v-for="(tex, k) in d.texCount">
+                                                <!-- <threadTex :color="d" :texd="tex" :uom="singleBom.uom"></threadTex> -->
+                                                <tr>
                                                     <td> {{ tex.tex_name }} </td>
                                                     <td> {{ tex.length }} </td>
                                                     <td> 
-                                                        <v-select v-model="tex.thread_brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand">
+                                                        <v-select v-model="tex.brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand">
                                                         </v-select> </td>
                                                     <td> 
-                                                        <input type="number" step="any" class="form-control cursor-pointer" v-model="tex.unit_consumption" @input="thradUnitConsumption(k, tex, d.qty)">
+                                                        <input type="number" step="any" class="form-control cursor-pointer" v-model="tex.unit_consumption" @input="thradUnitConsumption(tex, d.qty)">
                                                     </td>
                                                     <td>{{ singleBom.uom }}</td>
                                                     
@@ -297,7 +297,7 @@
                                                     <td> 
                                                         <input type="number" step="any" class="form-control cursor-pointer" v-model="tex.booking_qty">
                                                     </td>
-                                                </tr> -->
+                                                </tr>
                                             </template>
                                         </template>
                                         
@@ -487,7 +487,6 @@
 </template>
 <script>
     import moment from 'moment'
-    import threadTex from './threadTex.vue'
     // import Report from './Report';
     
     export default {
@@ -502,6 +501,7 @@
                     buyer_id: '',
                     supplier_id: '',
                     shipment_date: '',
+                    remarks: '',
                 },
                 inputs: {
                     total_booking_qty: 0,
@@ -509,7 +509,6 @@
                 },
                 getdata:[],
                 getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
-                texCount:[],
                 singleBom:{},
                 chooseItem: {},
                 searchValue:"",
@@ -518,9 +517,7 @@
             }
         },
         props:['attributes'],
-        components: {
-            threadTex,
-        },
+        
         computed:{
             orderList()
             {
@@ -610,7 +607,6 @@
                         console.log(response.data)
                         if(response.data.type === 'success'){
                             this.getdata = response.data.value;
-                            this.texCount = response.data.texCount;
                             $('.close').click();
                         }else{
                             $.notify(response.data.message, response.data.type);
@@ -680,12 +676,11 @@
                     console.log(error)
                 })
             },
-            thradUnitConsumption(k, tex, gQty){
-                let tex1 = this.texCount[k];
-                let len = parseInt(tex1.length);
-                let cons = parseFloat(tex1.unit_consumption);
-                console.log(len, cons, gQty)
-                this.texCount[k].req_qty = Math.ceil((gQty * len) / cons);
+            thradUnitConsumption(tex, gQty){
+                let len = parseInt(tex.length);
+                let cons = parseFloat(tex.unit_consumption);
+                tex.req_qty = Math.ceil((gQty * cons) / len);
+                tex.booking_qty = tex.req_qty;
             },
             seletedDetailsOk(){
                 $('.close').click();

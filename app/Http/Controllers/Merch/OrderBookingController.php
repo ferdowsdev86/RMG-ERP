@@ -75,6 +75,7 @@ class OrderBookingController extends Controller
                 'mr_supplier_sup_id' => $request->supplier_id,
                 'delivery_date' => $request->shipment_date,
                 'mr_team_id' => null,
+                'remarks' => $request->remarks,
                 'total_booking_qty' => $total_booking_qty,
                 'created_by' => auth()->user()->id,
             ]);
@@ -101,32 +102,49 @@ class OrderBookingController extends Controller
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
                         ]);
-                        if($bookingdetail['depends_on'] == '1'){
+                        if($bookingdetail['item_name'] == 'Thread'){
+                            foreach ($bookItemdetails['orderPo'] as $key => $po) {
+                                foreach ($po['texCount'] as $key => $value) {
+                                    DB::table('mr_booking_details')
+                                        ->insert([
+                                            'booking_id' => $id,
+                                            'po_id' => $po['po_id'],
+                                            'crl_id' => $po['clr_id'],
+                                            'unit_consumption' => $value['unit_consumption'],
+                                            'tex_id' => $value['id'],
+                                            'brand' => $value['brand'],
+                                            'qty' => $value['booking_qty'],
+                                        ]);
+                                }
+                                    
+                            }
+                        }else if($bookingdetail['depends_on'] == '1'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 DB::table('mr_booking_details')
                                     ->insert([
                                         'booking_id' => $id,
+                                        'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
                                         'qty' => $po['req_qty'],
                                     ]);
                             }
-                        }
-                        if($bookingdetail['depends_on'] == '2'){
+                        }else if($bookingdetail['depends_on'] == '2'){
                             foreach ($bookItemdetails['poSize'] as $key => $po) {
                                 DB::table('mr_booking_details')
                                     ->insert([
                                         'booking_id' => $id,
+                                        'po_id' => $po['po_id'],
                                         'size_id' => $po['mr_product_size_id'],
                                         'qty' => $po['req_qty'],
                                     ]);
                             }
-                        }
-                        if($bookingdetail['depends_on'] == '3'){
+                        }else if($bookingdetail['depends_on'] == '3'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 foreach ($bookItemdetails['poSize'] as $key => $value) {
                                     DB::table('mr_booking_details')
                                         ->insert([
                                             'booking_id' => $id,
+                                            'po_id' => $po['po_id'],
                                             'crl_id' => $po['clr_id'],
                                             'size_id' => $value['mr_product_size_id'],
                                             'qty' => $value['req_qty'],
@@ -215,15 +233,8 @@ class OrderBookingController extends Controller
     {
         $data['type'] = 'success';
         try {
-            $d = $request->all();
-            $supId = $d[0]['mr_supplier_sup_id'];
-            $texCount = DB::table('mr_tex_count')
-            ->select('id', 'supplier_id', 'tex_name', 'length', 'price', DB::raw("'' as unit_consumption"))
-            ->where('supplier_id', $supId)
-            ->get();
             $bookItems = $this->selectedOrdItemBook($request);
             $data['value'] = $bookItems;
-            $data['texCount'] = $texCount;
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -250,12 +261,15 @@ class OrderBookingController extends Controller
             ->get();
             // ->groupBy('po_id', true);
 
-        
+        $getTexCount = DB::table('mr_tex_count')
+            ->select('id', 'supplier_id', 'tex_name', 'length', 'price', DB::raw("'' as brand"), DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"))
+            ->get()
+            ->groupBy('supplier_id', true);
         $itemDetails = json_decode(json_encode($request->all()), FALSE);
         $itemDetails = collect($itemDetails)->sortBy('category_name');
         // dd(collect($itemDetails)->groupBy('item_group', true));
         $data = collect($itemDetails)->groupBy('item_group', true)
-            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor){
+            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount){
                 $b = (object)[];
                 $x = array_values($s->toArray());
                 $b = clone $x[0];
@@ -271,7 +285,7 @@ class OrderBookingController extends Controller
                 
                 unset($b->item_group);
                 // $b->details = $s;
-                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor){
+                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount){
                     $bd_data = (object)[];
                     $rowspan = 1;
                     $bd->booking_qty = $bd->precost_req_qty;
@@ -284,7 +298,7 @@ class OrderBookingController extends Controller
                                 return $op;
                             });
                             $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
-                                ->map(function ($cn, $ck)use($bd){
+                                ->map(function ($cn, $ck)use($bd, $getTexCount){
                                     $cs = (object)[];
                                     $cns = array_values($cn->toArray());
                                     $cs->color_name = $ck;
@@ -296,6 +310,9 @@ class OrderBookingController extends Controller
                                     $cs->qty = collect($cn)->sum('po_qty');
                                     $cs->req_qty = number_format((float)$cs->qty * $bd->unit_consumption, 4, '.', '');
                                     $cs->booking_qty = $cs->req_qty;
+                                    if($bd->item_name == 'Thread'){
+                                        $cs->texCount = $getTexCount[$bd->mr_supplier_sup_id];
+                                    }
                                     return $cs;
                                 })->sortBy('size_name')->values();
                             // $rowspan = $bd_data->orderPo != null ?count($bd_data->orderPo):1;

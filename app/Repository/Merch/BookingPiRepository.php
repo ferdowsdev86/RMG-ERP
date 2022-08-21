@@ -87,7 +87,7 @@ class BookingPiRepository
         ->where('o.mr_buyer_b_id', $input['buyer_id'])
         ->where('c.mr_supplier_sup_id', $input['supplier_id'])
         ->where('c.booking_status','<>', 1)
-        ->groupBy('c.order_id', 'c.mr_material_category_mcat_id')
+        ->groupBy('c.order_id', 'c.mr_material_category_mcat_id', 'c.mr_article_id')
         ->orderBy('c.mr_material_category_mcat_id', 'asc')
         ->get();
         

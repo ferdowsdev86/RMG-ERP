@@ -4505,7 +4505,8 @@ class TestXYZController extends Controller
         $d = DB::table('holiday_roaster AS h')
             ->select('h.id')
             ->leftJoin('hr_as_basic_info AS b', 'h.as_id', 'b.associate_id')
-            ->where('b.as_unit_id', 8)
+            ->where('b.as_unit_id', 3)
+            // ->where('b.as_subsection_id', 8)
             ->where('h.remarks', 'Holiday')
             ->whereBetween('h.date', ['2022-03-25', '2022-04-08'])
             ->get();

@@ -113,7 +113,7 @@
                                                     </div>
 
                                                    <div class="col-12">
-                                                    <div class="form-group has-float-label has-required"
+                                                    <div class="form-group has-float-label"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="number" class="form-control"
                                                                             id="price" v-model="fields.price"
@@ -154,7 +154,7 @@ export default {
                 supplier_id: "",
                 tex_name: "",
                 length: "",
-                price: "",
+                price: 0,
             },
              fieldsEdit:{
                 supplier_id: "",
@@ -271,7 +271,7 @@ export default {
                 supplier_id:"",
                 tex_name: "",
                 length: "",
-                price: "",
+                price: 0,
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -282,7 +282,7 @@ export default {
                 supplier_id:"",
                 tex_name: "",
                 length: "",
-                price: "",
+                price: 0,
             };
             this.dialogDelete = true
             this.fields.id = data.id;
@@ -340,7 +340,7 @@ export default {
                                         supplier_id:"",
                                         tex_name: "",
                                         length: "",
-                                        price: "",
+                                        price: 0,
                                         };
                         }
                             

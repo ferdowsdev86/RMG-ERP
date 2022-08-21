@@ -21,7 +21,7 @@ class CreateMrTexCountTable extends Migration
                 $table->unsignedBigInteger('supplier_id')->nullable();
                 $table->string('tex_name');
                 $table->string('length');
-                $table->integer('price');
+                $table->integer('price')->default('0');
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->unsignedBigInteger('updated_by')->nullable();
                 $table->timestamps();

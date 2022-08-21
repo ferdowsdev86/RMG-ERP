@@ -154,7 +154,7 @@ export default {
                 supplier_id: "",
                 tex_name: "",
                 length: "",
-                price: 0,
+                price: "",
             },
              fieldsEdit:{
                 supplier_id: "",
@@ -271,7 +271,7 @@ export default {
                 supplier_id:"",
                 tex_name: "",
                 length: "",
-                price: 0,
+                price: "",
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -282,7 +282,7 @@ export default {
                 supplier_id:"",
                 tex_name: "",
                 length: "",
-                price: 0,
+                price: "",
             };
             this.dialogDelete = true
             this.fields.id = data.id;
@@ -340,7 +340,7 @@ export default {
                                         supplier_id:"",
                                         tex_name: "",
                                         length: "",
-                                        price: 0,
+                                        price: "",
                                         };
                         }
                             

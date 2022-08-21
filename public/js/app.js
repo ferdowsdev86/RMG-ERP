@@ -31073,7 +31073,7 @@ __webpack_require__.r(__webpack_exports__);
         supplier_id: "",
         tex_name: "",
         length: "",
-        price: 0
+        price: ""
       },
       fieldsEdit: {
         supplier_id: "",
@@ -31192,7 +31192,7 @@ __webpack_require__.r(__webpack_exports__);
         supplier_id: "",
         tex_name: "",
         length: "",
-        price: 0
+        price: ""
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -31203,7 +31203,7 @@ __webpack_require__.r(__webpack_exports__);
         supplier_id: "",
         tex_name: "",
         length: "",
-        price: 0
+        price: ""
       };
       this.dialogDelete = true;
       this.fields.id = data.id;
@@ -31259,7 +31259,7 @@ __webpack_require__.r(__webpack_exports__);
               supplier_id: "",
               tex_name: "",
               length: "",
-              price: 0
+              price: ""
             };
           }
 

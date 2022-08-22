@@ -589,8 +589,7 @@
         <!-- delete modal -->
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
         <ODCFromBankModal v-if="ODCFromBankModal" :item="viewODCFromBankData" @hideModal="ODCFromBankModal = false"  />
-        <ODCCopyFromBankModal v-if="ODCCopyFromBankModal" :item="viewODCCopyFromBankData" @hideModal="ODCCopyFromBankModal = false"  />
-        <ShippingGuaranteeModal v-if="ShippingGuaranteeModal" :item="viewShippingGuaranteeData" @hideModal="ShippingGuaranteeModal = false"  />
+        <ODCCopyFromBankModal v-if="ODCCopyFromBankModal" :item="viewODCCopyFromBankData" @hideModal="ODCCopyFromBankModal = false"  />        
         <EditModal v-if="editModal" :item="editData" :btb_from_dates="attributes.btb_from_dates" :lc_types="attributes.lc_types" :index="editIndex" :amend_currencies="amend_currencies" @update="update"  @hideModal="editModal = false"  />
     </div><!-- /.page-content -->
 </template>
@@ -599,7 +598,6 @@
 import ViewModal from './ViewModal';
 import ODCFromBankModal from './ODCFromBankModal';
 import ODCCopyFromBankModal from './ODCCopyFromBankModal';
-import ShippingGuaranteeModal from './ShippingGuaranteeModal';
 import EditModal from './EditModal';
 export default {
     name: "BTB",
@@ -608,7 +606,6 @@ export default {
         EditModal,
         ODCFromBankModal,
         ODCCopyFromBankModal,
-        ShippingGuaranteeModal
     },
     data() {
         return {
@@ -623,7 +620,6 @@ export default {
             viewModal:false,
             ODCFromBankModal:false,
             ODCCopyFromBankModal:false,
-            ShippingGuaranteeModal:false,
             editModal:false,
             editRowDataModal:false,
             fields:{
@@ -857,8 +853,7 @@ export default {
             viewData:[],
             editData:[],
             viewODCFromBankData:[],
-            viewODCCopyFromBankData:[],
-            viewShippingGuaranteeData:[],
+            viewODCCopyFromBankData:[],            
             editIndex:'',
             editRowData:{},
             errorsRow:{}
@@ -1300,21 +1295,6 @@ export default {
                         if(response.data.status === true){
                             this.viewODCCopyFromBankData = response.data.data;
                             this.ODCCopyFromBankModal = true;
-                        }
-                    })
-            } catch (e){
-                console.log(e)
-            }
-        },
-        viewShippingGuarantee(data)
-        {
-            this.viewShippingGuaranteeData = [];
-            try{
-                axios.get('btb/odcfrom-bank/'+data.id)
-                .then(response => {
-                        if(response.data.status === true){
-                            this.viewShippingGuaranteeData = response.data.data;
-                            this.ShippingGuaranteeModal = true;
                         }
                     })
             } catch (e){

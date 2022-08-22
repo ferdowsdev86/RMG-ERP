@@ -4,7 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta http-equiv="X-UA-Compatible" content="ie=edge">
-        <link rel="stylesheet" href="{{ public_path('assets/css/bootstrap-5-2-0.css') }}" />
+        <link rel="stylesheet" href="{{ url('assets/css/bootstrap-5-2-0.css') }}" />
         <title>Order Costing</title>
         <style type="text/css">
             tr,td,th {
@@ -375,7 +375,7 @@
             }
 
             .label.arrowed-in-right:after {
-                
+
                 right: -5px;
                 border-width: 10px 5px;
             }
@@ -513,7 +513,7 @@
                     <div class="row">
                         <div class="col-12 pl-0">
                             <div class="row">
-                                <div class="col-9" style="padding-left:30px;align-self: center; text-align: justify;">
+                                <div class="col-12" style="padding-left:30px;align-self: center; text-align: justify;">
                                     <div class="row">
                                         <div class="col-12">
                                             <div class="widget-body" style="border-radius:0;">
@@ -522,38 +522,84 @@
 
                                                     <tr class="border">
                                                         <td class="py-1" >Unit&nbsp;:</td>
-                                                        <th class="border-right py-1">{{ $getUnit[$order->unit_id]['hr_unit_name'] ?? '' }}</th>
+                                                        <th class="border-right py-1" style="  border-right: 1px solid lightgray;">{{ $getUnit[$order->unit_id]['hr_unit_name'] ?? '' }}</th>
 
                                                         <td  class="border-0 py-1">Order Quantity&nbsp;:</td>
-                                                        <th class="border-right py-1">
+                                                        <th class="border-right py-1" style="  border-right: 1px solid lightgray;">
                                                             {{ !empty($order->order_qty) ? $order->order_qty : null }}</th>
+                                                        <td rowspan="6" class="border-left py-1" style="border-left: 1px solid lightgray; width: 25%; vertical-align: middle;">
+                                                            @if (count($styleImages) > 0)
+                                                                <div id="carouselExampleControls" class="carousel slide"
+                                                                    data-ride="carousel" data-interval="2500">
+
+                                                                    <div class="carousel-inner" role="listbox">
+                                                                        @foreach ($styleImages as $styleImage)
+                                                                            <div
+                                                                                class=" carousel-item {{ $loop->first ? 'active' : '' }}">
+                                                                                <div
+                                                                                    class="d-flex justify-content-center w-100 h-100 img-thumbnail">
+                                                                                    <img class="img-fluid align-middle slide-image"
+                                                                                        src="{{ url(!empty($styleImage->image) ? $styleImage->image : 'assets/files/style/placeholder.png') }}"
+                                                                                        alt="No Image">
+                                                                                </div>
+                                                                            </div>
+                                                                        @endforeach
+                                                                    </div>
+                                                                    <a class="carousel-control-prev" href="#carouselExampleControls"
+                                                                        role="button" data-slide="prev">
+                                                                        <span class="carousel-control-prev-icon"
+                                                                            aria-hidden="true"></span>
+
+                                                                    </a>
+                                                                    <a class="carousel-control-next" href="#carouselExampleControls"
+                                                                        role="button" data-slide="next">
+                                                                        <span class="carousel-control-next-icon"
+                                                                            aria-hidden="true"></span>
+
+                                                                    </a>
+                                                                </div>
+                                                            @else
+                                                                <div id="carouselExampleControls" class="carousel slide"
+                                                                    data-ride="carousel">
+                                                                    <div class="carousel-inner" role="listbox">
+                                                                        <div class="carousel-item active">
+                                                                            <div class="d-flex justify-content-center w-100 h-100">
+                                                                                <img class="d-block img-fluid align-middle slide-image"
+                                                                                    src="{{ url(!empty($order->style->stl_img_link) ? $order->style->stl_img_link : 'assets/files/style/placeholder.png') }}"
+                                                                                    alt="No Image">
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            @endif
+                                                        </td>
                                                     </tr>
                                                     <tr class="border">
                                                         <td  class="border-0 py-1">Buyer&nbsp;:</td>
-                                                        <th class="border-right py-1">{!! $getBuyer[$order->mr_buyer_b_id]->b_name ?? '' !!}</th>
+                                                        <th class="border-right py-1" style="  border-right: 1px solid lightgray;">{!! $getBuyer[$order->mr_buyer_b_id]->b_name ?? '' !!}</th>
                                                         <td  class="border-0 py-1">SMV&nbsp;:</td>
-                                                        <th class="border-right py-1">
+                                                        <th class="border-right py-1" style="  border-right: 1px solid lightgray;">
                                                             {{$order->style->stl_smv}}
                                                         </th>
                                                     </tr>
                                                     <tr class="border">
                                                         <td class="py-1">Style&nbsp;:</td>
-                                                        <th class="border-right py-1">{!! $order->style->stl_no ?? '' !!}</th>
+                                                        <th class="border-right py-1" style="  border-right: 1px solid lightgray;">{!! $order->style->stl_no ?? '' !!}</th>
                                                         <td class="py-1">Season&nbsp;:</td>
-                                                        <th class="border-right py-1">{!! $getSeason[$order->style->mr_season_se_id]->se_name !!} - {{ $order->style->stl_year ?? '' }}</th>
+                                                        <th class="border-right py-1" style="  border-right: 1px solid lightgray;">{!! $getSeason[$order->style->mr_season_se_id]->se_name !!} - {{ $order->style->stl_year ?? '' }}</th>
                                                     </tr>
                                                     <tr class="border">
                                                         <td  class="border-0 py-1">Order&nbsp;No&nbsp;:</td>
-                                                        <th id="order_code" class="border-right py-1">
+                                                        <th id="order_code" class="border-right py-1" style="  border-right: 1px solid lightgray;">
                                                             {{ !empty($order->order_code) ? $order->order_code : null }}</th>
-                                                        <td class="py-1">Delivery Date&nbsp;:</td>
-                                                        <th class="border-right py-1">{{ custom_date_format($order->order_delivery_date) }}</th>
+                                                        <td class="py-1" >Delivery Date&nbsp;:</td>
+                                                        <th class="border-right py-1" style="  border-right: 1px solid lightgray;">{{ custom_date_format($order->order_delivery_date) }}</th>
                                                     </tr>
                                                     <tr class="border">
                                                         <td class="py-1">Item&nbsp;:</td>
-                                                        <th class="border-right py-1">{!! $order->style->gender ?? '' !!} {!! $order->style->prd_type_name ?? '' !!}</th>
+                                                        <th class="border-right py-1" style="  border-right: 1px solid lightgray;">{!! $order->style->gender ?? '' !!} {!! $order->style->prd_type_name ?? '' !!}</th>
                                                         <td class="border-0 py-1">Wash&nbsp;Type&nbsp;:</td>
-                                                        <th class="border-right py-1" style="width: 300px">
+                                                        <th class="border-right py-1" style="width: 300px;border-right: 1px solid lightgray;">
                                                             @php
                                                                 $numOfWashItems = count($order->wash_name)??null;
                                                                 $washIndex = 0;
@@ -568,9 +614,9 @@
                                                     </tr>
                                                     <tr class="border">
                                                         <td class="py-1">File&nbsp;:</td>
-                                                        <th class="border-right py-1"></th>
+                                                        <th class="border-right py-1" style="  border-right: 1px solid lightgray;"></th>
                                                         <td class="py-1">Total&nbsp;Fob:</td>
-                                                        <th class="border-right py-1">
+                                                        <th class="border-right py-1" style="  border-right: 1px solid lightgray;">
                                                             {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
                                                         </th>
                                                     </tr>
@@ -578,61 +624,7 @@
                                             </div>
                                         </div>
                                     </div>
-
-
                                 </div>
-                                <div class="col-3" style="padding-right:30px;align-self: center;">
-                                    <div class="row">
-                                        <div class="col-12">
-                                            @if (count($styleImages) > 0)
-                                                <div id="carouselExampleControls" class="carousel slide"
-                                                    data-ride="carousel" data-interval="2500">
-
-                                                    <div class="carousel-inner" role="listbox">
-                                                        @foreach ($styleImages as $styleImage)
-                                                            <div
-                                                                class=" carousel-item {{ $loop->first ? 'active' : '' }}">
-                                                                <div
-                                                                    class="d-flex justify-content-center w-100 h-100 img-thumbnail">
-                                                                    <img class="img-fluid align-middle slide-image"
-                                                                        src="{{ public_path(!empty($styleImage->image) ? $styleImage->image : 'assets/files/style/placeholder.png') }}"
-                                                                        alt="No Image">
-                                                                </div>
-                                                            </div>
-                                                        @endforeach
-                                                    </div>
-                                                    <a class="carousel-control-prev" href="#carouselExampleControls"
-                                                        role="button" data-slide="prev">
-                                                        <span class="carousel-control-prev-icon"
-                                                            aria-hidden="true"></span>
-
-                                                    </a>
-                                                    <a class="carousel-control-next" href="#carouselExampleControls"
-                                                        role="button" data-slide="next">
-                                                        <span class="carousel-control-next-icon"
-                                                            aria-hidden="true"></span>
-
-                                                    </a>
-                                                </div>
-                                            @else
-                                                <div id="carouselExampleControls" class="carousel slide"
-                                                    data-ride="carousel">
-                                                    <div class="carousel-inner" role="listbox">
-                                                        <div class="carousel-item active">
-                                                            <div class="d-flex justify-content-center w-100 h-100">
-                                                                <img class="d-block img-fluid align-middle slide-image"
-                                                                    src="{{ public_path(!empty($order->style->stl_img_link) ? $order->style->stl_img_link : 'assets/files/style/placeholder.png') }}"
-                                                                    alt="No Image">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                </div>
-
                             </div>
                         </div>
                     </div>
@@ -970,41 +962,45 @@
                         </div>
                     </div>
                     <div class="row mt-5 mr-3">
-                        <div class="col-4 text-center">
-                            <b>Created&nbsp;By</b>
-                            <hr class="m-1" />
-                            {{$order->prepared_by->name??''}}
-                            <br />
+                        <table>
+                            <tr>
+                                <td style="vertical-align: initial; text-align: center;">
+                                    <b style="border-bottom: 1px solid;">Created&nbsp;By</b>
+                                    <br />
+                                    {{$order->prepared_by->name??''}}
+                                    <br />
 
-                            {{$order->prepared_by->designation_name??''}}
-                            <span>
-                                {{isset($order->prepared_by->department_name)?'('.$order->prepared_by->department_name.')':''}}
-                            </span>
-                        </div>
-                        <div class="col-4 text-center">
-                            <b>Checked&nbsp;By</b>
-                            <hr class="m-1" />
-                            @if ($order->costing_status==1)
-                                {{$order->checked_by->name??''}}
-                                <br />
-                                {{$order->checked_by->designation_name??''}}
-                                <span>
-                                    {{isset($order->checked_by->department_name)?'('.$order->checked_by->department_name.')':''}}
-                                </span>
-                            @endif
-                        </div>
-                        <div class="col-4 text-center">
-                            <b>Approved&nbsp;By</b>
-                            <hr class="m-1" />
-                            @if ($order->costing_status==1)
-                                {{$order->approved_by->name??''}}
-                                <br />
-                                {{$order->approved_by->designation_name??''}}
-                                <span>
-                                    {{isset($order->approved_by->department_name)?'('.$order->approved_by->department_name.')':''}}
-                                </span>
-                            @endif
-                        </div>
+                                    {{$order->prepared_by->designation_name??''}}
+                                    <span>
+                                        {{isset($order->prepared_by->department_name)?'('.$order->prepared_by->department_name.')':''}}
+                                    </span>
+                                </td>
+                                <td style="vertical-align: initial; text-align: center;">
+                                    <b  style="border-bottom: 1px solid;">Checked&nbsp;By</b>
+                                    <br />
+                                    @if ($order->costing_status==1)
+                                        {{$order->checked_by->name??''}}
+                                        <br />
+                                        {{$order->checked_by->designation_name??''}}
+                                        <span>
+                                            {{isset($order->checked_by->department_name)?'('.$order->checked_by->department_name.')':''}}
+                                        </span>
+                                    @endif
+                                </td>
+                                <td style="vertical-align: initial; text-align: center;">
+                                    <b  style="border-bottom: 1px solid;">Approved&nbsp;By</b>
+                                    <br />
+                                    @if ($order->costing_status==1)
+                                        {{$order->approved_by->name??''}}
+                                        <br />
+                                        {{$order->approved_by->designation_name??''}}
+                                        <span>
+                                            {{isset($order->approved_by->department_name)?'('.$order->approved_by->department_name.')':''}}
+                                        </span>
+                                    @endif
+                                </td>
+                            </tr>
+                        </table>
                     </div>
                 </div>
             </div>

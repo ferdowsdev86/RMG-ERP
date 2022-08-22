@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="ie=edge">
+        <link rel="stylesheet" href="{{ asset('assets/css/bootstrap-5-2-0.css') }}" />
         <title>Order Costing</title>
-        <link rel="stylesheet" href="{{asset('assets/css/bootstrap-5-2-0.css')}}" >
         <style type="text/css">
             tr,td,th {
                 font-size: 10px !important;

@@ -761,25 +761,32 @@ class ReportBuilderController extends Controller
 
         $monthlyOrder = collect($erpOrders)->merge($oracle_orders);
         $orderStlId = collect($monthlyOrder)->pluck('stl_id', 'order_id')->filter()->toArray();
+        $orderId = collect($monthlyOrder)->pluck('order_id')->filter()->toArray();
         $styleFob = DB::table('mr_stl_bom_other_costing')->select('mr_style_stl_id', 'cm as styleCM', 'agent_fob as styleFob')
             ->whereIn('mr_style_stl_id', array_values($orderStlId))->get()->keyBy('mr_style_stl_id');
 
         $orderFob = DB::table('mr_order_bom_other_costing')->select('mr_style_stl_id', 'cm as orderCM', 'agent_fob as orderFob')
             ->whereIn('mr_order_entry_order_id', array_keys($orderStlId))->get()->keyBy('mr_style_stl_id');
 
-        $washCost = DB::table('mr_style_operation_n_cost')
-            ->select('mr_style_stl_id', 'opr_type', 'mr_operation_opr_id', 'unit_price')
-            ->whereIn('mr_style_stl_id', array_values($orderStlId))
+        $washCost = DB::table('mr_order_operation_n_cost')
+            ->select('mr_order_entry_order_id','unit_price')
+            ->whereIn('mr_order_entry_order_id', array_values($orderId))
             ->where('mr_operation_opr_id', 9)
-            ->get()->keyBy('mr_style_stl_id');
+            ->where('opr_type', 2)
+            ->get()->keyBy('mr_order_entry_order_id');
+        // $washCost = DB::table('mr_style_operation_n_cost')
+        //     ->select('mr_style_stl_id', 'opr_type', 'mr_operation_opr_id', 'unit_price')
+        //     ->whereIn('mr_style_stl_id', array_values($orderStlId))
+        //     ->where('mr_operation_opr_id', 9)
+        //     ->get()->keyBy('mr_style_stl_id');
 
         $report_data = collect($monthlyOrder)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
             $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
-            $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 'N/A';
-            $q->wash = $washCost[$q->stl_id]->unit_price ?? 0;
+            $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 'N/A';
+            $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
             $q->wash_type = '';
             $q->wash_type_data = '';
             if(isset($q->stl_id))

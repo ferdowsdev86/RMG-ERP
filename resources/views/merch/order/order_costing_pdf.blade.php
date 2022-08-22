@@ -510,11 +510,11 @@
                     <h4 class="font-weight-bold text-center" >PRE-Costing</h4>
                     <hr class="mt-0">
                     <div class="row">
-                        <div class="col-md-12 pl-0">
+                        <div class="col-12 pl-0">
                             <div class="row">
-                                <div class="col-md-9" style="padding-left:30px;align-self: center; text-align: justify;">
+                                <div class="col-9" style="padding-left:30px;align-self: center; text-align: justify;">
                                     <div class="row">
-                                        <div class="col-md-12">
+                                        <div class="col-12">
                                             <div class="widget-body" style="border-radius:0;">
                                                 <table class="m-0 table custom-font-table detailTable"  cellpadding="0"
                                                 cellspacing="0" border="0">
@@ -579,10 +579,10 @@
                                     </div>
 
 
-                                </div> <!-- end col-md-9 -->
-                                <div class="col-md-3" style="padding-right:30px;align-self: center;">
+                                </div>
+                                <div class="col-3" style="padding-right:30px;align-self: center;">
                                     <div class="row">
-                                        <div class="col-md-12">
+                                        <div class="col-12">
                                             @if (count($styleImages) > 0)
                                                 <div id="carouselExampleControls" class="carousel slide"
                                                     data-ride="carousel" data-interval="2500">
@@ -634,11 +634,11 @@
 
                             </div>
                         </div>
-                    </div> <!-- end row -->
+                    </div>
                     <div class="row mt-1">
-                        <div class="col-md-12">
+                        <div class="col-12">
                             <div class="row">
-                                <div class="col-md-12">
+                                <div class="col-12">
                                     <div class="widget-body" style="border-radius: 0 0 0 0;">
                                         <table id="bomCostingTable" class="custom-font-table table table-bordered m-0" >
                                             <thead class="sticky-top" style="background: aliceblue;">
@@ -661,18 +661,18 @@
 
                                                     @if ($other_cost->agent_fob != 0)
                                                         @if (count($poCatMcatFabs) > 0)
-                                                            <tr>
-
+                                                            @php
+                                                                $netFab = 0;
+                                                            @endphp
+                                                            @foreach ($poCatMcatFabs as $poCatMcat)
                                                                 @php
-                                                                $netFab = 0; @endphp
-                                                                @foreach ($poCatMcatFabs as $poCatMcat)
-                                                                    @php
-                                                                        $thisUnit = $poCatMcat['precost_unit_price'];
-                                                                        $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
-                                                                        $netFab = $netFab + $thisTotal;
-                                                                    @endphp
-
-                                                                    <td>{{ $poCatMcat['item_name'] }}
+                                                                    $thisUnit = $poCatMcat['precost_unit_price'];
+                                                                    $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
+                                                                    $netFab = $netFab + $thisTotal;
+                                                                @endphp
+                                                                <tr>
+                                                                    <td>
+                                                                        {{ $poCatMcat['item_name'] }}
                                                                     </td>
 
                                                                     <td style="font-size: 8px!important;">
@@ -702,279 +702,272 @@
                                                                         </td>
                                                                     <td width="80"> {{-- $poCatMcat['precost_value'] --}}</td>
 
+                                                                </tr>
+                                                            @endforeach
+                                                            <tr>
+                                                                <th colspan="7" class="text-center"> Total Fabric Price
+                                                                </th>
+                                                                <th>{{ round($netFab,4) }}</th>
+                                                                <td></td>
+                                                                <td></td>
                                                             </tr>
-                                                        @endforeach
-                                                        <tr>
-                                                        </tr>
-                                                        <tr>
-                                                            <th colspan="7" class="text-center"> Total Fabric Price
-                                                            </th>
-                                                            <th>{{ round($netFab,4) }}</th>
-                                                            <td></td>
-                                                            <td></td>
-                                                        </tr>
-                                                    @endif
-                                                    @if (count($poCatMcatSwings) > 0)
-                                                        <tr>
+                                                        @endif
+                                                        @if (count($poCatMcatSwings) > 0)
                                                             @php
-                                                            $netSwings = 0; @endphp
+                                                                $netSwings = 0;
+                                                            @endphp
                                                             @foreach ($poCatMcatSwings as $poCatMcat)
                                                                 @php
                                                                     $thisUnit = $poCatMcat['precost_unit_price'];
                                                                     $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
                                                                     $netSwings = $netSwings + $thisTotal;
                                                                 @endphp
-                                                                <td>
-                                                                    {{ $poCatMcat['item_name'] }}</td>
+                                                                <tr>
+                                                                    <td>
+                                                                        {{ $poCatMcat['item_name'] }}</td>
 
-                                                                <td style="font-size: 8px!important;">
+                                                                    <td style="font-size: 8px!important;">
+                                                                            {{ $poCatMcat['item_description'] }} <br>
+                                                                            {{ $poCatMcat['composition'] }}
+                                                                            {{ $poCatMcat['construction']?', '.$poCatMcat['construction']:'' }}
+                                                                    </td>
+                                                                    <td width="80">
+                                                                        {{ $poCatMcat['sup_name'] }}</td>
+                                                                    <td width="80">
+                                                                        {{ $poCatMcat['art_name'] }}</td>
+
+
+
+
+                                                                    <td>{{ $poCatMcat['consumption']}}
+                                                                    </td>
+                                                                    <td width="80">
+                                                                        {{ $poCatMcat['uom'] }}</td>
+
+                                                                    <td>
+                                                                        {{ $thisUnit }} </td>
+                                                                    <th>{{ round($thisTotal,4) }}</th>
+                                                                    <td width="80"> {{-- $poCatMcat['precost_req_qty'] --}}</td>
+                                                                    <td width="80"> {{-- $poCatMcat['precost_value'] --}}</td>
+
+                                                                </tr>
+                                                            @endforeach
+                                                            <tr>
+                                                                <th colspan="7" class="text-center"> Total Sewing Accessories Price
+                                                                </th>
+                                                                <th>{{ round($netSwings,4) }}</th>
+                                                                <td></td>
+                                                                <td></td>
+                                                            </tr>
+                                                        @endif
+                                                        @if (count($poCatMcatFinishing) > 0)
+                                                            @php
+                                                                $netFinishing = 0;
+                                                            @endphp
+                                                            @foreach ($poCatMcatFinishing as $poCatMcat)
+                                                                @php
+                                                                    $thisUnit = $poCatMcat['precost_unit_price'];
+                                                                    $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
+                                                                    $netFinishing = $netFinishing + $thisTotal;
+                                                                @endphp
+                                                                <tr>
+                                                                    <td>{{ $poCatMcat['item_name'] }}</td>
+
+                                                                    <td style="font-size: 8px!important;">
                                                                         {{ $poCatMcat['item_description'] }} <br>
                                                                         {{ $poCatMcat['composition'] }}
                                                                         {{ $poCatMcat['construction']?', '.$poCatMcat['construction']:'' }}
-                                                                </td>
-                                                                <td width="80">
-                                                                    {{ $poCatMcat['sup_name'] }}</td>
-                                                                <td width="80">
-                                                                    {{ $poCatMcat['art_name'] }}</td>
+                                                                    </td>
+                                                                    <td width="80">{{ $poCatMcat['sup_name'] }}
+                                                                    </td>
+                                                                    <td width="80">{{ $poCatMcat['art_name'] }}
+                                                                    </td>
 
 
+                                                                    <td>{{ $poCatMcat['consumption']}}
+                                                                    </td>
+                                                                    <td width="80">{{ $poCatMcat['uom'] }}</td>
+
+                                                                    <td>{{ $thisUnit }} </td>
+                                                                    <th>{{ round($thisTotal,4) }}</th>
+                                                                    <td width="80"> {{-- $poCatMcat['precost_req_qty'] --}}</td>
+                                                                    <td width="80"> {{-- $poCatMcat['precost_value'] --}}</td>
+                                                                </tr>
+                                                            @endforeach
+                                                            <tr>
+                                                                <th colspan="7" class="text-center">
+                                                                    Total Finishing Price
+                                                                </th>
+                                                                <th>{{ round($netFinishing,4) }}</th>
+                                                                <td></td>
+                                                                <td></td>
+                                                            </tr>
+                                                        @endif
+                                                        @if (count($special_operations) > 0)
+                                                            @foreach ($special_operations as $special_operation)
+                                                                <tr>
+                                                                    <td colspan="5" class='text-center'>
+                                                                        {{ $special_operation->opr_name }}</td>
 
 
-                                                                <td>{{ $poCatMcat['consumption']}}
-                                                                </td>
-                                                                <td width="80">
-                                                                    {{ $poCatMcat['uom'] }}</td>
+                                                                    <td>
+                                                                        {{ $special_operation->uom }}
+                                                                    </td>
 
-                                                                <td>
-                                                                    {{ $thisUnit }} </td>
-                                                                <th>{{ round($thisTotal,4) }}</th>
-                                                                <td width="80"> {{-- $poCatMcat['precost_req_qty'] --}}</td>
-                                                                <td width="80"> {{-- $poCatMcat['precost_value'] --}}</td>
+                                                                    <td>
+                                                                        {{ $special_operation->unit_price }}
+                                                                    </td>
 
-                                                        </tr>
-                                                    @endforeach
-                                                    <tr>
-                                                    </tr>
-
-                                                    <tr>
-                                                        <th colspan="7" class="text-center"> Total Sewing Accessories Price
-                                                        </th>
-                                                        <th>{{ round($netSwings,4) }}</th>
-                                                        <td></td>
-                                                        <td></td>
-                                                    </tr>
-                                                @endif
-                                                @if (count($poCatMcatFinishing) > 0)
-                                                    <tr>
-                                                        @php
-                                                        $netFinishing = 0; @endphp
-                                                        @foreach ($poCatMcatFinishing as $poCatMcat)
-                                                            @php
-                                                                $thisUnit = $poCatMcat['precost_unit_price'];
-                                                                $thisTotal = ($thisUnit + $thisUnit * ($poCatMcat['extra_percent'] / 100)) * $poCatMcat['consumption'];
-                                                                $netFinishing = $netFinishing + $thisTotal;
-                                                            @endphp
-
-                                                            <td>{{ $poCatMcat['item_name'] }}</td>
-
-                                                            <td style="font-size: 8px!important;">
-                                                                {{ $poCatMcat['item_description'] }} <br>
-                                                                {{ $poCatMcat['composition'] }}
-                                                                {{ $poCatMcat['construction']?', '.$poCatMcat['construction']:'' }}
-                                                            </td>
-                                                            <td width="80">{{ $poCatMcat['sup_name'] }}
-                                                            </td>
-                                                            <td width="80">{{ $poCatMcat['art_name'] }}
-                                                            </td>
-
-
-                                                            <td>{{ $poCatMcat['consumption']}}
-                                                            </td>
-                                                            <td width="80">{{ $poCatMcat['uom'] }}</td>
-
-                                                            <td>{{ $thisUnit }} </td>
-                                                            <th>{{ round($thisTotal,4) }}</th>
-                                                            <td width="80"> {{-- $poCatMcat['precost_req_qty'] --}}</td>
-                                                            <td width="80"> {{-- $poCatMcat['precost_value'] --}}</td>
-                                                    </tr>
-                                                @endforeach
-                                                <tr>
-                                                </tr>
-                                                <tr>
-                                                    <th colspan="7" class="text-center">
-                                                        Total Finishing Price
-                                                    </th>
-                                                    <th>{{ round($netFinishing,4) }}</th>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                @endif
-                                                @if (count($special_operations) > 0)
-                                                    @foreach ($special_operations as $special_operation)
+                                                                    <th>
+                                                                        {{ round($special_operation->unit_price,4) }}
+                                                                    </th>
+                                                                    <td></td>
+                                                                    <td></td>
+                                                                </tr>
+                                                            @endforeach
+                                                        @endif
                                                         <tr>
-                                                            <td colspan="5" class='text-center'>
-                                                                {{ $special_operation->opr_name }}</td>
-
-
-                                                            <td>
-                                                                {{ $special_operation->uom }}
+                                                            <td colspan="5" class="text-center">Testing Cost
                                                             </td>
 
+                                                            <td>Piece</td>
+
                                                             <td>
-                                                                {{ $special_operation->unit_price }}
+                                                                {{ isset($other_cost->testing_cost) ? $other_cost->testing_cost : '' }}
                                                             </td>
 
                                                             <th>
-                                                                {{ round($special_operation->unit_price,4) }}
+                                                                {{ isset($other_cost->testing_cost) ? round($other_cost->testing_cost,4) : '' }}
                                                             </th>
                                                             <td></td>
                                                             <td></td>
                                                         </tr>
-                                                    @endforeach
-                                                @endif
-                                                <tr>
-                                                    <td colspan="5" class="text-center">Testing Cost
-                                                    </td>
+                                                        <tr>
+                                                            <td colspan="5" class="text-center">CM
+                                                            </td>
 
-                                                    <td>Piece</td>
+                                                            <td>Piece</td>
 
-                                                    <td>
-                                                        {{ isset($other_cost->testing_cost) ? $other_cost->testing_cost : '' }}
-                                                    </td>
+                                                            <td>
+                                                                {{ isset($other_cost->cm) ? $other_cost->cm : '' }}
+                                                            </td>
 
-                                                    <th>
-                                                        {{ isset($other_cost->testing_cost) ? round($other_cost->testing_cost,4) : '' }}
-                                                    </th>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                <tr>
-                                                    <td colspan="5" class="text-center">CM
-                                                    </td>
+                                                            <th>
+                                                                {{ isset($other_cost->cm) ? round($other_cost->cm,4) : '' }}
+                                                            </th>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="5" class="text-center">
+                                                                Commercial Cost
+                                                            </td>
 
-                                                    <td>Piece</td>
+                                                            <td></td>
+                                                            <td>{{ isset($other_cost->commercial_cost) ? $other_cost->commercial_cost : '' }}</td>
+                                                            <th>
+                                                                {{ isset($other_cost->commercial_cost) ? round($other_cost->commercial_cost,4) : '' }}
+                                                            </th>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th colspan="7" class="text-center">Net FOB
+                                                            </th>
+                                                            <th>
+                                                                {{ isset($other_cost->net_fob) ? round($other_cost->net_fob,4) : '' }}
+                                                            </th>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="5" class="text-center">
+                                                                Buyer Commission
+                                                            </td>
 
-                                                    <td>
-                                                        {{ isset($other_cost->cm) ? $other_cost->cm : '' }}
-                                                    </td>
+                                                            <td></td>
+                                                            <td>
+                                                                @php
+                                                                    $buyer_comm = number_format($other_cost->net_fob * ($other_cost->buyer_comission_percent / 100), 2, '.', '');
+                                                                @endphp
+                                                                {{ $buyer_comm }}
+                                                            </td>
 
-                                                    <th>
-                                                        {{ isset($other_cost->cm) ? round($other_cost->cm,4) : '' }}
-                                                    </th>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                <tr>
-                                                    <td colspan="5" class="text-center">
-                                                        Commercial Cost
-                                                    </td>
-
-                                                    <td></td>
-                                                    <td>{{ isset($other_cost->commercial_cost) ? $other_cost->commercial_cost : '' }}</td>
-                                                    <th>
-                                                        {{ isset($other_cost->commercial_cost) ? round($other_cost->commercial_cost,4) : '' }}
-                                                    </th>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                <tr>
-                                                    <th colspan="7" class="text-center">Net FOB
-                                                    </th>
-                                                    <th>
-                                                        {{ isset($other_cost->net_fob) ? round($other_cost->net_fob,4) : '' }}
-                                                    </th>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                <tr>
-                                                    <td colspan="5" class="text-center">
-                                                        Buyer Commission
-                                                    </td>
-
-                                                    <td></td>
-                                                    <td>
-                                                        @php
-                                                            $buyer_comm = number_format($other_cost->net_fob * ($other_cost->buyer_comission_percent / 100), 2, '.', '');
-                                                        @endphp
-                                                        {{ $buyer_comm }}
-                                                    </td>
-
-                                                    <th>
-                                                        {{ round($buyer_comm,4) }}
-                                                    </th>
-                                                        <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                <tr>
-                                                    <th colspan="7" class="text-center">Buyer FOB
-                                                    </th>
-                                                    <th>
-                                                        {{ isset($other_cost->buyer_fob) ? round($other_cost->buyer_fob,4) : '' }}
-                                                    </th>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                <tr>
-                                                    <td colspan="5" class="text-center">
-                                                        Agent Commission
-                                                    </td>
-                                                    <td></td>
-                                                    <td>
-                                                        @php
-                                                            $agent_comm = number_format($other_cost->buyer_fob * ($other_cost->agent_comission_percent / 100), 2, '.', '');
-                                                        @endphp
-                                                        {{ $agent_comm }}
-                                                    </td>
-                                                    <th>
-                                                        {{ round($agent_comm,4) }}
-                                                    </th>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                <tr>
-                                                    <th colspan="7" class="text-center">Agent FOB
-                                                    </th>
-                                                    <th>
-                                                        {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
-                                                    </th>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                                <tr>
-                                                    <th colspan="7" class="text-center">Total FOB
-                                                    </th>
-                                                    <th>
-                                                        {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
-                                                    </th>
-                                                    <td></td>
-                                                    <td></td>
-                                                </tr>
-                                            @else
-                                                <tr>
-                                                    <td colspan="9">
-                                                        <h4 class="text-center">No
-                                                            Costing found for this
-                                                            style</h4>
-                                                    </td>
-                                                </tr>
-                                                @endif
-                                            @else
-                                                <tr>
-                                                    <td colspan="9">
-                                                        <h4 class="text-center">No
-                                                            BOM & Costing found for this
-                                                            PO</h4>
-                                                    </td>
-                                                </tr>
+                                                            <th>
+                                                                {{ round($buyer_comm,4) }}
+                                                            </th>
+                                                                <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th colspan="7" class="text-center">Buyer FOB
+                                                            </th>
+                                                            <th>
+                                                                {{ isset($other_cost->buyer_fob) ? round($other_cost->buyer_fob,4) : '' }}
+                                                            </th>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="5" class="text-center">
+                                                                Agent Commission
+                                                            </td>
+                                                            <td></td>
+                                                            <td>
+                                                                @php
+                                                                    $agent_comm = number_format($other_cost->buyer_fob * ($other_cost->agent_comission_percent / 100), 2, '.', '');
+                                                                @endphp
+                                                                {{ $agent_comm }}
+                                                            </td>
+                                                            <th>
+                                                                {{ round($agent_comm,4) }}
+                                                            </th>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th colspan="7" class="text-center">Agent FOB
+                                                            </th>
+                                                            <th>
+                                                                {{ isset($other_cost->agent_fob) ? $other_cost->agent_fob : '' }}
+                                                            </th>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th colspan="7" class="text-center">Total FOB
+                                                            </th>
+                                                            <th>
+                                                                {{ isset($other_cost->agent_fob) ? round($other_cost->agent_fob,4) : '' }}
+                                                            </th>
+                                                            <td></td>
+                                                            <td></td>
+                                                        </tr>
+                                                    @else
+                                                        <tr>
+                                                            <td colspan="9">
+                                                                <h4 class="text-center">No
+                                                                    Costing found for this
+                                                                    style</h4>
+                                                            </td>
+                                                        </tr>
+                                                    @endif
+                                                @else
+                                                    <tr>
+                                                        <td colspan="9">
+                                                            <h4 class="text-center">No
+                                                                BOM & Costing found for this
+                                                                PO</h4>
+                                                        </td>
+                                                    </tr>
                                                 @endif
                                             </tbody>
                                         </table>
-
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div> <!-- end row -->
+                    </div>
                     <div class="row mt-5 mr-3">
                         <div class="col-4 text-center">
                             <b>Created&nbsp;By</b>
@@ -1011,10 +1004,9 @@
                                 </span>
                             @endif
                         </div>
-
                     </div>
-                </div> <!-- panel body  -->
-            </div><!-- panel  -->
+                </div>
+            </div>
         </div>
     </body>
 </html>

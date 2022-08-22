@@ -375,6 +375,7 @@
             }
 
             .label.arrowed-in-right:after {
+                
                 right: -5px;
                 border-width: 10px 5px;
             }

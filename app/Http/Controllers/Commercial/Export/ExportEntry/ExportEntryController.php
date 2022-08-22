@@ -452,6 +452,7 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
             ->leftJoin('mbmcomm.setup_inco_term as it','a.inco_term_id','=','it.id')
             ->leftJoin('mr_buyer_notify_parties as np','a.notify_party_id','=','np.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as ssm','a.ship_mode_id','=','ssm.id')
             ->select(
                 'a.id',
                 'a.cm_sales_contract_id',
@@ -492,7 +493,7 @@ class ExportEntryController extends Controller
                 'lean_bnk.bank_name as negotiating_bank',
                 'np.name as np_name',
                 'np.contact_no as np_contact_no',
-                'np.address as np_address','cr.currency_name','cr.currency_symbol','des.cnt_name as destination'
+                'np.address as np_address','cr.currency_name','cr.currency_symbol','des.cnt_name as destination','ssm.shipping_mode_name'
                 )
             ->where('a.id', $id)
             ->first();
@@ -624,153 +625,159 @@ class ExportEntryController extends Controller
 
     public function download_invoice(int $id,string $type)
     {
-        $export = DB::table('mbmcomm.export_master as a')
-            ->join('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
-            ->leftJoin('currencies as cr','b.currency_id','=','cr.id')
-            ->leftJoin('bank as btb_bnk','b.btb_bank_id','=','btb_bnk.id')
-            ->leftJoin('bank as lean_bnk','b.lc_open_bank_id','=','lean_bnk.id')
-            ->leftJoin('bank_branch as bbb','b.buyer_bank_branch_id','=','bbb.id')
-            ->leftJoin('bank_branch as lbb','b.lc_bank_branch_id','=','lbb.id')
-            ->leftJoin('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
-            ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
-            ->leftJoin('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
-            ->leftJoin('mr_buyer as g','b.mr_buyer_b_id','=','g.b_id')
-            ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
-            ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
-            ->leftJoin('mr_country as des','a.country_id','=','des.cnt_id')
-            ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
-            ->leftJoin('mbmcomm.setup_inco_term as it','a.inco_term_id','=','it.id')
-            ->leftJoin('mr_buyer_notify_parties as np','a.notify_party_id','=','np.id')
-            ->select(
-                'a.id',
-                'a.cm_sales_contract_id',
-                'a.invoice_no',DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
-                // 'a.invoice_date',
-                'a.exp_no',DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
-                'bbb.branch_name as buyer_bank_branch_name','bbb.address as buyer_bank_branch_address',
-                'lbb.branch_name as lc_bank_branch_name','lbb.address as lc_bank_branch_address',
-                // 'a.exp_date',
-                'a.shipping_bill_no',
-                'a.port_of_loading',
-                'a.delivery_address',
-                'a.shipping_bill_date',
-                'a.item',
-                'a.fabric_description',
-                'a.garment_description',
-                'a.fcr_no',
-                'a.voyage',
-                'a.notify_party_contact_id',
-                'a.ship_mode_id',
-                'a.total_invoice_qty',
-                'a.total_invoice_value',
-                'b.lc_contract_no',DB::raw('DATE_FORMAT(b.contract_issue_date,"%d-%m-%Y") as contract_issue_date'),
-                // 'b.contract_issue_date',
-                'c.hr_unit_name',
-                'c.hr_unit_address',
-                'd.vessel_name',
-                'e.ship_company_name',
-                'g.b_name',
-                'h.cnt_name',
-                'f.road',
-                'f.city',
-                'f.zip',
-                'f.address',
-                'j.port_name',
-                'it.name as incoterm',
-                'btb_bnk.bank_name as lc_issue_bank',
-                'lean_bnk.bank_name as negotiating_bank',
-                'np.name as np_name',
-                'np.contact_no as np_contact_no',
-                'np.address as np_address','cr.currency_name','cr.currency_symbol','des.cnt_name as destination'
-                )
-            ->where('a.id', $id)
-            ->first();
-       
-        $notify_party_contact_id = $export->notify_party_contact_id ? explode(",",$export->notify_party_contact_id) : [];
-
-        $notify_party_contacts = DB::table('mr_notify_party_contacts as a')
-            ->whereIn('id',$notify_party_contact_id)
-            ->get();
-        $export->notify_party_contacts = $notify_party_contacts;
-        $export->total_notify_party_contacts = count($notify_party_contact_id);
-        $export->total_notify_party_contacts_row = "Odd";
-        if(count($notify_party_contact_id) > 0)
-        {
-            if(count($notify_party_contact_id) % 2 == 0){
-                $export->total_notify_party_contacts_row = "Even"; 
-            }else{
-                $export->total_notify_party_contacts_row = "Odd";
-            }
-        }
+        try {
+            $export = DB::table('mbmcomm.export_master as a')
+                ->join('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+                ->leftJoin('currencies as cr','b.currency_id','=','cr.id')
+                ->leftJoin('bank as btb_bnk','b.btb_bank_id','=','btb_bnk.id')
+                ->leftJoin('bank as lean_bnk','b.lc_open_bank_id','=','lean_bnk.id')
+                ->leftJoin('bank_branch as bbb','b.buyer_bank_branch_id','=','bbb.id')
+                ->leftJoin('bank_branch as lbb','b.lc_bank_branch_id','=','lbb.id')
+                ->leftJoin('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
+                ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
+                ->leftJoin('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
+                ->leftJoin('mr_buyer as g','b.mr_buyer_b_id','=','g.b_id')
+                ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
+                ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
+                ->leftJoin('mr_country as des','a.country_id','=','des.cnt_id')
+                ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
+                ->leftJoin('mbmcomm.setup_inco_term as it','a.inco_term_id','=','it.id')
+                ->leftJoin('mr_buyer_notify_parties as np','a.notify_party_id','=','np.id')
+                ->leftJoin('mbmcomm.setup_shipping_mode as ssm','a.ship_mode_id','=','ssm.id')
+                ->select(
+                    'a.id',
+                    'a.cm_sales_contract_id',
+                    'a.invoice_no',DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
+                    // 'a.invoice_date',
+                    'a.exp_no',DB::raw('DATE_FORMAT(a.exp_date,"%d-%m-%Y") as exp_date'),
+                    'bbb.branch_name as buyer_bank_branch_name','bbb.address as buyer_bank_branch_address',
+                    'lbb.branch_name as lc_bank_branch_name','lbb.address as lc_bank_branch_address',
+                    // 'a.exp_date',
+                    'a.shipping_bill_no',
+                    'a.port_of_loading',
+                    'a.delivery_address',
+                    'a.shipping_bill_date',
+                    'a.item',
+                    'a.fabric_description',
+                    'a.garment_description',
+                    'a.fcr_no',
+                    'a.voyage',
+                    'a.notify_party_contact_id',
+                    'a.ship_mode_id',
+                    'a.total_invoice_qty',
+                    'a.total_invoice_value',
+                    'b.lc_contract_no',DB::raw('DATE_FORMAT(b.contract_issue_date,"%d-%m-%Y") as contract_issue_date'),
+                    // 'b.contract_issue_date',
+                    'c.hr_unit_name',
+                    'c.hr_unit_address',
+                    'd.vessel_name',
+                    'e.ship_company_name',
+                    'g.b_name',
+                    'h.cnt_name',
+                    'f.road',
+                    'f.city',
+                    'f.zip',
+                    'f.address',
+                    'j.port_name',
+                    'it.name as incoterm',
+                    'btb_bnk.bank_name as lc_issue_bank',
+                    'lean_bnk.bank_name as negotiating_bank',
+                    'np.name as np_name',
+                    'np.contact_no as np_contact_no',
+                    'np.address as np_address','cr.currency_name','cr.currency_symbol','des.cnt_name as destination','ssm.shipping_mode_name'
+                    )
+                ->where('a.id', $id)
+                ->first();
         
+            $notify_party_contact_id = $export->notify_party_contact_id ? explode(",",$export->notify_party_contact_id) : [];
 
-        $export_po = collect(DB::table('mbmcomm.export_child_po_info as a')
-            ->join('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
-            ->join('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
-            ->join('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
-            // ->leftJoin('mbmcomm.garment_hs_code as e','a.hs_code_id','=','e.id')
-            ->select(
-                'a.id','a.mr_purchase_order_id as po_id','d.po_no','b.order_code','c.stl_no',
-                'a.inv_qty','a.unit_price','a.cbm','a.gross_weight','a.net_weight',
-                'a.carton_qty','a.value','d.carton_size','a.hs_code_id'
-            )
-            ->where('a.export_master_id',$id)
-            ->get())->map(function($p){
-                $po_details = DB::table('mr_po_bom_costing_booking as pd')
-                                ->leftjoin('mr_style as s','pd.mr_style_stl_id','=','s.stl_id')
-                                ->leftjoin('mr_garment_type as g','s.gmt_id','=','g.gmt_id')
-                                ->leftJoin('mr_article as a','pd.mr_article_id','=','a.id')
-                                ->select('g.gmt_name as item','s.stl_garment_description','s.gender',
-                                'a.composition as fabric_description')
-                                ->where([['po_id',$p->po_id],['mr_material_category_mcat_id',1]])
-                                ->first();
-                $p->item = $po_details ? $po_details->item : '';
-                $p->garment_description = $po_details ? $po_details->gender.' '.$po_details->stl_garment_description : '';
-                $p->fabric_description = $po_details ? $po_details->fabric_description : '';
-                $p->hs_code = "";
-                if($p->hs_code_id)
-                {
-                    $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id',explode(',',$p->hs_code_id))->get())->pluck('hs_code')->all();
-                    $p->hs_code = rtrim(implode(', ',$hs_codes),',');
+            $notify_party_contacts = DB::table('mr_notify_party_contacts as a')
+                ->whereIn('id',$notify_party_contact_id)
+                ->get();
+            $export->notify_party_contacts = $notify_party_contacts;
+            $export->total_notify_party_contacts = count($notify_party_contact_id);
+            $export->total_notify_party_contacts_row = "Odd";
+            if(count($notify_party_contact_id) > 0)
+            {
+                if(count($notify_party_contact_id) % 2 == 0){
+                    $export->total_notify_party_contacts_row = "Even"; 
+                }else{
+                    $export->total_notify_party_contacts_row = "Odd";
                 }
-                
-                return $p;
-            });
+            }
+            
+
+            $export_po = collect(DB::table('mbmcomm.export_child_po_info as a')
+                ->join('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
+                ->join('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
+                ->join('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
+                // ->leftJoin('mbmcomm.garment_hs_code as e','a.hs_code_id','=','e.id')
+                ->select(
+                    'a.id','a.mr_purchase_order_id as po_id','d.po_no','b.order_code','c.stl_no',
+                    'a.inv_qty','a.unit_price','a.cbm','a.gross_weight','a.net_weight',
+                    'a.carton_qty','a.value','d.carton_size','a.hs_code_id'
+                )
+                ->where('a.export_master_id',$id)
+                ->get())->map(function($p){
+                    $po_details = DB::table('mr_po_bom_costing_booking as pd')
+                                    ->leftjoin('mr_style as s','pd.mr_style_stl_id','=','s.stl_id')
+                                    ->leftjoin('mr_garment_type as g','s.gmt_id','=','g.gmt_id')
+                                    ->leftJoin('mr_article as a','pd.mr_article_id','=','a.id')
+                                    ->select('g.gmt_name as item','s.stl_garment_description','s.gender',
+                                    'a.composition as fabric_description')
+                                    ->where([['po_id',$p->po_id],['mr_material_category_mcat_id',1]])
+                                    ->first();
+                    $p->item = $po_details ? $po_details->item : '';
+                    $p->garment_description = $po_details ? $po_details->gender.' '.$po_details->stl_garment_description : '';
+                    $p->fabric_description = $po_details ? $po_details->fabric_description : '';
+                    $p->hs_code = "";
+                    if($p->hs_code_id)
+                    {
+                        $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id',explode(',',$p->hs_code_id))->get())->pluck('hs_code')->all();
+                        $p->hs_code = rtrim(implode(', ',$hs_codes),',');
+                    }
+                    
+                    return $p;
+                });
+            
+            $hs_code = collect($export_po)
+                    ->pluck('hs_code')
+                    ->unique()
+                    ->all();
+            
+            if(count($hs_code) > 0){
+                $export->hs_code  = rtrim(implode(", ",$hs_code),',');
+            }else{
+                $export->hs_code  = '';
+            }
+            
+            $export->total_ctn_qty = collect($export_po)->sum('carton_qty');
+            $export->total_cbm = collect($export_po)->sum('cbm');
+            $export->total_gross_weight = collect($export_po)->sum('gross_weight');
+            $export->total_net_weight = collect($export_po)->sum('net_weight');
+            $export->po_info = $export_po;
+            $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD');
+            $export->carton_measurement = '';
+            $carton_size = collect($export_po)
+                    ->pluck('carton_size')
+                    ->unique()
+                    ->all();
+            if(count($carton_size) > 0)
+            {
+                $export->carton_measurement  = rtrim(implode(", ",$carton_size),',');
+            }
         
-        $hs_code = collect($export_po)
-                ->pluck('hs_code')
-                ->unique()
-                ->all();
-        
-        if(count($hs_code) > 0){
-            $export->hs_code  = rtrim(implode(", ",$hs_code),',');
-        }else{
-            $export->hs_code  = '';
+            if ($type == 'excel') {
+                $filename = 'Export-Invoice-'.$export->invoice_no.'.xlsx';
+                return Excel::download(new ExportInvoiceExport($export), $filename);
+            }
+            if ($type == 'pdf') {
+                return PDF::loadView('commercial.export.export_data.invoice-pdf', compact('export'))->download('Export-Invoice-'.$export->invoice_no.'.pdf');
+            }
+        } catch (\Throwable $th) {
+            return response()->json($th->getMessage());
         }
-        
-        $export->total_ctn_qty = collect($export_po)->sum('carton_qty');
-        $export->total_cbm = collect($export_po)->sum('cbm');
-        $export->total_gross_weight = collect($export_po)->sum('gross_weight');
-        $export->total_net_weight = collect($export_po)->sum('net_weight');
-        $export->po_info = $export_po;
-        $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD');
-        $export->carton_measurement = '';
-        $carton_size = collect($export_po)
-                ->pluck('carton_size')
-                ->unique()
-                ->all();
-        if(count($carton_size) > 0)
-        {
-            $export->carton_measurement  = rtrim(implode(", ",$carton_size),',');
-        }
-        
-        if ($type == 'excel') {
-            $filename = 'Export-Invoice-'.$export->invoice_no.'.xlsx';
-            return Excel::download(new ExportInvoiceExport($export), $filename);
-        }
-        if ($type == 'pdf') {
-            return PDF::loadView('commercial.export.export_data.invoice-pdf', compact('export'))->download('Export-Invoice-'.$export->invoice_no.'.pdf');
-        }
+
     }
 
     public function po_list(string $search_text){

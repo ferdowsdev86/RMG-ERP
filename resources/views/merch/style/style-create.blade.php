@@ -636,7 +636,6 @@
                     <div class="row" id="washTypeModalBody" style="padding: 20px;height: 450px; overflow: auto;"></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancel</button>
                     <button type="button" id="washTypeSelectModalDone" class="btn btn-primary btn-sm">Done</button>
                 </div>
             </div>
@@ -1127,9 +1126,14 @@
                     });
                     data += '</tbody>';
                     data += '</table>';
-                    wmodal.modal('hide');
-                    // console.log(data);
-                    $("#show_selected_wash_type").html(data);
+                    var numberOfCheckedWash = $('#washTypeSelectModal .modal-body input[type=checkbox]:checked').length
+                    if(numberOfCheckedWash > 0){
+                        wmodal.modal('hide');
+                        $("#show_selected_wash_type").html(data);
+                    }else{
+                        $.notify('Please Select At Least one wash type', 'error')
+                    }
+                    
                 });
 
                 // Show Selected Operations from Modal
@@ -1141,7 +1145,9 @@
 
                         if ($(this).prop("checked") == true) {
                             if ($(this).data('name').toLowerCase() == 'wash') {
-                                $(".wash").show();
+                                $(".wash").show();                                
+                                $("#washTypeModalId").click();                                
+                                                              
                             }
                             data +=
                                 '<div class="col-sm-2 text-center pr-2 pl-0"><div class="opr-item"><img style="width:45px;" src="' +

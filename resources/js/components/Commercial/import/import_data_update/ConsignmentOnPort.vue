@@ -44,7 +44,7 @@
                             id="doc_date"
                             autocomplete="off"
                         />
-                        <label for="doc_sub_date">Doc. Sub. Date :</label>
+                        <label for="doc_sub_date">Document Submission To Bank:</label>
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -79,11 +79,11 @@
                     <div class="form-group has-float-label">
                         <input
                             type="date"
-                            v-model="inputField.assessment"
+                            v-model="inputField.noting"
                             class="form-control"
                             autocomplete="off"
                         />
-                        <label for="assessment">Assessment</label>
+                        <label for="noting">Noting</label>
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -122,11 +122,11 @@
                     <div class="form-group has-float-label">
                         <input
                             type="date"
-                            v-model="inputField.noting"
+                            v-model="inputField.assessment"
                             class="form-control"
                             autocomplete="off"
                         />
-                        <label for="noting">Noting</label>
+                        <label for="assessment">Assessment</label>
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -158,7 +158,7 @@
                         />
                         <label for="delivery">Delivery</label>
                     </div>
-                    <div class="form-group has-float-label">
+                    <!-- <div class="form-group has-float-label">
                         <input
                             type="date"
                             v-model="inputField.factory_arrival"
@@ -166,7 +166,7 @@
                             autocomplete="off"
                         />
                         <label for="factory_arrival">Factory Arrival</label>
-                    </div>
+                    </div> -->
                 </div>
             </div>
             <hr />
@@ -200,8 +200,9 @@
                             v-model="inputField.sg_no"
                             class="form-control"
                             autocomplete="off"
+                           
                         />
-                        <label for="s_g">S.G.#</label>
+                        <label for="s_g">Shipping Guarantee No</label>
                     </div>
                     <div class="form-group has-float-label">
                         <input
@@ -211,7 +212,7 @@
                             id="s_g_date"
                             autocomplete="off"
                         />
-                        <label for="s_g_date">S.G. date</label>
+                        <label for="s_g_date">Shipping Guarantee Date</label>
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -225,10 +226,10 @@
                             ]"
                             label="label"
                             :reduce="(label) => label.value"
-                            placeholder="Choose Orig/S. G...."
+                            placeholder="Choose Orig/Shipping Guarantee...."
                         ></v-select>
 
-                        <label for="orig_s_g">Orig/S. G.</label>
+                        <label for="orig_s_g">Orig/Shipping Guarantee</label>
                     </div>
                     <div class="form-group has-float-label">
                         <v-select

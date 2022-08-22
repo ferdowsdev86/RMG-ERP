@@ -472,7 +472,7 @@
 
                                 		<!-- <p>Total Price</p>  -->
                                 		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">{{ newItem.total }}</a>
-                                		<p><b>Unit Price (Pcs)</b></p>
+                                		<p><b>Total Price</b></p>
 									</div>
 
                                 	<div class="info-box1 has-float-text">
@@ -675,7 +675,7 @@
                                 <div style="display: flex; justify-content: center;">
                                 	<div class="info-box1 has-float-text">
                                 		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">{{ upItem.total }}</a>
-                                		<p><b>Unit Price (Pcs)</b></p>
+                                		<p><b>Total Price</b></p>
 									</div>
                                 	<div class="info-box1 has-float-text">
                                 		<a v-if="upItem.item_name === 'Thread' && upItem.unit_of_measurement.measurement_name === 'Cone'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="cone_requ" class="number">{{ upItem.required_qty }}</a>

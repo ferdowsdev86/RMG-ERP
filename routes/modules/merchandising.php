@@ -137,6 +137,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch', 'middleware' => ['perm
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('orders', 'OrderController');
+	Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
 	Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
 	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
 	Route::post('/orders-list-data','OrderController@list');
@@ -484,9 +485,16 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::post('user_wise_team_list', 'TeamController@user_wise_team_list');
 
 	Route::resource('factory-capacity', 'FactoryCapacityController');
+
+	//Buyer Notify
 	Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
 	Route::resource('buyer_notify_contact', 'BuyerNotifyContactsController');
-	
+
+
+	//Tex Count
+	Route::resource('tex_count', 'TexCountController');
+
+
 });
 
 
@@ -689,10 +697,19 @@ Route::post('merch/costing/list-data', 'Merch\Costing\CostingController@listData
 
 
 
+/*
+*--------------------------------------------------------------
+* Order Booking
+*--------------------------------------------------------------
+*/
+Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
+	Route::resource('order-booking', 'OrderBookingController');
+	Route::get('order-booking-get-item', 'OrderBookingController@getItem');
+	Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');
+});
 
 
-
-// booking 
+// booking
 #-------------------------------------------------------------#
 Route::get("merch/order_booking", "Merch\OrderBooking\OrderBookingController@showList");
 Route::post("merch/order_booking_data", "Merch\OrderBooking\OrderBookingController@getListData");

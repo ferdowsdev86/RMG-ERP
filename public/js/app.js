@@ -22160,26 +22160,29 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
       try {
         axios.patch('/bank_account/' + this.fieldsEdit.id, this.fieldsEdit).then(function (response) {
-          var k = _this2.fieldsEdit.index;
-          console.log(_this2.filteredData[k]);
-          _this2.filteredData[k].bank_name = response.data.value.bank_name;
-          _this2.filteredData[k].short_code = response.data.value.short_code;
-          _this2.filteredData[k].type = response.data.value.type;
-          _this2.filteredData[k].branch_informtion = response.data.value.branch;
-          _this2.fieldsEdit = {
-            id: "",
-            bank_name: "",
-            short_code: "",
-            type: "",
-            branch_informtion: [{
-              id: '',
-              branch_name: '',
-              branch_code: '',
-              routing_no: '',
-              swift_code: '',
-              address: ''
-            }]
-          };
+          if (response.data.status === true) {
+            var k = _this2.fieldsEdit.index;
+            console.log(_this2.filteredData[k]);
+            _this2.filteredData[k].bank_name = response.data.value.bank_name;
+            _this2.filteredData[k].short_code = response.data.value.short_code;
+            _this2.filteredData[k].type = response.data.value.type;
+            _this2.filteredData[k].branch_informtion = response.data.value.branch;
+            _this2.fieldsEdit = {
+              id: "",
+              bank_name: "",
+              short_code: "",
+              type: "",
+              branch_informtion: [{
+                id: '',
+                branch_name: '',
+                branch_code: '',
+                routing_no: '',
+                swift_code: '',
+                address: ''
+              }]
+            };
+          }
+
           _this2.dialog = false;
           $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
         });
@@ -85618,7 +85621,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "name",
+      id: "bank_name",
       placeholder: "Bank Name",
       autocomplete: "off"
     },
@@ -85736,7 +85739,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "name",
+        id: "branch_name-" + i,
         placeholder: "Branch Name",
         autocomplete: "off"
       },
@@ -85752,7 +85755,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "branch_name"
+        "for": "branch_name-" + i
       }
     }, [_vm._v("Branch Name")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-4 p-1"
@@ -85771,7 +85774,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "branch_code",
+        id: "branch_code-" + i,
         placeholder: "Branch Code",
         autocomplete: "off"
       },
@@ -85787,7 +85790,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "branch_code"
+        "for": "branch_code-" + i
       }
     }, [_vm._v("Branch Code")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-4 p-1"
@@ -85806,7 +85809,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "routing_no",
+        id: "routing_no-" + i,
         placeholder: "Routing No",
         autocomplete: "off"
       },
@@ -85822,7 +85825,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "routing_no"
+        "for": "routing_no-" + i
       }
     }, [_vm._v("Routing No")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-4 p-1"
@@ -85841,7 +85844,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "swift_code",
+        id: "swift_code-" + i,
         placeholder: "Swift Code",
         autocomplete: "off"
       },
@@ -85857,7 +85860,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "swift_code"
+        "for": "swift_code-" + i
       }
     }, [_vm._v("Swift Code")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-3 p-1"
@@ -85876,7 +85879,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "address",
+        id: "address-" + i,
         placeholder: "Address",
         autocomplete: "off"
       },
@@ -85892,7 +85895,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "address"
+        "for": "address-" + i
       }
     }, [_vm._v("Address")])])]), _vm._v(" "), _c("div", {
       staticClass: "col-md-1"
@@ -86295,7 +86298,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "name",
+        id: "branch_name-" + i,
         placeholder: "Branch Name",
         autocomplete: "off"
       },
@@ -86311,7 +86314,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "branch_name"
+        "for": "branch_name-" + i
       }
     }, [_vm._v("Branch Name")]), _vm._v(" "), _vm.errors["branch_informtion.".concat(i, ".branch_name")] ? _c("small", {
       staticClass: "text-danger"
@@ -86332,7 +86335,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "branch_code",
+        id: "branch_code-" + i,
         placeholder: "Branch Code",
         autocomplete: "off"
       },
@@ -86348,7 +86351,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "branch_code"
+        "for": "branch_code-" + i
       }
     }, [_vm._v("Branch Code")]), _vm._v(" "), _vm.errors["branch_informtion.".concat(i, ".branch_code")] ? _c("small", {
       staticClass: "text-danger"
@@ -86369,7 +86372,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "routing_no",
+        id: "routing_no-" + i,
         placeholder: "Routing No",
         autocomplete: "off"
       },
@@ -86385,7 +86388,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "routing_no"
+        "for": "routing_no-" + i
       }
     }, [_vm._v("Routing No")]), _vm._v(" "), _vm.errors["branch_informtion.".concat(i, ".routing_no")] ? _c("small", {
       staticClass: "text-danger"
@@ -86406,7 +86409,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "swift_code",
+        id: "swift_code-" + i,
         placeholder: "Swift Code",
         autocomplete: "off"
       },
@@ -86422,7 +86425,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "swift_code"
+        "for": "swift_code-" + i
       }
     }, [_vm._v("Swift Code")]), _vm._v(" "), _vm.errors["branch_informtion.".concat(i, ".swift_code")] ? _c("small", {
       staticClass: "text-danger"
@@ -86443,7 +86446,7 @@ var render = function render() {
       staticClass: "form-control",
       attrs: {
         type: "text",
-        id: "address",
+        id: "address-" + i,
         placeholder: "Address",
         autocomplete: "off"
       },
@@ -86459,7 +86462,7 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       attrs: {
-        "for": "address"
+        "for": "address-" + i
       }
     }, [_vm._v("Address")]), _vm._v(" "), _vm.errors["branch_informtion.".concat(i, ".address")] ? _c("small", {
       staticClass: "text-danger"

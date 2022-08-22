@@ -510,8 +510,9 @@
                     <li class="top-nav-btn">
                        <!-- <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printDivStyleProfile()"
                             style="border-radius: 5px;"><span class="glyphicon glyphicon-print" aria-hidden="true"></span>
-                           <i class="fa fa-print"></i> Print
-                        </button> -->
+
+                            <i class="fa fa-print"></i> Print
+                        </button>   -->
                         <button class="btn btn-sm btn-primary pull-right hidden-print" onclick="printOrderCosting()"
                             style="border-radius: 5px;"><span class="glyphicon glyphicon-print" aria-hidden="true"></span>
                            <i class="fa fa-print"></i>

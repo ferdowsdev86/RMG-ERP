@@ -4,7 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta http-equiv="X-UA-Compatible" content="ie=edge">
-        <link rel="stylesheet" href="{{ asset('assets/css/bootstrap-5-2-0.css') }}" />
+        <link rel="stylesheet" href="{{ public_path('assets/css/bootstrap-5-2-0.css') }}" />
         <title>Order Costing</title>
         <style type="text/css">
             tr,td,th {
@@ -375,6 +375,7 @@
             }
 
             .label.arrowed-in-right:after {
+                
                 right: -5px;
                 border-width: 10px 5px;
             }
@@ -594,7 +595,7 @@
                                                                 <div
                                                                     class="d-flex justify-content-center w-100 h-100 img-thumbnail">
                                                                     <img class="img-fluid align-middle slide-image"
-                                                                        src="{{ asset(!empty($styleImage->image) ? $styleImage->image : 'assets/files/style/placeholder.png') }}"
+                                                                        src="{{ public_path(!empty($styleImage->image) ? $styleImage->image : 'assets/files/style/placeholder.png') }}"
                                                                         alt="No Image">
                                                                 </div>
                                                             </div>
@@ -620,7 +621,7 @@
                                                         <div class="carousel-item active">
                                                             <div class="d-flex justify-content-center w-100 h-100">
                                                                 <img class="d-block img-fluid align-middle slide-image"
-                                                                    src="{{ asset(!empty($order->style->stl_img_link) ? $order->style->stl_img_link : 'assets/files/style/placeholder.png') }}"
+                                                                    src="{{ public_path(!empty($order->style->stl_img_link) ? $order->style->stl_img_link : 'assets/files/style/placeholder.png') }}"
                                                                     alt="No Image">
                                                             </div>
                                                         </div>

@@ -23,7 +23,7 @@
                                 >
                                     <i class="las la-print"></i>
                                 </button>
-                               <!-- <a :href=""
+                               <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel`"
                                     target="_blank"
                                     class="btn btn-sm btn-info hidden-print"
                                     data-toggle="tooltip"
@@ -34,7 +34,7 @@
                                 >
                                     <i class="fa fa-file-excel-o"></i>
                                 </a>
-                                <a :href="pdf_urldata"
+                                <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/pdf`"
                                     target="_blank"
                                     class="btn btn-sm btn-danger hidden-print"
                                     data-toggle="tooltip"
@@ -44,7 +44,7 @@
                                     style="font-size: 14px"
                                 >
                                     <i class="fa fa-file-pdf-o"></i>
-                                </a> -->
+                                </a>
                             </div>
                         </div>
                        
@@ -247,8 +247,7 @@
                                         <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Bangladesh</b></td>
                                         <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Shipment Mode</b></td>
                                         <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;">
-                                            <b v-if="item.ship_mode_id === '2'">: Sea</b>
-                                            <b v-if="item.ship_mode_id === '3'">: Air</b>
+                                            <b>: {{ item.shipping_mode_name }}</b>
                                         </td>
                                         <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading</b></td>
                                         <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.port_of_loading }}</b></td>

@@ -28,8 +28,9 @@ class PoRepository implements PoInterface
     {
         $result['type'] = 'error';
         $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($params['summery']);
+        $remark = $params['summery']['remarks']??'';
         if ($getPo == true) {
-            $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $params['summery']['remarks'];
+            $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;
             return $result;
         }
         DB::beginTransaction();

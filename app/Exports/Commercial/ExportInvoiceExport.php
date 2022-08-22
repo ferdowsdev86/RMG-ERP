@@ -18,8 +18,8 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize
     
     public function view(): View
     {
-        $fields = $this->data;
-        return view('commercial.export.export_data.invoice-excel', $fields);
+        $export = $this->data;
+        return view('commercial.export.export_data.invoice-excel', compact('export'));
     }
 
     public function headingRow(): int

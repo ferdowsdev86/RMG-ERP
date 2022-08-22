@@ -662,36 +662,62 @@ class PoService
                     $pageSummery[] = $summery;
                 }
             }
-            if (strpos($page->getText(), '* Sizes in brackets indicate general European sizes') !== false) {
+            // if (strpos($page->getText(), '* Sizes in brackets indicate general European sizes') !== false) {
 
-                $b = explode('* Sizes in brackets indicate general European sizes', $variable);
-                $d = $b[1];
+            //     $b = explode('* Sizes in brackets indicate general European sizes', $variable);
+            //     $d = $b[1];
 
-                if (strpos($d, 'Total') !== false) {
-                    $l = substr($d, 0, strpos($d, "Total"));
-                    $separatorQ = explode('Quantity:', $l);
-                    $lastSizeGroup = end($separatorQ);
-                    $nwSizeGroup = array_diff(explode(PHP_EOL, $lastSizeGroup), array(' '));
-                    $sgFirstS = array_filter(array_map('ltrim', $nwSizeGroup)); // remove string first space;
-                    // array_shift($sgFirstS);
-                    $sgFirstS = array_slice($sgFirstS, $totalClrCode);
+            //     if (strpos($d, 'Total') !== false) {
+            //         $l = substr($d, 0, strpos($d, "Total"));
+            //         $separatorQ = explode('Quantity:', $l);
+            //         $lastSizeGroup = end($separatorQ);
+            //         $nwSizeGroup = array_diff(explode(PHP_EOL, $lastSizeGroup), array(' '));
+            //         $sgFirstS = array_filter(array_map('ltrim', $nwSizeGroup)); // remove string first space;
+            //         // array_shift($sgFirstS);
+            //         $sgFirstS = array_slice($sgFirstS, $totalClrCode);
 
-                    $totalQty = 0;
-                    $multiCodesC = $totalClrCode + 1;
-                    $contentSizeGroup = array_chunk($sgFirstS, $multiCodesC);
+            //         $totalQty = 0;
+            //         $multiCodesC = $totalClrCode + 1;
+            //         $contentSizeGroup = array_chunk($sgFirstS, $multiCodesC);
 
-                    for ($i = 1; $i < $multiCodesC; $i++) {
-                        foreach ($contentSizeGroup as $key => $value) {
-                            preg_match('#\((.*?)\)#', $value[0], $match);
-                            $key = $match[1];
-                            $sizeQtyG[$key] = $value[$i];
-                            $totalPoQty += $value[$i];
-                        }
+            //         for ($i = 1; $i < $multiCodesC; $i++) {
+            //             foreach ($contentSizeGroup as $key => $value) {
+            //                 preg_match('#\((.*?)\)#', $value[0], $match);
+            //                 $key = $match[1];
+            //                 $sizeQtyG[$key] = $value[$i];
+            //                 $totalPoQty += $value[$i];
+            //             }
 
-                        $pageSizeQtyG[] = $sizeQtyG;
+            //             $pageSizeQtyG[] = $sizeQtyG;
+            //         }
+
+            //     }
+            // }
+            $d = $page->getText();
+            if (strpos($d, 'Total') !== false) {
+                $l = substr($d, 0, strpos($d, "Total"));
+                $separatorQ = explode('Quantity:', $l);
+                $lastSizeGroup = end($separatorQ);
+                $nwSizeGroup = array_diff(explode(PHP_EOL, $lastSizeGroup), array(' '));
+                $sgFirstS = array_filter(array_map('ltrim', $nwSizeGroup)); // remove string first space;
+                // array_shift($sgFirstS);
+                $sgFirstS = array_slice($sgFirstS, $totalClrCode);
+
+                $totalQty = 0;
+                $multiCodesC = $totalClrCode + 1;
+                $contentSizeGroup = array_chunk($sgFirstS, $multiCodesC);
+
+                for ($i = 1; $i < $multiCodesC; $i++) {
+                    foreach ($contentSizeGroup as $key => $value) {
+                        preg_match('#\((.*?)\)#', $value[0], $match);
+                        $key = $match[1];
+                        $sizeQtyG[$key] = $value[$i];
+                        $totalPoQty += $value[$i];
                     }
 
+                    $pageSizeQtyG[] = $sizeQtyG;
                 }
+
             }
             $data['value'][] = $pageSizeQtyG;
             $data['summery'][] = $pageSummery;

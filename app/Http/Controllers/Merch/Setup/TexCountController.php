@@ -51,7 +51,7 @@ class TexCountController extends Controller
             "supplier_id" => "required",
             "tex_name" => "required",
             "length" => "required",
-            "price" => "required"
+        
         ]);
 
         if ($validator->fails()) {
@@ -128,7 +128,6 @@ class TexCountController extends Controller
             "supplier_id" => "required",
             "tex_name" => "required",
             "length" => "required",
-            "price" => "required"
         ]);
 
         if ($validator->fails()) {

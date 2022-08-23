@@ -172,7 +172,7 @@ class PackingController extends Controller
     {
 
         try {
-            $pr_po_file = DB::table('mbm_production.pr_po_file')->where('po_id', $id)->get();
+            $pr_po_file = DB::table('mbm_production.pr_po_file')->where('packing_no', $id)->get();
 
             collect($pr_po_file)->map(function ($q, $k)  {
                 $filename=explode('-',$q->path);
@@ -255,11 +255,11 @@ class PackingController extends Controller
 
             $pr_po_packing=DB::table('mbm_production.pr_po_packing')->whereIn('po_id',$po_ids)->get();
             if($pr_po_packing->count()==0){
-            foreach($po_ids as $po_id){
+                foreach($po_ids as $po_id){
                     DB::table('mr_purchase_order')
                     ->where('po_id', $po_id)
                     ->update(['packing_status' => 0,'export_status' => 3]);
-            }
+                }
             }else{
                 $po=DB::table('mr_purchase_order')
                     ->whereIn('po_id', $po_ids)
@@ -289,6 +289,17 @@ class PackingController extends Controller
                 }
 
             }
+
+            $pr_po_files = DB::table('mbm_production.pr_po_file')->where('packing_no', $id)->get();
+            foreach($pr_po_files as $pr_po_file){
+                if(File::exists(public_path($pr_po_file->path))){
+                    File::delete(public_path($pr_po_file->path));
+                }
+            }
+
+            DB::table('mbm_production.pr_po_file')->where('packing_no', $id)->delete();
+
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Packing Qty Has Been Inserted Successfully';
@@ -387,7 +398,7 @@ class PackingController extends Controller
     {
         DB::beginTransaction();
         try{
-            $po_id=$request->po_id;
+            $packing_no=$request->packing_no;
             foreach($request->files as $files){
                 $pr_po_file = [];
                 foreach($files as $file){
@@ -403,7 +414,7 @@ class PackingController extends Controller
                     $dir = $directory . $filename;
 
                     $pr_po_file[]=[
-                        'po_id' => $po_id,
+                        'packing_no' => $packing_no,
                         'path' => $dir,
                     ];
 

@@ -110,6 +110,18 @@
                                                 class="ace-icon fa fa-pencil bigger-120"
                                             ></i
                                         ></a>
+                                           <a
+                                            type="button"
+                                            class="btn btn-xs  text-white"
+                                            :class="'btn-warning'"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            :title="'Consignment View'"
+                                            :href="`/comm/import/import-data-update/consignment/view/${item.id}`"
+                                            ><i
+                                                class="ace-icon fa fa-eye bigger-120"
+                                            ></i
+                                        ></a>
                                     </template>
                                 </v-data-table>
                             </div>

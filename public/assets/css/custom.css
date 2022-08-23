@@ -1678,3 +1678,7 @@ color:#2fa360 ;
 .tox-tinymce-aux{
     display: none!important;
 }
+.border-1{
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}

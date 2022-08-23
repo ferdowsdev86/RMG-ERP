@@ -311,6 +311,15 @@
 			                                <label :for="k" class="custom-control-label capitalize">{{ k }} Cost</label>
 			                            </div>
 			                        </div>
+			                        <hr>
+			                        <div class="form-group mb-2 report-section-fixed">
+			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
+			                            <hr class="mt-2"> 
+			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
+			                                <input type="radio" :value="k" :id="'new'+k" class="custom-control-input bg-primary" name="new_dependent_on" v-model="newItem.depends_on"> 
+			                                <label :for="'new'+k" class="custom-control-label capitalize">{{ column }}</label>
+			                            </div>
+			                        </div>
 		                    	</div>
 		                    	<div class="col-10">
 		                    		<div class="row">
@@ -460,18 +469,18 @@
 		                    <div class="col-sm-6 pr-0">
                                 <div style="display: flex; justify-content: center;">
                                 	<div class="info-box1 has-float-text">
+
+                                		<!-- <p>Total Price</p>  -->
+                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">{{ newItem.total }}</a>
+                                		<p><b>Total Price</b></p>
+									</div>
+
+                                	<div class="info-box1 has-float-text">
                                 		<a v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement.measurement_name === 'Cone'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="cone_requ" class="number">{{ newItem.required_qty }}</a>
                                 		<a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ newItem.required_qty }}</a>
 
                                 		<p v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
                                 		<p v-else>Required Qty</p>
-									</div>
-									
-                                	<div class="info-box1 has-float-text">
-
-                                		<!-- <p>Total Price</p>  -->
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number">{{ newItem.total }}</a>
-                                		<p>Unit Price (Pcs)</p>
 									</div>
                                 	<div class="info-box1 has-float-text">
 
@@ -509,6 +518,15 @@
 			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
 			                                <input type="checkbox" :value="'update'+k" :id="'update'+k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
 			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ k }} Cost</label>
+			                            </div>
+			                        </div>
+			                        <hr>
+			                        <div class="form-group mb-2 report-section-fixed">
+			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
+			                            <hr class="mt-2"> 
+			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
+			                                <input type="radio" :value="k" :id="'update'+k" class="custom-control-input bg-primary" name="update_dependent_on" v-model="upItem.depends_on"> 
+			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ column }}</label>
 			                            </div>
 			                        </div>
 		                    	</div>
@@ -656,16 +674,17 @@
 		                    <div class="col-sm-6 pr-0">
                                 <div style="display: flex; justify-content: center;">
                                 	<div class="info-box1 has-float-text">
+                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">{{ upItem.total }}</a>
+                                		<p><b>Total Price</b></p>
+									</div>
+                                	<div class="info-box1 has-float-text">
                                 		<a v-if="upItem.item_name === 'Thread' && upItem.unit_of_measurement.measurement_name === 'Cone'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="cone_requ" class="number">{{ upItem.required_qty }}</a>
                                 		<a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ upItem.required_qty }}</a>
                                 		
                                 		<p v-if="upItem.item_name === 'Thread' && upItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
                                 		<p v-else>Required Qty</p>
 									</div>
-                                	<div class="info-box1 has-float-text">
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number">{{ upItem.total }}</a>
-                                		<p>Unit Price (Pcs)</p>
-									</div>
+                                	
                                 	<div class="info-box1 has-float-text">
                                 		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Value Price"  class="number">{{ upItem.total_value }}</a>
                                 		<p>Total Value</p>
@@ -764,6 +783,7 @@
                 mr_supplier_sup_id: '',
                 mr_article_id: '',
                 uom: '',
+                depends_on: '0',
                 extra_qty: '0',
                 unit_consumption: '0',
                 garments_qty: '0',
@@ -798,6 +818,12 @@
             	'fob': false,
             	'lc': false,
             	'freight': false,
+            },
+            dependencyColumn: {
+            	'1': 'Color',
+            	'2': 'Size',
+            	'3': 'Color & Size',
+            	'0': 'None',
             },
             categtoryType:{},
             area:{
@@ -925,6 +951,7 @@
 	        		this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
 	        		this.newItem.mcat_id = item.item.mcat_id;
 	        		this.newItem.item_name = item.item.item_name;
+	        		this.newItem.depends_on = item.item.dependent_on;
 	        	}
 	        	
 		    },
@@ -1261,13 +1288,15 @@
             	}
             },
             copyItems(cat){
+            	const today = new Date();
             	var self = this;
             	let selectItems = this.area[cat];
             	let list = this.fields[cat+'_bom'];
             	selectItems.map(function(value) {
             		let newValue = JSON.parse(JSON.stringify(value));
+            		let time = today.getMinutes() +''+today.getSeconds() +''+today.getMilliseconds();
             		newValue.id = null;
-            		newValue.sl = Math.floor(Math.random() * (10 - 1 + 1)) + 1+99;
+            		newValue.sl = Math.floor(Math.random() * (100 - 1 + 1)) + 1 +time;
 				    // list.push(newValue);
 				    let index = list.indexOf(value);
 				    list.splice(index, 0, newValue);
@@ -1318,7 +1347,7 @@
 	    color: #089eaf;
 	}
 	.info-box1{
-	    width: 100px;
+	    width: 110px;
 	    border: 1px solid #d1d1d1;
 	    border-radius: 5px;
 	    padding: 5px;

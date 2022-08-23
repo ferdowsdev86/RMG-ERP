@@ -41,7 +41,7 @@
                                                 <i class="las la-cog action-icon-group"></i>
                                             </a>
                                             <div class="dropdown-menu">
-                                                <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                <a v-if="parseInt(item.status) === 0" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="editItem(item, tableData.indexOf(item))"><i class="ace-icon fa fa-pencil bigger-120"></i> <span class="text-black">Edit</span>
                                                 </a>
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -49,6 +49,9 @@
                                                 </a>
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="showUploadFileModal(item)"><i class="text-warning fa fa-upload bigger-120"></i> <span class="text-black">Upload File</span>
+                                                </a>
+                                                <a  v-if="parseInt(item.status) === 0" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="showLockConfirmModal(item, tableData.indexOf(item))"><i class="text-red fa fa-lock bigger-120"></i> <span class="text-black">Lock</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -350,8 +353,9 @@
                                                                     <td class="text-center">{{ po_list.po_qty ? po_list.order_uom : '' }}</td>
                                                                     <td class="text-right">
                                                                         <input type="text" class="form-control text-right"  style="width:120px;" v-model="po_list.total_export_qty">
-                                                                    </td><td class="text-right">
-                                                                        <input type="text" @keyup="calculateValue(i,1)" class="form-control text-right" style="width:100px;" v-model="po_list.invoice_qty">
+                                                                    </td><td class="text-right" :class="po_list.qty_changed === true ? 'tooltip-wrapper' : ''">
+                                                                        <div class="toolTip">{{po_list.qty_changed === true ? `Quantity changed from ${po_list.old_inv_qty} to ${po_list.invoice_qty}` : ''}}</div>
+                                                                        <input type="text" @keyup="calculateValue(i,1)" class="form-control text-right" style="width:100px;" :style="po_list.qty_changed === true ? 'background:#ff6f00;color:white;' : ''" v-model="po_list.invoice_qty">
                                                                         <small v-if="errors[`po_list.${i}.invoice_qty`]" class="text-danger">{{ errors[`po_list.${i}.invoice_qty`][0] }}</small>
                                                                     </td><td class="text-right">
                                                                         <input type="text" class="form-control wd100 text-right" v-model="po_list.carton_qty">
@@ -437,7 +441,7 @@
                                     </div>  -->
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="cbm" class="form-control text-right" v-model="editRowData.cbm" autocomplete="off" />
+                                            <input type="text" id="cbm" class="form-control text-right custom-bg" v-model="editRowData.cbm" autocomplete="off" />
                                             <label for="cbm">CBM</label>
                                         </div>
                                     </div> 
@@ -449,19 +453,19 @@
                                     </div>  -->
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="gross_weight" class="form-control text-right" v-model="editRowData.gross_weight" autocomplete="off" />
+                                            <input type="text" id="gross_weight" class="form-control text-right custom-bg" v-model="editRowData.gross_weight" autocomplete="off" />
                                             <label for="gross_weight">Gross Weight</label>
                                         </div>
                                     </div> 
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="net_weight" class="form-control text-right" v-model="editRowData.net_weight" autocomplete="off" />
+                                            <input type="text" id="net_weight" class="form-control text-right custom-bg" v-model="editRowData.net_weight" autocomplete="off" />
                                             <label for="net_weight">Net Weight</label>
                                         </div>
                                     </div> 
                                    <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="n_n_weight" class="form-control text-right" v-model="editRowData.n_n_weight" autocomplete="off" />
+                                            <input type="text" id="n_n_weight" class="form-control text-right custom-bg" v-model="editRowData.n_n_weight" autocomplete="off" />
                                             <label for="n_n_weight">N N Weight</label>
                                         </div>
                                     </div> 
@@ -479,7 +483,7 @@
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3" style="position:relative;">
                                         <div class="form-group has-float-label w-80px">
-                                            <input type="text" id="upx" @keyup="calculateValue(editRowData.index,1)" class="form-control text-right" v-model="editRowData.upx" autocomplete="off" />
+                                            <input type="text" id="upx" @keyup="calculateValue(editRowData.index,1)" class="form-control text-right custom-bg" v-model="editRowData.upx" autocomplete="off" />
                                             
                                             <label for="upx">UPX $</label>
                                         </div>
@@ -487,26 +491,27 @@
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3" style="position:relative;">
                                         <div class="form-group has-float-label w-80px">
-                                            <input type="text" id="order_qty" class="form-control text-right" v-model="editRowData.po_qty" autocomplete="off" />
+                                            <input type="text" id="order_qty" class="form-control text-right custom-bg" v-model="editRowData.po_qty" autocomplete="off" />
                                             <label for="order_qty">Order Qty</label>
                                         </div>
                                         <span class="float-span">{{ editRowData.order_uom }}</span>
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="total_export_qty" class="form-control text-right" v-model="editRowData.total_export_qty" autocomplete="off" />
+                                            <input type="text" id="total_export_qty" class="form-control text-right custom-bg" v-model="editRowData.total_export_qty" autocomplete="off" />
                                             <label for="total_export_qty">Total Export Qty</label>
                                         </div>
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
-                                        <div class="form-group has-float-label">
-                                            <input type="text" id="invoice_qty" @keyup="calculateValue(editRowData.index,1)" class="form-control text-right" v-model="editRowData.invoice_qty" autocomplete="off" />
+                                        <div class="form-group has-float-label" :class="editRowData.qty_changed === true ? 'tooltip-wrapper' : ''">
+                                            <div class="toolTip">{{editRowData.qty_changed === true ? `Quantity changed from ${editRowData.old_inv_qty} to ${editRowData.invoice_qty}` : ''}}</div>
+                                            <input :style="editRowData.qty_changed === true ? 'background:#ff6f00;color:white;' : ''" type="text" id="invoice_qty" @keyup="calculateValue(editRowData.index,1)" class="form-control text-right" v-model="editRowData.invoice_qty" autocomplete="off" />
                                             <label for="invoice_qty">Invoice Qty</label>
                                         </div>
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="carton_qty" class="form-control text-right" v-model="editRowData.carton_qty" autocomplete="off" />
+                                            <input type="text" id="carton_qty" class="form-control text-right custom-bg" v-model="editRowData.carton_qty" autocomplete="off" />
                                             <label for="carton_qty">Cartons</label>
                                         </div>
                                     </div> 
@@ -546,7 +551,7 @@
                                     </div> 
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="size" class="form-control" v-model="editRowData.size" autocomplete="off" />
+                                            <input type="text" id="size" class="form-control custom-bg" v-model="editRowData.size" autocomplete="off" />
                                             <label for="size">Size</label>
                                         </div>
                                     </div> 
@@ -649,7 +654,7 @@
 
         <!-- PO List Modal -->
         <div id="splTrack-modal" v-if="poListDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg" style="width: 800px !important;">
+            <div role="document" class="modal-dialog modal-xl" style="width: 800px !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">ELC {{ fields.elc_no }} PO List</h4>
@@ -664,7 +669,7 @@
                         </div>
                     </div>
                     <form id="sampleModal">
-                        <div class="modal-body" style="padding: 0px;">
+                        <div class="modal-body" style="padding: 0px;max-height:450px;overflow:scroll;">
                             <div class="container p-o">
                                 <table class="table table-bordered m-0">
                                     <thead>
@@ -688,9 +693,9 @@
                                             <td class="text-left">{{ po.po_no }}</td>
                                             <td class="text-left">{{ po.order_no }}</td>
                                             <td class="text-center">{{ po.fob_date }}</td>
-                                            <td class="text-right">{{ po.upx }} {{ po.upx_uom }}</td>
+                                            <td class="text-right">{{ po.upx }}</td>
                                             <td class="text-center">{{ po.upx_uom }}</td>
-                                            <td class="text-right">{{ po.po_qty }} {{ po.order_uom }}</td>
+                                            <td class="text-right">{{ po.po_qty }}</td>
                                             <td class="text-center">{{ po.order_uom }}</td>
                                             <td class="text-right">{{ po.total_export_qty }}</td>
                                             <td class="text-center">
@@ -754,6 +759,18 @@
             </div>
         </div>
 
+         <v-dialog v-model="showLockConfirm" max-width="500px">
+            <v-card>
+                <v-card-title class="font-weight-bold text-center"><h6 class="delete_title">Are you sure you want to lock invoice no. {{ deleteItem.invoice_no }}?</h6></v-card-title>
+                <v-card-actions>
+                <v-spacer></v-spacer>
+                <button text @click="showLockConfirm = false" class="btn btn-danger btn-sm text-white mr-5"><i class="fa fa-times-circle"></i> Cancel</button>
+                <button text @click="lockConfirm" class="btn btn-primary btn-sm text-white"><i class="fa fa-check-circle"></i>Yes</button>
+                <v-spacer></v-spacer>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
     </div><!-- /.page-content -->
 
@@ -781,6 +798,7 @@ export default {
             lcDataModal:false,
             poListDataModal:false,
             uploadFileModal:false,
+            showLockConfirm:false,
             searchValue:"",
             fields:{},
             files:[],
@@ -921,6 +939,11 @@ export default {
                 id:'',
                 icon:'',
                 path:'',
+            },
+            deleteItem:{
+                id:'',
+                invoice_no:'',
+                index:''
             }
         };
     },
@@ -1673,6 +1696,34 @@ export default {
                 }
                 $.notify(response.data.message, response.data.type);
             });
+        },
+        showLockConfirmModal(item,index)
+        {
+            this.deleteItem = {
+                id:'',
+                invoice_no:'',
+                index:''
+            }
+            this.deleteItem.id = item.id;
+            this.deleteItem.invoice_no = item.invoice_no;
+            this.deleteItem.index = index;
+            this.showLockConfirm = true;
+        },
+        lockConfirm()
+        {
+            try{
+                axios.get(`/commercial/export/export-entry/export-file-lock/${this.deleteItem.id}`)
+                .then(response => {
+                        if(response.data.type === 'success'){
+                            var k = this.deleteItem.index;
+                            this.filteredData[k].status = 1;
+                            this.showLockConfirm = false;
+                        }
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
         }
 
     }
@@ -1829,4 +1880,67 @@ export default {
     border-radius: 50%;
 }
 
+/* This bridges the gap so you can mouse into the tooltip without it disappearing */
+.tooltip-wrapper{
+    position: relative;
+}
+
+.tooltip-wrapper .toolTip{
+      background: #ff6f00;
+  bottom: 100%;
+  color: #fff;
+  display: block;
+  left: 0;
+  margin-bottom: 5px;
+  opacity: 0;
+  padding: 5px;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  transform: translateY(10px);
+  transition: all .25s ease-out;
+  -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+  -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);
+  border-radius: 5px;
+  text-align: center;
+  z-index:999;
+}
+
+.tooltip-wrapper .toolTip:before {
+bottom: -20px;
+content: " ";
+display: block;
+height: 20px;
+left: 0;
+position: absolute;
+width: 100%;
+}
+
+/* CSS Triangles - see Trevor's post */
+.tooltip-wrapper .toolTip:after {
+border-left: solid transparent 10px;
+border-right: solid transparent 10px;
+border-top: solid #ff6f00 10px;
+bottom: -10px;
+content: " ";
+height: 0;
+left: 50%;
+margin-left: -13px;
+position: absolute;
+width: 0;
+}
+
+.tooltip-wrapper:hover .toolTip {
+opacity: 1;
+pointer-events: auto;
+-webkit-transform: translateY(0px);
+  -moz-transform: translateY(0px);
+  -ms-transform: translateY(0px);
+   -o-transform: translateY(0px);
+    transform: translateY(0px);
+}
+.custom-bg{
+    background:#e9ecef;
+}
 </style>

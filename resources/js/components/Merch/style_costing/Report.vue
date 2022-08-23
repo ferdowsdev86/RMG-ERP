@@ -1156,13 +1156,15 @@
             	}
             },
             copyItems(cat){
+            	const today = new Date();
             	var self = this;
             	let selectItems = this.area[cat];
             	let list = this.fields[cat+'_bom'];
             	selectItems.map(function(value) {
             		let newValue = JSON.parse(JSON.stringify(value));
+            		let time = today.getMinutes() +''+today.getSeconds() +''+today.getMilliseconds();
             		newValue.id = null;
-            		newValue.sl = Math.floor(Math.random() * (10 - 1 + 1)) + 1+99;
+            		newValue.sl = Math.floor(Math.random() * (100 - 1 + 1)) + 1 +time;
 				    // list.push(newValue);
 				    let index = list.indexOf(value);
 				    list.splice(index, 0, newValue);

@@ -65,7 +65,7 @@ class StoreRecieveController extends Controller
             return $result;
         }
         $input = $request->all();
-        
+
         // check item
         $totalItem = count($input['item_details']);
         if($input['item_details'][0]['item_id'] == ''){
@@ -177,18 +177,18 @@ class StoreRecieveController extends Controller
                     $supData['sup_name'] = $supInfo->name??'';
                     $supData['sup_address'] = $supInfo->address??'';
                     $supData['phone'] = $supInfo->phone??'';
-                    
+
                 }
                 $receive->supplier = $supData;
             }else{
                 $receive->supplier = $supplier[$receive->supplier_id]??[];
             }
-            
+
             $receive->unit_name = $unit[$receive->unit_id]['hr_unit_short_name']??'';
             $receive->unit_logo = $unit[$receive->unit_id]['hr_unit_logo']??'';
             $receive->unit_telephone = $unit[$receive->unit_id]['hr_unit_telephone']??'';
             $receive->unit_address = $unit[$receive->unit_id]['hr_unit_address']??'';
-            
+
             $details = collect($receive->details)->map(function($q) use ($uom,$item,$rack){
                 $q->uom_name = $uom[$q->uom_id]->measurement_name??'';
                 $q->item_name = $item[$q->item_id]->item_name??'';
@@ -249,12 +249,12 @@ class StoreRecieveController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function destroy($id)
-    {   
+    {
         //stock will be also deleted
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
-            // details 
+            // details
             $receive = StoreReceive::findOrFail($id);
             $getStock = Stocks::get()->keyBy('item_id');
             $stockUpdate = [];
@@ -262,7 +262,7 @@ class StoreRecieveController extends Controller
             foreach ($receive->details as $key => $details) {
                 if(isset($getStock[$details->item_id])){
                     $stockQty = $getStock[$details->item_id]->total_qty;
-                    $qty = 0; 
+                    $qty = 0;
                     if($stockQty >= $details->qty){
                         $qty = $stockQty - $details->qty;
                     }
@@ -302,7 +302,7 @@ class StoreRecieveController extends Controller
     public function stockItemUpdate($stockUpdate)
     {
         $chunkUpd = collect($stockUpdate)->chunk(10);
-        foreach ($chunkUpd as $key => $n) {      
+        foreach ($chunkUpd as $key => $n) {
             (new QueryExtra)
             ->table('mbm_store.stocks')
             ->whereKey('id')
@@ -313,7 +313,7 @@ class StoreRecieveController extends Controller
     public function stockItemInsert($stockInsert)
     {
         $stockInChunk = collect($stockInsert)->chunk(10);
-        foreach ($stockInChunk as $key => $n) {        
+        foreach ($stockInChunk as $key => $n) {
             Stocks::insertOrIgnore(collect($n)->toArray());
         }
     }
@@ -321,7 +321,7 @@ class StoreRecieveController extends Controller
     public function receiveItemInsert($receiveItem)
     {
         $receiveChunk = collect($receiveItem)->chunk(10);
-        foreach ($receiveChunk as $key => $n) {        
+        foreach ($receiveChunk as $key => $n) {
             ReceiveDetails::insertOrIgnore(collect($n)->toArray());
         }
     }

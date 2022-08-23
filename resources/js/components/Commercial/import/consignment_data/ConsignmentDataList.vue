@@ -106,6 +106,7 @@
                                             ></i
                                         ></a>
                                         <a
+
                                             type="button"
                                             class="btn btn-xs btn-warning text-white"
                                             data-toggle="tooltip"
@@ -117,14 +118,7 @@
                                             ></i
                                         ></a>
                                         
-                                        <!-- <a
-                                            type="button"
-                                            class="btn btn-xs btn-info text-white"
-                                            :href="`view/${item.id}`"
-                                            ><i
-                                                class="ace-icon fa fa-eye bigger-120"
-                                            ></i
-                                        ></a> -->
+                                       
                                     </template>
                                 </v-data-table>
                             </div>

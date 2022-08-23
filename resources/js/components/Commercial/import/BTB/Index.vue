@@ -126,6 +126,13 @@
                                                             </div>
                                                         </div>
                                                         <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                            <div class="form-group  has-float-label">
+                                                                <input type="text" id="bank" class="form-control" v-model="fields.branch_name" autocomplete="off" readonly />
+                                                                <label for="bank">Bank Branch</label>
+                                                                <small v-if="errors.bank_branch_id" class="text-danger">{{ errors.bank_branch_id[0] }}</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <input type="hidden" id="item_id" class="form-control" v-model="fields.item_id" autocomplete="off" />
                                                                 <input type="text" id="item" class="form-control" v-model="fields.item" autocomplete="off" readonly />
@@ -226,7 +233,7 @@
                                                                 <label for="bbk_reference_no" >BBK Ref. No.</label>
                                                             </div>
                                                         </div>
-                                                        <div class="col-md-4 col-sm-12 px-1 py-0 pb-3">
+                                                        <div class="col-md-2 col-sm-12 px-1 py-0 pb-3">
                                                             <div class="form-group has-float-label">
                                                                 <input type="text" id="remarks" class="form-control" v-model="fields.remarks" autocomplete="off" />
                                                                 <label for="remarks" >Remarks</label>
@@ -908,6 +915,8 @@ export default {
                 lc_status:"Foreign",
                 bank:"",
                 bank_id:"",
+                branch_name:"",
+                bank_branch_id:"",
                 lc_number:"",
                 lc_date:"",
                 item_id:[],
@@ -1072,6 +1081,8 @@ export default {
             this.fields.lc_status= "Foreign";
             this.fields.bank="";
             this.fields.bank_id="";
+            this.fields.branch_name="";
+            this.fields.bank_branch_id="";
             this.fields.lc_number="";
             this.fields.lc_date="";
             this.fields.item_id=[];
@@ -1117,6 +1128,8 @@ export default {
                         this.selectdFileData = response.data;
                         this.fields.bank_id = response.data.bank_id;
                         this.fields.bank = response.data.bank_name;
+                        this.fields.bank_branch_id = response.data.bank_branch_id;
+                        this.fields.branch_name = response.data.branch_name;
                         this.suppliers = response.data.supplier_list;
                         this.supplier_dialog = true;
                     }else{

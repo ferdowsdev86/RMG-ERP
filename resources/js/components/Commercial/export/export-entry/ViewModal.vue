@@ -12,28 +12,39 @@
                             </div>
                             <div class="col-md-4 text-right">
                                  <button
-                                            type="button"
-                                            class="btn btn-sm btn-primary hidden-print"
-                                            @click="printReport()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="las la-print"></i>
-                                        </button>
-                                <!-- <button type="button"
-                                    @click="excelDownloadReport()"
+                                    type="button"
+                                    class="btn btn-sm btn-primary hidden-print"
+                                    @click="printReport()"
+                                    data-toggle="tooltip"
+                                    data-placement="top"
+                                    title=""
+                                    data-original-title="Print Report"
+                                    style="font-size: 14px"
+                                >
+                                    <i class="las la-print"></i>
+                                </button>
+                               <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/excel`"
                                     target="_blank"
                                     class="btn btn-sm btn-info hidden-print"
-                                    id="excel"
                                     data-toggle="tooltip"
                                     data-placement="top"
                                     title=""
                                     data-original-title="Excel Download"
-                                    ><i class="fa fa-file-excel-o"></i
-                                ></button> -->
+                                    style="font-size: 14px"
+                                >
+                                    <i class="fa fa-file-excel-o"></i>
+                                </a>
+                                <a :href="`/commercial/export/export-entry/download-invoice/${item.id}/pdf`"
+                                    target="_blank"
+                                    class="btn btn-sm btn-danger hidden-print"
+                                    data-toggle="tooltip"
+                                    data-placement="top"
+                                    title=""
+                                    data-original-title="PDF Download"
+                                    style="font-size: 14px"
+                                >
+                                    <i class="fa fa-file-pdf-o"></i>
+                                </a>
                             </div>
                         </div>
                        
@@ -92,11 +103,19 @@
                                     <tr>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Negotiating Bank:</b></p>
-                                            <p style="margin:0;"><b>{{ item.negotiating_bank }}</b></p>
+                                            <p style="margin:0;">
+                                                <b>{{ item.negotiating_bank }}</b><br>
+                                                <b>{{ item.lc_bank_branch_name }}</b><br>
+                                                <b>{{ item.lc_bank_branch_address }}</b>
+                                            </p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">L/C Issuing Bank:</b></p>
-                                            <p style="margin:0;"><b>{{ item.lc_issue_bank }}</b></p>
+                                            <p style="margin:0;">
+                                                <b>{{ item.lc_issue_bank }}</b><br>
+                                                <b>{{ item.buyer_bank_branch_name }}</b><br>
+                                                <b>{{ item.buyer_bank_branch_address }}</b>
+                                            </p>
                                         </td>
                                     </tr>
                                     <template v-if="!item.delivery_address && item.notify_party_contacts.length === 0">
@@ -228,8 +247,7 @@
                                         <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: Bangladesh</b></td>
                                         <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Shipment Mode</b></td>
                                         <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;">
-                                            <b v-if="item.ship_mode_id === '2'">: Sea</b>
-                                            <b v-if="item.ship_mode_id === '3'">: Air</b>
+                                            <b>: {{ item.shipping_mode_name }}</b>
                                         </td>
                                         <td style="text-align:left;border-top:0px;border-right:0px;text-transform:uppercase;padding:5px;"><b>Port of Loading</b></td>
                                         <td style="text-align:left;border-top:0px;border-left:0px;text-transform:uppercase;padding:5px;"><b>: {{ item.port_of_loading }}</b></td>

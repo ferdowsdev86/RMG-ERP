@@ -256,30 +256,59 @@
                                     $i =1;
                                     @endphp
                                     @foreach ($bookingDetails as $booking )
-                                    @php
-
-                                    @endphp
-                                    <tr class="text-center">
-                                        <td>{{ $i++ }}</td>
-                                        @php
-                                            // dd($booking);
-                                        @endphp
-                                        <td>{{ $booking->order_code??'' }}</td>
-                                        <td>{{ $booking->item_name??'' }}</td>
-                                        <td>{{ $booking->stl_no??'' }}</td>
-                                        <td>{{ $booking->stl_description??'' }}</td>
-                                        <td>{{ $booking->construction??'' }}</td>
-                                        <td>{{ $booking->uom??'' }}</td>
-                                        <td>{{ $booking->tex_count??'' }}-<br>{{ $booking->size??'' }}</td>
-                                        <td>{{ $booking->clr_name??'' }}</td>
-                                        <td>{{ $booking->booking_qty??'' }}</td>
-                                        {{-- <td>{{ $booking->order_qty??'' }}</td> --}}
-                                        {{-- <td>{{ $booking->booking_unit_price??'' }}</td>
-                                        <td>{{ $booking->booking_value??'' }}</td> --}}
-                                        <td>{{ $booking->bom_term??'' }}</td>
-                                        {{-- <td>Remarks</td> --}}
-
-                                    </tr>
+                                        @if(count($getDetails) > 0)
+                                        @php $j =1; @endphp
+                                        @foreach($getDetails as $details)
+                                        <tr class="text-center">
+                                            <td>{{ $j++ }}</td>
+                                            @php
+                                                // dd($booking);
+                                            @endphp
+                                            <td>{{ $booking->order_code??'' }}</td>
+                                            <td>{{ $booking->item_name??'' }}</td>
+                                            <td>{{ $booking->stl_no??'' }}</td>
+                                            <td>{{ $booking->stl_description??'' }}</td>
+                                            <td>{{ $booking->construction??'' }}</td>
+                                            <td>{{ $booking->uom??'' }}</td>
+                                            <td>
+                                                @if($details->tex_id != '')
+                                                {{ $getTex[$details->tex_id]->tex_name??'' }} - 
+                                                {{ $getTex[$details->tex_id]->length??'' }}
+                                                @else
+                                                {{ $size[$details->size_id]->mr_product_pallete_name??'' }}
+                                                @endif
+                                            </td>
+                                            <td>{{ $color[$details->crl_id]->clr_name??'' }}</td>
+                                            <td>{{ $details->qty??0 }}</td>
+                                            {{-- <td>{{ $booking->order_qty??'' }}</td> --}}
+                                            {{-- <td>{{ $booking->booking_unit_price??'' }}</td>
+                                            <td>{{ $booking->booking_value??'' }}</td> --}}
+                                            <td>{{ $booking->bom_term??'' }}</td>
+                                            {{-- <td>Remarks</td> --}}
+                                        </tr>
+                                        @endforeach
+                                        @else
+                                        <tr class="text-center">
+                                            <td>{{ $i++ }}</td>
+                                            @php
+                                                // dd($booking);
+                                            @endphp
+                                            <td>{{ $booking->order_code??'' }}</td>
+                                            <td>{{ $booking->item_name??'' }}</td>
+                                            <td>{{ $booking->stl_no??'' }}</td>
+                                            <td>{{ $booking->stl_description??'' }}</td>
+                                            <td>{{ $booking->construction??'' }}</td>
+                                            <td>{{ $booking->uom??'' }}</td>
+                                            <td>{{ $booking->tex_count??'' }}-<br>{{ $booking->size??'' }}</td>
+                                            <td>{{ $booking->clr_name??'' }}</td>
+                                            <td>{{ $booking->booking_qty??'' }}</td>
+                                            {{-- <td>{{ $booking->order_qty??'' }}</td> --}}
+                                            {{-- <td>{{ $booking->booking_unit_price??'' }}</td>
+                                            <td>{{ $booking->booking_value??'' }}</td> --}}
+                                            <td>{{ $booking->bom_term??'' }}</td>
+                                            {{-- <td>Remarks</td> --}}
+                                        </tr>
+                                        @endif
                                     @endforeach
 
                                     <tr class="font-bold text-center">

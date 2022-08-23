@@ -187,7 +187,7 @@
                 <ul id="order_booking" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     @if($user->can('Create Booking') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'order_po_booking' && $segment3=='showForm') active @endif">
-                            <a href="{{url('merch/order_po_booking/showForm')}}"><i class="las la-folder-plus"></i>
+                            <a href="{{url('merch/order-booking/create')}}"><i class="las la-folder-plus"></i>
                                 Create Order Booking</a>
                         </li>
                     @endif
@@ -212,6 +212,12 @@
                     @if($user->can('Create PI') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'style' && $segment3=='style_new') active @endif">
                             <a href="{{url('merch/pi/create')}}"><i class="las la-folder-plus"></i> Create
+                                PI</a>
+                        </li>
+                    @endif
+                    @if($user->can('Manual PI') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'style' && $segment3=='style_new') active @endif">
+                            <a href="{{url('merch/manual-pi')}}"><i class="las la-folder-plus"></i> Manual
                                 PI</a>
                         </li>
                     @endif
@@ -468,6 +474,12 @@
                         <li class="@if($segment2 == 'setup' && $segment3=='approval') active @endif">
                             <a href="{{ url('merch/setup/approval') }}"><i class="las la-folder-plus"></i> Approval
                                 Hierarchy</a>
+                        </li>
+                    @endif
+
+                    @if($user->can('Tex Count') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='tex_count') active @endif">
+                            <a href="{{ url('merch/setup/tex_count') }}"><i class="las la-folder-plus"></i> Tex Count</a>
                         </li>
                     @endif
 

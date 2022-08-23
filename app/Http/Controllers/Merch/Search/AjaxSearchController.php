@@ -82,7 +82,7 @@ class AjaxSearchController extends Controller
             $getItems = array();
             if (count($input['category']) > 0) {
                 $queryData = DB::table('mr_cat_item')
-                    ->select('id as mr_cat_item_id', 'mcat_id', 'item_name')
+                    ->select('id as mr_cat_item_id', 'mcat_id', 'item_name', 'dependent_on')
                     ->addSelect(DB::raw("'' as item_description"), DB::raw("'' as uom"), DB::raw("'0' as consumption"), DB::raw("'5' as extra_percent"), DB::raw("'0' as precost_unit_price"), DB::raw("'0' as total"))
                     ->whereIn('mcat_id', $input['category'])
                     ->when(!empty($input['keyvalue']), function ($query) use ($input) {

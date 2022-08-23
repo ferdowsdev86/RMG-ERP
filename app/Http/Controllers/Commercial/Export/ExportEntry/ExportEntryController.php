@@ -1195,11 +1195,29 @@ class ExportEntryController extends Controller
                         Storage::disk('public')->delete($file);
                     }
                     $data['type'] = 'success';
-                    $data['message'] = 'Failed has been deleted successfully';
+                    $data['message'] = 'File has been deleted successfully';
                 }else{
                     $data['message'] = 'Failed to delete file.Try Again!';
                 }
                 
+            }
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+       
+        return response()->json($data);
+    }
+    public function export_file_lock(int $id)
+    {
+        $data['type'] = 'error';
+        try {
+            $export_file = ExpportMaster::findOrFail($id)->update(['status'=>1,'updated_by'=>auth()->user()->id]);
+            if($export_file)
+            { 
+                $data['type'] = 'success';
+                $data['message'] = 'Invoice has been locked successfully';
+            }else{
+                $data['message'] = 'Failed to lock invoice.Try Again!';
             }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();

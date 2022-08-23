@@ -20321,7 +20321,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Packing_List",
   data: function data() {
@@ -20409,7 +20408,7 @@ __webpack_require__.r(__webpack_exports__);
       }],
       inputField: {
         files: null,
-        selected_po_id: null
+        selected_packing_no: null
       },
       files: [],
       tableData: []
@@ -20456,17 +20455,17 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    uploadPackingFile: function uploadPackingFile(po_id, po_no) {
+    uploadPackingFile: function uploadPackingFile(packing_no) {
       var _this2 = this;
 
-      axios.get("/production/packing/entry/" + po_id).then(function (response) {
+      axios.get("/production/packing/entry/" + packing_no).then(function (response) {
         if (response.data.type === "success") {
           _this2.files = response.data.value;
         }
       });
       $("#files").val(null);
-      this.inputField.selected_po_id = po_id;
-      this.dialog_title = po_no;
+      this.inputField.selected_packing_no = packing_no;
+      this.dialog_title = packing_no;
       this.dialog = true;
     },
     onFileChange: function onFileChange(event) {
@@ -20485,7 +20484,7 @@ __webpack_require__.r(__webpack_exports__);
           formData.append("files[" + i + "]", file);
         }
 
-        formData.append("po_id", this.inputField.selected_po_id);
+        formData.append("packing_no", this.inputField.selected_packing_no);
         axios.post("/production/packing/uploadFiles", formData, {
           headers: {
             "Content-Type": "multipart/form-data"
@@ -199948,8 +199947,7 @@ var render = function () {
                                               on: {
                                                 click: function ($event) {
                                                   return _vm.uploadPackingFile(
-                                                    item.po_id,
-                                                    item.po_no
+                                                    item.packing_no
                                                   )
                                                 },
                                               },
@@ -200035,7 +200033,7 @@ var render = function () {
                       { staticClass: "modal-card-title" },
                       [
                         _c("h6", [
-                          _vm._v(_vm._s(_vm.dialog_title) + " - Po Files"),
+                          _vm._v(_vm._s(_vm.dialog_title) + " - Packing Files"),
                         ]),
                         _vm._v(" "),
                         _c("v-spacer"),
@@ -200064,7 +200062,7 @@ var render = function () {
                       [
                         _c("v-container", [
                           _c("div", { staticClass: "form-group file-zone" }, [
-                            _c("label", [_vm._v(" Po Upload ")]),
+                            _c("label", [_vm._v("Packing Upload")]),
                             _vm._v(" "),
                             _c("input", {
                               ref: "files",

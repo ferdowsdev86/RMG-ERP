@@ -109,8 +109,7 @@
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         uploadPackingFile(
-                                                            item.po_id,
-                                                            item.po_no
+                                                            item.packing_no
                                                         )
                                                     "
                                                     ><i
@@ -152,7 +151,7 @@
                 <v-dialog v-model="dialog" persistent max-width="500px">
                     <v-card>
                         <v-card-title class="modal-card-title">
-                            <h6>{{ dialog_title }} - Po Files</h6>
+                            <h6>{{ dialog_title }} - Packing Files</h6>
                             <v-spacer></v-spacer>
                             <button
                                 type="button"
@@ -169,7 +168,7 @@
                         <v-card-text class="card-padding">
                             <v-container>
                                 <div class="form-group file-zone">
-                                    <label> Po Upload </label>
+                                    <label>Packing Upload</label>
                                     <input
                                         @change="onFileChange($event)"
                                         type="file"
@@ -345,7 +344,7 @@ export default {
                     divider: true,
                 },
             ],
-            inputField: { files: null, selected_po_id: null },
+            inputField: { files: null, selected_packing_no: null },
             files: [],
             tableData: [],
         };
@@ -394,16 +393,18 @@ export default {
                         console.log(error);
                     });
         },
-        uploadPackingFile(po_id, po_no) {
-            axios.get("/production/packing/entry/" + po_id).then((response) => {
-                if (response.data.type === "success") {
-                    this.files = response.data.value;
-                }
-            });
+        uploadPackingFile(packing_no) {
+            axios
+                .get("/production/packing/entry/" + packing_no)
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.files = response.data.value;
+                    }
+                });
 
             $("#files").val(null);
-            this.inputField.selected_po_id = po_id;
-            this.dialog_title = po_no;
+            this.inputField.selected_packing_no = packing_no;
+            this.dialog_title = packing_no;
             this.dialog = true;
         },
         onFileChange(event) {
@@ -422,7 +423,10 @@ export default {
 
                     formData.append("files[" + i + "]", file);
                 }
-                formData.append("po_id", this.inputField.selected_po_id);
+                formData.append(
+                    "packing_no",
+                    this.inputField.selected_packing_no
+                );
 
                 axios
                     .post("/production/packing/uploadFiles", formData, {

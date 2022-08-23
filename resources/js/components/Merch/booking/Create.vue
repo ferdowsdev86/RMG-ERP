@@ -47,7 +47,7 @@
                 </div>
             </div>
         </div>
-        <!-- load modal -->
+        <!-- search load modal -->
         <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
           <div class="modal-dialog modal-lg right-modal-width" role="document" > 
             <div class="modal-content">
@@ -156,6 +156,7 @@
             </div>
           </div>
         </div>
+        <!-- Booking details -->
         <div class="load-costing">
             <div class="page-content content-show table-section-content">
                 <div class="panel panel-info border-panel">
@@ -249,7 +250,7 @@
                 </div>
             </div>
         </div>
-        <!-- extra modal -->
+        <!-- breakdown modal -->
         <div class="modal fade apps-modal" id="bomModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height:auto;width: 75%;left: 12%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 400px;">
@@ -258,6 +259,7 @@
                         <h4 class="font-weight-bold text-center"> {{ singleBom.item_name }}</h4>
                         <hr>
                         <div class="item_section quick-bom-table">
+                            <!-- thread  -->
                             <div v-if="singleBom.item_name === 'Thread'">
                                 <h4> Order No: {{ singleBom.order_code }}</h4>
                                 <hr>
@@ -487,7 +489,7 @@
 </template>
 <script>
     import moment from 'moment'
-    // import Report from './Report';
+    // import BreakDownDetails from './BreakDownDetails';
     
     export default {
         name: "Booking-Create",

@@ -20,6 +20,7 @@ class BTBFormRequest extends CustomFormRequest
             "file_id" => 'required',
             "lc_status" => 'required',
             "bank_id" => 'required',
+            "bank_branch_id" => 'nullable',
             "lc_number" => 'required', //|unique:mysql_commercial.mbmcomm.btb_master,lc_number
             "lc_date" => 'required',
             "item" => 'required',

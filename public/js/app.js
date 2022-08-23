@@ -10558,6 +10558,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       lcDataModal: false,
       poListDataModal: false,
       uploadFileModal: false,
+      showLockConfirm: false,
       searchValue: "",
       fields: {},
       files: [],
@@ -10686,6 +10687,11 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         id: '',
         icon: '',
         path: ''
+      },
+      deleteItem: {
+        id: '',
+        invoice_no: '',
+        index: ''
       }
     };
   },
@@ -11392,6 +11398,32 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
       $.notify(response.data.message, response.data.type);
     });
+  }), _defineProperty(_methods, "showLockConfirmModal", function showLockConfirmModal(item, index) {
+    this.deleteItem = {
+      id: '',
+      invoice_no: '',
+      index: ''
+    };
+    this.deleteItem.id = item.id;
+    this.deleteItem.invoice_no = item.invoice_no;
+    this.deleteItem.index = index;
+    this.showLockConfirm = true;
+  }), _defineProperty(_methods, "lockConfirm", function lockConfirm() {
+    var _this17 = this;
+
+    try {
+      axios.get("/commercial/export/export-entry/export-file-lock/".concat(this.deleteItem.id)).then(function (response) {
+        if (response.data.type === 'success') {
+          var k = _this17.deleteItem.index;
+          _this17.filteredData[k].status = 1;
+          _this17.showLockConfirm = false;
+        }
+
+        $.notify(response.data.message, response.data.type);
+      });
+    } catch (e) {
+      console.log(e);
+    }
   }), _methods)
 });
 
@@ -11712,7 +11744,7 @@ __webpack_require__.r(__webpack_exports__);
       }],
       inputField: {
         files: null,
-        selected_po_id: null
+        selected_packing_no: null
       },
       files: [],
       tableData: []
@@ -11759,17 +11791,17 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    uploadPackingFile: function uploadPackingFile(po_id, po_no) {
+    uploadPackingFile: function uploadPackingFile(packing_no) {
       var _this2 = this;
 
-      axios.get("/production/packing/entry/" + po_id).then(function (response) {
+      axios.get("/production/packing/entry/" + packing_no).then(function (response) {
         if (response.data.type === "success") {
           _this2.files = response.data.value;
         }
       });
       $("#files").val(null);
-      this.inputField.selected_po_id = po_id;
-      this.dialog_title = po_no;
+      this.inputField.selected_packing_no = packing_no;
+      this.dialog_title = packing_no;
       this.dialog = true;
     },
     onFileChange: function onFileChange(event) {
@@ -11788,7 +11820,7 @@ __webpack_require__.r(__webpack_exports__);
           formData.append("files[" + i + "]", file);
         }
 
-        formData.append("po_id", this.inputField.selected_po_id);
+        formData.append("packing_no", this.inputField.selected_packing_no);
         axios.post("/production/packing/uploadFiles", formData, {
           headers: {
             "Content-Type": "multipart/form-data"
@@ -13196,6 +13228,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         lc_status: "Foreign",
         bank: "",
         bank_id: "",
+        branch_name: "",
+        bank_branch_id: "",
         lc_number: "",
         lc_date: "",
         item_id: [],
@@ -13272,6 +13306,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.lc_status = this.item.lc_status;
     this.fields.bank = this.item.bank.bank_name;
     this.fields.bank_id = this.item.bank_id;
+    this.fields.branch_name = this.item.bank_branch ? this.item.bank_branch.bank_name : '';
+    this.fields.bank_branch_id = this.item.bank_branch_id;
     this.fields.lc_number = this.item.lc_number;
     this.fields.lc_date = this.item.lc_date;
     this.fields.item_id = this.item.item_id;
@@ -13783,6 +13819,8 @@ __webpack_require__.r(__webpack_exports__);
         lc_status: "Foreign",
         bank: "",
         bank_id: "",
+        branch_name: "",
+        bank_branch_id: "",
         lc_number: "",
         lc_date: "",
         item_id: [],
@@ -13966,6 +14004,8 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.lc_status = "Foreign";
       this.fields.bank = "";
       this.fields.bank_id = "";
+      this.fields.branch_name = "";
+      this.fields.bank_branch_id = "";
       this.fields.lc_number = "";
       this.fields.lc_date = "";
       this.fields.item_id = [];
@@ -14021,6 +14061,8 @@ __webpack_require__.r(__webpack_exports__);
           _this2.selectdFileData = response.data;
           _this2.fields.bank_id = response.data.bank_id;
           _this2.fields.bank = response.data.bank_name;
+          _this2.fields.bank_branch_id = response.data.bank_branch_id;
+          _this2.fields.branch_name = response.data.branch_name;
           _this2.suppliers = response.data.supplier_list;
           _this2.supplier_dialog = true;
         } else {
@@ -24598,7 +24640,7 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
- // import Report from './Report';
+ // import BreakDownDetails from './BreakDownDetails';
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Booking-Create",
@@ -48934,7 +48976,21 @@ var render = function render() {
           staticClass: "text-warning fa fa-upload bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Upload File")])])])])];
+        }, [_vm._v("Upload File")])]), _vm._v(" "), parseInt(item.status) === 0 ? _c("a", {
+          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
+          attrs: {
+            type: "button"
+          },
+          on: {
+            click: function click($event) {
+              _vm.showLockConfirmModal(item, _vm.tableData.indexOf(item));
+            }
+          }
+        }, [_c("i", {
+          staticClass: "text-red fa fa-lock bigger-120"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "text-black"
+        }, [_vm._v("Lock")])]) : _vm._e()])])];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1)]), _vm._v(" "), _vm.dialog ? _c("div", {
@@ -51451,7 +51507,44 @@ var render = function render() {
         return _vm.uploadFile();
       }
     }
-  }, [_vm._v("Upload")])])])])])]) : _vm._e(), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
+  }, [_vm._v("Upload")])])])])])]) : _vm._e(), _vm._v(" "), _c("v-dialog", {
+    attrs: {
+      "max-width": "500px"
+    },
+    model: {
+      value: _vm.showLockConfirm,
+      callback: function callback($$v) {
+        _vm.showLockConfirm = $$v;
+      },
+      expression: "showLockConfirm"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "font-weight-bold text-center"
+  }, [_c("h6", {
+    staticClass: "delete_title"
+  }, [_vm._v("Are you sure you want to lock invoice no. " + _vm._s(_vm.deleteItem.invoice_no) + "?")])]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-danger btn-sm text-white mr-5",
+    attrs: {
+      text: ""
+    },
+    on: {
+      click: function click($event) {
+        _vm.showLockConfirm = false;
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-times-circle"
+  }), _vm._v(" Cancel")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-primary btn-sm text-white",
+    attrs: {
+      text: ""
+    },
+    on: {
+      click: _vm.lockConfirm
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-check-circle"
+  }), _vm._v("Yes")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1), _vm._v(" "), _vm.viewModal ? _c("ViewModal", {
     attrs: {
       item: _vm.viewData
     },
@@ -53740,7 +53833,7 @@ var render = function render() {
           },
           on: {
             click: function click($event) {
-              return _vm.uploadPackingFile(item.po_id, item.po_no);
+              return _vm.uploadPackingFile(item.packing_no);
             }
           }
         }, [_c("i", {
@@ -53775,7 +53868,7 @@ var render = function render() {
     }
   }, [_c("v-card", [_c("v-card-title", {
     staticClass: "modal-card-title"
-  }, [_c("h6", [_vm._v(_vm._s(_vm.dialog_title) + " - Po Files")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
+  }, [_c("h6", [_vm._v(_vm._s(_vm.dialog_title) + " - Packing Files")]), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("button", {
     staticClass: "close",
     attrs: {
       type: "button"
@@ -53792,7 +53885,7 @@ var render = function render() {
     staticClass: "card-padding"
   }, [_c("v-container", [_c("div", {
     staticClass: "form-group file-zone"
-  }, [_c("label", [_vm._v(" Po Upload ")]), _vm._v(" "), _c("input", {
+  }, [_c("label", [_vm._v("Packing Upload")]), _vm._v(" "), _c("input", {
     ref: "files",
     attrs: {
       type: "file",
@@ -59011,6 +59104,40 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.bank_id[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
   }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.branch_name,
+      expression: "fields.branch_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "bank",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.branch_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "branch_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank"
+    }
+  }, [_vm._v("Bank Branch")]), _vm._v(" "), _vm.errors.bank_branch_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.bank_branch_id[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
+  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -59255,7 +59382,7 @@ var render = function render() {
     attrs: {
       "for": "from_date_id"
     }
-  }, [_vm._v("From the date of")]), _vm._v(" "), _vm.errors.from_date_id ? _c("small", {
+  }, [_vm._v("From The Date Of")]), _vm._v(" "), _vm.errors.from_date_id ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.from_date_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
@@ -59439,7 +59566,7 @@ var render = function render() {
       "for": "bbk_reference_no"
     }
   }, [_vm._v("BBK Ref. No.")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4 col-sm-12 px-1 py-0 pb-3"
+    staticClass: "col-md-2 col-sm-12 px-1 py-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label pr-3"
   }, [_c("input", {
@@ -60830,6 +60957,40 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.bank_id[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
   }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.branch_name,
+      expression: "fields.branch_name"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "bank",
+      autocomplete: "off",
+      readonly: ""
+    },
+    domProps: {
+      value: _vm.fields.branch_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "branch_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "bank"
+    }
+  }, [_vm._v("Bank Branch")]), _vm._v(" "), _vm.errors.bank_branch_id ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.bank_branch_id[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 col-sm-4 px-1 py-0 pb-3"
+  }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
@@ -61261,7 +61422,7 @@ var render = function render() {
       "for": "bbk_reference_no"
     }
   }, [_vm._v("BBK Ref. No.")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-md-4 col-sm-12 px-1 py-0 pb-3"
+    staticClass: "col-md-2 col-sm-12 px-1 py-0 pb-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {

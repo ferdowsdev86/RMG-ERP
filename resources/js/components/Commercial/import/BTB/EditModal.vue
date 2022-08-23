@@ -47,6 +47,13 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                    <div class="form-group has-float-label">
+                                                        <input type="text" id="bank" class="form-control" v-model="fields.branch_name" autocomplete="off" readonly />
+                                                        <label for="bank">Bank Branch</label>
+                                                        <small v-if="errors.bank_branch_id" class="text-danger">{{ errors.bank_branch_id[0] }}</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                     <div class="form-group has-required has-float-label">
                                                         <input type="hidden" id="item_id" class="form-control" v-model="fields.item_id" autocomplete="off" />
                                                         <input type="text" id="item" class="form-control" v-model="fields.item" autocomplete="off" readonly />
@@ -85,7 +92,7 @@
                                                         <small v-if="errors.lc_currency" class="text-danger">{{ errors.lc_currency[0] }}</small>
                                                     </div>
                                                 </div>
-                                                    <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
+                                                <div class="col-md-2 col-sm-4 px-1 py-0 pb-3">
                                                     <div class="form-group has-required has-float-label">
                                                         <!-- <input type="text" id="lc_period" class="form-control" v-model="fields.lc_period" autocomplete="off" /> -->
                                                         <v-select v-model="fields.lc_period" :options="periods" id="lc_period">
@@ -99,7 +106,7 @@
                                                         <v-select v-model="fields.from_date_id" :options="btb_from_dates" label="name" :reduce="from_date=>from_date.id">
 
                                                         </v-select>
-                                                        <label for="from_date_id" >From the date of</label>
+                                                        <label for="from_date_id" >From The Date Of</label>
                                                         <small v-if="errors.from_date_id" class="text-danger">{{ errors.from_date_id[0] }}</small>
                                                     </div>
                                                 </div>
@@ -147,7 +154,7 @@
                                                         <label for="bbk_reference_no" >BBK Ref. No.</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-md-4 col-sm-12 px-1 py-0 pb-3">
+                                                <div class="col-md-2 col-sm-12 px-1 py-0 pb-3">
                                                     <div class="form-group has-float-label pr-3">
                                                         <input type="text" id="remarks" class="form-control" v-model="fields.remarks" autocomplete="off" />
                                                         <label for="remarks" >Remarks</label>
@@ -468,6 +475,8 @@ export default {
                 lc_status:"Foreign",
                 bank:"",
                 bank_id:"",
+                branch_name:"",
+                bank_branch_id:"",
                 lc_number:"",
                 lc_date:"",
                 item_id:[],
@@ -519,6 +528,8 @@ export default {
         this.fields.lc_status= this.item.lc_status;
         this.fields.bank= this.item.bank.bank_name;
         this.fields.bank_id= this.item.bank_id;
+        this.fields.branch_name= this.item.bank_branch ? this.item.bank_branch.bank_name : '';
+        this.fields.bank_branch_id= this.item.bank_branch_id;
         this.fields.lc_number= this.item.lc_number;
         this.fields.lc_date= this.item.lc_date;
         this.fields.item_id = this.item.item_id;

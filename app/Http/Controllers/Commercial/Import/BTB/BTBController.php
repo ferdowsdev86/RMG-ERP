@@ -206,7 +206,7 @@ class BTBController extends Controller
     public function edit($id)
     {
         $data['status']=false;
-        $btb_master = BTBMaster::with('file','bank','supplier','from_date','lc_type','has_btb_child','has_btb_child_pi')->findOrFail($id);
+        $btb_master = BTBMaster::with('file','bank','supplier','from_date','lc_type','has_btb_child','has_btb_child_pi','bank_branch')->findOrFail($id);
         $item_name = "";
         $items = DB::table('mr_material_category')->whereIn('mcat_id',explode(',',$btb_master->mr_cat_id))->pluck('mcat_name');
         if(count($items) > 0)
@@ -403,14 +403,16 @@ class BTBController extends Controller
         ->join('cm_pi_master as pim','pid.pi_id','=','pim.id')
         ->join('cm_sales_contract as sc','o.cm_sales_contract_id','=','sc.id')
         ->join('bank as b','sc.lc_open_bank_id','=','b.id')
+        ->leftJoin('bank_branch as bb','sc.lc_bank_branch_id','=','bb.id')
         ->join('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
         ->where('sc.file_no_id',$file_id)
         ->orderBy('o.mr_order_entry_order_id','asc')
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id','i.mcat_name as item_name','pid.order_id')
+            'pim.mr_supplier_sup_id','s.sup_name','s.tenor_day','sc.lc_open_bank_id','b.bank_name','i.mcat_id as item_id',
+            'i.mcat_name as item_name','pid.order_id','sc.lc_bank_branch_id as bank_branch_id','bb.branch_name')
         ->get();
-        // dd($pi_data);
+     
         $btb_master_pi = collect(DB::table('mbmcomm.btb_child_pi as pi')
         ->join('mbmcomm.btb_master as m','pi.btb_master_id','m.id')
         ->where('m.file_id',$file_id)->whereNull('m.deleted_at')
@@ -423,6 +425,8 @@ class BTBController extends Controller
         {
             $file_data->bank_id = collect($pi_data)->first()->lc_open_bank_id;
             $file_data->bank_name = collect($pi_data)->first()->bank_name;
+            $file_data->bank_branch_id = collect($pi_data)->first()->bank_branch_id;
+            $file_data->branch_name = collect($pi_data)->first()->branch_name;
             $file_data->supplier_list = collect($pi_data)->groupBy('sup_name')->map(function($s,$key) use ($file_id){
                 $supplier = new stdClass;
                 $supplier->supplier_name = $key;
@@ -443,8 +447,6 @@ class BTBController extends Controller
             $file_data->bank_id = "";
         }
         
-
-        // dd($file_data);
         return response()->json($file_data);
     }
 

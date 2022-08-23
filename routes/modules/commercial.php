@@ -148,6 +148,7 @@ Route::group(['prefix' => 'commercial'], function(){
 			Route::post('type-wise-file-show', 'ExportEntry\ExportEntryController@type_wise_file_show');
 			Route::get('export-file-delete/{id}', 'ExportEntry\ExportEntryController@export_file_delete');
 			Route::get('download-invoice/{id}/{type}', 'ExportEntry\ExportEntryController@download_invoice');
+			Route::get('export-file-lock/{id}', 'ExportEntry\ExportEntryController@export_file_lock');
 
 
 		});

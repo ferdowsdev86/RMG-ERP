@@ -82,7 +82,7 @@ class OrderService
 
                 // color
                 $value['clr_id'] = '';
-                if($value['color'] != null){
+                if(isset($value['color']) && $value['color'] != null){
                     if(isset($value['color']['id']) && $value['color']['id'] != ''){
                         $value['clr_id'] = $value['color']['id'];
                     }
@@ -128,6 +128,12 @@ class OrderService
                     ];
 
                 }else{
+                    if(!isset($value['mr_style_stl_id'])){
+                        $value['mr_style_stl_id'] = null;
+                    }
+                    if(!isset($value['stl_bom_id'])){
+                        $value['stl_bom_id'] = null;
+                    }
                     // insert
                     $value['created_by'] = auth()->user()->id;
                     $insertCosting[] =$value;
@@ -155,11 +161,16 @@ class OrderService
             $insertOpCost = [];
             
             foreach ($data as $key => $value) {
+                $vmes = $value['opr_name'];
+                $uom = '';
+                if((float)$value['unit_price'] > 0){
+                    $uom = isset($value['uom']) && $value['uom'] != '' ? $value['uom'] : $value[$vmes.'_uom'];
+                }
                 $sp = [
                     'mr_order_entry_order_id' => $orderId,
                     'mr_operation_opr_id' => $value['opr_id']??$value['mr_operation_opr_id'],
                     'opr_type' => $value['opr_type'],
-                    'uom' => isset($value['uom'])?$value['uom']:$value['uom_name'],
+                    'uom' => $uom,
                     'unit_price' => $value['unit_price']
                 ];
                 

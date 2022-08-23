@@ -10,6 +10,7 @@ use App\Models\Commercial\LcType;
 use App\Models\GlobalSetting\Bank;
 use App\Models\Commercial\BTBChild;
 use App\Models\Commercial\FromDate;
+use App\Models\GlobalSetting\Branch;
 use App\Models\Commercial\BTBChildPI;
 use App\Models\Commercial\CmPiMaster;
 use Illuminate\Database\Eloquent\Model;
@@ -63,6 +64,10 @@ class BTBMaster extends Model
     public function bank()
     {
         return $this->belongsTo(Bank::class,'bank_id','id');
+    }
+    public function bank_branch()
+    {
+        return $this->belongsTo(Branch::class,'bank_branch_id','id');
     }
     // public function item()
     // {

@@ -14,6 +14,7 @@ class StyleRepository
 {
     public function store($value)
     {
+        // dd($value);
         return Style::create($value)->stl_id;
     }
 
@@ -44,7 +45,24 @@ class StyleRepository
 
     public function stlOprCostStore($oprCost)
     {
-        OperationCost::insertOrIgnore($oprCost);
+        
+        for($i = 0; $i < sizeof($oprCost); $i++){
+            if($oprCost[$i]['opr_type'] == 1){    
+                //store without activity log                         
+                DB::table('mr_style_operation_n_cost')->insert([
+                    'mr_style_stl_id' => $oprCost[$i]['mr_style_stl_id'],
+                    'mr_operation_opr_id' => $oprCost[$i]['mr_operation_opr_id'],
+                    'opr_type' => $oprCost[$i]['opr_type']
+                ]);
+            }else{
+                //store with activity log 
+               OperationCost::create([
+                    'mr_style_stl_id' => $oprCost[$i]['mr_style_stl_id'],
+                    'mr_operation_opr_id' => $oprCost[$i]['mr_operation_opr_id'],
+                    'opr_type' => $oprCost[$i]['opr_type']
+                ]);
+            }
+        }
     }
 
     public function stlOprSmvStore($oprSmv)

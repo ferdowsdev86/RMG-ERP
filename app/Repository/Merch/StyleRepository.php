@@ -76,6 +76,15 @@ class StyleRepository
     {
         DB::table('mr_style_image')->insertOrIgnore($stlImg);
     }
+    public function stlTechPackStore($stlTechpack)
+    {
+        DB::table('mr_file')->insertOrIgnore($stlTechpack);
+        DB::table('mr_style')
+        ->where('stl_id',$stlTechpack[0]['subject_id'])
+        ->update([
+            'techpack' => $stlTechpack[0]['file']
+        ]);
+    }
 
     public function getStyle($stlId, $fields=null)
     {

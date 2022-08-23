@@ -8,9 +8,11 @@ use App\Models\ApprovalProcess;
 use App\Models\Merch\StyleImage;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Style extends Model
 {
+    use LogsActivity;
     protected $table= 'mr_style';
     protected $primaryKey = 'stl_id';
     public $timestamps= false;
@@ -26,6 +28,10 @@ class Style extends Model
     //      ];
 
     protected static $process = ['module'=>'Merchandising', 'name'=>'Style Costing Approval'];
+
+    protected static $logAttributes = ['mr_buyer_b_id', 'stl_no', 'prd_type_id', 'gmt_id','mr_season_se_id', 'stl_smv','mr_brand_br_id','stl_year','stl_garment_description'];
+    protected static $logName = 'style';
+    protected static $logOnlyDirty = true;
 
     public static function checkStyleNoTextWise($stl_no)
     {

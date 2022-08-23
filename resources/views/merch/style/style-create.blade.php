@@ -416,14 +416,20 @@
                                     <label for="stl_product_name"> Style Reference 2</label>
                                 </div>
                                 <div class="form-group has-float-label ">
-                                    <textarea name="stl_description" id="stl_description" rows="3" placeholder="Enter Style Description"
+                                    <input type="text" id="garment_description" name="garment_description"
+                                        placeholder="Garment Description" autocomplete="off" class=" form-control" />
+                                    <label for="garment_description">Garment Description</label>
+                                </div>
+                                <div class="form-group has-float-label ">
+                                    <textarea name="stl_description" id="stl_description" rows="2" placeholder="Enter Style Description"
                                         class="form-control"></textarea>
                                     <label for="stl_description"> Description</label>
                                 </div>
+
                                 <div class="form-group file-zone ">
 
                                     <label> Tech-pack Upload </label>
-                                    <input multiple type="file" name="techpack" id="techpack" data-validation="mime size"
+                                    <input type="file" name="techpack[]" multiple="multiple" id="techpack" data-validation="mime size"
                                         data-validation-allowing="docx, doc, pdf, jpg, png, jpeg"
                                         data-validation-max-size="1M"
                                         data-validation-error-msg-size="You can not upload file larger than 1MB"

@@ -1608,18 +1608,19 @@ class ReportBuilderController extends Controller
                 $v->r_qty = $s->sum('res_quantity')??0;
                 $v->d_qty =  (int)$orderQty - (int)$v->r_qty;
                 $v->c_qty =  $capacity;
-                if($v->r_qty > 0 && $v->c_qty > 0)
+                $v->o_qty =  $orderQty;
+                if($v->r_qty > 0 && $orderQty > 0)
                 {
-                    $v->booking_percentage = round((($v->r_qty/$v->c_qty) * 100));
+                    $v->booking_percentage = round((($orderQty/$v->r_qty) * 100));
                 }else{
                     $v->booking_percentage = 0;
                 }
-                if($v->r_qty > 0 && $v->c_qty > 0)
+                if($v->r_qty > 0 && $orderQty > 0)
                 {
                     $v->over_booked = $v->booking_percentage > 100 ? true : false;
-                }elseif($v->r_qty > 0 && $v->c_qty == 0)
+                }elseif($v->r_qty > 0 && $orderQty == 0)
                 {
-                    $v->over_booked = true;
+                    $v->over_booked = false;
                 }else{
                     $v->over_booked = false;
                 }
@@ -1632,17 +1633,18 @@ class ReportBuilderController extends Controller
             $over_booked = false;
             $total_reservation = collect($q)->sum('r_qty');
             $total_capacity = collect($q)->sum('c_qty');
-            if($total_reservation > 0 && $total_capacity > 0)
+            $total_placed = collect($q)->sum('o_qty');
+            if($total_reservation > 0 && $total_placed > 0)
             {
-                $booking_percentage = ($total_reservation/$total_capacity) * 100;
+                $booking_percentage = ($total_placed/$total_reservation) * 100;
             }
 
-            if($total_reservation > 0 && $total_capacity > 0)
+            if($total_reservation > 0 && $total_placed > 0)
             {
                 $over_booked = $booking_percentage > 100 ? true : false;
-            }elseif($total_reservation > 0 && $total_capacity == 0)
+            }elseif($total_reservation > 0 && $total_placed == 0)
             {
-                $over_booked = true;
+                $over_booked = false;
             }
             return (object) [
                 'r_sum_qty' => $total_reservation,

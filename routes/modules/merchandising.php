@@ -707,6 +707,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('order-booking', 'OrderBookingController');
 	Route::get('order-booking-get-item', 'OrderBookingController@getItem');
 	Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');
+	Route::post('selected-order-group-item-booking', 'OrderBookingController@seletedGroupItem');
+	Route::post('order-greige-booking', 'OrderBookingController@greigeStore');
 });
 
 

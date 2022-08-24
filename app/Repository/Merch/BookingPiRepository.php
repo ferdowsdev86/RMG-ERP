@@ -77,6 +77,19 @@ class BookingPiRepository
         ]);
     }
 
+    public function getOrderCostingList($input)
+    {
+        return DB::table('mr_order_bom_costing_booking AS c')
+            ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'order_costing' as booking_type"))
+            ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
+            ->where('o.unit_id', $input['unit_id'])
+            ->where('o.mr_buyer_b_id', $input['buyer_id'])
+            ->where('c.mr_supplier_sup_id', $input['supplier_id'])
+            ->where('c.booking_status','<>', 1)
+            ->where('c.mr_material_category_mcat_id',1)
+            ->orderBy('c.mr_material_category_mcat_id', 'asc')
+            ->get();
+    }
 
     public function getOrderList($input)
     {
@@ -110,6 +123,23 @@ class BookingPiRepository
 
         $items = collect($po_wise_orders)->merge($orders)->sortBy('mr_material_category_mcat_id');
        
+        return $po_wise_orders;
+    }
+
+    public function getPoWiseOrderList($input) //Arman
+    {
+        $po_wise_orders = DB::table('mr_po_bom_costing_booking AS c')
+        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"))
+        ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
+        ->where('o.unit_id', $input['unit_id'])
+        ->where('o.mr_buyer_b_id', $input['buyer_id'])
+        ->where('c.mr_supplier_sup_id', $input['supplier_id'])
+        ->where('c.booking_status','<>', 1)
+        ->where('c.precost_req_qty','>', 0)
+        ->groupBy('c.order_id', 'c.mr_material_category_mcat_id', 'c.mr_article_id')
+        ->orderBy('c.mr_material_category_mcat_id', 'asc')
+        ->get();
+
         return $po_wise_orders;
     }
 }

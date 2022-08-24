@@ -86,7 +86,7 @@
                             <button class="btn btn-success fa fa-pencil" id="booking_edit" type="button" style="font-size:14px;"
                                 data-toggle="tooltip" data-placement="bottom" title="Edit"></button> --}}
                             <a type="button" class="btn btn-primary las la-plus"
-                                href="{{ url('merch/order_po_booking/showForm') }}" data-toggle="tooltip"
+                                href="{{ url('merch/order-booking/create') }}" data-toggle="tooltip"
                                 data-placement="bottom" title="Create Booking" style="font-size:17px; "></a>
                         </div>
                     </div>

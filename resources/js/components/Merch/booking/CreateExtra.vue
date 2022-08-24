@@ -512,7 +512,7 @@
                     supplier_id: '',
                     shipment_date: '',
                     remarks: '',
-                    booking_type: '',
+                    booking_type: 'Assort',
                 },
                 inputs: {
                     total_booking_qty: 0,
@@ -520,7 +520,7 @@
                 },
                 getdata:[],
                 getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
-                getBookingType: [''],
+                getBookingType: ['Greige', 'Assort'],
                 singleBom:{},
                 chooseItem: {},
                 searchValue:"",

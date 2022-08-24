@@ -53626,7 +53626,11 @@ __webpack_require__.r(__webpack_exports__);
     seletedDetailsOk: function seletedDetailsOk() {
       var index = this.editIndex;
       this.getdata[index] = this.singleBom;
-      this.getdata[index].total_value = this.singleBom.total_booking_value;
+
+      if (this.singleBom.item_name === 'Thread') {
+        this.getdata[index].total_value = this.singleBom.total_booking_value;
+      }
+
       this.editIndex = '';
       $('.close').click();
     },

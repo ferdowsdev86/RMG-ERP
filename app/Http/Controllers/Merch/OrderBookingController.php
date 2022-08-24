@@ -357,7 +357,7 @@ class OrderBookingController extends Controller
                     $bd->booking_qty = $bd->precost_req_qty;
                     $bd->total_price = $bd->precost_unit_price * $bd->unit_consumption;//Arman
                     $bd->total_booking_price = 0;//Arman
-                    $bd->total_booking_qty = 0;//Arman
+                    $bd->total_booking_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
                     $bd->total_booking_value = 0;//Arman
                     $bd_data->orderBom = $bd;
                     if($bd->booking_type == 'po_costing' && $bd->depends_on != '0'){

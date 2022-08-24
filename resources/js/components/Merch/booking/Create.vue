@@ -82,7 +82,7 @@
                             <div class="panel">
                                 <div class="panel-body">
 
-                                    <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                                    <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
                                         <thead>
                                             <tr class="text-center active">
                                                 
@@ -183,7 +183,7 @@
                                 </thead>
                                 <tbody v-if="dataLoading">
                                     <tr>
-                                        <td colspan="14"><h4 class="text-center">Loading...</h4></td>
+                                        <td colspan="13"><h4 class="text-center">Loading...</h4></td>
                                     </tr>
                                 </tbody>
                                 <tbody v-else class="xyz-body">
@@ -211,13 +211,13 @@
                                         <td> {{ item.garments_qty }}</td>
                                         <td> {{ item.precost_req_qty }}</td>
                                         <td> 
-                                            <input type="number" step="any" :value="item.booking_qty" class="form-control cursor-pointer" @click="selectedBom(item)" readonly>
+                                            <input type="number" step="any" :value="item.booking_qty" class="form-control cursor-pointer" @click="selectedBom(item,f)" readonly>
                                         </td>
                                         <td> {{ item.total_value }}</td>
                                         
                                     </tr>
                                     <tr v-if="getdata.length === 0" >
-                                        <td colspan="11"> <h4 class="text-center"> No item found! </h4></td>
+                                        <td colspan="13"> <h4 class="text-center"> No item found! </h4></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -252,7 +252,7 @@
         </div>
         <!-- breakdown modal -->
         <div class="modal fade apps-modal" id="bomModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
-            <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 95%;width: 100%;left: 180px;top: 10px;border-radius: 15px;">
                 <div class="modal-content" style="height:auto;width: 75%;left: 12%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 400px;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
@@ -261,48 +261,77 @@
                         <div class="item_section quick-bom-table">
                             <!-- thread  -->
                             <div v-if="singleBom.item_name === 'Thread'">
-                                <h4> Order No: {{ singleBom.order_code }}</h4>
-                                <hr>
-                                <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                                
+                                <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
                                     <thead>
                                         <tr class="text-center active">
                                             <!-- <th class="vertical-align">SL</th> -->
-                                            <th class="vertical-align">Tex Name</th>
-                                            <th class="vertical-align" width="100">Tex Length</th>
-                                            <th class="vertical-align" width="140">Brand</th>
-                                            <th class="vertical-align" width="80">Unit Consumption</th>
-                                            <th class="vertical-align">UOM</th>
-                                            <th class="vertical-align" width="100">Cone Qty</th>
-                                            <th width="100" class="vertical-align">Booking Qty</th>
+                                            <th class="vertical-align" width="15%">Tex Name</th>
+                                            <th class="vertical-align" width="10%">Tex <br>Length</th>
+                                            <th class="vertical-align" width="10%">Unit <br>Consumption</th>
+                                            <th class="vertical-align" width="10%">Booking <br>Consumption</th>
+                                            <th class="vertical-align" width="5%">Unit Price</th>
+                                            <th class="vertical-align" width="10%">Booking Price</th>
+                                            <th class="vertical-align" width="5%">Difference</th> <!-- Unit Price - Booking Price -->
+                                            <th class="vertical-align" width="5%">UOM</th>
+                                            <th class="vertical-align" width="10%">Cone Qty</th>
+                                            <th width="10%" class="vertical-align">Booking Qty</th>
+                                            <th width="10%" class="vertical-align">Total Value</th> <!-- Booking Price * Booking Qty -->
                                         </tr>
                                         
                                     </thead>
                                     <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails">
+                                        <tr class="sticky-heading">
+                                            <td colspan="6"><b>{{ orderDeta.orderBom.order_code }}</b></td>
+                                            <td colspan="6" class="text-right">
+                                            <b style="float:left;">Total Order Price: {{ parseFloat(orderDeta.orderBom.total_price).toFixed(4) }}</b>
+                                            <b style="float:right;">Total Booking Price: {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</b></td>
+                                        </tr>
                                         <template v-for="(d,ck) in orderDeta.orderPo">
                                             <tr class="active">
-                                                <td colspan="7">{{ d.color_name }}</td>
+                                                <td colspan="2">{{ d.color_name }}</td>
+                                                <td colspan="2">
+                                                    <v-select v-model="d.shade_id" :options="shades" label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`">
+                                                    
+                                                    </v-select> 
+                                                </td>
+                                                <td colspan="3"> 
+                                                    <v-select v-model="d.brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand">
+                                                    </v-select> 
+                                                </td>
+                                                <td colspan="4"></td>
                                             </tr>
                                             <template v-for="(tex, k) in d.texCount">
                                                 <!-- <threadTex :color="d" :texd="tex" :uom="singleBom.uom"></threadTex> -->
                                                 <tr>
                                                     <td> {{ tex.tex_name }} </td>
-                                                    <td> {{ tex.length }} </td>
-                                                    <td> 
-                                                        <v-select v-model="tex.brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand">
-                                                        </v-select> </td>
-                                                    <td> 
-                                                        <input type="number" step="any" class="form-control cursor-pointer" v-model="tex.unit_consumption" @input="thradUnitConsumption(tex, d.qty)">
-                                                    </td>
-                                                    <td>{{ singleBom.uom }}</td>
+                                                    <td class="text-center"> {{ tex.length }} </td>
                                                     
-                                                    <td > {{ tex.req_qty }} </td>
+                                                    <td class="text-right">{{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</td>
                                                     <td> 
-                                                        <input type="number" step="any" class="form-control cursor-pointer" v-model="tex.booking_qty">
+                                                        <input type="text" step="any" class="form-control cursor-pointer text-right" v-model="tex.unit_consumption" @input="thradUnitConsumption(tex, d.qty,orderDeta,singleBom)">
                                                     </td>
+                                                    <td class="text-right">{{ singleBom.precost_unit_price }}</td>
+                                                    <td> 
+                                                        <input type="text" step="any" class="form-control cursor-pointer text-right" v-model="tex.booking_price" @input="threadPriceDifference(tex,singleBom.precost_unit_price,orderDeta,singleBom)">
+                                                    </td>
+                                                    <td class="text-right">{{ tex.price_difference }}</td>
+                                                    <td class="text-center">{{ singleBom.uom }}</td>
+                                                    
+                                                    <td class="text-center"> {{ tex.req_qty }} </td>
+                                                    <td> 
+                                                        <input type="text" step="any" class="form-control cursor-pointer text-center" v-model="tex.booking_qty" @input="threadTotalValue(tex,orderDeta,singleBom)">
+                                                    </td>
+                                                    <td class="text-right">{{ tex.total_value }}</td>
                                                 </tr>
                                             </template>
+                                           
                                         </template>
-                                        
+                                        <tr>
+                                            <td colspan="9" class="text-right"><b>Total</b></td>
+                                            <td class="text-center"><b>{{ parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4) }}</b></td>
+                                            <td class="text-right"><b>{{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4) }}</b></td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -463,6 +492,12 @@
                                     </table>  
                                 </div>
                             </div>
+                            <div class="col-md-12">
+                                <div class="form-group has-float-label">
+                                    <textarea v-model="singleBom.item_description" id="item_description" cols="30" rows="3"></textarea>
+                                    <label for="item_description">Description</label>
+                                </div>
+                            </div>
                         </div> 
                         
                         <div class="row">
@@ -471,7 +506,15 @@
                                 <div style="display: flex; justify-content: center;">
                                     <div class="info-box1">
                                         <!-- <p>Total Price</p>  -->
-                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price" class="number"></a>
+                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Quantity" class="number">
+                                            {{ singleBom.total_booking_qty }}
+                                        </a>
+                                    </div>
+                                    <div class="info-box1">
+                                        <!-- <p>Total Price</p>  -->
+                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" class="number">
+                                            {{ singleBom.total_booking_value }}
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -516,6 +559,8 @@
                 searchValue:"",
                 selectedItems:[],
                 errors: {},
+                shades:[], //Arman
+                editIndex:'',//Arman
             }
         },
         props:['attributes'],
@@ -609,6 +654,7 @@
                         console.log(response.data)
                         if(response.data.type === 'success'){
                             this.getdata = response.data.value;
+                            this.shades = response.data.shades;
                             $('.close').click();
                         }else{
                             $.notify(response.data.message, response.data.type);
@@ -633,8 +679,9 @@
                 }
 
             },
-            selectedBom(item){
+            selectedBom(item,index){//Arman
                 this.singleBom = item;
+                this.editIndex = index;//Arman
                 $("#bomModal").modal('show')
             },
             changePrice(category, key){
@@ -678,15 +725,128 @@
                     console.log(error)
                 })
             },
-            thradUnitConsumption(tex, gQty){
+            thradUnitConsumption(tex, gQty,orderDeta,singleBom){//Arman
                 let len = parseInt(tex.length);
-                let cons = parseFloat(tex.unit_consumption);
+                let cons = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
                 tex.req_qty = Math.ceil((gQty * cons) / len);
                 tex.booking_qty = tex.req_qty;
+                this.threadTotalOrderBookingQty(orderDeta,singleBom);//Arman
+            },
+            //Start :: Arman
+            threadPriceDifference(tex,unit_price,orderDeta,singleBom)
+            {
+                if(isNaN(tex.booking_price) && parseFloat(tex.booking_price) < 0)
+                {
+                    tex.booking_price = '';
+                    $.notify("Booking price must be numeric value and greater than 0!", 'error');
+                    
+                }else{
+                    let total_booking_price = 0;
+                    let total_order_price = orderDeta.orderBom.total_price;
+                    let total_item = 0;
+
+                    Object.values(orderDeta.orderPo).forEach((po) => {
+                        Object.values(po.texCount).forEach((tex) => {
+                            if(parseFloat(tex.booking_price) > 0)
+                            {
+                                total_booking_price += parseFloat(tex.booking_price);
+                                total_item++;
+                            }
+                            
+                        });
+                    });
+                    if(total_booking_price > 0 && total_item > 0)
+                    {
+                        orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price/total_item).toFixed(4);
+                        if(parseFloat(total_booking_price/total_item) > parseFloat(total_order_price))
+                        {
+                            total_booking_price = parseFloat(total_booking_price) - parseFloat(tex.booking_price);
+                            total_item -= 1;
+                            orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price/total_item).toFixed(4);
+                            tex.booking_price = '';
+                            $.notify("Order total booking price must be less than or equal to order total price!", 'error');
+                        }else{
+                            tex.price_difference = parseFloat(unit_price) - parseFloat(tex.booking_price);
+                            tex.total_value = (parseFloat(tex.booking_price) * parseFloat(tex.booking_qty)).toFixed(4);
+                            this.threadTotalOrderBookingValue(orderDeta,singleBom);
+                        }
+                    }
+
+                }
+                
+            },
+            threadTotalOrderBookingValue(orderDeta,singleBom)
+            {
+                let total_booking_value = 0;
+                let total_order_booking_value = 0;
+
+                Object.values(orderDeta.orderPo).forEach((po) => {
+                    Object.values(po.texCount).forEach((tex) => {
+                        if(parseFloat(tex.total_value) > 0)
+                        {
+                            total_order_booking_value += parseFloat(tex.total_value);
+                        }
+                        
+                    });
+                });
+                orderDeta.orderBom.total_booking_value = total_order_booking_value > 0 ? total_order_booking_value.toFixed(4) : 0;
+
+                Object.values(singleBom.orderDetails).forEach((order) => {
+                    if(parseFloat(order.orderBom.total_booking_value) > 0)
+                    {
+                        total_booking_value += parseFloat(order.orderBom.total_booking_value);
+                    }
+                });
+                singleBom.total_booking_value = total_booking_value > 0 ? parseFloat(total_booking_value).toFixed(4)  :0;
+                // singleBom.total_value = singleBom.total_booking_value;
+            },
+            threadTotalValue(tex,orderDeta,singleBom){
+                if(isNaN(tex.booking_qty) && parseFloat(tex.booking_qty) < 0)
+                {
+                    tex.booking_qty = '';
+                    $.notify("Booking quantity must be numeric value and greater than 0!", 'error');
+                }else if(parseFloat(tex.req_qty) < parseFloat(tex.booking_qty)){
+                    tex.booking_qty = tex.req_qty;
+                    $.notify("Booking quantity must be less than or equal to cone quantity!", 'error');
+                }else{
+                    tex.total_value = (tex.booking_price > 0 ? parseFloat(tex.booking_price) : 0) * (tex.booking_qty > 0 ? parseFloat(tex.booking_qty) : 0);
+                }
+                this.threadTotalOrderBookingQty(orderDeta,singleBom);
+            },
+            threadTotalOrderBookingQty(orderDeta,singleBom)
+            {
+                let total_booking_qty = 0;
+                let total_order_booking_qty = 0;
+
+                Object.values(orderDeta.orderPo).forEach((po) => {
+                    Object.values(po.texCount).forEach((tex) => {
+                        if(parseFloat(tex.booking_qty) > 0)
+                        {
+                            total_order_booking_qty += parseFloat(tex.booking_qty);
+                        }
+                        
+                    });
+                });
+                orderDeta.orderBom.total_booking_qty = total_order_booking_qty > 0 ? total_order_booking_qty.toFixed(4) : 0;
+
+                Object.values(singleBom.orderDetails).forEach((order) => {
+                    if(parseFloat(order.orderBom.total_booking_qty) > 0)
+                    {
+                        total_booking_qty += parseFloat(order.orderBom.total_booking_qty);
+                    }
+                });
+                singleBom.total_booking_qty = total_booking_qty > 0 ? parseFloat(total_booking_qty).toFixed(4)  :0;
+                singleBom.booking_qty = singleBom.total_booking_qty;
+                singleBom.precost_req_qty = singleBom.total_booking_qty;
             },
             seletedDetailsOk(){
+                const index = this.editIndex;
+                this.getdata[index] = this.singleBom;
+                this.getdata[index].total_value = this.singleBom.total_booking_value;
+                this.editIndex = '';
                 $('.close').click();
             },
+            //End :: Arman
             singleDetailChange(){
                 console.log('hi')
             }
@@ -791,5 +951,13 @@
       height:auto;
       top:1em; 
       bottom:0;
+    }
+    .sticky-heading{
+        position: sticky;
+        top:62px;
+        z-index: 999;
+        background: #f0f0f0;
+box-shadow: 0 0.5px 1px 0px rgba(0,0,0,0.2);
+
     }
 </style>

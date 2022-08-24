@@ -18,8 +18,8 @@ Vue.component('manual-pi-create', require('./../components/Merch/pi/ManualCreate
 Vue.component('transfer-shipment-schedule', require('./../components/Merch/transfer-shipment-schedule/Index.vue').default);
 Vue.component('buyer-notify-contact', require('./../components/Merch/setup/BuyerNotifyContacts.vue').default);
 // booking
-// Vue.component('ord-booking-create', require('./../components/Merch/booking/Create.vue').default);
-Vue.component('ord-booking-create', require('./../components/Merch/booking/CreateExtra.vue').default);
+Vue.component('ord-booking-create', require('./../components/Merch/booking/Create.vue').default);
+// Vue.component('ord-booking-create', require('./../components/Merch/booking/CreateExtra.vue').default);
 
 Vue.component('tex-count', require('./../components/Merch/setup/TexCount.vue').default);
 Vue.component('supplier-shade', require('./../components/Merch/setup/SupplierShade.vue').default);

@@ -53338,6 +53338,34 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
  // import BreakDownDetails from './BreakDownDetails';
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -53482,6 +53510,18 @@ __webpack_require__.r(__webpack_exports__);
       //Arman
       this.singleBom = item;
       this.editIndex = index; //Arman
+      // if(this.singleBom.item_name === 'Zipper')
+      // {
+      //     Object.values(this.singleBom.orderDetails).forEach((orderDetails,key) => {
+      //         Object.values(orderDetails.orderBom).forEach((order,index) => {
+      //             let total_booking_qty = 0;
+      //             Object.values(order.poSize).forEach((data) => {
+      //                 total_booking_qty += data.booking_qty;
+      //             });
+      //             orderDetails[key].orderBom[index].total_booking_qty = total_booking_qty;
+      //         });
+      //     });
+      // }
 
       $("#bomModal").modal('show');
     },
@@ -53527,7 +53567,7 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     },
-    thradUnitConsumption: function thradUnitConsumption(tex, gQty, orderDeta, singleBom) {
+    threadUnitConsumption: function threadUnitConsumption(tex, gQty, orderDeta, singleBom) {
       //Arman
       var len = parseInt(tex.length);
       var cons = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
@@ -53549,6 +53589,8 @@ __webpack_require__.r(__webpack_exports__);
             if (parseFloat(tex.booking_price) > 0) {
               total_booking_price += parseFloat(tex.booking_price);
               total_item++;
+            } else {
+              total_booking_price += 0;
             }
           });
         });
@@ -53577,6 +53619,8 @@ __webpack_require__.r(__webpack_exports__);
         Object.values(po.texCount).forEach(function (tex) {
           if (parseFloat(tex.total_value) > 0) {
             total_order_booking_value += parseFloat(tex.total_value);
+          } else {
+            total_order_booking_value += 0;
           }
         });
       });
@@ -53584,6 +53628,8 @@ __webpack_require__.r(__webpack_exports__);
       Object.values(singleBom.orderDetails).forEach(function (order) {
         if (parseFloat(order.orderBom.total_booking_value) > 0) {
           total_booking_value += parseFloat(order.orderBom.total_booking_value);
+        } else {
+          total_booking_value += 0;
         }
       });
       singleBom.total_booking_value = total_booking_value > 0 ? parseFloat(total_booking_value).toFixed(4) : 0; // singleBom.total_value = singleBom.total_booking_value;
@@ -53608,6 +53654,8 @@ __webpack_require__.r(__webpack_exports__);
         Object.values(po.texCount).forEach(function (tex) {
           if (parseFloat(tex.booking_qty) > 0) {
             total_order_booking_qty += parseFloat(tex.booking_qty);
+          } else {
+            total_order_booking_qty += 0;
           }
         });
       });
@@ -53617,6 +53665,8 @@ __webpack_require__.r(__webpack_exports__);
       Object.values(singleBom.orderDetails).forEach(function (order) {
         if (parseFloat(order.orderBom.total_booking_qty) > 0) {
           total_booking_qty += parseFloat(order.orderBom.total_booking_qty);
+        } else {
+          total_booking_qty += 0;
         }
       });
       singleBom.total_booking_qty = total_booking_qty > 0 ? parseFloat(total_booking_qty).toFixed(4) : 0;
@@ -53637,6 +53687,142 @@ __webpack_require__.r(__webpack_exports__);
     //End :: Arman
     singleDetailChange: function singleDetailChange() {
       console.log('hi');
+    },
+    //Zipper
+    zipperUnitConsumption: function zipperUnitConsumption(data, gQty, orderDeta, singleBom) {
+      if (isNaN(data.unit_consumption) && parseFloat(data.unit_consumption) < 0) {
+        data.unit_consumption = '';
+        $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
+      } else {
+        data.booking_qty = parseFloat(data.unit_consumption) * gQty;
+        this.zipperTotalValue(data, orderDeta, singleBom, 1);
+      }
+    },
+    zipperPriceOverflowCheck: function zipperPriceOverflowCheck(data, orderDeta, singleBom) {
+      if (isNaN(data.booking_price) && parseFloat(data.booking_price) < 0) {
+        data.booking_price = '';
+        $.notify("Booking price must be numeric value and greater than 0!", 'error');
+      } else {
+        var total_booking_price = 0;
+        var total_order_price = orderDeta.orderBom.total_price;
+        var total_item = 0;
+        Object.values(orderDeta.poSize).forEach(function (po) {
+          if (parseFloat(po.booking_price) > 0) {
+            total_booking_price += parseFloat(po.booking_price);
+            total_item++;
+          } else {
+            total_booking_price += 0;
+          }
+        });
+
+        if (total_booking_price > 0 && total_item > 0) {
+          orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price / total_item).toFixed(4);
+
+          if (parseFloat(total_booking_price / total_item) > parseFloat(total_order_price)) {
+            total_booking_price = parseFloat(total_booking_price) - parseFloat(data.booking_price);
+            total_item -= 1;
+            orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price / total_item).toFixed(4);
+            data.booking_price = '';
+            $.notify("Order total booking price must be less than or equal to order total price!", 'error');
+          } else {
+            data.total_value = (parseFloat(data.booking_price) * parseFloat(data.booking_qty)).toFixed(4);
+            this.zipperTotalOrderBookingValue(orderDeta, singleBom);
+          }
+        }
+      }
+    },
+    zipperTotalOrderBookingValue: function zipperTotalOrderBookingValue(orderDeta, singleBom) {
+      var total_booking_value = 0;
+      var total_order_booking_value = 0;
+      Object.values(orderDeta.poSize).forEach(function (po) {
+        if (parseFloat(po.total_value) > 0) {
+          total_order_booking_value += parseFloat(po.total_value);
+        } else {
+          total_order_booking_value += 0;
+        }
+      });
+      orderDeta.orderBom.total_booking_value = total_order_booking_value > 0 ? total_order_booking_value.toFixed(4) : 0;
+      Object.values(singleBom.orderDetails).forEach(function (order) {
+        if (parseFloat(order.orderBom.total_booking_value) > 0) {
+          total_booking_value += parseFloat(order.orderBom.total_booking_value);
+        } else {
+          total_booking_value += 0;
+        }
+      });
+      singleBom.total_booking_value = total_booking_value > 0 ? parseFloat(total_booking_value).toFixed(4) : 0;
+      singleBom.total_value = singleBom.total_booking_value;
+    },
+    zipperTotalValue: function zipperTotalValue(data, orderDeta, singleBom, entered_from) //entered_from = 1  calculated on input unit consumption,entered_from = 2  calculated on input booking qty
+    {
+      if (entered_from === 1) {
+        var booking_qty = parseFloat(data.unit_consumption) * parseFloat(data.qty);
+
+        if (isNaN(data.booking_qty) && parseFloat(data.booking_qty) < 0) {
+          data.booking_qty = '';
+          $.notify("Booking quantity must be numeric value and greater than 0!", 'error');
+        } else if (parseFloat(data.req_qty) < parseFloat(data.booking_qty)) {
+          data.booking_qty = '';
+          $.notify("Booking quantity must be less than or equal to required quantity!", 'error');
+        } else if (parseFloat(booking_qty) < parseFloat(data.booking_qty)) {
+          data.booking_qty = '';
+          $.notify("Booking quantity must be less than or equal to actual required booking quantity!", 'error');
+        } else {
+          data.booking_qty = booking_qty;
+          var total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseFloat(data.booking_qty) : 0);
+          data.total_value = parseFloat(total_value).toFixed(4);
+          console.log('1=' + data.total_value);
+        }
+      } else {
+        var _booking_qty = parseFloat(data.unit_consumption) * parseFloat(data.qty);
+
+        if (isNaN(data.booking_qty) && parseFloat(data.booking_qty) < 0) {
+          data.booking_qty = '';
+          $.notify("Booking quantity must be numeric value and greater than 0!", 'error');
+        } else if (parseFloat(data.req_qty) < parseFloat(data.booking_qty)) {
+          data.booking_qty = '';
+          $.notify("Booking quantity must be less than or equal to required quantity!", 'error');
+        } else if (parseFloat(_booking_qty) < parseFloat(data.booking_qty)) {
+          data.booking_qty = _booking_qty;
+          $.notify("Booking quantity must be less than or equal to actual required booking quantity!", 'error');
+        } else {
+          var _total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseFloat(data.booking_qty) : 0);
+
+          data.total_value = parseFloat(_total_value).toFixed(4);
+          console.log('2=' + data.total_value);
+        }
+      }
+
+      this.zipperTotalOrderBookingQty(data, orderDeta, singleBom);
+    },
+    zipperTotalOrderBookingQty: function zipperTotalOrderBookingQty(data, orderDeta, singleBom) {
+      var total_booking_qty = 0;
+      var total_order_booking_qty = 0;
+      Object.values(orderDeta.poSize).forEach(function (po) {
+        if (parseFloat(po.booking_qty) > 0) {
+          total_order_booking_qty += parseFloat(po.booking_qty);
+        } else {
+          total_order_booking_qty += 0;
+        }
+      });
+
+      if (total_order_booking_qty <= orderDeta.orderBom.precost_req_qty) {
+        orderDeta.orderBom.total_booking_qty = total_order_booking_qty > 0 ? total_order_booking_qty.toFixed(4) : 0;
+        orderDeta.orderBom.booking_qty = orderDeta.orderBom.total_booking_qty;
+        Object.values(singleBom.orderDetails).forEach(function (order) {
+          if (parseFloat(order.orderBom.total_booking_qty) > 0) {
+            total_booking_qty += parseFloat(order.orderBom.total_booking_qty);
+          } else {
+            total_booking_qty += 0;
+          }
+        });
+        singleBom.total_booking_qty = total_booking_qty > 0 ? parseFloat(total_booking_qty).toFixed(4) : 0;
+        singleBom.booking_qty = singleBom.total_booking_qty;
+        singleBom.precost_req_qty = singleBom.total_booking_qty;
+      } else {
+        data.booking_qty = '';
+        $.notify("Order booking quantity must be less than or equal order requierd quantity", 'error');
+        data.total_value = '';
+      }
     }
   },
   mounted: function mounted() {
@@ -273908,7 +274094,7 @@ var render = function () {
                                                               )
                                                             },
                                                             function ($event) {
-                                                              return _vm.thradUnitConsumption(
+                                                              return _vm.threadUnitConsumption(
                                                                 tex,
                                                                 d.qty,
                                                                 orderDeta,
@@ -274752,10 +274938,20 @@ var render = function () {
                                             [_vm._v("Description ")]
                                           ),
                                           _vm._v(" "),
+                                          _vm._m(12),
+                                          _vm._v(" "),
+                                          _vm._m(13),
+                                          _vm._v(" "),
                                           _c(
                                             "th",
                                             { staticClass: "vertical-align" },
-                                            [_vm._v("Unit Consumption")]
+                                            [_vm._v("Unit Price")]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "th",
+                                            { staticClass: "vertical-align" },
+                                            [_vm._v("Booking Price")]
                                           ),
                                           _vm._v(" "),
                                           _c(
@@ -274807,6 +275003,12 @@ var render = function () {
                                                 [_vm._v("Measurements")]
                                               )
                                             : _vm._e(),
+                                          _vm._v(" "),
+                                          _c(
+                                            "th",
+                                            { staticClass: "vertical-align" },
+                                            [_vm._v("Total Value")]
+                                          ),
                                         ]
                                       ),
                                     ]),
@@ -274818,20 +275020,77 @@ var render = function () {
                                           "tbody",
                                           { staticClass: "xyz-body" },
                                           [
-                                            _c("tr", [
-                                              _c(
-                                                "td",
-                                                { attrs: { colspan: "10" } },
-                                                [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.orderBom
-                                                        .order_code
-                                                    )
-                                                  ),
-                                                ]
-                                              ),
-                                            ]),
+                                            _c(
+                                              "tr",
+                                              { staticClass: "sticky-heading" },
+                                              [
+                                                _c(
+                                                  "td",
+                                                  { attrs: { colspan: "8" } },
+                                                  [
+                                                    _c("b", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.orderBom
+                                                            .order_code
+                                                        )
+                                                      ),
+                                                    ]),
+                                                  ]
+                                                ),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "td",
+                                                  {
+                                                    staticClass: "text-right",
+                                                    attrs: { colspan: "6" },
+                                                  },
+                                                  [
+                                                    _c(
+                                                      "b",
+                                                      {
+                                                        staticStyle: {
+                                                          float: "left",
+                                                        },
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          "Total Order Price: " +
+                                                            _vm._s(
+                                                              parseFloat(
+                                                                orderDeta
+                                                                  .orderBom
+                                                                  .total_price
+                                                              ).toFixed(4)
+                                                            )
+                                                        ),
+                                                      ]
+                                                    ),
+                                                    _vm._v(" "),
+                                                    _c(
+                                                      "b",
+                                                      {
+                                                        staticStyle: {
+                                                          float: "right",
+                                                        },
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          "Total Booking Price: " +
+                                                            _vm._s(
+                                                              parseFloat(
+                                                                orderDeta
+                                                                  .orderBom
+                                                                  .total_booking_price
+                                                              ).toFixed(4)
+                                                            )
+                                                        ),
+                                                      ]
+                                                    ),
+                                                  ]
+                                                ),
+                                              ]
+                                            ),
                                             _vm._v(" "),
                                             _vm._l(
                                               orderDeta.orderPo,
@@ -274876,15 +275135,159 @@ var render = function () {
                                                             ),
                                                           ]),
                                                           _vm._v(" "),
-                                                          _c("td", [
-                                                            _vm._v(
-                                                              " " +
+                                                          _c(
+                                                            "td",
+                                                            {
+                                                              staticClass:
+                                                                "text-right",
+                                                            },
+                                                            [
+                                                              _vm._v(
                                                                 _vm._s(
-                                                                  orderDeta
-                                                                    .orderBom
-                                                                    .unit_consumption
+                                                                  parseFloat(
+                                                                    _vm
+                                                                      .singleBom
+                                                                      .consumption
+                                                                  ) +
+                                                                    parseFloat(
+                                                                      _vm
+                                                                        .singleBom
+                                                                        .extra_qty
+                                                                    )
                                                                 )
-                                                            ),
+                                                              ),
+                                                            ]
+                                                          ),
+                                                          _vm._v(" "),
+                                                          _c("td", [
+                                                            _c("input", {
+                                                              directives: [
+                                                                {
+                                                                  name: "model",
+                                                                  rawName:
+                                                                    "v-model",
+                                                                  value:
+                                                                    data.unit_consumption,
+                                                                  expression:
+                                                                    "data.unit_consumption",
+                                                                },
+                                                              ],
+                                                              staticClass:
+                                                                "form-control cursor-pointer text-right",
+                                                              attrs: {
+                                                                type: "text",
+                                                                step: "any",
+                                                              },
+                                                              domProps: {
+                                                                value:
+                                                                  data.unit_consumption,
+                                                              },
+                                                              on: {
+                                                                input: [
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    if (
+                                                                      $event
+                                                                        .target
+                                                                        .composing
+                                                                    ) {
+                                                                      return
+                                                                    }
+                                                                    _vm.$set(
+                                                                      data,
+                                                                      "unit_consumption",
+                                                                      $event
+                                                                        .target
+                                                                        .value
+                                                                    )
+                                                                  },
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    return _vm.zipperUnitConsumption(
+                                                                      data,
+                                                                      data.qty,
+                                                                      orderDeta,
+                                                                      _vm.singleBom
+                                                                    )
+                                                                  },
+                                                                ],
+                                                              },
+                                                            }),
+                                                          ]),
+                                                          _vm._v(" "),
+                                                          _c(
+                                                            "td",
+                                                            {
+                                                              staticClass:
+                                                                "text-right",
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  _vm.singleBom
+                                                                    .precost_unit_price
+                                                                )
+                                                              ),
+                                                            ]
+                                                          ),
+                                                          _vm._v(" "),
+                                                          _c("td", [
+                                                            _c("input", {
+                                                              directives: [
+                                                                {
+                                                                  name: "model",
+                                                                  rawName:
+                                                                    "v-model",
+                                                                  value:
+                                                                    data.booking_price,
+                                                                  expression:
+                                                                    "data.booking_price",
+                                                                },
+                                                              ],
+                                                              staticClass:
+                                                                "form-control cursor-pointer text-right",
+                                                              attrs: {
+                                                                type: "text",
+                                                                step: "any",
+                                                              },
+                                                              domProps: {
+                                                                value:
+                                                                  data.booking_price,
+                                                              },
+                                                              on: {
+                                                                input: [
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    if (
+                                                                      $event
+                                                                        .target
+                                                                        .composing
+                                                                    ) {
+                                                                      return
+                                                                    }
+                                                                    _vm.$set(
+                                                                      data,
+                                                                      "booking_price",
+                                                                      $event
+                                                                        .target
+                                                                        .value
+                                                                    )
+                                                                  },
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    return _vm.zipperPriceOverflowCheck(
+                                                                      data,
+                                                                      orderDeta,
+                                                                      _vm.singleBom
+                                                                    )
+                                                                  },
+                                                                ],
+                                                              },
+                                                            }),
                                                           ]),
                                                           _vm._v(" "),
                                                           _c("td", [
@@ -274960,7 +275363,7 @@ var render = function () {
                                                                   data.booking_qty,
                                                               },
                                                               on: {
-                                                                input:
+                                                                input: [
                                                                   function (
                                                                     $event
                                                                   ) {
@@ -274979,6 +275382,17 @@ var render = function () {
                                                                         .value
                                                                     )
                                                                   },
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    return _vm.zipperTotalValue(
+                                                                      data,
+                                                                      orderDeta,
+                                                                      _vm.singleBom,
+                                                                      2
+                                                                    )
+                                                                  },
+                                                                ],
                                                               },
                                                             }),
                                                           ]),
@@ -274988,23 +275402,66 @@ var render = function () {
                                                           "Zipper"
                                                             ? _c("td", [
                                                                 _c("input", {
+                                                                  directives: [
+                                                                    {
+                                                                      name: "model",
+                                                                      rawName:
+                                                                        "v-model",
+                                                                      value:
+                                                                        data.size_length,
+                                                                      expression:
+                                                                        "data.size_length",
+                                                                    },
+                                                                  ],
                                                                   staticClass:
                                                                     "form-control cursor-pointer",
                                                                   attrs: {
                                                                     type: "text",
                                                                     step: "any",
                                                                   },
+                                                                  domProps: {
+                                                                    value:
+                                                                      data.size_length,
+                                                                  },
                                                                   on: {
                                                                     input:
                                                                       function (
                                                                         $event
                                                                       ) {
-                                                                        return _vm.singleDetailChange()
+                                                                        if (
+                                                                          $event
+                                                                            .target
+                                                                            .composing
+                                                                        ) {
+                                                                          return
+                                                                        }
+                                                                        _vm.$set(
+                                                                          data,
+                                                                          "size_length",
+                                                                          $event
+                                                                            .target
+                                                                            .value
+                                                                        )
                                                                       },
                                                                   },
                                                                 }),
                                                               ])
                                                             : _vm._e(),
+                                                          _vm._v(" "),
+                                                          _c(
+                                                            "td",
+                                                            {
+                                                              staticClass:
+                                                                "text-right",
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                _vm._s(
+                                                                  data.total_value
+                                                                )
+                                                              ),
+                                                            ]
+                                                          ),
                                                         ]),
                                                       ]
                                                     }
@@ -275012,6 +275469,46 @@ var render = function () {
                                                 ]
                                               }
                                             ),
+                                            _vm._v(" "),
+                                            _c("tr", [
+                                              _vm._m(14, true),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                { staticClass: "text-center" },
+                                                [
+                                                  _c("b", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        parseFloat(
+                                                          orderDeta.orderBom
+                                                            .total_booking_qty
+                                                        ).toFixed(4)
+                                                      )
+                                                    ),
+                                                  ]),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c("td"),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                { staticClass: "text-right" },
+                                                [
+                                                  _c("b", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        parseFloat(
+                                                          orderDeta.orderBom
+                                                            .total_booking_value
+                                                        ).toFixed(4)
+                                                      )
+                                                    ),
+                                                  ]),
+                                                ]
+                                              ),
+                                            ]),
                                           ],
                                           2
                                         )
@@ -275094,6 +275591,31 @@ var render = function () {
                                     _vm._v(
                                       "\n                                        " +
                                         _vm._s(_vm.singleBom.booking_qty) +
+                                        "\n                                    "
+                                    ),
+                                  ]
+                                ),
+                              ])
+                            : _vm._e(),
+                          _vm._v(" "),
+                          _vm.singleBom.item_name !== "Thread"
+                            ? _c("div", { staticClass: "info-box1" }, [
+                                _c(
+                                  "a",
+                                  {
+                                    staticClass: "number",
+                                    attrs: {
+                                      "data-toggle": "tooltip",
+                                      "data-placement": "top",
+                                      title: "",
+                                      "data-original-title":
+                                        "Total Booking Value",
+                                    },
+                                  },
+                                  [
+                                    _vm._v(
+                                      "\n                                        " +
+                                        _vm._s(_vm.singleBom.total_value) +
                                         "\n                                    "
                                     ),
                                   ]
@@ -275444,6 +275966,34 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("td", { staticClass: "text-right", attrs: { colspan: "9" } }, [
+      _c("b", [_vm._v("Total")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("th", { staticClass: "vertical-align" }, [
+      _vm._v("Unit "),
+      _c("br"),
+      _vm._v("Consumption"),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("th", { staticClass: "vertical-align" }, [
+      _vm._v("Booking "),
+      _c("br"),
+      _vm._v("Consumption"),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-right", attrs: { colspan: "11" } }, [
       _c("b", [_vm._v("Total")]),
     ])
   },

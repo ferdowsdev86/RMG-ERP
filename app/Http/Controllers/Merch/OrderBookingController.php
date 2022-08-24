@@ -250,13 +250,63 @@ class OrderBookingController extends Controller
             $getItems = $this->bookingPiService->filteredOrderList($request);
             $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
             $data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
-            // dd($data['getItems']);
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
             return response()->json($data);
         }   
+    }
+
+    public function seletedGroupItem(Request $request)
+    {
+        $data['type'] = 'success';
+        try {
+            $items = json_decode(json_encode($request->all()), FALSE);//Arman
+            $singleItem = collect($items)->first();
+            $summary = [
+                'supplier_name' => $singleItem->supplier_name,
+                'item_description' => $singleItem->item_description,
+                'composition' => $singleItem->composition,
+                'construction' => $singleItem->construction
+            ];
+
+            $bookItems = $this->selectedOrdGroupItemBook($request);
+            $data['value'] = $bookItems;
+            $data['summary'] = $summary;
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return response()->json($data);
+        }   
+    }
+
+    public function selectedOrdGroupItemBook($request)
+    {
+        
+        $itemDetails = json_decode(json_encode($request->all()), FALSE);
+        $itemDetails = collect($itemDetails)->sortBy('category_name');
+        $data = collect($itemDetails)->groupBy('item_group', true)
+            ->map(function($s){
+                $b = (object)[];
+                $x = array_values($s->toArray());
+                $b = clone $x[0];
+                $b->total_value = number_format((float)$s->sum('precost_value'), 4, '.', '');;
+                $b->precost_req_qty = number_format((float)$s->sum('precost_req_qty'), 4, '.', '');
+                $b->garments_qty = $s->sum('garments_qty');
+                $b->booking_unit_price = $b->precost_unit_price;
+                $b->booking_consumption = $b->unit_consumption;
+                $b->total_price = number_format((float)($b->unit_consumption * $b->precost_unit_price), 4, '.', '');
+                $b->variation_unit_price = number_format((float)($b->precost_unit_price - $b->booking_unit_price), 4, '.', '');
+                $b->total_booking_price = $b->total_price;
+                $b->variation_total_price = number_format((float)($b->total_price - $b->total_booking_price), 4, '.', '');
+                $b->booking_max_qty = $b->precost_req_qty;
+                $b->booking_qty = $b->precost_req_qty;
+                $b->booking_value = $b->total_value;
+                return $b;
+            });
+        return $data;
     }
 
     public function seletedItem(Request $request)
@@ -442,5 +492,73 @@ class OrderBookingController extends Controller
             });
 
         return $data;
+    }
+
+
+    public function greigeStore(Request $request)
+    {
+        $input = $request->all();
+        // dd($request->all());
+        $result['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $total_booking_qty = 0.00;
+            foreach ($request->data as $details) {
+                $total_booking_qty += $details['booking_qty']??0;
+                
+            }
+            if($total_booking_qty == 0){
+                $result['message'] = "Booking Quantity can't be 0";
+                return response()->json($result);
+            }
+            $bookingId = date('ymdHis') . $request->supplier_id;
+            $booking_master = DB::table('mr_booking_masters')
+            ->insert([
+                'category' => $request->booking_category,
+                'mr_booking_id' => $bookingId,
+                'mr_buyer_b_id' => $request->buyer_id,
+                'unit_id' => $request->unit_id,
+                'mr_supplier_sup_id' => $request->supplier_id,
+                'delivery_date' => $request->shipment_date,
+                'mr_team_id' => null,
+                'remarks' => $request->remarks,
+                'total_booking_qty' => $total_booking_qty,
+                'created_by' => auth()->user()->id,
+            ]);
+            foreach ($request->data as $bookingdetail) {
+                if($bookingdetail['booking_qty'] > 0){
+                    $id = DB::table('mr_booking')
+                    ->insertGetId([
+                        'mr_booking_id' => $bookingId,
+                        'booking_type' => 'order_costing',
+                        'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
+                        'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
+                        'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
+                        'mr_material_color_id' => $bookingdetail['clr_id'],
+                        'size' => $bookingdetail['size'],
+                        'qty' => $bookingdetail['garments_qty'],
+                        'req_qty' => $bookingdetail['precost_req_qty'],
+                        'booking_qty' => $bookingdetail['booking_qty'],
+                        'booking_value' => $bookingdetail['booking_value'],
+                        'booking_unit_price' => $bookingdetail['booking_unit_price'],
+                        'mr_supplier_sup_id' => $request->supplier_id,
+                        'delivery_date' => $request->shipment_date,
+                        'order_id' => $bookingdetail['order_id'],
+                        'currency' => $bookingdetail['currency'],
+                        'art_id' => $bookingdetail['mr_article_id'],
+                        'created_by' => auth()->user()->id,
+                    ]);
+                }
+            }
+            $result['type'] = 'success';
+            $result['url'] = url('merch/order_po_booking');
+            $result['message'] = "Booking create successfully!";
+            DB::commit();
+            return response()->json($result);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $result['message'] = $e->getMessage();
+            return response()->json($result);
+        }
     }
 }

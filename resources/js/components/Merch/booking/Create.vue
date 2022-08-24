@@ -504,13 +504,19 @@
                             <div class="col-sm-8"></div>
                             <div class="col-sm-2">
                                 <div style="display: flex; justify-content: center;">
-                                    <div class="info-box1">
+                                    <div class="info-box1" v-if="singleBom.item_name !== 'Thread'">
+                                        <!-- <p>Total Price</p>  -->
+                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Quantity" class="number">
+                                            {{ singleBom.booking_qty }}
+                                        </a>
+                                    </div>
+                                    <div class="info-box1" v-if="singleBom.item_name === 'Thread'">
                                         <!-- <p>Total Price</p>  -->
                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Quantity" class="number">
                                             {{ singleBom.total_booking_qty }}
                                         </a>
                                     </div>
-                                    <div class="info-box1">
+                                    <div class="info-box1" v-if="singleBom.item_name === 'Thread'">
                                         <!-- <p>Total Price</p>  -->
                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" class="number">
                                             {{ singleBom.total_booking_value }}

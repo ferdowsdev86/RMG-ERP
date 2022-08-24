@@ -53332,6 +53332,12 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
  // import BreakDownDetails from './BreakDownDetails';
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -275066,50 +275072,84 @@ var render = function () {
                           },
                         },
                         [
-                          _c("div", { staticClass: "info-box1" }, [
-                            _c(
-                              "a",
-                              {
-                                staticClass: "number",
-                                attrs: {
-                                  "data-toggle": "tooltip",
-                                  "data-placement": "top",
-                                  title: "",
-                                  "data-original-title":
-                                    "Total Booking Quantity",
-                                },
-                              },
-                              [
-                                _vm._v(
-                                  "\n                                        " +
-                                    _vm._s(_vm.singleBom.total_booking_qty) +
-                                    "\n                                    "
+                          _vm.singleBom.item_name !== "Thread"
+                            ? _c("div", { staticClass: "info-box1" }, [
+                                _c(
+                                  "a",
+                                  {
+                                    staticClass: "number",
+                                    attrs: {
+                                      "data-toggle": "tooltip",
+                                      "data-placement": "top",
+                                      title: "",
+                                      "data-original-title":
+                                        "Total Booking Quantity",
+                                    },
+                                  },
+                                  [
+                                    _vm._v(
+                                      "\n                                        " +
+                                        _vm._s(_vm.singleBom.booking_qty) +
+                                        "\n                                    "
+                                    ),
+                                  ]
                                 ),
-                              ]
-                            ),
-                          ]),
+                              ])
+                            : _vm._e(),
                           _vm._v(" "),
-                          _c("div", { staticClass: "info-box1" }, [
-                            _c(
-                              "a",
-                              {
-                                staticClass: "number",
-                                attrs: {
-                                  "data-toggle": "tooltip",
-                                  "data-placement": "top",
-                                  title: "",
-                                  "data-original-title": "Total Booking Value",
-                                },
-                              },
-                              [
-                                _vm._v(
-                                  "\n                                        " +
-                                    _vm._s(_vm.singleBom.total_booking_value) +
-                                    "\n                                    "
+                          _vm.singleBom.item_name === "Thread"
+                            ? _c("div", { staticClass: "info-box1" }, [
+                                _c(
+                                  "a",
+                                  {
+                                    staticClass: "number",
+                                    attrs: {
+                                      "data-toggle": "tooltip",
+                                      "data-placement": "top",
+                                      title: "",
+                                      "data-original-title":
+                                        "Total Booking Quantity",
+                                    },
+                                  },
+                                  [
+                                    _vm._v(
+                                      "\n                                        " +
+                                        _vm._s(
+                                          _vm.singleBom.total_booking_qty
+                                        ) +
+                                        "\n                                    "
+                                    ),
+                                  ]
                                 ),
-                              ]
-                            ),
-                          ]),
+                              ])
+                            : _vm._e(),
+                          _vm._v(" "),
+                          _vm.singleBom.item_name === "Thread"
+                            ? _c("div", { staticClass: "info-box1" }, [
+                                _c(
+                                  "a",
+                                  {
+                                    staticClass: "number",
+                                    attrs: {
+                                      "data-toggle": "tooltip",
+                                      "data-placement": "top",
+                                      title: "",
+                                      "data-original-title":
+                                        "Total Booking Value",
+                                    },
+                                  },
+                                  [
+                                    _vm._v(
+                                      "\n                                        " +
+                                        _vm._s(
+                                          _vm.singleBom.total_booking_value
+                                        ) +
+                                        "\n                                    "
+                                    ),
+                                  ]
+                                ),
+                              ])
+                            : _vm._e(),
                         ]
                       ),
                     ]),

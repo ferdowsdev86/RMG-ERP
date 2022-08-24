@@ -50,6 +50,9 @@
                                                 <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="showUploadFileModal(item)"><i class="text-warning fa fa-upload bigger-120"></i> <span class="text-black">Upload File</span>
                                                 </a>
+                                                <a  v-if="parseInt(item.status) === 0" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="showLockConfirmModal(item, tableData.indexOf(item))"><i class="text-red fa fa-lock bigger-120"></i> <span class="text-black">Lock</span>
+                                                </a>
                                             </div>
                                         </div>
                                     </template>
@@ -756,6 +759,18 @@
             </div>
         </div>
 
+         <v-dialog v-model="showLockConfirm" max-width="500px">
+            <v-card>
+                <v-card-title class="font-weight-bold text-center"><h6 class="delete_title">Are you sure you want to lock invoice no. {{ deleteItem.invoice_no }}?</h6></v-card-title>
+                <v-card-actions>
+                <v-spacer></v-spacer>
+                <button text @click="showLockConfirm = false" class="btn btn-danger btn-sm text-white mr-5"><i class="fa fa-times-circle"></i> Cancel</button>
+                <button text @click="lockConfirm" class="btn btn-primary btn-sm text-white"><i class="fa fa-check-circle"></i>Yes</button>
+                <v-spacer></v-spacer>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false"  />
     </div><!-- /.page-content -->
 
@@ -783,6 +798,7 @@ export default {
             lcDataModal:false,
             poListDataModal:false,
             uploadFileModal:false,
+            showLockConfirm:false,
             searchValue:"",
             fields:{},
             files:[],
@@ -923,6 +939,11 @@ export default {
                 id:'',
                 icon:'',
                 path:'',
+            },
+            deleteItem:{
+                id:'',
+                invoice_no:'',
+                index:''
             }
         };
     },
@@ -1675,6 +1696,34 @@ export default {
                 }
                 $.notify(response.data.message, response.data.type);
             });
+        },
+        showLockConfirmModal(item,index)
+        {
+            this.deleteItem = {
+                id:'',
+                invoice_no:'',
+                index:''
+            }
+            this.deleteItem.id = item.id;
+            this.deleteItem.invoice_no = item.invoice_no;
+            this.deleteItem.index = index;
+            this.showLockConfirm = true;
+        },
+        lockConfirm()
+        {
+            try{
+                axios.get(`/commercial/export/export-entry/export-file-lock/${this.deleteItem.id}`)
+                .then(response => {
+                        if(response.data.type === 'success'){
+                            var k = this.deleteItem.index;
+                            this.filteredData[k].status = 1;
+                            this.showLockConfirm = false;
+                        }
+                        $.notify(response.data.message, response.data.type);
+                    })
+            } catch (e){
+                console.log(e)
+            }
         }
 
     }

@@ -483,6 +483,12 @@
                         </li>
                     @endif
 
+                    @if($user->can('Supplier Shade') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='supplier_shade') active @endif">
+                            <a href="{{ url('merch/setup/supplier_shade') }}"><i class="las la-folder-plus"></i>Supplier Shade</a>
+                        </li>
+                    @endif
+
 
                 </ul>
             </li>

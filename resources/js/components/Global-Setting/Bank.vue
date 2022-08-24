@@ -201,7 +201,7 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="name" v-model="fieldsEdit.bank_name"
+                                                                            id="bank_name" v-model="fieldsEdit.bank_name"
                                                                             placeholder="Bank Name" autocomplete="off" />
                                                                         <label for="bank_name">Bank Name</label>
                                                                     </div>
@@ -250,9 +250,9 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="name" v-model="branch.branch_name"
+                                                                            :id="'branch_name-'+i" v-model="branch.branch_name"
                                                                             placeholder="Branch Name" autocomplete="off" />
-                                                                        <label for="branch_name">Branch Name</label>
+                                                                        <label :for="'branch_name-'+i">Branch Name</label>
                                                                     
                                                                     </div>
                                                                 </div>
@@ -261,9 +261,9 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="branch_code" v-model="branch.branch_code"
+                                                                            :id="'branch_code-'+i" v-model="branch.branch_code"
                                                                             placeholder="Branch Code" autocomplete="off" />
-                                                                        <label for="branch_code">Branch Code</label>
+                                                                        <label :for="'branch_code-'+i">Branch Code</label>
                                                                         
                                                                     </div>
                                                              </div>
@@ -272,9 +272,9 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="routing_no" v-model="branch.routing_no"
+                                                                            :id="'routing_no-'+i" v-model="branch.routing_no"
                                                                             placeholder="Routing No" autocomplete="off" />
-                                                                        <label for="routing_no">Routing No</label>
+                                                                        <label :for="'routing_no-'+i">Routing No</label>
                                                                         
                                                                     </div>
                                                              </div>
@@ -283,9 +283,9 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="swift_code" v-model="branch.swift_code"
+                                                                             :id="'swift_code-'+i" v-model="branch.swift_code"
                                                                             placeholder="Swift Code" autocomplete="off" />
-                                                                        <label for="swift_code">Swift Code</label>
+                                                                        <label :for="'swift_code-'+i">Swift Code</label>
                                                                          
                                                                     </div>
                                                              </div>
@@ -294,9 +294,10 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="address" v-model="branch.address"
+                                                                            :id="'address-'+i"
+                                                                             v-model="branch.address"
                                                                             placeholder="Address" autocomplete="off" />
-                                                                        <label for="address">Address</label>
+                                                                        <label :for="'address-'+i">Address</label>
                                                                          
                                                                     </div>
                                                              </div>
@@ -542,9 +543,10 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="name" v-model="branch.branch_name"
+                                                                            :id="'branch_name-'+i"
+                                                                            v-model="branch.branch_name"
                                                                             placeholder="Branch Name" autocomplete="off" />
-                                                                        <label for="branch_name">Branch Name</label>
+                                                                        <label :for="'branch_name-'+i">Branch Name</label>
                                                                         <small v-if="errors[`branch_informtion.${i}.branch_name`]" class="text-danger">{{ errors[`branch_informtion.${i}.branch_name`][0] }}</small>
                                                                     </div>
                                                                 </div>
@@ -553,9 +555,10 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="branch_code" v-model="branch.branch_code"
+                                                                            :id="'branch_code-'+i"
+                                                                             v-model="branch.branch_code"
                                                                             placeholder="Branch Code" autocomplete="off" />
-                                                                        <label for="branch_code">Branch Code</label>
+                                                                        <label :for="'branch_code-'+i">Branch Code</label>
                                                                          <small v-if="errors[`branch_informtion.${i}.branch_code`]" class="text-danger">{{ errors[`branch_informtion.${i}.branch_code`][0] }}</small>
                                                                     </div>
                                                              </div>
@@ -564,9 +567,10 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="routing_no" v-model="branch.routing_no"
+                                                                           :id="'routing_no-'+i"
+                                                                            v-model="branch.routing_no"
                                                                             placeholder="Routing No" autocomplete="off" />
-                                                                        <label for="routing_no">Routing No</label>
+                                                                        <label :for="'routing_no-'+i">Routing No</label>
                                                                          <small v-if="errors[`branch_informtion.${i}.routing_no`]" class="text-danger">{{ errors[`branch_informtion.${i}.routing_no`][0] }}</small>
                                                                     </div>
                                                              </div>
@@ -575,9 +579,10 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="swift_code" v-model="branch.swift_code"
+                                                                           :id="'swift_code-'+i"
+                                                                            v-model="branch.swift_code"
                                                                             placeholder="Swift Code" autocomplete="off" />
-                                                                        <label for="swift_code">Swift Code</label>
+                                                                        <label :for="'swift_code-'+i">Swift Code</label>
                                                                          <small v-if="errors[`branch_informtion.${i}.swift_code`]" class="text-danger">{{ errors[`branch_informtion.${i}.swift_code`][0] }}</small>
                                                                     </div>
                                                              </div>
@@ -586,9 +591,10 @@
                                                                     <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="text" class="form-control"
-                                                                            id="address" v-model="branch.address"
+                                                                            :id="'address-'+i"
+                                                                             v-model="branch.address"
                                                                             placeholder="Address" autocomplete="off" />
-                                                                        <label for="address">Address</label>
+                                                                        <label :for="'address-'+i">Address</label>
                                                                           <small v-if="errors[`branch_informtion.${i}.address`]" class="text-danger">{{ errors[`branch_informtion.${i}.address`][0] }}</small>
                                                                     </div>
                                                              </div>
@@ -822,6 +828,8 @@ export default {
             try{
                 axios.patch('/bank_account/'+this.fieldsEdit.id, this.fieldsEdit)
                      .then(response => {
+                          if(response.data.status === true)
+                          {
                             var k = this.fieldsEdit.index;
                             console.log(this.filteredData[k]);
                             this.filteredData[k].bank_name = response.data.value.bank_name;
@@ -837,7 +845,7 @@ export default {
                                 branch_informtion: [
                               {id:'',branch_name:'',branch_code:'',routing_no:'',swift_code:'',address:''}
                                         ]  };
-
+                          }
                        this.dialog= false;
                        $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                     })

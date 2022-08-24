@@ -494,7 +494,7 @@
                             </div>
                             <div class="col-md-12">
                                 <div class="form-group has-float-label">
-                                    <textarea v-model="singleBom.item_description" id="item_description" cols="30" rows="3"></textarea>
+                                    <textarea v-model="singleBom.item_description" id="item_description" class="form-control" cols="30" rows="3"></textarea>
                                     <label for="item_description">Description</label>
                                 </div>
                             </div>
@@ -828,7 +828,8 @@
                     });
                 });
                 orderDeta.orderBom.total_booking_qty = total_order_booking_qty > 0 ? total_order_booking_qty.toFixed(4) : 0;
-
+                orderDeta.orderBom.booking_qty = orderDeta.orderBom.total_booking_qty;
+                orderDeta.orderBom.precost_req_qty = orderDeta.orderBom.total_booking_qty;
                 Object.values(singleBom.orderDetails).forEach((order) => {
                     if(parseFloat(order.orderBom.total_booking_qty) > 0)
                     {

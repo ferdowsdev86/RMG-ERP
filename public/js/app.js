@@ -11547,6 +11547,7 @@ __webpack_require__.r(__webpack_exports__);
     focusMe: function focusMe(e) {// console.log(e); // FocusEvent
     },
     removePoRow: function removePoRow(index) {
+      this.selected_po_index = null;
       this.po_data.splice(index, 1);
     },
     getPoSizeqty: function getPoSizeqty(index) {

@@ -25077,7 +25077,11 @@ __webpack_require__.r(__webpack_exports__);
     seletedDetailsOk: function seletedDetailsOk() {
       var index = this.editIndex;
       this.getdata[index] = this.singleBom;
-      this.getdata[index].total_value = this.singleBom.total_booking_value;
+
+      if (this.singleBom.item_name === 'Thread') {
+        this.getdata[index].total_value = this.singleBom.total_booking_value;
+      }
+
       this.editIndex = '';
       $('.close').click();
     },
@@ -94900,7 +94904,7 @@ var render = function render() {
       display: "flex",
       "justify-content": "center"
     }
-  }, [_c("div", {
+  }, [_vm.singleBom.item_name !== "Thread" ? _c("div", {
     staticClass: "info-box1"
   }, [_c("a", {
     staticClass: "number",
@@ -94910,7 +94914,17 @@ var render = function render() {
       title: "",
       "data-original-title": "Total Booking Quantity"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.singleBom.total_booking_qty) + "\n                                    ")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                        " + _vm._s(_vm.singleBom.booking_qty) + "\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.singleBom.item_name === "Thread" ? _c("div", {
+    staticClass: "info-box1"
+  }, [_c("a", {
+    staticClass: "number",
+    attrs: {
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Total Booking Quantity"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.singleBom.total_booking_qty) + "\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm.singleBom.item_name === "Thread" ? _c("div", {
     staticClass: "info-box1"
   }, [_c("a", {
     staticClass: "number",
@@ -94920,7 +94934,7 @@ var render = function render() {
       title: "",
       "data-original-title": "Total Booking Value"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm.singleBom.total_booking_value) + "\n                                    ")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                        " + _vm._s(_vm.singleBom.total_booking_value) + "\n                                    ")])]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-sm-2"
   }, [_c("div", {
     staticClass: "submit-invoice invoice-save-btn pull-right"

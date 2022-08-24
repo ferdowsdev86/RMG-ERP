@@ -190,7 +190,33 @@
                             </div>
                         </div>
                         <div class="panel-body px-0">
-                            <div class="table-responsive" style="height: 180px">
+                            <div class="row" v-if="loader">
+                                <div class="col">
+                                    <div class="panel">
+                                        <div class="panel-body pt-5">
+                                            <div
+                                                class="pageload report-section-fixed"
+                                            >
+                                                <div class="animationLoading">
+                                                    <div id="container-loader">
+                                                        <div id="one"></div>
+                                                        <div id="two"></div>
+                                                        <div id="three"></div>
+                                                    </div>
+                                                    <div id="four"></div>
+                                                    <div id="five"></div>
+                                                    <div id="six"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                v-else
+                                class="table-responsive"
+                                style="height: 180px"
+                            >
                                 <table
                                     class="table table-sm table-bordered table-hover"
                                     style="display: table"
@@ -503,6 +529,7 @@ export default {
     name: "Packing_list",
     data() {
         return {
+            loader: false,
             resultData: null,
             filter_po_no: "",
             inputField: {
@@ -596,6 +623,7 @@ export default {
                     $.notify("To Date is required", "error");
                 }
             } else {
+                this.loader = true;
                 if (this.inputField.packing_type == null) {
                     this.inputField.packing_type = 1;
                 }
@@ -617,6 +645,7 @@ export default {
                         } else {
                             this.po_data = [];
                         }
+                        this.loader = false;
                     });
             }
         },

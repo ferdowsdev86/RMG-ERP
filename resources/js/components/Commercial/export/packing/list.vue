@@ -108,6 +108,19 @@
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
+                                                        edit(item.packing_no)
+                                                    "
+                                                    ><i
+                                                        class="ace-icon fa fa-pencil bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Edit</span
+                                                    >
+                                                </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="
                                                         uploadPackingFile(
                                                             item.packing_no
                                                         )
@@ -246,16 +259,29 @@
                     </v-card>
                 </v-dialog>
                 <!-- file upload modal -->
+                <!-- edit -->
+                <EditModal
+                    v-if="editModal"
+                    :data="packingData"
+                    @hideModal="editModal = false"
+                />
+                <!-- end edit -->
             </v-app>
         </div>
     </div>
 </template>
 
 <script>
+import EditModal from "./edit";
 export default {
     name: "Packing_List",
+    components: {
+        EditModal,
+    },
     data() {
         return {
+            editModal: false,
+            packingData: {},
             dialog: false,
             dialog_title: "",
             filterPoNOInput: "",
@@ -459,6 +485,22 @@ export default {
                     .catch(function () {
                         console.log("FAILURE!!");
                     });
+            }
+        },
+        edit(packing_no) {
+            let self = this;
+            this.packingData = [];
+            try {
+                axios
+                    .get("/production/packing/edit/" + packing_no)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.packingData = response.data;
+                            self.editModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
             }
         },
     },

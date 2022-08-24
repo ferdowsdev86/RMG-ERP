@@ -470,6 +470,7 @@ export default {
             // console.log(e); // FocusEvent
         },
         removePoRow(index) {
+            this.selected_po_index = null;
             this.po_data.splice(index, 1);
         },
         getPoSizeqty(index) {

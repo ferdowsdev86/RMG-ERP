@@ -490,10 +490,11 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
 	Route::resource('buyer_notify_contact', 'BuyerNotifyContactsController');
 
-
 	//Tex Count
 	Route::resource('tex_count', 'TexCountController');
 
+	//Supplier Shade
+	Route::resource('supplier_shade', 'SupplierShadeController');
 
 });
 

@@ -62,9 +62,11 @@ class OrderBookingController extends Controller
         try {
             $randOrder = rand(0, 10000);
             $total_booking_qty = 0.00;
+            $total_booking_value = 0.00;
             foreach ($request->data as $bookData) {
                 foreach ($bookData['orderDetails'] as $details) {
                     $total_booking_qty += $details['orderBom']['booking_qty']??0;
+                    $total_booking_value += $details['orderBom']['total_booking_value']??0;
                 }
             }
 
@@ -78,9 +80,12 @@ class OrderBookingController extends Controller
                 'mr_team_id' => null,
                 'remarks' => $request->remarks,
                 'total_booking_qty' => $total_booking_qty,
+                'total_booking_value' => $total_booking_value,
                 'created_by' => auth()->user()->id,
             ]);
             foreach ($request->data as $bookingdetails) {
+                $item_description = $bookingdetails['item_description'];
+           
                 foreach($bookData['orderDetails'] as $bookItemdetails){
                     $bookingdetail = $bookItemdetails['orderBom'];
                     if($bookingdetail['booking_qty'] > 0){
@@ -88,7 +93,7 @@ class OrderBookingController extends Controller
                         $id = DB::table('mr_booking')
                         ->insertGetId([
                             'mr_booking_id' => $bookingID,
-                            'mr_order_bom_costing_booking_id' => $bookingdetail['ord_bom_id'],
+                            'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
                             'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
                             'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
                             'mr_material_color_id' => $bookingdetail['clr_id'],
@@ -96,17 +101,28 @@ class OrderBookingController extends Controller
                             'qty' => $bookingdetail['garments_qty'],
                             'req_qty' => $bookingdetail['precost_req_qty'],
                             'booking_qty' => $bookingdetail['booking_qty'],
+                            'booking_value' => $bookingdetail['total_booking_value'],
                             'mr_supplier_sup_id' => $request->supplier_id,
                             'delivery_date' => $request->shipment_date,
                             'order_id' => $bookingdetail['order_id'],
                             'currency' => $bookingdetail['currency'],
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
+                            'booking_type' => $bookingdetail['booking_type']
                         ]);
+                        
                         if($bookingdetail['item_name'] == 'Thread'){
+                            if($bookingdetail['booking_type'] == 'po_costing')
+                            {
+                                DB::table('mr_po_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => 1]);
+                            }else{
+                                DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => 1]);
+                            }
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 foreach ($po['texCount'] as $key => $value) {
-                                    DB::table('mr_booking_details')
+                                    if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
+                                    {
+                                        DB::table('mr_booking_details')
                                         ->insert([
                                             'booking_id' => $id,
                                             'po_id' => $po['po_id'],
@@ -116,7 +132,11 @@ class OrderBookingController extends Controller
                                             'tex_id' => $value['id'],
                                             'brand' => $po['brand'],
                                             'qty' => $value['booking_qty'],
+                                            'price' => $value['booking_price'],
+                                            'description' => $item_description
                                         ]);
+                                    }
+                                    
                                 }
                                     
                             }

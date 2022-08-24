@@ -53606,6 +53606,8 @@ __webpack_require__.r(__webpack_exports__);
         });
       });
       orderDeta.orderBom.total_booking_qty = total_order_booking_qty > 0 ? total_order_booking_qty.toFixed(4) : 0;
+      orderDeta.orderBom.booking_qty = orderDeta.orderBom.total_booking_qty;
+      orderDeta.orderBom.precost_req_qty = orderDeta.orderBom.total_booking_qty;
       Object.values(singleBom.orderDetails).forEach(function (order) {
         if (parseFloat(order.orderBom.total_booking_qty) > 0) {
           total_booking_qty += parseFloat(order.orderBom.total_booking_qty);
@@ -275023,6 +275025,7 @@ var render = function () {
                               expression: "singleBom.item_description",
                             },
                           ],
+                          staticClass: "form-control",
                           attrs: {
                             id: "item_description",
                             cols: "30",

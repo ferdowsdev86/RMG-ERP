@@ -489,6 +489,12 @@
                         </li>
                     @endif
 
+                    @if($user->can('Size Measurement') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='size_measurement') active @endif">
+                            <a href="{{ url('merch/setup/size_measurement') }}"><i class="las la-folder-plus"></i>Size Measurement</a>
+                        </li>
+                    @endif
+
 
                 </ul>
             </li>

@@ -65,6 +65,9 @@
                                     </template>
                                 </template>
                                 <td v-if="mIndx == 0" :rowspan="texCount.length">
+                                    {{ s.total_price }}
+                                </td>
+                                <td v-if="mIndx == 0" :rowspan="texCount.length">
                                     {{ s.total_value }}
                                 </td>
                             </tr>
@@ -87,6 +90,9 @@ export default {
             texCount:[0,1]
         }
     },
+    created(){
+            setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+        },
     methods: {
         setTexBrand()
         {

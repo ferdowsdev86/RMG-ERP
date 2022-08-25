@@ -176,9 +176,9 @@
                         <div class="panel-body" v-if="singleBom.item_name === 'Thread'">
                             <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" />
                         </div>
-                        <!-- <div v-else-if="summary.mr_material_category_mcat_id === '1'">
-                            dsfsdfds
-                        </div> -->
+                        <div v-else-if="summary.mr_material_category_mcat_id === '1'">
+                            <bookingDetails :getdata="getdata" :summary="summary" :fields="fields"></bookingDetails>
+                        </div>
                         <div v-else class="panel-body">
                             <div class="item_section fixed_making border-1">
                                 <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
@@ -584,11 +584,12 @@
     import moment from 'moment'
     import bookingGreige from './BookingGreige.vue';
     import ThreadComponent from './ThreadComponent.vue';
+    import bookingDetails from './BookingDetails.vue';
     
     export default {
         name: "Booking-Create",
         components: {
-            bookingGreige,ThreadComponent
+            bookingGreige,ThreadComponent, bookingDetails
         },
         props:['attributes'],
         data() {

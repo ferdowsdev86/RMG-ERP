@@ -1978,7 +1978,7 @@ class OrderPoBookingController extends Controller
         }
     }
 
-    public function bookingReport($booking_id)
+    public function bookingReportCopy($booking_id)
     {
         $data = $this->bookingReportData($booking_id);
         
@@ -2008,6 +2008,7 @@ class OrderPoBookingController extends Controller
         // dd($bookingDetails);
         return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingDetails', 'styleWash', 'bookingTerms', 'userName', 'amountInWords', 'totalBooking', 'totalPrice', 'currency', 'cuSymbol', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex'));
     }
+
 
     public function poBookingEdit($booking_id)
     {
@@ -2166,7 +2167,234 @@ class OrderPoBookingController extends Controller
         }
     }
 
+    public function bookingReport($booking_id)
+    {
+        $data = $this->bookingReportData($booking_id);
+        
+        $booking = DB::table('mr_booking')
+            ->where('mr_booking_id', $booking_id)
+            ->first();
+        $getDetails = DB::table('mr_booking_details')
+            ->where('booking_id', $booking->id)
+            ->get();
+        $getTex = DB::table('mr_tex_count')
+            ->get()
+            ->keyBy('id');
+        $color = material_color_by_id();
+        $size = size_by_id();
+        $bookingDetails = $data['bookingDetails'];
+        $styleWash = $data['styleWash'];
+        $bookingTerms = $data['bookingTerms'];
+
+        $userName = $data['userName'];
+        $amountInWords = $data['amountInWords'];
+        $totalBooking = $data['totalBooking'];
+        $totalPrice = $data['totalPrice'];
+        $currency = $data['currency'];
+        $cuSymbol = $data['cuSymbol'];
+        $uniqueBooking = $data['uniqueBooking'];
+        $orderQty = $data['orderQty'];
+        // dd($bookingDetails);
+        return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingDetails', 'styleWash', 'bookingTerms', 'userName', 'amountInWords', 'totalBooking', 'totalPrice', 'currency', 'cuSymbol', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex'));
+    }
+
     protected function bookingReportData($booking_id)
+    {
+        $data = [];
+        $bookingMaster = DB::table('mr_booking_masters as a')
+        ->select([
+            'a.*',
+            'b.sup_name',
+            'mscpi.scp_details',
+            'c.b_name',
+            'd.hr_unit_name',
+            'd.hr_unit_address',
+            'd.hr_unit_telephone',
+            'd.hr_unit_logo',
+        ])
+        ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
+        ->leftJoin('mr_sup_contact_person_info as mscpi', 'b.sup_id', 'mscpi.sup_id')
+        ->leftJoin('mr_buyer as c', 'a.mr_buyer_b_id', 'c.b_id')
+        ->leftJoin('hr_unit as d', 'a.unit_id', 'd.hr_unit_id')
+        ->where('a.mr_booking_id', $booking_id)
+        ->get();
+
+        $booking_type = $bookingMaster[0]->category;
+        
+        $query = DB::table('mr_booking as a')
+            ->select([
+                'a.*',
+                'b.order_code',
+                'c.stl_no',
+                'c.stl_year',
+                'd.br_name',
+                'e.se_name',
+                'f.item_name',
+                
+
+            ])
+            ->leftJoin('mr_order_entry as b', 'a.order_id', 'b.order_id')
+            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
+            ->leftJoin('mr_brand as d', 'c.mr_brand_br_id', 'd.br_id')
+            ->leftJoin('mr_season as e', 'c.mr_season_se_id', 'e.se_id')
+            ->leftJoin('mr_cat_item as f', 'a.mr_cat_item_id', 'f.id')
+            ->where('a.mr_booking_id', $booking_id)->get();
+dd($query);
+            $booking_costing_type = $query[0]->booking_type;
+            
+            if ($booking_type == 'Assort') {
+                $query->join('mr_booking_details', 'categories.id', '=', 'post.category_id')
+                    ->where('categories.permalink', '=', Input::get('category'));
+            }
+
+        $bookingDetails = DB::table('mr_booking as a')
+            ->select([
+                'a.*',
+                'a.created_by',
+                'a.booking_qty',
+                'a.booking_unit_price',
+                'a.currency',
+                'a.size',
+                'a.booking_value',
+                'a.delivery_date',
+                'k.hr_unit_name',
+                'k.hr_unit_address',
+                'k.hr_unit_telephone',
+                'k.hr_unit_logo',
+                'c.stl_no',
+                'c.stl_id',
+                'd.sup_id',
+                'd.sup_name',
+                'mscpi.scp_details',
+                'f.b_name',
+                'b.order_code',
+                'g.item_name',
+                'c.stl_description',
+                'i.construction',
+                'j.clr_name',
+                'h.bom_term',
+                'h.bom_term',
+                'h.uom',
+                'b.order_qty',
+                'h.tex_count',
+
+            ])
+            ->leftJoin('mr_order_entry as b', 'a.order_id', 'b.order_id')
+            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
+            ->leftJoin('mr_supplier as d', 'a.mr_supplier_sup_id', 'd.sup_id')
+            ->leftJoin('mr_sup_contact_person_info as mscpi', 'd.sup_id', 'mscpi.sup_id')
+            ->leftJoin('mr_buyer as f', 'b.mr_buyer_b_id', 'f.b_id')
+            ->leftJoin('mr_cat_item as g', 'a.mr_cat_item_id', 'g.id')
+            ->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
+            ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id')
+            ->leftJoin('mr_material_color as j', 'a.mr_material_color_id', 'j.clr_id')
+            ->leftJoin('hr_unit as k', 'b.unit_id', 'k.hr_unit_id')
+
+            ->where('a.mr_booking_id', $booking_id)
+
+            ->get();
+        
+
+        $styleId = $bookingDetails[0]->stl_id;
+
+        $styleWash = DB::table('mr_stl_wash_type as a')
+            ->select([
+                'b.wash_name',
+            ])
+            ->leftJoin('mr_wash_type as b', 'b.id', 'a.mr_wash_type_id')
+            ->where('a.mr_style_stl_id', $styleId)
+            ->get()->pluck('wash_name')->toArray();
+        $styleWash = implode(',', $styleWash);
+
+        $supplier_id = $bookingDetails[0]->sup_id;
+        $delivery_date = $bookingDetails[0]->delivery_date ?? '';
+        $supplier_data = Supplier::findOrFail($supplier_id);
+        $supllier_bank = DB::table('supplier_bank_accounts as sb')
+        ->select('sb.*','b.bank_name','br.branch_name','br.address','br.swift_code')
+        ->join('bank as b','sb.bank_id','=','b.id')
+        ->join('bank_branch as br','sb.bank_branch_id','=','br.id')
+        ->where('sb.mr_supplier_id',$supplier_id)
+        ->first();
+
+        $bank_name = $bank_address = $bank_branch = $swift_code = '';
+        $bank_name = $supllier_bank ? $supllier_bank->bank_name : '';
+        $bank_address = $supllier_bank ? $supllier_bank->address : '';
+        $bank_branch = $supllier_bank ? $supllier_bank->branch_name : '';
+        $swift_code = $supllier_bank ? $supllier_bank->swift_code : '';
+        $replace_key_value = [$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
+
+        $bookingTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($this->replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
+
+
+
+        $findUser = DB::table('users as a')
+            ->select([
+                'a.name',
+            ])
+            ->where('a.id', $bookingDetails[0]->created_by)
+            ->get();
+        $userName = $findUser[0]->name;
+
+        $totalBooking = 0;
+        $totalPrice = 0;
+
+        foreach ($bookingDetails as $booking) {
+
+            $totalBooking += $booking->booking_qty;
+            $totalPrice += $booking->booking_value;
+        }
+
+        $currency = $bookingDetails[0]->currency;
+
+        switch ($currency) {
+            case "USD":
+                $currency_1 = ' dollar';
+                $cuSymbol = '$';
+                break;
+            case "GBP":
+                $currency_1 = ' pound';
+                $cuSymbol = '£';
+                       break;
+            case "EUR":
+                $currency_1 = ' euro';
+                $cuSymbol = '€';
+                break;
+            case "TK":
+                $currency_1 = ' taka';
+                $cuSymbol = '৳';
+                break;
+        }
+        $words = convert_number_to_words(round($totalPrice, 2), $currency);
+        if (strpos($words, ' and ')) {
+            $words = explode(" and", $words);
+            $amountInWords = $words[0] . ' ' . $currency_1 . ' and ' . $words[1];
+
+        } else {
+            $amountInWords = $words . ' ' . $currency_1;
+        }
+
+        $amountInWords = ucfirst($amountInWords);
+        $uniqueBooking = array_unique(collect($bookingDetails)->sortBy('order_code')->pluck('order_code')->toArray());
+        $orderQty = collect($bookingDetails)->sortBy('order_code')->pluck('order_qty')->toArray();
+
+        $data['bookingDetails'] = $bookingDetails;
+        $data['styleWash'] = $styleWash;
+        $data['bookingTerms'] = $bookingTerms;
+
+        $data['userName'] = $userName;
+        $data['amountInWords'] = $amountInWords;
+        $data['totalBooking'] = $totalBooking;
+        $data['totalPrice'] = $totalPrice;
+        $data['currency'] = $currency;
+        $data['cuSymbol'] = $cuSymbol;
+        $data['uniqueBooking'] = $uniqueBooking;
+        $data['orderQty'] = $orderQty;
+
+        return $data;
+
+    }
+
+    protected function bookingReportDataCopy($booking_id)
     {
         $data = [];
         $bookingDetails = DB::table('mr_booking as a')

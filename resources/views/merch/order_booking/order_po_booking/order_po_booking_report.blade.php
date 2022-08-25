@@ -342,50 +342,7 @@
                                 </table>
                             </div>
                             @endif
-                            {{-- @if(count($bookingTerms) >0)
-                            <div class="col-sm-12 pl-custom">
-                                @php
-                                $i=2;
-                                @endphp
-                                <table class="table table-borderless">
-                                    <tbody>
-                                        <tr>
-                                            <td class="font-bold" style="font-weight:bold;" width="5%">1.</td>
-                                            <td class="font-bold" style="font-weight:bold;">Delivery Date</td>
-                                            <td class="font-bold" style="font-weight:bold;">&nbsp;:&nbsp;&nbsp;{{ $bookingDetails[0]->delivery_date }}</td>
-                                        </tr>
-                                        @foreach ($bookingTerms as $term )
-                                        <tr>
-                                            <td class="font-bold" style="font-weight:bold;">{{ $i++ }}.</td>
-                                            <td class="font-bold print-padding-fix pl-custom1" style="font-weight:bold;">{{ $term->term_title }}</td>
-                                            <td @if ($term->status == 2)
-                                                class="font-style-red"
-                                                @elseif($term->status == 1)
-                                                class="font-style-bold"
-                                                @else
-                                                class="font-style-regular"
-                                                @endif style="@if($term->status == 2) {{ 'text-color:red;' }} @elseif($term->status == 1) {{ 'font-weight:bold;' }} @else {{ 'font-weight:normal;' }} @endif text-align:justify;">&nbsp;:&nbsp;&nbsp;{{$term->term_details }}.</td>
-                                        </tr>
-                                        @endforeach
-                                    </tbody>
-
-                                </table>
-
-
-                            </div>
-                            @else
-                            <div class="col-sm-12">
-                                <table>
-                                    <tr>
-                                        <td class="font-style-red" style="font-size: 14px !important;">
-                                            No boking terms added for supplier
-                                            {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse
-                                            setup->Booking Terms.
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                            @endif --}}
+                            
                         </div>
                         <br>
                         <div class="row fs-10">

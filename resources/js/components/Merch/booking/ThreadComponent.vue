@@ -1,5 +1,5 @@
 <template>
-    <div class="col-md-12">
+    <div class="col-md-12 px-0">
         <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
             <!-- <thead>
                 <tr class="text-center active">
@@ -17,48 +17,63 @@
                 
             </thead> -->
             <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails">
-                <!-- <tr class="sticky-heading">
-                    <td colspan="6">
-                        <v-select v-model="brand" :options="threadBrands" @input="setTexBrand" placeholder="Choose..." id="item-thread-brand">
+                <tr class="sticky-heading">
+                    <td :colspan="orderDeta.orderPo[0].texCount.length+3">
+                        <v-select v-model="brand" :options="threadBrands" @input="setTexBrand(orderDeta)" placeholder="Choose Brand..." id="item-thread-brand" style="width:250px;">
                         
                         </v-select> 
                     </td>
-                    <td colspan="6" class="text-right">
-                    <b style="float:left;">Total Order Price: {{ parseFloat(orderDeta.orderBom.total_price).toFixed(4) }}</b>
-                    <b style="float:right;">Total Booking Price: {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</b>
+                    <td class="text-center">
+                        <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Order Price" > {{ parseFloat(orderDeta.orderBom.total_price).toFixed(4) }}</a>
                     </td>
-                </tr> -->
-                <template v-for="(d,ck) in orderDeta.orderPo">
-                    <tr class="active" :key="ck+d.color_name">
-                        <td rowspan="2">{{ d.color_name }}</td>
-                        <td rowspan="2">{{ d.qty }}</td>
-                        <td rowspan="2">
-                            <v-select v-model="d.shade_id" :options="shades" label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`">
+                    <td class="text-center">
+                        <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : 'text-primary'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</a>
+                    </td>
+                </tr>
+                <tr class="sticky-heading bg-primary">
+                    <td class="text-center font-weight-bold">Color</td>
+                    <td class="text-center font-weight-bold">Garment Qty</td>
+                    <td class="text-center font-weight-bold">Shade</td>
+                    <td class="text-center font-weight-bold" :colspan="orderDeta.orderPo[0].texCount.length">Tex</td>
+                    <td class="text-center font-weight-bold">Total Price</td>
+                    <td class="text-center font-weight-bold">Total Value</td>
+                </tr>
+
+                <template v-for="(d, dIndx) in orderDeta.orderPo">
+                        <template v-for="(s, sIndx) in d.shades">
+                            <tr v-for="(m, mIndx) in texCount" :key="dIndx+sIndx+mIndx">
+                                <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2">{{ d.color_name }}</td>
+                                <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2" class="text-center">{{ d.qty }}</td>
+                                <td v-if="mIndx == 0" :rowspan="texCount.length" style="position:relative;padding-left:25px;width:200px;">
+                                    <a v-if="parseInt(sIndx) === 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More Shade" @click="addMoreShade(d)">
+                                        <i class="fa fa-plus-circle text-success add-more-icon"></i>
+                                    </a>
+                                    <a v-if="parseInt(sIndx) !== 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="removeShade(d,sIndx)">
+                                        <i class="fa fa-minus-circle text-danger add-more-icon"></i>
+                                    </a>
+                                    <v-select v-model="s.shade_id" :options="shades" label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:180px;">
                             
-                            </v-select> 
-                        </td>
-                        <template v-for="(tex, k) in d.texCount">
-                            <td :key="k">{{ tex.tex_name }}</td>
-                        </template>
-                        <td rowspan="2"></td>
-                    </tr>
-                    <tr>
-                        <td  v-for="(tex, k) in d.texCount" :key="k+ck+d.color_name"> {{ tex.req_qty }}</td>
-                    </tr>
-                    <!-- <tr :key="ck+d.color_name">
-                        <td rowspan="2">A</td>
-                        <td rowspan="2">B</td>
-                        <td rowspan="2">C</td>
-                        <td>T1</td>
-                        <td>T2</td>
-                        <td>T3</td>
-                        <td rowspan="2">D</td>
-                    </tr>
-                    <tr  v-for="(tex, k) in d.texCount" :key="k+ck+d.color_name+2">
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr> -->
+                                    </v-select> 
+                                </td>
+                                <template v-if="mIndx == 0">
+                                    <template v-for="(t, tIndx) in s.tex" >
+                                        <td :key="tIndx" class="text-center tex-head">{{ t.tex_name }}</td>
+                                    </template>
+                                </template>
+                                <template v-if="mIndx == 1">
+                                    <template v-for="(t, tIndx) in s.tex" >
+                                        <td :key="tIndx" class="text-center">{{ t.req_qty }}</td>
+                                    </template>
+                                </template>
+                                <td v-if="mIndx == 0" :rowspan="texCount.length" class="text-right">
+                                    {{ s.total_price }}
+                                </td>
+                                <td v-if="mIndx == 0" :rowspan="texCount.length" class="text-right">
+                                    {{ s.total_value }}
+                                </td>
+                            </tr>
+                            
+                        </template> 
                 </template>
                
             </tbody>
@@ -73,11 +88,53 @@ export default {
     data() {
         return {
             brand:'',
+            texCount:[0,1]
         }
+    },
+    created(){
+            setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+        },
+    methods: {
+        setTexBrand(orderDeta)
+        {
+            Object.values(orderDeta.orderPo).forEach((po) => {
+                Object.values(po.shades).forEach((shade) => {
+                    Object.values(shade.tex).forEach((tex) => {
+                        tex.brand = this.brand;
+                    });
+                });
+            });
+        },
+        addMoreShade(d)
+        {
+            Object.values(d.texCount).forEach((tex) => {
+                tex.brand = this.brand;
+            });
+            const shade = {
+                shade_id:'',
+                tex: d.texCount,
+                total_price:0,
+                total_value:0,
+            }
+            d.shades.push(shade);
+        },
+        removeShade(d,index)
+        {
+            d.shades.splice(index, 1);
+        }
+
     }
 }
 </script>
 
 <style scoped>
-
+.add-more-icon{
+    position: absolute;
+    top: 35%;
+    left: 3px;
+    font-size: 20px;
+}
+.tex-head{
+    background: #ceebee;
+}
 </style>

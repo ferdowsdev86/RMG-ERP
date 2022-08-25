@@ -321,6 +321,7 @@ class OrderBookingController extends Controller
             $data['summary'] = [
                 'item' => collect($bookItems)->first()
             ];
+            // dd($data['summary']['item']);
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -348,7 +349,7 @@ class OrderBookingController extends Controller
             // ->groupBy('po_id', true);
 
         $getTexCount = DB::table('mr_tex_count')
-            ->select('id', 'supplier_id', 'tex_name', 'length', 'price', 
+            ->select('id', 'supplier_id', 'tex_name', 'length', 'price',  DB::raw("'0' as brand"),
             DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
             DB::raw("'' as booking_price"),DB::raw("'' as price_difference"),DB::raw("'' as total_value"))
             ->get()
@@ -436,6 +437,12 @@ class OrderBookingController extends Controller
                                     $cs->req_qty = number_format((float)$cs->qty * $bd->unit_consumption, 4, '.', '');
                                     $cs->booking_qty = $cs->req_qty;
                                     if($bd->item_name == 'Thread'){
+                                        $cs->shades[] = [
+                                            'shade_id' => '',
+                                            'tex' => $getTexCount[$bd->mr_supplier_sup_id],
+                                            'total_price' => 0,
+                                            'total_value' => 0,
+                                        ];
                                         $cs->texCount = $getTexCount[$bd->mr_supplier_sup_id];
                                     }
                                    

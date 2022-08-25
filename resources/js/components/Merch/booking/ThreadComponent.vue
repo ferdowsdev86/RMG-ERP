@@ -57,7 +57,9 @@
                                 </td>
                                 <template v-if="mIndx == 0">
                                     <template v-for="(t, tIndx) in s.tex" >
-                                        <td :key="tIndx" class="text-center tex-head">{{ t.tex_name }}</td>
+                                        <td :key="tIndx" class="text-center tex-head">
+                                           <a data-toggle="tooltip" data-placement="top" title="" :data-original-title="`Brand: ${t.brand ? t.brand : ''} | Length: ${t.length} | Consumption: ${t.unit_consumption ? t.unit_consumption : 0} | Price: ${t.price} | Total Value: ${t.total_value ? t.total_value : 0}`">{{ t.tex_name }}</a> 
+                                        </td>
                                     </template>
                                 </template>
                                 <template v-if="mIndx == 1">

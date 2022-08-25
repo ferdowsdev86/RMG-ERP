@@ -11783,7 +11783,7 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _view__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./view */ "./resources/js/components/Commercial/export/packing/view.vue");
+/* harmony import */ var _view__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./view */ "./resources/js/components/Commercial/export/packing/view.vue");
 /* harmony import */ var _edit__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./edit */ "./resources/js/components/Commercial/export/packing/edit.vue");
 
 
@@ -11791,7 +11791,7 @@ __webpack_require__.r(__webpack_exports__);
   name: "Packing_List",
   components: {
     EditModal: _edit__WEBPACK_IMPORTED_MODULE_1__["default"],
-    ViweModal: _view__WEBPACK_IMPORTED_MODULE_2__["default"]
+    ViweModal: _view__WEBPACK_IMPORTED_MODULE_0__["default"]
   },
   data: function data() {
     return {
@@ -12013,7 +12013,7 @@ __webpack_require__.r(__webpack_exports__);
       this.packingData = [];
 
       try {
-        axios.get("/production/packing/edit/" + packing_no).then(function (response) {
+        axios.get("/production/packing/view/" + packing_no).then(function (response) {
           if (response.data.type === "success") {
             _this4.packingData = response.data;
             self.viewModal = true;
@@ -55776,7 +55776,11 @@ var render = function render() {
     }
   }, [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(0)]) : _c("div", [_vm._v("Fuad")])])])]), _vm._v(" "), _c("v-app")], 1);
+  }, [_vm._m(0)]) : _c("div", [_c("div", {
+    domProps: {
+      innerHTML: _vm._s(_vm.data.value)
+    }
+  })])])])]), _vm._v(" "), _c("v-app")], 1);
 };
 
 var staticRenderFns = [function () {

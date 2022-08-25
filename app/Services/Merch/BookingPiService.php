@@ -276,9 +276,11 @@ class BookingPiService
         $color = material_color_by_id();
         $article = article_by_id();
         $season = season_by_id();
-
-        // $items = $this->bookingPiRepository->getOrderList($input);
-        $items = $this->bookingPiRepository->getPoWiseOrderList($input);
+        if($input['booking_category'] == 'Greige'){
+            $items = $this->bookingPiRepository->getOrderCostingList($input);
+        }else{
+            $items = $this->bookingPiRepository->getPoWiseOrderList($input);
+        }
         $getItems = collect($items)->map(function($q)use($supplier, $item, $color, $article, $season){
             $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';
             $q->article_name = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->art_name : '';

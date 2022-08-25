@@ -173,7 +173,10 @@
                 <div class="page-content content-show table-section-content">
                     <div class="panel panel-info border-panel">
                         <div class="panel-heading">Booking Details</div>
-                        <div class="panel-body">
+                        <div class="panel-body" v-if="singleBom.item_name === 'Thread'">
+                            <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" />
+                        </div>
+                        <div class="panel-body" v-else>
                             <div class="item_section fixed_making border-1">
                                 <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
                                     <thead>
@@ -577,9 +580,14 @@
 <script>
     import moment from 'moment'
     import bookingGreige from './BookingGreige.vue';
+    import ThreadComponent from './ThreadComponent.vue';
     
     export default {
         name: "Booking-Create",
+        components: {
+            bookingGreige,ThreadComponent
+        },
+        props:['attributes'],
         data() {
             return {
                 url: window.location.origin,
@@ -611,10 +619,7 @@
                 bookingGreigeFlag: false
             }
         },
-        props:['attributes'],
-        components: {
-            bookingGreige,
-        },
+ 
         computed:{
             orderList()
             {
@@ -716,7 +721,12 @@
                             if(this.fields.booking_category == 'Greige'){
                                 this.summary = response.data.summary;
                             }else{
-                                this.shades = response.data.shades;
+                                if(response.data.summary.item.item_name === 'Thread')
+                                {
+                                    this.shades = response.data.shades;
+                                    this.singleBom = response.data.summary.item;
+                                }
+                                
                             }
                             $('.close').click();
                         }else{

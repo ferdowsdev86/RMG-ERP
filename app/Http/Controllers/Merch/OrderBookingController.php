@@ -318,7 +318,9 @@ class OrderBookingController extends Controller
             $data['value'] = $bookItems;
             $data['shades'] = count($items) > 0 ? MrSupplierShade::select('id','shade_name')
             ->where('supplier_id',collect($items)->first()->mr_supplier_sup_id)->get() : []; //Arman
-            // dd($data['value']);
+            $data['summary'] = [
+                'item' => collect($bookItems)->first()
+            ];
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';

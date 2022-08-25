@@ -450,7 +450,7 @@ class StyleService
 
                 // color
                 $value['clr_id'] = '';
-                if ($value['color'] != null) {
+                if (isset($value['color']) && $value['color'] != null) {
                     if (isset($value['color']['id']) && $value['color']['id'] != '') {
                         $value['clr_id'] = $value['color']['id'];
                     }
@@ -458,7 +458,7 @@ class StyleService
 
                 // supplier
                 $value['mr_supplier_sup_id'] = '';
-                if ($value['supplier'] != null) {
+                if (isset($value['supplier']) && $value['supplier'] != null) {
                     if (isset($value['supplier']['id']) && $value['supplier']['id'] != '') {
                         $value['mr_supplier_sup_id'] = $value['supplier']['id'];
                     }
@@ -466,7 +466,7 @@ class StyleService
 
                 // article
                 $value['mr_article_id'] = '';
-                if ($value['article'] != null) {
+                if (isset($value['article']) && $value['article'] != null) {
                     if (isset($value['article']['id']) && $value['article']['id'] != '') {
                         $value['mr_article_id'] = $value['article']['id'];
                     }
@@ -474,7 +474,7 @@ class StyleService
 
                 // uom
                 $value['uom'] = '';
-                if ($value['unit_of_measurement'] != null) {
+                if (isset($value['unit_of_measurement']) && $value['unit_of_measurement'] != null) {
                     if (isset($value['unit_of_measurement']['measurement_name']) && $value['unit_of_measurement']['measurement_name'] != '') {
                         $value['uom'] = $value['unit_of_measurement']['measurement_name'];
                     }
@@ -493,6 +493,30 @@ class StyleService
                     ];
 
                 } else {
+                    if(!isset($value['id'])){
+                        $value['id'] = null;
+                    }
+                    if(!isset($value['item_description'])){
+                        $value['item_description'] = null;
+                    }
+                    if(!isset($value['size'])){
+                        $value['size'] = null;
+                    }
+                    if(!isset($value['bom_term'])){
+                        $value['bom_term'] = null;
+                    }
+                    if(!isset($value['precost_fob'])){
+                        $value['precost_fob'] = 0;
+                    }
+                    if(!isset($value['precost_lc'])){
+                        $value['precost_lc'] = 0;
+                    }
+                    if(!isset($value['precost_freight'])){
+                        $value['precost_freight'] = 0;
+                    }
+                    if(!isset($value['thread_brand'])){
+                        $value['thread_brand'] = null;
+                    }
                     // insert
                     $value['created_by'] = auth()->user()->id;
                     $insertCosting[] = $value;
@@ -518,13 +542,18 @@ class StyleService
             $insertOpCost = [];
             // get style wise special operation
             $getSp = $this->styleRepository->getStlOperationByStlId($stlId);
-
+            // dd($data);
             foreach ($data as $key => $value) {
+                $vmes = $value['opr_name'];
+                $uom = '';
+                if((float)$value['unit_price'] > 0){
+                    $uom = isset($value['uom']) && $value['uom'] != '' ? $value['uom'] : $value[$vmes.'_uom'];
+                }
                 $sp = [
                     'mr_style_stl_id' => $stlId,
                     'mr_operation_opr_id' => $value['opr_id'] ?? $value['mr_operation_opr_id'],
                     'opr_type' => $value['opr_type'],
-                    'uom' => isset($value['uom']) ? $value['uom'] : $value['uom_name'],
+                    'uom' => $uom,
                     'unit_price' => $value['unit_price'],
                 ];
 

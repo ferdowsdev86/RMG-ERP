@@ -13,7 +13,7 @@ class SizeMeasurementController extends Controller
 {
 
     protected $filename;
-	protected $filedir  = "./assets/excel/sizeMeasurement";
+	protected $filedir = "./assets/excel/sizeMeasurement";
     /**
      * Display a listing of the resource.
      *
@@ -206,8 +206,7 @@ class SizeMeasurementController extends Controller
                }
 
                if (file_exists($this->filedir.'/'.$this->filename))
-               {  
-               
+               { 
                 $SM = (new FastExcel)->import($this->filedir.'/'.$this->filename, function ($line) {
                 $SizeMeasurement= new MrSizeMeasurement();
                 $SizeMeasurement->supplier_id = (!empty($line["supplier_id"])?$line["supplier_id"]:null);

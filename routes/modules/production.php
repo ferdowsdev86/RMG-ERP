@@ -22,6 +22,8 @@ Route::group(['prefix' => 'production'], function(){
         Route::post('uploadFiles', 'PackingController@uploadFiles');
 	    Route::get('downloadFile/{id}', 'PackingController@download');
 	    Route::delete('deleteFile/{id}', 'PackingController@deleteFile');
+	    Route::get('edit/{id}', 'PackingController@editPacking');
+	    Route::get('getPoAsSuggestion', 'PackingController@getPoAsSuggestion');
     });
 });
 

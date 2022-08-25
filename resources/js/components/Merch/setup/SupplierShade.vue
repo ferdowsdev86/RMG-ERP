@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addTexCount"><i class="las la-plus-circle"></i> Add New</button>
+                    <button class="btn btn-primary btn-sm" @click="addSupplierShade"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -261,7 +261,7 @@ export default {
         filterType(item) {
             return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
         },
-        addTexCount()
+        addSupplierShade()
         {
            this.fields= {
                  supplier_id:"",
@@ -354,9 +354,11 @@ export default {
                     console.log(this.filteredData);
                         if(response.data.status === true)
                         {
-                           for (let i = 0; i < Object.values(response.data.value).length; i++) {
+                           for (let i = 0; i < Object.values(response.data.value).length; i++) 
+                           {
                               this.filteredData.unshift(response.data.value[i]);
-                              this.dialog = false;                 }
+                           }
+                            this.dialog = false;
                         }
                         this.fields= {
                         supplier_id:"",

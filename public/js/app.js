@@ -55087,6 +55087,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadComponent",
   props: ['singleBom', 'shades', 'threadBrands'],
@@ -55102,7 +55103,34 @@ __webpack_require__.r(__webpack_exports__);
     }, 500);
   },
   methods: {
-    setTexBrand: function setTexBrand() {}
+    setTexBrand: function setTexBrand(orderDeta) {
+      var _this = this;
+
+      Object.values(orderDeta.orderPo).forEach(function (po) {
+        Object.values(po.shades).forEach(function (shade) {
+          Object.values(shade.tex).forEach(function (tex) {
+            tex.brand = _this.brand;
+          });
+        });
+      });
+    },
+    addMoreShade: function addMoreShade(d) {
+      var _this2 = this;
+
+      Object.values(d.texCount).forEach(function (tex) {
+        tex.brand = _this2.brand;
+      });
+      var shade = {
+        shade_id: '',
+        tex: d.texCount,
+        total_price: 0,
+        total_value: 0
+      };
+      d.shades.push(shade);
+    },
+    removeShade: function removeShade(d, index) {
+      d.shades.splice(index, 1);
+    }
   }
 });
 
@@ -110289,7 +110317,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.add-more-icon[data-v-15e4f912]{\r\n    position: absolute;\r\ntop: 35%;\r\nleft: 3px;\r\nfont-size: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.add-more-icon[data-v-15e4f912]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-15e4f912]{\r\n    background: #ceebee;\n}\r\n", ""]);
 
 // exports
 
@@ -280416,7 +280444,11 @@ var render = function () {
                       placeholder: "Choose Brand...",
                       id: "item-thread-brand",
                     },
-                    on: { input: _vm.setTexBrand },
+                    on: {
+                      input: function ($event) {
+                        return _vm.setTexBrand(orderDeta)
+                      },
+                    },
                     model: {
                       value: _vm.brand,
                       callback: function ($$v) {
@@ -280526,27 +280558,18 @@ var render = function () {
                           ? _c(
                               "td",
                               { attrs: { rowspan: d.shades.length * 2 } },
-                              [
-                                _vm._v(
-                                  "\n                            " +
-                                    _vm._s(d.color_name) +
-                                    "\n                            "
-                                ),
-                              ]
+                              [_vm._v(_vm._s(d.color_name))]
                             )
                           : _vm._e(),
                         _vm._v(" "),
                         sIndx == 0 && mIndx == 0
                           ? _c(
                               "td",
-                              { attrs: { rowspan: d.shades.length * 2 } },
-                              [
-                                _vm._v(
-                                  "\n                            " +
-                                    _vm._s(d.qty) +
-                                    "\n                            "
-                                ),
-                              ]
+                              {
+                                staticClass: "text-center",
+                                attrs: { rowspan: d.shades.length * 2 },
+                              },
+                              [_vm._v(_vm._s(d.qty))]
                             )
                           : _vm._e(),
                         _vm._v(" "),
@@ -280562,7 +280585,56 @@ var render = function () {
                                 attrs: { rowspan: _vm.texCount.length },
                               },
                               [
-                                _vm._m(0, true),
+                                parseInt(sIndx) === 0
+                                  ? _c(
+                                      "a",
+                                      {
+                                        attrs: {
+                                          "data-toggle": "tooltip",
+                                          "data-placement": "top",
+                                          title: "",
+                                          "data-original-title":
+                                            "Add More Shade",
+                                        },
+                                        on: {
+                                          click: function ($event) {
+                                            return _vm.addMoreShade(d)
+                                          },
+                                        },
+                                      },
+                                      [
+                                        _c("i", {
+                                          staticClass:
+                                            "fa fa-plus-circle text-success add-more-icon",
+                                        }),
+                                      ]
+                                    )
+                                  : _vm._e(),
+                                _vm._v(" "),
+                                parseInt(sIndx) !== 0
+                                  ? _c(
+                                      "a",
+                                      {
+                                        attrs: {
+                                          "data-toggle": "tooltip",
+                                          "data-placement": "top",
+                                          title: "",
+                                          "data-original-title": "Remove",
+                                        },
+                                        on: {
+                                          click: function ($event) {
+                                            return _vm.removeShade(d, sIndx)
+                                          },
+                                        },
+                                      },
+                                      [
+                                        _c("i", {
+                                          staticClass:
+                                            "fa fa-minus-circle text-danger add-more-icon",
+                                        }),
+                                      ]
+                                    )
+                                  : _vm._e(),
                                 _vm._v(" "),
                                 _c("v-select", {
                                   staticStyle: { width: "180px" },
@@ -280576,11 +280648,11 @@ var render = function () {
                                     id: "item-thread-shade-" + k,
                                   },
                                   model: {
-                                    value: d.shade_id,
+                                    value: s.shade_id,
                                     callback: function ($$v) {
-                                      _vm.$set(d, "shade_id", $$v)
+                                      _vm.$set(s, "shade_id", $$v)
                                     },
-                                    expression: "d.shade_id",
+                                    expression: "s.shade_id",
                                   },
                                 }),
                               ],
@@ -280594,7 +280666,10 @@ var render = function () {
                                 return [
                                   _c(
                                     "td",
-                                    { key: tIndx, staticClass: "text-center" },
+                                    {
+                                      key: tIndx,
+                                      staticClass: "text-center tex-head",
+                                    },
                                     [_vm._v(_vm._s(t.tex_name))]
                                   ),
                                 ]
@@ -280619,7 +280694,10 @@ var render = function () {
                         mIndx == 0
                           ? _c(
                               "td",
-                              { attrs: { rowspan: _vm.texCount.length } },
+                              {
+                                staticClass: "text-right",
+                                attrs: { rowspan: _vm.texCount.length },
+                              },
                               [
                                 _vm._v(
                                   "\n                                " +
@@ -280633,7 +280711,10 @@ var render = function () {
                         mIndx == 0
                           ? _c(
                               "td",
-                              { attrs: { rowspan: _vm.texCount.length } },
+                              {
+                                staticClass: "text-right",
+                                attrs: { rowspan: _vm.texCount.length },
+                              },
                               [
                                 _vm._v(
                                   "\n                                " +
@@ -280658,25 +280739,7 @@ var render = function () {
     ),
   ])
 }
-var staticRenderFns = [
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "a",
-      {
-        attrs: {
-          "data-toggle": "tooltip",
-          "data-placement": "top",
-          title: "",
-          "data-original-title": "Add More Shade",
-        },
-      },
-      [_c("i", { staticClass: "fa fa-plus-circle text-success add-more-icon" })]
-    )
-  },
-]
+var staticRenderFns = []
 render._withStripped = true
 
 

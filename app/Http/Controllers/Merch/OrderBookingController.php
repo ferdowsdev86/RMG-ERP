@@ -349,7 +349,7 @@ class OrderBookingController extends Controller
             // ->groupBy('po_id', true);
 
         $getTexCount = DB::table('mr_tex_count')
-            ->select('id', 'supplier_id', 'tex_name', 'length', 'price', 
+            ->select('id', 'supplier_id', 'tex_name', 'length', 'price',  DB::raw("'0' as brand"),
             DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
             DB::raw("'' as booking_price"),DB::raw("'' as price_difference"),DB::raw("'' as total_value"))
             ->get()

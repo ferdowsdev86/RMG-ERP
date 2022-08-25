@@ -19,7 +19,7 @@
             <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails">
                 <tr class="sticky-heading">
                     <td :colspan="orderDeta.orderPo[0].texCount.length+3">
-                        <v-select v-model="brand" :options="threadBrands" @input="setTexBrand" placeholder="Choose Brand..." id="item-thread-brand" style="width:250px;">
+                        <v-select v-model="brand" :options="threadBrands" @input="setTexBrand(orderDeta)" placeholder="Choose Brand..." id="item-thread-brand" style="width:250px;">
                         
                         </v-select> 
                     </td>
@@ -42,21 +42,22 @@
                 <template v-for="(d, dIndx) in orderDeta.orderPo">
                         <template v-for="(s, sIndx) in d.shades">
                             <tr v-for="(m, mIndx) in texCount" :key="dIndx+sIndx+mIndx">
-                                <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2">
-                                {{ d.color_name }}
-                                </td>
-                                <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2">
-                                {{ d.qty }}
-                                </td>
+                                <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2">{{ d.color_name }}</td>
+                                <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2" class="text-center">{{ d.qty }}</td>
                                 <td v-if="mIndx == 0" :rowspan="texCount.length" style="position:relative;padding-left:25px;width:200px;">
-                                    <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More Shade"><i class="fa fa-plus-circle text-success add-more-icon"></i></a>
-                                    <v-select v-model="d.shade_id" :options="shades" label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:180px;">
+                                    <a v-if="parseInt(sIndx) === 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More Shade" @click="addMoreShade(d)">
+                                        <i class="fa fa-plus-circle text-success add-more-icon"></i>
+                                    </a>
+                                    <a v-if="parseInt(sIndx) !== 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="removeShade(d,sIndx)">
+                                        <i class="fa fa-minus-circle text-danger add-more-icon"></i>
+                                    </a>
+                                    <v-select v-model="s.shade_id" :options="shades" label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:180px;">
                             
                                     </v-select> 
                                 </td>
                                 <template v-if="mIndx == 0">
                                     <template v-for="(t, tIndx) in s.tex" >
-                                        <td :key="tIndx" class="text-center">{{ t.tex_name }}</td>
+                                        <td :key="tIndx" class="text-center tex-head">{{ t.tex_name }}</td>
                                     </template>
                                 </template>
                                 <template v-if="mIndx == 1">
@@ -64,10 +65,10 @@
                                         <td :key="tIndx" class="text-center">{{ t.req_qty }}</td>
                                     </template>
                                 </template>
-                                <td v-if="mIndx == 0" :rowspan="texCount.length">
+                                <td v-if="mIndx == 0" :rowspan="texCount.length" class="text-right">
                                     {{ s.total_price }}
                                 </td>
-                                <td v-if="mIndx == 0" :rowspan="texCount.length">
+                                <td v-if="mIndx == 0" :rowspan="texCount.length" class="text-right">
                                     {{ s.total_value }}
                                 </td>
                             </tr>
@@ -94,10 +95,34 @@ export default {
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         },
     methods: {
-        setTexBrand()
+        setTexBrand(orderDeta)
         {
-            
+            Object.values(orderDeta.orderPo).forEach((po) => {
+                Object.values(po.shades).forEach((shade) => {
+                    Object.values(shade.tex).forEach((tex) => {
+                        tex.brand = this.brand;
+                    });
+                });
+            });
+        },
+        addMoreShade(d)
+        {
+            Object.values(d.texCount).forEach((tex) => {
+                tex.brand = this.brand;
+            });
+            const shade = {
+                shade_id:'',
+                tex: d.texCount,
+                total_price:0,
+                total_value:0,
+            }
+            d.shades.push(shade);
+        },
+        removeShade(d,index)
+        {
+            d.shades.splice(index, 1);
         }
+
     }
 }
 </script>
@@ -105,8 +130,11 @@ export default {
 <style scoped>
 .add-more-icon{
     position: absolute;
-top: 35%;
-left: 3px;
-font-size: 20px;
+    top: 35%;
+    left: 3px;
+    font-size: 20px;
+}
+.tex-head{
+    background: #ceebee;
 }
 </style>

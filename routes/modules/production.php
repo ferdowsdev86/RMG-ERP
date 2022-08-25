@@ -26,5 +26,8 @@ Route::group(['prefix' => 'production'], function(){
 	    Route::get('getPoAsSuggestion', 'PackingController@getPoAsSuggestion');
 	    Route::get('view/{packing_no}', 'PackingController@viewPacking');
     });
+    Route::group(['prefix' => 'challan','namespace' => 'Production\Challan'], function(){
+        Route::resource('list', ChallanController::class);
+    });
 });
 

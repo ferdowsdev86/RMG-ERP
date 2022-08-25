@@ -321,6 +321,7 @@ class OrderBookingController extends Controller
             $data['summary'] = [
                 'item' => collect($bookItems)->first()
             ];
+            // dd($data['summary']['item']);
             return response()->json($data);
         } catch (\Exception $e) {
             $data['type'] = 'error';
@@ -436,6 +437,12 @@ class OrderBookingController extends Controller
                                     $cs->req_qty = number_format((float)$cs->qty * $bd->unit_consumption, 4, '.', '');
                                     $cs->booking_qty = $cs->req_qty;
                                     if($bd->item_name == 'Thread'){
+                                        $cs->shades[] = [
+                                            'shade_id' => '',
+                                            'tex' => $getTexCount[$bd->mr_supplier_sup_id],
+                                            'total_price' => 0,
+                                            'total_value' => 0,
+                                        ];
                                         $cs->texCount = $getTexCount[$bd->mr_supplier_sup_id];
                                     }
                                    

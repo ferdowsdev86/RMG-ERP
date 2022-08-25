@@ -54864,13 +54864,28 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadComponent",
   props: ['singleBom', 'shades', 'threadBrands'],
   data: function data() {
     return {
-      brand: ''
+      brand: '',
+      texCount: [0, 1]
     };
+  },
+  methods: {
+    setTexBrand: function setTexBrand() {}
   }
 });
 
@@ -110020,6 +110035,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.form-control[data-v-c9829066] { line-height: 20px;}\n.fixed_making[data-v-c9829066]{\n    height: calc(45vh);\n    overflow: auto;\n}\n.icon-input[data-v-c9829066] {\n  position: relative;\n}\n.icon-input i[data-v-c9829066] {\n  position: absolute;\n  top: 0;\n  right: 0px;\n  width: 30px;\n  height: 35px;\n  background: #0796a5;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  border-radius: 0 6px 6px 0;\n  color: white;\n}\n.modal-content[data-v-c9829066]{\n    position:relative;\n}\n.modal-header[data-v-c9829066]{\n    position: fixed;\n    top: 0;\n    right: 0;\n    width: 100%;\n    z-index: 999999;\n    background: white;\n}\n.modal-body[data-v-c9829066]{\n    padding-top: 0px;\n    margin-top: 60px;\n    height: 100%;\n    overflow: scroll;\n}\n.modal-footer[data-v-c9829066]{\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    z-index: 999999;\n    background: white;\n}\n.sticky-heading[data-v-c9829066]{\n    position: -webkit-sticky;\n    position: sticky;\n    top:62px;\n    z-index: 999;\n    background: #f0f0f0;\n    box-shadow: 0 0.5px 1px 0px rgba(0,0,0,0.2);\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css&":
+/*!***********************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css& ***!
+  \***********************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.add-more-icon[data-v-15e4f912]{\r\n    position: absolute;\r\ntop: 35%;\r\nleft: 3px;\r\nfont-size: 20px;\n}\r\n", ""]);
 
 // exports
 
@@ -169347,6 +169381,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Create.vue?vue&type=style&index=0&id=c9829066&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/Create.vue?vue&type=style&index=0&id=c9829066&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css&":
+/*!***************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css& ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -279519,7 +279583,7 @@ var render = function () {
   var _vm = this
   var _h = _vm.$createElement
   var _c = _vm._self._c || _h
-  return _c("div", { staticClass: "col-md-12" }, [
+  return _c("div", { staticClass: "col-md-12 px-0" }, [
     _c(
       "table",
       {
@@ -279531,66 +279595,238 @@ var render = function () {
           "tbody",
           { staticClass: "xyz-body" },
           [
-            _vm._l(orderDeta.orderPo, function (d, ck) {
-              return [
-                _c(
-                  "tr",
-                  { key: ck + d.color_name, staticClass: "active" },
-                  [
-                    _c("td", { attrs: { rowspan: "2" } }, [
-                      _vm._v(_vm._s(d.color_name)),
-                    ]),
-                    _vm._v(" "),
-                    _c("td", { attrs: { rowspan: "2" } }, [
-                      _vm._v(_vm._s(d.qty)),
-                    ]),
-                    _vm._v(" "),
-                    _c(
-                      "td",
-                      { attrs: { rowspan: "2" } },
-                      [
-                        _c("v-select", {
-                          attrs: {
-                            options: _vm.shades,
-                            label: "shade_name",
-                            reduce: function (shade) {
-                              return shade.id
-                            },
-                            placeholder: "Choose Shade...",
-                            id: "item-thread-shade-" + k,
-                          },
-                          model: {
-                            value: d.shade_id,
-                            callback: function ($$v) {
-                              _vm.$set(d, "shade_id", $$v)
-                            },
-                            expression: "d.shade_id",
-                          },
-                        }),
-                      ],
-                      1
-                    ),
-                    _vm._v(" "),
-                    _vm._l(d.texCount, function (tex, k) {
-                      return [
-                        _c("td", { key: k }, [_vm._v(_vm._s(tex.tex_name))]),
-                      ]
-                    }),
-                    _vm._v(" "),
-                    _c("td", { attrs: { rowspan: "2" } }),
-                  ],
-                  2
-                ),
-                _vm._v(" "),
-                _c(
-                  "tr",
-                  _vm._l(d.texCount, function (tex, k) {
-                    return _c("td", { key: k + ck + d.color_name }, [
-                      _vm._v(" " + _vm._s(tex.req_qty)),
-                    ])
+            _c("tr", { staticClass: "sticky-heading" }, [
+              _c(
+                "td",
+                {
+                  attrs: { colspan: orderDeta.orderPo[0].texCount.length + 3 },
+                },
+                [
+                  _c("v-select", {
+                    staticStyle: { width: "250px" },
+                    attrs: {
+                      options: _vm.threadBrands,
+                      placeholder: "Choose Brand...",
+                      id: "item-thread-brand",
+                    },
+                    on: { input: _vm.setTexBrand },
+                    model: {
+                      value: _vm.brand,
+                      callback: function ($$v) {
+                        _vm.brand = $$v
+                      },
+                      expression: "brand",
+                    },
                   }),
-                  0
+                ],
+                1
+              ),
+              _vm._v(" "),
+              _c("td", { staticClass: "text-center" }, [
+                _c(
+                  "a",
+                  {
+                    staticClass: "font-weight-bold text-primary",
+                    attrs: {
+                      "data-toggle": "tooltip",
+                      "data-placement": "top",
+                      title: "",
+                      "data-original-title": "Total Order Price",
+                    },
+                  },
+                  [
+                    _vm._v(
+                      " " +
+                        _vm._s(
+                          parseFloat(orderDeta.orderBom.total_price).toFixed(4)
+                        )
+                    ),
+                  ]
                 ),
+              ]),
+              _vm._v(" "),
+              _c("td", { staticClass: "text-center" }, [
+                _c(
+                  "a",
+                  {
+                    staticClass: "font-weight-bold",
+                    class:
+                      parseFloat(orderDeta.orderBom.total_price) <
+                      parseFloat(orderDeta.orderBom.total_booking_price)
+                        ? "text-danger"
+                        : "text-primary",
+                    attrs: {
+                      "data-toggle": "tooltip",
+                      "data-placement": "top",
+                      title: "",
+                      "data-original-title": "Total Booking Price",
+                    },
+                  },
+                  [
+                    _vm._v(
+                      " " +
+                        _vm._s(
+                          parseFloat(
+                            orderDeta.orderBom.total_booking_price
+                          ).toFixed(4)
+                        )
+                    ),
+                  ]
+                ),
+              ]),
+            ]),
+            _vm._v(" "),
+            _c("tr", { staticClass: "sticky-heading bg-primary" }, [
+              _c("td", { staticClass: "text-center font-weight-bold" }, [
+                _vm._v("Color"),
+              ]),
+              _vm._v(" "),
+              _c("td", { staticClass: "text-center font-weight-bold" }, [
+                _vm._v("Garment Qty"),
+              ]),
+              _vm._v(" "),
+              _c("td", { staticClass: "text-center font-weight-bold" }, [
+                _vm._v("Shade"),
+              ]),
+              _vm._v(" "),
+              _c(
+                "td",
+                {
+                  staticClass: "text-center font-weight-bold",
+                  attrs: { colspan: orderDeta.orderPo[0].texCount.length },
+                },
+                [_vm._v("Tex")]
+              ),
+              _vm._v(" "),
+              _c("td", { staticClass: "text-center font-weight-bold" }, [
+                _vm._v("Total Price"),
+              ]),
+              _vm._v(" "),
+              _c("td", { staticClass: "text-center font-weight-bold" }, [
+                _vm._v("Total Value"),
+              ]),
+            ]),
+            _vm._v(" "),
+            _vm._l(orderDeta.orderPo, function (d, dIndx) {
+              return [
+                _vm._l(d.shades, function (s, sIndx) {
+                  return _vm._l(_vm.texCount, function (m, mIndx) {
+                    return _c(
+                      "tr",
+                      { key: dIndx + sIndx + mIndx },
+                      [
+                        sIndx == 0 && mIndx == 0
+                          ? _c(
+                              "td",
+                              { attrs: { rowspan: d.shades.length * 2 } },
+                              [
+                                _vm._v(
+                                  "\n                            " +
+                                    _vm._s(d.color_name) +
+                                    "\n                            "
+                                ),
+                              ]
+                            )
+                          : _vm._e(),
+                        _vm._v(" "),
+                        sIndx == 0 && mIndx == 0
+                          ? _c(
+                              "td",
+                              { attrs: { rowspan: d.shades.length * 2 } },
+                              [
+                                _vm._v(
+                                  "\n                            " +
+                                    _vm._s(d.qty) +
+                                    "\n                            "
+                                ),
+                              ]
+                            )
+                          : _vm._e(),
+                        _vm._v(" "),
+                        mIndx == 0
+                          ? _c(
+                              "td",
+                              {
+                                staticStyle: {
+                                  position: "relative",
+                                  "padding-left": "25px",
+                                  width: "200px",
+                                },
+                                attrs: { rowspan: _vm.texCount.length },
+                              },
+                              [
+                                _vm._m(0, true),
+                                _vm._v(" "),
+                                _c("v-select", {
+                                  staticStyle: { width: "180px" },
+                                  attrs: {
+                                    options: _vm.shades,
+                                    label: "shade_name",
+                                    reduce: function (shade) {
+                                      return shade.id
+                                    },
+                                    placeholder: "Choose Shade...",
+                                    id: "item-thread-shade-" + k,
+                                  },
+                                  model: {
+                                    value: d.shade_id,
+                                    callback: function ($$v) {
+                                      _vm.$set(d, "shade_id", $$v)
+                                    },
+                                    expression: "d.shade_id",
+                                  },
+                                }),
+                              ],
+                              1
+                            )
+                          : _vm._e(),
+                        _vm._v(" "),
+                        mIndx == 0
+                          ? [
+                              _vm._l(s.tex, function (t, tIndx) {
+                                return [
+                                  _c(
+                                    "td",
+                                    { key: tIndx, staticClass: "text-center" },
+                                    [_vm._v(_vm._s(t.tex_name))]
+                                  ),
+                                ]
+                              }),
+                            ]
+                          : _vm._e(),
+                        _vm._v(" "),
+                        mIndx == 1
+                          ? [
+                              _vm._l(s.tex, function (t, tIndx) {
+                                return [
+                                  _c(
+                                    "td",
+                                    { key: tIndx, staticClass: "text-center" },
+                                    [_vm._v(_vm._s(t.req_qty))]
+                                  ),
+                                ]
+                              }),
+                            ]
+                          : _vm._e(),
+                        _vm._v(" "),
+                        mIndx == 0
+                          ? _c(
+                              "td",
+                              { attrs: { rowspan: _vm.texCount.length } },
+                              [
+                                _vm._v(
+                                  "\n                                " +
+                                    _vm._s(s.total_value) +
+                                    "\n                            "
+                                ),
+                              ]
+                            )
+                          : _vm._e(),
+                      ],
+                      2
+                    )
+                  })
+                }),
               ]
             }),
           ],
@@ -279601,7 +279837,25 @@ var render = function () {
     ),
   ])
 }
-var staticRenderFns = []
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "a",
+      {
+        attrs: {
+          "data-toggle": "tooltip",
+          "data-placement": "top",
+          title: "",
+          "data-original-title": "Add More Shade",
+        },
+      },
+      [_c("i", { staticClass: "fa fa-plus-circle text-success add-more-icon" })]
+    )
+  },
+]
 render._withStripped = true
 
 
@@ -440068,7 +440322,9 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _ThreadComponent_vue_vue_type_template_id_15e4f912_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ThreadComponent.vue?vue&type=template&id=15e4f912&scoped=true& */ "./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=template&id=15e4f912&scoped=true&");
 /* harmony import */ var _ThreadComponent_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ThreadComponent.vue?vue&type=script&lang=js& */ "./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=script&lang=js&");
-/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+/* empty/unused harmony star reexport *//* harmony import */ var _ThreadComponent_vue_vue_type_style_index_0_id_15e4f912_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css& */ "./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
 
 
 
@@ -440076,7 +440332,7 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
   _ThreadComponent_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
   _ThreadComponent_vue_vue_type_template_id_15e4f912_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
   _ThreadComponent_vue_vue_type_template_id_15e4f912_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
@@ -440105,6 +440361,22 @@ component.options.__file = "resources/js/components/Merch/booking/ThreadComponen
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_ThreadComponent_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./ThreadComponent.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=script&lang=js&");
 /* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_ThreadComponent_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css&":
+/*!****************************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css& ***!
+  \****************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ThreadComponent_vue_vue_type_style_index_0_id_15e4f912_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/ThreadComponent.vue?vue&type=style&index=0&id=15e4f912&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ThreadComponent_vue_vue_type_style_index_0_id_15e4f912_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ThreadComponent_vue_vue_type_style_index_0_id_15e4f912_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ThreadComponent_vue_vue_type_style_index_0_id_15e4f912_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ThreadComponent_vue_vue_type_style_index_0_id_15e4f912_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
 
 /***/ }),
 

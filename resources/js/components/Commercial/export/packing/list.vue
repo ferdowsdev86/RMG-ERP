@@ -344,14 +344,14 @@ export default {
                 //     filterable: true,
                 //     divider: true,
                 // },
-                {
-                    text: "Po Qty",
-                    value: "po_qty",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
+                // {
+                //     text: "Po Qty",
+                //     value: "po_qty",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
                 {
                     text: "Packing Qty",
                     value: "total_packing_qty",

@@ -408,51 +408,55 @@ class OrderBookingController extends Controller
                     $bd_data = (object)[];
                     $rowspan = 1;
                     $bd->booking_qty = $bd->precost_req_qty;
-                    $bd->total_price = $bd->precost_unit_price * $bd->unit_consumption;//Arman
-                    $bd->total_booking_price = 0;//Arman
+                    $bd->total_price = number_format((float)$bd->precost_unit_price * $bd->unit_consumption, 4, '.', '');
+                    $bd->total_booking_price = 0;
                     $bd->total_booking_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
-                    $bd->total_booking_value = 0;//Arman
+                    $bd->total_booking_value = 0;
                     $bd_data->orderBom = $bd;
                     if($bd->booking_type == 'po_costing' && $bd->depends_on != '0'){
-                        //if(in_array($bd->depends_on, [1,2,3])){
-                            $orderPo = $purchaseOrder[$bd->order_id]??[];
-                            $orderPo = collect($orderPo)->map(function($op)use($getColor){
-                                $op->color_name = $getColor[$op->clr_id]->clr_name;
-                                $op->shade_id = '';//Arman
-                                $op->brand = '';//Arman
-                                return $op;
-                            });
-                            $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
-                                ->map(function ($cn, $ck)use($bd, $getTexCount){
-                                   
-                                    $cs = (object)[];
-                                    $cns = array_values($cn->toArray());
-                                    $cs->color_name = $ck;
-                                    $cs->clr_id = $cns[0]->clr_id;
-                                    $cs->size_length = '';
-                                    $cs->tex_count = '';
-                                    $cs->thread_brand = '';
-                                    $cs->po_id = $cns[0]->po_id;
-                                    $cs->qty = collect($cn)->sum('po_qty');
-                                    $cs->req_qty = number_format((float)$cs->qty * $bd->unit_consumption, 4, '.', '');
-                                    $cs->booking_qty = $cs->req_qty;
-                                    if($bd->item_name == 'Thread'){
-                                        $cs->shades[] = [
-                                            'shade_id' => '',
-                                            'tex' => $getTexCount[$bd->mr_supplier_sup_id],
-                                            'total_price' => 0,
-                                            'total_value' => 0,
-                                        ];
-                                        $cs->texCount = $getTexCount[$bd->mr_supplier_sup_id];
-                                    }
-                                   
-                                    return $cs;
-                                })->sortBy('size_name')->values();
-                            // $rowspan = $bd_data->orderPo != null ?count($bd_data->orderPo):1;
-                        // }else{
-                        //     $bd_data->orderPo = (object)[];
-                        // }
                         
+                        $orderPo = $purchaseOrder[$bd->order_id]??[];
+                        $orderPo = collect($orderPo)->map(function($op)use($getColor){
+                            $op->color_name = $getColor[$op->clr_id]->clr_name;
+                            $op->shade_id = '';//Arman
+                            $op->brand = '';//Arman
+                            return $op;
+                        });
+                        $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
+                            ->map(function ($cn, $ck)use($bd, $getTexCount){
+                                $cs = (object)[];
+                                $cns = array_values($cn->toArray());
+                                $cs->color_name = $ck;
+                                $cs->clr_id = $cns[0]->clr_id;
+                                $cs->size_length = '';
+                                $cs->tex_count = '';
+                                $cs->thread_brand = '';
+                                $cs->po_id = $cns[0]->po_id;
+                                $cs->qty = collect($cn)->sum('po_qty');
+                                $cs->req_qty = number_format((float)$cs->qty * $bd->unit_consumption, 4, '.', '');
+                                $cs->req_value = number_format((float)$cs->req_qty * $bd->precost_unit_price, 4, '.', '');
+                                $cs->booking_qty = $cs->req_qty;
+                                if($bd->item_name == 'Thread'){
+                                    $cs->shades[] = [
+                                        'shade_id' => '',
+                                        'tex' => $getTexCount[$bd->mr_supplier_sup_id],
+                                        'total_price' => 0,
+                                        'total_value' => 0,
+                                    ];
+                                    $cs->texCount = $getTexCount[$bd->mr_supplier_sup_id];
+                                }
+                                // additional info
+                                $cs->booking_consumption = $bd->unit_consumption;
+                                $cs->booking_unit_price = $bd->precost_unit_price;
+                                $cs->variation_unit_price = $bd->precost_unit_price - $cs->booking_unit_price;
+                                $cs->booking_value = $cs->req_value;
+                                $cs->total_booking_price = number_format((float)$cs->booking_consumption * $cs->booking_unit_price, 4, '.', '');
+                                
+                                return $cs;
+                            })->sortBy('size_name')->values();
+                        $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');   
+                        $bd_data->total_req_qty =  number_format((float)collect($bd_data->orderPo)->sum('req_qty'), 4, '.', '');   
+                        $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');   
                         
                         if(in_array($bd->depends_on, [2,3])){
                             if(count($bd_data->orderPo) > 0){

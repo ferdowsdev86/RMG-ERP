@@ -7,10 +7,7 @@
                 <ul class="breadcrumb">
                     <li>
                         <i class="ace-icon fa fa-home home-icon"></i>
-                        <a href="#"> Commercial </a>
-                    </li>
-                    <li>
-                        <a href="#"> Export </a>
+                        <a href="#">Production</a>
                     </li>
                     <li>
                         <a href="#">Packing</a>

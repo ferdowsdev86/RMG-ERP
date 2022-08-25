@@ -12,11 +12,11 @@
                                     <!-- <th class="vertical-align">Item Description </th> -->
                                     <th class="vertical-align">Article</th>
                                     <th class="vertical-align">Color</th>
+                                    <th class="vertical-align" width="100">Unit Consumption</th>
+                                    <th class="vertical-align">Unit Price</th>
                                     <th class="vertical-align">UOM</th>
                                     <th class="vertical-align">Garments Qty</th>
-                                    <th class="vertical-align" width="100">Unit Consumption</th>
                                     <th class="vertical-align" width="100">Booking Consumption</th>
-                                    <th class="vertical-align">Unit Price</th>
                                     <th class="vertical-align" width="100">Booking Price</th>
                                     <th class="vertical-align" width="80">Price Variation</th>
                                     <th class="vertical-align">Required Qty</th>
@@ -46,14 +46,16 @@
                                     
                                     <td> {{ item.article_name }}</td>
                                     <td> {{ item.color_name }}</td>
+                                    <td> {{ item.unit_consumption }}</td>
+                                    <td> {{ item.precost_unit_price }}</td>
                                     <td> {{ item.uom }}</td>
                                     
                                     <td> {{ item.garments_qty }}</td>
-                                    <td> {{ item.unit_consumption }}</td>
+                                    
                                     <td class="table-warning"> 
                                         <input type="number" step="any" v-model="item.booking_consumption" class="form-control cursor-pointer" @input="changeConsumption(item)">
                                     </td>
-                                    <td> {{ item.precost_unit_price }}</td>
+                                    
                                     <td class="table-warning"> 
                                         <input type="number" step="any" v-model="item.booking_unit_price" class="form-control cursor-pointer" @input="changePrice(item)">
                                     </td>
@@ -85,7 +87,7 @@
                                 </div> 
                                 <div class='col-xs-12 col-sm-4 pr0'>
                                     <div class="form-group has-float-label mb-0">
-                                        <textarea v-model="summary.item_description" id="description" class="form-control" rows="2"></textarea>
+                                        <textarea v-model="summary.description" id="description" class="form-control" rows="2"></textarea>
                                         <label for="description">Description</label>
                                     </div>
                                 </div> 

@@ -53497,6 +53497,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BookingGreige",
   data: function data() {
@@ -275087,11 +275089,15 @@ var render = function () {
                         _vm._v(" "),
                         _c("td", [_vm._v(" " + _vm._s(item.color_name))]),
                         _vm._v(" "),
+                        _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]),
+                        _vm._v(" "),
+                        _c("td", [
+                          _vm._v(" " + _vm._s(item.precost_unit_price)),
+                        ]),
+                        _vm._v(" "),
                         _c("td", [_vm._v(" " + _vm._s(item.uom))]),
                         _vm._v(" "),
                         _c("td", [_vm._v(" " + _vm._s(item.garments_qty))]),
-                        _vm._v(" "),
-                        _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]),
                         _vm._v(" "),
                         _c("td", { staticClass: "table-warning" }, [
                           _c("input", {
@@ -275124,10 +275130,6 @@ var render = function () {
                               ],
                             },
                           }),
-                        ]),
-                        _vm._v(" "),
-                        _c("td", [
-                          _vm._v(" " + _vm._s(item.precost_unit_price)),
                         ]),
                         _vm._v(" "),
                         _c("td", { staticClass: "table-warning" }, [
@@ -275274,13 +275276,13 @@ var render = function () {
                             {
                               name: "model",
                               rawName: "v-model",
-                              value: _vm.summary.item_description,
-                              expression: "summary.item_description",
+                              value: _vm.summary.description,
+                              expression: "summary.description",
                             },
                           ],
                           staticClass: "form-control",
                           attrs: { id: "description", rows: "2" },
-                          domProps: { value: _vm.summary.item_description },
+                          domProps: { value: _vm.summary.description },
                           on: {
                             input: function ($event) {
                               if ($event.target.composing) {
@@ -275288,7 +275290,7 @@ var render = function () {
                               }
                               _vm.$set(
                                 _vm.summary,
-                                "item_description",
+                                "description",
                                 $event.target.value
                               )
                             },
@@ -275395,19 +275397,19 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("Color")]),
         _vm._v(" "),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
+          _vm._v("Unit Consumption"),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("Unit Price")]),
+        _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("UOM")]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("Garments Qty")]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
-          _vm._v("Unit Consumption"),
-        ]),
-        _vm._v(" "),
-        _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
           _vm._v("Booking Consumption"),
         ]),
-        _vm._v(" "),
-        _c("th", { staticClass: "vertical-align" }, [_vm._v("Unit Price")]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
           _vm._v("Booking Price"),

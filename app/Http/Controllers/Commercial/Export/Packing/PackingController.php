@@ -54,7 +54,8 @@ class PackingController extends Controller
                 ->get();
             foreach($request->field as $key=>$value){
                 $pr_po_packing=[];
-                $total_packing_qty = 0;
+                //insert or update carton info
+                $total_packing_qty  = DB::table('mbm_production.pr_po_packing')->where('po_id',$key)->groupBy('po_id')->select( DB::raw('sum(packing_qty) as packing_qty'))->first()->packing_qty??0;
                 $packing_status = 0;
                 $export_status = 3;
 
@@ -72,6 +73,8 @@ class PackingController extends Controller
 
                 $export_child_po_info = $export_master_info->where('mr_purchase_order_id',$key)->last() ?? null;
                 $export_child_po_info_id = $export_child_po_info->export_child_po_info_id??null;
+                $mr_purchase_order = DB::table('mr_purchase_order')->where('po_id',$key)->first();
+                $mr_order_entry_order_id= $mr_purchase_order->mr_order_entry_order_id??null;
 
                 if($export_child_po_info_id){
                     $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
@@ -87,7 +90,6 @@ class PackingController extends Controller
                         'size' => $value['carton_information']['carton_size'],
                     ]);
                 }else{
-                    $mr_order_entry_order_id=DB::table('mr_purchase_order')->where('po_id',$key)->first()->mr_order_entry_order_id??null;
                     $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
                         'cbm' => $value['carton_information']['cbm'],
                         'net_weight' => $value['carton_information']['net_weight'],
@@ -100,6 +102,32 @@ class PackingController extends Controller
                         'mr_order_entry_order_id' =>$mr_order_entry_order_id
                     ]);
                 }
+
+                $po_qty = $mr_purchase_order->po_qty??null;
+                if($total_packing_qty==$po_qty){
+                    $packing_status = 1;
+                    $export_status= 1;
+                }elseif($total_packing_qty<$po_qty){
+                    $packing_status = 2;
+                    $export_status=2;
+                }elseif($total_packing_qty>$po_qty){
+                    $export_status=1;
+                    $packing_status = 3;
+                }
+                DB::table('mr_purchase_order')
+                ->where('po_id', $key)
+                ->update([
+                        'carton_qty' => $value['carton_information']['carton_qty'],
+                        'carton_size' => $value['carton_information']['carton_size'],
+                        'cbm' => $value['carton_information']['cbm'],
+                        'net_weight' => $value['carton_information']['net_weight'],
+                        'gross_weight' => $value['carton_information']['gross_weight'],
+                        'net_net_weight' => $value['carton_information']['net_net_weight'],
+                        'packing_status' => $packing_status,
+                        'export_status' =>$export_status,
+                        'export_qty' => $total_packing_qty,
+                ]);
+                //insert or update packing info
                 foreach($value['size_information'] as $size_info){
                     if(!isset($size_info['packing_qty'])){
                         continue;
@@ -115,39 +143,10 @@ class PackingController extends Controller
                         'packing_date' => date("Y-m-d"),
                         'packing_no' => $packing_no,
                     ];
-                    $total_packing_qty += $size_info['packing_qty'];
                 }
                 if(count($pr_po_packing)!=0){
-                    $previous_packing_qty = DB::table('mbm_production.pr_po_packing')->where('po_id',$key)->groupBy('po_id')->select( DB::raw('sum(packing_qty) as packing_qty'))->first()->packing_qty??0;
                     DB::table('mbm_production.pr_po_packing')->insert($pr_po_packing);
-                    $po_qty=DB::table('mr_purchase_order')->where('po_id', $key)->first()->po_qty;
-                    $total_packing_qty += $previous_packing_qty;
-                    if($total_packing_qty==$po_qty){
-                        $packing_status = 1;
-                        $export_status= 1;
-                    }elseif($total_packing_qty<$po_qty){
-                        $packing_status = 2;
-                        $export_status=2;
-                    }elseif($total_packing_qty>$po_qty){
-                        $export_status=1;
-                        $packing_status = 3;
-                    }
                 }
-
-                DB::table('mr_purchase_order')
-                ->where('po_id', $key)
-                ->update([
-                        'carton_qty' => $value['carton_information']['carton_qty'],
-                        'carton_size' => $value['carton_information']['carton_size'],
-                        'cbm' => $value['carton_information']['cbm'],
-                        'net_weight' => $value['carton_information']['net_weight'],
-                        'gross_weight' => $value['carton_information']['gross_weight'],
-                        'net_net_weight' => $value['carton_information']['net_net_weight'],
-                        'packing_status' => $packing_status,
-                        'export_status' =>$export_status,
-                        'export_qty' => $total_packing_qty,
-                ]);
-
             }
 
             DB::commit();
@@ -236,7 +235,135 @@ class PackingController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        DB::beginTransaction();
+        try{
+            $new_packing_info = collect($request->po_data);
+            // delete previous packing
+            $previous_packing_info_ids = DB::table('mbm_production.pr_po_packing')->where('packing_no', $id)->pluck('id')->toArray();
+            $pr_po_packing_inserted_id=[];
+
+            foreach($new_packing_info as $packing_info){
+                foreach($packing_info['po_size_qty'] as $packing){
+                    if($packing['packing_qty']==0||$packing['packing_qty']==null){
+                        continue;
+                    }
+                    $pr_po_packing_inserted_id[] = DB::table('mbm_production.pr_po_packing')->where('packing_no', $id)->where('po_id', $packing['po_id'])->where('mr_product_size_id', $packing['mr_product_size_id'])->first()->id??null;
+
+                }
+            }
+            $removed_ids = array_diff($previous_packing_info_ids, $pr_po_packing_inserted_id);
+            foreach($removed_ids as $removed_id){
+                DB::table('mbm_production.pr_po_packing')->where('id',$removed_id)->delete();
+            }
+
+            //insert or update carton info
+            $export_master_info = DB::table('mbmcomm.export_master as a')
+                ->leftJoin('mbmcomm.export_child_po_info as b','a.id','b.export_master_id')
+                ->where('a.status',0)
+                ->select([
+                    'a.*',
+                    'b.mr_purchase_order_id',
+                    'b.id as export_child_po_info_id',
+                ])
+                ->get();
+
+            foreach($new_packing_info as $packing_info){
+
+                $total_packing_qty  = DB::table('mbm_production.pr_po_packing')->where('packing_no', '!=', $id)->where('po_id', $packing_info['po_id'])->groupBy('po_id')->select( DB::raw('sum(packing_qty) as packing_qty'))->first()->packing_qty??0;
+                $packing_status = 0;
+                $export_status = 3;
+
+                foreach($packing_info['po_size_qty'] as $packing){
+                    if($packing['packing_qty']==0||$packing['packing_qty']==null){
+                        continue;
+                    }
+                    $total_packing_qty += $packing['packing_qty'];
+
+                }
+
+
+                $export_child_po_info = $export_master_info->where('mr_purchase_order_id',$packing_info['po_id'])->last() ?? null;
+                $export_child_po_info_id = $export_child_po_info->export_child_po_info_id??null;
+                $mr_purchase_order =DB::table('mr_purchase_order')->where('po_id',$packing_info['po_id'])->first();
+                $mr_order_entry_order_id = $mr_purchase_order->mr_order_entry_order_id??null;
+
+                if($export_child_po_info_id){
+                    $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
+
+                    DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->update([
+                        'cbm' => $packing_info['cbm'],
+                        'net_weight' => $packing_info['net_weight'],
+                        'gross_weight' => $packing_info['gross_weight'],
+                        'net_net_weight' => $packing_info['net_net_weight'],
+                        'inv_qty' => $total_packing_qty,
+                        'old_inv_qty' => $export_po->inv_qty,
+                        'carton_qty' => $packing_info['carton_qty'],
+                        'size' => $packing_info['carton_size'],
+                    ]);
+                }else{
+                    $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
+                        'cbm' => $packing_info['cbm'],
+                        'net_weight' => $packing_info['net_weight'],
+                        'gross_weight' => $packing_info['gross_weight'],
+                        'net_net_weight' => $packing_info['net_net_weight'],
+                        'inv_qty' => $total_packing_qty,
+                        'carton_qty' => $packing_info['carton_qty'],
+                        'size' => $packing_info['carton_size'],
+                        'mr_purchase_order_id' => $packing_info['po_id'],
+                        'mr_order_entry_order_id' =>$mr_order_entry_order_id
+                    ]);
+                }
+
+                $po_qty=$mr_purchase_order->po_qty??null;
+                if($total_packing_qty==$po_qty){
+                    $packing_status = 1;
+                    $export_status= 1;
+                }elseif($total_packing_qty<$po_qty){
+                    $packing_status = 2;
+                    $export_status=2;
+                }elseif($total_packing_qty>$po_qty){
+                    $export_status=1;
+                    $packing_status = 3;
+                }
+                DB::table('mr_purchase_order')
+                ->where('po_id', $packing_info['po_id'])
+                ->update([
+                        'carton_qty' => $packing_info['carton_qty'],
+                        'carton_size' => $packing_info['carton_size'],
+                        'cbm' => $packing_info['cbm'],
+                        'net_weight' => $packing_info['net_weight'],
+                        'gross_weight' => $packing_info['gross_weight'],
+                        'net_net_weight' => $packing_info['net_net_weight'],
+                        'packing_status' => $packing_status,
+                        'export_status' =>$export_status,
+                        'export_qty' => $total_packing_qty,
+                ]);
+
+                //insert or update packing info
+                foreach($packing_info['po_size_qty'] as $packing){
+                    if($packing['packing_qty']==0||$packing['packing_qty']==null){
+                        continue;
+                    }
+                    DB::table('mbm_production.pr_po_packing')
+                    ->updateOrInsert(
+                        ['packing_no' => $id, 'po_id' => $packing['po_id'], 'mr_product_size_id' => $packing['mr_product_size_id']],
+                        ['packing_qty' => $packing['packing_qty'], 'export_child_po_info_id' => $export_child_po_info_id,]
+                    );
+                }
+
+
+            }
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Packing Qty Has Been Update Successfully';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
 
     /**
@@ -280,8 +407,6 @@ class PackingController extends Controller
                         $export_status=1;
                         $packing_status = 3;
                     }
-
-
 
                     DB::table('mr_purchase_order')
                     ->where('po_id', $po_id)
@@ -369,28 +494,32 @@ class PackingController extends Controller
     }
     public function list()
     {
-        $data = DB::table('mr_purchase_order AS a')
-        ->join('mbm_production.pr_po_packing AS b', 'a.po_id', 'b.po_id')
-        ->leftJoin('mr_order_entry AS c', 'a.mr_order_entry_order_id', 'c.order_id')
-        ->leftJoin('mr_style AS d', 'c.mr_style_stl_id', 'd.stl_id')
-        ->groupBy('b.packing_no')
-        ->select([
-            'a.*',
-            'b.packing_no',
-            DB::raw('sum(a.po_qty) as po_qty'),
-            DB::raw('sum(b.packing_qty) as total_packing_qty'),
-            'c.order_code',
-            'd.stl_no'
+        //  $data = DB::table('mr_purchase_order AS a')
+        // ->join('mbm_production.pr_po_packing AS b', 'a.po_id', 'b.po_id')
+        // ->leftJoin('mr_order_entry AS c', 'a.mr_order_entry_order_id', 'c.order_id')
+        // ->leftJoin('mr_style AS d', 'c.mr_style_stl_id', 'd.stl_id')
+        // ->groupBy('b.packing_no')
+        // ->orderBy('b.packing_no','desc')
+        // ->select([
+        //     'a.*',
+        //     'b.packing_no',
+        //     DB::raw('sum(a.po_qty) as po_qty'),
+        //     DB::raw('sum(b.packing_qty) as total_packing_qty'),
+        //     'c.order_code',
+        //     'd.stl_no'
+        // ])->get();
+        // $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+        // $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+        // collect($data)->map(function ($q, $k) use ( $getColor, $getCountry) {
+        //     $q->po_delivery_country_name =$getCountry[$q->po_delivery_country]??null;
+        //     $q->color = $getColor[$q->clr_id]??null;
+        //     return $q;
+        // });
+        $data = DB::table('mbm_production.pr_po_packing')->groupBy('packing_no')->select([
+            'packing_no',
+            DB::raw('sum(packing_qty) as total_packing_qty'),
+
         ])->get();
-
-        $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-        $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
-        collect($data)->map(function ($q, $k) use ( $getColor, $getCountry) {
-            $q->po_delivery_country_name =$getCountry[$q->po_delivery_country]??null;
-            $q->color = $getColor[$q->clr_id]??null;
-            return $q;
-        });
-
         return view('commercial.export.packing.list', compact('data'));
     }
 
@@ -462,6 +591,124 @@ class PackingController extends Controller
             DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();
+            return $data;
+        }
+    }
+    public function editPacking($id)
+    {
+        try {
+            $po_id = DB::table('mbm_production.pr_po_packing')
+            ->where('packing_no',$id)->distinct()->pluck('po_id');
+
+            $po = DB::table('mr_purchase_order AS a')
+            ->leftJoin('mr_order_entry AS b', 'a.mr_order_entry_order_id', 'b.order_id')
+            ->leftJoin('mr_style AS c', 'b.mr_style_stl_id', 'c.stl_id')
+            ->select([
+                'a.*',
+                'b.order_code',
+                'c.stl_no'
+            ])->whereIn('a.po_id', $po_id)->get();
+
+            $po_packing=DB::table('mbm_production.pr_po_packing')
+            ->whereIn('po_id', $po->pluck('po_id'))
+            ->get();
+
+            $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+            $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+
+            $po_sixe_qty = DB::table('mr_po_size_qty AS a')
+            ->join('mr_product_size AS b', 'a.mr_product_size_id', 'b.id')
+            ->select([
+                'a.*',
+                'b.mr_product_pallete_name',
+            ])
+            ->whereIn('po_id', $po->pluck('po_id'))
+            ->get();
+
+            collect($po_sixe_qty)->map(function ($q, $k) use ($po_packing, $id) {
+                $total_packing_qty=$po_packing->where('po_id', $q->po_id)->where('mr_product_size_id', $q->mr_product_size_id)->sum('packing_qty') ?? 0;
+                $q->packing_qty=$po_packing->where('po_id', $q->po_id)->where('packing_no', $id)->where('mr_product_size_id', $q->mr_product_size_id)->sum('packing_qty') ?? 0;
+                $q->previous_packing_qty = ($total_packing_qty - $q->packing_qty);
+                return $q;
+            });
+
+            collect($po)->map(function ($q, $k) use ($po_packing, $getColor, $getCountry, $id, $po_sixe_qty) {
+                $q->po_size_qty=$po_sixe_qty->where('po_id',$q->po_id)??[];
+                $total_packing_qty=$po_packing->where('po_id', $q->po_id)->sum('packing_qty') ?? 0;
+
+                $q->total_packing_qty = $po_packing->where('po_id', $q->po_id)->where('packing_no', $id)->sum('packing_qty') ?? 0;
+                $q->previous_packing_qty =$total_packing_qty-$q->total_packing_qty;
+                $q->po_delivery_country_name =$getCountry[$q->po_delivery_country]??null;
+                $q->color = $getColor[$q->clr_id]??null;
+                return $q;
+            });
+            $data['value'] = $po;
+            $data['packing_no'] = $id;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+    public function getPoAsSuggestion(Request $request)
+    {
+        try {
+            $po_no = $request->po_no;
+            $packing_no = $request->packing_no;
+
+            $po = DB::table('mr_purchase_order AS a')
+            ->leftJoin('mr_order_entry AS b', 'a.mr_order_entry_order_id', 'b.order_id')
+            ->leftJoin('mr_style AS c', 'b.mr_style_stl_id', 'c.stl_id')
+            ->select([
+                'a.*',
+                'b.order_code',
+                'c.stl_no'
+            ]) ->where('a.sent_commercial', 1)
+            ->whereIn('a.packing_status',[0, 2])
+            ->where('a.po_no', 'like', $po_no. '%')
+            ->get();
+
+            $po_packing=DB::table('mbm_production.pr_po_packing')
+            ->whereIn('po_id', $po->pluck('po_id'))
+            ->get();
+
+            $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+            $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+
+            $po_sixe_qty = DB::table('mr_po_size_qty AS a')
+            ->join('mr_product_size AS b', 'a.mr_product_size_id', 'b.id')
+            ->select([
+                'a.*',
+                'b.mr_product_pallete_name',
+            ])
+            ->whereIn('po_id', $po->pluck('po_id'))
+            ->get();
+
+            collect($po_sixe_qty)->map(function ($q, $k) use ($po_packing, $packing_no) {
+                $total_packing_qty=$po_packing->where('po_id', $q->po_id)->where('mr_product_size_id', $q->mr_product_size_id)->sum('packing_qty') ?? 0;
+                $q->packing_qty=$po_packing->where('po_id', $q->po_id)->where('packing_no', $packing_no)->where('mr_product_size_id', $q->mr_product_size_id)->sum('packing_qty') ?? 0;
+                $q->previous_packing_qty = ($total_packing_qty - $q->packing_qty);
+                return $q;
+            });
+
+            collect($po)->map(function ($q, $k) use ($po_packing, $getColor, $getCountry, $packing_no, $po_sixe_qty) {
+                $q->po_size_qty=$po_sixe_qty->where('po_id',$q->po_id)??[];
+                $total_packing_qty=$po_packing->where('po_id', $q->po_id)->sum('packing_qty') ?? 0;
+
+                $q->total_packing_qty = $po_packing->where('po_id', $q->po_id)->where('packing_no', $packing_no)->sum('packing_qty') ?? 0;
+                $q->previous_packing_qty =$total_packing_qty-$q->total_packing_qty;
+                $q->po_delivery_country_name =$getCountry[$q->po_delivery_country]??null;
+                $q->color = $getColor[$q->clr_id]??null;
+                return $q;
+            });
+            $data['value'] = $po;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
             return $data;
         }
     }

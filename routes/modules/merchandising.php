@@ -490,10 +490,11 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::resource('buyer_notify_party', 'BuyerNotifyPartyController');
 	Route::resource('buyer_notify_contact', 'BuyerNotifyContactsController');
 
-
 	//Tex Count
 	Route::resource('tex_count', 'TexCountController');
 
+	//Supplier Shade
+	Route::resource('supplier_shade', 'SupplierShadeController');
 
 });
 
@@ -706,6 +707,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('order-booking', 'OrderBookingController');
 	Route::get('order-booking-get-item', 'OrderBookingController@getItem');
 	Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');
+	Route::post('selected-order-group-item-booking', 'OrderBookingController@seletedGroupItem');
+	Route::post('order-greige-booking', 'OrderBookingController@greigeStore');
 });
 
 

@@ -180,7 +180,7 @@
                         </div>
                     </div>
                     <div v-else-if="summary.mr_material_category_mcat_id === '1'">
-                        <bookingDetails :getdata="getdata" :summary="summary" :fields="fields"></bookingDetails>
+                        <bookingDetails :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
                     </div>
                     <div v-else>
                         <div class="panel panel-info border-panel">

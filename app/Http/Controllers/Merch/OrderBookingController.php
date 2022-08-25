@@ -554,6 +554,7 @@ class OrderBookingController extends Controller
                         'delivery_date' => $request->shipment_date,
                         'order_id' => $bookingdetail['order_id'],
                         'currency' => $bookingdetail['currency'],
+                        'description' => $request->description??'',
                         'art_id' => $bookingdetail['mr_article_id'],
                         'created_by' => auth()->user()->id,
                     ]);

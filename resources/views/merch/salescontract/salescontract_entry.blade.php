@@ -318,7 +318,7 @@
 
 
                     // Get Buyer First 3 character
-                    var buyerinput = $("#buyer option:selected").html();
+                    var buyerinput = $("#buyer option:selected").text();
                     var buyer      = buyerinput.trim().replace(/ /g,'');
                     var buyerChar  = (buyer.substr(0, 3)).toUpperCase();
 

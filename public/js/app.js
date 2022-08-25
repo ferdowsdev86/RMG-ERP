@@ -21182,7 +21182,7 @@ __webpack_require__.r(__webpack_exports__);
       this.packingData = [];
 
       try {
-        axios.get("/production/packing/edit/" + packing_no).then(function (response) {
+        axios.get("/production/packing/view/" + packing_no).then(function (response) {
           if (response.data.type === "success") {
             _this4.packingData = response.data;
             self.viewModal = true;
@@ -21206,6 +21206,8 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+//
+//
 //
 //
 //
@@ -204500,7 +204502,11 @@ var render = function () {
               [
                 _vm.loader
                   ? _c("div", { staticClass: "row" }, [_vm._m(0)])
-                  : _c("div", [_vm._v("Fuad")]),
+                  : _c("div", [
+                      _c("div", {
+                        domProps: { innerHTML: _vm._s(_vm.data.value) },
+                      }),
+                    ]),
               ]
             ),
           ]),

@@ -55107,6 +55107,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadComponent",
   props: ['singleBom', 'shades', 'threadBrands'],
@@ -280586,7 +280588,34 @@ var render = function () {
                                       key: tIndx,
                                       staticClass: "text-center tex-head",
                                     },
-                                    [_vm._v(_vm._s(t.tex_name))]
+                                    [
+                                      _c(
+                                        "a",
+                                        {
+                                          attrs: {
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Brand: " +
+                                              (t.brand ? t.brand : "") +
+                                              " | Length: " +
+                                              t.length +
+                                              " | Consumption: " +
+                                              (t.unit_consumption
+                                                ? t.unit_consumption
+                                                : 0) +
+                                              " | Price: " +
+                                              t.price +
+                                              " | Total Value: " +
+                                              (t.total_value
+                                                ? t.total_value
+                                                : 0),
+                                          },
+                                        },
+                                        [_vm._v(_vm._s(t.tex_name))]
+                                      ),
+                                    ]
                                   ),
                                 ]
                               }),

@@ -531,7 +531,7 @@ export default {
             this.packingData = [];
             try {
                 axios
-                    .get("/production/packing/edit/" + packing_no)
+                    .get("/production/packing/view/" + packing_no)
                     .then((response) => {
                         if (response.data.type === "success") {
                             this.packingData = response.data;

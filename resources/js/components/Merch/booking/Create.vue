@@ -179,6 +179,14 @@
                             </div>
                         </div>
                     </div>
+                    <div v-if="singleBom.item_name === 'Zipper'">
+                        <div class="panel panel-info border-panel">
+                            <div class="panel-heading">Booking Details</div>
+                            <div class="panel-body">
+                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" />
+                            </div>
+                        </div>
+                    </div>
                     <div v-else-if="summary.mr_material_category_mcat_id === '1'">
                         <bookingDetails :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
                     </div>
@@ -593,11 +601,12 @@
     import bookingGreige from './BookingGreige.vue';
     import ThreadComponent from './ThreadComponent.vue';
     import bookingDetails from './BookingDetails.vue';
+    import ZipperComponent from './ZipperComponent.vue';
     
     export default {
         name: "Booking-Create",
         components: {
-            bookingGreige,ThreadComponent, bookingDetails
+            bookingGreige,ThreadComponent, bookingDetails,ZipperComponent
         },
         props:['attributes'],
         data() {
@@ -627,6 +636,7 @@
                 selectedItems:[],
                 errors: {},
                 shades:[], 
+                tapes:[], 
                 editIndex:'',
                 bookingGreigeFlag: false
             }
@@ -737,6 +747,11 @@
                                 if(response.data.summary.item.item_name === 'Thread')
                                 {
                                     this.shades = response.data.shades;
+                                    this.singleBom = response.data.summary.item;
+                                }
+                                if(response.data.summary.item.item_name === 'Zipper')
+                                {
+                                    this.tapes = response.data.tapes;
                                     this.singleBom = response.data.summary.item;
                                 }
                                 

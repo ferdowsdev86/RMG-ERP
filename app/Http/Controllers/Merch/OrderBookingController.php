@@ -60,11 +60,7 @@ class OrderBookingController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-<<<<<<< HEAD
-        
-=======
         // dd($request->all());
->>>>>>> 878f22c9da137a5a30adb0ab2daa1efd6ea23d4d
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -130,12 +126,13 @@ class OrderBookingController extends Controller
                             'created_by' => auth()->user()->id,
                             'booking_type' => $bookingdetail['booking_type']
                         ]);
-                        $booking_status = 2;
-                        if($bookingdetail['precost_req_qty'] == $bookingdetail['total_booking_qty'])
-                        {
-                            $booking_status = 1;
-                        }
-                        if($bookingdetail['item_name'] !== 'Thread'){
+                        
+                        if($bookingdetail['item_name'] == 'Zipper'){
+                            $booking_status = 2;
+                            if($bookingdetail['total_booking_require_qty'] == $order_booking_qty)
+                            {
+                                $booking_status = 1;
+                            }
                             if($bookingdetail['booking_type'] == 'po_costing')
                             {
                                 DB::table('mr_po_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
@@ -202,8 +199,30 @@ class OrderBookingController extends Controller
                             }
                         }else if($bookingdetail['depends_on'] == '3'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
-                                if(!empty($po['tape_id']))
-                                {
+
+                                if($bookingdetail['item_name'] == 'Zipper'){
+                                    if(!empty($po['tape_id']))
+                                    {
+                                        foreach ($bookItemdetails['poSize'] as $key => $value) {
+                                            if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
+                                            {
+                                                DB::table('mr_booking_details')
+                                                ->insert([
+                                                    'booking_id' => $id,
+                                                    'po_id' => $po['po_id'],
+                                                    'crl_id' => $po['clr_id'],
+                                                    'tape_id' => $po['tape_id'],
+                                                    'size_id' => $value['mr_product_size_id'],
+                                                    'size_length' => $value['size_length'],
+                                                    'unit_consumption' => $value['unit_consumption'],
+                                                    'qty' => $value['booking_qty'],
+                                                    'price' => $value['booking_price'],
+                                                    'description' => $item_description
+                                                ]);
+                                            }
+                                        }
+                                    }
+                                }else{
                                     foreach ($bookItemdetails['poSize'] as $key => $value) {
                                         if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                         {
@@ -223,6 +242,7 @@ class OrderBookingController extends Controller
                                         }
                                     }
                                 }
+                                
                             }
                         }
                         
@@ -366,7 +386,8 @@ class OrderBookingController extends Controller
             ->where('supplier_id',collect($items)->first()->mr_supplier_sup_id)->get() : []; //Arman
             $data['summary'] = [
                 'item' => collect($bookItems)->first(),
-                'item_key'=> array_key_first(collect($bookItems)->all())
+                'item_key'=> array_key_first(collect($bookItems)->all()),
+                'item_description' => collect($bookItems)->first()->item_description
             ];
             // dd($data['summary']['item']);
             return response()->json($data);
@@ -437,6 +458,7 @@ class OrderBookingController extends Controller
                     $bd->total_booking_require_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
                     $bd->total_booking_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
                     $bd->total_booking_value = $bd->total_booking_qty * $bd->total_booking_price;
+                    $bd->total_booking_consumption = $b->consumption + $b->extra_qty;
                     $bd_data->orderBom = $bd;
                     if($bd->booking_type == 'po_costing' && $bd->depends_on != '0'){
                         
@@ -530,6 +552,9 @@ class OrderBookingController extends Controller
                                     $ps->booking_price = $b->precost_unit_price;
                                     $ps->price_variation = 0;
                                     $ps->total_value = $ps->booking_qty * $ps->booking_price;
+                                    $ps->booking_qty_status = false;
+                                    $ps->unit_consumption_status = false;
+                                    $ps->booking_price_status = false;
                                     return $ps;
                                 })->sortBy('size_name')->values();
                                 // $rowspan += count($bd_data->poSize);

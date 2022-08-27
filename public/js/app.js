@@ -55447,6 +55447,10 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadComponent",
   props: ['singleBom', 'shades', 'threadBrands', 'fields'],
@@ -55462,6 +55466,7 @@ __webpack_require__.r(__webpack_exports__);
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
     this.singleBom.shipment_date = this.fields.shipment_date;
+    this.singleBom.description = this.fields.description;
   },
   methods: {
     submitForm: function submitForm() {
@@ -55479,18 +55484,20 @@ __webpack_require__.r(__webpack_exports__);
       });
     },
     addMoreShade: function addMoreShade(d) {
-      // Object.values(d.texCount).forEach((tex) => {
-      //     tex.brand = this.brand;
-      // });
+      var _this2 = this;
+
+      Object.values(d.texCount).forEach(function (tex) {
+        tex.brand = _this2.brand;
+      });
+      var texCount = d.texCount;
+      var tex = JSON.parse(JSON.stringify(texCount));
       d.shades.push({
         shade_id: '',
-        tex: d.texCount,
+        tex: tex,
         total_price: 0,
         total_value: 0
-      });
-      var index = d.shades.length - 1;
-      d.shades[index].tex = d.texCount;
-      console.log(d.shades[index].tex);
+      }); // console.log(d);
+
       setTimeout(function () {
         return $('[data-toggle="tooltip"]').tooltip();
       }, 500);
@@ -55516,7 +55523,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     closeTexModal: function closeTexModal(t, s, orderDeta) {
-      var _this2 = this;
+      var _this3 = this;
 
       t.brand = '';
       t.unit_consumption = '';
@@ -55559,11 +55566,11 @@ __webpack_require__.r(__webpack_exports__);
       });
       orderDeta.orderBom.total_booking_price = total_item > 0 ? parseFloat(total_booking_price / total_item).toFixed(4) : 0;
       setTimeout(function () {
-        _this2.texModal = '';
+        _this3.texModal = '';
       }, 200);
     },
     confirmTexData: function confirmTexData(t, s, d, orderDeta) {
-      var _this3 = this;
+      var _this4 = this;
 
       if (t.brand) {
         if (t.unit_consumption) {
@@ -55640,7 +55647,7 @@ __webpack_require__.r(__webpack_exports__);
               $.notify("Order total booking price must be less than or equal to order total price!", 'error');
             } else {
               setTimeout(function () {
-                _this3.texModal = '';
+                _this4.texModal = '';
               }, 200);
             }
           }
@@ -282453,9 +282460,7 @@ var render = function () {
             _c("tr", { staticClass: "sticky-heading" }, [
               _c(
                 "td",
-                {
-                  attrs: { colspan: orderDeta.orderPo[0].texCount.length + 3 },
-                },
+                { attrs: { colspan: "3" } },
                 [
                   _c("v-select", {
                     staticStyle: { width: "250px" },
@@ -282481,28 +282486,62 @@ var render = function () {
                 1
               ),
               _vm._v(" "),
-              _c("td", { staticClass: "text-center" }, [
-                _c(
-                  "a",
-                  {
-                    staticClass: "font-weight-bold text-primary",
-                    attrs: {
-                      "data-toggle": "tooltip",
-                      "data-placement": "top",
-                      title: "",
-                      "data-original-title": "Total Order Price",
+              _c(
+                "td",
+                {
+                  staticClass: "text-center",
+                  attrs: { colspan: orderDeta.orderPo[0].texCount.length },
+                },
+                [
+                  _c(
+                    "a",
+                    {
+                      staticClass: "font-weight-bold text-primary",
+                      staticStyle: { float: "left" },
+                      attrs: {
+                        "data-toggle": "tooltip",
+                        "data-placement": "top",
+                        title: "",
+                        "data-original-title": "Total Cone Quantity",
+                      },
                     },
-                  },
-                  [
-                    _vm._v(
-                      " " +
-                        _vm._s(
-                          parseFloat(orderDeta.orderBom.total_price).toFixed(4)
-                        )
-                    ),
-                  ]
-                ),
-              ]),
+                    [
+                      _vm._v(
+                        " " +
+                          _vm._s(
+                            parseFloat(
+                              orderDeta.orderBom.total_booking_qty
+                            ).toFixed(4)
+                          )
+                      ),
+                    ]
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "a",
+                    {
+                      staticClass: "font-weight-bold text-primary",
+                      staticStyle: { float: "right" },
+                      attrs: {
+                        "data-toggle": "tooltip",
+                        "data-placement": "top",
+                        title: "",
+                        "data-original-title": "Total Order Price",
+                      },
+                    },
+                    [
+                      _vm._v(
+                        " " +
+                          _vm._s(
+                            parseFloat(orderDeta.orderBom.total_price).toFixed(
+                              4
+                            )
+                          )
+                      ),
+                    ]
+                  ),
+                ]
+              ),
               _vm._v(" "),
               _c("td", { staticClass: "text-center" }, [
                 _c(
@@ -282527,6 +282566,31 @@ var render = function () {
                         _vm._s(
                           parseFloat(
                             orderDeta.orderBom.total_booking_price
+                          ).toFixed(4)
+                        )
+                    ),
+                  ]
+                ),
+              ]),
+              _vm._v(" "),
+              _c("td", { staticClass: "text-center" }, [
+                _c(
+                  "a",
+                  {
+                    staticClass: "font-weight-bold",
+                    attrs: {
+                      "data-toggle": "tooltip",
+                      "data-placement": "top",
+                      title: "",
+                      "data-original-title": "Total Booking Value",
+                    },
+                  },
+                  [
+                    _vm._v(
+                      " " +
+                        _vm._s(
+                          parseFloat(
+                            orderDeta.orderBom.total_booking_value
                           ).toFixed(4)
                         )
                     ),
@@ -282797,480 +282861,209 @@ var render = function () {
                                                 _vm._v(" "),
                                                 _c(
                                                   "div",
-                                                  { staticClass: "col-md-4" },
+                                                  {
+                                                    staticClass:
+                                                      "col-md-12 px-0",
+                                                  },
                                                   [
                                                     _c(
-                                                      "div",
+                                                      "table",
                                                       {
                                                         staticClass:
-                                                          "form-group has-float-label",
+                                                          "table table-bordered",
                                                       },
                                                       [
-                                                        _c("v-select", {
-                                                          attrs: {
-                                                            options:
-                                                              _vm.threadBrands,
-                                                            placeholder:
-                                                              "Choose Brand...",
-                                                            id: "item-thread-brand",
-                                                          },
-                                                          model: {
-                                                            value: t.brand,
-                                                            callback: function (
-                                                              $$v
-                                                            ) {
-                                                              _vm.$set(
-                                                                t,
-                                                                "brand",
-                                                                $$v
-                                                              )
-                                                            },
-                                                            expression:
-                                                              "t.brand",
-                                                          },
-                                                        }),
+                                                        _vm._m(0, true),
                                                         _vm._v(" "),
-                                                        _c(
-                                                          "label",
-                                                          {
-                                                            attrs: {
-                                                              for:
-                                                                "brand-" +
-                                                                (sIndx + tIndx),
-                                                            },
-                                                          },
-                                                          [_vm._v("Brand")]
-                                                        ),
-                                                      ],
-                                                      1
-                                                    ),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "col-md-2" },
-                                                  [
-                                                    _c(
-                                                      "div",
-                                                      {
-                                                        staticClass:
-                                                          "form-group has-float-label",
-                                                      },
-                                                      [
-                                                        _c("input", {
-                                                          directives: [
-                                                            {
-                                                              name: "model",
-                                                              rawName:
-                                                                "v-model",
-                                                              value: t.length,
-                                                              expression:
-                                                                "t.length",
-                                                            },
-                                                          ],
-                                                          staticClass:
-                                                            "form-control text-right",
-                                                          attrs: {
-                                                            type: "text",
-                                                            id:
-                                                              "length-" +
-                                                              (sIndx + tIndx),
-                                                            readonly: "",
-                                                          },
-                                                          domProps: {
-                                                            value: t.length,
-                                                          },
-                                                          on: {
-                                                            input: function (
-                                                              $event
-                                                            ) {
-                                                              if (
-                                                                $event.target
-                                                                  .composing
-                                                              ) {
-                                                                return
-                                                              }
-                                                              _vm.$set(
-                                                                t,
-                                                                "length",
-                                                                $event.target
-                                                                  .value
-                                                              )
-                                                            },
-                                                          },
-                                                        }),
-                                                        _vm._v(" "),
-                                                        _c(
-                                                          "label",
-                                                          {
-                                                            attrs: {
-                                                              for:
-                                                                "length-" +
-                                                                (sIndx + tIndx),
-                                                            },
-                                                          },
-                                                          [_vm._v("Length")]
-                                                        ),
-                                                      ]
-                                                    ),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "col-md-3" },
-                                                  [
-                                                    _c(
-                                                      "div",
-                                                      {
-                                                        staticClass:
-                                                          "form-group has-float-label",
-                                                      },
-                                                      [
-                                                        _c("input", {
-                                                          staticClass:
-                                                            "form-control text-right",
-                                                          attrs: {
-                                                            type: "text",
-                                                            id:
-                                                              "unit_consumption-" +
-                                                              (sIndx + tIndx),
-                                                            readonly: "",
-                                                          },
-                                                          domProps: {
-                                                            value:
-                                                              parseFloat(
-                                                                _vm.singleBom
-                                                                  .consumption
-                                                              ) +
-                                                              parseFloat(
-                                                                _vm.singleBom
-                                                                  .extra_qty
-                                                              ),
-                                                          },
-                                                        }),
-                                                        _vm._v(" "),
-                                                        _c(
-                                                          "label",
-                                                          {
-                                                            attrs: {
-                                                              for:
-                                                                "unit_consumption-" +
-                                                                (sIndx + tIndx),
-                                                            },
-                                                          },
-                                                          [
-                                                            _vm._v(
-                                                              "Unit Consumption"
-                                                            ),
-                                                          ]
-                                                        ),
-                                                      ]
-                                                    ),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "col-md-3" },
-                                                  [
-                                                    _c(
-                                                      "div",
-                                                      {
-                                                        staticClass:
-                                                          "form-group has-float-label",
-                                                      },
-                                                      [
-                                                        _c("input", {
-                                                          directives: [
-                                                            {
-                                                              name: "model",
-                                                              rawName:
-                                                                "v-model",
-                                                              value:
-                                                                t.unit_consumption,
-                                                              expression:
-                                                                "t.unit_consumption",
-                                                            },
-                                                          ],
-                                                          staticClass:
-                                                            "form-control text-right",
-                                                          attrs: {
-                                                            type: "text",
-                                                            id:
-                                                              "unit_consumption-" +
-                                                              (sIndx + tIndx),
-                                                          },
-                                                          domProps: {
-                                                            value:
-                                                              t.unit_consumption,
-                                                          },
-                                                          on: {
-                                                            input: [
-                                                              function (
-                                                                $event
-                                                              ) {
-                                                                if (
-                                                                  $event.target
-                                                                    .composing
-                                                                ) {
-                                                                  return
-                                                                }
-                                                                _vm.$set(
-                                                                  t,
-                                                                  "unit_consumption",
-                                                                  $event.target
-                                                                    .value
-                                                                )
+                                                        _c("tbody", [
+                                                          _c("tr", [
+                                                            _c(
+                                                              "td",
+                                                              {
+                                                                staticClass:
+                                                                  "text-center",
                                                               },
-                                                              function (
-                                                                $event
-                                                              ) {
-                                                                return _vm.unitConsumption(
-                                                                  t,
-                                                                  d.qty
-                                                                )
+                                                              [
+                                                                _c("v-select", {
+                                                                  attrs: {
+                                                                    options:
+                                                                      _vm.threadBrands,
+                                                                    placeholder:
+                                                                      "Choose Brand...",
+                                                                    id: "item-thread-brand",
+                                                                  },
+                                                                  model: {
+                                                                    value:
+                                                                      t.brand,
+                                                                    callback:
+                                                                      function (
+                                                                        $$v
+                                                                      ) {
+                                                                        _vm.$set(
+                                                                          t,
+                                                                          "brand",
+                                                                          $$v
+                                                                        )
+                                                                      },
+                                                                    expression:
+                                                                      "t.brand",
+                                                                  },
+                                                                }),
+                                                              ],
+                                                              1
+                                                            ),
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "td",
+                                                              {
+                                                                staticClass:
+                                                                  "text-center",
                                                               },
-                                                            ],
-                                                          },
-                                                        }),
-                                                        _vm._v(" "),
-                                                        _c(
-                                                          "label",
-                                                          {
-                                                            attrs: {
-                                                              for:
-                                                                "unit_consumption-" +
-                                                                (sIndx + tIndx),
-                                                            },
-                                                          },
-                                                          [
-                                                            _vm._v(
-                                                              "Booking Consumption"
+                                                              [
+                                                                _vm._v(
+                                                                  _vm._s(
+                                                                    t.length
+                                                                  )
+                                                                ),
+                                                              ]
                                                             ),
-                                                          ]
-                                                        ),
-                                                      ]
-                                                    ),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "col-md-3" },
-                                                  [
-                                                    _c(
-                                                      "div",
-                                                      {
-                                                        staticClass:
-                                                          "form-group has-float-label",
-                                                      },
-                                                      [
-                                                        _c("input", {
-                                                          directives: [
-                                                            {
-                                                              name: "model",
-                                                              rawName:
-                                                                "v-model",
-                                                              value: t.price,
-                                                              expression:
-                                                                "t.price",
-                                                            },
-                                                          ],
-                                                          staticClass:
-                                                            "form-control text-right",
-                                                          attrs: {
-                                                            type: "text",
-                                                            id:
-                                                              "price-" +
-                                                              (sIndx + tIndx),
-                                                            readonly: "",
-                                                          },
-                                                          domProps: {
-                                                            value: t.price,
-                                                          },
-                                                          on: {
-                                                            input: function (
-                                                              $event
-                                                            ) {
-                                                              if (
-                                                                $event.target
-                                                                  .composing
-                                                              ) {
-                                                                return
-                                                              }
-                                                              _vm.$set(
-                                                                t,
-                                                                "price",
-                                                                $event.target
-                                                                  .value
-                                                              )
-                                                            },
-                                                          },
-                                                        }),
-                                                        _vm._v(" "),
-                                                        _c(
-                                                          "label",
-                                                          {
-                                                            attrs: {
-                                                              for:
-                                                                "price-" +
-                                                                (sIndx + tIndx),
-                                                            },
-                                                          },
-                                                          [_vm._v("Price")]
-                                                        ),
-                                                      ]
-                                                    ),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "col-md-3" },
-                                                  [
-                                                    _c(
-                                                      "div",
-                                                      {
-                                                        staticClass:
-                                                          "form-group has-float-label",
-                                                      },
-                                                      [
-                                                        _c("input", {
-                                                          directives: [
-                                                            {
-                                                              name: "model",
-                                                              rawName:
-                                                                "v-model",
-                                                              value: t.req_qty,
-                                                              expression:
-                                                                "t.req_qty",
-                                                            },
-                                                          ],
-                                                          staticClass:
-                                                            "form-control text-right",
-                                                          attrs: {
-                                                            type: "text",
-                                                            id:
-                                                              "req_qty-" +
-                                                              (sIndx + tIndx),
-                                                            readonly: "",
-                                                          },
-                                                          domProps: {
-                                                            value: t.req_qty,
-                                                          },
-                                                          on: {
-                                                            input: function (
-                                                              $event
-                                                            ) {
-                                                              if (
-                                                                $event.target
-                                                                  .composing
-                                                              ) {
-                                                                return
-                                                              }
-                                                              _vm.$set(
-                                                                t,
-                                                                "req_qty",
-                                                                $event.target
-                                                                  .value
-                                                              )
-                                                            },
-                                                          },
-                                                        }),
-                                                        _vm._v(" "),
-                                                        _c(
-                                                          "label",
-                                                          {
-                                                            attrs: {
-                                                              for:
-                                                                "req_qty-" +
-                                                                (sIndx + tIndx),
-                                                            },
-                                                          },
-                                                          [
-                                                            _vm._v(
-                                                              "Cone Quantity"
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "td",
+                                                              {
+                                                                staticClass:
+                                                                  "text-center",
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  _vm._s(
+                                                                    parseFloat(
+                                                                      _vm
+                                                                        .singleBom
+                                                                        .consumption
+                                                                    ) +
+                                                                      parseFloat(
+                                                                        _vm
+                                                                          .singleBom
+                                                                          .extra_qty
+                                                                      )
+                                                                  )
+                                                                ),
+                                                              ]
                                                             ),
-                                                          ]
-                                                        ),
-                                                      ]
-                                                    ),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "div",
-                                                  { staticClass: "col-md-3" },
-                                                  [
-                                                    _c(
-                                                      "div",
-                                                      {
-                                                        staticClass:
-                                                          "form-group has-float-label",
-                                                      },
-                                                      [
-                                                        _c("input", {
-                                                          directives: [
-                                                            {
-                                                              name: "model",
-                                                              rawName:
-                                                                "v-model",
-                                                              value:
-                                                                t.total_value,
-                                                              expression:
-                                                                "t.total_value",
-                                                            },
-                                                          ],
-                                                          staticClass:
-                                                            "form-control text-right",
-                                                          attrs: {
-                                                            type: "text",
-                                                            id:
-                                                              "total_value-" +
-                                                              (sIndx + tIndx),
-                                                            readonly: "",
-                                                          },
-                                                          domProps: {
-                                                            value:
-                                                              t.total_value,
-                                                          },
-                                                          on: {
-                                                            input: function (
-                                                              $event
-                                                            ) {
-                                                              if (
-                                                                $event.target
-                                                                  .composing
-                                                              ) {
-                                                                return
-                                                              }
-                                                              _vm.$set(
-                                                                t,
-                                                                "total_value",
-                                                                $event.target
-                                                                  .value
-                                                              )
-                                                            },
-                                                          },
-                                                        }),
-                                                        _vm._v(" "),
-                                                        _c(
-                                                          "label",
-                                                          {
-                                                            attrs: {
-                                                              for:
-                                                                "total_value-" +
-                                                                (sIndx + tIndx),
-                                                            },
-                                                          },
-                                                          [
-                                                            _vm._v(
-                                                              "Total Value"
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "td",
+                                                              {
+                                                                staticClass:
+                                                                  "text-center",
+                                                              },
+                                                              [
+                                                                _c("input", {
+                                                                  directives: [
+                                                                    {
+                                                                      name: "model",
+                                                                      rawName:
+                                                                        "v-model",
+                                                                      value:
+                                                                        t.unit_consumption,
+                                                                      expression:
+                                                                        "t.unit_consumption",
+                                                                    },
+                                                                  ],
+                                                                  staticClass:
+                                                                    "form-control text-right",
+                                                                  attrs: {
+                                                                    type: "text",
+                                                                    id:
+                                                                      "unit_consumption-" +
+                                                                      (sIndx +
+                                                                        tIndx),
+                                                                  },
+                                                                  domProps: {
+                                                                    value:
+                                                                      t.unit_consumption,
+                                                                  },
+                                                                  on: {
+                                                                    input: [
+                                                                      function (
+                                                                        $event
+                                                                      ) {
+                                                                        if (
+                                                                          $event
+                                                                            .target
+                                                                            .composing
+                                                                        ) {
+                                                                          return
+                                                                        }
+                                                                        _vm.$set(
+                                                                          t,
+                                                                          "unit_consumption",
+                                                                          $event
+                                                                            .target
+                                                                            .value
+                                                                        )
+                                                                      },
+                                                                      function (
+                                                                        $event
+                                                                      ) {
+                                                                        return _vm.unitConsumption(
+                                                                          t,
+                                                                          d.qty
+                                                                        )
+                                                                      },
+                                                                    ],
+                                                                  },
+                                                                }),
+                                                              ]
                                                             ),
-                                                          ]
-                                                        ),
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "td",
+                                                              {
+                                                                staticClass:
+                                                                  "text-right",
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  _vm._s(
+                                                                    t.price
+                                                                  )
+                                                                ),
+                                                              ]
+                                                            ),
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "td",
+                                                              {
+                                                                staticClass:
+                                                                  "text-right",
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  _vm._s(
+                                                                    t.req_qty
+                                                                  )
+                                                                ),
+                                                              ]
+                                                            ),
+                                                            _vm._v(" "),
+                                                            _c(
+                                                              "td",
+                                                              {
+                                                                staticClass:
+                                                                  "text-right",
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  _vm._s(
+                                                                    t.total_value
+                                                                  )
+                                                                ),
+                                                              ]
+                                                            ),
+                                                          ]),
+                                                        ]),
                                                       ]
                                                     ),
                                                   ]
@@ -283521,7 +283314,50 @@ var render = function () {
     ]),
   ])
 }
-var staticRenderFns = []
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", { staticClass: "bg-primary" }, [
+      _c("tr", [
+        _c(
+          "th",
+          { staticClass: "text-center", staticStyle: { width: "200px" } },
+          [_vm._v("Brand")]
+        ),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("Length")]),
+        _vm._v(" "),
+        _c(
+          "th",
+          { staticClass: "text-center", staticStyle: { width: "150px" } },
+          [_vm._v("Unit Consumption")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          { staticClass: "text-center", staticStyle: { width: "170px" } },
+          [_vm._v("Booking Consumption")]
+        ),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center" }, [_vm._v("Price")]),
+        _vm._v(" "),
+        _c(
+          "th",
+          { staticClass: "text-center", staticStyle: { width: "115px" } },
+          [_vm._v("Cone Quantity")]
+        ),
+        _vm._v(" "),
+        _c(
+          "th",
+          { staticClass: "text-center", staticStyle: { width: "100px" } },
+          [_vm._v("Total Value")]
+        ),
+      ]),
+    ])
+  },
+]
 render._withStripped = true
 
 

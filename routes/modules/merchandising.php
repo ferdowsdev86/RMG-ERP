@@ -394,6 +394,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('item_edit_ajax/{mcat_id}', 'MaterialController@itemEditAjax');
 	Route::get('item_edit/{mcat_id}', 'MaterialController@itemEdit');
 	Route::post('item_update', 'MaterialController@itemUpdate');
+	Route::post("item_update-ajax", "MaterialController@updateAjax");
 	Route::get('item_delete/{mcat_id}', 'MaterialController@itemDelete');
 	Route::get('get_material_sub_cat_name_suggestion', 'MaterialController@getMaterialSubcategorySuggestion');
 
@@ -499,6 +500,10 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	//Size Measurement
 	Route::resource('size_measurement', 'SizeMeasurementController');
 	Route::post('excel_data_upload', 'SizeMeasurementController@excelDataUpload');
+
+	//Tape color
+	Route::resource('tape_color', 'TapeColorController');
+	Route::post('tape_color/excel_data_upload', 'TapeColorController@excelDataUpload');
 
 });
 

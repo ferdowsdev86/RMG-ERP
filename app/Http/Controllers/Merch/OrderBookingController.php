@@ -654,7 +654,7 @@ class OrderBookingController extends Controller
                         $id = DB::table('mr_booking')
                         ->insertGetId([
                             'mr_booking_id' => $bookingID,
-                            'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
+                            'mr_order_bom_costing_booking_id' => $bookingdetail['ord_bom_id'],
                             'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
                             'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
                             'mr_material_color_id' => $bookingdetail['clr_id'],
@@ -669,7 +669,8 @@ class OrderBookingController extends Controller
                             'currency' => $bookingdetail['currency'],
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
-                            'booking_type' => $bookingdetail['booking_type']
+                            'booking_type' => 'order_costing'
+                            // 'booking_type' => $bookingdetail['booking_type']
                         ]);
                         
                         if($bookingdetail['depends_on'] == '1'){
@@ -679,9 +680,9 @@ class OrderBookingController extends Controller
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
-                                        'unit_consumption' => $value['booking_consumption'],
-                                        'qty' => $value['booking_qty'],
-                                        'price' => $value['booking_unit_price']
+                                        'unit_consumption' => $po['booking_consumption'],
+                                        'qty' => $po['booking_qty'],
+                                        'price' => $po['booking_unit_price']
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '2'){

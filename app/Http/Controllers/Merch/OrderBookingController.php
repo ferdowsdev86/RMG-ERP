@@ -60,11 +60,6 @@ class OrderBookingController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-<<<<<<< HEAD
-        
-=======
-        // dd($request->all());
->>>>>>> 878f22c9da137a5a30adb0ab2daa1efd6ea23d4d
         $result['type'] = 'error';
         DB::beginTransaction();
         try {

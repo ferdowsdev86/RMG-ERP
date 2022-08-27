@@ -565,6 +565,7 @@ class MaterialController extends Controller
         $data= new MaterialColor();
         $data->clr_name = $this->quoteReplaceHtmlEntry($request->march_color);
         $data->clr_code = $this->quoteReplaceHtmlEntry($request->march_color_code);
+        $data->clr_addt_name = $this->quoteReplaceHtmlEntry($request->march_additional_name);
         $data->created_by = auth()->user()->id;
         $data->save();
 
@@ -771,6 +772,30 @@ class MaterialController extends Controller
       $bug = $e->getMessage();
       return $bug;
     }
+  }
+
+  public function updateAjax(Request $request)
+  { 
+      $input = $request->all();
+      $data['type'] = 'error';
+      $id = $this->quoteReplaceHtmlEntry($input['clr_id']);
+      $input2['clr_name'] = $this->quoteReplaceHtmlEntry($input['main_reference']);
+      $input2['clr_code'] = $this->quoteReplaceHtmlEntry($input['second_reference']);
+      $input2['clr_addt_name'] = $this->quoteReplaceHtmlEntry($input['additional_reference']);
+      $input2['updated_by'] = auth()->user()->id;
+      try {
+         
+        DB::table('mr_material_color')->where('clr_id',$id)
+        ->update($input2);
+        
+        $data['type'] = 'success';
+        $data['msg'] = 'Color Successfully updated';
+         
+        return $data;
+      } catch (\Exception $e) {
+        $data['msg'] = $e->getMessage();
+        return $data;
+      }
   }
 
 

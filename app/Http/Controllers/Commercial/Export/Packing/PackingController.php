@@ -494,29 +494,32 @@ class PackingController extends Controller
     }
     public function list()
     {
-        $data = DB::table('mr_purchase_order AS a')
-        ->join('mbm_production.pr_po_packing AS b', 'a.po_id', 'b.po_id')
-        ->leftJoin('mr_order_entry AS c', 'a.mr_order_entry_order_id', 'c.order_id')
-        ->leftJoin('mr_style AS d', 'c.mr_style_stl_id', 'd.stl_id')
-        ->groupBy('b.packing_no')
-        ->orderBy('b.packing_no','desc')
-        ->select([
-            'a.*',
-            'b.packing_no',
-            DB::raw('sum(a.po_qty) as po_qty'),
-            DB::raw('sum(b.packing_qty) as total_packing_qty'),
-            'c.order_code',
-            'd.stl_no'
+        //  $data = DB::table('mr_purchase_order AS a')
+        // ->join('mbm_production.pr_po_packing AS b', 'a.po_id', 'b.po_id')
+        // ->leftJoin('mr_order_entry AS c', 'a.mr_order_entry_order_id', 'c.order_id')
+        // ->leftJoin('mr_style AS d', 'c.mr_style_stl_id', 'd.stl_id')
+        // ->groupBy('b.packing_no')
+        // ->orderBy('b.packing_no','desc')
+        // ->select([
+        //     'a.*',
+        //     'b.packing_no',
+        //     DB::raw('sum(a.po_qty) as po_qty'),
+        //     DB::raw('sum(b.packing_qty) as total_packing_qty'),
+        //     'c.order_code',
+        //     'd.stl_no'
+        // ])->get();
+        // $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+        // $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+        // collect($data)->map(function ($q, $k) use ( $getColor, $getCountry) {
+        //     $q->po_delivery_country_name =$getCountry[$q->po_delivery_country]??null;
+        //     $q->color = $getColor[$q->clr_id]??null;
+        //     return $q;
+        // });
+        $data = DB::table('mbm_production.pr_po_packing')->groupBy('packing_no')->select([
+            'packing_no',
+            DB::raw('sum(packing_qty) as total_packing_qty'),
+
         ])->get();
-
-        $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-        $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
-        collect($data)->map(function ($q, $k) use ( $getColor, $getCountry) {
-            $q->po_delivery_country_name =$getCountry[$q->po_delivery_country]??null;
-            $q->color = $getColor[$q->clr_id]??null;
-            return $q;
-        });
-
         return view('commercial.export.packing.list', compact('data'));
     }
 
@@ -701,6 +704,61 @@ class PackingController extends Controller
                 return $q;
             });
             $data['value'] = $po;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+    public function viewPacking($packing_no)
+    {
+        try {
+            $po_packing = DB::table('mbm_production.pr_po_packing')
+            ->where('packing_no',$packing_no)
+            ->get();
+
+            $po_id = $po_packing->pluck('po_id');
+
+            $po = DB::table('mr_purchase_order AS a')
+            ->leftJoin('mr_order_entry AS b', 'a.mr_order_entry_order_id', 'b.order_id')
+            ->leftJoin('mr_style AS c', 'b.mr_style_stl_id', 'c.stl_id')
+            ->select([
+                'a.*',
+                'b.order_code',
+                'c.stl_no'
+            ])->whereIn('a.po_id', $po_id)->get();
+
+            $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+            $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
+
+            $po_sixe_qty = DB::table('mbm_production.pr_po_packing AS a')
+            ->join('mr_product_size AS b', 'a.mr_product_size_id', 'b.id')
+            ->select([
+                'a.*',
+                'b.mr_product_pallete_name',
+            ])
+            ->where('a.packing_no',$packing_no)
+            ->get();
+            $mr_po_size_qty = DB::table('mr_po_size_qty')->whereIn('po_id',$po_id)->get();
+            collect($po_sixe_qty)->map(function ($q, $k) use ($po_packing, $packing_no,$mr_po_size_qty) {
+                $q->qty=$mr_po_size_qty->where('po_id', $q->po_id)->where('mr_product_size_id',$q->mr_product_size_id)->first()->qty??null;
+                $q->packing_qty=$po_packing->where('po_id', $q->po_id)->where('packing_no', $packing_no)->where('mr_product_size_id', $q->mr_product_size_id)->sum('packing_qty') ?? 0;
+                return $q;
+            });
+
+            collect($po)->map(function ($q, $k) use ($po_packing, $getColor, $getCountry, $packing_no, $po_sixe_qty) {
+                $q->po_size_qty=$po_sixe_qty->where('po_id',$q->po_id)??[];
+                $q->total_packing_qty = $po_packing->where('po_id', $q->po_id)->where('packing_no', $packing_no)->sum('packing_qty') ?? 0;
+                $q->po_delivery_country_name =$getCountry[$q->po_delivery_country]??null;
+                $q->color = $getColor[$q->clr_id]??null;
+                return $q;
+            });
+
+            $data['value'] = view('commercial.export.packing.packing_view_table', compact('po'))
+					->render();
+            $data['packing_no'] = $packing_no;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

@@ -855,7 +855,7 @@ table th {
 														@foreach($educations as $education)
 								                            <tr> 
 									                            <td>
-									                            	<strong>Lavel of Education:</strong> {{ $education->education_level_title }}
+									                            	<strong>Level of Education:</strong> {{ $education->education_level_title }}
 									                            	<br>
 
 									                            	<strong>Institute:</strong> {{ $education->education_institute_name }}
@@ -1012,6 +1012,22 @@ table th {
 															<div class="profile-info-name">Account No</div>
 															<div class="profile-info-value">
 																<span> {{ $info->ben_bank_amount > 0?$info->bank_no:'N/A' }} </span>
+															</div>
+														</div>
+														@php
+															$routing = bank_routing();
+															$branchCode = substr($info->bank_no,0,3);
+														@endphp
+														<div class="profile-info-row">
+															<div class="profile-info-name">Routing No</div>
+															<div class="profile-info-value">
+																<span> 
+																	@if($info->ben_bank_amount > 0 && $info->bank_name == 'dbbl')
+																	{{ $routing[$branchCode]->routing_no??'' }}
+																	@else
+																	N/A
+																	@endif
+																</span>
 															</div>
 														</div>
 

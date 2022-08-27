@@ -24,6 +24,10 @@ Route::group(['prefix' => 'production'], function(){
 	    Route::delete('deleteFile/{id}', 'PackingController@deleteFile');
 	    Route::get('edit/{id}', 'PackingController@editPacking');
 	    Route::get('getPoAsSuggestion', 'PackingController@getPoAsSuggestion');
+	    Route::get('view/{packing_no}', 'PackingController@viewPacking');
+    });
+    Route::group(['prefix' => 'challan','namespace' => 'Production\Challan'], function(){
+        Route::resource('list', ChallanController::class);
     });
 });
 

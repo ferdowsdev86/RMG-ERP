@@ -495,6 +495,12 @@
                         </li>
                     @endif
 
+                    @if($user->can('Tape Color') || $user->hasRole('Super Admin'))
+                        <li class="@if($segment2 == 'setup' && $segment3=='tape_color') active @endif">
+                            <a href="{{ url('merch/setup/tape_color') }}"><i class="las la-folder-plus"></i>Tape Color</a>
+                        </li>
+                    @endif
+
 
                 </ul>
             </li>

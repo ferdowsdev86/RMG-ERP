@@ -744,12 +744,14 @@
                                 if(response.data.summary.item.item_name === 'Thread')
                                 {
                                     this.editIndex = response.data.summary.item_key;
+                                    this.fields.description = response.data.summary.item_description;
                                     this.shades = response.data.shades;
                                     this.singleBom = response.data.summary.item;
                                 }
                                 if(response.data.summary.item.item_name === 'Zipper')
                                 {
                                     this.editIndex = response.data.summary.item_key;
+                                    this.fields.description = response.data.summary.item_description;
                                     this.tapes = response.data.tapes;
                                     this.singleBom = response.data.summary.item;
                                 }

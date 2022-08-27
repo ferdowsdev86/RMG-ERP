@@ -64,8 +64,8 @@
             </div>
         </div>
 		
-		  <!-- excel modal -->
-                  <div id="dialogExcel-modal" v-if="dialogExcel" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+		 		  <!-- excel modal -->
+        <div id="dialogExcel-modal" v-if="dialogExcel" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
         <div role="document" class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -85,15 +85,20 @@
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container">
                             <div class="row">
-                                   <div class="col-12 ">
+                                   <div class="col-8 ">
 									<div class="form-group has-float-label has-required"
 										>
-	                                    <input type="file" class="form-control" id="file_upload" 
+	                                    <input type="file" class="form-control" style="line-height: 16px;" id="file_upload" 
                                          v-on:change="onExcelFile"
                                            />
 										<label for="file_upload">File Upload</label>
 									</div>     
 									 </div> 
+                                     <div class="col-4 mt-2">
+								    <a href="/assets/excel/sizeMeasurement/sampleSizeMeasurement.xlsx" download>
+                                    Sample Download
+                                     </a>
+								  </div> 
 								   </div>
 								</div>
 							</div>

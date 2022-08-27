@@ -12,8 +12,9 @@
                 <th width="10">UOM</th>
                 <th width="10">Consumption</th>
                 <th width="5">Price</th>
-                <th width="10">Cuttable Width</th>
-                <th width="10">GMT Color Code</th>
+                <th width="10">Color</th>
+                <th width="10">Size</th>
+                
                 
                 
                 <th width="10">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>

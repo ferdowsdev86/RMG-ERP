@@ -30,7 +30,7 @@
                         </div>
                         <div class='col-sm-2 p-0'>
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier">
+                                <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" @input="changeSupplier()">
                                     <template slot="option.sup_id" slot-scope="option">
                                       <div style="display: flex; align-items: baseline">
                                         <p>{{ option.sup_name }}</p>
@@ -40,7 +40,7 @@
                                 <label for="supplier">Supplier </label>
                             </div>
                         </div>
-                        <div class='col-sm-2 pr-0'>
+                        <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_category" :options="getBookingCategory" placeholder="Choose Booking category..." id="booking-category">
                                     
@@ -628,7 +628,9 @@
                 errors: {},
                 shades:[], 
                 editIndex:'',
-                bookingGreigeFlag: false
+                bookingGreigeFlag: false,
+                bookingCatFlag: false
+
             }
         },
  
@@ -1122,6 +1124,14 @@
                 }
                 
             },
+            changeSupplier(){
+                let supItem = this.attributes.supplier_items[this.fields.supplier_id];
+                if(supItem !== undefined && supItem.includes('1')){
+                    this.bookingCatFlag = true;
+                }else{
+                    this.bookingCatFlag = false;
+                }
+            }
         },
         mounted(){
             this.fields.shipment_date = this.attributes.date;

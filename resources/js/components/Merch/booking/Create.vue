@@ -228,14 +228,8 @@
                                                 </td>
                                                 <td> {{ item.supplier_name }} </td>
                                                 <td> {{ item.article_name }}</td>
-                                                <!-- <td> {{ item.color_name }}</td> -->
                                                 <td> {{ item.unit_consumption }}</td>
                                                 <td> {{ item.uom }}</td>
-                                                <!-- <td>
-                                                    {{ item.tex_count }} - <br>
-                                                    {{ item.size }}
-                                                </td> -->
-                                                <!-- <td> {{ item.currency }}</td> -->
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.garments_qty }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>

@@ -175,7 +175,15 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Booking Details</div>
                             <div class="panel-body">
-                                <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" />
+                                <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else-if="singleBom.item_name === 'Zipper'">
+                        <div class="panel panel-info border-panel">
+                            <div class="panel-heading">Booking Details</div>
+                            <div class="panel-body">
+                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -593,11 +601,12 @@
     import bookingGreige from './BookingGreige.vue';
     import ThreadComponent from './ThreadComponent.vue';
     import bookingDetails from './BookingDetails.vue';
+    import ZipperComponent from './ZipperComponent.vue';
     
     export default {
         name: "Booking-Create",
         components: {
-            bookingGreige,ThreadComponent, bookingDetails
+            bookingGreige,ThreadComponent, bookingDetails,ZipperComponent
         },
         props:['attributes'],
         data() {
@@ -611,6 +620,7 @@
                     supplier_id: '',
                     shipment_date: '',
                     remarks: '',
+                    description: '',
                     booking_category: 'Assort',
                 },
                 inputs: {
@@ -627,6 +637,7 @@
                 selectedItems:[],
                 errors: {},
                 shades:[], 
+                tapes:[], 
                 editIndex:'',
                 bookingGreigeFlag: false,
                 bookingCatFlag: false
@@ -738,7 +749,14 @@
                                 this.summary = response.data.summary.item;
                                 if(response.data.summary.item.item_name === 'Thread')
                                 {
+                                    this.editIndex = response.data.summary.item_key;
                                     this.shades = response.data.shades;
+                                    this.singleBom = response.data.summary.item;
+                                }
+                                if(response.data.summary.item.item_name === 'Zipper')
+                                {
+                                    this.editIndex = response.data.summary.item_key;
+                                    this.tapes = response.data.tapes;
                                     this.singleBom = response.data.summary.item;
                                 }
                                 
@@ -813,6 +831,29 @@
                 $('.app-loader').show();
                 this.fields.data = this.getdata;
                 axios.post(this.url+'/merch/order-booking', this.fields)
+                .then(response => {
+                    $('.app-loader').hide();
+                    console.log(response.data)
+                    $.notify(response.data.message, response.data.type);
+                    if(response.data.type === 'success'){
+                        window.location.href = response.data.url;
+                    }
+                })
+                .catch(error => {
+                    $('.app-loader').hide();
+                    $.notify("Something wrong, please try again!", 'error');
+                    console.log(error)
+                })
+            },
+            submitFormData(data)
+            {
+                $('.app-loader').show();
+                this.getdata[this.editIndex] = data;
+                this.fields.data = this.getdata;
+                this.fields.shipment_date = data.shipment_date;
+                this.fields.remarks = data.remarks;
+                this.fields.description = data.description;
+                axios.post('/merch/order-booking', this.fields)
                 .then(response => {
                     $('.app-loader').hide();
                     console.log(response.data)
@@ -1193,5 +1234,9 @@
         background: #f0f0f0;
         box-shadow: 0 0.5px 1px 0px rgba(0,0,0,0.2);
 
+    }
+    .has-float-label label, .has-float-label > span
+    {
+        z-index: 0 !important;
     }
 </style>

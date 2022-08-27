@@ -42,7 +42,11 @@
                               </div>
                               <div class="form-group has-float-label">
                                 <input type="text" id="march_color_code" name="march_color_code" placeholder="Enter Second Reference" class="form-control" autocomplete="off" />
-                                <label for="march_color_code" >Second Reference </label>
+                                <label for="march_color_code" >Second Reference</label>
+                              </div>
+                              <div class="form-group has-float-label">
+                                <input type="text" id="march_additional_name" name="march_additional_name" placeholder="Enter Additional Reference" class="form-control" autocomplete="off" />
+                                <label for="march_additional_name" >Additional Reference</label>
                               </div>
                               {{-- <div id="addmoreAttach"> 
                                 <div class="form-group">
@@ -73,10 +77,11 @@
                               <thead>
                                   <tr>
                                       <th width="5%">SL.</th>
-                                      <th width="30%">Main Reference</th>
-                                      <th width="10%">Second Reference</th>
+                                      <th width="20%">Main Reference</th>
+                                      <th width="15%">Second Reference</th>
+                                      <th width="15%">Additional Reference</th>
                                       {{-- <th width="30%">Color Image</th>  --}}
-                                      {{-- <th width="30%">Action</th> --}}
+                                      <th width="5%">Action</th>
                                   </tr>
                               </thead>
                               <tbody>
@@ -86,6 +91,7 @@
                                       <td>{{ ++$i }}</td>
                                       <td>{{ $col->clr_name }}</td>
                                       <td>{{ $col->clr_code }}</td>
+                                      <td>{{ $col->clr_addt_name }}</td>
                                       {{-- <td>
                                         @foreach($col->attached_files AS $file)
                                         <img src="{{url($file->col_attach_url )}}" width="30" height="30">
@@ -93,12 +99,9 @@
                                         @endforeach
                                       </td> --}}
 
-                                      {{-- <td width="20%">
-                                          <div class="btn-group"> --}}
-                                              {{-- <a type="button" class='btn btn-sm btn-primary text-white type-update' title="Update" data-producttype="{{ $product->prd_type_name }}" data-id="{{ $product->clr_id }}" id="producttype-click-{{ $product->clr_id }}"><i class="ace-icon fa fa-pencil bigger-120"></i></a> --}}
-                                              {{-- <a href="{{ url('merch/setup/colordelete/'.$col->clr_id) }}" type="button" class='btn btn-sm btn-danger' onclick="return confirm('Are you sure you want to delete this Color?');" title="Delete"><i class="ace-icon fa fa-trash bigger-120"></i></a>
-                                          </div>
-                                      </td> --}}
+                                     <td >
+                                     <a type="button" class='btn btn-sm btn-primary text-white type-update' title="Update" data-id="{{ $col->clr_id }}" data-main="{{ $col->clr_name }}" data-second="{{ $col->clr_code }}" data-additional="{{ $col->clr_addt_name }}" id="{{ $col->clr_id }}"><i class="fa fa-pencil"></i></a>
+                                      </td>
                                     </tr>
                                   @endforeach
                               </tbody>
@@ -127,6 +130,43 @@
             </div>
           </div>
         </div>
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModalLong" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Edit Materials Color</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+      <input type="hidden" id="color_id" value="">
+        <div class="form-group has-required has-float-label">
+        <input type="text" id="main_reference" name="main_reference" placeholder="Main Reference" class="form-control" autocomplete="off"/>
+        <label for="main_reference" >Main Reference </label>
+        <div class="msg" style="color: red"></div>
+        </div>
+        <div class="form-group has-float-label">
+        <input type="text" id="second_reference" name="second_reference" placeholder="Second Reference" class="form-control" autocomplete="off"/>
+        <label for="second_reference" >Second Reference </label>
+        <div class="msg" style="color: red"></div>
+        </div>
+        <div class="form-group has-float-label">
+        <input type="text" id="additional_reference" name="additional_reference" placeholder="Additional Reference" class="form-control" autocomplete="off"/>
+        <label for="additional_reference" >Additional Reference </label>
+        <div class="msg" style="color: red"></div>
+        </div>
+      
+      </div>
+      <div class="modal-footer">
+       
+        <button type="button" class="btn btn-outline-success btn-sm sample-change-btn">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
         <!-- /.page-content -->
     </div>
 </div>
@@ -149,54 +189,39 @@
     });
 
     $(document).on("click", ".type-update", function(e) {
-
-      var top = e.pageY-165;
-      var left = e.pageX-1000;
-      var id = $(this).data('id');
-      var name = $("#producttype-click-"+id).attr('data-producttype');
-
-      $("#popover-header").html(name);
-      $("#producttype").val(name);
-      $("#producttypeid").val(id);
-
-      
-      // Show context menu
-      $("#content-section-popover").toggle(100).css({
-         top: top + "px",
-         left: left + "px"
-      });
-      
-      return false;
+      $("#color_id").val($(this).data('id'));
+      $("#main_reference").val($(this).data('main'));
+      $("#second_reference").val($(this).data('second'));
+      $("#additional_reference").val($(this).data('additional'));
+      $('#exampleModalLong').modal('show');
+  
     });
     $(document).on("click", ".popover-close, .sample-close-btn", function(e) {
         $(".content-section-popover").hide();
     });
 
     $(document).on("click", ".sample-change-btn", function(e) {
-        $('.app-loader').show();
+       
         var clr_id = $("#producttypeid").val();
         $.ajax({
-          url : "{{ url('merch/setup/product_type_update-ajax') }}",
+          url : "{{ url('merch/setup/item_update-ajax') }}",
           type: 'post',
           headers: {
               'X-CSRF-TOKEN': '{{ csrf_token() }}',
           },
           data: {
-            clr_id: $("#producttypeid").val(),
-            prd_type_name: $("#producttype").val(),
+            clr_id: $("#color_id").val(),
+            main_reference: $("#main_reference").val(),
+            second_reference: $("#second_reference").val(),
+            additional_reference: $("#additional_reference").val(),
+          
           },
           success: function(data)
           {
-            $('.app-loader').hide();
             $.notify(data.msg, data.type);
             if(data.type === 'success'){
-              $("#producttype-name-"+clr_id).html($("#producttype").val());
-              $("#producttype-click-"+clr_id).attr('data-producttype', $("#producttype").val());
-              
-              setTimeout(function() {
-                $("#row-"+clr_id).addClass('highlight');
-                $(".content-section-popover").hide();
-              }, 200);
+             $('#exampleModalLong').modal('hide');
+             location.reload();
             }
           },
           error: function(reject)

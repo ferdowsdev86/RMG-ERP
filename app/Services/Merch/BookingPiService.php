@@ -280,6 +280,7 @@ class BookingPiService
             $items = $this->bookingPiRepository->getOrderCostingList($input);
         }else{
             $items = $this->bookingPiRepository->getPoWiseOrderList($input);
+            
         }
         $getItems = collect($items)->map(function($q)use($supplier, $item, $color, $article, $season){
             $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';

@@ -161,10 +161,10 @@
                                         </td>
                                 </template>
                                 <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
-                                    {{ s.total_price }}
+                                    {{ parseFloat(s.total_price).toFixed(4) }}
                                 </td>
                                 <td v-if="mIndx == 0" :rowspan="texCountArray.length" class="text-right">
-                                    {{ s.total_value }}
+                                    {{ parseFloat(s.total_value).toFixed(4) }}
                                 </td>
                             </tr>
                             
@@ -195,7 +195,7 @@
             <div class='col-xs-12 col-sm-2 pr0'>
                 
                 <div class="submit-invoice invoice-save-btn pull-right">
-                    <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button> 
+                    <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Save</button> 
                 </div>
             </div>
         </div>
@@ -205,7 +205,7 @@
 <script>
 export default {
     name: "ThreadComponent",
-    props:['singleBom','shades','threadBrands'],
+    props:['singleBom','shades','threadBrands','fields'],
     data() {
         return {
             brand:'',
@@ -214,12 +214,13 @@ export default {
         }
     },
     created(){
-            setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+        setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+        this.singleBom.shipment_date = this.fields.shipment_date;
     },
     methods: {
-        formSubmit()
+        submitForm()
         {
-
+            this.$emit('submitForm',this.singleBom);
         },
         setTexBrand(orderDeta)
         {
@@ -331,8 +332,10 @@ export default {
                 {
                     let shade_booking_price = 0;
                     let shade_total_value = 0;
+                    let shade_booking_qty = 0;
                     let total_order_price = orderDeta.orderBom.total_price;
                     let total_booking_price = 0;
+                    let total_booking_qty = 0;
                     let total_item = 0;
 
                     //Shade
@@ -351,10 +354,17 @@ export default {
                                 shade_total_value += 0;
                             }
                         }
+                        if(parseFloat(tex.req_qty) > 0)
+                        {
+                            shade_booking_qty += parseFloat(tex.req_qty);
+                        }else{
+                            shade_booking_qty += 0;
+                        }
                     });
                     
                     s.total_price = shade_booking_price ? shade_booking_price : 0;
                     s.total_value = shade_total_value ? shade_total_value : 0;
+                    // s.total_booking_qty = shade_booking_qty ? shade_booking_qty : 0;
                     Object.values(orderDeta.orderPo).forEach((po) => {
                         Object.values(po.shades).forEach((shade) => {
                             Object.values(shade.tex).forEach((tex) => {
@@ -367,22 +377,34 @@ export default {
                                         total_booking_price += 0;
                                     }
                                 }
+                                if(parseFloat(tex.req_qty) > 0)
+                                {
+                                    total_booking_qty += parseFloat(tex.req_qty);
+                                }else{
+                                    total_booking_qty += 0;
+                                }
                             });
                         });
                     });
                     if(total_booking_price > 0 && total_item > 0)
                     {
                         orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price/total_item).toFixed(4);
+                        orderDeta.orderBom.total_booking_qty = parseFloat(total_booking_qty).toFixed(4);
+                        orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
                         if(parseFloat(total_booking_price/total_item) > parseFloat(total_order_price))
                         {
                             total_booking_price = parseFloat(total_booking_price) - ((t.unit_consumption ? parseFloat(t.unit_consumption) : 0) * parseFloat(t.price));
                             total_item -= 1;
                             orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price/total_item).toFixed(4);
+                            orderDeta.orderBom.total_booking_qty = (parseFloat(total_booking_qty) - parseFloat(t.req_qty)).toFixed(4);
+                            orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
                             t.unit_consumption = '';
+                            s.total_booking_qty -= t.req_qty ? t.req_qty : 0;
                             t.req_qty = 0;
                             t.total_value = 0;
                             s.total_price -= t.price ? t.price : 0;
                             s.total_value -= t.total_value ? t.total_value : 0;
+                           
                             $.notify("Order total booking price must be less than or equal to order total price!", 'error');
                         }else{
                             setTimeout(() => {

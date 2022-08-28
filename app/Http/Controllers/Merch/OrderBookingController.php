@@ -669,7 +669,7 @@ class OrderBookingController extends Controller
                 }
             }
             $bookingId = $randOrder;
-            dd($bookingId);
+            // dd($bookingId);
 
             $booking_master = DB::table('mr_booking_masters')
             ->insert([

@@ -176,6 +176,7 @@ export default {
             let total_item = 0;
             let total_consumption_item = 0;
             let total_booking_qty = 0;
+            this.comsumptionFlag = true;
             if(isNaN(data.unit_consumption) || parseFloat(data.unit_consumption) < 0)
             {
                 data.unit_consumption = order_consumption;
@@ -191,11 +192,14 @@ export default {
             data.total_value = parseFloat(total_value).toFixed(4);
 
             Object.values(orderDeta.poSize).forEach((size) => {
+                size.unit_consumption_status = false;
+                size.booking_price_status = false;
+                size.booking_qty_status = false;
                 if(parseFloat(size.unit_consumption) > 0){
                     
                     total_booking_consumption += parseFloat(size.unit_consumption);
                     total_consumption_item++;
-                    
+                    console.log('ok = '+size.unit_consumption);
                     if(parseFloat(size.booking_price) > 0)
                     {
                         total_booking_price += parseFloat(size.unit_consumption) * parseFloat(size.booking_price);
@@ -205,6 +209,7 @@ export default {
                     }
                 }else{
                     total_booking_consumption += 0;
+                    console.log('Not ok = '+size.unit_consumption);
                 }
                 if(parseFloat(size.booking_qty) > 0)
                 {
@@ -249,7 +254,11 @@ export default {
                 this.comsumptionFlag = false;
                 $.notify("Total booking consumption must be less than or equal to total unit consumption!", 'error');
             }else{
-                data.unit_consumption_status = false;
+                if(data.unit_consumption)
+                {
+                    data.unit_consumption_status = false;
+                }
+                
                 this.comsumptionFlag = true;
             }
         },
@@ -260,11 +269,14 @@ export default {
             let total_order_price = orderDeta.orderBom.total_price;
             let total_item = 0;
             let total_booking_qty = 0;
+            this.priceFlag = true;
             if(isNaN(data.booking_price) || parseFloat(data.booking_price) < 0)
             {
                 data.booking_price = precost_unit_price;
                 $.notify("Booking price must be numeric value and greater than 0!", 'error');
             }
+
+            data.price_variation = (parseFloat(singleBom.precost_unit_price) - (data.booking_price ? parseFloat(data.booking_price) : 0)).toFixed(4);
             // else if(parseFloat(precost_unit_price) < parseFloat(data.booking_price)){
             //     data.booking_price = precost_unit_price;
             //     $.notify("Booking price must be less than or equal to unit price!", 'error');
@@ -274,7 +286,11 @@ export default {
             data.total_value = parseFloat(total_value).toFixed(4);
 
             Object.values(orderDeta.poSize).forEach((size) => {
+                size.unit_consumption_status = false;
+                size.booking_price_status = false;
+                size.booking_qty_status = false;
                 if(parseFloat(size.unit_consumption) > 0){
+                    
                     if(parseFloat(size.booking_price) > 0)
                     {
                         total_booking_price += parseFloat(size.unit_consumption) * parseFloat(size.booking_price);
@@ -320,6 +336,7 @@ export default {
         zipperBookingQty(data,orderDeta,singleBom)
         {
             let total_booking_qty = 0;
+            this.qtyFlag= true;
             if(isNaN(data.booking_qty) || parseFloat(data.booking_qty) < 0)
             {
                 data.booking_qty = ((data.unit_consumption > 0 ? parseFloat(data.unit_consumption) : 0) * (data.qty > 0 ? parseFloat(data.qty) : 0)).toFixed(4);
@@ -332,6 +349,9 @@ export default {
             data.total_value = parseFloat(total_value).toFixed(4);
 
             Object.values(orderDeta.poSize).forEach((size) => {
+                size.unit_consumption_status = false;
+                size.booking_price_status = false;
+                size.booking_qty_status = false;
                 if(parseFloat(size.booking_qty) > 0)
                 {
                     total_booking_qty += parseFloat(size.booking_qty);

@@ -454,11 +454,13 @@ class OrderBookingController extends Controller
                     $bd->booking_qty = $bd->precost_req_qty;
                     $bd->total_price = number_format((float)$bd->precost_unit_price * $bd->unit_consumption, 4, '.', '');
                     $bd->total_booking_price = $bd->item_name == 'Thread' ? 0 : $bd->total_price;
-                    $bd->total_price_variation = $bd->item_name == 'Thread' ? 0 : ($bd->total_price - $bd->total_booking_price);
+                    $bd->booking_unit_price = $bd->item_name == 'Thread' ? 0 : $bd->precost_unit_price;
+                    $bd->total_price_variation = $bd->item_name == 'Thread' ? 0 : number_format((float)($bd->total_price - $bd->total_booking_price), 4, '.', '');
                     $bd->total_booking_require_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
                     $bd->total_booking_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
-                    $bd->total_booking_value = $bd->total_booking_qty * $bd->total_booking_price;
-                    $bd->total_booking_consumption = $b->consumption + $b->extra_qty;
+                    $bd->total_req_value = number_format((float)$bd->precost_req_qty * $bd->total_price, 4, '.', '');
+                    $bd->total_booking_value = number_format((float)$bd->total_booking_qty * $bd->total_booking_price, 4, '.', '');
+                    $bd->total_booking_consumption = number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
                     $bd_data->orderBom = $bd;
                     if($bd->booking_type == 'po_costing' && $bd->depends_on != '0'){
                         
@@ -470,8 +472,56 @@ class OrderBookingController extends Controller
                             $op->brand = '';//Arman
                             return $op;
                         });
+                        if(in_array($bd->depends_on, [2,3])){
+                            if(count($orderPo) > 0){
+                                $poId = array_column($orderPo->toArray(), 'po_id');
+                                $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function($pza)use($getSize){
+                                    $pza->size_name = $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
+                                    return $pza;
+                                });
+                                $bd_data->poSize = collect($poSizeData)->groupBy('size_name', true)
+                                ->map(function ($q, $k) use($bd,$size_measurements,$b){
+                                    $ps = (object)[];
+                                    $pzs = array_values($q->toArray());
+                                    $ps->size_name = $k;
+                                    if(!$size_measurements->isEmpty())
+                                    {
+                                        $measurement = $k ? collect($size_measurements)->where('supplier_id',$bd->mr_supplier_sup_id)->where('size',preg_split("/(\/|\?|=|X|x)/", $k)[0])->first() : '';
+                                        $ps->size_length = $measurement ? $measurement->measurement : '';
+                                    }else{
+                                        $ps->size_length = '';
+                                    }
+                                    
+                                    $ps->tex_count = '';
+                                    $ps->thread_brand = '';
+                                    $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
+                                    $ps->qty = collect($q)->sum('qty');
+                                    $ps->req_qty = number_format((float)$ps->qty * $bd->unit_consumption, 4, '.', '');
+                                    $ps->booking_qty = $ps->req_qty;
+                                    $ps->booking_max_qty = $ps->req_qty;
+                                    $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
+                                    $ps->booking_price = $b->precost_unit_price;
+                                    $ps->price_variation = 0;
+                                    $ps->total_value = number_format((float)$ps->booking_qty * $ps->booking_price, 4, '.', '');
+                                    $ps->booking_qty_status = false;
+                                    $ps->unit_consumption_status = false;
+                                    $ps->booking_price_status = false;
+                                    // additional info
+                                    $ps->booking_consumption = $ps->unit_consumption;
+                                    $ps->booking_unit_price = $b->precost_unit_price;
+                                    $ps->variation_unit_price = $b->precost_unit_price - $ps->booking_unit_price;
+                                    $ps->req_value = $ps->total_value;
+                                    $ps->booking_value = $ps->total_value;
+                                    $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
+                                    return $ps;
+                                })->sortBy('size_name')->values();
+                            }
+                        }else{
+                            $bd_data->poSize = (object)[];
+                        }
+                        $poSizeGroup = $bd_data->poSize;
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
-                            ->map(function ($cn, $ck)use($bd, $getTexCount){
+                            ->map(function ($cn, $ck)use($bd, $getTexCount, $poSizeGroup){
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
                                 $cs->color_name = $ck;
@@ -506,64 +556,21 @@ class OrderBookingController extends Controller
                                 $cs->variation_unit_price = $bd->precost_unit_price - $cs->booking_unit_price;
                                 $cs->booking_value = $cs->req_value;
                                 $cs->total_booking_price = number_format((float)$cs->booking_consumption * $cs->booking_unit_price, 4, '.', '');
-                                
+                                if($bd->depends_on == 3){
+                                    $cs->poSize = $poSizeGroup;
+                                }
                                 return $cs;
                             })->sortBy('size_name')->values();
                         $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');   
                         $bd_data->total_book_consum =  number_format((float)(collect($bd_data->orderPo)->sum('booking_consumption')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
-                        $bd_data->total_book_unit_price =  (collect($bd_data->orderPo)->sum('booking_unit_price')/collect($bd_data->orderPo)->count())??0;   
+                        $bd_data->total_book_unit_price =  number_format((float)(collect($bd_data->orderPo)->sum('booking_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
                         $bd_data->total_book_price =  number_format((float)(collect($bd_data->orderPo)->sum('total_booking_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
                         $bd_data->total_price_varia =  number_format((float)(collect($bd_data->orderPo)->sum('variation_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
                         $bd_data->total_book_req_qty =  number_format((float)collect($bd_data->orderPo)->sum('booking_qty'), 4, '.', '');   
                         $bd_data->total_book_max_req_qty =  $bd_data->total_book_req_qty;   
                         $bd_data->total_req_qty =  number_format((float)collect($bd_data->orderPo)->sum('req_qty'), 4, '.', '');   
                         $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');   
-                        $bd_data->total_book_value =  number_format((float)collect($bd_data->orderPo)->sum('booking_value'), 4, '.', '');   
-                        
-                        if(in_array($bd->depends_on, [2,3])){
-                            if(count($bd_data->orderPo) > 0){
-                                $poId = array_column($bd_data->orderPo->toArray(), 'po_id');
-                                $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function($pza)use($getSize){
-                                    $pza->size_name = $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
-                                    return $pza;
-                                });
-                                $bd_data->poSize = collect($poSizeData)->groupBy('size_name', true)
-                                ->map(function ($q, $k) use($bd,$size_measurements,$b){
-                                    $ps = (object)[];
-                                    $pzs = array_values($q->toArray());
-                                    $ps->size_name = $k;
-
-                                    
-                                    if(!$size_measurements->isEmpty())
-                                    {
-                                        $measurement = $k ? collect($size_measurements)->where('supplier_id',$bd->mr_supplier_sup_id)->where('size',preg_split("/(\/|\?|=|X|x)/", $k)[0])->first() : '';
-                                        $ps->size_length = $measurement ? $measurement->measurement : '';
-                                    }else{
-                                        $ps->size_length = '';
-                                    }
-                                    
-                                    $ps->tex_count = '';
-                                    $ps->thread_brand = '';
-                                    $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
-                                    $ps->qty = collect($q)->sum('qty');
-                                    $ps->req_qty = number_format((float)$ps->qty * $bd->unit_consumption, 4, '.', '');
-                                    $ps->booking_qty = $ps->req_qty;
-                                    $ps->unit_consumption = $b->consumption+$b->extra_qty;
-                                    $ps->booking_price = $b->precost_unit_price;
-                                    $ps->price_variation = 0;
-                                    $ps->total_value = $ps->booking_qty * $ps->booking_price;
-                                    $ps->booking_qty_status = false;
-                                    $ps->unit_consumption_status = false;
-                                    $ps->booking_price_status = false;
-                                    return $ps;
-                                })->sortBy('size_name')->values();
-                                // $rowspan += count($bd_data->poSize);
-
-                                
-                            }
-                        }else{
-                            $bd_data->poSize = (object)[];
-                        }
+                        $bd_data->total_book_value =  number_format((float)collect($bd_data->orderPo)->sum('booking_value'), 4, '.', ''); 
                     }
                     $bd_data->rowspan = $rowspan;
                     return $bd_data;
@@ -644,9 +651,10 @@ class OrderBookingController extends Controller
         }
     }
 
-    public function fabricStore(Request $request)
+    public function commonStore(Request $request)
     {
         $input = $request->all();
+        // dd($input);
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -659,6 +667,8 @@ class OrderBookingController extends Controller
                     $total_booking_value += $details['orderBom']['total_booking_value']??0;
                 }
             }
+            $bookingId = $randOrder;
+            dd($bookingId);
 
             $booking_master = DB::table('mr_booking_masters')
             ->insert([
@@ -684,7 +694,7 @@ class OrderBookingController extends Controller
                         $id = DB::table('mr_booking')
                         ->insertGetId([
                             'mr_booking_id' => $bookingID,
-                            'mr_order_bom_costing_booking_id' => $bookingdetail['ord_bom_id'],
+                            'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
                             'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
                             'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
                             'mr_material_color_id' => $bookingdetail['clr_id'],
@@ -693,16 +703,24 @@ class OrderBookingController extends Controller
                             'req_qty' => $bookingdetail['precost_req_qty'],
                             'booking_qty' => $bookingdetail['booking_qty'],
                             'booking_value' => $bookingdetail['total_booking_value'],
+                            'booking_consumption' => $bookingdetail['total_booking_consumption'],
+                            'booking_unit_price' => $bookingdetail['booking_unit_price'],
                             'mr_supplier_sup_id' => $request->supplier_id,
                             'delivery_date' => $request->shipment_date,
                             'order_id' => $bookingdetail['order_id'],
                             'currency' => $bookingdetail['currency'],
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
-                            'booking_type' => 'order_costing'
-                            // 'booking_type' => $bookingdetail['booking_type']
+                            // 'booking_type' => 'order_costing'
+                            'booking_type' => $bookingdetail['booking_type']
                         ]);
-                        
+                        $booking_status = 1;
+                        if($bookingdetail['booking_type'] == 'po_costing')
+                            {
+                            DB::table('mr_po_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
+                        }else{
+                            DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
+                        }
                         if($bookingdetail['depends_on'] == '1'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
                                 DB::table('mr_booking_details')
@@ -722,7 +740,9 @@ class OrderBookingController extends Controller
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'size_id' => $po['mr_product_size_id'],
-                                        'qty' => $po['req_qty'],
+                                        'unit_consumption' => $po['booking_consumption'],
+                                        'qty' => $po['booking_qty'],
+                                        'price' => $po['booking_unit_price']
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '3'){

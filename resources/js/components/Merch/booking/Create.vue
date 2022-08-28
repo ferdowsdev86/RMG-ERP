@@ -4,7 +4,7 @@
             <div class="panel">
                 <div class="panel-body">
                     <div class="row">
-                        <div class='col-sm-3 pr0'>
+                        <div class='pr0' :class="bookingCatFlag ? 'col-sm-2' : 'col-sm-3'">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_name" :reduce="hr_unit_name=>hr_unit_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
                                     <template slot="option.hr_unit_id" slot-scope="option">
@@ -16,7 +16,7 @@
                                 <label for="unit">Unit </label>
                             </div>
                         </div>
-                        <div class='col-sm-3 pr0'>
+                        <div class='col-sm-2 pl-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
                                     <template slot="option.b_id" slot-scope="option">
@@ -28,7 +28,7 @@
                                 <label for="buyer">Buyer </label>
                             </div>
                         </div>
-                        <div class='col-sm-2 p-0'>
+                        <div class='col-sm-2 pl-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" @input="changeSupplier()">
                                     <template slot="option.sup_id" slot-scope="option">
@@ -40,7 +40,7 @@
                                 <label for="supplier">Supplier </label>
                             </div>
                         </div>
-                        <!-- <div class='col-sm-2 p-0'>
+                        <div class='col-sm-2 p-0' v-if="fields.supplier_id">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" >
                                     <template slot="option.sup_id" slot-scope="option">
@@ -51,7 +51,7 @@
                                 </v-select>
                                 <label for="supplier">Booking Supplier </label>
                             </div>
-                        </div> -->
+                        </div>
 
                         <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
                             <div class="form-group has-float-label has-required mb-0">
@@ -61,7 +61,7 @@
                                 <label for="booking-category">Booking Category </label>
                             </div>
                         </div>
-                        <div class="col-2">
+                        <div class="col-sm-2">
                             <button type="button" class="btn btn-outline-success btn-md" @click="bookingFilter()"><i class="fa fa-search"></i> Search</button>
                         </div>
                     </div>
@@ -203,7 +203,7 @@
                 <div class="page-content content-show table-section-content">
                     <div v-if="singleBom.item_name === 'Thread'">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">Booking Details</div>
+                            <div class="panel-heading">Order Booking For - <b>Thread</b></div>
                             <div class="panel-body">
                                 <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
                             </div>
@@ -211,7 +211,7 @@
                     </div>
                     <div v-else-if="singleBom.item_name === 'Zipper'">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">Booking Details</div>
+                            <div class="panel-heading">Order Booking For - <b>Zipper</b></div>
                             <div class="panel-body">
                                 <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
                             </div>
@@ -716,6 +716,10 @@
                 }else if(this.fields.supplier_id === ''){
                     flag = 1;
                     message = 'Supplier fields is required';
+                
+                }else if(this.fields.booking_supplier_id === ''){
+                    flag = 1;
+                    message = 'Booking Supplier fields is required';
                 }
                 if(flag === 0){
                     $("#right_modal_common").modal('show');
@@ -758,7 +762,7 @@
                     if(this.fields.booking_category === 'Greige'){
                         baseUrl = this.url+'/merch/selected-order-group-item-booking';
                     }
-                    axios.post(baseUrl, this.selectedItems)
+                    axios.post(baseUrl, {booking_supplier_id:this.fields.booking_supplier_id,items:this.selectedItems})
                     .then(response => {
                         $('.app-loader').hide();
                         if(this.fields.booking_category == 'Greige'){
@@ -766,7 +770,7 @@
                         }else{
                             this.bookingGreigeFlag = false;
                         }
-                        console.log(response.data)
+                        // console.log(response.data)
                         if(response.data.type === 'success'){
                             this.dataLoading = true;
                             this.getdata = response.data.value;
@@ -916,6 +920,7 @@
 
             changeSupplier(){
                 let supItem = this.attributes.supplier_items[this.fields.supplier_id];
+                this.fields.booking_supplier_id = this.fields.supplier_id;
                 if(supItem !== undefined && supItem.includes('1')){
                     this.bookingCatFlag = true;
                 }else{

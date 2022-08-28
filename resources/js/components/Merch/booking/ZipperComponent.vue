@@ -65,13 +65,13 @@
                         <template v-for="(data, k) in orderDeta.poSize">
                             <tr :key="ck+'-'+k">
                                 
-                                <td v-if="k === 0" :rowspan="orderDeta.poSize.length" style="vertical-align: top !important;padding-top: 15px;">
+                                <td class="table-warning" v-if="k === 0" :rowspan="orderDeta.poSize.length" style="vertical-align: top !important;padding-top: 15px;">
                                     <v-select v-model="d.tape_id" :options="tapes" label="tape_color" :reduce="tape=>tape.id" placeholder="Choose Tape Color..." id="item-thread-brand" style="width:150px;">
                             
                                     </v-select> 
                                 </td>
                                 <td style="padding-top: 15px;"> {{ data.size_name }} </td>
-                                <td style="padding-top: 15px;">
+                                <td style="padding-top: 15px;" class="table-warning">
                                     <input type="text" step="any" class="form-control cursor-pointer" v-model="data.size_length" >
                                 </td>
                                 <td style="padding-top: 15px;"> {{ parseFloat(data.qty).toFixed(4) }} </td>

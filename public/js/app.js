@@ -25216,6 +25216,9 @@ __webpack_require__.r(__webpack_exports__);
       } else if (this.fields.supplier_id === '') {
         flag = 1;
         message = 'Supplier fields is required';
+      } else if (this.fields.booking_supplier_id === '') {
+        flag = 1;
+        message = 'Booking Supplier fields is required';
       }
 
       if (flag === 0) {
@@ -25264,16 +25267,18 @@ __webpack_require__.r(__webpack_exports__);
           baseUrl = this.url + '/merch/selected-order-group-item-booking';
         }
 
-        axios.post(baseUrl, this.selectedItems).then(function (response) {
+        axios.post(baseUrl, {
+          booking_supplier_id: this.fields.booking_supplier_id,
+          items: this.selectedItems
+        }).then(function (response) {
           $('.app-loader').hide();
 
           if (_this3.fields.booking_category == 'Greige') {
             _this3.bookingGreigeFlag = true;
           } else {
             _this3.bookingGreigeFlag = false;
-          }
+          } // console.log(response.data)
 
-          console.log(response.data);
 
           if (response.data.type === 'success') {
             _this3.dataLoading = true;
@@ -25420,6 +25425,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     changeSupplier: function changeSupplier() {
       var supItem = this.attributes.supplier_items[this.fields.supplier_id];
+      this.fields.booking_supplier_id = this.fields.supplier_id;
 
       if (supItem !== undefined && supItem.includes('1')) {
         this.bookingCatFlag = true;
@@ -25518,7 +25524,6 @@ __webpack_require__.r(__webpack_exports__);
     closeTexModal: function closeTexModal(t, s, orderDeta) {
       var _this3 = this;
 
-      t.brand = '';
       t.unit_consumption = '';
       t.req_qty = 0;
       t.total_value = 0;
@@ -98108,7 +98113,8 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-sm-3 pr0"
+    staticClass: "pr0",
+    "class": _vm.bookingCatFlag ? "col-sm-2" : "col-sm-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
   }, [_c("v-select", {
@@ -98144,7 +98150,7 @@ var render = function render() {
       "for": "unit"
     }
   }, [_vm._v("Unit ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-3 pr0"
+    staticClass: "col-sm-2 pl-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
   }, [_c("v-select", {
@@ -98180,7 +98186,7 @@ var render = function render() {
       "for": "buyer"
     }
   }, [_vm._v("Buyer ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-2 p-0"
+    staticClass: "col-sm-2 pl-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
   }, [_c("v-select", {
@@ -98220,7 +98226,43 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier ")])], 1)]), _vm._v(" "), _vm.bookingCatFlag ? _c("div", {
+  }, [_vm._v("Supplier ")])], 1)]), _vm._v(" "), _vm.fields.supplier_id ? _c("div", {
+    staticClass: "col-sm-2 p-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required mb-0"
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.supplier,
+      label: "sup_name",
+      reduce: function reduce(sup_name) {
+        return sup_name.sup_id;
+      },
+      placeholder: "Choose Supplier...",
+      id: "supplier"
+    },
+    scopedSlots: _vm._u([{
+      key: "option.sup_id",
+      fn: function fn(option) {
+        return [_c("div", {
+          staticStyle: {
+            display: "flex",
+            "align-items": "baseline"
+          }
+        }, [_c("p", [_vm._v(_vm._s(option.sup_name))])])];
+      }
+    }], null, false, 3636920923),
+    model: {
+      value: _vm.fields.booking_supplier_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "booking_supplier_id", $$v);
+      },
+      expression: "fields.booking_supplier_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier"
+    }
+  }, [_vm._v("Booking Supplier ")])], 1)]) : _vm._e(), _vm._v(" "), _vm.bookingCatFlag ? _c("div", {
     staticClass: "col-sm-2 pr-0"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
@@ -98242,7 +98284,7 @@ var render = function render() {
       "for": "booking-category"
     }
   }, [_vm._v("Booking Category ")])], 1)]) : _vm._e(), _vm._v(" "), _c("div", {
-    staticClass: "col-2"
+    staticClass: "col-sm-2"
   }, [_c("button", {
     staticClass: "btn btn-outline-success btn-md",
     attrs: {
@@ -98467,9 +98509,7 @@ var render = function render() {
     staticClass: "page-content content-show table-section-content"
   }, [_vm.singleBom.item_name === "Thread" ? _c("div", [_c("div", {
     staticClass: "panel panel-info border-panel"
-  }, [_c("div", {
-    staticClass: "panel-heading"
-  }, [_vm._v("Booking Details")]), _vm._v(" "), _c("div", {
+  }, [_vm._m(6), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_c("ThreadComponent", {
     attrs: {
@@ -98483,9 +98523,7 @@ var render = function render() {
     }
   })], 1)])]) : _vm.singleBom.item_name === "Zipper" ? _c("div", [_c("div", {
     staticClass: "panel panel-info border-panel"
-  }, [_c("div", {
-    staticClass: "panel-heading"
-  }, [_vm._v("Booking Details")]), _vm._v(" "), _c("div", {
+  }, [_vm._m(7), _vm._v(" "), _c("div", {
     staticClass: "panel-body"
   }, [_c("ZipperComponent", {
     attrs: {
@@ -98536,7 +98574,7 @@ var render = function render() {
       "border-radius": "10px",
       "min-height": "400px"
     }
-  }, [_vm._m(6), _vm._v(" "), _c("div", {
+  }, [_vm._m(8), _vm._v(" "), _c("div", {
     staticClass: "content-area p-4"
   }, [_c("h4", {
     staticClass: "font-weight-bold text-center"
@@ -98547,7 +98585,7 @@ var render = function render() {
     attrs: {
       id: "itemList"
     }
-  }, [_vm._m(7), _vm._v(" "), _vm._l(_vm.singleBom.orderDetails, function (orderDeta, k) {
+  }, [_vm._m(9), _vm._v(" "), _vm._l(_vm.singleBom.orderDetails, function (orderDeta, k) {
     return _c("tbody", {
       staticClass: "xyz-body"
     }, [_c("tr", {
@@ -98707,7 +98745,7 @@ var render = function render() {
           staticClass: "text-right"
         }, [_vm._v(_vm._s(tex.total_value))])])];
       })];
-    }), _vm._v(" "), _c("tr", [_vm._m(8, true), _vm._v(" "), _c("td", {
+    }), _vm._v(" "), _c("tr", [_vm._m(10, true), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("b", [_vm._v(_vm._s(parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4)))])]), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -98856,7 +98894,7 @@ var render = function render() {
     staticClass: "vertical-align"
   }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
-  }, [_vm._v("Description ")]), _vm._v(" "), _vm._m(9), _vm._v(" "), _vm._m(10), _vm._v(" "), _c("th", {
+  }, [_vm._v("Description ")]), _vm._v(" "), _vm._m(11), _vm._v(" "), _vm._m(12), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
   }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align"
@@ -99008,7 +99046,7 @@ var render = function render() {
           staticClass: "text-right"
         }, [_vm._v(_vm._s(data.total_value))])])];
       })];
-    }), _vm._v(" "), _c("tr", [_vm._m(11, true), _vm._v(" "), _c("td", {
+    }), _vm._v(" "), _c("tr", [_vm._m(13, true), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_c("b", [_vm._v(_vm._s(parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4)))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
       staticClass: "text-right"
@@ -99229,6 +99267,20 @@ var staticRenderFns = [function () {
   }, [_c("i", {
     staticClass: "las la-times"
   }), _vm._v(" Cancel ")]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "panel-heading"
+  }, [_vm._v("Order Booking For - "), _c("b", [_vm._v("Thread")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "panel-heading"
+  }, [_vm._v("Order Booking For - "), _c("b", [_vm._v("Zipper")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -99977,6 +100029,7 @@ var render = function render() {
         return [_c("tr", {
           key: ck + "-" + k
         }, [k === 0 ? _c("td", {
+          staticClass: "table-warning",
           staticStyle: {
             "vertical-align": "top !important",
             "padding-top": "15px"
@@ -100009,6 +100062,7 @@ var render = function render() {
             "padding-top": "15px"
           }
         }, [_vm._v(" " + _vm._s(data.size_name) + " ")]), _vm._v(" "), _c("td", {
+          staticClass: "table-warning",
           staticStyle: {
             "padding-top": "15px"
           }

@@ -30337,6 +30337,7 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin,
       loader: true,
       resultData: [],
+      totalResultData: [],
       searchValue: "",
       total_res: 0,
       buyer: "",
@@ -30351,6 +30352,20 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   methods: {
+    download_excel: function download_excel() {
+      this.fields.excel = "download"; // this.report_preview();
+
+      var self = this;
+      var query = $.param(self.fields);
+      self.urldata = "/merch/filter-wise-reservation-report?" + query + 'excel';
+    },
+    printReport: function printReport() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/merch/reservation-report.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    },
     loadResponse: function loadResponse() {
       var _this = this;
 
@@ -30358,8 +30373,11 @@ __webpack_require__.r(__webpack_exports__);
         params: this.params
       }).then(function (response) {
         if (response.data.type === 'success') {
+          console.log(response.data.url_data);
           _this.resultData = response.data.value;
+          _this.totalResultData = response.data.value;
           _this.total_res = response.data.totalResQty;
+          _this.urldata = response.data.url_data;
         } else {
           $.notify(response.data.message, response.data.type);
         }
@@ -30371,6 +30389,23 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
         _this.errors = true;
       });
+    }
+  },
+  computed: {
+    resultData1: function resultData1() {
+      var _this2 = this;
+
+      var filteredPo = this.totalResultData;
+
+      if (this.searchValue && this.searchValue.lenght != 0) {
+        filteredPo = filteredPo.filter(function (value) {
+          var _value$unit_name, _value$buyer_name, _value$prod_type_name, _value$month_year, _value$res_sah, _value$res_quantity, _value$ordered;
+
+          return ((_value$unit_name = value.unit_name) === null || _value$unit_name === void 0 ? void 0 : _value$unit_name.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_value$buyer_name = value.buyer_name) === null || _value$buyer_name === void 0 ? void 0 : _value$buyer_name.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_value$prod_type_name = value.prod_type_name) === null || _value$prod_type_name === void 0 ? void 0 : _value$prod_type_name.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_value$month_year = value.month_year) === null || _value$month_year === void 0 ? void 0 : _value$month_year.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_value$res_sah = value.res_sah) === null || _value$res_sah === void 0 ? void 0 : _value$res_sah.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_value$res_quantity = value.res_quantity) === null || _value$res_quantity === void 0 ? void 0 : _value$res_quantity.toLowerCase().includes(_this2.searchValue.toLowerCase().trim())) || ((_value$ordered = value.ordered) === null || _value$ordered === void 0 ? void 0 : _value$ordered.toLowerCase().includes(_this2.searchValue.toLowerCase().trim()));
+        });
+      }
+
+      return filteredPo;
     }
   },
   mounted: function mounted() {
@@ -112003,14 +112038,21 @@ var render = function render() {
     staticClass: "modal-content"
   }, [_c("div", {
     staticClass: "modal-header"
+  }, [_c("div", {
+    staticClass: "row w-100"
+  }, [_c("div", {
+    staticClass: "col-md-8"
   }, [_c("a", {
-    staticClass: "view prev_btn-job",
+    staticClass: "view prev_btn",
+    staticStyle: {
+      "float": "left"
+    },
     attrs: {
       "data-toggle": "tooltip",
       "data-dismiss": "modal",
       "data-placement": "top",
       title: "",
-      "data-original-title": "Back to Report"
+      "data-original-title": "Back"
     },
     on: {
       click: function click($event) {
@@ -112020,27 +112062,43 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "las la-chevron-left"
   })]), _vm._v(" "), _c("h5", {
-    staticClass: "modal-title right-modal-title text-center capitalize",
+    staticClass: "modal-title right-modal-title text-center",
+    staticStyle: {
+      "float": "left"
+    },
     attrs: {
-      id: "modal-title-common"
+      id: "modal-title-right"
     }
-  }, [_vm._v(" Reservation List ")]), _vm._v(" "), _c("button", {
-    staticClass: "close",
+  }, [_vm._v("\n              Reservation Report\n            ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4"
+  }, [_c("div", {
+    staticClass: "icon-input"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.searchValue,
+      expression: "searchValue"
+    }],
+    staticClass: "form-control float-right",
+    staticStyle: {
+      width: "250px"
+    },
     attrs: {
-      type: "button",
-      "data-dismiss": "modal",
-      "aria-label": "Close"
+      type: "text"
+    },
+    domProps: {
+      value: _vm.searchValue
     },
     on: {
-      click: function click($event) {
-        return _vm.$emit("hideModal", "");
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.searchValue = $event.target.value;
       }
     }
-  }, [_c("span", {
-    attrs: {
-      "aria-hidden": "true"
-    }
-  }, [_vm._v("×")])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("i", {
+    staticClass: "fa fa-search"
+  })])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body",
     staticStyle: {
       "padding-top": "0"
@@ -112071,17 +112129,58 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "panel"
   }, [_c("div", {
-    staticClass: "panel-body"
+    staticClass: "panel-body",
+    attrs: {
+      id: "printArea"
+    }
   }, [_c("div", {
     staticClass: "head text-center"
-  }, [_c("h4", [_vm._v("Capacity Reservation Report")]), _vm._v(" "), _c("h5", [_vm._v("Total Reservation Qty: " + _vm._s(_vm.total_res))])]), _vm._v(" "), _c("table", {
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-4 text-left"
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print mr-3",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: _vm.printReport
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })]), _vm._v(" "), _c("a", {
+    staticClass: "btn btn-sm btn-info hidden-print",
+    attrs: {
+      href: _vm.urldata,
+      target: "_blank",
+      id: "excel",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Excel Download"
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-file-excel-o"
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4 text-center"
+  }, [_c("h4", [_vm._v("Capacity Reservation Report")]), _vm._v(" "), _c("h5", [_vm._v("Total Reservation Qty: " + _vm._s(_vm.total_res))])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4 text-left"
+  })])]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head table-quick",
     attrs: {
       id: "itemList"
     }
   }, [_vm._m(1), _vm._v(" "), _c("tbody", {
     staticClass: "xyz-body"
-  }, _vm._l(_vm.resultData, function (item, f) {
+  }, _vm._l(_vm.resultData1, function (item, f) {
     return parseFloat(_vm.total_res) > 0 ? _c("tr", {
       key: f
     }, [_c("td", {
@@ -156470,7 +156569,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-f4d99ca8] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-f4d99ca8] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\r\n  left: 574px;\n}\n.icon-input i[data-v-f4d99ca8] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-f4d99ca8] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\n.icon-input[data-v-f4d99ca8] {\r\n  margin-bottom: 10px;\r\n  position: relative;\r\n  top: 0px;\n}\n.icon-input i[data-v-f4d99ca8] {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0px;\r\n  width: 30px;\r\n  height: 35px;\r\n  background: #0796a5;\r\n  display: flex;\r\n  justify-content: center;\r\n  align-items: center;\r\n  border-radius: 0 6px 6px 0;\r\n  color: white;\n}\r\n", ""]);
 
 // exports
 

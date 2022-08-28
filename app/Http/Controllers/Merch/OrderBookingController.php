@@ -125,12 +125,13 @@ class OrderBookingController extends Controller
                             'created_by' => auth()->user()->id,
                             'booking_type' => $bookingdetail['booking_type']
                         ]);
-                        $booking_status = 2;
-                        if($bookingdetail['precost_req_qty'] == $bookingdetail['total_booking_qty'])
-                        {
-                            $booking_status = 1;
-                        }
-                        if($bookingdetail['item_name'] !== 'Thread'){
+                        
+                        if($bookingdetail['item_name'] == 'Zipper'){
+                            $booking_status = 2;
+                            if($bookingdetail['total_booking_require_qty'] == $order_booking_qty)
+                            {
+                                $booking_status = 1;
+                            }
                             if($bookingdetail['booking_type'] == 'po_costing')
                             {
                                 DB::table('mr_po_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
@@ -197,8 +198,30 @@ class OrderBookingController extends Controller
                             }
                         }else if($bookingdetail['depends_on'] == '3'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
-                                if(!empty($po['tape_id']))
-                                {
+
+                                if($bookingdetail['item_name'] == 'Zipper'){
+                                    if(!empty($po['tape_id']))
+                                    {
+                                        foreach ($bookItemdetails['poSize'] as $key => $value) {
+                                            if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
+                                            {
+                                                DB::table('mr_booking_details')
+                                                ->insert([
+                                                    'booking_id' => $id,
+                                                    'po_id' => $po['po_id'],
+                                                    'crl_id' => $po['clr_id'],
+                                                    'tape_id' => $po['tape_id'],
+                                                    'size_id' => $value['mr_product_size_id'],
+                                                    'size_length' => $value['size_length'],
+                                                    'unit_consumption' => $value['unit_consumption'],
+                                                    'qty' => $value['booking_qty'],
+                                                    'price' => $value['booking_price'],
+                                                    'description' => $item_description
+                                                ]);
+                                            }
+                                        }
+                                    }
+                                }else{
                                     foreach ($bookItemdetails['poSize'] as $key => $value) {
                                         if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                         {
@@ -218,6 +241,7 @@ class OrderBookingController extends Controller
                                         }
                                     }
                                 }
+                                
                             }
                         }
                         
@@ -361,7 +385,8 @@ class OrderBookingController extends Controller
             ->where('supplier_id',collect($items)->first()->mr_supplier_sup_id)->get() : []; //Arman
             $data['summary'] = [
                 'item' => collect($bookItems)->first(),
-                'item_key'=> array_key_first(collect($bookItems)->all())
+                'item_key'=> array_key_first(collect($bookItems)->all()),
+                'item_description' => collect($bookItems)->first()->item_description
             ];
             // dd($data['summary']['item']);
             return response()->json($data);
@@ -431,7 +456,8 @@ class OrderBookingController extends Controller
                     $bd->total_price_variation = $bd->item_name == 'Thread' ? 0 : ($bd->total_price - $bd->total_booking_price);
                     $bd->total_booking_require_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
                     $bd->total_booking_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
-                    $bd->total_booking_value = $bd->total_booking_qty * $bd->total_booking_price;
+                    $bd->total_booking_value = $bd->item_name == 'Thread' ? 0 : $bd->total_booking_qty * $bd->total_booking_price;
+                    $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : $b->consumption + $b->extra_qty;
                     $bd_data->orderBom = $bd;
                     if($bd->booking_type == 'po_costing' && $bd->depends_on != '0'){
                         
@@ -525,6 +551,9 @@ class OrderBookingController extends Controller
                                     $ps->booking_price = $b->precost_unit_price;
                                     $ps->price_variation = 0;
                                     $ps->total_value = $ps->booking_qty * $ps->booking_price;
+                                    $ps->booking_qty_status = false;
+                                    $ps->unit_consumption_status = false;
+                                    $ps->booking_price_status = false;
                                     return $ps;
                                 })->sortBy('size_name')->values();
                                 // $rowspan += count($bd_data->poSize);
@@ -654,7 +683,7 @@ class OrderBookingController extends Controller
                         $id = DB::table('mr_booking')
                         ->insertGetId([
                             'mr_booking_id' => $bookingID,
-                            'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
+                            'mr_order_bom_costing_booking_id' => $bookingdetail['ord_bom_id'],
                             'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
                             'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
                             'mr_material_color_id' => $bookingdetail['clr_id'],
@@ -669,7 +698,8 @@ class OrderBookingController extends Controller
                             'currency' => $bookingdetail['currency'],
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
-                            'booking_type' => $bookingdetail['booking_type']
+                            'booking_type' => 'order_costing'
+                            // 'booking_type' => $bookingdetail['booking_type']
                         ]);
                         
                         if($bookingdetail['depends_on'] == '1'){
@@ -679,9 +709,9 @@ class OrderBookingController extends Controller
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
-                                        'unit_consumption' => $value['booking_consumption'],
-                                        'qty' => $value['booking_qty'],
-                                        'price' => $value['booking_unit_price']
+                                        'unit_consumption' => $po['booking_consumption'],
+                                        'qty' => $po['booking_qty'],
+                                        'price' => $po['booking_unit_price']
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '2'){

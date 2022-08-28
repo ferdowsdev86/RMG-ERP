@@ -3,14 +3,39 @@
     <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
       <div class="modal-dialog modal-lg right-modal-width" role="document" > 
         <div class="modal-content">
-            <div class="modal-header">
-                <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" @click="$emit('hideModal', '')">
-                  <i class="las la-chevron-left"></i>
-                </a>
-                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Reservation List </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="$emit('hideModal', '')">
-                  <span aria-hidden="true">&times;</span>
-                </button>
+               <div class="modal-header">
+                 <div class="row w-100">
+            <div class="col-md-8">
+              <a style="float:left;"
+                data-toggle="tooltip"
+                data-dismiss="modal"
+                data-placement="top"
+                title=""
+                data-original-title="Back"
+                class="view prev_btn"
+                @click="$emit('hideModal', '')"
+                ><i class="las la-chevron-left"></i
+              ></a>
+              <h5  style="float:left;"
+                id="modal-title-right"
+                class="modal-title right-modal-title text-center"
+              >
+                Reservation Report
+              </h5>
+            </div>
+            <div class="col-md-4">
+              <div class="icon-input">
+                <input
+                  class="form-control float-right"
+                  style="width: 250px"
+                  type="text"
+                  v-model="searchValue"
+                 
+                />
+                <i class="fa fa-search"></i>
+              </div>
+            </div>
+          </div>
             </div>
             <div class="modal-body" style="padding-top: 0;">
                 <div class="col-12 h-min-400">
@@ -20,10 +45,48 @@
                     </div>
                     <div v-else class="item_section">
                         <div class="panel">
-                            <div class="panel-body">
+                            <div class="panel-body" id="printArea">
                                 <div class="head text-center">
-                                  <h4>Capacity Reservation Report</h4>
+                                 
+                      <div class="row">
+                      <div class="col-4 text-left">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary hidden-print mr-3"
+                        @click="printReport"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Print Report"
+                        style="font-size: 14px;"
+                      >
+                        <i class="las la-print"></i>
+                      </button>
+
+                      <a
+                        :href="urldata"
+                        target="_blank"
+                        class="btn btn-sm btn-info hidden-print"
+                        id="excel"
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Excel Download"
+                        
+                        ><i class="fa fa-file-excel-o"></i
+                      ></a>
+                                </div>
+
+                                <div class="col-4 text-center">
+                                   <h4>Capacity Reservation Report</h4>
                                   <h5>Total Reservation Qty: {{ total_res }}</h5>
+                                </div>
+
+                                <div class="col-4 text-left">
+                               
+                                </div>
+                            
+                                </div>
                                 </div>
                                 <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
                                     <thead>
@@ -41,7 +104,7 @@
                                     </thead>
                                     
                                     <tbody class="xyz-body">
-                                      <tr v-if="parseFloat(total_res) > 0" v-for="(item, f) in resultData" :key="f" class="">
+                                      <tr v-if="parseFloat(total_res) > 0" v-for="(item, f) in resultData1" :key="f" class="">
                                         <td class="text-center"> {{ f+1 }} </td>
                                         <td class="text-center"> {{ item.unit_name }} </td>
                                         <td class="text-center"> {{ item.buyer_name }} </td>
@@ -84,6 +147,7 @@ export default {
       url: window.location.origin,
       loader: true,
       resultData: [],
+      totalResultData: [],
       searchValue: "",
       total_res: 0,
       buyer: "",
@@ -98,14 +162,36 @@ export default {
     };
   },
   methods: {
+      download_excel() {
+      this.fields.excel = "download";
+      // this.report_preview();
+      let self = this;
+      var query = $.param(self.fields);
+      self.urldata =
+        "/merch/filter-wise-reservation-report?" +
+        query+'excel';
+    },
+      printReport() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [
+          base_url + "/assets/css/bootstrap-5-2-0.css",
+          base_url + "/assets/css/print/merch/reservation-report.css",
+        ],
+      });
+      print.render(document.getElementById("printArea"));
+    },
     loadResponse(){
       axios.get(this.url+'/merch/filter-wise-reservation', {
           params: this.params
       })
       .then(response => {
         if(response.data.type === 'success'){
+          console.log(response.data.url_data);
           this.resultData = response.data.value;
+          this.totalResultData = response.data.value;
           this.total_res = response.data.totalResQty;
+          this.urldata = response.data.url_data;
         }else{
           $.notify(response.data.message, response.data.type);
         }
@@ -115,8 +201,39 @@ export default {
           console.log(error)
           this.errors = true;
       })
-    }
+    },
+ 
+
   },
+   computed: {
+        resultData1: function () {
+            let filteredPo = this.totalResultData;
+            if (this.searchValue && this.searchValue.lenght != 0) {
+                filteredPo = filteredPo.filter((value) => {
+                  
+              return (value.unit_name
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) || value.buyer_name
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) || value.prod_type_name
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) || value.month_year
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) || value.res_sah
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) || value.res_quantity
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) || value.ordered
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) 
+                );
+              
+                });
+            }
+            return filteredPo;
+        },
+    },
+
   mounted() {
     $("#right_modal_common").modal('show')
     this.loadResponse();
@@ -136,7 +253,7 @@ export default {
   margin-bottom: 10px;
   position: relative;
   top: 0px;
-  left: 574px;
+  
 }
 .icon-input i {
   position: absolute;

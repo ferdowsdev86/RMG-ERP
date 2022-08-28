@@ -201,6 +201,12 @@ class SizeMeasurementController extends Controller
             $getId = array();
             $getSupplier = array();
 		    if ($request->hasFile('excelDataFile')) {
+                $extension =pathinfo($request->file("excelDataFile")->getClientOriginalName(), PATHINFO_EXTENSION);
+                if($extension!='xlsx' && $extension!='xls')
+                {
+                    $data["message"] = "Only .xls or .xlsx file supported!";
+                    return $data;
+                }
                 $this->filename = date("d_m_Y")."_".auth()->user()->associate_id."_".uniqid().".".pathinfo($request->file("excelDataFile")->getClientOriginalName(), PATHINFO_EXTENSION);
                 $request->file('excelDataFile')->move($this->filedir.'/', $this->filename);
                }
@@ -208,25 +214,50 @@ class SizeMeasurementController extends Controller
                if (file_exists($this->filedir.'/'.$this->filename))
                { 
                 $SM = (new FastExcel)->import($this->filedir.'/'.$this->filename, function ($line) {
-                $SizeMeasurement= new MrSizeMeasurement();
-                $SizeMeasurement->supplier_id = (!empty($line["supplier_id"])?$line["supplier_id"]:null);
-                $SizeMeasurement->size = (!empty($line["size"])?$line["size"]:null);
-                $SizeMeasurement->measurement = (!empty($line["measurement"])?$line["measurement"]:null);
-                $SizeMeasurement->created_by = auth()->user()->id;
-                $SizeMeasurement->created_at = date('Y-m-d H:i:s');
-                $SizeMeasurement->save();
-                return $SizeMeasurement->id;
-				});
+             
+				
+                return $getExcelData = array("supplier_id"=>Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($line["supplier"])?$line["supplier"]:null)))->value('sup_id'),
+                "size"=>(!empty($line["size"])?$line["size"]:null),
+                "measurement"=>(!empty($line["measurement"])?$line["measurement"]:null),
+                "created_by"=>auth()->user()->id,
+                "created_at"=>date('Y-m-d H:i:s')
+               );
+            });
+
+            foreach ($SM as $getData) {
+
+                if(DB::table('mr_size_measurements')->where('supplier_id',$getData['supplier_id'])->where('size',$getData['size'])->exists())
+                {
+                    $data["message"] = "This record already used!";
+                    return $data;
+                }
+               
+                if(collect($SM)->where('supplier_id',$getData['supplier_id'])->where('size',$getData['size'])->count()>=2)
+                {
+                    $data["message"] = "Duplicate record entry!";
+                    return $data;
+                }
+                                  } 
+            foreach ($SM as $getData) {
+                    $sizeMeasurement= new MrSizeMeasurement();
+                    $sizeMeasurement->supplier_id = $getData['supplier_id'];
+                    $sizeMeasurement->size = $getData["size"];
+                    $sizeMeasurement->measurement = $getData["measurement"];
+                    $sizeMeasurement->created_by = auth()->user()->id;
+                    $sizeMeasurement->created_at = date('Y-m-d H:i:s');
+                    $sizeMeasurementr->save();
+                    $getId[] = $tapeColor->id;
+            } 
 			}
 			else
 			{
                 $data["message"] = "File not Found!";
+                return $data;
 			}
-           // $data["id"]= array_values((array)$SM);
-            $arrayValue = array_values((array)$SM);
-            $data["id"]=  $arrayValue[0];
+          
+            $data["id"]= $getId;
             $data["value"] = MrSizeMeasurement::with('supplier')
-            ->whereIn('id',$arrayValue[0])
+            ->whereIn('id',$getId)
             ->get();
             $data['status'] = true;
             $data["message"] = "Excel upload successfully.";

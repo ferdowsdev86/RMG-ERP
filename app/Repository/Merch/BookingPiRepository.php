@@ -128,6 +128,7 @@ class BookingPiRepository
 
     public function getPoWiseOrderList($input) //Arman
     {
+        
         $po_wise_orders = DB::table('mr_po_bom_costing_booking AS c')
         ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"))
         ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
@@ -139,7 +140,7 @@ class BookingPiRepository
         ->groupBy('c.order_id', 'c.mr_material_category_mcat_id', 'c.mr_article_id')
         ->orderBy('c.mr_material_category_mcat_id', 'asc')
         ->get();
-
+        // dd($po_wise_orders);
         return $po_wise_orders;
     }
 }

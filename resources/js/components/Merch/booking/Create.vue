@@ -30,7 +30,7 @@
                         </div>
                         <div class='col-sm-2 p-0'>
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier">
+                                <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" @input="changeSupplier()">
                                     <template slot="option.sup_id" slot-scope="option">
                                       <div style="display: flex; align-items: baseline">
                                         <p>{{ option.sup_name }}</p>
@@ -40,7 +40,7 @@
                                 <label for="supplier">Supplier </label>
                             </div>
                         </div>
-                        <div class='col-sm-2 pr-0'>
+                        <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_category" :options="getBookingCategory" placeholder="Choose Booking category..." id="booking-category">
                                     
@@ -164,6 +164,7 @@
             </div>
           </div>
         </div>
+
         <div v-if="bookingGreigeFlag">
             <bookingGreige :getdata="getdata" :summary="summary" :fields="fields"></bookingGreige>
         </div>
@@ -175,12 +176,20 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Booking Details</div>
                             <div class="panel-body">
-                                <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" />
+                                <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else-if="singleBom.item_name === 'Zipper'">
+                        <div class="panel panel-info border-panel">
+                            <div class="panel-heading">Booking Details</div>
+                            <div class="panel-body">
+                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
                     <div v-else-if="summary.mr_material_category_mcat_id === '1'">
-                        <bookingDetails :getdata="getdata" :summary="summary" :fields="fields"></bookingDetails>
+                        <bookingDetails :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
                     </div>
                     <div v-else>
                         <div class="panel panel-info border-panel">
@@ -220,14 +229,8 @@
                                                 </td>
                                                 <td> {{ item.supplier_name }} </td>
                                                 <td> {{ item.article_name }}</td>
-                                                <!-- <td> {{ item.color_name }}</td> -->
                                                 <td> {{ item.unit_consumption }}</td>
                                                 <td> {{ item.uom }}</td>
-                                                <!-- <td>
-                                                    {{ item.tex_count }} - <br>
-                                                    {{ item.size }}
-                                                </td> -->
-                                                <!-- <td> {{ item.currency }}</td> -->
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.garments_qty }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>
@@ -593,11 +596,12 @@
     import bookingGreige from './BookingGreige.vue';
     import ThreadComponent from './ThreadComponent.vue';
     import bookingDetails from './BookingDetails.vue';
+    import ZipperComponent from './ZipperComponent.vue';
     
     export default {
         name: "Booking-Create",
         components: {
-            bookingGreige,ThreadComponent, bookingDetails
+            bookingGreige,ThreadComponent, bookingDetails,ZipperComponent
         },
         props:['attributes'],
         data() {
@@ -611,6 +615,7 @@
                     supplier_id: '',
                     shipment_date: '',
                     remarks: '',
+                    description: '',
                     booking_category: 'Assort',
                 },
                 inputs: {
@@ -627,8 +632,11 @@
                 selectedItems:[],
                 errors: {},
                 shades:[], 
+                tapes:[], 
                 editIndex:'',
-                bookingGreigeFlag: false
+                bookingGreigeFlag: false,
+                bookingCatFlag: false
+
             }
         },
  
@@ -736,7 +744,16 @@
                                 this.summary = response.data.summary.item;
                                 if(response.data.summary.item.item_name === 'Thread')
                                 {
+                                    this.editIndex = response.data.summary.item_key;
+                                    this.fields.description = response.data.summary.item_description;
                                     this.shades = response.data.shades;
+                                    this.singleBom = response.data.summary.item;
+                                }
+                                if(response.data.summary.item.item_name === 'Zipper')
+                                {
+                                    this.editIndex = response.data.summary.item_key;
+                                    this.fields.description = response.data.summary.item_description;
+                                    this.tapes = response.data.tapes;
                                     this.singleBom = response.data.summary.item;
                                 }
                                 
@@ -825,130 +842,30 @@
                     console.log(error)
                 })
             },
-            threadUnitConsumption(tex, gQty,orderDeta,singleBom){//Arman
-                let len = parseInt(tex.length);
-                let cons = tex.unit_consumption ? parseFloat(tex.unit_consumption) : 0;
-                tex.req_qty = Math.ceil((gQty * cons) / len);
-                tex.booking_qty = tex.req_qty;
-                this.threadTotalOrderBookingQty(orderDeta,singleBom);//Arman
-            },
-            //Start :: Arman
-            threadPriceDifference(tex,unit_price,orderDeta,singleBom)
+            submitFormData(data)
             {
-                if(isNaN(tex.booking_price) && parseFloat(tex.booking_price) < 0)
-                {
-                    tex.booking_price = '';
-                    $.notify("Booking price must be numeric value and greater than 0!", 'error');
-                    
-                }else{
-                    let total_booking_price = 0;
-                    let total_order_price = orderDeta.orderBom.total_price;
-                    let total_item = 0;
-
-                    Object.values(orderDeta.orderPo).forEach((po) => {
-                        Object.values(po.texCount).forEach((tex) => {
-                            if(parseFloat(tex.booking_price) > 0)
-                            {
-                                total_booking_price += parseFloat(tex.booking_price);
-                                total_item++;
-                            }else{
-                                total_booking_price += 0;
-                            }
-                            
-                        });
-                    });
-                    if(total_booking_price > 0 && total_item > 0)
-                    {
-                        orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price/total_item).toFixed(4);
-                        if(parseFloat(total_booking_price/total_item) > parseFloat(total_order_price))
-                        {
-                            total_booking_price = parseFloat(total_booking_price) - parseFloat(tex.booking_price);
-                            total_item -= 1;
-                            orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price/total_item).toFixed(4);
-                            tex.booking_price = '';
-                            $.notify("Order total booking price must be less than or equal to order total price!", 'error');
-                        }else{
-                            tex.price_difference = parseFloat(unit_price) - parseFloat(tex.booking_price);
-                            tex.total_value = (parseFloat(tex.booking_price) * parseFloat(tex.booking_qty)).toFixed(4);
-                            this.threadTotalOrderBookingValue(orderDeta,singleBom);
-                        }
+                $('.app-loader').show();
+                this.getdata[this.editIndex] = data;
+                this.fields.data = this.getdata;
+                this.fields.shipment_date = data.shipment_date;
+                this.fields.remarks = data.remarks;
+                this.fields.description = data.description;
+                axios.post('/merch/order-booking', this.fields)
+                .then(response => {
+                    $('.app-loader').hide();
+                    console.log(response.data)
+                    $.notify(response.data.message, response.data.type);
+                    if(response.data.type === 'success'){
+                        window.location.href = response.data.url;
                     }
-
-                }
-                
+                })
+                .catch(error => {
+                    $('.app-loader').hide();
+                    $.notify("Something wrong, please try again!", 'error');
+                    console.log(error)
+                })
             },
-            threadTotalOrderBookingValue(orderDeta,singleBom)
-            {
-                let total_booking_value = 0;
-                let total_order_booking_value = 0;
 
-                Object.values(orderDeta.orderPo).forEach((po) => {
-                    Object.values(po.texCount).forEach((tex) => {
-                        if(parseFloat(tex.total_value) > 0)
-                        {
-                            total_order_booking_value += parseFloat(tex.total_value);
-                        }else{
-                            total_order_booking_value += 0;
-                        }
-                        
-                    });
-                });
-                orderDeta.orderBom.total_booking_value = total_order_booking_value > 0 ? total_order_booking_value.toFixed(4) : 0;
-
-                Object.values(singleBom.orderDetails).forEach((order) => {
-                    if(parseFloat(order.orderBom.total_booking_value) > 0)
-                    {
-                        total_booking_value += parseFloat(order.orderBom.total_booking_value);
-                    }else{
-                        total_booking_value += 0;
-                    }
-                });
-                singleBom.total_booking_value = total_booking_value > 0 ? parseFloat(total_booking_value).toFixed(4)  :0;
-                // singleBom.total_value = singleBom.total_booking_value;
-            },
-            threadTotalValue(tex,orderDeta,singleBom){
-                if(isNaN(tex.booking_qty) && parseFloat(tex.booking_qty) < 0)
-                {
-                    tex.booking_qty = '';
-                    $.notify("Booking quantity must be numeric value and greater than 0!", 'error');
-                }else if(parseFloat(tex.req_qty) < parseFloat(tex.booking_qty)){
-                    tex.booking_qty = tex.req_qty;
-                    $.notify("Booking quantity must be less than or equal to cone quantity!", 'error');
-                }else{
-                    tex.total_value = (tex.booking_price > 0 ? parseFloat(tex.booking_price) : 0) * (tex.booking_qty > 0 ? parseFloat(tex.booking_qty) : 0);
-                }
-                this.threadTotalOrderBookingQty(orderDeta,singleBom);
-            },
-            threadTotalOrderBookingQty(orderDeta,singleBom)
-            {
-                let total_booking_qty = 0;
-                let total_order_booking_qty = 0;
-
-                Object.values(orderDeta.orderPo).forEach((po) => {
-                    Object.values(po.texCount).forEach((tex) => {
-                        if(parseFloat(tex.booking_qty) > 0)
-                        {
-                            total_order_booking_qty += parseFloat(tex.booking_qty);
-                        }else{
-                            total_order_booking_qty += 0;
-                        }
-                    });
-                });
-                orderDeta.orderBom.total_booking_qty = total_order_booking_qty > 0 ? total_order_booking_qty.toFixed(4) : 0;
-                orderDeta.orderBom.booking_qty = orderDeta.orderBom.total_booking_qty;
-                orderDeta.orderBom.precost_req_qty = orderDeta.orderBom.total_booking_qty;
-                Object.values(singleBom.orderDetails).forEach((order) => {
-                    if(parseFloat(order.orderBom.total_booking_qty) > 0)
-                    {
-                        total_booking_qty += parseFloat(order.orderBom.total_booking_qty);
-                    }else{
-                        total_booking_qty += 0;
-                    }
-                });
-                singleBom.total_booking_qty = total_booking_qty > 0 ? parseFloat(total_booking_qty).toFixed(4)  :0;
-                singleBom.booking_qty = singleBom.total_booking_qty;
-                singleBom.precost_req_qty = singleBom.total_booking_qty;
-            },
             seletedDetailsOk(){
                 const index = this.editIndex;
                 this.getdata[index] = this.singleBom;
@@ -965,163 +882,14 @@
                 console.log('hi')
             },
 
-            //Zipper
-            zipperUnitConsumption(data, gQty,orderDeta,singleBom)
-            {
-                if(isNaN(data.unit_consumption) && parseFloat(data.unit_consumption) < 0)
-                {
-                    data.unit_consumption = '';
-                    $.notify("Booking consumption must be numeric value and greater than 0!", 'error');
-                    
+            changeSupplier(){
+                let supItem = this.attributes.supplier_items[this.fields.supplier_id];
+                if(supItem !== undefined && supItem.includes('1')){
+                    this.bookingCatFlag = true;
                 }else{
-                     data.booking_qty = parseFloat(data.unit_consumption) * gQty;
-                     this.zipperTotalValue(data,orderDeta,singleBom,1);
+                    this.bookingCatFlag = false;
                 }
-            },
-            zipperPriceOverflowCheck(data,orderDeta,singleBom)
-            {
-                if(isNaN(data.booking_price) && parseFloat(data.booking_price) < 0)
-                {
-                    data.booking_price = '';
-                    $.notify("Booking price must be numeric value and greater than 0!", 'error');
-                    
-                }else{
-                    let total_booking_price = 0;
-                    let total_order_price = orderDeta.orderBom.total_price;
-                    let total_item = 0;
-
-                    Object.values(orderDeta.poSize).forEach((po) => {
-                            if(parseFloat(po.booking_price) > 0)
-                            {
-                                total_booking_price += parseFloat(po.booking_price);
-                                total_item++;
-                            }else{
-                                total_booking_price += 0;
-                            }
-                    });
-                    if(total_booking_price > 0 && total_item > 0)
-                    {
-                        orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price/total_item).toFixed(4);
-                        if(parseFloat(total_booking_price/total_item) > parseFloat(total_order_price))
-                        {
-                            total_booking_price = parseFloat(total_booking_price) - parseFloat(data.booking_price);
-                            total_item -= 1;
-                            orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price/total_item).toFixed(4);
-                            data.booking_price = '';
-                            $.notify("Order total booking price must be less than or equal to order total price!", 'error');
-                        }else{
-                            
-                            data.total_value = (parseFloat(data.booking_price) * parseFloat(data.booking_qty)).toFixed(4);
-                            this.zipperTotalOrderBookingValue(orderDeta,singleBom);
-                        }
-                    }
-
-                }
-            },
-            zipperTotalOrderBookingValue(orderDeta,singleBom)
-            {
-                let total_booking_value = 0;
-                let total_order_booking_value = 0;
-
-                Object.values(orderDeta.poSize).forEach((po) => {
-                    if(parseFloat(po.total_value) > 0)
-                    {
-                        total_order_booking_value += parseFloat(po.total_value);
-                    }else{
-                        total_order_booking_value += 0;
-                    }
-                });
-                orderDeta.orderBom.total_booking_value = total_order_booking_value > 0 ? total_order_booking_value.toFixed(4) : 0;
-
-                Object.values(singleBom.orderDetails).forEach((order) => {
-                    if(parseFloat(order.orderBom.total_booking_value) > 0)
-                    {
-                        total_booking_value += parseFloat(order.orderBom.total_booking_value);
-                    }else{
-                        total_booking_value += 0;
-                    }
-                });
-                singleBom.total_booking_value = total_booking_value > 0 ? parseFloat(total_booking_value).toFixed(4)  :0;
-                singleBom.total_value = singleBom.total_booking_value;
-            },
-            zipperTotalValue(data,orderDeta,singleBom,entered_from) //entered_from = 1  calculated on input unit consumption,entered_from = 2  calculated on input booking qty
-            {
-                if(entered_from === 1)
-                {
-                    let booking_qty = parseFloat(data.unit_consumption) * parseFloat(data.qty);
-                    if(isNaN(data.booking_qty) && parseFloat(data.booking_qty) < 0)
-                    {
-                        data.booking_qty = '';
-                        $.notify("Booking quantity must be numeric value and greater than 0!", 'error');
-                    }else if(parseFloat(data.req_qty) < parseFloat(data.booking_qty)){
-                        data.booking_qty = '';
-                        $.notify("Booking quantity must be less than or equal to required quantity!", 'error');
-                    }else if(parseFloat(booking_qty) < parseFloat(data.booking_qty)){
-                        data.booking_qty = '';
-                        $.notify("Booking quantity must be less than or equal to actual required booking quantity!", 'error');
-                    }else{
-                        data.booking_qty = booking_qty;
-                        let total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseFloat(data.booking_qty) : 0);
-                        data.total_value = parseFloat(total_value).toFixed(4);
-                        console.log('1='+data.total_value);
-                    }
-                }else{
-                    let booking_qty = parseFloat(data.unit_consumption) * parseFloat(data.qty);
-                    if(isNaN(data.booking_qty) && parseFloat(data.booking_qty) < 0)
-                    {
-                        data.booking_qty = '';
-                        $.notify("Booking quantity must be numeric value and greater than 0!", 'error');
-                    }else if(parseFloat(data.req_qty) < parseFloat(data.booking_qty)){
-                        data.booking_qty = '';
-                        $.notify("Booking quantity must be less than or equal to required quantity!", 'error');
-                    }else if(parseFloat(booking_qty) < parseFloat(data.booking_qty)){
-                        data.booking_qty = booking_qty;
-                        $.notify("Booking quantity must be less than or equal to actual required booking quantity!", 'error');
-                    }else{
-                        let total_value = (data.booking_price > 0 ? parseFloat(data.booking_price) : 0) * (data.booking_qty > 0 ? parseFloat(data.booking_qty) : 0);
-                        data.total_value = parseFloat(total_value).toFixed(4);
-                        console.log('2='+data.total_value);
-                    }
-                }
-                
-                this.zipperTotalOrderBookingQty(data,orderDeta,singleBom);
-            },
-            zipperTotalOrderBookingQty(data,orderDeta,singleBom)
-            {
-                let total_booking_qty = 0;
-                let total_order_booking_qty = 0;
-
-                Object.values(orderDeta.poSize).forEach((po) => {
-                        if(parseFloat(po.booking_qty) > 0)
-                        {
-                            total_order_booking_qty += parseFloat(po.booking_qty);
-                        }else{
-                            total_order_booking_qty += 0;
-                        }
-                });
-                if(total_order_booking_qty <= orderDeta.orderBom.precost_req_qty)
-                {
-                    orderDeta.orderBom.total_booking_qty = total_order_booking_qty > 0 ? total_order_booking_qty.toFixed(4) : 0;
-                    orderDeta.orderBom.booking_qty = orderDeta.orderBom.total_booking_qty;
-                    Object.values(singleBom.orderDetails).forEach((order) => {
-                        if(parseFloat(order.orderBom.total_booking_qty) > 0)
-                        {
-                            total_booking_qty += parseFloat(order.orderBom.total_booking_qty);
-                        }else{
-                            total_booking_qty += 0;
-                        }
-                    });
-                    
-                    singleBom.total_booking_qty = total_booking_qty > 0 ? parseFloat(total_booking_qty).toFixed(4)  :0;
-                    singleBom.booking_qty = singleBom.total_booking_qty;
-                    singleBom.precost_req_qty = singleBom.total_booking_qty;
-                }else{
-                    data.booking_qty = '';
-                    $.notify("Order booking quantity must be less than or equal order requierd quantity", 'error');
-                    data.total_value = '';
-                }
-                
-            },
+            }
         },
         mounted(){
             this.fields.shipment_date = this.attributes.date;
@@ -1183,5 +951,9 @@
         background: #f0f0f0;
         box-shadow: 0 0.5px 1px 0px rgba(0,0,0,0.2);
 
+    }
+    .has-float-label label, .has-float-label > span
+    {
+        z-index: 0 !important;
     }
 </style>

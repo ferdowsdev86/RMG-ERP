@@ -55001,6 +55001,9 @@ __webpack_require__.r(__webpack_exports__);
       } else if (this.fields.supplier_id === '') {
         flag = 1;
         message = 'Supplier fields is required';
+      } else if (this.fields.booking_supplier_id === '') {
+        flag = 1;
+        message = 'Booking Supplier fields is required';
       }
 
       if (flag === 0) {
@@ -55049,7 +55052,10 @@ __webpack_require__.r(__webpack_exports__);
           baseUrl = this.url + '/merch/selected-order-group-item-booking';
         }
 
-        axios.post(baseUrl, this.selectedItems).then(function (response) {
+        axios.post(baseUrl, {
+          booking_supplier_id: this.fields.booking_supplier_id,
+          items: this.selectedItems
+        }).then(function (response) {
           $('.app-loader').hide();
 
           if (_this3.fields.booking_category == 'Greige') {
@@ -55205,6 +55211,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     changeSupplier: function changeSupplier() {
       var supItem = this.attributes.supplier_items[this.fields.supplier_id];
+      this.fields.booking_supplier_id = this.fields.supplier_id;
 
       if (supItem !== undefined && supItem.includes('1')) {
         this.bookingCatFlag = true;
@@ -55229,50 +55236,6 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 //
 //
 //
@@ -55511,7 +55474,6 @@ __webpack_require__.r(__webpack_exports__);
     closeTexModal: function closeTexModal(t, s, orderDeta) {
       var _this3 = this;
 
-      t.brand = '';
       t.unit_consumption = '';
       t.req_qty = 0;
       t.total_value = 0;
@@ -283264,56 +283226,65 @@ var render = function () {
       _c("div", { staticClass: "panel" }, [
         _c("div", { staticClass: "panel-body" }, [
           _c("div", { staticClass: "row" }, [
-            _c("div", { staticClass: "col-sm-3 pr0" }, [
-              _c(
-                "div",
-                { staticClass: "form-group has-float-label has-required mb-0" },
-                [
-                  _c("v-select", {
-                    attrs: {
-                      options: _vm.attributes.unit,
-                      label: "hr_unit_name",
-                      reduce: function (hr_unit_name) {
-                        return hr_unit_name.hr_unit_id
-                      },
-                      placeholder: "Choose Unit...",
-                      id: "unit",
-                    },
-                    scopedSlots: _vm._u([
-                      {
-                        key: "option.hr_unit_id",
-                        fn: function (option) {
-                          return [
-                            _c(
-                              "div",
-                              {
-                                staticStyle: {
-                                  display: "flex",
-                                  "align-items": "baseline",
-                                },
-                              },
-                              [_c("p", [_vm._v(_vm._s(option.hr_unit_name))])]
-                            ),
-                          ]
+            _c(
+              "div",
+              {
+                staticClass: "pr0",
+                class: _vm.bookingCatFlag ? "col-sm-2" : "col-sm-3",
+              },
+              [
+                _c(
+                  "div",
+                  {
+                    staticClass: "form-group has-float-label has-required mb-0",
+                  },
+                  [
+                    _c("v-select", {
+                      attrs: {
+                        options: _vm.attributes.unit,
+                        label: "hr_unit_name",
+                        reduce: function (hr_unit_name) {
+                          return hr_unit_name.hr_unit_id
                         },
+                        placeholder: "Choose Unit...",
+                        id: "unit",
                       },
-                    ]),
-                    model: {
-                      value: _vm.fields.unit_id,
-                      callback: function ($$v) {
-                        _vm.$set(_vm.fields, "unit_id", $$v)
+                      scopedSlots: _vm._u([
+                        {
+                          key: "option.hr_unit_id",
+                          fn: function (option) {
+                            return [
+                              _c(
+                                "div",
+                                {
+                                  staticStyle: {
+                                    display: "flex",
+                                    "align-items": "baseline",
+                                  },
+                                },
+                                [_c("p", [_vm._v(_vm._s(option.hr_unit_name))])]
+                              ),
+                            ]
+                          },
+                        },
+                      ]),
+                      model: {
+                        value: _vm.fields.unit_id,
+                        callback: function ($$v) {
+                          _vm.$set(_vm.fields, "unit_id", $$v)
+                        },
+                        expression: "fields.unit_id",
                       },
-                      expression: "fields.unit_id",
-                    },
-                  }),
-                  _vm._v(" "),
-                  _c("label", { attrs: { for: "unit" } }, [_vm._v("Unit ")]),
-                ],
-                1
-              ),
-            ]),
+                    }),
+                    _vm._v(" "),
+                    _c("label", { attrs: { for: "unit" } }, [_vm._v("Unit ")]),
+                  ],
+                  1
+                ),
+              ]
+            ),
             _vm._v(" "),
-            _c("div", { staticClass: "col-sm-3 pr0" }, [
+            _c("div", { staticClass: "col-sm-2 pl-0" }, [
               _c(
                 "div",
                 { staticClass: "form-group has-float-label has-required mb-0" },
@@ -283362,7 +283333,7 @@ var render = function () {
               ),
             ]),
             _vm._v(" "),
-            _c("div", { staticClass: "col-sm-2 p-0" }, [
+            _c("div", { staticClass: "col-sm-2 pl-0" }, [
               _c(
                 "div",
                 { staticClass: "form-group has-float-label has-required mb-0" },
@@ -283418,6 +283389,67 @@ var render = function () {
               ),
             ]),
             _vm._v(" "),
+            _vm.fields.supplier_id
+              ? _c("div", { staticClass: "col-sm-2 p-0" }, [
+                  _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label has-required mb-0",
+                    },
+                    [
+                      _c("v-select", {
+                        attrs: {
+                          options: _vm.attributes.supplier,
+                          label: "sup_name",
+                          reduce: function (sup_name) {
+                            return sup_name.sup_id
+                          },
+                          placeholder: "Choose Supplier...",
+                          id: "supplier",
+                        },
+                        scopedSlots: _vm._u(
+                          [
+                            {
+                              key: "option.sup_id",
+                              fn: function (option) {
+                                return [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticStyle: {
+                                        display: "flex",
+                                        "align-items": "baseline",
+                                      },
+                                    },
+                                    [_c("p", [_vm._v(_vm._s(option.sup_name))])]
+                                  ),
+                                ]
+                              },
+                            },
+                          ],
+                          null,
+                          false,
+                          3636920923
+                        ),
+                        model: {
+                          value: _vm.fields.booking_supplier_id,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.fields, "booking_supplier_id", $$v)
+                          },
+                          expression: "fields.booking_supplier_id",
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "supplier" } }, [
+                        _vm._v("Booking Supplier "),
+                      ]),
+                    ],
+                    1
+                  ),
+                ])
+              : _vm._e(),
+            _vm._v(" "),
             _vm.bookingCatFlag
               ? _c("div", { staticClass: "col-sm-2 pr-0" }, [
                   _c(
@@ -283451,7 +283483,7 @@ var render = function () {
                 ])
               : _vm._e(),
             _vm._v(" "),
-            _c("div", { staticClass: "col-2" }, [
+            _c("div", { staticClass: "col-sm-2" }, [
               _c(
                 "button",
                 {
@@ -284033,9 +284065,7 @@ var render = function () {
                         "div",
                         { staticClass: "panel panel-info border-panel" },
                         [
-                          _c("div", { staticClass: "panel-heading" }, [
-                            _vm._v("Booking Details"),
-                          ]),
+                          _vm._m(6),
                           _vm._v(" "),
                           _c(
                             "div",
@@ -284062,9 +284092,7 @@ var render = function () {
                         "div",
                         { staticClass: "panel panel-info border-panel" },
                         [
-                          _c("div", { staticClass: "panel-heading" }, [
-                            _vm._v("Booking Details"),
-                          ]),
+                          _vm._m(7),
                           _vm._v(" "),
                           _c(
                             "div",
@@ -284148,7 +284176,7 @@ var render = function () {
                 },
               },
               [
-                _vm._m(6),
+                _vm._m(8),
                 _vm._v(" "),
                 _c("div", { staticClass: "content-area p-4" }, [
                   _c("h4", { staticClass: "font-weight-bold text-center" }, [
@@ -284168,7 +284196,7 @@ var render = function () {
                               attrs: { id: "itemList" },
                             },
                             [
-                              _vm._m(7),
+                              _vm._m(9),
                               _vm._v(" "),
                               _vm._l(
                                 _vm.singleBom.orderDetails,
@@ -284624,7 +284652,7 @@ var render = function () {
                                       ),
                                       _vm._v(" "),
                                       _c("tr", [
-                                        _vm._m(8, true),
+                                        _vm._m(10, true),
                                         _vm._v(" "),
                                         _c(
                                           "td",
@@ -285268,9 +285296,9 @@ var render = function () {
                                             [_vm._v("Description ")]
                                           ),
                                           _vm._v(" "),
-                                          _vm._m(9),
+                                          _vm._m(11),
                                           _vm._v(" "),
-                                          _vm._m(10),
+                                          _vm._m(12),
                                           _vm._v(" "),
                                           _c(
                                             "th",
@@ -285801,7 +285829,7 @@ var render = function () {
                                             ),
                                             _vm._v(" "),
                                             _c("tr", [
-                                              _vm._m(11, true),
+                                              _vm._m(13, true),
                                               _vm._v(" "),
                                               _c(
                                                 "td",
@@ -286159,6 +286187,24 @@ var staticRenderFns = [
       },
       [_c("i", { staticClass: "las la-times" }), _vm._v(" Cancel ")]
     )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "panel-heading" }, [
+      _vm._v("Order Booking For - "),
+      _c("b", [_vm._v("Thread")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "panel-heading" }, [
+      _vm._v("Order Booking For - "),
+      _c("b", [_vm._v("Zipper")]),
+    ])
   },
   function () {
     var _vm = this
@@ -287544,6 +287590,7 @@ var render = function () {
                               ? _c(
                                   "td",
                                   {
+                                    staticClass: "table-warning",
                                     staticStyle: {
                                       "vertical-align": "top !important",
                                       "padding-top": "15px",
@@ -287583,7 +287630,10 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "td",
-                              { staticStyle: { "padding-top": "15px" } },
+                              {
+                                staticClass: "table-warning",
+                                staticStyle: { "padding-top": "15px" },
+                              },
                               [
                                 _c("input", {
                                   directives: [

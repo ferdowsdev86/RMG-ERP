@@ -84,6 +84,7 @@ class OrderBookingController extends Controller
                 'mr_buyer_b_id' => $request->buyer_id,
                 'unit_id' => $request->unit_id,
                 'mr_supplier_sup_id' => $request->supplier_id,
+                'booking_supplier_id' => $request->booking_supplier_id,
                 'delivery_date' => $request->shipment_date,
                 'mr_team_id' => null,
                 'remarks' => $request->remarks,
@@ -376,13 +377,14 @@ class OrderBookingController extends Controller
     {
         $data['type'] = 'success';
         try {
-            $items = json_decode(json_encode($request->all()), FALSE);//Arman
+            
+            $selected_data = json_decode(json_encode($request->all()), FALSE);//Arman
             $bookItems = $this->selectedOrdItemBook($request);
             $data['value'] = $bookItems;
-            $data['shades'] = count($items) > 0 ? MrSupplierShade::select('id','shade_name')
-            ->where('supplier_id',collect($items)->first()->mr_supplier_sup_id)->get() : []; //Arman
-            $data['tapes'] = count($items) > 0 ? DB::table('mr_tape_color')->select('id','tape_color')
-            ->where('supplier_id',collect($items)->first()->mr_supplier_sup_id)->get() : []; //Arman
+            $data['shades'] = count($selected_data->items) > 0 ? MrSupplierShade::select('id','shade_name')
+            ->where('supplier_id',collect($selected_data->items)->first()->mr_supplier_sup_id)->get() : []; //Arman
+            $data['tapes'] = count($selected_data->items) > 0 ? DB::table('mr_tape_color')->select('id','tape_color')
+            ->where('supplier_id',collect($selected_data->items)->first()->mr_supplier_sup_id)->get() : []; //Arman
             $data['summary'] = [
                 'item' => collect($bookItems)->first(),
                 'item_key'=> array_key_first(collect($bookItems)->all()),
@@ -423,12 +425,13 @@ class OrderBookingController extends Controller
             ->groupBy('supplier_id', true);
         $size_measurements = DB::table('mr_size_measurements')->get();
    
-        
-        $itemDetails = json_decode(json_encode($request->all()), FALSE);
+        $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
+        $itemDetails = json_decode(json_encode($request->items), FALSE);
+
         $itemDetails = collect($itemDetails)->sortBy('category_name');
         // dd(collect($itemDetails)->groupBy('item_group', true));
         $data = collect($itemDetails)->groupBy('item_group', true)
-            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements){
+            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id){
                 $b = (object)[];
                 $x = array_values($s->toArray());
                 $b = clone $x[0];
@@ -446,7 +449,7 @@ class OrderBookingController extends Controller
                 
                 unset($b->item_group);
                 // $b->details = $s;
-                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b){
+                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id){
                     
                     $bd_data = (object)[];
                     $rowspan = 1;
@@ -481,13 +484,14 @@ class OrderBookingController extends Controller
                                     return $pza;
                                 });
                                 $bd_data->poSize = collect($poSizeData)->groupBy('size_name', true)
-                                ->map(function ($q, $k) use($bd,$size_measurements,$b){
+                                ->map(function ($q, $k) use($bd,$size_measurements,$b,$booking_supplier_id){
                                     $ps = (object)[];
                                     $pzs = array_values($q->toArray());
                                     $ps->size_name = $k;
                                     if(!$size_measurements->isEmpty())
                                     {
-                                        $measurement = $k ? collect($size_measurements)->where('supplier_id',$bd->mr_supplier_sup_id)->where('size',preg_split("/(\/|\?|=|X|x)/", $k)[0])->first() : '';
+                                        $supplier_id = $booking_supplier_id == $bd->mr_supplier_sup_id ? $bd->mr_supplier_sup_id : $booking_supplier_id;
+                                        $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/|\?|=|X|x)/", $k)[0])->first() : '';
                                         $ps->size_length = $measurement ? $measurement->measurement : '';
                                     }else{
                                         $ps->size_length = '';
@@ -522,7 +526,7 @@ class OrderBookingController extends Controller
                         }
                         $poSizeGroup = $bd_data->poSize;
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
-                            ->map(function ($cn, $ck)use($bd, $getTexCount, $poSizeGroup){
+                            ->map(function ($cn, $ck)use($bd, $getTexCount, $poSizeGroup,$booking_supplier_id){
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
                                 $cs->color_name = $ck;
@@ -539,14 +543,15 @@ class OrderBookingController extends Controller
                                 $cs->booking_qty = $cs->req_qty;
                                 $cs->booking_max_qty = $cs->req_qty;
                                 if($bd->item_name == 'Thread'){
+                                    $supplier_id = $booking_supplier_id == $bd->mr_supplier_sup_id ? $bd->mr_supplier_sup_id : $booking_supplier_id;
                                     $cs->shades[] = [
                                         'shade_id' => '',
-                                        'tex' => $getTexCount[$bd->mr_supplier_sup_id],
+                                        'tex' => $getTexCount[$supplier_id],
                                         'total_price' => 0,
                                         'total_booking_qty' => 0,
                                         'total_value' => 0,
                                     ];
-                                    $cs->texCount = $getTexCount[$bd->mr_supplier_sup_id];
+                                    $cs->texCount = $getTexCount[$supplier_id];
                                 }
                                 if($bd->item_name == 'Zipper'){
                                     $cs->tape_id = '';

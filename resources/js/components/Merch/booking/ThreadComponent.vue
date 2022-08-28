@@ -108,50 +108,6 @@
                                                                 </tbody>
                                                             </table>
                                                         </div>
-                                                        <!-- <div class="col-md-4">
-                                                            <div class="form-group has-float-label">
-                                                                 <v-select v-model="t.brand" :options="threadBrands" placeholder="Choose Brand..." id="item-thread-brand">
-                        
-                                                                </v-select> 
-                                                                <label :for="`brand-${sIndx+tIndx}`">Brand</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-2">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`length-${sIndx+tIndx}`" v-model="t.length" class="form-control text-right" readonly>
-                                                                <label :for="`length-${sIndx+tIndx}`">Length</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`unit_consumption-${sIndx+tIndx}`" :value="parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty)"  class="form-control text-right" readonly>
-                                                                <label :for="`unit_consumption-${sIndx+tIndx}`">Unit Consumption</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`unit_consumption-${sIndx+tIndx}`" v-model="t.unit_consumption" @input="unitConsumption(t,d.qty)" class="form-control text-right">
-                                                                <label :for="`unit_consumption-${sIndx+tIndx}`">Booking Consumption</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`price-${sIndx+tIndx}`" v-model="t.price" class="form-control text-right" readonly>
-                                                                <label :for="`price-${sIndx+tIndx}`">Price</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`req_qty-${sIndx+tIndx}`" v-model="t.req_qty" class="form-control text-right" readonly>
-                                                                <label :for="`req_qty-${sIndx+tIndx}`">Cone Quantity</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`total_value-${sIndx+tIndx}`" v-model="t.total_value" class="form-control text-right" readonly>
-                                                                <label :for="`total_value-${sIndx+tIndx}`">Total Value</label>
-                                                            </div>
-                                                        </div> -->
                                                         <div class="col-md-12">
                                                             <div class="form-group text-right">
                                                                 <button type="button" class="btn btn-sm btn-danger mr-3"  @click="closeTexModal(t,s,orderDeta)">Cancel</button>
@@ -285,7 +241,6 @@ export default {
         closeTexModal(t,s,orderDeta)
         {
             
-            t.brand = '';
             t.unit_consumption = '';
             t.req_qty = 0;
             t.total_value = 0;

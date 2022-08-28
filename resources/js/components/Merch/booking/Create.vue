@@ -135,10 +135,19 @@
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>
                                                 <td class="">
-                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                      <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
-                                                      <label class="custom-control-label" :for="'item-'+item.id"></label>
-                                                   </div>
+                                                    <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper'">
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
+                                                        </div>
+                                                    </template>
+                                                    <template>
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <label class="custom-control-label" :for="'item-'+item.id"></label>
+                                                        </div>
+                                                    </template>
+                                                    
                                                 </td>
                                             </tr>
                                             <tr v-if="orderList.length === 0" >
@@ -955,5 +964,8 @@
     .has-float-label label, .has-float-label > span
     {
         z-index: 0 !important;
+    }
+    .disable-color::after{
+        background-color: #c8c8c8;
     }
 </style>

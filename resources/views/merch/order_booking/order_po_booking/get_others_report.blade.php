@@ -38,7 +38,12 @@
                                 <td>{{ $booking->uom??'' }}</td>
                                 <td>{{ $details->unit_consumption??0 }}</td>
                                 <td>{{ $details->price??0 }}</td>
-                                <td>{{ $booking->assort_size??'' }}</td>
+                                <td>@if ($booking->greige_size != '')
+                                    {{$booking->greige_size}}
+                                    @else
+                                    {{ $booking->assort_size??'' }}
+                                    @endif
+                                </td>
                                 <td>@if ($color[$details->crl_id]->clr_addt_name != '')
                                     {{$color[$details->crl_id]->clr_addt_name??''}}
                                     @else

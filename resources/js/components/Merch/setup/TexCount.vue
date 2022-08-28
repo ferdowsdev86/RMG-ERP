@@ -113,7 +113,7 @@
                                                     </div>
 
                                                    <div class="col-12">
-                                                    <div class="form-group has-float-label"
+                                                    <div class="form-group has-float-label has-required"
                                                                         style="margin-bottom: 0px">
                                                                         <input type="number" class="form-control"
                                                                             id="price" v-model="fields.price"

@@ -23,4 +23,8 @@ Vue.component('ord-booking-create', require('./../components/Merch/booking/Creat
 
 Vue.component('tex-count', require('./../components/Merch/setup/TexCount.vue').default);
 Vue.component('supplier-shade', require('./../components/Merch/setup/SupplierShade.vue').default);
+Vue.component('size-measurement', require('./../components/Merch/setup/SizeMeasurement.vue').default);
+Vue.component('tape-color', require('./../components/Merch/setup/TapeColor.vue').default);
+
+
 

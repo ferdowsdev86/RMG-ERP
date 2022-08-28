@@ -11,8 +11,9 @@ use App\Models\Merch\ProductType;
 use App\Models\Merch\Reservation;
 use App\Models\Merch\Season;
 use App\Models\Merch\Style;
-use DB;
+use DB,Excel;
 use Illuminate\Http\Request;
+use App\Exports\Merch\ReservationReportExport;
 use Yajra\DataTables\DataTables;
 
 class ReservationController extends Controller
@@ -389,6 +390,7 @@ class ReservationController extends Controller
     {
         $data['type'] = 'error';
         try {
+            $input = $request->all();
             $unit = unit_by_id();
             $buyer = buyer_by_id();
             $productType = product_type_by_id();
@@ -414,11 +416,19 @@ class ReservationController extends Controller
             $totalResQty = collect($getRes)->sum('res_quantity')??0;
             $data['value'] = $getRes;
             $data['totalResQty'] = $totalResQty;
+            $urldata = http_build_query($input) . "\n";
+            $data['url_data'] = url("/merch/filter-wise-reservation?$urldata&excel=download");
             $data['type'] = 'success';
+            if ($request->excel == 'download') {
+                $filename = 'Reservation-Report.xlsx';
+                return Excel::download(new ReservationReportExport($data), $filename);
+            }
             return response()->json($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
             return response()->json($data);
         }
     }
+
+    
 }

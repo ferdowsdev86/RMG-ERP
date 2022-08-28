@@ -394,6 +394,7 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::get('item_edit_ajax/{mcat_id}', 'MaterialController@itemEditAjax');
 	Route::get('item_edit/{mcat_id}', 'MaterialController@itemEdit');
 	Route::post('item_update', 'MaterialController@itemUpdate');
+	Route::post("item_update-ajax", "MaterialController@updateAjax");
 	Route::get('item_delete/{mcat_id}', 'MaterialController@itemDelete');
 	Route::get('get_material_sub_cat_name_suggestion', 'MaterialController@getMaterialSubcategorySuggestion');
 
@@ -495,6 +496,14 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 
 	//Supplier Shade
 	Route::resource('supplier_shade', 'SupplierShadeController');
+
+	//Size Measurement
+	Route::resource('size_measurement', 'SizeMeasurementController');
+	Route::post('excel_data_upload', 'SizeMeasurementController@excelDataUpload');
+
+	//Tape color
+	Route::resource('tape_color', 'TapeColorController');
+	Route::post('tape_color/excel_data_upload', 'TapeColorController@excelDataUpload');
 
 });
 
@@ -687,8 +696,11 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::get('pi-wise-files/{id}', 'PIController@piFile');
 	Route::post('pi-wise-files-store', 'PIController@piFileStore');
 	Route::get('manual-pi', 'PIController@manual_pi');
-	Route::get('manual-pi-order-list', 'PIController@manual_pi_order_list');
-	Route::post('manual-pi-selected-item-info', 'PIController@selectedItemInfo');
+	Route::get('manual-pi-get-item', 'PIController@getItem');
+	Route::post('selected-manual-pi-item-booking', 'PIController@seletedItem');
+	Route::post('selected-manual-pi-group-item-booking', 'PIController@seletedGroupItem');
+	Route::post('manual-pi-booking', 'PIController@manual_pi_store');
+
 });
 
 //Costing History
@@ -709,6 +721,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('selected-order-item-booking', 'OrderBookingController@seletedItem');
 	Route::post('selected-order-group-item-booking', 'OrderBookingController@seletedGroupItem');
 	Route::post('order-greige-booking', 'OrderBookingController@greigeStore');
+	Route::post('order-fabric-booking', 'OrderBookingController@fabricStore');
 });
 
 

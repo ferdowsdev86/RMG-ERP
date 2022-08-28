@@ -108,6 +108,19 @@
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
+                                                        view(item.packing_no)
+                                                    "
+                                                    ><i
+                                                        class="ace-icon fa fa-eye bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >View</span
+                                                    >
+                                                </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="
                                                         edit(item.packing_no)
                                                     "
                                                     ><i
@@ -259,6 +272,13 @@
                     </v-card>
                 </v-dialog>
                 <!-- file upload modal -->
+                <!-- view -->
+                <ViweModal
+                    v-if="viewModal"
+                    :data="packingData"
+                    @hideModal="viewModal = false"
+                />
+                <!-- end view -->
                 <!-- edit -->
                 <EditModal
                     v-if="editModal"
@@ -272,15 +292,18 @@
 </template>
 
 <script>
+import ViweModal from "./view";
 import EditModal from "./edit";
 export default {
     name: "Packing_List",
     components: {
         EditModal,
+        ViweModal,
     },
     data() {
         return {
             editModal: false,
+            viewModal: false,
             packingData: {},
             dialog: false,
             dialog_title: "",
@@ -344,14 +367,14 @@ export default {
                 //     filterable: true,
                 //     divider: true,
                 // },
-                {
-                    text: "Po Qty",
-                    value: "po_qty",
-                    align: "center",
-                    // width: "25%",
-                    filterable: true,
-                    divider: true,
-                },
+                // {
+                //     text: "Po Qty",
+                //     value: "po_qty",
+                //     align: "center",
+                //     // width: "25%",
+                //     filterable: true,
+                //     divider: true,
+                // },
                 {
                     text: "Packing Qty",
                     value: "total_packing_qty",
@@ -497,6 +520,22 @@ export default {
                         if (response.data.type === "success") {
                             this.packingData = response.data;
                             self.editModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        view(packing_no) {
+            let self = this;
+            this.packingData = [];
+            try {
+                axios
+                    .get("/production/packing/view/" + packing_no)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.packingData = response.data;
+                            self.viewModal = true;
                         }
                     });
             } catch (e) {

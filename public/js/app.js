@@ -79083,19 +79083,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       if (this.inputField.unit) {
         this.inputField.challan_no = this.resultData.unit[this.inputField.unit].hr_unit_short_name;
         this.inputField.challan_no += this.resultData.challan_no;
-        var d = new Date(); // let year = d.getFullYear().toString().slice(-2);
-        // let month = d.getMonth() + 1;
-        // month = month.toString().length == 1 ? "0" + month : month;
-        // let day = d.getDate();
-        // day = day.toString().length == 1 ? "0" + day : day;
-        // this.inputField.challan_no +=
-        //     year +
-        //     month +
-        //     day +
-        //     Math.floor(Math.random() * 100000)
-        //         .toString()
-        //         .substring(0, 3);
-
+        var d = new Date();
         this.inputField.challan_date = d.toISOString().slice(0, 10);
       }
     },
@@ -79359,38 +79347,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Challan_List",
@@ -79400,77 +79356,100 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       createModal: false,
-      createData: {} // viewModal: false,
-      // dialog: false,
-      // dialog_title: "",
-      // filterPoNOInput: "",
-      // search: "",
-      // headers: [
-      //     {
-      //         text: "SL",
-      //         align: "center",
-      //         sortable: false,
-      //         value: "index",
-      //         // width: "7px",
-      //         divider: true,
-      //         class: "custom-header",
-      //     },
-      //     {
-      //         text: "Packing NO",
-      //         value: "packing_no",
-      //         align: "center",
-      //         // width: "20%",
-      //         filterable: true,
-      //         divider: true,
-      //     },
-      //     {
-      //         text: "Packing Qty",
-      //         value: "total_packing_qty",
-      //         align: "center",
-      //         width: "105px",
-      //         filterable: true,
-      //         divider: true,
-      //     },
-      //     {
-      //         text: "Actions",
-      //         value: "actions",
-      //         // width: "100px",
-      //         align: "center",
-      //         sortable: false,
-      //         divider: true,
-      //     },
-      // ],
-      // inputField: { files: null, selected_packing_no: null },
-      // files: [],
-      // tableData: [],
-
+      createData: {},
+      filterPoNOInput: "",
+      search: "",
+      headers: [{
+        text: "SL",
+        align: "center",
+        sortable: false,
+        value: "index",
+        // width: "7px",
+        divider: true,
+        "class": "custom-header"
+      }, {
+        text: "Challan NO",
+        value: "challan_no",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Unit",
+        value: "hr_unit_short_name",
+        align: "center",
+        // width: "105px",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Buyer",
+        value: "b_name",
+        align: "center",
+        // width: "105px",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Ship Mode",
+        value: "shipping_mode_name",
+        align: "center",
+        // width: "105px",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Challan Type",
+        value: "challan_type_name",
+        align: "center",
+        // width: "105px",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Destination",
+        value: "destination",
+        align: "center",
+        // width: "105px",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Actions",
+        value: "actions",
+        // width: "100px",
+        align: "center",
+        sortable: false,
+        divider: true
+      }],
+      tableData: []
     };
   },
   props: ["data"],
   mounted: function mounted() {},
-  created: function created() {// this.tableData = this.data;
+  created: function created() {
+    this.tableData = this.data;
   },
-  computed: {// filteredData() {
-    //     let conditions = [];
-    //     if (this.filterPoNOInput) {
-    //         conditions.push(this.filterPoNO);
-    //     }
-    //     if (conditions.length > 0) {
-    //         return this.tableData.filter((data) => {
-    //             return conditions.every((condition) => {
-    //                 return condition(data);
-    //             });
-    //         });
-    //     }
-    //     return this.tableData;
-    // },
+  computed: {
+    filteredData: function filteredData() {
+      var conditions = [];
+
+      if (this.filterPoNOInput) {
+        conditions.push(this.filterPoNO);
+      }
+
+      if (conditions.length > 0) {
+        return this.tableData.filter(function (data) {
+          return conditions.every(function (condition) {
+            return condition(data);
+          });
+        });
+      }
+
+      return this.tableData;
+    }
   },
   methods: {
-    // filterPoNO(item) {
-    //     return item.po_no
-    //         ?.toLowerCase()
-    //         .includes(this.filterPoNOInput.toLowerCase());
-    // },
+    filterPoNO: function filterPoNO(item) {
+      var _item$po_no;
+
+      return (_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(this.filterPoNOInput.toLowerCase());
+    },
     create: function create() {
       var _this = this;
 
@@ -346809,6 +346788,210 @@ var render = function () {
         _c(
           "v-app",
           [
+            _c(
+              "v-main",
+              [
+                _c(
+                  "v-row",
+                  [
+                    _c("v-col", [
+                      _c(
+                        "div",
+                        { staticClass: "panel-heading" },
+                        [
+                          _c(
+                            "v-card-title",
+                            { staticClass: "custom-header" },
+                            [
+                              _vm._v(
+                                "\n                                Challan List\n                                "
+                              ),
+                              _c("v-spacer"),
+                              _vm._v(" "),
+                              _c("v-text-field", {
+                                staticClass: "search-modify",
+                                attrs: {
+                                  "append-icon": "mdi-magnify",
+                                  label: "Search",
+                                  "single-line": "",
+                                  "hide-details": "",
+                                },
+                                model: {
+                                  value: _vm.search,
+                                  callback: function ($$v) {
+                                    _vm.search = $$v
+                                  },
+                                  expression: "search",
+                                },
+                              }),
+                            ],
+                            1
+                          ),
+                        ],
+                        1
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "div",
+                        { staticClass: "panel-body" },
+                        [
+                          _c("v-data-table", {
+                            staticClass: "elevation-2",
+                            attrs: {
+                              headers: _vm.headers,
+                              items: _vm.filteredData,
+                              "items-per-page": 5,
+                              search: _vm.search,
+                            },
+                            scopedSlots: _vm._u([
+                              {
+                                key: "item.index",
+                                fn: function (ref) {
+                                  var item = ref.item
+                                  return [
+                                    _vm._v(
+                                      "\n                                    " +
+                                        _vm._s(
+                                          _vm.tableData.indexOf(item) + 1
+                                        ) +
+                                        "\n                                "
+                                    ),
+                                  ]
+                                },
+                              },
+                              {
+                                key: "item.actions",
+                                fn: function (ref) {
+                                  var item = ref.item
+                                  return [
+                                    _c("div", { staticClass: "btn-group" }, [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass:
+                                            "action-btn dropdown-toggle",
+                                          attrs: {
+                                            type: "button",
+                                            "data-toggle": "dropdown",
+                                            "aria-haspopup": "true",
+                                            "aria-expanded": "false",
+                                            title: "Action",
+                                          },
+                                        },
+                                        [
+                                          _c("i", {
+                                            staticClass:
+                                              "las la-cog action-icon-group",
+                                          }),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c(
+                                        "div",
+                                        { staticClass: "dropdown-menu" },
+                                        [
+                                          _c(
+                                            "a",
+                                            {
+                                              staticClass:
+                                                "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                              attrs: { type: "button" },
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.view(
+                                                    item.packing_no
+                                                  )
+                                                },
+                                              },
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass:
+                                                  "ace-icon fa fa-eye bigger-120",
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "span",
+                                                { staticClass: "text-black" },
+                                                [_vm._v("View")]
+                                              ),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "a",
+                                            {
+                                              staticClass:
+                                                "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                              attrs: { type: "button" },
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.edit(
+                                                    item.packing_no
+                                                  )
+                                                },
+                                              },
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass:
+                                                  "ace-icon fa fa-pencil bigger-120",
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "span",
+                                                { staticClass: "text-black" },
+                                                [_vm._v("Edit")]
+                                              ),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "a",
+                                            {
+                                              staticClass:
+                                                "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                              on: {
+                                                click: function ($event) {
+                                                  _vm.deletePackingInfo(
+                                                    item.packing_no,
+                                                    _vm.tableData.indexOf(item)
+                                                  )
+                                                },
+                                              },
+                                            },
+                                            [
+                                              _c("i", {
+                                                staticClass:
+                                                  "fa fa-trash text-danger",
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "span",
+                                                { staticClass: "text-black" },
+                                                [_vm._v("Delete")]
+                                              ),
+                                            ]
+                                          ),
+                                        ]
+                                      ),
+                                    ]),
+                                  ]
+                                },
+                              },
+                            ]),
+                          }),
+                        ],
+                        1
+                      ),
+                    ]),
+                  ],
+                  1
+                ),
+              ],
+              1
+            ),
+            _vm._v(" "),
             _vm.createModal
               ? _c("CreateModal", {
                   attrs: { data: _vm.createData },

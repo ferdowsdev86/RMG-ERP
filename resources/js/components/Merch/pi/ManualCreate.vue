@@ -177,7 +177,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">PI Details</div>
                             <div class="panel-body">
-                                <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :ship_mode="attributes.ship_mode" :fields="fields" @submitForm="submitFormData" />
+                                <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :ship_mode="attributes.ship_mode" :fields="fields" :currencies="currencies" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -185,7 +185,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">PI Details</div>
                             <div class="panel-body">
-                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields"  :ship_mode="attributes.ship_mode" @submitForm="submitFormData" />
+                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields"  :ship_mode="attributes.ship_mode" :currencies="currencies" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -200,7 +200,7 @@
                                 <div class="panel panel-info border-panel">
                                     <div class="panel-body">
                                         <div class='row'>
-                                            <div class='col-xs-12 col-sm-3'>
+                                            <div class='col-xs-12 col-sm-2'>
                                                 <div class="form-group has-float-label has-required mb-0">
                                                     <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="fields.pi_no" required autocomplete="off">
                                                     <label for="pi-no">PI No.</label>
@@ -221,6 +221,13 @@
                                             </div>
                                             <div class='col-sm-2 pr0'>
                                                 <div class="form-group has-float-label has-required mb-0">
+                                                    <v-select v-model="fields.currency" :options="currencies" label="currency_name" :reduce="currency=>currency.id" placeholder="Choose Currency..." id="currency">
+                                                    </v-select>
+                                                    <label for="currency">Currency </label>
+                                                </div>
+                                            </div>
+                                            <div class='col-sm-2 pr0'>
+                                                <div class="form-group has-float-label has-required mb-0">
                                                     <v-select v-model="fields.ship_mode" :options="attributes.ship_mode" label="shipping_mode_name" :reduce="shipping_mode_name=>shipping_mode_name.id" placeholder="Choose shipping mode..." id="ship-mode">
                                                         <template slot="option.id" slot-scope="option">
                                                         <div style="display: flex; align-items: baseline">
@@ -232,7 +239,7 @@
                                                 </div>
                                             </div>
                                             
-                                            <div class='col-xs-12 col-sm-3 pl-0'>
+                                            <div class='col-xs-12 col-sm-2 pl-0'>
                                                 <div class="form-group has-float-label mb-0">
                                                     <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange">
                                                     <label for="pi-file">PI Upload</label>
@@ -349,6 +356,7 @@ export default {
                 remarks: '',
                 description: '',
                 booking_category: 'Assort',
+                currency:'1'
             },
             inputs: {
                 total_booking_qty: 0,
@@ -369,8 +377,8 @@ export default {
             editIndex:'',
             bookingGreigeFlag: false,
             bookingCatFlag: false,
-            attachments:''
-
+            attachments:'',
+            currencies:[]
         }
     },
 
@@ -643,6 +651,7 @@ export default {
     },
     mounted(){
         this.fields.pi_date = this.attributes.date;
+        this.currencies = this.attributes.currencies;
     }
 }
 </script>

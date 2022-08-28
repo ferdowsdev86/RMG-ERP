@@ -563,19 +563,6 @@ export default {
                 this.inputField.challan_no += this.resultData.challan_no;
 
                 const d = new Date();
-                // let year = d.getFullYear().toString().slice(-2);
-                // let month = d.getMonth() + 1;
-                // month = month.toString().length == 1 ? "0" + month : month;
-                // let day = d.getDate();
-                // day = day.toString().length == 1 ? "0" + day : day;
-
-                // this.inputField.challan_no +=
-                //     year +
-                //     month +
-                //     day +
-                //     Math.floor(Math.random() * 100000)
-                //         .toString()
-                //         .substring(0, 3);
                 this.inputField.challan_date = d.toISOString().slice(0, 10);
             }
         },

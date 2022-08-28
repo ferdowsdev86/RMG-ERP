@@ -7,12 +7,12 @@
                 </a>
             </div>
             <v-app>
-                <!-- <v-main>
+                <v-main>
                     <v-row>
                         <v-col>
                             <div class="panel-heading">
                                 <v-card-title class="custom-header">
-                                    Packing List
+                                    Challan List
                                     <v-spacer></v-spacer>
                                     <v-text-field
                                         class="search-modify"
@@ -36,7 +36,7 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
-                                    <template v-slot:header.po_no="{ header }">
+                                    <!-- <template v-slot:header.po_no="{ header }">
                                         {{ header.text }}
                                         <v-menu
                                             offset-y
@@ -87,7 +87,7 @@
                                                 >
                                             </div>
                                         </v-menu>
-                                    </template>
+                                    </template> -->
 
                                     <template v-slot:item.actions="{ item }">
                                         <div class="btn-group">
@@ -131,22 +131,6 @@
                                                     >
                                                 </a>
                                                 <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="
-                                                        uploadPackingFile(
-                                                            item.packing_no
-                                                        )
-                                                    "
-                                                    ><i
-                                                        class="ace-icon fa fa-upload bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Upload</span
-                                                    >
-                                                </a>
-
-                                                <a
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         deletePackingInfo(
@@ -170,29 +154,13 @@
                             </div>
                         </v-col>
                     </v-row>
-                </v-main> -->
+                </v-main>
                 <!-- Create -->
                 <CreateModal
                     v-if="createModal"
                     :data="createData"
                     @hideModal="createModal = false"
                 />
-                <!-- end Create -->
-
-                <!-- view -->
-                <!-- <ViweModal
-                    v-if="viewModal"
-                    :data="packingData"
-                    @hideModal="viewModal = false"
-                /> -->
-                <!-- end view -->
-                <!-- edit -->
-                <!-- <EditModal
-                    v-if="editModal"
-                    :data="packingData"
-                    @hideModal="editModal = false"
-                /> -->
-                <!-- end edit -->
             </v-app>
         </div>
     </div>
@@ -209,49 +177,77 @@ export default {
         return {
             createModal: false,
             createData: {},
-            // viewModal: false,
-            // dialog: false,
-            // dialog_title: "",
-            // filterPoNOInput: "",
-            // search: "",
-            // headers: [
-            //     {
-            //         text: "SL",
-            //         align: "center",
-            //         sortable: false,
-            //         value: "index",
-            //         // width: "7px",
-            //         divider: true,
-            //         class: "custom-header",
-            //     },
-            //     {
-            //         text: "Packing NO",
-            //         value: "packing_no",
-            //         align: "center",
-            //         // width: "20%",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Packing Qty",
-            //         value: "total_packing_qty",
-            //         align: "center",
-            //         width: "105px",
-            //         filterable: true,
-            //         divider: true,
-            //     },
-            //     {
-            //         text: "Actions",
-            //         value: "actions",
-            //         // width: "100px",
-            //         align: "center",
-            //         sortable: false,
-            //         divider: true,
-            //     },
-            // ],
-            // inputField: { files: null, selected_packing_no: null },
-            // files: [],
-            // tableData: [],
+
+            filterPoNOInput: "",
+            search: "",
+            headers: [
+                {
+                    text: "SL",
+                    align: "center",
+                    sortable: false,
+                    value: "index",
+                    // width: "7px",
+                    divider: true,
+                    class: "custom-header",
+                },
+                {
+                    text: "Challan NO",
+                    value: "challan_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Unit",
+                    value: "hr_unit_short_name",
+                    align: "center",
+                    // width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Buyer",
+                    value: "b_name",
+                    align: "center",
+                    // width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Ship Mode",
+                    value: "shipping_mode_name",
+                    align: "center",
+                    // width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Challan Type",
+                    value: "challan_type_name",
+                    align: "center",
+                    // width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Destination",
+                    value: "destination",
+                    align: "center",
+                    // width: "105px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Actions",
+                    value: "actions",
+                    // width: "100px",
+                    align: "center",
+                    sortable: false,
+                    divider: true,
+                },
+            ],
+            tableData: [],
         };
     },
 
@@ -259,30 +255,30 @@ export default {
 
     mounted() {},
     created() {
-        // this.tableData = this.data;
+        this.tableData = this.data;
     },
     computed: {
-        // filteredData() {
-        //     let conditions = [];
-        //     if (this.filterPoNOInput) {
-        //         conditions.push(this.filterPoNO);
-        //     }
-        //     if (conditions.length > 0) {
-        //         return this.tableData.filter((data) => {
-        //             return conditions.every((condition) => {
-        //                 return condition(data);
-        //             });
-        //         });
-        //     }
-        //     return this.tableData;
-        // },
+        filteredData() {
+            let conditions = [];
+            if (this.filterPoNOInput) {
+                conditions.push(this.filterPoNO);
+            }
+            if (conditions.length > 0) {
+                return this.tableData.filter((data) => {
+                    return conditions.every((condition) => {
+                        return condition(data);
+                    });
+                });
+            }
+            return this.tableData;
+        },
     },
     methods: {
-        // filterPoNO(item) {
-        //     return item.po_no
-        //         ?.toLowerCase()
-        //         .includes(this.filterPoNOInput.toLowerCase());
-        // },
+        filterPoNO(item) {
+            return item.po_no
+                ?.toLowerCase()
+                .includes(this.filterPoNOInput.toLowerCase());
+        },
         create() {
             axios.get("/production/challan/list/create").then((response) => {
                 if (response.data.type === "success") {

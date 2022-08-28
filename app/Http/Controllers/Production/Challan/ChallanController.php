@@ -15,7 +15,26 @@ class ChallanController extends Controller
      */
     public function index()
     {
-        return view('production.challan.list');
+        $pr_challan_master = DB::table('mbm_production.pr_challan_master')->orderBy('id','DESC')->get();
+        $unit = unit_by_id();
+        $buyer = buyer_by_id();
+        $ship_mode = DB::table('mbmcomm.setup_shipping_mode')->get();
+
+        collect($pr_challan_master)->map(function ($q, $k) use ($unit, $buyer, $ship_mode) {
+            $q->hr_unit_short_name = $unit[$q->unit_id]['hr_unit_short_name']??null;
+            $q->b_name= $buyer[$q->mr_buyer_b_id]->b_name??null;
+            $q->shipping_mode_name = $ship_mode->where('id',$q->ship_mode_id)->first()->shipping_mode_name??null;
+            $q->challan_type_name = null;
+            if($q->challan_type=="0"){
+                $q->challan_type_name = 'Export';
+            }elseif($q->challan_type=="1"){
+                $q->challan_type_name = 'General';
+            }
+            return $q;
+        });
+        // dd($pr_challan_master);
+        $data = $pr_challan_master;
+        return view('production.challan.list', compact('data'));
     }
 
     /**
@@ -31,7 +50,7 @@ class ChallanController extends Controller
             $day = date("d");
             $new_chalan_no = $year.$month.$day.'001';
 
-            $previous_challan_no =DB::table('mbm_production.pr_challan_master')->latest('id')->first()->challan_no??null;
+            $previous_challan_no = DB::table('mbm_production.pr_challan_master')->latest('id')->first()->challan_no??null;
             if($previous_challan_no){
                 $generate_chalan_no = substr($previous_challan_no, -9);
                 if((substr($generate_chalan_no,0,2)==$year)&&(substr($generate_chalan_no,2,2)==$month)&&(substr($generate_chalan_no,4,2)==$day)){

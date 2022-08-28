@@ -55026,9 +55026,8 @@ __webpack_require__.r(__webpack_exports__);
             _this3.bookingGreigeFlag = true;
           } else {
             _this3.bookingGreigeFlag = false;
-          }
+          } // console.log(response.data)
 
-          console.log(response.data);
 
           if (response.data.type === 'success') {
             _this3.dataLoading = true;

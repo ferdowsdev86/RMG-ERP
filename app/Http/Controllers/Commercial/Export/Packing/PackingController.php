@@ -494,27 +494,6 @@ class PackingController extends Controller
     }
     public function list()
     {
-        //  $data = DB::table('mr_purchase_order AS a')
-        // ->join('mbm_production.pr_po_packing AS b', 'a.po_id', 'b.po_id')
-        // ->leftJoin('mr_order_entry AS c', 'a.mr_order_entry_order_id', 'c.order_id')
-        // ->leftJoin('mr_style AS d', 'c.mr_style_stl_id', 'd.stl_id')
-        // ->groupBy('b.packing_no')
-        // ->orderBy('b.packing_no','desc')
-        // ->select([
-        //     'a.*',
-        //     'b.packing_no',
-        //     DB::raw('sum(a.po_qty) as po_qty'),
-        //     DB::raw('sum(b.packing_qty) as total_packing_qty'),
-        //     'c.order_code',
-        //     'd.stl_no'
-        // ])->get();
-        // $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-        // $getCountry = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
-        // collect($data)->map(function ($q, $k) use ( $getColor, $getCountry) {
-        //     $q->po_delivery_country_name =$getCountry[$q->po_delivery_country]??null;
-        //     $q->color = $getColor[$q->clr_id]??null;
-        //     return $q;
-        // });
         $data = DB::table('mbm_production.pr_po_packing')->groupBy('packing_no')->select([
             'packing_no',
             DB::raw('sum(packing_qty) as total_packing_qty'),

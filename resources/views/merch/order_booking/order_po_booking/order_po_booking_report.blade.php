@@ -114,29 +114,7 @@
     .terms_conditions{
         font-size: 14px;
     }
-    @media print {
-
-
-                /*div1 */
-
-                div,p,td,span,strong,th,b{line-height: 120%;padding: 0;margin: 0;font-size: 13px !important;color: black !important;}
-                h1,h2,h3,h4,h5,h6{color: black !important;}
-                p{padding: 0;margin: 0;}
-                @import url(https://fonts.googleapis.com/css?family=Poppins:200,200i,300,400,500,600,700,800,900&amp;display=swap);
-                body {font-family: Poppins,sans-serif;}
-                .table{width: 100%;}a{text-decoration: none !important;}
-                .table-bordered {border-collapse: collapse;}
-                .table-bordered th,.table-bordered td {border: 1px solid #777 !important;padding:5px;}
-                .no-border td, .no-border th{border:0 !important;vertical-align: top;}
-                .print-padding-fix{
-                    padding-left: 10px;
-                    width: 18%;
-
-                }
-                .breadcrumbs,footer{
-                    display: none;
-                }
-            }
+    
 
 
 
@@ -181,15 +159,15 @@
                         <div class="row">
                             <div class="col-sm-12 text-center page-header" style="margin-bottom: 15px;position: relative;">
                                 <div style="position: absolute;top:25px;left:15px;">
-                                    <img src="{{ asset($bookingDetails[0]->hr_unit_logo) }}" alt="{{ $bookingDetails[0]->hr_unit_name }}" style="max-height:70px;" />
+                                    <img src="{{ asset($bookingMaster[0]->hr_unit_logo) }}" alt="{{ $bookingMaster[0]->hr_unit_name }}" style="max-height:70px;" />
                                 </div>
                                 <table class="table table-borderless">
                                     <tr>
-                                        <td style="text-align:center;"><h3 style="margin:0;text-align:center;font-weight:600">{{ $bookingDetails[0]->hr_unit_name??'' }}</h3></td></tr>
+                                        <td style="text-align:center;"><h3 style="margin:0;text-align:center;font-weight:600">{{ $bookingMaster[0]->hr_unit_name??'' }}</h3></td></tr>
                                     <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600">
-                                        {{ $bookingDetails[0]->hr_unit_address??'' }} </h6></tr>
+                                        {{ $bookingMaster[0]->hr_unit_address??'' }} </h6></tr>
                                     <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600"> Email:
-                                        support@mbmdhaka.com.com ; Tel : {{ $bookingDetails[0]->hr_unit_telephone??'' }}
+                                        support@mbmdhaka.com.com ; Tel : {{ $bookingMaster[0]->hr_unit_telephone??'' }}
                                     </h6></td></tr>
                                 </table>
 
@@ -202,128 +180,45 @@
                                 <table class="table table-bordered" style="width:100%;">
                                     <tr>
                                         <td><b>To:</b></td>
-                                        <td>{{ $bookingDetails[0]->sup_name??'' }}</td>
-                                        <td><b>Date:</b></td>
+                                        <td>{{ $bookingMaster[0]->sup_name??'' }}</td>
+                                        <td><b>Booking Date:</b></td>
                                         <td>{{ date('d-M-y') }}</td>
                                     </tr>
                                     <tr>
                                         <td><b>Attn:</b></td>
-                                        <td>{{ $bookingDetails[0]->scp_details??'' }}</td>
-                                        <td><b>Ref No:</b></td>
-                                        <td>{{ $bookingDetails[0]->mr_booking_id??'' }}</td>
+                                        <td>{{ $bookingMaster[0]->scp_details??'' }}</td>
+                                        <td><b>Ex-Mil Date:</b></td>
+                                        <td>{{ date('d-M-y',strtotime($bookingMaster[0]->delivery_date??'')) }}</td>
+                                        
+                                        
                                     </tr>
                                     <tr>
                                         <td><b>From:</b></td>
                                         <td>{{ ucfirst($userName) }}</td>
-                                        <td><b>Buyer:</b></td>
-                                        <td>{{ $bookingDetails[0]->b_name??'' }}</td>
+                                        <td><b>Ref No:</b></td>
+                                        <td>{{ $bookingMaster[0]->mr_booking_id??'' }}</td>
+                                        
                                     </tr>
                                     <tr>
                                         <td><b>Wash:</b></td>
                                         <td>{{ $styleWash }}</td>
-                                        <td></td>
-                                        <td></td>
+                                        <td><b>Buyer:</b></td>
+                                        <td>{{ $bookingMaster[0]->b_name??'' }}</td>
+                                        
                                     </tr>
                                 </table>
                             </div>
                         </div>
 
                         <br>
-                        <div class="row fs-10">
-                            <div class="col-sm-12">
-                                <table class="table table-bordered" border="1">
-                                    <tr class="text-center">
-                                        <th width="10" style="font-weight: bold; ">SL</th>
-                                        <th width="100" style="font-weight: bold; ">Order No</th>
-                                        <th width="100" style="font-weight: bold; ">Item</th>
-                                        <th width="150" style="font-weight: bold; ">Style Ref</th>
-                                        <th width="100" style=" font-weight: bold;">Description</th>
-                                        <th>Construction</th>
-                                        <th>UOM</th>
-                                        <th>Cuttable Width</th>
-                                        <th style="text-align: center;">GMT Color Code</th>
-                                        <th style=" text-align: center;">Booking qty<br> (in
-                                            {{ $bookingDetails[0]->uom??'' }})</th>
-                                        {{-- <th style="text-align: center;">Order Qty</th> --}}
-                                        {{-- <th  style="width: 75px; text-align: center;">Price/Unit<br> (in {{ $currency??'' }})
-                                        </th>
-                                        <th style="width: 75px; text-align: center;">Total Price<br> (in
-                                            {{ $currency??'' }})</th> --}}
-                                        <th style="text-align: center;">Trade Term</th>
-                                        {{-- <th  style="width: 75px; text-align: center;">Remarks</th> --}}
-                                    </tr>
-                                    @php
-                                    $i =1;
-                                    @endphp
-                                    @foreach ($bookingDetails as $booking )
-                                        @if(count($getDetails) > 0)
-                                        @php $j =1; @endphp
-                                        @foreach($getDetails as $details)
-                                        <tr class="text-center">
-                                            <td>{{ $j++ }}</td>
-                                            @php
-                                                // dd($booking);
-                                            @endphp
-                                            <td>{{ $booking->order_code??'' }}</td>
-                                            <td>{{ $booking->item_name??'' }}</td>
-                                            <td>{{ $booking->stl_no??'' }}</td>
-                                            <td>{{ $booking->stl_description??'' }}</td>
-                                            <td>{{ $booking->construction??'' }}</td>
-                                            <td>{{ $booking->uom??'' }}</td>
-                                            <td>
-                                                @if($details->tex_id != '')
-                                                {{ $getTex[$details->tex_id]->tex_name??'' }} - 
-                                                {{ $getTex[$details->tex_id]->length??'' }}
-                                                @else
-                                                {{ $size[$details->size_id]->mr_product_pallete_name??'' }}
-                                                @endif
-                                            </td>
-                                            <td>{{ $color[$details->crl_id]->clr_name??'' }}</td>
-                                            <td>{{ $details->qty??0 }}</td>
-                                            {{-- <td>{{ $booking->order_qty??'' }}</td> --}}
-                                            {{-- <td>{{ $booking->booking_unit_price??'' }}</td>
-                                            <td>{{ $booking->booking_value??'' }}</td> --}}
-                                            <td>{{ $booking->bom_term??'' }}</td>
-                                            {{-- <td>Remarks</td> --}}
-                                        </tr>
-                                        @endforeach
-                                        @else
-                                        <tr class="text-center">
-                                            <td>{{ $i++ }}</td>
-                                            @php
-                                                // dd($booking);
-                                            @endphp
-                                            <td>{{ $booking->order_code??'' }}</td>
-                                            <td>{{ $booking->item_name??'' }}</td>
-                                            <td>{{ $booking->stl_no??'' }}</td>
-                                            <td>{{ $booking->stl_description??'' }}</td>
-                                            <td>{{ $booking->construction??'' }}</td>
-                                            <td>{{ $booking->uom??'' }}</td>
-                                            <td>{{ $booking->tex_count??'' }}-<br>{{ $booking->size??'' }}</td>
-                                            <td>{{ $booking->clr_name??'' }}</td>
-                                            <td>{{ $booking->booking_qty??'' }}</td>
-                                            {{-- <td>{{ $booking->order_qty??'' }}</td> --}}
-                                            {{-- <td>{{ $booking->booking_unit_price??'' }}</td>
-                                            <td>{{ $booking->booking_value??'' }}</td> --}}
-                                            <td>{{ $booking->bom_term??'' }}</td>
-                                            {{-- <td>Remarks</td> --}}
-                                        </tr>
-                                        @endif
-                                    @endforeach
-
-                                    <tr class="font-bold text-center">
-                                        <td colspan="9" class="text-right">Total</td>
-                                        <td>{{ $totalBooking }}</td>
-                                        <td></td>
-                                        {{-- <td style="border: 2px solid #fff6a1;">{{ $cuSymbol.' '.round($totalPrice, 2) }}
-                                        </td> --}}
-                                        {{-- <td colspan="2" style="border: 2px solid #fff6a1;"></td> --}}
-                                    </tr>
-
-                                </table>
-                            </div>
-                        </div>
+                        {!! $reportDetails !!}
                         <br>
+                        @if ($bookingMaster[0]->remarks != '')
+                        <div class="row fs-10 ">
+                            <h5 class="p-3">{{$bookingMaster[0]->remarks}}</h5>
+                        </div>
+                        @endif
+                        
                         <div class="row fs-10 terms_conditions">
                             @if (!empty($bookingTerms))
                                 <div class="col-sm-12 pl-custom px-3">
@@ -334,58 +229,15 @@
                                 <table>
                                     <tr>
                                         <td class="font-style-red" style="font-size: 14px !important;">
-                                            No booking terms added for supplier
-                                            {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse
-                                            setup->Booking Terms.
+                                            No terms & conditions added for supplier
+                                            {{ strtoupper($bookingMaster[0]->sup_name)??'' }}. To add booking terms; browse
+                                            setup->Supplier.
                                         </td>
                                     </tr>
                                 </table>
                             </div>
                             @endif
-                            {{-- @if(count($bookingTerms) >0)
-                            <div class="col-sm-12 pl-custom">
-                                @php
-                                $i=2;
-                                @endphp
-                                <table class="table table-borderless">
-                                    <tbody>
-                                        <tr>
-                                            <td class="font-bold" style="font-weight:bold;" width="5%">1.</td>
-                                            <td class="font-bold" style="font-weight:bold;">Delivery Date</td>
-                                            <td class="font-bold" style="font-weight:bold;">&nbsp;:&nbsp;&nbsp;{{ $bookingDetails[0]->delivery_date }}</td>
-                                        </tr>
-                                        @foreach ($bookingTerms as $term )
-                                        <tr>
-                                            <td class="font-bold" style="font-weight:bold;">{{ $i++ }}.</td>
-                                            <td class="font-bold print-padding-fix pl-custom1" style="font-weight:bold;">{{ $term->term_title }}</td>
-                                            <td @if ($term->status == 2)
-                                                class="font-style-red"
-                                                @elseif($term->status == 1)
-                                                class="font-style-bold"
-                                                @else
-                                                class="font-style-regular"
-                                                @endif style="@if($term->status == 2) {{ 'text-color:red;' }} @elseif($term->status == 1) {{ 'font-weight:bold;' }} @else {{ 'font-weight:normal;' }} @endif text-align:justify;">&nbsp;:&nbsp;&nbsp;{{$term->term_details }}.</td>
-                                        </tr>
-                                        @endforeach
-                                    </tbody>
-
-                                </table>
-
-
-                            </div>
-                            @else
-                            <div class="col-sm-12">
-                                <table>
-                                    <tr>
-                                        <td class="font-style-red" style="font-size: 14px !important;">
-                                            No boking terms added for supplier
-                                            {{ strtoupper($bookingDetails[0]->sup_name)??'' }}. To add booking terms; browse
-                                            setup->Booking Terms.
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                            @endif --}}
+                            
                         </div>
                         <br>
                         <div class="row fs-10">

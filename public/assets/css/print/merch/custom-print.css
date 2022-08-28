@@ -6,7 +6,16 @@
     .terms_conditions h5,
     .terms_conditions h6
     {font-weight: bold !important;}
-    p,td,span{
+    p,span{
         font-size: 12pt !important;
+        padding: 0 !important;
     }
+    th{
+        font-size: 9.5pt !important;
+    }
+    td{
+        font-size: 10.4pt !important;
+    }
+    .pagebreak{page-break-after: always;} 
 }
+    

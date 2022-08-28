@@ -106,13 +106,19 @@
                                             ></i
                                         ></a>
                                         <a
+
                                             type="button"
-                                            class="btn btn-xs btn-info text-white"
-                                            :href="`view/${item.id}`"
+                                            class="btn btn-xs btn-warning text-white"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title="Shipping Guarantee Latter"
+                                             @click="viewShippingGuarantee(item)"
                                             ><i
-                                                class="ace-icon fa fa-eye bigger-120"
+                                                class="ace-icon fa fa-file bigger-120"
                                             ></i
                                         ></a>
+                                        
+                                       
                                     </template>
                                 </v-data-table>
                             </div>
@@ -121,16 +127,23 @@
                 </v-main>
             </v-app>
         </div>
+        <ShippingGuaranteeModal v-if="ShippingGuaranteeModal" :item="viewShippingGuaranteeData" @hideModal="ShippingGuaranteeModal = false"  />
     </div>
 </template>
 
 <script>
+import ShippingGuaranteeModal from './ShippingGuaranteeModal';
 export default {
     name: "Consignment_Data_List",
+    components:{
+        ShippingGuaranteeModal
+    },
     data() {
         return {
             filterIlcNbrInput: "",
             search: "",
+            ShippingGuaranteeModal:false,
+            viewShippingGuaranteeData:[],
             headers: [
                 {
                     text: "SL",
@@ -265,6 +278,21 @@ export default {
             return item.lc_number
                 ?.toLowerCase()
                 .includes(this.filterIlcNbrInput.toLowerCase());
+        },
+        viewShippingGuarantee(data)
+        {
+            this.viewShippingGuaranteeData = [];
+            try{
+                axios.get('/commercial/import/local_chalan/sg-letter/'+data.id)
+                .then(response => {
+                        if(response.data.status === true){
+                            this.viewShippingGuaranteeData = response.data.data;
+                            this.ShippingGuaranteeModal = true;
+                        }
+                    })
+            } catch (e){
+                console.log(e)
+            }
         },
     },
 };

@@ -40,6 +40,19 @@
                                 <label for="supplier">Supplier </label>
                             </div>
                         </div>
+                        <!-- <div class='col-sm-2 p-0'>
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="fields.booking_supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" >
+                                    <template slot="option.sup_id" slot-scope="option">
+                                      <div style="display: flex; align-items: baseline">
+                                        <p>{{ option.sup_name }}</p>
+                                      </div>
+                                    </template>
+                                </v-select>
+                                <label for="supplier">Booking Supplier </label>
+                            </div>
+                        </div> -->
+
                         <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_category" :options="getBookingCategory" placeholder="Choose Booking category..." id="booking-category">
@@ -101,13 +114,14 @@
                                                 <th class="vertical-align">Supplier</th>
                                                 <th class="vertical-align">Article</th>
                                                 <!-- <th class="vertical-align">Color</th> -->
+                                                <th class="vertical-align">Depends On</th>
                                                 <th class="vertical-align">Unit Consumption</th>
                                                 <th class="vertical-align">UOM</th>
-                                                <!-- <th class="vertical-align">Size</th> -->
+                                                
                                                 <!-- <th class="vertical-align">Currency</th> -->
                                                 <th class="vertical-align">Unit Price</th>
                                                 <th class="vertical-align">Required Qty</th>
-                                                <th> &nbsp; </th>
+                                                <th  style="width: 50px;"> &nbsp; </th>
                                             </tr>
                                         </thead>
                                         
@@ -124,6 +138,12 @@
                                                 </td>
                                                 <td> {{ item.supplier_name }} </td>
                                                 <td> {{ item.article_name }}</td>
+                                                <td class="text-center">
+                                                    <span v-if="parseInt(item.depends_on) === 0">None</span>
+                                                     <span v-if="parseInt(item.depends_on) === 1">Color</span>
+                                                     <span v-if="parseInt(item.depends_on) === 2">Size</span>
+                                                     <span v-if="parseInt(item.depends_on) === 3">Color & Size</span>
+                                                </td>
                                                 <!-- <td> {{ item.color_name }}</td> -->
                                                 <td> {{ item.unit_consumption }}</td>
                                                 <td> {{ item.uom }}</td>
@@ -134,11 +154,20 @@
                                                 <!-- <td> {{ item.currency }}</td> -->
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>
-                                                <td class="">
-                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                      <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
-                                                      <label class="custom-control-label" :for="'item-'+item.id"></label>
-                                                   </div>
+                                                <td class="text-center">
+                                                    <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper'">
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
+                                                        </div>
+                                                    </template>
+                                                    <template v-else>
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <label class="custom-control-label" :for="'item-'+item.id"></label>
+                                                        </div>
+                                                    </template>
+                                                    
                                                 </td>
                                             </tr>
                                             <tr v-if="orderList.length === 0" >
@@ -188,10 +217,10 @@
                             </div>
                         </div>
                     </div>
-                    <div v-else-if="summary.mr_material_category_mcat_id === '1'">
-                        <bookingDetails :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
-                    </div>
                     <div v-else>
+                        <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
+                    </div>
+                    <!-- <div v-else>
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Booking Details</div>
                             <div class="panel-body">
@@ -272,7 +301,7 @@
                                 </div> 
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     
                 </div>
             </div>
@@ -613,6 +642,7 @@
                     unit_id: '',
                     buyer_id: '',
                     supplier_id: '',
+                    booking_supplier_id: '',
                     shipment_date: '',
                     remarks: '',
                     description: '',
@@ -634,6 +664,7 @@
                 shades:[], 
                 tapes:[], 
                 editIndex:'',
+
                 bookingGreigeFlag: false,
                 bookingCatFlag: false
 
@@ -735,8 +766,9 @@
                         }else{
                             this.bookingGreigeFlag = false;
                         }
-                        console.log(response.data)
+                        // console.log(response.data)
                         if(response.data.type === 'success'){
+                            this.dataLoading = true;
                             this.getdata = response.data.value;
                             if(this.fields.booking_category == 'Greige'){
                                 this.summary = response.data.summary;
@@ -955,5 +987,8 @@
     .has-float-label label, .has-float-label > span
     {
         z-index: 0 !important;
+    }
+    .disable-color::after{
+        background-color: #c8c8c8;
     }
 </style>

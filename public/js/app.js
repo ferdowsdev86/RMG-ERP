@@ -36262,6 +36262,17 @@ __webpack_require__.r(__webpack_exports__);
 
         _this.createModal = true;
       });
+    },
+    deleteChallan: function deleteChallan(challan_id, index) {
+      var _this2 = this;
+
+      if (confirm("are you sure?")) axios["delete"]("/production/challan/list/" + challan_id).then(function (resp) {
+        $.notify("SuccessFully Challan delete", "success");
+
+        _this2.tableData.splice(index, 1);
+      })["catch"](function (error) {
+        console.log(error);
+      });
     }
   }
 });
@@ -126691,7 +126702,7 @@ var render = function render() {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           on: {
             click: function click($event) {
-              _vm.deletePackingInfo(item.packing_no, _vm.tableData.indexOf(item));
+              _vm.deleteChallan(item.id, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {

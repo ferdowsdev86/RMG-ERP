@@ -184,6 +184,36 @@ if(!function_exists('material_color_by_id')){
     }
 }
 
+if(!function_exists('tape_color_by_id')){
+    function tape_color_by_id()
+    {
+       return  Cache::remember('tape_color_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_tape_color')->get()->keyBy('id')->toArray();
+        });      
+
+    }
+}
+
+if(!function_exists('thread_tex_by_id')){
+    function thread_tex_by_id()
+    {
+       return  Cache::remember('thread_tex_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_tex_count')->get()->keyBy('id')->toArray();
+        });      
+
+    }
+}
+
+if(!function_exists('thread_shade_by_id')){
+    function thread_shade_by_id()
+    {
+       return  Cache::remember('thread_shade_by_id', Carbon::now()->addHour(12), function () {
+            return DB::table('mr_supplier_shades')->get()->keyBy('id')->toArray();
+        });      
+
+    }
+}
+
 if(!function_exists('special_machine_by_id')){
     function special_machine_by_id()
     {

@@ -58,7 +58,9 @@
                             </div>
                         </div>
                     </div>
-                    <div v-else>Fuad</div>
+                    <div v-else>
+                        <div v-html="data.value"></div>
+                    </div>
                 </div>
             </div>
         </div>

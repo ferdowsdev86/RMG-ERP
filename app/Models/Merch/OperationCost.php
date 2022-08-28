@@ -4,13 +4,19 @@ namespace App\Models\Merch;
 
 use Illuminate\Database\Eloquent\Model;
 use DB;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class OperationCost extends Model
 {
+    use LogsActivity;
     protected $table= 'mr_style_operation_n_cost';
     protected $primaryKey = 'style_op_id';
     protected $fillable = ['mr_style_stl_id', 'mr_operation_opr_id', 'opr_type', 'uom', 'unit_price'];
     public $timestamps= false;
+
+    protected static $logAttributes = ['mr_style_stl_id', 'mr_operation_opr_id', 'opr_type', 'uom','unit_price'];
+    protected static $logName = 'Style_operation';
+    protected static $logOnlyDirty = true;
 
     public static function getStyleIdWiseOperationCostName($stlId)
     {

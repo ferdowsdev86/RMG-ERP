@@ -1069,7 +1069,7 @@ class StyleController extends Controller
                 <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\"><i class=\"las la-cog action-icon-group\"></i></a>";
                 $return .= "<div class=\"dropdown-menu text-center\">";
                 if (isset($styleOrder[$data->stl_id])) {
-                    if (auth()->user()->hasRole('Super Admin')) {
+                    if (auth()->user()->hasRole('Super Admin') || auth()->user()->can('Edit Style')) {
                         $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                     }
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
@@ -1666,19 +1666,40 @@ class StyleController extends Controller
 
             // Update Style Operation
             if (is_array($request->opr_id) && sizeof($request->opr_id) > 0) {
+
+                $operation = OperationCost::where('mr_style_stl_id', $request->style_id)->get()->keyBy('style_op_id');
+                $operation_id = collect($operation)->pluck('mr_operation_opr_id','style_op_id')->toArray();
+                $added_operation = array_diff($request->opr_id,$operation_id);
+                $deleted_operation = array_diff($operation_id,$request->opr_id);
+                $operationList = operation_by_id();
+                // dd($operationList[$operation[$k]->mr_operation_opr_id]->opr_name);
+                // dd($operation,$added_operation,$deleted_operation,$request->opr_id,$operation_id);
                 // delete previous operations then insert new
-                OperationCost::where('mr_style_stl_id', $request->style_id)->delete();
-                foreach ($request->opr_id as $k => $opr) {
-                    if (!empty($opr)) {
-                        OperationCost::insert([
-                            "mr_style_stl_id" => $request->style_id,
-                            "mr_operation_opr_id" => $opr,
-                            "opr_type" => $request->opr_type[$k],
-                        ]);
+                // OperationCost::where('mr_style_stl_id', $request->style_id)->delete();
+                if (!empty($deleted_operation)) {
+                    foreach ($deleted_operation as $k => $style_op_id) {
+                        if($operation[$k]->unit_price != null){
+                            toastr()->error($operationList[$operation[$k]->mr_operation_opr_id]->opr_name.'cost is not empty to remove them contact with IT');
+                            DB::rollback();
+                            return redirect()->back();
+                        }else{
+                            OperationCost::where('style_op_id', $k)->delete();
+                        }
+                        
                     }
                 }
-            } else {
-                OperationCost::where('mr_style_stl_id', $request->style_id)->delete();
+                if (!empty($added_operation)) {
+                    foreach ($added_operation as $k => $opr) {
+                        if (!empty($opr)) {
+                            OperationCost::insert([
+                                "mr_style_stl_id" => $request->style_id,
+                                "mr_operation_opr_id" => $opr,
+                                "opr_type" => $request->opr_type[$k],
+                            ]);
+                        }
+                    }
+                }
+                
             }
 
             // Update operation wise smv smv_opr_id

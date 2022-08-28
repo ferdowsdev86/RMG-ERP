@@ -198,6 +198,7 @@ class BookingPiService
             $input->pi_status = 'Active';
             $input->created_by = auth()->user()->id;
             unset($input->pi_details, $input->fields);
+            
             // process pi master
             $id = $this->bookingPiRepository->storePiMaster((array)$input);
             // file upload
@@ -210,6 +211,7 @@ class BookingPiService
             foreach ($itemDetail as $cat => $itemBoms) {
                 foreach ($itemBoms as $catename => $items) {
                     if($items->pi_price > 0){
+                        dd($items);
                         foreach ($items->details as $key => $item) {
                             DB::table('cm_pi_details')->insert([
                                 'pi_id'=>$id,

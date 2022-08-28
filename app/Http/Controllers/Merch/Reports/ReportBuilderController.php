@@ -1446,7 +1446,6 @@ class ReportBuilderController extends Controller
                 ->select(
                     DB::raw("CASE WHEN a.company = 'CEG' THEN 'CEIL'
                              ELSE a.company END AS hr_unit_short_name"),
-
                     'a.mbm_order as order_no',
                     'a.qty as order_qty',
                     'a.gdd as ex_factory_date',

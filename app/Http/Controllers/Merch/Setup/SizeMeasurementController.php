@@ -239,13 +239,13 @@ class SizeMeasurementController extends Controller
                 }
                                   } 
             foreach ($SM as $getData) {
-                    $tapeColor= new MrSizeMeasurement();
-                    $tapeColor->supplier_id = $getData['supplier_id'];
-                    $tapeColor->size = $getData["size"];
-                    $tapeColor->measurement = $getData["measurement"];
-                    $tapeColor->created_by = auth()->user()->id;
-                    $tapeColor->created_at = date('Y-m-d H:i:s');
-                    $tapeColor->save();
+                    $sizeMeasurement= new MrSizeMeasurement();
+                    $sizeMeasurement->supplier_id = $getData['supplier_id'];
+                    $sizeMeasurement->size = $getData["size"];
+                    $sizeMeasurement->measurement = $getData["measurement"];
+                    $sizeMeasurement->created_by = auth()->user()->id;
+                    $sizeMeasurement->created_at = date('Y-m-d H:i:s');
+                    $sizeMeasurementr->save();
                     $getId[] = $tapeColor->id;
             } 
 			}

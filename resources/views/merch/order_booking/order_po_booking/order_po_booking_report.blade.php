@@ -114,29 +114,7 @@
     .terms_conditions{
         font-size: 14px;
     }
-    @media print {
-
-
-                /*div1 */
-
-                div,p,td,span,strong,th,b{line-height: 120%;padding: 0;margin: 0;font-size: 13px !important;color: black !important;}
-                h1,h2,h3,h4,h5,h6{color: black !important;}
-                p{padding: 0;margin: 0;}
-                @import url(https://fonts.googleapis.com/css?family=Poppins:200,200i,300,400,500,600,700,800,900&amp;display=swap);
-                body {font-family: Poppins,sans-serif;}
-                .table{width: 100%;}a{text-decoration: none !important;}
-                .table-bordered {border-collapse: collapse;}
-                .table-bordered th,.table-bordered td {border: 1px solid #777 !important;padding:5px;}
-                .no-border td, .no-border th{border:0 !important;vertical-align: top;}
-                .print-padding-fix{
-                    padding-left: 10px;
-                    width: 18%;
-
-                }
-                .breadcrumbs,footer{
-                    display: none;
-                }
-            }
+    
 
 
 

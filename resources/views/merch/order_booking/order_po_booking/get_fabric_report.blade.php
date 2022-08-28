@@ -14,8 +14,6 @@
                 <th width="5">Price</th>
                 <th width="10">Cuttable Width</th>
                 <th width="10">GMT Color Code</th>
-                
-                
                 <th width="10">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
                 <th width="10">Trade Term</th>
             </tr>
@@ -26,36 +24,39 @@
 
                 @if(count($getDetails) > 0)
                     @php $j =1; @endphp
-                    @foreach($getDetails as $details)
-                    <tr class="text-center">
-                        <td>{{ $j++ }}</td>
-                        <td>{{ $booking->order_code??'' }}</td>
-                        <td>{{ $booking->stl_no??'' }}</td>
-                        <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
-                        <td>{{ $booking->item_name??''}}</td>
-                        <td>{{ $details->description??'' }}</td>
-                        <td>{{ $booking->construction??'' }}</td>
-                        <td>{{ $booking->uom??'' }}</td>
-                        <td>{{ $details->unit_consumption??0 }}</td>
-                        <td>{{ $details->price??0 }}</td>
-                        <td>{{ $booking->assort_size??'' }}</td>
-                        <td>@if ($color[$details->crl_id]->clr_addt_name != '')
-                            {{$color[$details->crl_id]->clr_addt_name??''}}
-                            @else
-                            {{ $color[$details->crl_id]->clr_name??'' }}
-                            @endif
-                        </td>  
-                                            
-                        <td>{{ $details->qty??0 }}</td>                                            
-                        <td>{{ $booking->bom_term??'' }}</td>
-                    </tr>
+                    @foreach($getDetails as $masterDetails)
+                    
+                        @foreach ($masterDetails as $details)
+                            <tr class="text-center">
+                                <td>{{ $j++ }}</td>
+                                <td>{{ $booking->order_code??'' }}</td>
+                                <td>{{ $booking->stl_no??'' }}</td>
+                                <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
+                                <td>{{ $booking->item_name??''}}</td>
+                                <td>{{ $details->description??'' }}</td>
+                                <td>{{ $booking->construction??'' }}</td>
+                                <td>{{ $booking->uom??'' }}</td>
+                                <td>{{ $details->unit_consumption??0 }}</td>
+                                <td>{{ $details->price??0 }}</td>
+                                <td>{{ $booking->assort_size??'' }}</td>
+                                <td>@if ($color[$details->crl_id]->clr_addt_name != '')
+                                    {{$color[$details->crl_id]->clr_addt_name??''}}
+                                    @else
+                                    {{ $color[$details->crl_id]->clr_name??'' }}
+                                    @endif
+                                </td>  
+                                                    
+                                <td>{{ $details->qty??0 }}</td>                                            
+                                <td>{{ $booking->bom_term??'' }}</td>
+                            </tr>
+                        @endforeach
+                    
                     @endforeach
                     @else
                     <tr class="text-center">
                         <td>{{ $i++ }}</td>
                         <td>{{ $booking->order_code??'' }}</td>
                         <td>{{ $booking->stl_no??'' }}</td>
-                        <td>{{ $brandList[$booking->mr_brand_br_id]->br_name??'' }}</td>
                         <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
                         <td>{{ $booking->item_name??''}}</td>
                         <td>{{ $booking->description??'' }}</td>

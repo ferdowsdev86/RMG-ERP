@@ -2179,7 +2179,7 @@ class OrderPoBookingController extends Controller
         $booking_category = $data['booking_category'];
         $query = DB::table('mr_booking_details as mbd')
             ->where('booking_id', $booking_info->id)
-            ->select('mbd.crl_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id');
+            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id');
         // if ($booking_category == 'Assort' && $buyer_id == 68) {
             
         //         $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
@@ -2187,43 +2187,50 @@ class OrderPoBookingController extends Controller
             
             
         // }
+        
         $getDetails = $query->get();
-        // dd($getDetails );
-        $getTex = DB::table('mr_tex_count')
-            ->get()
-            ->keyBy('id');
+        $getDetails = collect( $getDetails)->chunk(10);
+
+        //  dd($booking_cat_id,$booking_item_id);
+        // $getTex = DB::table('mr_tex_count')
+        //     ->get()
+        //     ->keyBy('id');
+        $getTex = thread_tex_by_id();
+        $getShade =thread_shade_by_id();
+        // $getShade = DB::table('mr_supplier_shades')
+        //     ->get()
+        //     ->keyBy('id');
         $color = material_color_by_id();
         $size = size_by_id();
         $brandList = brand_by_id();
         $getSeason = season_by_id();
+        $tape_color = tape_color_by_id();
         $bookingDetails = $data['bookingDetails'];
-        // dd($size);
-        // dd($getSeason[$bookingDetails[0]->mr_season_se_id]->se_name,$color[$bookingDetails[0]->mr_material_color_id]->clr_name,$bookingDetails,$getDetails);
         $bookingMaster = $data['bookingMaster'];
         $styleWash = $data['styleWash'];
         $bookingTerms = $data['bookingTerms'];
         $userName = $data['userName'];
         $totalBooking = $data['totalBooking'];
-        $totalPrice = $data['totalPrice'];
-        
-        
-
+        $totalPrice = $data['totalPrice'];                
         $uniqueBooking = $data['uniqueBooking'];
         $orderQty = $data['orderQty'];
 
         switch (true) {
             case ($booking_cat_id==1):
                 //Fabric 
-                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id'))->render();
                 break;
             case ($booking_cat_id== 2 && $booking_item_id == 26):
-                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color'))->render();
+                //zipper 
+                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color'))->render();
                 break;
             case ($booking_cat_id== 2 && $booking_item_id == 167):
-                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color'))->render();
+                //Thread 
+                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color'))->render();
                 break;
             default:
-            $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color'))->render();  
+                //Others 
+                $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color'))->render();  
         }
 
         // switch ($reportType) {
@@ -2312,6 +2319,7 @@ class OrderPoBookingController extends Controller
             'h.consumption as greige_consumption',
             'h.uom',
             'h.size as assort_size',
+            'h.clr_id as assort_clr_id',
             'h.bom_term',
             'i.construction',
 

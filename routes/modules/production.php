@@ -28,6 +28,7 @@ Route::group(['prefix' => 'production'], function(){
     });
     Route::group(['prefix' => 'challan','namespace' => 'Production\Challan'], function(){
         Route::resource('list', ChallanController::class);
+	    Route::get('getPoOrder', 'ChallanController@getPoOrder');
     });
 });
 

@@ -197,10 +197,10 @@
                             </div>
                         </div>
                     </div>
-                    <div v-else-if="summary.mr_material_category_mcat_id === '1'">
-                        <bookingDetails :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
-                    </div>
                     <div v-else>
+                        <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
+                    </div>
+                    <!-- <div v-else>
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Booking Details</div>
                             <div class="panel-body">
@@ -281,7 +281,7 @@
                                 </div> 
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     
                 </div>
             </div>
@@ -643,6 +643,7 @@
                 shades:[], 
                 tapes:[], 
                 editIndex:'',
+
                 bookingGreigeFlag: false,
                 bookingCatFlag: false
 
@@ -746,6 +747,7 @@
                         }
                         console.log(response.data)
                         if(response.data.type === 'success'){
+                            this.dataLoading = true;
                             this.getdata = response.data.value;
                             if(this.fields.booking_category == 'Greige'){
                                 this.summary = response.data.summary;

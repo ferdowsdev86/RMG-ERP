@@ -73,6 +73,8 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
 		Route::get('getPiInformation', 'ChalanController@getPiInformation');
 		Route::get('list', 'ChalanController@showList');
+		Route::get('list', 'ChalanController@showList');
+		Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
 	});
 
 

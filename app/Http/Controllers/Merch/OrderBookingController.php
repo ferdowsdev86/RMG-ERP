@@ -60,7 +60,6 @@ class OrderBookingController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -458,9 +457,11 @@ class OrderBookingController extends Controller
                     $bd->total_price_variation = $bd->item_name == 'Thread' ? 0 : number_format((float)($bd->total_price - $bd->total_booking_price), 4, '.', '');
                     $bd->total_booking_require_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
                     $bd->total_booking_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
+
                     $bd->total_req_value = number_format((float)$bd->precost_req_qty * $bd->total_price, 4, '.', '');
-                    $bd->total_booking_value = number_format((float)$bd->total_booking_qty * $bd->total_booking_price, 4, '.', '');
-                    $bd->total_booking_consumption = number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
+                    $bd->total_booking_value = $bd->item_name == 'Thread' ? 0 : number_format((float)$bd->total_booking_qty * $bd->total_booking_price, 4, '.', '');
+                    $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
+
                     $bd_data->orderBom = $bd;
                     if($bd->booking_type == 'po_costing' && $bd->depends_on != '0'){
                         

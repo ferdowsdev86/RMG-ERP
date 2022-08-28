@@ -18,16 +18,20 @@
             </thead> -->
             <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" style="position:relative;">
                 <tr class="sticky-heading">
-                    <td :colspan="orderDeta.orderPo[0].texCount.length+3">
+                    <td colspan="3">
                         <v-select v-model="brand" :options="threadBrands" @input="setTexBrand(orderDeta)" placeholder="Choose Brand..." id="item-thread-brand" style="width:250px;">
                         
                         </v-select> 
                     </td>
-                    <td class="text-center">
-                        <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Order Price" > {{ parseFloat(orderDeta.orderBom.total_price).toFixed(4) }}</a>
+                    <td class="text-center" :colspan="orderDeta.orderPo[0].texCount.length">
+                        <a class="font-weight-bold text-primary" style="float:left;" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Cone Quantity" > {{ parseFloat(orderDeta.orderBom.total_booking_qty).toFixed(4) }}</a>
+                        <a class="font-weight-bold text-primary" style="float:right;" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Order Price" > {{ parseFloat(orderDeta.orderBom.total_price).toFixed(4) }}</a>
                     </td>
                     <td class="text-center">
                         <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : 'text-primary'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</a>
+                    </td>
+                    <td class="text-center">
+                        <a class="font-weight-bold" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Value" > {{ parseFloat(orderDeta.orderBom.total_booking_value).toFixed(4) }}</a>
                     </td>
                 </tr>
                 <tr class="sticky-heading bg-primary">
@@ -72,7 +76,7 @@
                                                         <div class="col-md-12 text-center p-2 mb-3" style="border-bottom:1px solid #eee;">
                                                             <b>Tex: {{ t.tex_name }}</b>
                                                         </div>
-                                                        <!-- <div class="col-md-12 px-0">
+                                                        <div class="col-md-12 px-0">
                                                             <table class="table table-bordered">
                                                                 <thead class="bg-primary">
                                                                     <tr>
@@ -103,8 +107,8 @@
                                                                     </tr>
                                                                 </tbody>
                                                             </table>
-                                                        </div> -->
-                                                        <div class="col-md-4">
+                                                        </div>
+                                                        <!-- <div class="col-md-4">
                                                             <div class="form-group has-float-label">
                                                                  <v-select v-model="t.brand" :options="threadBrands" placeholder="Choose Brand..." id="item-thread-brand">
                         
@@ -147,7 +151,7 @@
                                                                 <input type="text" :id="`total_value-${sIndx+tIndx}`" v-model="t.total_value" class="form-control text-right" readonly>
                                                                 <label :for="`total_value-${sIndx+tIndx}`">Total Value</label>
                                                             </div>
-                                                        </div>
+                                                        </div> -->
                                                         <div class="col-md-12">
                                                             <div class="form-group text-right">
                                                                 <button type="button" class="btn btn-sm btn-danger mr-3"  @click="closeTexModal(t,s,orderDeta)">Cancel</button>
@@ -216,6 +220,7 @@ export default {
     created(){
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.singleBom.shipment_date = this.fields.shipment_date;
+        this.singleBom.description = this.fields.description;
     },
     methods: {
         submitForm()
@@ -234,18 +239,22 @@ export default {
         },
         addMoreShade(d)
         {
-            // Object.values(d.texCount).forEach((tex) => {
-            //     tex.brand = this.brand;
-            // });
+
+            Object.values(d.texCount).forEach((tex) => {
+                tex.brand = this.brand;
+            });
+            const texCount = d.texCount;
+            let tex = JSON.parse(JSON.stringify(texCount));
+
             d.shades.push({
                 shade_id:'',
-                tex: d.texCount,
+                tex: tex,
                 total_price:0,
                 total_value:0,
             });
-            let index = d.shades.length - 1;
-            d.shades[index].tex = d.texCount;
-            console.log(d.shades[index].tex);
+
+            // console.log(d);
+
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         },
         removeShade(d,index)

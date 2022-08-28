@@ -120,9 +120,7 @@
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="
-                                                        edit(item.packing_no)
-                                                    "
+                                                    @click="edit(item.id)"
                                                     ><i
                                                         class="ace-icon fa fa-pencil bigger-120"
                                                     ></i>
@@ -161,6 +159,14 @@
                     :data="createData"
                     @hideModal="createModal = false"
                 />
+                <!-- end Create -->
+                <!-- edit -->
+                <EditModal
+                    v-if="editModal"
+                    :data="editData"
+                    @hideModal="editModal = false"
+                />
+                <!-- end edit -->
             </v-app>
         </div>
     </div>
@@ -168,16 +174,20 @@
 
 <script>
 import CreateModal from "./Create";
+import EditModal from "./Edit";
+
 export default {
     name: "Challan_List",
     components: {
         CreateModal,
+        EditModal,
     },
     data() {
         return {
             createModal: false,
             createData: {},
-
+            editModal: false,
+            editData: {},
             filterPoNOInput: "",
             search: "",
             headers: [
@@ -288,6 +298,22 @@ export default {
                 }
                 this.createModal = true;
             });
+        },
+        edit(challan_id) {
+            let self = this;
+            this.editData = [];
+            try {
+                axios
+                    .get("/production/challan/list/" + challan_id + "/edit")
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.editData = response.data;
+                            self.editModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
         },
         deleteChallan(challan_id, index) {
             if (confirm("are you sure?"))

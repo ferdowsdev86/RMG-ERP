@@ -173,7 +173,21 @@ class ChallanController extends Controller
      */
     public function destroy($id)
     {
-        //
+        DB::beginTransaction();
+        try{
+            DB::table('mbm_production.pr_challan_master')->where('id', $id)->delete();
+            DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->delete();
+
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Packing Qty Has Been Inserted Successfully';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return $data;
+        }
     }
     public function getPoOrder()
     {

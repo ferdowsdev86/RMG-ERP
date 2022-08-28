@@ -770,7 +770,7 @@
                         }else{
                             this.bookingGreigeFlag = false;
                         }
-                        console.log(response.data)
+                        // console.log(response.data)
                         if(response.data.type === 'success'){
                             this.dataLoading = true;
                             this.getdata = response.data.value;

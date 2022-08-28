@@ -605,7 +605,7 @@ class OrderBookingController extends Controller
                 $result['message'] = "Booking Quantity can't be 0";
                 return response()->json($result);
             }
-            $bookingId = date('ymdHis') . $request->supplier_id;
+            $bookingId = $request->supplier_id.$request->booking_category.$request->supplier_id.rand(0, 10000);
             $booking_master = DB::table('mr_booking_masters')
             ->insert([
                 'category' => $request->booking_category,
@@ -674,7 +674,7 @@ class OrderBookingController extends Controller
                 }
             }
             $bookingId = $randOrder;
-            dd($bookingId);
+            // dd($bookingId);
 
             $booking_master = DB::table('mr_booking_masters')
             ->insert([

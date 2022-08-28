@@ -133,8 +133,8 @@
                                                 <a
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
-                                                        deletePackingInfo(
-                                                            item.packing_no,
+                                                        deleteChallan(
+                                                            item.id,
                                                             tableData.indexOf(
                                                                 item
                                                             )
@@ -288,6 +288,18 @@ export default {
                 }
                 this.createModal = true;
             });
+        },
+        deleteChallan(challan_id, index) {
+            if (confirm("are you sure?"))
+                axios
+                    .delete("/production/challan/list/" + challan_id)
+                    .then((resp) => {
+                        $.notify("SuccessFully Challan delete", "success");
+                        this.tableData.splice(index, 1);
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                    });
         },
     },
 };

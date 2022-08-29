@@ -4,9 +4,9 @@
             <div class="panel">
                 <div class="panel-body">
                     <div class="row">
-                        <div class='pr0' :class="bookingCatFlag ? 'col-sm-2' : 'col-sm-3'">
+                        <div class="pr0 col-sm-2">
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_name" :reduce="hr_unit_name=>hr_unit_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
+                                <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_name=>hr_unit_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
                                     <template slot="option.hr_unit_id" slot-scope="option">
                                       <div style="display: flex; align-items: baseline">
                                         <p>{{ option.hr_unit_name }}</p>
@@ -203,7 +203,7 @@
                 <div class="page-content content-show table-section-content">
                     <div v-if="singleBom.item_name === 'Thread'">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">Order Booking For - <b>Thread</b></div>
+                            <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
                                 <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
                             </div>
@@ -211,7 +211,7 @@
                     </div>
                     <div v-else-if="singleBom.item_name === 'Zipper'">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">Order Booking For - <b>Zipper</b></div>
+                            <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
                                 <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
                             </div>

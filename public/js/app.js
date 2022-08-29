@@ -53882,33 +53882,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BookingDetails",
   data: function data() {
@@ -55089,7 +55062,6 @@ __webpack_require__.r(__webpack_exports__);
 
 
           if (response.data.type === 'success') {
-            _this3.dataLoading = true;
             _this3.getdata = response.data.value;
 
             if (_this3.fields.booking_category == 'Greige') {
@@ -55098,17 +55070,19 @@ __webpack_require__.r(__webpack_exports__);
               _this3.summary = response.data.summary.item;
 
               if (response.data.summary.item.item_name === 'Thread') {
+                _this3.dataLoading = false;
                 _this3.editIndex = response.data.summary.item_key;
                 _this3.fields.description = response.data.summary.item_description;
                 _this3.shades = response.data.shades;
                 _this3.singleBom = response.data.summary.item;
-              }
-
-              if (response.data.summary.item.item_name === 'Zipper') {
+              } else if (response.data.summary.item.item_name === 'Zipper') {
+                _this3.dataLoading = false;
                 _this3.editIndex = response.data.summary.item_key;
                 _this3.fields.description = response.data.summary.item_description;
                 _this3.tapes = response.data.tapes;
                 _this3.singleBom = response.data.summary.item;
+              } else {
+                _this3.dataLoading = true;
               }
             }
 
@@ -281989,34 +281963,37 @@ var render = function () {
                               "div",
                               { staticClass: "col-xs-12 col-sm-2 pr-0" },
                               [
-                                _c(
-                                  "div",
-                                  { staticClass: "form-group has-float-label" },
-                                  [
-                                    _c("input", {
-                                      staticClass: "form-control",
-                                      attrs: {
-                                        type: "text",
-                                        id: "total-price",
-                                        placeholder: "Total Price",
-                                        autocomplete: "off",
-                                        readonly: "",
+                                details.mr_material_category_mcat_id === "1"
+                                  ? _c(
+                                      "div",
+                                      {
+                                        staticClass:
+                                          "form-group has-float-label",
                                       },
-                                      domProps: { value: details.total_price },
-                                    }),
-                                    _vm._v(" "),
-                                    _c(
-                                      "label",
-                                      { attrs: { for: "total-price" } },
-                                      [_vm._v("Total Price")]
-                                    ),
-                                  ]
-                                ),
+                                      [
+                                        _c("input", {
+                                          staticClass: "form-control",
+                                          attrs: {
+                                            type: "text",
+                                            id: "width",
+                                            placeholder: "Width",
+                                            autocomplete: "off",
+                                            readonly: "",
+                                          },
+                                          domProps: { value: details.size },
+                                        }),
+                                        _vm._v(" "),
+                                        _c(
+                                          "label",
+                                          { attrs: { for: "width" } },
+                                          [_vm._v("Width")]
+                                        ),
+                                      ]
+                                    )
+                                  : _vm._e(),
                               ]
                             ),
                           ]),
-                          _vm._v(" "),
-                          _vm._m(0, true),
                         ]),
                         _vm._v(" "),
                         _c("div", { staticClass: "col-sm-3" }, [
@@ -282171,158 +282148,139 @@ var render = function () {
                                 "tbody",
                                 { staticClass: "xyz-body " },
                                 [
-                                  orderDeta.orderBom.depends_on === "1" ||
-                                  orderDeta.orderBom.depends_on === "" ||
-                                  orderDeta.orderBom.depends_on === "0"
-                                    ? _c("tr", { staticClass: "type-active" }, [
-                                        orderDeta.orderBom.depends_on === "" ||
-                                        orderDeta.orderBom.depends_on === "0"
-                                          ? _c("td")
-                                          : _c("td", {
-                                              attrs: { colspan: "2" },
-                                            }),
-                                        _vm._v(" "),
-                                        _c("td", [
-                                          _c(
-                                            "a",
-                                            {
-                                              staticClass: "number fwb",
-                                              attrs: {
-                                                "data-toggle": "tooltip",
-                                                "data-placement": "top",
-                                                title: "",
-                                                "data-original-title":
-                                                  "Unit Consumption",
-                                              },
-                                            },
-                                            [
-                                              _vm._v(
-                                                "\n                                                        " +
-                                                  _vm._s(
-                                                    orderDeta.orderBom
-                                                      .unit_consumption
-                                                  ) +
-                                                  "\n                                                    "
-                                              ),
-                                            ]
+                                  _c("tr", { staticClass: "type-active" }, [
+                                    orderDeta.orderBom.depends_on === "" ||
+                                    orderDeta.orderBom.depends_on === "0"
+                                      ? _c("td")
+                                      : _c("td", { attrs: { colspan: "2" } }),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass: "number fwb",
+                                          attrs: {
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Unit Consumption",
+                                          },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(
+                                                orderDeta.orderBom
+                                                  .unit_consumption
+                                              ) +
+                                              "\n                                                    "
                                           ),
-                                        ]),
-                                        _vm._v(" "),
-                                        _c("td", [
-                                          _c(
-                                            "a",
-                                            {
-                                              staticClass: "number fwb",
-                                              attrs: {
-                                                "data-toggle": "tooltip",
-                                                "data-placement": "top",
-                                                title: "",
-                                                "data-original-title":
-                                                  "Unit Price",
-                                              },
-                                            },
-                                            [
-                                              _vm._v(
-                                                "\n                                                        " +
-                                                  _vm._s(
-                                                    orderDeta.orderBom
-                                                      .precost_unit_price
-                                                  ) +
-                                                  "\n                                                    "
-                                              ),
-                                            ]
+                                        ]
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass: "number fwb",
+                                          attrs: {
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title": "Unit Price",
+                                          },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(
+                                                orderDeta.orderBom
+                                                  .precost_unit_price
+                                              ) +
+                                              "\n                                                    "
                                           ),
-                                        ]),
-                                        _vm._v(" "),
-                                        _c("td", [
-                                          _c(
-                                            "a",
-                                            {
-                                              staticClass: "number fwb",
-                                              attrs: {
-                                                "data-toggle": "tooltip",
-                                                "data-placement": "top",
-                                                title: "",
-                                                "data-original-title":
-                                                  "Unit Price",
-                                              },
-                                            },
-                                            [
-                                              _vm._v(
-                                                "\n                                                        " +
-                                                  _vm._s(
-                                                    orderDeta.orderBom
-                                                      .total_price
-                                                  ) +
-                                                  "\n                                                    "
-                                              ),
-                                            ]
+                                        ]
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass: "number fwb",
+                                          attrs: {
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title": "Unit Price",
+                                          },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(
+                                                orderDeta.orderBom.total_price
+                                              ) +
+                                              "\n                                                    "
                                           ),
-                                        ]),
-                                        _vm._v(" "),
-                                        _c("td"),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "text-right" },
-                                          [
-                                            _c(
-                                              "a",
-                                              {
-                                                staticClass: "number fwb",
-                                                attrs: {
-                                                  "data-toggle": "tooltip",
-                                                  "data-placement": "top",
-                                                  title: "",
-                                                  "data-original-title":
-                                                    "Requied Quantity",
-                                                },
-                                              },
-                                              [
-                                                _vm._v(
-                                                  "\n                                                        " +
-                                                    _vm._s(
-                                                      orderDeta.total_req_qty
-                                                    ) +
-                                                    "\n                                                    "
-                                                ),
-                                              ]
-                                            ),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c("td"),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "text-right" },
-                                          [
-                                            _c(
-                                              "a",
-                                              {
-                                                staticClass: "number fwb",
-                                                attrs: {
-                                                  "data-toggle": "tooltip",
-                                                  "data-placement": "top",
-                                                  title: "",
-                                                  "data-original-title":
-                                                    "Requied Value",
-                                                },
-                                              },
-                                              [
-                                                _vm._v(
-                                                  "\n                                                        " +
-                                                    _vm._s(
-                                                      orderDeta.total_req_value
-                                                    ) +
-                                                    "\n                                                    "
-                                                ),
-                                              ]
-                                            ),
-                                          ]
-                                        ),
-                                      ])
-                                    : _vm._e(),
+                                        ]
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td"),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-right" }, [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass: "number fwb",
+                                          attrs: {
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Requied Quantity",
+                                          },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(orderDeta.total_req_qty) +
+                                              "\n                                                    "
+                                          ),
+                                        ]
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("td"),
+                                    _vm._v(" "),
+                                    _c("td", { staticClass: "text-right" }, [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass: "number fwb",
+                                          attrs: {
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Requied Value",
+                                          },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(
+                                                orderDeta.total_req_value
+                                              ) +
+                                              "\n                                                    "
+                                          ),
+                                        ]
+                                      ),
+                                    ]),
+                                  ]),
                                   _vm._v(" "),
                                   orderDeta.orderBom.depends_on === "" ||
                                   orderDeta.orderBom.depends_on === "0"
@@ -282878,7 +282836,7 @@ var render = function () {
                                             [
                                               _c(
                                                 "td",
-                                                { attrs: { colspan: "15" } },
+                                                { attrs: { colspan: "9" } },
                                                 [
                                                   _c(
                                                     "h4",
@@ -283010,31 +282968,15 @@ var render = function () {
                                                   ]),
                                                 ]),
                                                 _vm._v(" "),
-                                                _c("td", [
-                                                  _vm._v(
-                                                    " " +
-                                                      _vm._s(
-                                                        orderDeta.orderBom
-                                                          .unit_consumption
-                                                      )
-                                                  ),
-                                                ]),
-                                                _vm._v(" "),
-                                                _c("td", [
-                                                  _vm._v(
-                                                    " " +
-                                                      _vm._s(
-                                                        orderDeta.orderBom
-                                                          .precost_unit_price
-                                                      )
-                                                  ),
-                                                ]),
-                                                _vm._v(" "),
-                                                _c("td", [
-                                                  _vm._v(
-                                                    " " + _vm._s(item.qty)
-                                                  ),
-                                                ]),
+                                                _c(
+                                                  "td",
+                                                  { staticClass: "text-right" },
+                                                  [
+                                                    _vm._v(
+                                                      " " + _vm._s(item.qty)
+                                                    ),
+                                                  ]
+                                                ),
                                                 _vm._v(" "),
                                                 _c(
                                                   "td",
@@ -283177,18 +283119,6 @@ var render = function () {
                                                   "td",
                                                   { staticClass: "text-right" },
                                                   [
-                                                    _c("a", [
-                                                      _vm._v(
-                                                        _vm._s(item.req_qty)
-                                                      ),
-                                                    ]),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [
                                                     _vm._v(
                                                       " " +
                                                         _vm._s(
@@ -283263,17 +283193,6 @@ var render = function () {
                                                   [
                                                     _vm._v(
                                                       " " +
-                                                        _vm._s(item.req_value)
-                                                    ),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [
-                                                    _vm._v(
-                                                      " " +
                                                         _vm._s(
                                                           item.booking_value
                                                         )
@@ -283316,29 +283235,11 @@ var render = function () {
                                               ]),
                                             ]),
                                             _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                " " +
-                                                  _vm._s(
-                                                    orderDeta.orderBom
-                                                      .unit_consumption
-                                                  )
-                                              ),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                " " +
-                                                  _vm._s(
-                                                    orderDeta.orderBom
-                                                      .precost_unit_price
-                                                  )
-                                              ),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(" " + _vm._s(item.qty)),
-                                            ]),
+                                            _c(
+                                              "td",
+                                              { staticClass: "text-right" },
+                                              [_vm._v(" " + _vm._s(item.qty))]
+                                            ),
                                             _vm._v(" "),
                                             _c(
                                               "td",
@@ -283474,16 +283375,6 @@ var render = function () {
                                               "td",
                                               { staticClass: "text-right" },
                                               [
-                                                _c("a", [
-                                                  _vm._v(_vm._s(item.req_qty)),
-                                                ]),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              { staticClass: "text-right" },
-                                              [
                                                 _vm._v(
                                                   " " +
                                                     _vm._s(item.booking_max_qty)
@@ -283552,16 +283443,6 @@ var render = function () {
                                               { staticClass: "text-right" },
                                               [
                                                 _vm._v(
-                                                  " " + _vm._s(item.req_value)
-                                                ),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              { staticClass: "text-right" },
-                                              [
-                                                _vm._v(
                                                   " " +
                                                     _vm._s(item.booking_value)
                                                 ),
@@ -283575,7 +283456,7 @@ var render = function () {
                                   orderDeta.orderBom.depends_on !== "" &&
                                   orderDeta.orderBom.depends_on > 0
                                     ? _c("tr", [
-                                        _vm._m(1, true),
+                                        _vm._m(0, true),
                                         _vm._v(" "),
                                         _c(
                                           "td",
@@ -283948,14 +283829,6 @@ var render = function () {
   ])
 }
 var staticRenderFns = [
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "row" }, [
-      _c("div", { staticClass: "col" }),
-    ])
-  },
   function () {
     var _vm = this
     var _h = _vm.$createElement

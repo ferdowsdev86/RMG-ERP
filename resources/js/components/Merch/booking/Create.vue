@@ -772,25 +772,26 @@
                         }
                         // console.log(response.data)
                         if(response.data.type === 'success'){
-                            this.dataLoading = true;
+                            
                             this.getdata = response.data.value;
                             if(this.fields.booking_category == 'Greige'){
                                 this.summary = response.data.summary;
                             }else{
                                 this.summary = response.data.summary.item;
-                                if(response.data.summary.item.item_name === 'Thread')
-                                {
+                                if(response.data.summary.item.item_name === 'Thread'){
+                                    this.dataLoading = false;
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.shades = response.data.shades;
                                     this.singleBom = response.data.summary.item;
-                                }
-                                if(response.data.summary.item.item_name === 'Zipper')
-                                {
+                                }else if(response.data.summary.item.item_name === 'Zipper'){
+                                    this.dataLoading = false;
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.tapes = response.data.tapes;
                                     this.singleBom = response.data.summary.item;
+                                }else{
+                                    this.dataLoading = true;
                                 }
                                 
                             }

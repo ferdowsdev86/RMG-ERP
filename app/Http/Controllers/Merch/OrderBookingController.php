@@ -326,8 +326,9 @@ class OrderBookingController extends Controller
     {
         $data['type'] = 'success';
         try {
-            $items = json_decode(json_encode($request->all()), FALSE);//Arman
-            $singleItem = collect($items)->first();
+            $selected_data = json_decode(json_encode($request->all()), FALSE);
+            $singleItem = collect($selected_data->items)->first();
+            
             $summary = [
                 'supplier_name' => $singleItem->supplier_name,
                 'item_description' => $singleItem->item_description,
@@ -349,7 +350,7 @@ class OrderBookingController extends Controller
     public function selectedOrdGroupItemBook($request)
     {
         
-        $itemDetails = json_decode(json_encode($request->all()), FALSE);
+        $itemDetails = json_decode(json_encode($request->items), FALSE);
         $itemDetails = collect($itemDetails)->sortBy('category_name');
         $data = collect($itemDetails)->groupBy('item_group', true)
             ->map(function($s){

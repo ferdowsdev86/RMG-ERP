@@ -402,7 +402,7 @@
                                                     <textarea
                                                         class="p-0"
                                                         v-model="
-                                                            order_item.remarks
+                                                            order_item.rmks
                                                         "
                                                         style="
                                                             border-radius: 6px;
@@ -585,20 +585,22 @@ export default {
             } else if (this.inputField.buyer == null) {
                 $.notify("Provide Buyer First!", "error");
             } else {
-                axios
-                    .get(
-                        "/production/challan/getPoOrder/" +
-                            this.inputField.unit +
-                            "/" +
-                            this.inputField.buyer
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.order = response.data.value;
-                        } else {
-                            this.order = [];
-                        }
-                    });
+                if (this.order.length == 0) {
+                    axios
+                        .get(
+                            "/production/challan/getPoOrder/" +
+                                this.inputField.unit +
+                                "/" +
+                                this.inputField.buyer
+                        )
+                        .then((response) => {
+                            if (response.data.type === "success") {
+                                this.order = response.data.value;
+                            } else {
+                                this.order = [];
+                            }
+                        });
+                }
                 this.dialog = true;
             }
         },

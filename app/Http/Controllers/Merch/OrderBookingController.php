@@ -442,11 +442,6 @@ class OrderBookingController extends Controller
                 $b->booking_qty = $b->precost_req_qty;
                 $b->total_booking_value = 0;//Arman
                 $b->total_booking_qty = 0;//Arman
-                // if($b->item_name != 'Thread' && $b->item_name != 'Zipper'){
-                //     $b->booking_qty = $b->precost_req_qty;
-                // }else{
-                //     $b->booking_qty = 0;
-                // }
                 
                 unset($b->item_group);
                 // $b->details = $s;
@@ -454,7 +449,7 @@ class OrderBookingController extends Controller
                     
                     $bd_data = (object)[];
                     $rowspan = 1;
-                    $bd->booking_qty = $bd->precost_req_qty;
+                    $bd->booking_qty = round($bd->precost_req_qty);
                     $bd->total_price = number_format((float)$bd->precost_unit_price * $bd->unit_consumption, 4, '.', '');
                     $bd->total_booking_price = $bd->item_name == 'Thread' ? 0 : $bd->total_price;
                     $bd->booking_unit_price = $bd->item_name == 'Thread' ? 0 : $bd->precost_unit_price;
@@ -462,8 +457,8 @@ class OrderBookingController extends Controller
                     $bd->total_booking_require_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
                     $bd->total_booking_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_qty;//Arman
 
-                    $bd->total_req_value = number_format((float)$bd->precost_req_qty * $bd->total_price, 4, '.', '');
-                    $bd->total_booking_req_value = number_format((float)$bd->precost_req_qty * $bd->total_price, 4, '.', '');
+                    $bd->total_req_value = number_format((float)$bd->booking_qty * $bd->total_price, 4, '.', '');
+                    $bd->total_booking_req_value = number_format((float)$bd->booking_qty * $bd->total_price, 4, '.', '');
                     $bd->total_booking_value = $bd->item_name == 'Thread' ? 0 : number_format((float)$bd->total_booking_qty * $bd->total_booking_price, 4, '.', '');
                     $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
 
@@ -503,7 +498,7 @@ class OrderBookingController extends Controller
                                     $ps->thread_brand = '';
                                     $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
                                     $ps->qty = collect($q)->sum('qty');
-                                    $ps->req_qty = $bd->item_name == 'Zipper' ? (int) round($ps->qty * $bd->unit_consumption) : number_format((float)$ps->qty * $bd->unit_consumption, 4, '.', '');
+                                    $ps->req_qty = $bd->item_name == 'Zipper' ? (int) round($ps->qty * $bd->unit_consumption) : round($ps->qty * $bd->unit_consumption);
                                     $ps->booking_qty = $ps->req_qty;
                                     $ps->booking_max_qty = $ps->req_qty;
                                     $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');
@@ -541,7 +536,7 @@ class OrderBookingController extends Controller
                                 $cs->thread_brand = '';
                                 $cs->po_id = $cns[0]->po_id;
                                 $cs->qty = collect($cn)->sum('po_qty');
-                                $cs->req_qty = number_format((float)$cs->qty * $bd->unit_consumption, 4, '.', '');
+                                $cs->req_qty = round($cs->qty * $bd->unit_consumption);
                                 $cs->req_value = number_format((float)$cs->req_qty * $bd->total_price, 4, '.', '');
                                 $cs->booking_qty = $cs->req_qty;
                                 $cs->booking_max_qty = $cs->req_qty;
@@ -575,14 +570,14 @@ class OrderBookingController extends Controller
                         $bd_data->total_book_unit_price =  number_format((float)(collect($bd_data->orderPo)->sum('booking_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
                         $bd_data->total_book_price =  number_format((float)(collect($bd_data->orderPo)->sum('total_booking_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
                         $bd_data->total_price_varia =  number_format((float)(collect($bd_data->orderPo)->sum('variation_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
-                        $bd_data->total_book_req_qty =  number_format((float)collect($bd_data->orderPo)->sum('booking_qty'), 4, '.', '');   
+                        $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');   
                         $bd_data->total_book_max_req_qty =  $bd_data->total_book_req_qty;   
-                        $bd_data->total_req_qty =  number_format((float)collect($bd_data->orderPo)->sum('req_qty'), 4, '.', '');   
+                        $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');   
                         $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');   
                         $bd_data->total_book_value =  number_format((float)collect($bd_data->orderPo)->sum('booking_value'), 4, '.', ''); 
                     }else{
-                        $bd_data->total_req_qty =  number_format((float)$bd->precost_req_qty, 4, '.', '');   
-                        $bd_data->total_req_value =  number_format((float)$bd->precost_req_qty * $bd->total_price, 4, '.', '');
+                        $bd_data->total_req_qty =  $bd->booking_qty;   
+                        $bd_data->total_req_value =  number_format((float)$bd->booking_qty * $bd->total_price, 4, '.', '');
                     }
                     $bd_data->rowspan = $rowspan;
                     return $bd_data;

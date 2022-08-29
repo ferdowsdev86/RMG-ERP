@@ -375,7 +375,7 @@
         },
         methods:{
             changeConsumption(key, items, req, itemSum){
-                console.log(key, items)
+                // console.log(key, items)
                 let item = items[key];
                 let total = 0;
                 let bookingConsum = 0;
@@ -384,8 +384,8 @@
                 let totalPrice = 0;
                 $.each(items, function(index, val){
                     if(val.booking_consumption !== ''){
-                        val.booking_max_qty = parseFloat(val.booking_consumption*val.qty).toFixed(4);
-                        val.booking_qty = parseFloat(val.booking_max_qty).toFixed(4);
+                        val.booking_max_qty = Math.round(val.booking_consumption*val.qty);
+                        val.booking_qty = Math.round(val.booking_max_qty);
                         val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                         val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
                         val.booking_value = parseFloat(val.total_booking_price*val.booking_qty).toFixed(4);
@@ -413,7 +413,7 @@
                     itemSum.total_price_varia = parseFloat(itemSum.orderBom.total_price-itemSum.total_book_price).toFixed(4);
                 }
                 if(parseFloat(bookingMaxQty) > 0){
-                    itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(4);
+                    itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
                     itemSum.total_book_req_qty = itemSum.total_book_max_req_qty;
                 }
 

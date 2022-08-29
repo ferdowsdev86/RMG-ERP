@@ -13,38 +13,128 @@ class BookingPiRepository
     {
         return DB::table('mr_booking_masters AS b')
             ->where('b.mr_booking_id', $id)
+            ->where('b.status', 0)
             ->first();
     }
 
     public function bookingIdWiseDetailsInfo($id)
     {
-        return DB::table('mr_booking AS b')
-            ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
-            ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+        $mr_bookings =  DB::table('mr_booking AS b')
             ->where('b.mr_booking_id', $id)
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
+        $booking_data = collect([]);
+        if(!$mr_bookings->isEmpty())
+        {
+            $mr_bookings = collect($mr_bookings)->groupBy('booking_type')->map(function($q){
+                return $q->pluck('mr_order_bom_costing_booking_id')->all();
+            });
+            $po_costing = collect([]);
+            $order_costing = collect([]);
+            if(isset($mr_bookings['order_costing']))
+            {
+                $order_costing = DB::table('mr_booking AS b')
+                ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
+                ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+                ->where('b.mr_booking_id', $id)
+                ->whereIn('b.mr_order_bom_costing_booking_id',$mr_bookings['order_costing'])
+                ->orderBy('b.mr_cat_item_mcat_id', 'asc')
+                ->get();
+            }
+            if(isset($mr_bookings['po_costing']))
+            {
+                $po_costing = DB::table('mr_booking AS b')
+                ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
+                ->leftJoin('mr_po_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+                ->where('b.mr_booking_id', $id)
+                ->whereIn('b.mr_order_bom_costing_booking_id',$mr_bookings['po_costing'])
+                ->orderBy('b.mr_cat_item_mcat_id', 'asc')
+                ->get();
+            }
+            
+            $booking_data = $po_costing->merge($order_costing);
+        }
+
+        return $booking_data;
     }
 
     public function getBookingInfoFilter($value)
     {
+       
         return DB::table('mr_booking_masters AS b')
             ->where('unit_id', $value['unit_id'])
             ->where('mr_buyer_b_id', $value['buyer_id'])
             ->where('mr_supplier_sup_id', $value['supplier_id'])
+            ->where('status', 0)
             ->get()
             ->toArray();
     }
 
     public function bookingMultiIdsWiseDetailsInfo($ids)
     {
-        return DB::table('mr_booking AS b')
-            ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent', 'o.order_code', 'o.mr_season_se_id')
-            ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
-            ->leftJoin('mr_order_entry as o', 'b.order_id', 'o.order_id')
+       
+        $mr_bookings = DB::table('mr_booking AS b')
             ->whereIn('b.mr_booking_id', $ids)
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
+        // dd($mr_bookings);
+        $booking_data = collect([]);
+        if(!$mr_bookings->isEmpty())
+        {   
+            foreach ($mr_bookings as $key => $value) {
+                // dd($value);
+                $data = collect([]);
+                $mr_booking = collect($value)->groupBy('booking_type')->map(function($q){
+                    return $q->pluck('mr_order_bom_costing_booking_id')->all();
+                });
+
+                dd($mr_booking);
+                $po_costing = collect([]);
+                $order_costing = collect([]);
+                if(isset($mr_booking['order_costing']))
+                {
+                    $order_costing =DB::table('mr_booking AS b')
+                    ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption',
+                     'c.extra_percent', 'o.order_code', 'o.mr_season_se_id')
+                    ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+                    ->leftJoin('mr_order_entry as o', 'b.order_id', 'o.order_id')
+                    ->where('b.mr_booking_id', $value->mr_booking_id)
+                    ->whereIn('b.mr_order_bom_costing_booking_id',$mr_bookings['order_costing'])
+                    ->orderBy('b.mr_cat_item_mcat_id', 'asc')
+                    ->get();
+                }
+                if(isset($mr_booking['po_costing']))
+                {
+                    $po_costing =DB::table('mr_booking AS b')
+                    ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption',
+                     'c.extra_percent', 'o.order_code', 'o.mr_season_se_id')
+                    ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+                    ->leftJoin('mr_order_entry as o', 'b.order_id', 'o.order_id')
+                    ->whereIn('b.mr_booking_id', $value->mr_booking_id)
+                    ->where('b.mr_order_bom_costing_booking_id',$mr_bookings['po_costing'])
+                    ->orderBy('b.mr_cat_item_mcat_id', 'asc')
+                    ->get();
+                }
+                
+                $data = $po_costing->merge($order_costing);
+
+                $booking_data[] = $data;
+            }
+            
+        }
+        dd($booking_data);
+        return $booking_data;
+
+        // return DB::table('mr_booking AS b')
+        //     ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption',
+        //      'c.extra_percent', 'o.order_code', 'o.mr_season_se_id')
+        //     ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+        //     ->leftJoin('mr_order_entry as o', 'b.order_id', 'o.order_id')
+        //     ->whereIn('b.mr_booking_id', $ids)
+        //     ->orderBy('b.mr_cat_item_mcat_id', 'asc')
+        //     ->get();
+
+
     }
 
     public function bookingMultiIdsWisePiDetailsInfo($bookIds)

@@ -42,7 +42,9 @@
                         <div class="container-fluid">
                             <div class="row">
                                 <div class="col-md-3 py-2">
-                                    <div class="form-group has-float-label">
+                                    <div
+                                        class="form-group has-required has-float-label"
+                                    >
                                         <v-select
                                             id="unit"
                                             class="select-data"
@@ -106,11 +108,14 @@
                                     </div>
                                 </div>
                                 <div class="col-md-3 py-2">
-                                    <div class="form-group has-float-label">
+                                    <div
+                                        class="form-group has-required has-float-label"
+                                    >
                                         <v-select
                                             id="buyer"
                                             class="select-data"
                                             v-model="inputField.buyer"
+                                            @input="refreshOrder"
                                             :options="
                                                 Object.values(resultData.buyer)
                                             "
@@ -253,7 +258,7 @@
                             <div class="row">
                                 <div
                                     class="px-3 w-100 table-responsive"
-                                    style="height: 235px"
+                                    style="height: 235px; z-index: 0"
                                 >
                                     <table
                                         class="table table-sm table-bordered table-hover"
@@ -397,7 +402,7 @@
                                                     <textarea
                                                         class="p-0"
                                                         v-model="
-                                                            order_item.remarks
+                                                            order_item.rmks
                                                         "
                                                         style="
                                                             border-radius: 6px;
@@ -540,8 +545,8 @@ export default {
         return {
             resultData: null,
             inputField: {
-                unit: "",
-                buyer: "",
+                unit: null,
+                buyer: null,
                 ship_mode: "",
                 challan_type: "",
                 order: [],
@@ -556,6 +561,8 @@ export default {
     methods: {
         get_challan_no() {
             if (this.inputField.unit) {
+                this.inputField.order = [];
+                this.order = [];
                 this.inputField.challan_no =
                     this.resultData.unit[
                         this.inputField.unit
@@ -566,17 +573,36 @@ export default {
                 this.inputField.challan_date = d.toISOString().slice(0, 10);
             }
         },
-        addOrder() {
-            if (this.order.length == 0) {
-                axios.get("/production/challan/getPoOrder").then((response) => {
-                    if (response.data.type === "success") {
-                        this.order = response.data.value;
-                    } else {
-                        this.order = [];
-                    }
-                });
+        refreshOrder() {
+            if (this.inputField.buyer) {
+                this.inputField.order = [];
+                this.order = [];
             }
-            this.dialog = true;
+        },
+        addOrder() {
+            if (this.inputField.unit == null) {
+                $.notify("Provide Unit First!", "error");
+            } else if (this.inputField.buyer == null) {
+                $.notify("Provide Buyer First!", "error");
+            } else {
+                if (this.order.length == 0) {
+                    axios
+                        .get(
+                            "/production/challan/getPoOrder/" +
+                                this.inputField.unit +
+                                "/" +
+                                this.inputField.buyer
+                        )
+                        .then((response) => {
+                            if (response.data.type === "success") {
+                                this.order = response.data.value;
+                            } else {
+                                this.order = [];
+                            }
+                        });
+                }
+                this.dialog = true;
+            }
         },
         done() {
             let inputOrderCount = this.inputField.order.length;
@@ -613,21 +639,27 @@ export default {
             this.dialog = false;
         },
         save() {
-            try {
-                axios
-                    .post("/production/challan/list", this.inputField)
-                    .then(function (response) {
-                        $.notify(response.data.message, response.data.type);
-                        if (response.data.type === "success") {
-                            setTimeout(function () {
-                                window.location.href =
-                                    window.location.origin +
-                                    "/production/challan/list";
-                            }, 500);
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
+            if (this.inputField.unit == null) {
+                $.notify("Provide Unit First!", "error");
+            } else if (this.inputField.buyer == null) {
+                $.notify("Provide Buyer First!", "error");
+            } else {
+                try {
+                    axios
+                        .post("/production/challan/list", this.inputField)
+                        .then(function (response) {
+                            $.notify(response.data.message, response.data.type);
+                            if (response.data.type === "success") {
+                                setTimeout(function () {
+                                    window.location.href =
+                                        window.location.origin +
+                                        "/production/challan/list";
+                                }, 500);
+                            }
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
             }
         },
     },

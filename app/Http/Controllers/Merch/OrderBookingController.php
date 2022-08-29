@@ -326,8 +326,9 @@ class OrderBookingController extends Controller
     {
         $data['type'] = 'success';
         try {
-            $items = json_decode(json_encode($request->all()), FALSE);//Arman
-            $singleItem = collect($items)->first();
+            $selected_data = json_decode(json_encode($request->all()), FALSE);
+            $singleItem = collect($selected_data->items)->first();
+            
             $summary = [
                 'supplier_name' => $singleItem->supplier_name,
                 'item_description' => $singleItem->item_description,
@@ -349,7 +350,7 @@ class OrderBookingController extends Controller
     public function selectedOrdGroupItemBook($request)
     {
         
-        $itemDetails = json_decode(json_encode($request->all()), FALSE);
+        $itemDetails = json_decode(json_encode($request->items), FALSE);
         $itemDetails = collect($itemDetails)->sortBy('category_name');
         $data = collect($itemDetails)->groupBy('item_group', true)
             ->map(function($s){
@@ -467,7 +468,7 @@ class OrderBookingController extends Controller
                     $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
 
                     $bd_data->orderBom = $bd;
-                    if($bd->booking_type == 'po_costing' && $bd->depends_on != '0'){
+                    if($bd->booking_type == 'po_costing' && $bd->depends_on != '0' && $bd->depends_on != ''){
                         
                         $orderPo = $purchaseOrder[$bd->order_id]??[];
                         $orderPo = collect($orderPo)->map(function($op)use($getColor){
@@ -579,6 +580,9 @@ class OrderBookingController extends Controller
                         $bd_data->total_req_qty =  number_format((float)collect($bd_data->orderPo)->sum('req_qty'), 4, '.', '');   
                         $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');   
                         $bd_data->total_book_value =  number_format((float)collect($bd_data->orderPo)->sum('booking_value'), 4, '.', ''); 
+                    }else{
+                        $bd_data->total_req_qty =  number_format((float)$bd->precost_req_qty, 4, '.', '');   
+                        $bd_data->total_req_value =  number_format((float)$bd->precost_req_qty * $bd->total_price, 4, '.', '');
                     }
                     $bd_data->rowspan = $rowspan;
                     return $bd_data;

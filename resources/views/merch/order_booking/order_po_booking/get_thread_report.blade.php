@@ -15,7 +15,7 @@
                 <th width="10">Thread Brand</th>
                 <th width="10">Tex</th>
                 <th width="10">Consumption</th>
-                <th width="10">Price</th>
+                {{-- <th width="10">Price</th> --}}
                 <th width="10">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
                 <th width="10">Garment qty</th>
                 <th width="10">Trade Term</th>
@@ -36,10 +36,20 @@
                                 <td>{{ $booking->construction??'' }}</td>
                                 <td>{{ $booking->uom??'' }}</td>
                                 @if ($loop->parent->index == 0 && $loop->index == 0)
-                                <td rowspan="{{$colorWise->colorRowSpan}}">@if ($color[$details->crl_id]->clr_addt_name != '')
-                                    {{$color[$details->crl_id]->clr_addt_name??''}}
+                                <td rowspan="{{$colorWise->colorRowSpan}}">
+                                    @if ($buyer_id == 68)
+                                        {{$details->pc_nine}} <br>
+                                        @if ($color[$details->pcnine_color_id]->clr_addt_name != '')
+                                        {{$color[$details->pcnine_color_id]->clr_addt_name??''}}
+                                        @else
+                                        {{ $color[$details->pcnine_color_id]->clr_name??'' }}
+                                        @endif 
                                     @else
-                                    {{ $color[$details->crl_id]->clr_name??'' }}
+                                        @if ($color[$details->crl_id]->clr_addt_name != '')
+                                        {{$color[$details->crl_id]->clr_addt_name??''}}
+                                        @else
+                                        {{ $color[$details->crl_id]->clr_name??'' }}
+                                        @endif 
                                     @endif
                                 </td> 
                                 @endif
@@ -49,9 +59,9 @@
                                 <td>{{ $details->brand??'' }}</td>
                                 <td>{{ $getTex[$details->tex_id]->tex_name??'' }}</td>
                                 <td>{{ $details->unit_consumption??0 }}</td>
-                                <td>{{ $details->price??0 }}</td>                  
+                                {{-- <td>{{ $details->price??0 }}</td>                   --}}
                                 <td>{{ $details->qty??0 }}</td>                                            
-                                <td>{{ $details->qty??0 }}</td>                                            
+                                <td>{{ $details->garment_qty??0 }}</td>                                            
                                 <td>{{ $booking->bom_term??'' }}</td>
                             </tr>
                             @endforeach
@@ -62,8 +72,9 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td   colspan="14" class="text-right">Total</td>
+                <td colspan="13" class="text-right">Total</td>
                 <td>{{ $totalBooking }}</td>
+                <td></td>
                 <td></td>
                 
             </tr>

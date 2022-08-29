@@ -626,7 +626,7 @@ class ProformaInvoiceController extends Controller
 			//  dd($pi_files);
 		 	if($piMaster != null){
 
-				$piDetails = DB::table('cm_pi_details as a')
+				$piDetails = collect(DB::table('cm_pi_details as a')
 				->select([
 					'a.*',
 					'b.mcat_name',
@@ -634,7 +634,8 @@ class ProformaInvoiceController extends Controller
 					'd.art_name','d.construction',
 					'e.sup_name',
 					'f.clr_name',
-          			'h.stl_no','bcb.item_description', 'bcb.mr_article_id', 'bcb.uom', 'bcb.tex_count','uom.measurement_short_name','bcb.garments_qty'
+          			'h.stl_no','mrb.booking_type','uom.measurement_short_name'
+					//'bcb.item_description', 'bcb.mr_article_id', 'bcb.uom', 'bcb.tex_count','uom.measurement_short_name','bcb.garments_qty'
 				])
 				->leftJoin('mr_material_category as b', 'a.mr_cat_item_mcat_id','b.mcat_id')
 				->leftJoin('mr_cat_item as c', 'a.mr_cat_item_id','c.id')
@@ -643,10 +644,24 @@ class ProformaInvoiceController extends Controller
 				->leftJoin('mr_material_color as f', 'a.clr_id','f.clr_id')
 				->leftJoin('mr_order_entry as g', 'a.order_id','g.order_id')
 				->leftJoin('mr_style as h', 'g.mr_style_stl_id','h.stl_id')
-				->leftJoin('mr_order_bom_costing_booking as bcb', 'a.mr_order_bom_costing_booking_id','bcb.id')
+				->leftJoin('mr_booking as mrb', 'a.booking_id','mrb.id')
+				// ->leftJoin('mr_order_bom_costing_booking as bcb', 'a.mr_order_bom_costing_booking_id','bcb.id')
 				->leftJoin('uom', 'a.uom','uom.id')
 				->where('pi_id',$pi_id)
-				->get();
+				->get())->map(function($q){
+					if($q->booking_type == 'order_costing')
+					{
+						$costing = DB::table('mr_order_bom_costing_booking')->where('id',$q->mr_order_bom_costing_booking_id)->first();
+					}else{
+						$costing = DB::table('mr_po_bom_costing_booking')->where('id',$q->mr_order_bom_costing_booking_id)->first();
+					}
+					$q->item_description = $costing ? $costing->item_description : '';
+					$q->mr_article_id = $costing ? $costing->mr_article_id : '';
+					$q->uom = $costing ? $costing->uom : '';
+					$q->tex_count = $costing ? $costing->tex_count : '';
+					$q->garments_qty = $costing ? $costing->garments_qty : '';
+					return $q;
+				});
 
 				$pi_data = new stdClass;
 				$pi_data->pi_master = $piMaster;

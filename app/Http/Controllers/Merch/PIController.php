@@ -216,7 +216,7 @@ class PIController extends Controller
     public function manual_pi_store(Request $request)
     {
         $input = $request->all();
-        dd($request->all());
+        
         $result['type'] = 'error';
         DB::beginTransaction();
         try {

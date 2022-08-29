@@ -50,7 +50,7 @@
                         <th class="vertical-align">Require Qty</th>
                         <th class="vertical-align">Require Booking Qty</th>
                         <th class="vertical-align">Booking Qty</th>
-                        <th class="vertical-align">Total Booking Value</th>
+                        <th class="vertical-align">Required Value</th>
                     </tr>
                     
                 </thead>
@@ -128,17 +128,17 @@
                                 <!-- <td style="padding-top: 15px;">{{ orderDeta.orderBom.uom }}</td> -->
                                 
                                 <td :class="data.unit_consumption_status === true ? 'table-danger' : 'table-warning'"  style="padding-top: 15px;"> 
-                                    <input type="text" step="any" class="form-control cursor-pointer text-right" v-model="data.unit_consumption" @input="zipperBookingConsumption(data,data.qty,orderDeta,singleBom)">
+                                    <input type="text" step="any" :readonly="data.size_length ? false : true" class="form-control cursor-pointer text-right" v-model="data.unit_consumption" @input="zipperBookingConsumption(data,data.qty,orderDeta,singleBom)">
                                 </td>
                                 
                                 <td :class="data.booking_price_status === true ? 'table-danger' : 'table-warning'"  style="padding-top: 15px;"> 
-                                    <input type="text" step="any" class="form-control cursor-pointer text-right" v-model="data.booking_price" @input="zipperBookingPrice(data,orderDeta,singleBom)">
+                                    <input type="text" step="any" :readonly="data.size_length ? false : true" class="form-control cursor-pointer text-right" v-model="data.booking_price" @input="zipperBookingPrice(data,orderDeta,singleBom)">
                                 </td>
                                 <td  style="padding-top: 15px;"> {{ parseFloat(data.price_variation).toFixed(4) }} </td>
                                 <td class="text-center" style="padding-top: 15px;"> {{ parseInt(Math.round(data.req_qty)) }} </td>
                                 <!-- <td class="text-center"  style="padding-top: 15px;"> {{ parseInt(Math.round(data.booking_max_qty)) }} </td> -->
                                 <td :class="data.booking_qty_status === true ? 'table-danger' : 'table-warning'"  style="padding-top: 15px;"> 
-                                    <input type="number" step="any" class="form-control cursor-pointer text-center" v-model="data.booking_qty"  @input="zipperBookingQty(data,orderDeta,singleBom)">
+                                    <input type="number" step="any" :readonly="data.size_length ? false : true" class="form-control cursor-pointer text-center" v-model="data.booking_qty"  @input="zipperBookingQty(data,orderDeta,singleBom)">
                                 </td>
                                 
                                 <td class="text-right"  style="padding-top: 15px;">{{ parseFloat(data.total_require_value).toFixed(4) }}</td>

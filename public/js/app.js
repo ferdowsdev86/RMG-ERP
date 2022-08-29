@@ -288960,7 +288960,11 @@ var render = function () {
                                   ],
                                   staticClass:
                                     "form-control cursor-pointer text-right",
-                                  attrs: { type: "text", step: "any" },
+                                  attrs: {
+                                    type: "text",
+                                    step: "any",
+                                    readonly: data.size_length ? false : true,
+                                  },
                                   domProps: { value: data.unit_consumption },
                                   on: {
                                     input: [
@@ -289009,7 +289013,11 @@ var render = function () {
                                   ],
                                   staticClass:
                                     "form-control cursor-pointer text-right",
-                                  attrs: { type: "text", step: "any" },
+                                  attrs: {
+                                    type: "text",
+                                    step: "any",
+                                    readonly: data.size_length ? false : true,
+                                  },
                                   domProps: { value: data.booking_price },
                                   on: {
                                     input: [
@@ -289088,7 +289096,11 @@ var render = function () {
                                   ],
                                   staticClass:
                                     "form-control cursor-pointer text-center",
-                                  attrs: { type: "number", step: "any" },
+                                  attrs: {
+                                    type: "number",
+                                    step: "any",
+                                    readonly: data.size_length ? false : true,
+                                  },
                                   domProps: { value: data.booking_qty },
                                   on: {
                                     input: [
@@ -289546,9 +289558,7 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("Booking Qty")]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align" }, [
-          _vm._v("Total Booking Value"),
-        ]),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("Required Value")]),
       ]),
     ])
   },

@@ -107,9 +107,7 @@
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="
-                                                        view(item.packing_no)
-                                                    "
+                                                    @click="view(item.id)"
                                                     ><i
                                                         class="ace-icon fa fa-eye bigger-120"
                                                     ></i>
@@ -120,9 +118,7 @@
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    @click="
-                                                        edit(item.packing_no)
-                                                    "
+                                                    @click="edit(item.id)"
                                                     ><i
                                                         class="ace-icon fa fa-pencil bigger-120"
                                                     ></i>
@@ -155,29 +151,52 @@
                         </v-col>
                     </v-row>
                 </v-main>
+                <!-- view -->
+                <ViweModal
+                    v-if="viewModal"
+                    :data="viewData"
+                    @hideModal="viewModal = false"
+                />
+                <!-- end view -->
                 <!-- Create -->
                 <CreateModal
                     v-if="createModal"
                     :data="createData"
                     @hideModal="createModal = false"
                 />
+                <!-- end Create -->
+                <!-- edit -->
+                <EditModal
+                    v-if="editModal"
+                    :data="editData"
+                    @hideModal="editModal = false"
+                />
+                <!-- end edit -->
             </v-app>
         </div>
     </div>
 </template>
 
 <script>
+import ViweModal from "./View";
 import CreateModal from "./Create";
+import EditModal from "./Edit";
+
 export default {
     name: "Challan_List",
     components: {
+        ViweModal,
         CreateModal,
+        EditModal,
     },
     data() {
         return {
+            viewModal: false,
+            viewData: {},
             createModal: false,
             createData: {},
-
+            editModal: false,
+            editData: {},
             filterPoNOInput: "",
             search: "",
             headers: [
@@ -289,6 +308,22 @@ export default {
                 this.createModal = true;
             });
         },
+        edit(challan_id) {
+            let self = this;
+            this.editData = [];
+            try {
+                axios
+                    .get("/production/challan/list/" + challan_id + "/edit")
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.editData = response.data;
+                            self.editModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
         deleteChallan(challan_id, index) {
             if (confirm("are you sure?"))
                 axios
@@ -300,6 +335,22 @@ export default {
                     .catch((error) => {
                         console.log(error);
                     });
+        },
+        view(challan_id) {
+            let self = this;
+            this.viewData = [];
+            try {
+                axios
+                    .get("/production/challan/list/" + challan_id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewData = response.data;
+                            self.viewModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
         },
     },
 };

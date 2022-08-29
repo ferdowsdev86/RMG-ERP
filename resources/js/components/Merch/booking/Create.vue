@@ -37,7 +37,7 @@
                                       </div>
                                     </template>
                                 </v-select>
-                                <label for="supplier">Supplier </label>
+                                <label for="supplier">Costing Supplier </label>
                             </div>
                         </div>
                         <div class='col-sm-2 pr-0' v-if="fields.supplier_id">
@@ -203,7 +203,7 @@
                 <div class="page-content content-show table-section-content">
                     <div v-if="singleBom.item_name === 'Thread'">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">Order Booking For - <b>Thread</b></div>
+                            <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
                                 <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
                             </div>
@@ -211,7 +211,7 @@
                     </div>
                     <div v-else-if="singleBom.item_name === 'Zipper'">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">Order Booking For - <b>Zipper</b></div>
+                            <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
                                 <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
                             </div>

@@ -111,7 +111,7 @@ class ChallanController extends Controller
                     'carton_qty' => $order['carton_qty']??null,
                     'uom_id' => $order['uom']??null,
                     'invoice' => $order['invoice']??null,
-                    'remarks' => $order['remarks']??null,
+                    'remarks' => $order['rmks']??null,
                 ];
 
             }
@@ -148,6 +148,7 @@ class ChallanController extends Controller
 
             $data['master_data'] = DB::table('mbm_production.pr_challan_master')->where('id', $id)->first();
             $data['master_data']->hr_unit_short_name = $data['unit'][$data['master_data']->unit_id]['hr_unit_short_name']??null;
+            $data['master_data']->factory_information = $data['unit'][$data['master_data']->unit_id]??null;
             $data['master_data']->b_name = $data['buyer'][$data['master_data']->mr_buyer_b_id]->b_name??null;
             $data['master_data']->shipping_mode_name = $data['ship_mode']->where('id', $data['master_data']->ship_mode_id)->first()->shipping_mode_name??null;
 

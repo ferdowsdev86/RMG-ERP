@@ -79226,13 +79226,16 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       } else if (this.inputField.buyer == null) {
         $.notify("Provide Buyer First!", "error");
       } else {
-        axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
-          if (response.data.type === "success") {
-            _this.order = response.data.value;
-          } else {
-            _this.order = [];
-          }
-        });
+        if (this.order.length == 0) {
+          axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
+            if (response.data.type === "success") {
+              _this.order = response.data.value;
+            } else {
+              _this.order = [];
+            }
+          });
+        }
+
         this.dialog = true;
       }
     },
@@ -80616,6 +80619,38 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Challan_View",
@@ -80654,7 +80689,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     printFunction: function printFunction() {
       var base_url = window.location.origin;
       var print = new simple_print__WEBPACK_IMPORTED_MODULE_0___default.a({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/requisitionview.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/production/challanview.css"]
       });
       print.render(document.getElementById("printArea"));
     }
@@ -347827,9 +347862,9 @@ var render = function () {
                                               {
                                                 name: "model",
                                                 rawName: "v-model",
-                                                value: order_item.remarks,
+                                                value: order_item.rmks,
                                                 expression:
-                                                  "\n                                                        order_item.remarks\n                                                    ",
+                                                  "\n                                                        order_item.rmks\n                                                    ",
                                               },
                                             ],
                                             staticClass: "p-0",
@@ -347844,7 +347879,7 @@ var render = function () {
                                               rows: "1",
                                             },
                                             domProps: {
-                                              value: order_item.remarks,
+                                              value: order_item.rmks,
                                             },
                                             on: {
                                               input: function ($event) {
@@ -347853,7 +347888,7 @@ var render = function () {
                                                 }
                                                 _vm.$set(
                                                   order_item,
-                                                  "remarks",
+                                                  "rmks",
                                                   $event.target.value
                                                 )
                                               },
@@ -350048,7 +350083,78 @@ var render = function () {
                       "div",
                       { staticClass: "px-4", attrs: { id: "printArea" } },
                       [
-                        _vm._m(1),
+                        _c("div", { staticClass: "d-flex flex-row-reverse" }, [
+                          _c("div", [
+                            _c("img", {
+                              staticClass: "unit-logo",
+                              staticStyle: { height: "80px" },
+                              attrs: {
+                                src:
+                                  "../../.." +
+                                  _vm.resultData.master_data.factory_information
+                                    .hr_unit_logo,
+                                alt: _vm.resultData.master_data
+                                  .factory_information.hr_unit_short_name,
+                              },
+                            }),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c(
+                          "table",
+                          {
+                            staticClass: "w-100",
+                            staticStyle: {
+                              display: "table",
+                              "line-height": "19px",
+                            },
+                          },
+                          [
+                            _c("tr", [
+                              _vm._m(1),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticStyle: {
+                                    width: "50%",
+                                    "border-left": "1px solid",
+                                    "padding-left": "35px",
+                                  },
+                                },
+                                [
+                                  _vm._v(
+                                    "\n                                Factory Address :"
+                                  ),
+                                  _c("br"),
+                                  _vm._v(
+                                    "\n                                " +
+                                      _vm._s(
+                                        _vm.resultData.master_data
+                                          .factory_information.hr_unit_name
+                                      )
+                                  ),
+                                  _c("br"),
+                                  _vm._v(
+                                    _vm._s(
+                                      _vm.resultData.master_data
+                                        .factory_information.hr_unit_address
+                                    )
+                                  ),
+                                  _c("br"),
+                                  _vm._v(
+                                    "\n                                " +
+                                      _vm._s(
+                                        _vm.resultData.master_data
+                                          .factory_information.hr_unit_telephone
+                                      ) +
+                                      "\n                            "
+                                  ),
+                                ]
+                              ),
+                            ]),
+                          ]
+                        ),
                         _vm._v(" "),
                         _c(
                           "p",
@@ -350187,7 +350293,7 @@ var render = function () {
                           "table",
                           {
                             staticClass:
-                              "table table-sm table-bordered table-hover",
+                              "table table-sm table-bordered table-hover mt-2",
                             staticStyle: { display: "table" },
                           },
                           [
@@ -350320,8 +350426,6 @@ var render = function () {
                         ),
                         _vm._v(" "),
                         _vm._m(3),
-                        _vm._v(" "),
-                        _vm._m(4),
                       ]
                     ),
               ]
@@ -350368,67 +350472,24 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c(
-      "table",
-      {
-        staticClass: "w-100",
-        staticStyle: { display: "table", "line-height": "19px" },
-      },
-      [
-        _c("tr", [
-          _c("td", { staticStyle: { width: "50%" } }, [
-            _vm._v("\n                                C&F Address : "),
-            _c("br"),
-            _vm._v("\n                                MBM GARMENTS LIMITED"),
-            _c("br"),
-            _vm._v("\n                                87,AGRABAD C/A"),
-            _c("br"),
-            _vm._v(
-              "\n                                FACY BUILDING (3RD FLOOR)"
-            ),
-            _c("br"),
-            _vm._v("\n                                CHITTAGONG "),
-            _c("br"),
-            _vm._v(
-              "PHONE : 718031, 710126,\n                                725834"
-            ),
-            _c("br"),
-            _vm._v(
-              "\n                                MOBILE : 01711-795875,01711-247755"
-            ),
-            _c("br"),
-          ]),
-          _vm._v(" "),
-          _c(
-            "td",
-            {
-              staticStyle: {
-                width: "50%",
-                "border-left": "1px solid",
-                "padding-left": "35px",
-              },
-            },
-            [
-              _vm._v("\n                                Factory Address :"),
-              _c("br"),
-              _vm._v("\n                                MBM GARMENTS LTD"),
-              _c("br"),
-              _vm._v(
-                "\n                                M19&M14,Section\n                                14,Mirpur,Dhaka-1206,Bangladesh."
-              ),
-              _c("br"),
-              _vm._v(
-                "\n                                Tel: (8802) 9001357,805 5714 & 805 5715.\n                                "
-              ),
-              _c("br"),
-              _vm._v(
-                "\n                                Fax : (8802) 805 5038\n                            "
-              ),
-            ]
-          ),
-        ]),
-      ]
-    )
+    return _c("td", { staticStyle: { width: "50%" } }, [
+      _vm._v("\n                                C&F Address : "),
+      _c("br"),
+      _vm._v("\n                                MBM GARMENTS LIMITED"),
+      _c("br"),
+      _vm._v("\n                                87,AGRABAD C/A"),
+      _c("br"),
+      _vm._v("\n                                FACY BUILDING (3RD FLOOR)"),
+      _c("br"),
+      _vm._v("\n                                CHITTAGONG "),
+      _c("br"),
+      _vm._v("PHONE : 718031, 710126,\n                                725834"),
+      _c("br"),
+      _vm._v(
+        "\n                                MOBILE : 01711-795875,01711-247755"
+      ),
+      _c("br"),
+    ])
   },
   function () {
     var _vm = this
@@ -350464,36 +350525,38 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("ul", [
-      _c("li", [_vm._v("Sample")]),
+    return _c("div", { staticClass: "w-100 footer-part" }, [
+      _c("ul", { staticStyle: { "line-height": "26px" } }, [
+        _c("li", [_vm._v("Sample")]),
+        _vm._v(" "),
+        _c("li", [_vm._v("Gum Tape")]),
+        _vm._v(" "),
+        _c("li", [_vm._v("Empty Ctn =")]),
+        _vm._v(" "),
+        _c("li", [_vm._v("Ok to shift Certificate")]),
+      ]),
       _vm._v(" "),
-      _c("li", [_vm._v("Gum Tape")]),
-      _vm._v(" "),
-      _c("li", [_vm._v("Empty Ctn =")]),
-      _vm._v(" "),
-      _c("li", [_vm._v("Ok to shift Certificate")]),
+      _c(
+        "table",
+        {
+          staticClass: "w-100",
+          staticStyle: {
+            display: "table",
+            "text-align": "center",
+            "margin-top": "50px",
+          },
+        },
+        [
+          _c("tr", [
+            _c("td", [_vm._v("Receive By")]),
+            _vm._v(" "),
+            _c("td", [_vm._v("Check By")]),
+            _vm._v(" "),
+            _c("td", [_vm._v("Authorised By")]),
+          ]),
+        ]
+      ),
     ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "table",
-      {
-        staticClass: "w-100",
-        staticStyle: { display: "table", "text-align": "center" },
-      },
-      [
-        _c("tr", [
-          _c("td", [_vm._v("Receive By")]),
-          _vm._v(" "),
-          _c("td", [_vm._v("Check By")]),
-          _vm._v(" "),
-          _c("td", [_vm._v("Authorised By")]),
-        ]),
-      ]
-    )
   },
 ]
 render._withStripped = true

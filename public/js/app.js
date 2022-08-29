@@ -284658,7 +284658,7 @@ var render = function () {
                   }),
                   _vm._v(" "),
                   _c("label", { attrs: { for: "supplier" } }, [
-                    _vm._v("Supplier "),
+                    _vm._v("Costing Supplier "),
                   ]),
                 ],
                 1

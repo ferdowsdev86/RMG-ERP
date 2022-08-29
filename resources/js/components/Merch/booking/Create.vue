@@ -37,7 +37,7 @@
                                       </div>
                                     </template>
                                 </v-select>
-                                <label for="supplier">Supplier </label>
+                                <label for="supplier">Costing Supplier </label>
                             </div>
                         </div>
                         <div class='col-sm-2 p-0' v-if="fields.supplier_id">

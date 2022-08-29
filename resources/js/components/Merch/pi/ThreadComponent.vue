@@ -3,28 +3,35 @@
         <div class="panel panel-info border-panel">
             <div class="panel-body">
                 <div class='row'>
-                    <div class='col-xs-12 col-sm-3'>
+                    <div class='col-xs-12 col-sm-2'>
                         <div class="form-group has-float-label has-required mb-0">
-                            <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="singleBom.pi_no" required autocomplete="off">
+                            <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="fields.pi_no" required autocomplete="off">
                             <label for="pi-no">PI No.</label>
                         </div>
                     </div>
                     <div class='col-xs-12 col-sm-2'>
                         <div class="form-group has-float-label has-required mb-0">
-                            <input type="date" class="form-control" id="piDate" placeholder="PI Date" v-model="singleBom.pi_date" required>
+                            <input type="date" class="form-control" id="piDate" placeholder="PI Date" v-model="fields.pi_date" required>
                             <label for="piDate">PI Date</label>
                         </div>
                     </div>
                     <div class='col-sm-2 pr0'>
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="singleBom.pi_category" :options="pi_categories" placeholder="Choose PI Category..." id="pi-category">
+                            <v-select v-model="fields.pi_category" :options="pi_categories" placeholder="Choose PI Category..." id="pi-category">
                             </v-select>
                             <label for="pi-category">PI Category </label>
                         </div>
                     </div>
                     <div class='col-sm-2 pr0'>
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="singleBom.ship_mode" :options="ship_mode" label="shipping_mode_name" :reduce="shipping_mode_name=>shipping_mode_name.id" placeholder="Choose shipping mode..." id="ship-mode">
+                            <v-select v-model="fields.currency" :options="currencies" label="currency_name" :reduce="currency=>currency.id" placeholder="Choose Currency..." id="currency">
+                            </v-select>
+                            <label for="currency">Currency </label>
+                        </div>
+                    </div>
+                    <div class='col-sm-2 pr0'>
+                        <div class="form-group has-float-label has-required mb-0">
+                            <v-select v-model="fields.ship_mode" :options="ship_mode" label="shipping_mode_name" :reduce="shipping_mode_name=>shipping_mode_name.id" placeholder="Choose shipping mode..." id="ship-mode">
                                 <template slot="option.id" slot-scope="option">
                                 <div style="display: flex; align-items: baseline">
                                     <p>{{ option.shipping_mode_name }}</p>
@@ -35,7 +42,7 @@
                         </div>
                     </div>
                     
-                    <div class='col-xs-12 col-sm-3 pl-0'>
+                    <div class='col-xs-12 col-sm-2 pl-0'>
                         <div class="form-group has-float-label mb-0">
                             <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange">
                             <label for="pi-file">PI Upload</label>
@@ -138,50 +145,7 @@
                                                                 </tbody>
                                                             </table>
                                                         </div>
-                                                        <!-- <div class="col-md-4">
-                                                            <div class="form-group has-float-label">
-                                                                 <v-select v-model="t.brand" :options="threadBrands" placeholder="Choose Brand..." id="item-thread-brand">
-                        
-                                                                </v-select> 
-                                                                <label :for="`brand-${sIndx+tIndx}`">Brand</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-2">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`length-${sIndx+tIndx}`" v-model="t.length" class="form-control text-right" readonly>
-                                                                <label :for="`length-${sIndx+tIndx}`">Length</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`unit_consumption-${sIndx+tIndx}`" :value="parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty)"  class="form-control text-right" readonly>
-                                                                <label :for="`unit_consumption-${sIndx+tIndx}`">Unit Consumption</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`unit_consumption-${sIndx+tIndx}`" v-model="t.unit_consumption" @input="unitConsumption(t,d.qty)" class="form-control text-right">
-                                                                <label :for="`unit_consumption-${sIndx+tIndx}`">Booking Consumption</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`price-${sIndx+tIndx}`" v-model="t.price" class="form-control text-right" readonly>
-                                                                <label :for="`price-${sIndx+tIndx}`">Price</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`req_qty-${sIndx+tIndx}`" v-model="t.req_qty" class="form-control text-right" readonly>
-                                                                <label :for="`req_qty-${sIndx+tIndx}`">Cone Quantity</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <div class="form-group has-float-label">
-                                                                <input type="text" :id="`total_value-${sIndx+tIndx}`" v-model="t.total_value" class="form-control text-right" readonly>
-                                                                <label :for="`total_value-${sIndx+tIndx}`">Total Value</label>
-                                                            </div>
-                                                        </div> -->
+                                       
                                                         <div class="col-md-12">
                                                             <div class="form-group text-right">
                                                                 <button type="button" class="btn btn-sm btn-danger mr-3"  @click="closeTexModal(t,s,orderDeta)">Cancel</button>
@@ -234,7 +198,7 @@
 <script>
 export default {
     name: "ThreadComponent",
-    props:['singleBom','shades','threadBrands','fields','ship_mode'],
+    props:['singleBom','shades','threadBrands','fields','ship_mode','currencies'],
     data() {
         return {
             brand:'',
@@ -246,18 +210,38 @@ export default {
     },
     created(){
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
-        this.singleBom.pi_date = this.fields.pi_date;
-        this.singleBom.pi_category = this.fields.pi_category;
-        this.singleBom.ship_mode = this.fields.ship_mode;
-        this.singleBom.description = this.fields.description;
+        // this.singleBom.pi_date = this.fields.pi_date;
+        // this.singleBom.pi_category = this.fields.pi_category;
+        // this.singleBom.ship_mode = this.fields.ship_mode;
+        // this.singleBom.description = this.fields.description;
+        // this.singleBom.currency = this.fields.currency;
     },
+
     methods: {
         fileChange(e){
             this.attachments = e.target.files[0];
         },
         submitForm()
         {
-            this.$emit('submitForm',this.singleBom);
+            if(!this.singleBom.pi_no)
+            {
+                $.notify('Please enter PI number!','error');
+            }else if(!this.singleBom.pi_date)
+            {
+                $.notify('Please enter PI date!','error');
+            }else if(!this.singleBom.pi_category)
+            {
+                $.notify('Please select category!','error');
+            }else if(!this.singleBom.currency)
+            {
+                $.notify('Please select currency!','error');
+            }else if(!this.singleBom.ship_mode)
+            {
+                $.notify('Please select ship mode!','error');
+            }else{
+                this.$emit('submitForm',this.singleBom);
+            }
+            
         },
         setTexBrand(orderDeta)
         {

@@ -208,6 +208,7 @@ class PIController extends Controller
         });
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['date'] = date('Y-m-d');
+        $data['currencies'] = DB::table('currencies')->select('id','currency_name')->get();
 
         return view('merch.pi.manual-create', compact('data'));
     }
@@ -215,6 +216,7 @@ class PIController extends Controller
     public function manual_pi_store(Request $request)
     {
         $input = $request->all();
+        dd($request->all());
         $result['type'] = 'error';
         DB::beginTransaction();
         try {

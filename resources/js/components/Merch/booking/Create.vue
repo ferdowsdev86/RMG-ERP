@@ -4,19 +4,19 @@
             <div class="panel">
                 <div class="panel-body">
                     <div class="row">
-                        <div class='col-sm-3 pr0'>
+                        <div class="col-sm-2">
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_name" :reduce="hr_unit_name=>hr_unit_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
+                                <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
                                     <template slot="option.hr_unit_id" slot-scope="option">
                                       <div style="display: flex; align-items: baseline">
-                                        <p>{{ option.hr_unit_name }}</p>
+                                        <p>{{ option.hr_unit_short_name }}</p>
                                       </div>
                                     </template>
                                 </v-select>
                                 <label for="unit">Unit </label>
                             </div>
                         </div>
-                        <div class='col-sm-3 pr0'>
+                        <div class='col-sm-2 p-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
                                     <template slot="option.b_id" slot-scope="option">
@@ -28,7 +28,7 @@
                                 <label for="buyer">Buyer </label>
                             </div>
                         </div>
-                        <div class='col-sm-2 p-0'>
+                        <div class='col-sm-2 pr-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" @input="changeSupplier()">
                                     <template slot="option.sup_id" slot-scope="option">
@@ -37,9 +37,22 @@
                                       </div>
                                     </template>
                                 </v-select>
-                                <label for="supplier">Supplier </label>
+                                <label for="supplier">Costing Supplier </label>
                             </div>
                         </div>
+                        <div class='col-sm-2 pr-0' v-if="fields.supplier_id">
+                            <div class="form-group has-float-label has-required mb-0">
+                                <v-select v-model="fields.booking_supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" >
+                                    <template slot="option.sup_id" slot-scope="option">
+                                      <div style="display: flex; align-items: baseline">
+                                        <p>{{ option.sup_name }}</p>
+                                      </div>
+                                    </template>
+                                </v-select>
+                                <label for="supplier">Booking Supplier </label>
+                            </div>
+                        </div>
+
                         <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_category" :options="getBookingCategory" placeholder="Choose Booking category..." id="booking-category">
@@ -48,7 +61,7 @@
                                 <label for="booking-category">Booking Category </label>
                             </div>
                         </div>
-                        <div class="col-2">
+                        <div class="col-sm-2">
                             <button type="button" class="btn btn-outline-success btn-md" @click="bookingFilter()"><i class="fa fa-search"></i> Search</button>
                         </div>
                     </div>
@@ -101,13 +114,14 @@
                                                 <th class="vertical-align">Supplier</th>
                                                 <th class="vertical-align">Article</th>
                                                 <!-- <th class="vertical-align">Color</th> -->
+                                                <th class="vertical-align">Depends On</th>
                                                 <th class="vertical-align">Unit Consumption</th>
                                                 <th class="vertical-align">UOM</th>
-                                                <!-- <th class="vertical-align">Size</th> -->
+                                                
                                                 <!-- <th class="vertical-align">Currency</th> -->
                                                 <th class="vertical-align">Unit Price</th>
                                                 <th class="vertical-align">Required Qty</th>
-                                                <th> &nbsp; </th>
+                                                <th  style="width: 50px;"> &nbsp; </th>
                                             </tr>
                                         </thead>
                                         
@@ -124,6 +138,12 @@
                                                 </td>
                                                 <td> {{ item.supplier_name }} </td>
                                                 <td> {{ item.article_name }}</td>
+                                                <td class="text-center">
+                                                    <span v-if="parseInt(item.depends_on) === 0">None</span>
+                                                     <span v-if="parseInt(item.depends_on) === 1">Color</span>
+                                                     <span v-if="parseInt(item.depends_on) === 2">Size</span>
+                                                     <span v-if="parseInt(item.depends_on) === 3">Color & Size</span>
+                                                </td>
                                                 <!-- <td> {{ item.color_name }}</td> -->
                                                 <td> {{ item.unit_consumption }}</td>
                                                 <td> {{ item.uom }}</td>
@@ -134,11 +154,20 @@
                                                 <!-- <td> {{ item.currency }}</td> -->
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>
-                                                <td class="">
-                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                      <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
-                                                      <label class="custom-control-label" :for="'item-'+item.id"></label>
-                                                   </div>
+                                                <td class="text-center">
+                                                    <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper'">
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
+                                                        </div>
+                                                    </template>
+                                                    <template v-else>
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <label class="custom-control-label" :for="'item-'+item.id"></label>
+                                                        </div>
+                                                    </template>
+                                                    
                                                 </td>
                                             </tr>
                                             <tr v-if="orderList.length === 0" >
@@ -174,7 +203,7 @@
                 <div class="page-content content-show table-section-content">
                     <div v-if="singleBom.item_name === 'Thread'">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">Booking Details</div>
+                            <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
                                 <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
                             </div>
@@ -182,16 +211,16 @@
                     </div>
                     <div v-else-if="singleBom.item_name === 'Zipper'">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">Booking Details</div>
+                            <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
                                 <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
-                    <div v-else-if="summary.mr_material_category_mcat_id === '1'">
-                        <bookingDetails :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
-                    </div>
                     <div v-else>
+                        <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
+                    </div>
+                    <!-- <div v-else>
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Booking Details</div>
                             <div class="panel-body">
@@ -272,7 +301,7 @@
                                 </div> 
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     
                 </div>
             </div>
@@ -613,6 +642,7 @@
                     unit_id: '',
                     buyer_id: '',
                     supplier_id: '',
+                    booking_supplier_id: '',
                     shipment_date: '',
                     remarks: '',
                     description: '',
@@ -634,6 +664,7 @@
                 shades:[], 
                 tapes:[], 
                 editIndex:'',
+
                 bookingGreigeFlag: false,
                 bookingCatFlag: false
 
@@ -685,6 +716,10 @@
                 }else if(this.fields.supplier_id === ''){
                     flag = 1;
                     message = 'Supplier fields is required';
+                
+                }else if(this.fields.booking_supplier_id === ''){
+                    flag = 1;
+                    message = 'Booking Supplier fields is required';
                 }
                 if(flag === 0){
                     $("#right_modal_common").modal('show');
@@ -727,7 +762,7 @@
                     if(this.fields.booking_category === 'Greige'){
                         baseUrl = this.url+'/merch/selected-order-group-item-booking';
                     }
-                    axios.post(baseUrl, this.selectedItems)
+                    axios.post(baseUrl, {booking_supplier_id:this.fields.booking_supplier_id,items:this.selectedItems})
                     .then(response => {
                         $('.app-loader').hide();
                         if(this.fields.booking_category == 'Greige'){
@@ -735,26 +770,28 @@
                         }else{
                             this.bookingGreigeFlag = false;
                         }
-                        console.log(response.data)
+                        // console.log(response.data)
                         if(response.data.type === 'success'){
+                            
                             this.getdata = response.data.value;
                             if(this.fields.booking_category == 'Greige'){
                                 this.summary = response.data.summary;
                             }else{
                                 this.summary = response.data.summary.item;
-                                if(response.data.summary.item.item_name === 'Thread')
-                                {
+                                if(response.data.summary.item.item_name === 'Thread'){
+                                    this.dataLoading = false;
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.shades = response.data.shades;
                                     this.singleBom = response.data.summary.item;
-                                }
-                                if(response.data.summary.item.item_name === 'Zipper')
-                                {
+                                }else if(response.data.summary.item.item_name === 'Zipper'){
+                                    this.dataLoading = false;
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.tapes = response.data.tapes;
                                     this.singleBom = response.data.summary.item;
+                                }else{
+                                    this.dataLoading = true;
                                 }
                                 
                             }
@@ -884,6 +921,7 @@
 
             changeSupplier(){
                 let supItem = this.attributes.supplier_items[this.fields.supplier_id];
+                this.fields.booking_supplier_id = this.fields.supplier_id;
                 if(supItem !== undefined && supItem.includes('1')){
                     this.bookingCatFlag = true;
                 }else{
@@ -955,5 +993,8 @@
     .has-float-label label, .has-float-label > span
     {
         z-index: 0 !important;
+    }
+    .disable-color::after{
+        background-color: #c8c8c8;
     }
 </style>

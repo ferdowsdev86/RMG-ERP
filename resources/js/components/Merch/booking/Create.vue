@@ -4,19 +4,19 @@
             <div class="panel">
                 <div class="panel-body">
                     <div class="row">
-                        <div class="pr0 col-sm-2">
+                        <div class="col-sm-2">
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_name=>hr_unit_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
+                                <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
                                     <template slot="option.hr_unit_id" slot-scope="option">
                                       <div style="display: flex; align-items: baseline">
-                                        <p>{{ option.hr_unit_name }}</p>
+                                        <p>{{ option.hr_unit_short_name }}</p>
                                       </div>
                                     </template>
                                 </v-select>
                                 <label for="unit">Unit </label>
                             </div>
                         </div>
-                        <div class='col-sm-2 pl-0'>
+                        <div class='col-sm-2 p-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
                                     <template slot="option.b_id" slot-scope="option">
@@ -28,7 +28,7 @@
                                 <label for="buyer">Buyer </label>
                             </div>
                         </div>
-                        <div class='col-sm-2 pl-0'>
+                        <div class='col-sm-2 pr-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" @input="changeSupplier()">
                                     <template slot="option.sup_id" slot-scope="option">
@@ -40,7 +40,7 @@
                                 <label for="supplier">Costing Supplier </label>
                             </div>
                         </div>
-                        <div class='col-sm-2 p-0' v-if="fields.supplier_id">
+                        <div class='col-sm-2 pr-0' v-if="fields.supplier_id">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" >
                                     <template slot="option.sup_id" slot-scope="option">
@@ -772,25 +772,26 @@
                         }
                         // console.log(response.data)
                         if(response.data.type === 'success'){
-                            this.dataLoading = true;
+                            
                             this.getdata = response.data.value;
                             if(this.fields.booking_category == 'Greige'){
                                 this.summary = response.data.summary;
                             }else{
                                 this.summary = response.data.summary.item;
-                                if(response.data.summary.item.item_name === 'Thread')
-                                {
+                                if(response.data.summary.item.item_name === 'Thread'){
+                                    this.dataLoading = false;
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.shades = response.data.shades;
                                     this.singleBom = response.data.summary.item;
-                                }
-                                if(response.data.summary.item.item_name === 'Zipper')
-                                {
+                                }else if(response.data.summary.item.item_name === 'Zipper'){
+                                    this.dataLoading = false;
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.tapes = response.data.tapes;
                                     this.singleBom = response.data.summary.item;
+                                }else{
+                                    this.dataLoading = true;
                                 }
                                 
                             }

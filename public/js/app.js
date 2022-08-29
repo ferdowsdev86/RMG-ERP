@@ -36137,13 +36137,16 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       } else if (this.inputField.buyer == null) {
         $.notify("Provide Buyer First!", "error");
       } else {
-        axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
-          if (response.data.type === "success") {
-            _this.order = response.data.value;
-          } else {
-            _this.order = [];
-          }
-        });
+        if (this.order.length == 0) {
+          axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
+            if (response.data.type === "success") {
+              _this.order = response.data.value;
+            } else {
+              _this.order = [];
+            }
+          });
+        }
+
         this.dialog = true;
       }
     },
@@ -127021,8 +127024,8 @@ var render = function render() {
       directives: [{
         name: "model",
         rawName: "v-model",
-        value: order_item.remarks,
-        expression: "\n                                                        order_item.remarks\n                                                    "
+        value: order_item.rmks,
+        expression: "\n                                                        order_item.rmks\n                                                    "
       }],
       staticClass: "p-0",
       staticStyle: {
@@ -127036,13 +127039,13 @@ var render = function render() {
         rows: "1"
       },
       domProps: {
-        value: order_item.remarks
+        value: order_item.rmks
       },
       on: {
         input: function input($event) {
           if ($event.target.composing) return;
 
-          _vm.$set(order_item, "remarks", $event.target.value);
+          _vm.$set(order_item, "rmks", $event.target.value);
         }
       }
     })])]);

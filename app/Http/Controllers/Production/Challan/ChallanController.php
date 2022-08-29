@@ -111,7 +111,7 @@ class ChallanController extends Controller
                     'carton_qty' => $order['carton_qty']??null,
                     'uom_id' => $order['uom']??null,
                     'invoice' => $order['invoice']??null,
-                    'remarks' => $order['remarks']??null,
+                    'remarks' => $order['rmks']??null,
                 ];
 
             }

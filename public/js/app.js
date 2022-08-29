@@ -53907,7 +53907,7 @@ __webpack_require__.r(__webpack_exports__);
   },
   methods: {
     changeConsumption: function changeConsumption(key, items, req, itemSum) {
-      console.log(key, items);
+      // console.log(key, items)
       var item = items[key];
       var total = 0;
       var bookingConsum = 0;
@@ -53916,8 +53916,8 @@ __webpack_require__.r(__webpack_exports__);
       var totalPrice = 0;
       $.each(items, function (index, val) {
         if (val.booking_consumption !== '') {
-          val.booking_max_qty = parseFloat(val.booking_consumption * val.qty).toFixed(4);
-          val.booking_qty = parseFloat(val.booking_max_qty).toFixed(4);
+          val.booking_max_qty = Math.round(val.booking_consumption * val.qty);
+          val.booking_qty = Math.round(val.booking_max_qty);
           val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
           val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
           val.booking_value = parseFloat(val.total_booking_price * val.booking_qty).toFixed(4);
@@ -53949,7 +53949,7 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       if (parseFloat(bookingMaxQty) > 0) {
-        itemSum.total_book_max_req_qty = parseFloat(bookingMaxQty).toFixed(4);
+        itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
         itemSum.total_book_req_qty = itemSum.total_book_max_req_qty;
       }
 
@@ -79237,13 +79237,16 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       } else if (this.inputField.buyer == null) {
         $.notify("Provide Buyer First!", "error");
       } else {
-        axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
-          if (response.data.type === "success") {
-            _this.order = response.data.value;
-          } else {
-            _this.order = [];
-          }
-        });
+        if (this.order.length == 0) {
+          axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
+            if (response.data.type === "success") {
+              _this.order = response.data.value;
+            } else {
+              _this.order = [];
+            }
+          });
+        }
+
         this.dialog = true;
       }
     },
@@ -347838,9 +347841,9 @@ var render = function () {
                                               {
                                                 name: "model",
                                                 rawName: "v-model",
-                                                value: order_item.remarks,
+                                                value: order_item.rmks,
                                                 expression:
-                                                  "\n                                                        order_item.remarks\n                                                    ",
+                                                  "\n                                                        order_item.rmks\n                                                    ",
                                               },
                                             ],
                                             staticClass: "p-0",
@@ -347855,7 +347858,7 @@ var render = function () {
                                               rows: "1",
                                             },
                                             domProps: {
-                                              value: order_item.remarks,
+                                              value: order_item.rmks,
                                             },
                                             on: {
                                               input: function ($event) {
@@ -347864,7 +347867,7 @@ var render = function () {
                                                 }
                                                 _vm.$set(
                                                   order_item,
-                                                  "remarks",
+                                                  "rmks",
                                                   $event.target.value
                                                 )
                                               },

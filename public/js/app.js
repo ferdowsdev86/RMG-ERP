@@ -289177,13 +289177,14 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "td",
-                              { staticStyle: { "padding-top": "15px" } },
+                              {
+                                staticClass: "text-center",
+                                staticStyle: { "padding-top": "15px" },
+                              },
                               [
                                 _vm._v(
                                   " " +
-                                    _vm._s(
-                                      parseFloat(data.req_qty).toFixed(4)
-                                    ) +
+                                    _vm._s(parseInt(Math.round(data.req_qty))) +
                                     " "
                                 ),
                               ]
@@ -289191,14 +289192,15 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "td",
-                              { staticStyle: { "padding-top": "15px" } },
+                              {
+                                staticClass: "text-center",
+                                staticStyle: { "padding-top": "15px" },
+                              },
                               [
                                 _vm._v(
                                   " " +
                                     _vm._s(
-                                      parseFloat(data.booking_max_qty).toFixed(
-                                        4
-                                      )
+                                      parseInt(Math.round(data.booking_max_qty))
                                     ) +
                                     " "
                                 ),
@@ -289225,7 +289227,7 @@ var render = function () {
                                     },
                                   ],
                                   staticClass:
-                                    "form-control cursor-pointer text-right",
+                                    "form-control cursor-pointer text-center",
                                   attrs: { type: "number", step: "any" },
                                   domProps: { value: data.booking_qty },
                                   on: {
@@ -289448,9 +289450,11 @@ var render = function () {
                           _vm._v(
                             " " +
                               _vm._s(
-                                parseFloat(
-                                  orderDeta.orderBom.total_booking_require_qty
-                                ).toFixed(4)
+                                parseInt(
+                                  Math.round(
+                                    orderDeta.orderBom.total_booking_require_qty
+                                  )
+                                )
                               )
                           ),
                         ]
@@ -289479,9 +289483,11 @@ var render = function () {
                           _vm._v(
                             " " +
                               _vm._s(
-                                parseFloat(
-                                  orderDeta.orderBom.total_booking_qty
-                                ).toFixed(4)
+                                parseInt(
+                                  Math.round(
+                                    orderDeta.orderBom.total_booking_qty
+                                  )
+                                )
                               )
                           ),
                         ]

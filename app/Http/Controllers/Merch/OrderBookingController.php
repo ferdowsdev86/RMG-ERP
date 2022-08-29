@@ -502,7 +502,7 @@ class OrderBookingController extends Controller
                                     $ps->thread_brand = '';
                                     $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
                                     $ps->qty = collect($q)->sum('qty');
-                                    $ps->req_qty = number_format((float)$ps->qty * $bd->unit_consumption, 4, '.', '');
+                                    $ps->req_qty = $bd->item_name == 'Zipper' ? (int) round($ps->qty * $bd->unit_consumption) : number_format((float)$ps->qty * $bd->unit_consumption, 4, '.', '');
                                     $ps->booking_qty = $ps->req_qty;
                                     $ps->booking_max_qty = $ps->req_qty;
                                     $ps->unit_consumption = number_format((float)$b->consumption+$b->extra_qty, 4, '.', '');

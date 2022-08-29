@@ -190,7 +190,9 @@ class BookingPiService
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            
             $input = json_decode($request->inputs);
+
             $itemDetail = $input->pi_details;
             $input->unit_id = $input->fields->unit_id;
             $input->mr_buyer_b_id = $input->fields->buyer_id;
@@ -209,13 +211,15 @@ class BookingPiService
             // details
             // dd($itemDetail);
             foreach ($itemDetail as $cat => $itemBoms) {
+                
                 foreach ($itemBoms as $catename => $items) {
+                    DB::table('mr_booking_masters')->where('mr_booking_id',$items->mr_booking_id)->update(['status' => 1]);
                     if($items->pi_price > 0){
-                        dd($items);
+                        
                         foreach ($items->details as $key => $item) {
                             DB::table('cm_pi_details')->insert([
                                 'pi_id'=>$id,
-                                'booking_id'=>$item->mr_booking_id,
+                                'booking_id'=>$item->id,
                                 'order_id'=>$item->order_id,
                                 'mr_supplier_sup_id'=>$item->mr_supplier_sup_id,
                                 'mr_order_bom_costing_booking_id'=>$item->mr_order_bom_costing_booking_id,

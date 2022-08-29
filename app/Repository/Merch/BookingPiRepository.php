@@ -18,12 +18,57 @@ class BookingPiRepository
 
     public function bookingIdWiseDetailsInfo($id)
     {
-        return DB::table('mr_booking AS b')
-            ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
-            ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+        $mr_bookings =  DB::table('mr_booking AS b')
             ->where('b.mr_booking_id', $id)
             ->orderBy('b.mr_cat_item_mcat_id', 'asc')
             ->get();
+        $booking_data = collect([]);
+        if(!$mr_bookings->isEmpty())
+        {
+            $mr_bookings = collect($mr_bookings)->groupBy('booking_type')->map(function($q){
+                return $q->pluck('mr_order_bom_costing_booking_id')->all();
+            });
+            $po_costing = collect([]);
+            $order_costing = collect([]);
+            if(isset($mr_bookings['order_costing']))
+            {
+                $order_costing = DB::table('mr_booking AS b')
+                ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
+                ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+                ->where('b.mr_booking_id', $id)
+                ->whereIn('mr_order_bom_costing_booking_id',$mr_bookings['order_costing'])
+                ->orderBy('b.mr_cat_item_mcat_id', 'asc')
+                ->get();
+            }
+            if(isset($mr_bookings['po_costing']))
+            {
+                $order_costing = DB::table('mr_booking AS b')
+                ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
+                ->leftJoin('mr_po_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+                ->where('b.mr_booking_id', $id)
+                ->whereIn('mr_order_bom_costing_booking_id',$mr_bookings['po_costing'])
+                ->orderBy('b.mr_cat_item_mcat_id', 'asc')
+                ->get();
+            }
+            
+            $booking_data = $po_costing->merge($order_costing);
+        }
+        // dd($booking_data);
+        return $booking_data;
+            // ->leftJoin('users as U', function() {})
+            // ->whereRaw(
+            //     '(
+            //         CASE 
+            //             WHEN cf.friend_to = ' . auth()->user()->id . ' THEN cf.friend_from = U.id
+            //             WHEN cf.friend_from = ' . auth()->user()->id . ' THEN cf.friend_to = U.id  
+            //         END
+            //     )'
+            // )
+            // ->select('b.*', 'c.uom', 'c.tex_count AS texcount', 'c.precost_unit_price', 'c.item_description', 'c.consumption', 'c.extra_percent')
+            // ->leftJoin('mr_order_bom_costing_booking as c', 'b.mr_order_bom_costing_booking_id', 'c.id')
+            // ->where('b.mr_booking_id', $id)
+            // ->orderBy('b.mr_cat_item_mcat_id', 'asc')
+            // ->get();
     }
 
     public function getBookingInfoFilter($value)

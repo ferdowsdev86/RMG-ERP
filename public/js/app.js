@@ -79179,6 +79179,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 //
 //
 //
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Challan_Create",
   props: ["data"],
@@ -79186,8 +79191,8 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     return {
       resultData: null,
       inputField: {
-        unit: "",
-        buyer: "",
+        unit: null,
+        buyer: null,
         ship_mode: "",
         challan_type: "",
         order: []
@@ -79202,26 +79207,37 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
   methods: {
     get_challan_no: function get_challan_no() {
       if (this.inputField.unit) {
+        this.inputField.order = [];
+        this.order = [];
         this.inputField.challan_no = this.resultData.unit[this.inputField.unit].hr_unit_short_name;
         this.inputField.challan_no += this.resultData.challan_no;
         var d = new Date();
         this.inputField.challan_date = d.toISOString().slice(0, 10);
       }
     },
+    refreshOrder: function refreshOrder() {
+      if (this.inputField.buyer) {
+        this.inputField.order = [];
+        this.order = [];
+      }
+    },
     addOrder: function addOrder() {
       var _this = this;
 
-      if (this.order.length == 0) {
-        axios.get("/production/challan/getPoOrder").then(function (response) {
+      if (this.inputField.unit == null) {
+        $.notify("Provide Unit First!", "error");
+      } else if (this.inputField.buyer == null) {
+        $.notify("Provide Buyer First!", "error");
+      } else {
+        axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
           if (response.data.type === "success") {
             _this.order = response.data.value;
           } else {
             _this.order = [];
           }
         });
+        this.dialog = true;
       }
-
-      this.dialog = true;
     },
     done: function done() {
       var _this2 = this;
@@ -79271,19 +79287,675 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       this.dialog = false;
     },
     save: function save() {
-      try {
-        axios.post("/production/challan/list", this.inputField).then(function (response) {
-          $.notify(response.data.message, response.data.type);
+      if (this.inputField.unit == null) {
+        $.notify("Provide Unit First!", "error");
+      } else if (this.inputField.buyer == null) {
+        $.notify("Provide Buyer First!", "error");
+      } else {
+        try {
+          axios.post("/production/challan/list", this.inputField).then(function (response) {
+            $.notify(response.data.message, response.data.type);
 
-          if (response.data.type === "success") {
-            setTimeout(function () {
-              window.location.href = window.location.origin + "/production/challan/list";
-            }, 500);
+            if (response.data.type === "success") {
+              setTimeout(function () {
+                window.location.href = window.location.origin + "/production/challan/list";
+              }, 500);
+            }
+          });
+        } catch (e) {
+          console.log(e);
+        }
+      }
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/Edit.vue?vue&type=script&lang=js&":
+/*!**********************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Challan/Edit.vue?vue&type=script&lang=js& ***!
+  \**********************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+function _iterableToArrayLimit(arr, i) { var _i = arr == null ? null : typeof Symbol !== "undefined" && arr[Symbol.iterator] || arr["@@iterator"]; if (_i == null) return; var _arr = []; var _n = true; var _d = false; var _s, _e; try { for (_i = _i.call(arr); !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"] != null) _i["return"](); } finally { if (_d) throw _e; } } return _arr; }
+
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "Challan_Edit",
+  props: ["data"],
+  data: function data() {
+    return {
+      resultData: null,
+      challan_id: null,
+      inputField: {
+        unit: "",
+        buyer: "",
+        ship_mode: "",
+        challan_type: "",
+        order: []
+      },
+      dialog: false,
+      order: []
+    };
+  },
+  created: function created() {
+    var _master_data$hr_unit_, _master_data$b_name, _master_data$challan_, _master_data$challan_2, _master_data$ship_mod, _parseInt, _master_data$licence_, _master_data$lock_no, _master_data$transpor, _master_data$driver_n, _master_data$contact, _master_data$destinat, _master_data$vehicle_;
+
+    this.resultData = this.data;
+    this.challan_id = this.resultData.challan_id;
+    var master_data = this.resultData.master_data; // console.log(this.resultData);
+
+    this.inputField.unit = (_master_data$hr_unit_ = master_data.hr_unit_short_name) !== null && _master_data$hr_unit_ !== void 0 ? _master_data$hr_unit_ : null;
+    this.inputField.buyer = (_master_data$b_name = master_data.b_name) !== null && _master_data$b_name !== void 0 ? _master_data$b_name : null;
+    this.inputField.challan_no = (_master_data$challan_ = master_data.challan_no) !== null && _master_data$challan_ !== void 0 ? _master_data$challan_ : null;
+    this.inputField.challan_date = (_master_data$challan_2 = master_data.challan_date) !== null && _master_data$challan_2 !== void 0 ? _master_data$challan_2 : null;
+    this.inputField.ship_mode = (_master_data$ship_mod = master_data.ship_mode_id) !== null && _master_data$ship_mod !== void 0 ? _master_data$ship_mod : null;
+    this.inputField.challan_type = (_parseInt = parseInt(master_data.challan_type)) !== null && _parseInt !== void 0 ? _parseInt : null;
+    this.inputField.licence_no = (_master_data$licence_ = master_data.licence_no) !== null && _master_data$licence_ !== void 0 ? _master_data$licence_ : null;
+    this.inputField.lock_no = (_master_data$lock_no = master_data.lock_no) !== null && _master_data$lock_no !== void 0 ? _master_data$lock_no : null;
+    this.inputField.transport_name = (_master_data$transpor = master_data.transport_name) !== null && _master_data$transpor !== void 0 ? _master_data$transpor : null;
+    this.inputField.driver_name = (_master_data$driver_n = master_data.driver_name) !== null && _master_data$driver_n !== void 0 ? _master_data$driver_n : null;
+    this.inputField.contact = (_master_data$contact = master_data.contact) !== null && _master_data$contact !== void 0 ? _master_data$contact : null;
+    this.inputField.destination = (_master_data$destinat = master_data.destination) !== null && _master_data$destinat !== void 0 ? _master_data$destinat : null;
+    this.inputField.vehicle_no = (_master_data$vehicle_ = master_data.vehicle_no) !== null && _master_data$vehicle_ !== void 0 ? _master_data$vehicle_ : null;
+    this.order = this.resultData.po_order;
+    this.inputField.order = this.resultData.child_data;
+  },
+  methods: {
+    done: function done() {
+      var _this = this;
+
+      var inputOrderCount = this.inputField.order.length;
+      var po_id = [];
+      Object.entries(this.order).forEach(function (_ref) {
+        var _ref2 = _slicedToArray(_ref, 2),
+            key = _ref2[0],
+            value = _ref2[1];
+
+        if (value.check == true) {
+          if (inputOrderCount == 0) {
+            _this.inputField.order.push(value);
+          } else {
+            var match = false;
+            po_id.push(value.po_id);
+            Object.entries(_this.inputField.order).forEach(function (_ref3) {
+              var _ref4 = _slicedToArray(_ref3, 2),
+                  inputkey = _ref4[0],
+                  inputvalue = _ref4[1];
+
+              if (inputvalue.po_id == value.po_id) {
+                match = true;
+              }
+            });
+
+            if (!match) {
+              _this.inputField.order.push(value);
+            }
+          }
+        }
+      });
+
+      if (inputOrderCount != 0) {
+        Object.entries(this.inputField.order).forEach(function (_ref5) {
+          var _ref6 = _slicedToArray(_ref5, 2),
+              ikey = _ref6[0],
+              ivalue = _ref6[1];
+
+          if (po_id.includes(ivalue.po_id) == false) {
+            _this.inputField.order.splice(ikey, 1);
           }
         });
-      } catch (e) {
-        console.log(e);
       }
+
+      this.dialog = false;
+    },
+    update: function update() {
+      axios.put("/production/challan/list/" + this.challan_id, this.inputField).then(function (response) {
+        if (response.data.type === "success") {
+          $.notify(response.data.message, response.data.type);
+          setTimeout(function () {
+            window.location.href = "/production/challan/list";
+          }, 50);
+        }
+      });
     }
   }
 });
@@ -79299,7 +79971,20 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _Create__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Create */ "./resources/js/components/Production/Challan/Create.vue");
+/* harmony import */ var _View__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./View */ "./resources/js/components/Production/Challan/View.vue");
+/* harmony import */ var _Create__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Create */ "./resources/js/components/Production/Challan/Create.vue");
+/* harmony import */ var _Edit__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Edit */ "./resources/js/components/Production/Challan/Edit.vue");
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -79469,15 +80154,23 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 
+
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Challan_List",
   components: {
-    CreateModal: _Create__WEBPACK_IMPORTED_MODULE_0__["default"]
+    ViweModal: _View__WEBPACK_IMPORTED_MODULE_0__["default"],
+    CreateModal: _Create__WEBPACK_IMPORTED_MODULE_1__["default"],
+    EditModal: _Edit__WEBPACK_IMPORTED_MODULE_2__["default"]
   },
   data: function data() {
     return {
+      viewModal: false,
+      viewData: {},
       createModal: false,
       createData: {},
+      editModal: false,
+      editData: {},
       filterPoNOInput: "",
       search: "",
       headers: [{
@@ -79584,16 +80277,389 @@ __webpack_require__.r(__webpack_exports__);
         _this.createModal = true;
       });
     },
-    deleteChallan: function deleteChallan(challan_id, index) {
+    edit: function edit(challan_id) {
       var _this2 = this;
+
+      var self = this;
+      this.editData = [];
+
+      try {
+        axios.get("/production/challan/list/" + challan_id + "/edit").then(function (response) {
+          if (response.data.type === "success") {
+            _this2.editData = response.data;
+            self.editModal = true;
+          }
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    deleteChallan: function deleteChallan(challan_id, index) {
+      var _this3 = this;
 
       if (confirm("are you sure?")) axios["delete"]("/production/challan/list/" + challan_id).then(function (resp) {
         $.notify("SuccessFully Challan delete", "success");
 
-        _this2.tableData.splice(index, 1);
+        _this3.tableData.splice(index, 1);
       })["catch"](function (error) {
         console.log(error);
       });
+    },
+    view: function view(challan_id) {
+      var _this4 = this;
+
+      var self = this;
+      this.viewData = [];
+
+      try {
+        axios.get("/production/challan/list/" + challan_id).then(function (response) {
+          if (response.data.type === "success") {
+            _this4.viewData = response.data;
+            self.viewModal = true;
+          }
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    }
+  }
+});
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/View.vue?vue&type=script&lang=js&":
+/*!**********************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Challan/View.vue?vue&type=script&lang=js& ***!
+  \**********************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! simple-print */ "./node_modules/simple-print/lib/index.js");
+/* harmony import */ var simple_print__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(simple_print__WEBPACK_IMPORTED_MODULE_0__);
+function _slicedToArray(arr, i) { return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i) || _unsupportedIterableToArray(arr, i) || _nonIterableRest(); }
+
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+
+function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
+
+function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) { arr2[i] = arr[i]; } return arr2; }
+
+function _iterableToArrayLimit(arr, i) { var _i = arr == null ? null : typeof Symbol !== "undefined" && arr[Symbol.iterator] || arr["@@iterator"]; if (_i == null) return; var _arr = []; var _n = true; var _d = false; var _s, _e; try { for (_i = _i.call(arr); !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"] != null) _i["return"](); } finally { if (_d) throw _e; } } return _arr; }
+
+function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "Challan_View",
+  props: ["data"],
+  data: function data() {
+    return {
+      resultData: null,
+      total_shift_qty: null,
+      total_carton_qty: null
+    };
+  },
+  created: function created() {
+    var _this = this;
+
+    this.loader = false;
+    this.resultData = this.data.value;
+
+    if (this.resultData.child_data.length != 0) {
+      Object.entries(this.resultData.child_data).forEach(function (_ref) {
+        var _ref2 = _slicedToArray(_ref, 2),
+            key = _ref2[0],
+            value = _ref2[1];
+
+        if (value.shift_qty) {
+          _this.total_shift_qty += parseFloat(value.shift_qty);
+        }
+
+        if (value.carton_qty) {
+          _this.total_carton_qty += parseFloat(value.carton_qty);
+        }
+      });
+    }
+  },
+  computed: {},
+  methods: {
+    printFunction: function printFunction() {
+      var base_url = window.location.origin;
+      var print = new simple_print__WEBPACK_IMPORTED_MODULE_0___default.a({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/store/requisitionview.css"]
+      });
+      print.render(document.getElementById("printArea"));
     }
   }
 });
@@ -114989,6 +116055,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 // module
 exports.push([module.i, "\n.modal-header[data-v-f49bb406] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-f49bb406] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-f49bb406] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-f49bb406] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-f49bb406] {\r\n    height: 35px !important;\n}\n.form-group label[data-v-f49bb406] {\r\n    color: black !important;\n}\n.vs__search[data-v-f49bb406] {\r\n    height: 20px !important;\n}\r\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css&":
+/*!*****************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Challan/Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css& ***!
+  \*****************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.modal-header[data-v-c9b47b6a] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background-color: inherit;\r\n    z-index: 1055;\n}\n.modal-header[data-v-c9b47b6a] {\r\n    display: flex;\r\n    align-items: flex-start;\r\n    justify-content: space-between;\r\n    padding: 1rem 1rem;\r\n    border-bottom: 1px solid #dee2e6;\r\n    border-top-left-radius: calc(0.3rem - 1px);\r\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-c9b47b6a] {\r\n    position: fixed;\r\n    bottom: 0;\r\n    right: 0;\r\n    width: 100%;\r\n    background-color: inherit;\r\n    z-index: 1055;\r\n    background: #fff;\n}\n.modal-footer[data-v-c9b47b6a] {\r\n    display: flex;\r\n    flex-wrap: wrap;\r\n    align-items: center;\r\n    justify-content: flex-end;\r\n    padding: 0.75rem;\r\n    border-top: 1px solid #dee2e6;\r\n    border-bottom-right-radius: calc(0.3rem - 1px);\r\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n.form-control[data-v-c9b47b6a] {\r\n    height: 35px !important;\n}\n.form-group label[data-v-c9b47b6a] {\r\n    color: black !important;\n}\n.vs__search[data-v-c9b47b6a] {\r\n    height: 20px !important;\n}\r\n", ""]);
 
 // exports
 
@@ -174861,6 +175946,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Create.vue?vue&type=style&index=0&id=f49bb406&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/Create.vue?vue&type=style&index=0&id=f49bb406&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css&":
+/*!*********************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Challan/Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css& ***!
+  \*********************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -346099,7 +347214,10 @@ var render = function () {
                       _c("div", { staticClass: "col-md-3 py-2" }, [
                         _c(
                           "div",
-                          { staticClass: "form-group has-float-label" },
+                          {
+                            staticClass:
+                              "form-group has-required has-float-label",
+                          },
                           [
                             _c("v-select", {
                               staticClass: "select-data",
@@ -346249,7 +347367,10 @@ var render = function () {
                       _c("div", { staticClass: "col-md-3 py-2" }, [
                         _c(
                           "div",
-                          { staticClass: "form-group has-float-label" },
+                          {
+                            staticClass:
+                              "form-group has-required has-float-label",
+                          },
                           [
                             _c("v-select", {
                               staticClass: "select-data",
@@ -346262,6 +347383,7 @@ var render = function () {
                                 },
                                 placeholder: "Select Buyer...",
                               },
+                              on: { input: _vm.refreshOrder },
                               model: {
                                 value: _vm.inputField.buyer,
                                 callback: function ($$v) {
@@ -346638,7 +347760,7 @@ var render = function () {
                         "div",
                         {
                           staticClass: "px-3 w-100 table-responsive",
-                          staticStyle: { height: "235px" },
+                          staticStyle: { height: "235px", "z-index": "0" },
                         },
                         [
                           _c(
@@ -347318,6 +348440,1355 @@ render._withStripped = true
 
 /***/ }),
 
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/Edit.vue?vue&type=template&id=c9b47b6a&scoped=true&":
+/*!**************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Challan/Edit.vue?vue&type=template&id=c9b47b6a&scoped=true& ***!
+  \**************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c(
+    "div",
+    {
+      staticClass: "modal right fade show",
+      staticStyle: { display: "block" },
+      attrs: {
+        id: "right_modal_item",
+        role: "dialog",
+        "aria-labelledby": "right_modal_item",
+        "aria-modal": "true",
+      },
+    },
+    [
+      _c(
+        "div",
+        {
+          staticClass: "modal-dialog modal-lg right-modal-width",
+          attrs: { role: "document" },
+        },
+        [
+          _c("div", { staticClass: "modal-content" }, [
+            _c("div", { staticClass: "modal-header py-1" }, [
+              _c(
+                "a",
+                {
+                  staticClass: "view prev_btn-job",
+                  attrs: {
+                    "data-toggle": "tooltip",
+                    "data-dismiss": "modal",
+                    "data-placement": "top",
+                    title: "",
+                    "data-original-title": "Challan List",
+                  },
+                  on: {
+                    click: function ($event) {
+                      return _vm.$emit("hideModal")
+                    },
+                  },
+                },
+                [_c("i", { staticClass: "las la-chevron-right" })]
+              ),
+              _vm._v(" "),
+              _c(
+                "h5",
+                {
+                  staticClass:
+                    "modal-title right-modal-title text-center capitalize",
+                  attrs: { id: "modal-title-right" },
+                },
+                [
+                  _vm._v(
+                    "\n                    Challan Create\n                "
+                  ),
+                ]
+              ),
+              _vm._v(" "),
+              _c(
+                "button",
+                {
+                  staticClass: "close",
+                  attrs: {
+                    type: "button",
+                    "data-dismiss": "modal",
+                    "aria-label": "Close",
+                  },
+                  on: {
+                    click: function ($event) {
+                      return _vm.$emit("hideModal")
+                    },
+                  },
+                },
+                [
+                  _c("span", { attrs: { "aria-hidden": "true" } }, [
+                    _vm._v("×"),
+                  ]),
+                ]
+              ),
+            ]),
+            _vm._v(" "),
+            _c(
+              "div",
+              {
+                staticClass: "modal-body",
+                staticStyle: { "padding-top": "10px" },
+              },
+              [
+                _c("form", { attrs: { id: "sampleModal" } }, [
+                  _c("div", { staticClass: "container-fluid" }, [
+                    _c("div", { staticClass: "row" }, [
+                      _c("div", { staticClass: "col-md-3 py-2" }, [
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.unit,
+                                  expression: "inputField.unit",
+                                },
+                              ],
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "text",
+                                id: "challan_no",
+                                autocomplete: "off",
+                                readonly: "readonly",
+                              },
+                              domProps: { value: _vm.inputField.unit },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "unit",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "unit" } }, [
+                              _vm._v("Unit"),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("v-select", {
+                              staticClass: "select-data",
+                              attrs: {
+                                options: _vm.resultData.ship_mode,
+                                label: "shipping_mode_name",
+                                reduce: function (shipping_mode_name) {
+                                  return shipping_mode_name.id
+                                },
+                                placeholder: "Choose Ship Mode...",
+                              },
+                              model: {
+                                value: _vm.inputField.ship_mode,
+                                callback: function ($$v) {
+                                  _vm.$set(_vm.inputField, "ship_mode", $$v)
+                                },
+                                expression: "inputField.ship_mode",
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "ship_mode" } }, [
+                              _vm._v(
+                                "\n                                        Ship Mode\n                                    "
+                              ),
+                            ]),
+                          ],
+                          1
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.transport_name,
+                                  expression: "inputField.transport_name",
+                                },
+                              ],
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "text",
+                                id: "transport_name",
+                                autocomplete: "off",
+                                placeholder: "Enter Transport Name",
+                              },
+                              domProps: {
+                                value: _vm.inputField.transport_name,
+                              },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "transport_name",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "transport_name" } }, [
+                              _vm._v("Transport Name"),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.vehicle_no,
+                                  expression: "inputField.vehicle_no",
+                                },
+                              ],
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "text",
+                                id: "vehicle_no",
+                                autocomplete: "off",
+                                placeholder: "Enter Vehicle Number",
+                              },
+                              domProps: { value: _vm.inputField.vehicle_no },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "vehicle_no",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "vehicle_no" } }, [
+                              _vm._v("Vehicle Number"),
+                            ]),
+                          ]
+                        ),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "col-md-3 py-2" }, [
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.buyer,
+                                  expression: "inputField.buyer",
+                                },
+                              ],
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "text",
+                                id: "challan_no",
+                                autocomplete: "off",
+                                readonly: "readonly",
+                              },
+                              domProps: { value: _vm.inputField.buyer },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "buyer",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "buyer" } }, [
+                              _vm._v("Buyer"),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("v-select", {
+                              staticClass: "select-data",
+                              attrs: {
+                                id: "challan_type",
+                                options: [
+                                  {
+                                    key: 0,
+                                    label: "Export",
+                                  },
+                                  {
+                                    key: 1,
+                                    label: "General",
+                                  },
+                                ],
+                                label: "label",
+                                reduce: function (label) {
+                                  return label.key
+                                },
+                                placeholder: "Select Challan Type...",
+                              },
+                              model: {
+                                value: _vm.inputField.challan_type,
+                                callback: function ($$v) {
+                                  _vm.$set(_vm.inputField, "challan_type", $$v)
+                                },
+                                expression: "inputField.challan_type",
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "challan_type" } }, [
+                              _vm._v("Challan Type"),
+                            ]),
+                          ],
+                          1
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.driver_name,
+                                  expression: "inputField.driver_name",
+                                },
+                              ],
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "text",
+                                id: "driver_name",
+                                autocomplete: "off",
+                                placeholder: "Enter Driver Name",
+                              },
+                              domProps: { value: _vm.inputField.driver_name },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "driver_name",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "driver_name" } }, [
+                              _vm._v("Driver Name"),
+                            ]),
+                          ]
+                        ),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "col-md-3 py-2" }, [
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.challan_no,
+                                  expression: "inputField.challan_no",
+                                },
+                              ],
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "text",
+                                id: "challan_no",
+                                autocomplete: "off",
+                                readonly: "readonly",
+                              },
+                              domProps: { value: _vm.inputField.challan_no },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "challan_no",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "challan_no" } }, [
+                              _vm._v("Challan Number"),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.licence_no,
+                                  expression: "inputField.licence_no",
+                                },
+                              ],
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "text",
+                                id: "licence_no",
+                                autocomplete: "off",
+                                placeholder: "Enter Licence Number",
+                              },
+                              domProps: { value: _vm.inputField.licence_no },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "licence_no",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "licence_no" } }, [
+                              _vm._v("Licence Number"),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.contact,
+                                  expression: "inputField.contact",
+                                },
+                              ],
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "text",
+                                id: "contact",
+                                autocomplete: "off",
+                                placeholder: "Enter Contact",
+                              },
+                              domProps: { value: _vm.inputField.contact },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "contact",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "contact" } }, [
+                              _vm._v("Contact"),
+                            ]),
+                          ]
+                        ),
+                      ]),
+                      _vm._v(" "),
+                      _c("div", { staticClass: "col-md-3 py-2" }, [
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.challan_date,
+                                  expression: "inputField.challan_date",
+                                },
+                              ],
+                              staticClass: "datepicker form-control",
+                              attrs: {
+                                type: "date",
+                                id: "challan_date",
+                                autocomplete: "off",
+                                readonly: "readonly",
+                              },
+                              domProps: { value: _vm.inputField.challan_date },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "challan_date",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "challan_date" } }, [
+                              _vm._v("Challan Date"),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.lock_no,
+                                  expression: "inputField.lock_no",
+                                },
+                              ],
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "text",
+                                id: "lock_no",
+                                autocomplete: "off",
+                                placeholder: "Enter Lock Number",
+                              },
+                              domProps: { value: _vm.inputField.lock_no },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "lock_no",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "lock_no" } }, [
+                              _vm._v("Lock Number"),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "div",
+                          { staticClass: "form-group has-float-label" },
+                          [
+                            _c("input", {
+                              directives: [
+                                {
+                                  name: "model",
+                                  rawName: "v-model",
+                                  value: _vm.inputField.destination,
+                                  expression: "inputField.destination",
+                                },
+                              ],
+                              staticClass: "form-control",
+                              attrs: {
+                                type: "text",
+                                id: "destination",
+                                autocomplete: "off",
+                                placeholder: "Enter Destination",
+                              },
+                              domProps: { value: _vm.inputField.destination },
+                              on: {
+                                input: function ($event) {
+                                  if ($event.target.composing) {
+                                    return
+                                  }
+                                  _vm.$set(
+                                    _vm.inputField,
+                                    "destination",
+                                    $event.target.value
+                                  )
+                                },
+                              },
+                            }),
+                            _vm._v(" "),
+                            _c("label", { attrs: { for: "destination" } }, [
+                              _vm._v("Destination"),
+                            ]),
+                          ]
+                        ),
+                      ]),
+                    ]),
+                    _vm._v(" "),
+                    _c("hr", { staticClass: "my-1" }),
+                    _vm._v(" "),
+                    _c(
+                      "div",
+                      { staticClass: "col-md-12 text-right p-0 mb-4" },
+                      [
+                        _c(
+                          "a",
+                          {
+                            staticClass: "btn btn-primary btn-sm",
+                            staticStyle: { color: "white" },
+                            on: {
+                              click: function ($event) {
+                                _vm.dialog = true
+                              },
+                            },
+                          },
+                          [
+                            _c("i", { staticClass: "las la-plus-circle" }),
+                            _vm._v(" Add Order\n                            "),
+                          ]
+                        ),
+                      ]
+                    ),
+                    _vm._v(" "),
+                    _c("div", { staticClass: "row" }, [
+                      _c(
+                        "div",
+                        {
+                          staticClass: "px-3 w-100 table-responsive",
+                          staticStyle: { height: "235px" },
+                        },
+                        [
+                          _c(
+                            "table",
+                            {
+                              staticClass:
+                                "table table-sm table-bordered table-hover",
+                              staticStyle: { display: "table" },
+                            },
+                            [
+                              _vm._m(0),
+                              _vm._v(" "),
+                              _c(
+                                "tbody",
+                                [
+                                  _c("tr", [
+                                    _vm.inputField.order.length == 0
+                                      ? _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-align": "center",
+                                            },
+                                            attrs: { colspan: "11" },
+                                          },
+                                          [
+                                            _vm._v(
+                                              "\n                                                No Po Found\n                                            "
+                                            ),
+                                          ]
+                                        )
+                                      : _vm._e(),
+                                  ]),
+                                  _vm._v(" "),
+                                  _vm._l(
+                                    _vm.inputField.order,
+                                    function (order_item, index) {
+                                      return _c("tr", { key: index }, [
+                                        _c("td", [
+                                          _vm._v(_vm._s(order_item.po_no)),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _vm._v(
+                                            "\n                                                " +
+                                              _vm._s(order_item.order_code) +
+                                              "\n                                            "
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _vm._v(_vm._s(order_item.stl_no)),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _vm._v(
+                                            "\n                                                " +
+                                              _vm._s(
+                                                order_item.stl_description
+                                              ) +
+                                              "\n                                            "
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _vm._v(
+                                            "\n                                                " +
+                                              _vm._s(order_item.clr_name) +
+                                              "\n                                            "
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _vm._v(_vm._s(order_item.po_qty)),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "p-1" }, [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: order_item.shift_qty,
+                                                expression:
+                                                  "\n                                                        order_item.shift_qty\n                                                    ",
+                                              },
+                                            ],
+                                            staticClass: "form-control p-0",
+                                            staticStyle: {
+                                              "text-align": "center",
+                                            },
+                                            attrs: {
+                                              type: "number",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value: order_item.shift_qty,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  order_item,
+                                                  "shift_qty",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "p-1" }, [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: order_item.carton_qty,
+                                                expression:
+                                                  "\n                                                        order_item.carton_qty\n                                                    ",
+                                              },
+                                            ],
+                                            staticClass: "form-control p-0",
+                                            staticStyle: {
+                                              "text-align": "center",
+                                            },
+                                            attrs: {
+                                              type: "number",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value: order_item.carton_qty,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  order_item,
+                                                  "carton_qty",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          { staticClass: "p-1" },
+                                          [
+                                            _c("v-select", {
+                                              staticClass: "select-data",
+                                              staticStyle: { width: "80px" },
+                                              attrs: {
+                                                options: _vm.resultData.uomList,
+                                                label: "measurement_short_name",
+                                                reduce: function (
+                                                  measurement_short_name
+                                                ) {
+                                                  return measurement_short_name.id
+                                                },
+                                                placeholder: "UOM",
+                                              },
+                                              model: {
+                                                value: order_item.uom_id,
+                                                callback: function ($$v) {
+                                                  _vm.$set(
+                                                    order_item,
+                                                    "uom_id",
+                                                    $$v
+                                                  )
+                                                },
+                                                expression:
+                                                  "\n                                                        order_item.uom_id\n                                                    ",
+                                              },
+                                            }),
+                                          ],
+                                          1
+                                        ),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "p-1" }, [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: order_item.invoice,
+                                                expression:
+                                                  "\n                                                        order_item.invoice\n                                                    ",
+                                              },
+                                            ],
+                                            staticClass: "form-control p-0",
+                                            staticStyle: {
+                                              "text-align": "center",
+                                            },
+                                            attrs: {
+                                              type: "text",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value: order_item.invoice,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  order_item,
+                                                  "invoice",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", { staticClass: "p-1" }, [
+                                          _c("textarea", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value: order_item.remarks,
+                                                expression:
+                                                  "\n                                                        order_item.remarks\n                                                    ",
+                                              },
+                                            ],
+                                            staticClass: "p-0",
+                                            staticStyle: {
+                                              "border-radius": "6px",
+                                              border: "1px solid",
+                                              height: "35px",
+                                              "border-color": "#d7dbda",
+                                            },
+                                            attrs: {
+                                              autocomplete: "off",
+                                              rows: "1",
+                                            },
+                                            domProps: {
+                                              value: order_item.remarks,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  order_item,
+                                                  "remarks",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                        ]),
+                                      ])
+                                    }
+                                  ),
+                                ],
+                                2
+                              ),
+                            ]
+                          ),
+                        ]
+                      ),
+                    ]),
+                  ]),
+                  _vm._v(" "),
+                  _c("div", { staticClass: "modal-footer py-1" }, [
+                    _c(
+                      "button",
+                      {
+                        staticClass: "btn btn-danger btn-sm text-white mr-2",
+                        attrs: { type: "button", "data-dismiss": "modal" },
+                        on: {
+                          click: function ($event) {
+                            return _vm.$emit("hideModal")
+                          },
+                        },
+                      },
+                      [
+                        _c("i", { staticClass: "las la-times" }),
+                        _vm._v(" Close\n                        "),
+                      ]
+                    ),
+                    _vm._v(" "),
+                    _c(
+                      "button",
+                      {
+                        staticClass: "btn btn-primary btn-sm text-white",
+                        attrs: { type: "button", id: "splTrackDone" },
+                        on: {
+                          click: function ($event) {
+                            return _vm.update()
+                          },
+                        },
+                      },
+                      [
+                        _c("i", { staticClass: "las la-check" }),
+                        _vm._v(" Update\n                        "),
+                      ]
+                    ),
+                  ]),
+                ]),
+              ]
+            ),
+          ]),
+        ]
+      ),
+      _vm._v(" "),
+      _c(
+        "v-app",
+        [
+          _c(
+            "v-dialog",
+            {
+              attrs: { persistent: "", "max-width": "600px" },
+              model: {
+                value: _vm.dialog,
+                callback: function ($$v) {
+                  _vm.dialog = $$v
+                },
+                expression: "dialog",
+              },
+            },
+            [
+              _c(
+                "v-card",
+                [
+                  _c("v-card-title", { staticClass: "modal-card-title" }, [
+                    _c(
+                      "h6",
+                      { staticClass: "font-weight-bold modal-h4 text-center" },
+                      [
+                        _vm._v(
+                          "\n                        Order\n                    "
+                        ),
+                      ]
+                    ),
+                  ]),
+                  _vm._v(" "),
+                  _c(
+                    "v-card-text",
+                    { staticClass: "card-padding" },
+                    [
+                      _c("v-container", { staticClass: "px-0" }, [
+                        _c(
+                          "div",
+                          {
+                            staticClass: "w-100 table-responsive",
+                            staticStyle: { height: "385px" },
+                          },
+                          [
+                            _c(
+                              "table",
+                              {
+                                staticClass:
+                                  "table table-sm table-bordered table-hover",
+                                staticStyle: { display: "table" },
+                              },
+                              [
+                                _c("thead", [
+                                  _c(
+                                    "tr",
+                                    {
+                                      staticClass: "sticky-top",
+                                      staticStyle: { background: "aliceblue" },
+                                    },
+                                    [
+                                      _c("th", { attrs: { scope: "col" } }),
+                                      _vm._v(" "),
+                                      _c("th", { attrs: { scope: "col" } }, [
+                                        _vm._v("Po NO"),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("th", { attrs: { scope: "col" } }, [
+                                        _vm._v("Order Code"),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c(
+                                        "th",
+                                        {
+                                          staticStyle: { width: "95px" },
+                                          attrs: { scope: "col" },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                            Style No\n                                        "
+                                          ),
+                                        ]
+                                      ),
+                                      _vm._v(" "),
+                                      _c("th", { attrs: { scope: "col" } }, [
+                                        _vm._v("Description"),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("th", { attrs: { scope: "col" } }, [
+                                        _vm._v("Color"),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("th", { attrs: { scope: "col" } }, [
+                                        _vm._v("Po Qty"),
+                                      ]),
+                                    ]
+                                  ),
+                                ]),
+                                _vm._v(" "),
+                                _c(
+                                  "tbody",
+                                  [
+                                    _c("tr", [
+                                      _vm.order.length == 0
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticStyle: {
+                                                "text-align": "center",
+                                              },
+                                              attrs: { colspan: "7" },
+                                            },
+                                            [
+                                              _vm._v(
+                                                "\n                                            No Po Found\n                                        "
+                                              ),
+                                            ]
+                                          )
+                                        : _vm._e(),
+                                    ]),
+                                    _vm._v(" "),
+                                    _vm._l(
+                                      _vm.order,
+                                      function (order_item, index) {
+                                        return _c("tr", { key: index }, [
+                                          _c("td", [
+                                            _c("input", {
+                                              directives: [
+                                                {
+                                                  name: "model",
+                                                  rawName: "v-model",
+                                                  value: order_item.check,
+                                                  expression:
+                                                    "order_item.check",
+                                                },
+                                              ],
+                                              attrs: { type: "checkbox" },
+                                              domProps: {
+                                                checked: Array.isArray(
+                                                  order_item.check
+                                                )
+                                                  ? _vm._i(
+                                                      order_item.check,
+                                                      null
+                                                    ) > -1
+                                                  : order_item.check,
+                                              },
+                                              on: {
+                                                change: function ($event) {
+                                                  var $$a = order_item.check,
+                                                    $$el = $event.target,
+                                                    $$c = $$el.checked
+                                                      ? true
+                                                      : false
+                                                  if (Array.isArray($$a)) {
+                                                    var $$v = null,
+                                                      $$i = _vm._i($$a, $$v)
+                                                    if ($$el.checked) {
+                                                      $$i < 0 &&
+                                                        _vm.$set(
+                                                          order_item,
+                                                          "check",
+                                                          $$a.concat([$$v])
+                                                        )
+                                                    } else {
+                                                      $$i > -1 &&
+                                                        _vm.$set(
+                                                          order_item,
+                                                          "check",
+                                                          $$a
+                                                            .slice(0, $$i)
+                                                            .concat(
+                                                              $$a.slice($$i + 1)
+                                                            )
+                                                        )
+                                                    }
+                                                  } else {
+                                                    _vm.$set(
+                                                      order_item,
+                                                      "check",
+                                                      $$c
+                                                    )
+                                                  }
+                                                },
+                                              },
+                                            }),
+                                          ]),
+                                          _vm._v(" "),
+                                          _c("td", [
+                                            _vm._v(_vm._s(order_item.po_no)),
+                                          ]),
+                                          _vm._v(" "),
+                                          _c("td", [
+                                            _vm._v(
+                                              _vm._s(order_item.order_code)
+                                            ),
+                                          ]),
+                                          _vm._v(" "),
+                                          _c("td", [
+                                            _vm._v(_vm._s(order_item.stl_no)),
+                                          ]),
+                                          _vm._v(" "),
+                                          _c("td", [
+                                            _vm._v(
+                                              "\n                                            " +
+                                                _vm._s(
+                                                  order_item.stl_description
+                                                ) +
+                                                "\n                                        "
+                                            ),
+                                          ]),
+                                          _vm._v(" "),
+                                          _c("td", [
+                                            _vm._v(_vm._s(order_item.clr_name)),
+                                          ]),
+                                          _vm._v(" "),
+                                          _c("td", [
+                                            _vm._v(_vm._s(order_item.po_qty)),
+                                          ]),
+                                        ])
+                                      }
+                                    ),
+                                  ],
+                                  2
+                                ),
+                              ]
+                            ),
+                          ]
+                        ),
+                      ]),
+                    ],
+                    1
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "v-card-actions",
+                    [
+                      _c("v-spacer"),
+                      _vm._v(" "),
+                      _c(
+                        "v-btn",
+                        {
+                          attrs: { color: "blue darken-1", text: "" },
+                          on: {
+                            click: function ($event) {
+                              _vm.dialog = false
+                            },
+                          },
+                        },
+                        [
+                          _vm._v(
+                            "\n                        Close\n                    "
+                          ),
+                        ]
+                      ),
+                      _vm._v(" "),
+                      _c(
+                        "v-btn",
+                        {
+                          staticStyle: { color: "white" },
+                          attrs: { color: "blue darken-1" },
+                          on: { click: _vm.done },
+                        },
+                        [
+                          _vm._v(
+                            "\n                        Done\n                    "
+                          ),
+                        ]
+                      ),
+                    ],
+                    1
+                  ),
+                ],
+                1
+              ),
+            ],
+            1
+          ),
+        ],
+        1
+      ),
+    ],
+    1
+  )
+}
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c(
+        "tr",
+        { staticClass: "sticky-top", staticStyle: { background: "aliceblue" } },
+        [
+          _c("th", { attrs: { scope: "col" } }, [_vm._v("Po NO")]),
+          _vm._v(" "),
+          _c("th", { attrs: { scope: "col" } }, [_vm._v("Order Code")]),
+          _vm._v(" "),
+          _c(
+            "th",
+            { staticStyle: { width: "95px" }, attrs: { scope: "col" } },
+            [
+              _vm._v(
+                "\n                                                Style No\n                                            "
+              ),
+            ]
+          ),
+          _vm._v(" "),
+          _c("th", { attrs: { scope: "col" } }, [_vm._v("Description")]),
+          _vm._v(" "),
+          _c("th", { attrs: { scope: "col" } }, [_vm._v("Color")]),
+          _vm._v(" "),
+          _c("th", { attrs: { scope: "col" } }, [_vm._v("Po Qty")]),
+          _vm._v(" "),
+          _c(
+            "th",
+            { staticStyle: { width: "82px" }, attrs: { scope: "col" } },
+            [
+              _vm._v(
+                "\n                                                Shift Qty\n                                            "
+              ),
+            ]
+          ),
+          _vm._v(" "),
+          _c(
+            "th",
+            { staticStyle: { width: "62px" }, attrs: { scope: "col" } },
+            [
+              _vm._v(
+                "\n                                                Carton Qty\n                                            "
+              ),
+            ]
+          ),
+          _vm._v(" "),
+          _c("th", { attrs: { scope: "col" } }, [_vm._v("UOM")]),
+          _vm._v(" "),
+          _c(
+            "th",
+            { staticStyle: { width: "110px" }, attrs: { scope: "col" } },
+            [
+              _vm._v(
+                "\n                                                Invoice\n                                            "
+              ),
+            ]
+          ),
+          _vm._v(" "),
+          _c(
+            "th",
+            { staticStyle: { width: "110px" }, attrs: { scope: "col" } },
+            [
+              _vm._v(
+                "\n                                                Remarks\n                                            "
+              ),
+            ]
+          ),
+        ]
+      ),
+    ])
+  },
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
 /***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/Index.vue?vue&type=template&id=0b4a40e1&scoped=true&":
 /*!***************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Challan/Index.vue?vue&type=template&id=0b4a40e1&scoped=true& ***!
@@ -347465,9 +349936,7 @@ var render = function () {
                                               attrs: { type: "button" },
                                               on: {
                                                 click: function ($event) {
-                                                  return _vm.view(
-                                                    item.packing_no
-                                                  )
+                                                  return _vm.view(item.id)
                                                 },
                                               },
                                             },
@@ -347493,9 +349962,7 @@ var render = function () {
                                               attrs: { type: "button" },
                                               on: {
                                                 click: function ($event) {
-                                                  return _vm.edit(
-                                                    item.packing_no
-                                                  )
+                                                  return _vm.edit(item.id)
                                                 },
                                               },
                                             },
@@ -347559,12 +350026,34 @@ var render = function () {
               1
             ),
             _vm._v(" "),
+            _vm.viewModal
+              ? _c("ViweModal", {
+                  attrs: { data: _vm.viewData },
+                  on: {
+                    hideModal: function ($event) {
+                      _vm.viewModal = false
+                    },
+                  },
+                })
+              : _vm._e(),
+            _vm._v(" "),
             _vm.createModal
               ? _c("CreateModal", {
                   attrs: { data: _vm.createData },
                   on: {
                     hideModal: function ($event) {
                       _vm.createModal = false
+                    },
+                  },
+                })
+              : _vm._e(),
+            _vm._v(" "),
+            _vm.editModal
+              ? _c("EditModal", {
+                  attrs: { data: _vm.editData },
+                  on: {
+                    hideModal: function ($event) {
+                      _vm.editModal = false
                     },
                   },
                 })
@@ -347578,6 +350067,595 @@ var render = function () {
   ])
 }
 var staticRenderFns = []
+render._withStripped = true
+
+
+
+/***/ }),
+
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/View.vue?vue&type=template&id=fa206d34&scoped=true&":
+/*!**************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Production/Challan/View.vue?vue&type=template&id=fa206d34&scoped=true& ***!
+  \**************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c(
+    "div",
+    {
+      staticClass: "modal right fade show",
+      staticStyle: { display: "block", background: "rgba(0, 0, 0, 0.5)" },
+      attrs: {
+        id: "right_modal_item",
+        role: "dialog",
+        "aria-labelledby": "right_modal_item",
+        "aria-modal": "true",
+      },
+    },
+    [
+      _c(
+        "div",
+        {
+          staticClass: "modal-dialog modal-lg right-modal-width",
+          attrs: { role: "document" },
+        },
+        [
+          _c("div", { staticClass: "modal-content" }, [
+            _c(
+              "div",
+              { staticClass: "modal-header" },
+              [
+                _c(
+                  "a",
+                  {
+                    staticClass: "view prev_btn-job",
+                    attrs: {
+                      "data-toggle": "tooltip",
+                      "data-dismiss": "modal",
+                      "data-placement": "top",
+                      title: "",
+                      "data-original-title": "Back to List",
+                    },
+                    on: {
+                      click: function ($event) {
+                        return _vm.$emit("hideModal")
+                      },
+                    },
+                  },
+                  [_c("i", { staticClass: "las la-chevron-right" })]
+                ),
+                _vm._v(" "),
+                _c(
+                  "h5",
+                  {
+                    staticClass:
+                      "modal-title right-modal-title text-center capitalize",
+                    attrs: { id: "modal-title-right" },
+                  },
+                  [
+                    _vm._v(
+                      "\n                    Challan View\n                "
+                    ),
+                  ]
+                ),
+                _vm._v(" "),
+                _c("v-spacer"),
+                _vm._v(" "),
+                _c(
+                  "button",
+                  {
+                    staticClass: "btn btn-sm btn-primary",
+                    staticStyle: { "font-size": "14px" },
+                    attrs: {
+                      type: "button",
+                      "data-toggle": "tooltip",
+                      "data-placement": "top",
+                      title: "",
+                      "data-original-title": "Print Report",
+                    },
+                    on: {
+                      click: function ($event) {
+                        return _vm.printFunction()
+                      },
+                    },
+                  },
+                  [_c("i", { staticClass: "las la-print" })]
+                ),
+                _vm._v(" "),
+                _c(
+                  "button",
+                  {
+                    staticClass: "close",
+                    attrs: {
+                      type: "button",
+                      "data-dismiss": "modal",
+                      "aria-label": "Close",
+                    },
+                    on: {
+                      click: function ($event) {
+                        return _vm.$emit("hideModal", "")
+                      },
+                    },
+                  },
+                  [
+                    _c("span", { attrs: { "aria-hidden": "true" } }, [
+                      _vm._v("×"),
+                    ]),
+                  ]
+                ),
+              ],
+              1
+            ),
+            _vm._v(" "),
+            _c(
+              "div",
+              {
+                staticClass: "modal-body",
+                staticStyle: { "padding-top": "10px" },
+              },
+              [
+                _vm.loader
+                  ? _c("div", { staticClass: "row" }, [_vm._m(0)])
+                  : _c(
+                      "div",
+                      { staticClass: "px-4", attrs: { id: "printArea" } },
+                      [
+                        _vm._m(1),
+                        _vm._v(" "),
+                        _c(
+                          "p",
+                          {
+                            staticStyle: {
+                              "text-align": "center",
+                              "margin-top": "12px",
+                              "font-weight": "800",
+                            },
+                          },
+                          [
+                            _vm._v(
+                              "\n                        Delivery Challan\n                    "
+                            ),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "table",
+                          {
+                            staticClass: "w-100",
+                            staticStyle: {
+                              display: "table",
+                              "line-height": "19px",
+                            },
+                          },
+                          [
+                            _c("tr", [
+                              _c("td", { attrs: { colspan: "3" } }, [
+                                _vm._v(
+                                  "\n                                Challan No :\n                                " +
+                                    _vm._s(
+                                      _vm.resultData.master_data.challan_no
+                                    ) +
+                                    "\n                            "
+                                ),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                Transport Name :\n                                " +
+                                    _vm._s(
+                                      _vm.resultData.master_data.transport_name
+                                    ) +
+                                    "\n                            "
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                Driver Name :\n                                " +
+                                    _vm._s(
+                                      _vm.resultData.master_data.driver_name
+                                    ) +
+                                    "\n                            "
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                Shiping Mode :\n                                " +
+                                    _vm._s(
+                                      _vm.resultData.master_data
+                                        .shipping_mode_name
+                                    ) +
+                                    "\n                            "
+                                ),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                Lock No :\n                                " +
+                                    _vm._s(_vm.resultData.master_data.lock_no) +
+                                    "\n                            "
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                Drever Licence No :\n                                " +
+                                    _vm._s(
+                                      _vm.resultData.master_data.licence_no
+                                    ) +
+                                    "\n                            "
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                Challan Date :\n                                " +
+                                    _vm._s(
+                                      _vm.resultData.master_data.challan_date
+                                    ) +
+                                    "\n                            "
+                                ),
+                              ]),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                Destination :\n                                " +
+                                    _vm._s(
+                                      _vm.resultData.master_data.destination
+                                    ) +
+                                    "\n                            "
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                Driver Contact No :\n                                " +
+                                    _vm._s(_vm.resultData.master_data.contact) +
+                                    "\n                            "
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _c("td", [
+                                _vm._v(
+                                  "\n                                Vechicle No :\n                                " +
+                                    _vm._s(
+                                      _vm.resultData.master_data.vehicle_no
+                                    ) +
+                                    "\n                            "
+                                ),
+                              ]),
+                            ]),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _c(
+                          "table",
+                          {
+                            staticClass:
+                              "table table-sm table-bordered table-hover",
+                            staticStyle: { display: "table" },
+                          },
+                          [
+                            _vm._m(2),
+                            _vm._v(" "),
+                            _c(
+                              "tbody",
+                              [
+                                _c("tr", [
+                                  _vm.resultData.child_data.length == 0
+                                    ? _c(
+                                        "td",
+                                        {
+                                          staticStyle: {
+                                            "text-align": "center",
+                                          },
+                                          attrs: { colspan: "11" },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                    No Po Found\n                                "
+                                          ),
+                                        ]
+                                      )
+                                    : _vm._e(),
+                                ]),
+                                _vm._v(" "),
+                                _vm._l(
+                                  _vm.resultData.child_data,
+                                  function (order_item, index) {
+                                    return _c("tr", { key: index }, [
+                                      _c("td", [_vm._v(_vm._s(index + 1))]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(
+                                          "\n                                    " +
+                                            _vm._s(order_item.order_code) +
+                                            "\n                                "
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(
+                                          "\n                                    " +
+                                            _vm._s(order_item.invoice) +
+                                            "\n                                "
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(
+                                          "\n                                    " +
+                                            _vm._s(
+                                              _vm.resultData.master_data.b_name
+                                            ) +
+                                            "\n                                "
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(_vm._s(order_item.stl_no)),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(_vm._s(order_item.po_no)),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(
+                                          "\n                                    " +
+                                            _vm._s(order_item.clr_name) +
+                                            "\n                                "
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(
+                                          "\n                                    " +
+                                            _vm._s(order_item.cnt_name) +
+                                            "\n                                "
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(
+                                          "\n                                    " +
+                                            _vm._s(order_item.shift_qty) +
+                                            "\n                                "
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(
+                                          "\n                                    " +
+                                            _vm._s(order_item.carton_qty) +
+                                            "\n                                "
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", [
+                                        _vm._v(
+                                          "\n                                    " +
+                                            _vm._s(order_item.remarks) +
+                                            "\n                                "
+                                        ),
+                                      ]),
+                                    ])
+                                  }
+                                ),
+                                _vm._v(" "),
+                                _c("tr", [
+                                  _c("td", { attrs: { colspan: "7" } }),
+                                  _vm._v(" "),
+                                  _c("td", [_vm._v("Total")]),
+                                  _vm._v(" "),
+                                  _c("td", [
+                                    _vm._v(_vm._s(_vm.total_shift_qty)),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("td", [
+                                    _vm._v(_vm._s(_vm.total_carton_qty)),
+                                  ]),
+                                  _vm._v(" "),
+                                  _c("td"),
+                                ]),
+                              ],
+                              2
+                            ),
+                          ]
+                        ),
+                        _vm._v(" "),
+                        _vm._m(3),
+                        _vm._v(" "),
+                        _vm._m(4),
+                      ]
+                    ),
+              ]
+            ),
+          ]),
+        ]
+      ),
+      _vm._v(" "),
+      _c("v-app"),
+    ],
+    1
+  )
+}
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col" }, [
+      _c("div", { staticClass: "panel" }, [
+        _c("div", { staticClass: "panel-body pt-5" }, [
+          _c("div", { staticClass: "pageload report-section-fixed" }, [
+            _c("div", { staticClass: "animationLoading" }, [
+              _c("div", { attrs: { id: "container-loader" } }, [
+                _c("div", { attrs: { id: "one" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "two" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "three" } }),
+              ]),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "four" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "five" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "six" } }),
+            ]),
+          ]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "table",
+      {
+        staticClass: "w-100",
+        staticStyle: { display: "table", "line-height": "19px" },
+      },
+      [
+        _c("tr", [
+          _c("td", { staticStyle: { width: "50%" } }, [
+            _vm._v("\n                                C&F Address : "),
+            _c("br"),
+            _vm._v("\n                                MBM GARMENTS LIMITED"),
+            _c("br"),
+            _vm._v("\n                                87,AGRABAD C/A"),
+            _c("br"),
+            _vm._v(
+              "\n                                FACY BUILDING (3RD FLOOR)"
+            ),
+            _c("br"),
+            _vm._v("\n                                CHITTAGONG "),
+            _c("br"),
+            _vm._v(
+              "PHONE : 718031, 710126,\n                                725834"
+            ),
+            _c("br"),
+            _vm._v(
+              "\n                                MOBILE : 01711-795875,01711-247755"
+            ),
+            _c("br"),
+          ]),
+          _vm._v(" "),
+          _c(
+            "td",
+            {
+              staticStyle: {
+                width: "50%",
+                "border-left": "1px solid",
+                "padding-left": "35px",
+              },
+            },
+            [
+              _vm._v("\n                                Factory Address :"),
+              _c("br"),
+              _vm._v("\n                                MBM GARMENTS LTD"),
+              _c("br"),
+              _vm._v(
+                "\n                                M19&M14,Section\n                                14,Mirpur,Dhaka-1206,Bangladesh."
+              ),
+              _c("br"),
+              _vm._v(
+                "\n                                Tel: (8802) 9001357,805 5714 & 805 5715.\n                                "
+              ),
+              _c("br"),
+              _vm._v(
+                "\n                                Fax : (8802) 805 5038\n                            "
+              ),
+            ]
+          ),
+        ]),
+      ]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", { staticStyle: { background: "aliceblue" } }, [
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("SL#")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Order No")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Invoice")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Buyer")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Style No")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Po NO")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Color")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Country")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Shift Qty")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Carton Qty")]),
+        _vm._v(" "),
+        _c("th", { attrs: { scope: "col" } }, [_vm._v("Remarks")]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("ul", [
+      _c("li", [_vm._v("Sample")]),
+      _vm._v(" "),
+      _c("li", [_vm._v("Gum Tape")]),
+      _vm._v(" "),
+      _c("li", [_vm._v("Empty Ctn =")]),
+      _vm._v(" "),
+      _c("li", [_vm._v("Ok to shift Certificate")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "table",
+      {
+        staticClass: "w-100",
+        staticStyle: { display: "table", "text-align": "center" },
+      },
+      [
+        _c("tr", [
+          _c("td", [_vm._v("Receive By")]),
+          _vm._v(" "),
+          _c("td", [_vm._v("Check By")]),
+          _vm._v(" "),
+          _c("td", [_vm._v("Authorised By")]),
+        ]),
+      ]
+    )
+  },
+]
 render._withStripped = true
 
 
@@ -458163,6 +461241,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Production/Challan/Edit.vue":
+/*!*************************************************************!*\
+  !*** ./resources/js/components/Production/Challan/Edit.vue ***!
+  \*************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _Edit_vue_vue_type_template_id_c9b47b6a_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Edit.vue?vue&type=template&id=c9b47b6a&scoped=true& */ "./resources/js/components/Production/Challan/Edit.vue?vue&type=template&id=c9b47b6a&scoped=true&");
+/* harmony import */ var _Edit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Edit.vue?vue&type=script&lang=js& */ "./resources/js/components/Production/Challan/Edit.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _Edit_vue_vue_type_style_index_0_id_c9b47b6a_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css& */ "./resources/js/components/Production/Challan/Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _Edit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _Edit_vue_vue_type_template_id_c9b47b6a_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _Edit_vue_vue_type_template_id_c9b47b6a_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "c9b47b6a",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Production/Challan/Edit.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Production/Challan/Edit.vue?vue&type=script&lang=js&":
+/*!**************************************************************************************!*\
+  !*** ./resources/js/components/Production/Challan/Edit.vue?vue&type=script&lang=js& ***!
+  \**************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Edit.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/Edit.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Production/Challan/Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css&":
+/*!**********************************************************************************************************************!*\
+  !*** ./resources/js/components/Production/Challan/Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css& ***!
+  \**********************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_0_id_c9b47b6a_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/Edit.vue?vue&type=style&index=0&id=c9b47b6a&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_0_id_c9b47b6a_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_0_id_c9b47b6a_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_0_id_c9b47b6a_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_style_index_0_id_c9b47b6a_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Production/Challan/Edit.vue?vue&type=template&id=c9b47b6a&scoped=true&":
+/*!********************************************************************************************************!*\
+  !*** ./resources/js/components/Production/Challan/Edit.vue?vue&type=template&id=c9b47b6a&scoped=true& ***!
+  \********************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_template_id_c9b47b6a_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Edit.vue?vue&type=template&id=c9b47b6a&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/Edit.vue?vue&type=template&id=c9b47b6a&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_template_id_c9b47b6a_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Edit_vue_vue_type_template_id_c9b47b6a_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Production/Challan/Index.vue":
 /*!**************************************************************!*\
   !*** ./resources/js/components/Production/Challan/Index.vue ***!
@@ -458227,6 +461392,75 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_0b4a40e1_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_Index_vue_vue_type_template_id_0b4a40e1_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Production/Challan/View.vue":
+/*!*************************************************************!*\
+  !*** ./resources/js/components/Production/Challan/View.vue ***!
+  \*************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _View_vue_vue_type_template_id_fa206d34_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./View.vue?vue&type=template&id=fa206d34&scoped=true& */ "./resources/js/components/Production/Challan/View.vue?vue&type=template&id=fa206d34&scoped=true&");
+/* harmony import */ var _View_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./View.vue?vue&type=script&lang=js& */ "./resources/js/components/Production/Challan/View.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _View_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _View_vue_vue_type_template_id_fa206d34_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _View_vue_vue_type_template_id_fa206d34_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "fa206d34",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Production/Challan/View.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Production/Challan/View.vue?vue&type=script&lang=js&":
+/*!**************************************************************************************!*\
+  !*** ./resources/js/components/Production/Challan/View.vue?vue&type=script&lang=js& ***!
+  \**************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_View_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./View.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/View.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_View_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Production/Challan/View.vue?vue&type=template&id=fa206d34&scoped=true&":
+/*!********************************************************************************************************!*\
+  !*** ./resources/js/components/Production/Challan/View.vue?vue&type=template&id=fa206d34&scoped=true& ***!
+  \********************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_View_vue_vue_type_template_id_fa206d34_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./View.vue?vue&type=template&id=fa206d34&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Production/Challan/View.vue?vue&type=template&id=fa206d34&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_View_vue_vue_type_template_id_fa206d34_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_View_vue_vue_type_template_id_fa206d34_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

@@ -73,6 +73,25 @@
                         </div>
                     </div>
                     <div class="px-4" v-else id="printArea">
+                        <div class="d-flex flex-row-reverse">
+                            <div>
+                                <img
+                                    class="unit-logo"
+                                    style="height: 80px"
+                                    :src="
+                                        '../../..' +
+                                        resultData.master_data
+                                            .factory_information.hr_unit_logo
+                                    "
+                                    :alt="
+                                        resultData.master_data
+                                            .factory_information
+                                            .hr_unit_short_name
+                                    "
+                                />
+                            </div>
+                        </div>
+
                         <table
                             class="w-100"
                             style="display: table; line-height: 19px"
@@ -95,12 +114,19 @@
                                     "
                                 >
                                     Factory Address :<br />
-                                    MBM GARMENTS LTD<br />
-                                    M19&M14,Section
-                                    14,Mirpur,Dhaka-1206,Bangladesh.<br />
-                                    Tel: (8802) 9001357,805 5714 & 805 5715.
-                                    <br />
-                                    Fax : (8802) 805 5038
+                                    {{
+                                        resultData.master_data
+                                            .factory_information.hr_unit_name
+                                    }}<br />{{
+                                        resultData.master_data
+                                            .factory_information
+                                            .hr_unit_address
+                                    }}<br />
+                                    {{
+                                        resultData.master_data
+                                            .factory_information
+                                            .hr_unit_telephone
+                                    }}
                                 </td>
                             </tr>
                         </table>
@@ -170,7 +196,7 @@
                             </tr>
                         </table>
                         <table
-                            class="table table-sm table-bordered table-hover"
+                            class="table table-sm table-bordered table-hover mt-2"
                             style="display: table"
                         >
                             <thead>
@@ -243,22 +269,28 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <ul>
-                            <li>Sample</li>
-                            <li>Gum Tape</li>
-                            <li>Empty Ctn =</li>
-                            <li>Ok to shift Certificate</li>
-                        </ul>
-                        <table
-                            class="w-100"
-                            style="display: table; text-align: center"
-                        >
-                            <tr>
-                                <td>Receive By</td>
-                                <td>Check By</td>
-                                <td>Authorised By</td>
-                            </tr>
-                        </table>
+                        <div class="w-100 footer-part">
+                            <ul style="line-height: 26px">
+                                <li>Sample</li>
+                                <li>Gum Tape</li>
+                                <li>Empty Ctn =</li>
+                                <li>Ok to shift Certificate</li>
+                            </ul>
+                            <table
+                                class="w-100"
+                                style="
+                                    display: table;
+                                    text-align: center;
+                                    margin-top: 50px;
+                                "
+                            >
+                                <tr>
+                                    <td>Receive By</td>
+                                    <td>Check By</td>
+                                    <td>Authorised By</td>
+                                </tr>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -303,7 +335,7 @@ export default {
             var print = new SimplePrint({
                 styles: [
                     base_url + "/assets/css/bootstrap-5-2-0.css",
-                    base_url + "/assets/css/print/store/requisitionview.css",
+                    base_url + "/assets/css/print/production/challanview.css",
                 ],
             });
 

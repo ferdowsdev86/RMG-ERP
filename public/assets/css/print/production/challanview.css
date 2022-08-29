@@ -1,0 +1,12 @@
+@media print {
+    * {
+        font-family: Poppins, sans-serif;
+        color: black;
+        font-size: 7pt;
+        /* font-weight: 400; */
+    }
+    .footer-part {
+        bottom: 10px;
+        position: absolute;
+    }
+}

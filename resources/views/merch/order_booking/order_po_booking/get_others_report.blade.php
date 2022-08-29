@@ -11,10 +11,11 @@
                 <th width="10">Construction</th>
                 <th width="10">UOM</th>
                 <th width="10">Consumption</th>
-                <th width="5">Price</th>
+                {{-- <th width="5">Price</th> --}}
                 <th width="10">Size</th>
                 <th width="10">Color</th>
                 <th width="10">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
+                <th width="10">Garment qty</th>
                 <th width="10">Trade Term</th>
             </tr>
             @php
@@ -37,21 +38,33 @@
                                 <td>{{ $booking->construction??'' }}</td>
                                 <td>{{ $booking->uom??'' }}</td>
                                 <td>{{ $details->unit_consumption??0 }}</td>
-                                <td>{{ $details->price??0 }}</td>
+                                {{-- <td>{{ $details->price??0 }}</td> --}}
                                 <td>@if ($booking->greige_size != '')
                                     {{$booking->greige_size}}
                                     @else
                                     {{ $booking->assort_size??'' }}
                                     @endif
                                 </td>
-                                <td>@if ($color[$details->crl_id]->clr_addt_name != '')
-                                    {{$color[$details->crl_id]->clr_addt_name??''}}
+                                <td>
+                                    @if ($buyer_id == 68)
+                                        {{$details->pc_nine}} <br>
+                                        @if ($color[$details->pcnine_color_id]->clr_addt_name != '')
+                                        {{$color[$details->pcnine_color_id]->clr_addt_name??''}}
+                                        @else
+                                        {{ $color[$details->pcnine_color_id]->clr_name??'' }}
+                                        @endif 
                                     @else
-                                    {{ $color[$details->crl_id]->clr_name??'' }}
+                                        @if ($color[$details->crl_id]->clr_addt_name != '')
+                                        {{$color[$details->crl_id]->clr_addt_name??''}}
+                                        @else
+                                        {{ $color[$details->crl_id]->clr_name??'' }}
+                                        @endif 
                                     @endif
+                                    
                                 </td>  
                                                     
-                                <td>{{ $details->qty??0 }}</td>                                            
+                                <td>{{ $details->qty??0 }}</td>
+                                <td>{{ $details->greige_garment_qty??0 }}</td>                                            
                                 <td>{{ $booking->bom_term??'' }}</td>
                             </tr>
                         @endforeach
@@ -68,7 +81,7 @@
                         <td>{{ $booking->construction??'' }}</td>
                         <td>{{ $booking->uom??'' }}</td>
                         <td>{{ $booking->greige_consumption??'' }}</td>
-                        <td>{{ $booking->greige_unit_price??'' }}</td>
+                        {{-- <td>{{ $booking->greige_unit_price??'' }}</td> --}}
                         <td>
                             @if ($booking->greige_size != '')
                             {{$booking->greige_size}}
@@ -84,6 +97,7 @@
                             @endif
                         </td>
                         <td>{{ $booking->booking_qty??'' }}</td>
+                        <td>{{ $booking->garment_qty??0 }}</td>
                         <td>{{ $booking->bom_term??'' }}</td>
                     </tr>
                 @endif
@@ -91,8 +105,9 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="12" class="text-right">Total</td>
+                <td colspan="11" class="text-right">Total</td>
                 <td>{{ $totalBooking }}</td>
+                <td></td>
                 <td></td>
                 
             </tr>

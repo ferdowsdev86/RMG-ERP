@@ -504,18 +504,18 @@ class StyleService
                     ];
 
                 } else {
-                    if(!isset($value['id'])){
-                        $value['id'] = null;
-                    }
-                    if(!isset($value['item_description'])){
-                        $value['item_description'] = null;
-                    }
-                    if(!isset($value['size'])){
-                        $value['size'] = null;
-                    }
-                    if(!isset($value['bom_term'])){
-                        $value['bom_term'] = null;
-                    }
+                    // if(!isset($value['id'])){
+                    //     $value['id'] = null;
+                    // }
+                    // if(!isset($value['item_description'])){
+                    //     $value['item_description'] = null;
+                    // }
+                    // if(!isset($value['size'])){
+                    //     $value['size'] = null;
+                    // }
+                    // if(!isset($value['bom_term'])){
+                    //     $value['bom_term'] = null;
+                    // }
                     if(!isset($value['precost_fob'])){
                         $value['precost_fob'] = 0;
                     }
@@ -525,17 +525,18 @@ class StyleService
                     if(!isset($value['precost_freight'])){
                         $value['precost_freight'] = 0;
                     }
-                    if(!isset($value['thread_brand'])){
-                        $value['thread_brand'] = null;
-                    }
+                    // if(!isset($value['thread_brand'])){
+                    //     $value['thread_brand'] = null;
+                    // }
                     // insert
                     $value['created_by'] = auth()->user()->id;
-                    $insertCosting[] = $value;
+                    // $insertCosting[] = $value;
+                    $this->styleRepository->singleBomNcostStore($value);
                 }
             }
-            if (count($insertCosting) > 0) {
-                $this->styleRepository->bomNcostStore($insertCosting);
-            }
+            // if (count($insertCosting) > 0) {
+            //     $this->styleRepository->bomNcostStore($insertCosting);
+            // }
 
             if (count($updateCosting) > 0) {
                 (new QueryExtra)

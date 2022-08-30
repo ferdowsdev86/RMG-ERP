@@ -190,7 +190,9 @@ class BookingPiService
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
+            
             $input = json_decode($request->inputs);
+
             $itemDetail = $input->pi_details;
             $input->unit_id = $input->fields->unit_id;
             $input->mr_buyer_b_id = $input->fields->buyer_id;
@@ -209,13 +211,15 @@ class BookingPiService
             // details
             // dd($itemDetail);
             foreach ($itemDetail as $cat => $itemBoms) {
+                
                 foreach ($itemBoms as $catename => $items) {
+                    DB::table('mr_booking_masters')->where('mr_booking_id',$items->mr_booking_id)->update(['status' => 1]);
                     if($items->pi_price > 0){
-                        dd($items);
+                        
                         foreach ($items->details as $key => $item) {
                             DB::table('cm_pi_details')->insert([
                                 'pi_id'=>$id,
-                                'booking_id'=>$item->mr_booking_id,
+                                'booking_id'=>$item->id,
                                 'order_id'=>$item->order_id,
                                 'mr_supplier_sup_id'=>$item->mr_supplier_sup_id,
                                 'mr_order_bom_costing_booking_id'=>$item->mr_order_bom_costing_booking_id,
@@ -292,11 +296,11 @@ class BookingPiService
             $q->color_name = isset( $color[$q->clr_id]) ? $color[$q->clr_id]->clr_name : '';
             $q->supplier_name = isset($supplier[$q->mr_supplier_sup_id]) ? $supplier[$q->mr_supplier_sup_id]->sup_name : '';
             $q->category_name = $q->mr_material_category_mcat_id == 1?'fabric':'trims';
-            $article = $q->mr_article_id == null?'N/A':$q->mr_article_id;
-            $color = $q->clr_id == null?'N/A':$q->clr_id;
+            $article_id = $q->mr_article_id == null?'N/A':$q->mr_article_id;
+            $color_id = $q->clr_id == null?'N/A':$q->clr_id;
             $size = $q->size == null?'N/A':$q->size;
             $tex_count = $q->tex_count == null?'N/A':$q->tex_count;
-            $q->item_group = $q->mr_cat_item_id.'-'.$article.'-'.$color.'-'.$size.'-'.$tex_count;
+            $q->item_group = $q->mr_cat_item_id.'-'.$article_id.'-'.$color_id.'-'.$size.'-'.$tex_count;
             $extraQty = ($q->consumption * $q->extra_percent)/100;
             $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
             $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');

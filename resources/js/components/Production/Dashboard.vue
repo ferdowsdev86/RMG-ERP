@@ -53,9 +53,7 @@
                                 <tr>
                                     <th class="center table-customization">Category</th>
                                     <th class="center table-customization">Report Type</th>
-                                    <th colspan="2" class="center table-customization" v-if="column.MBM">MBM</th>
-                                    <th colspan="2" class="center table-customization" v-if="column.CEIL">CEIL</th>
-                                    <th colspan="2" class="center table-customization" v-if="column.AQL">AQL</th>
+                                    <th colspan="2" class="center table-customization" v-for="(unit, unitKey) in unitColumn">{{ unit }}</th>
                                     <th colspan="2" class="center table-customization">Total</th>
                                 </tr>
                             </thead>    
@@ -63,51 +61,33 @@
                                 <tr>
                                     <td rowspan="6"><h4 class="text-center">Attendance</h4></td>
                                     <td>OT Holder Present</td>
-                                    <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.worker }}</td>
-                                    <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.worker }}</td>
-                                    <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.worker }}</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].worker }}</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.worker }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Staff Present</td>
-                                    <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.staff_mana }}</td>
-                                    <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.staff_mana }}</td>
-                                    <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.staff_mana }}</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].staff_mana }}</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.staff_mana }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Total Present</td>
-                                    <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.total }}</td>
-                                    <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.total }}</td>
-                                    <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.total }}</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].total }}</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.total }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Working Hour</td>
-                                    <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.working_hour }}</td>
-                                    <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.working_hour }}</td>
-                                    <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.working_hour }}</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].working_hour }}</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.working_hour }}</b></td>
                                 </tr>
-                                <!-- <tr>
-                                    <td>OT</td>
-                                    <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.ot }}(w- {{ resultData.MBM.worker }} , Avg- {{ resultData.MBM.avgOt }} )</td>
-                                    <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.ot }}(w- {{ resultData.CEIL.worker }} , Avg- {{ resultData.CEIL.avgOt }} )</td>
-                                    <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.ot }}(w- {{ resultData.AQL.worker }} , Avg- {{ resultData.AQL.avgOt }} )</td>
-                                    <td colspan="2" class="text-center"><b>{{ summary.avgOtHour }}</b></td>
-                                </tr> -->
+                                
                                 <tr>
                                     <td>MMR</td>
-                                    <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.mmr }}</td>
-                                    <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.mmr }}</td>
-                                    <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.mmr }}</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].mmr }}</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.mmr }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Absent</td>
-                                    <td colspan="2" class="text-center" v-if="column.MBM">{{ resultData.MBM.absentPer }} %</td>
-                                    <td colspan="2" class="text-center" v-if="column.CEIL">{{ resultData.CEIL.absentPer }} %</td>
-                                    <td colspan="2" class="text-center" v-if="column.AQL">{{ resultData.AQL.absentPer }} %</td>
+                                    <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].absentPer }}</td>
                                     <td colspan="2" class="text-center"><b>{{ summary.absentPer }} %</b></td>
                                 </tr>
                                 
@@ -116,103 +96,85 @@
                                 <tr>
                                     <td rowspan="5"><h4 class="text-center">SAH</h4></td>
                                     <td>&nbsp; </td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Cumulative</b></td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center table-info"><b>Daily</b></td>
+                                        <td class="text-center table-info"><b>Cumulative</b></td>
+                                    </template>
                                     <td class="text-center table-info"><b>Daily</b></td>
                                     <td class="text-center table-info"><b>Cumulative</b></td>
                                 </tr>
                                 <tr>
                                     <td>Plan</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.sah_plan }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_sah_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.sah_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_sah_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.sah_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_sah_plan }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].sah_plan }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_sah_plan }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.sah_plan }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_sah_plan }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.sah_achive }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_sah_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.sah_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_sah_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.sah_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_sah_achive }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].sah_achive }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_sah_achive }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.sah_achive }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_sah_achive }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.sah_divi < 0?'bg-danger':'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.sah_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.cumulative_sah_divi < 0?'bg-danger':'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_sah_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.sah_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.sah_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_sah_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_sah_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.sah_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.sah_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.cumulative_sah_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_sah_divi }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center" :class="resultData.prodSta[unit].sah_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].sah_divi }}</td>
+                                        <td class="text-center" :class="resultData.prodSta[unit].cumulative_sah_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].cumulative_sah_divi }}</td>
+                                    </template>
                                     <td class="text-center" :class="summary.sah_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.sah_divi }}</b></td>
                                     <td class="text-center" :class="summary.cumulative_sah_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_sah_divi }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.sah_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_sah_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.sah_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_sah_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.sah_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_sah_divi_per }} %</td>
-                                    
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].sah_divi_per }} %</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_sah_divi_per }} %</td>
+                                    </template>
                                 </tr>
                             </tbody>
                             <tbody class="eff-section">
                                 <tr>
                                     <td rowspan="4"><h4 class="text-center">Efficiency</h4></td>
                                     <td>&nbsp; </td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Cumulative</b></td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center table-info"><b>Daily</b></td>
+                                        <td class="text-center table-info"><b>Cumulative</b></td>
+                                    </template>
                                     <td class="text-center table-info"><b>Daily</b></td>
                                     <td class="text-center table-info"><b>Cumulative</b></td>
                                 </tr>
                                 <tr>
                                     <td>Plan %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.eff_plan }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_eff_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.eff_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_eff_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.eff_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_eff_plan }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].eff_plan }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_eff_plan }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.eff_plan }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_eff_plan }}</b></td>
                                     
                                 </tr>
                                 <tr>
                                     <td>Actual %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.eff_achive }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_eff_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.eff_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_eff_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.eff_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_eff_achive }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].eff_achive }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_eff_achive }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.eff_achive }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_eff_achive }}</b></td>
                                     
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.eff_divi < 0?'bg-danger':'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.eff_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.cumulative_eff_divi < 0?'bg-danger':'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_eff_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.eff_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.eff_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_eff_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_eff_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.eff_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.eff_divi }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center" :class="resultData.prodSta[unit].eff_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].eff_divi }}</td>
+                                        <td class="text-center" :class="resultData.prodSta[unit].cumulative_eff_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].cumulative_eff_divi }}</td>
+                                    </template>
                                     <td class="text-center" :class="resultData.prodSta.AQL.cumulative_eff_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_eff_divi }}</td>
                                     
                                 </tr>
@@ -221,114 +183,92 @@
                                 <tr>
                                     <td rowspan="5"><h4 class="text-center">Production</h4></td>
                                     <td>&nbsp; </td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Cumulative</b></td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center table-info"><b>Daily</b></td>
+                                        <td class="text-center table-info"><b>Cumulative</b></td>
+                                    </template>
                                     <td class="text-center table-info"><b>Daily</b></td>
                                     <td class="text-center table-info"><b>Cumulative</b></td>
                                 </tr>
                                 <tr>
                                     <td>Plan</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_plan }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_plan }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].prod_plan }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_prod_plan }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.prod_plan }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_prod_plan }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_achive }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_achive }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].prod_achive }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_prod_achive }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.prod_achive }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_prod_achive }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.prod_divi < 0 ? 'bg-danger' : 'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.prod_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_prod_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.prod_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.cumulative_prod_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_divi }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center" :class="resultData.prodSta[unit].prod_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].prod_divi }}</td>
+                                        <td class="text-center" :class="resultData.prodSta[unit].cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cumulative_prod_divi }}</td>
+                                    </template>
                                     <td class="text-center" :class="summary.prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.prod_divi }}</b></td>
                                     <td class="text-center" :class="summary.cumulative_prod_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_prod_divi }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.prod_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_prod_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.prod_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_prod_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.prod_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_prod_divi_per }} %</td>
-                                    
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].prod_divi_per }} %</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_prod_divi_per }} %</td>
+                                    </template>
                                 </tr>
                             </tbody>
                             <tbody class="cm-section">
                                 <tr>
                                     <td rowspan="5"><h4 class="text-center">CM</h4></td>
                                     <td>&nbsp; </td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Cumulative</b></td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center table-info"><b>Daily</b></td>
+                                        <td class="text-center table-info"><b>Cumulative</b></td>
+                                    </template>
                                     <td class="text-center table-info"><b>Daily</b></td>
                                     <td class="text-center table-info"><b>Cumulative</b></td>
                                 </tr>
                                 <tr>
                                     <td>Plan</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cm_plan }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_cm_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cm_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_cm_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cm_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_cm_plan }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].cm_plan }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_plan }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.cm_plan }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_cm_plan }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cm_achive }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_cm_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cm_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_cm_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cm_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_cm_achive }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].cm_achive }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_achive }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.cm_achive }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_cm_achive }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.cm_divi < 0 ? 'bg-danger' : 'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.cm_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_cm_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.cm_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cm_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_cm_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_cm_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.cm_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cm_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.cumulative_cm_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_cm_divi }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center" :class="resultData.prodSta[unit].cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cm_divi }}</td>
+                                        <td class="text-center" :class="resultData.prodSta[unit].cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'">{{ resultData.prodSta[unit].cumulative_cm_divi }}</td>
+                                    </template>
                                     <td class="text-center" :class="summary.cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cm_divi }}</b></td>
                                     <td class="text-center" :class="summary.cumulative_cm_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_cm_divi }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cm_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_cm_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cm_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_cm_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cm_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_cm_divi_per }} %</td>
-                                    
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].cm_divi_per }} %</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_cm_divi_per }} %</td>
+                                    </template>
                                 </tr>
                             </tbody>
                             
@@ -336,56 +276,46 @@
                                 <tr>
                                     <td rowspan="5"><h4 class="text-center">Shipment</h4></td>
                                     <td>&nbsp; </td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Cumulative</b></td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center table-info"><b>Daily</b></td>
+                                        <td class="text-center table-info"><b>Cumulative</b></td>
+                                    </template>
                                     <td class="text-center table-info"><b>Daily</b></td>
                                     <td class="text-center table-info"><b>Cumulative</b></td>
                                 </tr>
                                 <tr>
                                     <td>Plan</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.ship_plan }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_ship_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.ship_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_ship_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.ship_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_ship_plan }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].ship_plan }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_ship_plan }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.ship_plan }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_ship_plan }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.ship.MBM.daily_pcs }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.ship.MBM.cumulative_pcs }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.ship.CEIL.daily_pcs }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.ship.CEIL.cumulative_pcs }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.ship.AQL.daily_pcs }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.ship.AQL.cumulative_pcs }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.ship[unit].daily_pcs }}</td>
+                                        <td class="text-center">{{ resultData.ship[unit].cumulative_pcs }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.ship_pcs }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_ship_pcs }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
-                                    <td class="text-center" v-if="column.MBM" v-html="differenceValue(resultData.ship.MBM.daily_pcs, resultData.prodSta.MBM.ship_plan)"></td>
-                                    <td class="text-center" v-if="column.MBM" v-html="differenceValue(resultData.ship.MBM.cumulative_pcs, resultData.prodSta.MBM.cumulative_ship_plan)"></td>
-                                    <td class="text-center" v-if="column.CEIL" v-html="differenceValue(resultData.ship.CEIL.daily_pcs, resultData.prodSta.CEIL.ship_plan)"></td>
-                                    <td class="text-center" v-if="column.CEIL" v-html="differenceValue(resultData.ship.CEIL.cumulative_pcs, resultData.prodSta.CEIL.cumulative_ship_plan)"></td>
-                                    <td class="text-center" v-if="column.AQL" v-html="differenceValue(resultData.ship.AQL.daily_pcs, resultData.prodSta.AQL.ship_plan)"></td>
-                                    <td class="text-center" v-if="column.AQL" v-html="differenceValue(resultData.ship.AQL.cumulative_pcs, resultData.prodSta.AQL.cumulative_ship_plan)"></td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center" v-html="differenceValue(resultData.ship[unit].daily_pcs, resultData.prodSta[unit].ship_plan)"></td>
+                                        <td class="text-center" v-html="differenceValue(resultData.ship[unit].cumulative_pcs, resultData.prodSta[unit].cumulative_ship_plan)"></td>
+                                    </template>
                                     <td class="text-center" v-html="differenceValue(summary.ship_pcs, summary.ship_plan)"></td>
                                     <td class="text-center" v-html="differenceValue(summary.cumulative_ship_pcs, summary.cumulative_ship_plan)"></td>
                                 </tr>
                                 <tr>
                                     <td>Values</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.ship.MBM.daily_value }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.ship.MBM.cumulative_value }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.ship.CEIL.daily_value }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.ship.CEIL.cumulative_value }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.ship.AQL.daily_value }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.ship.AQL.cumulative_value }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.ship[unit].daily_value }}</td>
+                                        <td class="text-center">{{ resultData.ship[unit].cumulative_value }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.ship_value }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_ship_value }}</b></td>
                                 </tr>
@@ -395,96 +325,49 @@
                                 <tr>
                                     <td rowspan="5"><h4 class="text-center">OT Hour</h4></td>
                                     <td>&nbsp; </td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Cumulative</b></td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center table-info"><b>Daily</b></td>
+                                        <td class="text-center table-info"><b>Cumulative</b></td>
+                                    </template>
                                     <td class="text-center table-info"><b>Daily</b></td>
                                     <td class="text-center table-info"><b>Cumulative</b></td>
                                 </tr>
                                 <tr>
                                     <td>Plan</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.hour_plan }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_hour_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.hour_plan }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_hour_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.hour_plan }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_hour_plan }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].hour_plan }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_hour_plan }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.hour_plan }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_hour_plan }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Actual</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.hour_achive }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_hour_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.hour_achive }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_hour_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.hour_achive }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_hour_achive }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].hour_achive }}</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_hour_achive }}</td>
+                                    </template>
                                     <td class="text-center"><b>{{ summary.hour_achive }}</b></td>
                                     <td class="text-center"><b>{{ summary.cumulative_hour_achive }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.hour_divi < 0?'bg-danger':'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.hour_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.MBM.cumulative_hour_divi < 0?'bg-danger':'bg-success'" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_hour_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.hour_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.hour_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.CEIL.cumulative_hour_divi < 0?'bg-danger':'bg-success'" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_hour_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.hour_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.hour_divi }}</td>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.cumulative_hour_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_hour_divi }}</td>
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center" :class="resultData.prodSta[unit].hour_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].hour_divi }}</td>
+                                        <td class="text-center" :class="resultData.prodSta[unit].cumulative_hour_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].cumulative_hour_divi }}</td>
+                                    </template>
                                     <td class="text-center" :class="summary.hour_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.hour_divi }}</b></td>
                                     <td class="text-center" :class="summary.cumulative_hour_divi < 0 ? 'bg-danger' : 'bg-success'" ><b>{{ summary.cumulative_hour_divi }}</b></td>
                                 </tr>
                                 <tr>
                                     <td>Variation %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.hour_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_hour_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.hour_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_hour_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.hour_divi_per }} %</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_hour_divi_per }} %</td>
-                                    
+                                    <template v-for="(unit, unitKey) in unitColumn">
+                                        <td class="text-center">{{ resultData.prodSta[unit].hour_divi_per }} %</td>
+                                        <td class="text-center">{{ resultData.prodSta[unit].cumulative_hour_divi_per }} %</td>
+                                    </template>
                                 </tr>
                             </tbody>
-                            <!-- <tbody class="other-section">
-                                <tr>
-                                    <td rowspan="3"><h4 class="text-center">Employee <br>(Recruit & Lefty)</h4></td>
-                                    <td>&nbsp; </td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.MBM"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.CEIL"><b>Cumulative</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Daily</b></td>
-                                    <td class="text-center table-info" v-if="column.AQL"><b>Cumulative</b></td>
-                                    <td class="text-center table-info"><b>Daily</b></td>
-                                    <td class="text-center table-info"><b>Cumulative</b></td>
-                                </tr>
-                                <tr>
-                                    <td>Recruitment</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.requirement }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_requirement }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.requirement }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_requirement }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.requirement }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_requirement }}</td>
-                                    <td class="text-center"><b>{{ summary.requirement }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_requirement }}</b></td>
-                                </tr>
-                                <tr>
-                                    <td>Lefty</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.lefty }}</td>
-                                    <td class="text-center" v-if="column.MBM">{{ resultData.prodSta.MBM.cumulative_lefty }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.lefty }}</td>
-                                    <td class="text-center" v-if="column.CEIL">{{ resultData.prodSta.CEIL.cumulative_lefty }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.lefty }}</td>
-                                    <td class="text-center" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_lefty }}</td>
-                                    <td class="text-center"><b>{{ summary.lefty }}</b></td>
-                                    <td class="text-center"><b>{{ summary.cumulative_lefty }}</b></td>
-                                </tr>
-                                
-                            </tbody> -->
+                            
                             <tbody v-if="!loaderDetails && !loaderWait">
                                 <tr>
                                     <td colspan="10">
@@ -511,93 +394,67 @@
                                     <tr>
                                         <td rowspan="21"><h4 class="text-center">Attendance</h4></td>
                                         <td>OT Holder Present Budget</td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">0</td>
                                         <td colspan="2" class="text-center"><b>0</b></td>
                                     </tr>
                                     <tr>
                                         <td>OT Holder Actual </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
-                                        <td colspan="2" class="text-center"><b>0</b></td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].worker }}</td>
+                                        <td colspan="2" class="text-center"><b>{{ summary.worker }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
-                                        <td colspan="2" class="text-center"><b>0</b></td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].worker }}</td>
+                                        <td colspan="2" class="text-center"><b>{{ summary.worker }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Staff Present Budget</td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">0</td>
                                         <td colspan="2" class="text-center"><b>0</b></td>
                                     </tr>
                                     <tr>
                                         <td>Staff Actual </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
-                                        <td colspan="2" class="text-center"><b>0</b></td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].staff_mana }}</td>
+                                        <td colspan="2" class="text-center"><b>{{ summary.staff_mana }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
-                                        <td colspan="2" class="text-center"><b>0</b></td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].staff_mana }}</td>
+                                        <td colspan="2" class="text-center"><b>{{ summary.staff_mana }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Total Present </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
-                                        <td colspan="2" class="text-center"><b>0</b></td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].total }}</td>
+                                        <td colspan="2" class="text-center"><b>{{ summary.total }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Total On Roll  </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">0</td>
                                         <td colspan="2" class="text-center"><b>0</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">0</td>
                                         <td colspan="2" class="text-center"><b>0</b></td>
                                     </tr>
                                     <tr>
                                         <td>MMR Budget </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">0</td>
                                         <td colspan="2" class="text-center"><b>0</b></td>
                                     </tr>
                                     <tr>
                                         <td>MMR Actual </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
-                                        <td colspan="2" class="text-center"><b>0</b></td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].mmr }}</td>
+                                        <td colspan="2" class="text-center"><b>{{ summary.mmr }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Variation </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
-                                        <td colspan="2" class="text-center"><b>0</b></td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">{{ resultData[unit].mmr }}</td>
+                                        <td colspan="2" class="text-center"><b>{{ summary.mmr }}</b></td>
                                     </tr>
                                     <tr>
                                         <td>Working Hour Plan  </td>
-                                        <td colspan="2" class="text-center" v-if="column.MBM">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.CEIL">0</td>
-                                        <td colspan="2" class="text-center" v-if="column.AQL">0</td>
+                                        <td colspan="2" class="text-center" v-for="(unit, unitKey) in unitColumn">0</td>
                                         <td colspan="2" class="text-center"><b>0</b></td>
                                     </tr>
                                     <tr>
@@ -1568,7 +1425,22 @@ export default {
     this.fields.current_date = this.attributes.current_date;
     this.fields.report_date = this.attributes.report_date;
   },
-  computed: {},
+  computed: {
+    unitColumn(){
+        return $.map(this.column, function(value, index) { 
+            if(value){
+                return [index]; 
+            }
+        });
+
+        // return [{ 
+        //     data: this.column.filter(option => {
+        //         // console.log(option)
+        //         return option;
+        //     })
+        // }];
+    }
+  },
   methods: {
   	unitChange(){
         if(this.fields.unit.length === 0){

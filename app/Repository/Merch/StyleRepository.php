@@ -141,6 +141,11 @@ class StyleRepository
         // DB::table('mr_stl_bom_n_costing')->insertOrIgnore($bomNcost);
     }
 
+    public function singleBomNcostStore($bomNcost)
+    {
+        DB::table('mr_stl_bom_n_costing')->insert($bomNcost);
+    }
+
     public function oprNCostStore($oprNcost)
     {
         DB::table('mr_style_operation_n_cost')->insertOrIgnore($oprNcost);

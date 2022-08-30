@@ -1,5 +1,5 @@
 <template>
-    <div class="col-md-12 px-0">
+    <div class="col-md-12">
         <div class="row">
             <div class='col-sm-2'>
                 <div class="form-group has-float-label">
@@ -21,7 +21,7 @@
                 </div>
             </div>
         </div>
-        <div class='row' style="height:300px;overflow:scroll;">
+        <div class='row'>
             <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
 
                 <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" style="position:relative;">
@@ -31,7 +31,7 @@
                             
                             </v-select> 
                         </td>
-                        <td class="text-center sticky-heading" :colspan="orderDeta.orderPo[0].texCount.length">
+                        <td class="text-center sticky-heading" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">
                         <a class="font-weight-bold text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Consumption" > {{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</a>
                         </td>
                         <td class="text-center sticky-heading">
@@ -46,7 +46,7 @@
                         <td class="text-center font-weight-bold sticky-heading">Color</td>
                         <td class="text-center font-weight-bold sticky-heading">Garment Qty</td>
                         <td class="text-center font-weight-bold sticky-heading">Shade</td>
-                        <td class="text-center font-weight-bold sticky-heading" :colspan="orderDeta.orderPo[0].texCount.length">Tex</td>
+                        <td class="text-center font-weight-bold sticky-heading" :colspan="singleBom.orderDetails[0].orderPo[0].totalTexCount">Tex</td>
                         <td class="text-center font-weight-bold sticky-heading">Total Price</td>
                         <td class="text-center font-weight-bold sticky-heading">Total Value</td>
                     </tr>
@@ -200,6 +200,9 @@ export default {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.singleBom.shipment_date = this.fields.shipment_date;
         this.singleBom.description = this.fields.description;
+    },
+    mounted(){
+        console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
     },
     methods: {
         submitForm()

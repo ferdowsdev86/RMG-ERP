@@ -246,6 +246,8 @@ class OrderBookingController extends Controller
                             }
                         }
                         
+                        $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
+                        DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
                     }
                     
                 }
@@ -488,7 +490,7 @@ class OrderBookingController extends Controller
                                     if(!$size_measurements->isEmpty())
                                     {
                                         $supplier_id = $booking_supplier_id == $bd->mr_supplier_sup_id ? $bd->mr_supplier_sup_id : $booking_supplier_id;
-                                        $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/|\?|=|X|x)/", $k)[0])->first() : '';
+                                        $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
                                         $ps->size_length = $measurement ? $measurement->measurement : '';
                                     }else{
                                         $ps->size_length = '';
@@ -524,7 +526,7 @@ class OrderBookingController extends Controller
                         }
                         $poSizeGroup = $bd_data->poSize;
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
-                            ->map(function ($cn, $ck)use($bd, $getTexCount, $poSizeGroup,$booking_supplier_id){
+                            ->map(function ($cn, $ck)use($bd, $getTexCount, $poSizeGroup,$booking_supplier_id,$bd_data){
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
                                 $cs->color_name = $ck;
@@ -550,9 +552,11 @@ class OrderBookingController extends Controller
                                         'total_value' => 0,
                                     ];
                                     $cs->texCount = $getTexCount[$supplier_id];
+                                    $cs->totalTexCount = count($getTexCount[$supplier_id]);
                                 }
                                 if($bd->item_name == 'Zipper'){
                                     $cs->tape_id = '';
+                                    $cs->poSize = $bd_data->poSize;
                                 }
                                 // additional info
                                 $cs->booking_consumption = $bd->unit_consumption;

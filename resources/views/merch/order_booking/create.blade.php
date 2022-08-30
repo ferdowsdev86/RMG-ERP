@@ -34,8 +34,13 @@
         </div><!-- /.page-content -->
     </div>
 </div>
-@push('js')
 
+@endsection
+@push('js')
+<script>
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
+</script>
 
 @endpush
-@endsection

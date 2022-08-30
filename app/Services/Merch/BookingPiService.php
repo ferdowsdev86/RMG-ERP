@@ -296,11 +296,11 @@ class BookingPiService
             $q->color_name = isset( $color[$q->clr_id]) ? $color[$q->clr_id]->clr_name : '';
             $q->supplier_name = isset($supplier[$q->mr_supplier_sup_id]) ? $supplier[$q->mr_supplier_sup_id]->sup_name : '';
             $q->category_name = $q->mr_material_category_mcat_id == 1?'fabric':'trims';
-            $article = $q->mr_article_id == null?'N/A':$q->mr_article_id;
-            $color = $q->clr_id == null?'N/A':$q->clr_id;
+            $article_id = $q->mr_article_id == null?'N/A':$q->mr_article_id;
+            $color_id = $q->clr_id == null?'N/A':$q->clr_id;
             $size = $q->size == null?'N/A':$q->size;
             $tex_count = $q->tex_count == null?'N/A':$q->tex_count;
-            $q->item_group = $q->mr_cat_item_id.'-'.$article.'-'.$color.'-'.$size.'-'.$tex_count;
+            $q->item_group = $q->mr_cat_item_id.'-'.$article_id.'-'.$color_id.'-'.$size.'-'.$tex_count;
             $extraQty = ($q->consumption * $q->extra_percent)/100;
             $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
             $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');

@@ -203,7 +203,7 @@ class OrderBookingController extends Controller
                                 if($bookingdetail['item_name'] == 'Zipper'){
                                     if(!empty($po['tape_id']))
                                     {
-                                        foreach ($bookItemdetails['poSize'] as $key => $value) {
+                                        foreach ($po['poSize'] as $key => $value) {
                                             if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                             {
                                                 DB::table('mr_booking_details')

@@ -55969,19 +55969,19 @@ __webpack_require__.r(__webpack_exports__);
                 }
               } else {
                 total_booking_consumption += 0;
-              }
+              } // if(parseFloat(size.booking_qty) > 0)
+              // {
+              //     total_booking_qty += parseFloat(size.booking_qty);
+              // }else{
+              //     total_booking_qty += 0;
+              // }
+              // if(parseFloat(size.booking_max_qty) > 0)
+              // {
+              //     total_booking_max_qty += parseFloat(size.booking_max_qty);
+              // }else{
+              //     total_booking_max_qty += 0;
+              // }
 
-              if (parseFloat(size.booking_qty) > 0) {
-                total_booking_qty += parseFloat(size.booking_qty);
-              } else {
-                total_booking_qty += 0;
-              }
-
-              if (parseFloat(size.booking_max_qty) > 0) {
-                total_booking_max_qty += parseFloat(size.booking_max_qty);
-              } else {
-                total_booking_max_qty += 0;
-              }
             }
           });
         });

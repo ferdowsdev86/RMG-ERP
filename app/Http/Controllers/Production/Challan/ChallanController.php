@@ -198,6 +198,7 @@ class ChallanController extends Controller
                     }
                 }
             }
+            $data['child_general_data'] = DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->get();
             $data['value'] = $data;
             $data['type'] = 'success';
             return $data;

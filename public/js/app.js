@@ -36840,12 +36840,33 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
     this.loader = false;
     this.resultData = this.data.value;
+    Object.entries(this.resultData.child_general_data).forEach(function (_ref) {
+      var _ref2 = _slicedToArray(_ref, 2),
+          key = _ref2[0],
+          value = _ref2[1];
+
+      _this.resultData.child_data.push({
+        id: value.id,
+        item: value.mr_cat_item_id,
+        po_no: value.po_no,
+        order_code: value.order_code,
+        stl_no: value.stl_no,
+        stl_description: value.stl_description,
+        clr_name: value.clr_name,
+        po_qty: value.po_qty,
+        shift_qty: value.shift_qty,
+        carton_qty: value.carton_qty,
+        uom: value.uom_id,
+        invoice: value.invoice,
+        remarks: value.remarks
+      });
+    });
 
     if (this.resultData.child_data.length != 0) {
-      Object.entries(this.resultData.child_data).forEach(function (_ref) {
-        var _ref2 = _slicedToArray(_ref, 2),
-            key = _ref2[0],
-            value = _ref2[1];
+      Object.entries(this.resultData.child_data).forEach(function (_ref3) {
+        var _ref4 = _slicedToArray(_ref3, 2),
+            key = _ref4[0],
+            value = _ref4[1];
 
         if (value.shift_qty) {
           _this.total_shift_qty += parseFloat(value.shift_qty);

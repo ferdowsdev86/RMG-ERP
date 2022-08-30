@@ -60,6 +60,7 @@ class OrderBookingController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
+
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -115,7 +116,7 @@ class OrderBookingController extends Controller
                             'mr_material_color_id' => $bookingdetail['clr_id'],
                             'size' => $bookingdetail['size'],
                             'qty' => $bookingdetail['garments_qty'],
-                            'req_qty' => $bookingdetail['precost_req_qty'],
+                            'req_qty' => $bookingdetail['total_booking_require_qty'],
                             'booking_qty' => $order_booking_qty,
                             'booking_value' => $bookingdetail['total_booking_value'],
                             'mr_supplier_sup_id' => $request->supplier_id,
@@ -203,8 +204,8 @@ class OrderBookingController extends Controller
                                 if($bookingdetail['item_name'] == 'Zipper'){
                                     if(!empty($po['tape_id']))
                                     {
-                                        foreach ($bookItemdetails['poSize'] as $key => $value) {
-                                            if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
+                                        foreach ($po['poSize'] as $key => $value) {
+                                            if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                             {
                                                 DB::table('mr_booking_details')
                                                 ->insert([
@@ -217,7 +218,9 @@ class OrderBookingController extends Controller
                                                     'unit_consumption' => $value['unit_consumption'],
                                                     'qty' => $value['booking_qty'],
                                                     'price' => $value['booking_price'],
-                                                    'description' => $item_description
+                                                    'description' => $item_description,
+                                                    'teeth_color' => $value['teeth_color'],
+                                                    'puller_color' => $value['puller_color'],
                                                 ]);
                                             }
                                         }
@@ -518,6 +521,8 @@ class OrderBookingController extends Controller
                                     $ps->req_value = $ps->total_value;
                                     $ps->booking_value = $ps->total_value;
                                     $ps->total_booking_price = number_format((float)$ps->booking_consumption * $ps->booking_unit_price, 4, '.', '');
+                                    $ps->teeth_color = '';
+                                    $ps->puller_color = '';
                                     return $ps;
                                 })->sortBy('size_name')->values();
                             }

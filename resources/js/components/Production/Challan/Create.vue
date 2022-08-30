@@ -37,7 +37,7 @@
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body" style="padding-top: 10px">
+                <div class="modal-body" style="padding-top: 20px">
                     <form id="sampleModal">
                         <div class="container-fluid">
                             <div class="row">
@@ -62,22 +62,31 @@
                                         ></v-select>
                                         <label for="unit">Unit</label>
                                     </div>
-                                    <div class="form-group has-float-label">
+                                    <div
+                                        class="form-group has-float-label has-required"
+                                    >
                                         <v-select
-                                            class="select-data"
-                                            v-model="inputField.ship_mode"
-                                            :options="resultData.ship_mode"
-                                            label="shipping_mode_name"
-                                            :reduce="
-                                                (shipping_mode_name) =>
-                                                    shipping_mode_name.id
-                                            "
-                                            placeholder="Choose Ship Mode..."
+                                            id="challan_type"
+                                            class="select-data has-required"
+                                            @input="changeChalanType"
+                                            v-model="inputField.challan_type"
+                                            :options="[
+                                                {
+                                                    key: 0,
+                                                    label: 'Export',
+                                                },
+                                                {
+                                                    key: 1,
+                                                    label: 'General',
+                                                },
+                                            ]"
+                                            label="label"
+                                            :reduce="(label) => label.key"
+                                            placeholder="Select Challan Type..."
                                         ></v-select>
-
-                                        <label for="ship_mode">
-                                            Ship Mode
-                                        </label>
+                                        <label for="challan_type"
+                                            >Challan Type</label
+                                        >
                                     </div>
 
                                     <div class="form-group has-float-label">
@@ -127,26 +136,20 @@
                                     </div>
                                     <div class="form-group has-float-label">
                                         <v-select
-                                            id="challan_type"
                                             class="select-data"
-                                            v-model="inputField.challan_type"
-                                            :options="[
-                                                {
-                                                    key: 0,
-                                                    label: 'Export',
-                                                },
-                                                {
-                                                    key: 1,
-                                                    label: 'General',
-                                                },
-                                            ]"
-                                            label="label"
-                                            :reduce="(label) => label.key"
-                                            placeholder="Select Challan Type..."
+                                            v-model="inputField.ship_mode"
+                                            :options="resultData.ship_mode"
+                                            label="shipping_mode_name"
+                                            :reduce="
+                                                (shipping_mode_name) =>
+                                                    shipping_mode_name.id
+                                            "
+                                            placeholder="Choose Ship Mode..."
                                         ></v-select>
-                                        <label for="challan_type"
-                                            >Challan Type</label
-                                        >
+
+                                        <label for="ship_mode">
+                                            Ship Mode
+                                        </label>
                                     </div>
 
                                     <div class="form-group has-float-label">
@@ -246,179 +249,516 @@
                                 </div>
                             </div>
                             <hr class="my-1" />
-                            <div class="col-md-12 text-right p-0 mb-4">
-                                <a
-                                    class="btn btn-primary btn-sm"
-                                    @click="addOrder"
-                                    style="color: white"
-                                >
-                                    <i class="las la-plus-circle"></i> Add Order
-                                </a>
-                            </div>
-                            <div class="row">
-                                <div
-                                    class="px-3 w-100 table-responsive"
-                                    style="height: 235px; z-index: 0"
-                                >
-                                    <table
-                                        class="table table-sm table-bordered table-hover"
-                                        style="display: table"
+                            <template v-if="inputField.challan_type == 0">
+                                <div class="col-md-12 text-right p-0 mb-4">
+                                    <a
+                                        class="btn btn-primary btn-sm"
+                                        @click="addOrder"
+                                        style="color: white"
                                     >
-                                        <thead>
-                                            <tr
-                                                class="sticky-top"
-                                                style="background: aliceblue"
-                                            >
-                                                <th scope="col">Po NO</th>
-                                                <th scope="col">Order Code</th>
-                                                <th
-                                                    scope="col"
-                                                    style="width: 95px"
-                                                >
-                                                    Style No
-                                                </th>
-                                                <th scope="col">Description</th>
-                                                <th scope="col">Color</th>
-                                                <th scope="col">Po Qty</th>
-                                                <th
-                                                    scope="col"
-                                                    style="width: 82px"
-                                                >
-                                                    Shift Qty
-                                                </th>
-                                                <th
-                                                    scope="col"
-                                                    style="width: 62px"
-                                                >
-                                                    Carton Qty
-                                                </th>
-                                                <th scope="col">UOM</th>
-                                                <th
-                                                    scope="col"
-                                                    style="width: 110px"
-                                                >
-                                                    Invoice
-                                                </th>
-                                                <th
-                                                    scope="col"
-                                                    style="width: 110px"
-                                                >
-                                                    Remarks
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td
-                                                    colspan="11"
-                                                    style="text-align: center"
-                                                    v-if="
-                                                        inputField.order
-                                                            .length == 0
+                                        <i class="las la-plus-circle"></i> Add
+                                        Order
+                                    </a>
+                                </div>
+                                <div class="row">
+                                    <div
+                                        class="px-3 w-100 table-responsive"
+                                        style="height: 225px; z-index: 0"
+                                    >
+                                        <table
+                                            class="table table-sm table-bordered table-hover"
+                                            style="display: table"
+                                        >
+                                            <thead>
+                                                <tr
+                                                    class="sticky-top"
+                                                    style="
+                                                        background: aliceblue;
                                                     "
                                                 >
-                                                    No Po Found
-                                                </td>
-                                            </tr>
-                                            <tr
-                                                v-for="(
-                                                    order_item, index
-                                                ) in inputField.order"
-                                                :key="index"
-                                            >
-                                                <td>{{ order_item.po_no }}</td>
-                                                <td>
-                                                    {{ order_item.order_code }}
-                                                </td>
-                                                <td>{{ order_item.stl_no }}</td>
-                                                <td>
-                                                    {{
-                                                        order_item.stl_description
-                                                    }}
-                                                </td>
-                                                <td>
-                                                    {{ order_item.clr_name }}
-                                                </td>
+                                                    <th scope="col">Po NO</th>
+                                                    <th scope="col">
+                                                        Order Code
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 95px"
+                                                    >
+                                                        Style No
+                                                    </th>
+                                                    <th scope="col">
+                                                        Description
+                                                    </th>
+                                                    <th scope="col">Color</th>
+                                                    <th scope="col">Po Qty</th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 82px"
+                                                    >
+                                                        Shift Qty
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 62px"
+                                                    >
+                                                        Carton Qty
+                                                    </th>
+                                                    <th scope="col">UOM</th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 110px"
+                                                    >
+                                                        Invoice
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 110px"
+                                                    >
+                                                        Remarks
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td
+                                                        colspan="11"
+                                                        style="
+                                                            text-align: center;
+                                                        "
+                                                        v-if="
+                                                            inputField.order
+                                                                .length == 0
+                                                        "
+                                                    >
+                                                        No Po Found
+                                                    </td>
+                                                </tr>
+                                                <tr
+                                                    v-for="(
+                                                        order_item, index
+                                                    ) in inputField.order"
+                                                    :key="index"
+                                                >
+                                                    <td>
+                                                        {{ order_item.po_no }}
+                                                    </td>
+                                                    <td>
+                                                        {{
+                                                            order_item.order_code
+                                                        }}
+                                                    </td>
+                                                    <td>
+                                                        {{ order_item.stl_no }}
+                                                    </td>
+                                                    <td>
+                                                        {{
+                                                            order_item.stl_description
+                                                        }}
+                                                    </td>
+                                                    <td>
+                                                        {{
+                                                            order_item.clr_name
+                                                        }}
+                                                    </td>
 
-                                                <td>{{ order_item.po_qty }}</td>
-                                                <td class="p-1">
-                                                    <input
-                                                        type="number"
-                                                        v-model="
-                                                            order_item.shift_qty
-                                                        "
-                                                        class="form-control p-0"
-                                                        style="
-                                                            text-align: center;
-                                                        "
-                                                        autocomplete="off"
-                                                    />
-                                                </td>
-                                                <td class="p-1">
-                                                    <input
-                                                        type="number"
-                                                        v-model="
-                                                            order_item.carton_qty
-                                                        "
-                                                        class="form-control p-0"
-                                                        style="
-                                                            text-align: center;
-                                                        "
-                                                        autocomplete="off"
-                                                    />
-                                                </td>
-                                                <td class="p-1">
-                                                    <v-select
-                                                        style="width: 80px"
-                                                        class="select-data"
-                                                        v-model="order_item.uom"
-                                                        :options="
-                                                            resultData.uomList
-                                                        "
-                                                        label="measurement_short_name"
-                                                        :reduce="
-                                                            (
-                                                                measurement_short_name
-                                                            ) =>
-                                                                measurement_short_name.id
-                                                        "
-                                                        placeholder="UOM"
-                                                    ></v-select>
-                                                </td>
-                                                <td class="p-1">
-                                                    <input
-                                                        type="text"
-                                                        v-model="
-                                                            order_item.invoice
-                                                        "
-                                                        class="form-control p-0"
-                                                        style="
-                                                            text-align: center;
-                                                        "
-                                                        autocomplete="off"
-                                                    />
-                                                </td>
-                                                <td class="p-1">
-                                                    <textarea
-                                                        class="p-0"
-                                                        v-model="
-                                                            order_item.rmks
-                                                        "
-                                                        style="
-                                                            border-radius: 6px;
-                                                            border: 1px solid;
-                                                            height: 35px;
-                                                            border-color: #d7dbda;
-                                                        "
-                                                        autocomplete="off"
-                                                        rows="1"
-                                                    ></textarea>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                                    <td>
+                                                        {{ order_item.po_qty }}
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="number"
+                                                            v-model="
+                                                                order_item.shift_qty
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="number"
+                                                            v-model="
+                                                                order_item.carton_qty
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <v-select
+                                                            style="width: 80px"
+                                                            class="select-data"
+                                                            v-model="
+                                                                order_item.uom
+                                                            "
+                                                            :options="
+                                                                resultData.uomList
+                                                            "
+                                                            label="measurement_short_name"
+                                                            :reduce="
+                                                                (
+                                                                    measurement_short_name
+                                                                ) =>
+                                                                    measurement_short_name.id
+                                                            "
+                                                            placeholder="UOM"
+                                                        ></v-select>
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="text"
+                                                            v-model="
+                                                                order_item.invoice
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <textarea
+                                                            class="p-0 remarks"
+                                                            v-model="
+                                                                order_item.rmks
+                                                            "
+                                                            style="
+                                                                border-radius: 6px;
+                                                                border: 1px
+                                                                    solid
+                                                                    #d7dbda;
+                                                                height: 35px;
+                                                                border-color: #d7dbda;
+                                                            "
+                                                            autocomplete="off"
+                                                            rows="1"
+                                                        ></textarea>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
-                            </div>
+                            </template>
+                            <template v-if="inputField.challan_type == 1">
+                                <div class="row mt-3">
+                                    <div
+                                        class="px-3 w-100 table-responsive"
+                                        style="height: 255px; z-index: 0"
+                                    >
+                                        <table
+                                            class="table table-sm table-bordered table-hover"
+                                            style="display: table"
+                                        >
+                                            <thead>
+                                                <tr
+                                                    class="sticky-top"
+                                                    style="
+                                                        background: aliceblue;
+                                                    "
+                                                >
+                                                    <th scope="col">Item</th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 110px"
+                                                    >
+                                                        Po&nbsp;NO
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 110px"
+                                                    >
+                                                        Order Code
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 95px"
+                                                    >
+                                                        Style No
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 110px"
+                                                    >
+                                                        Description
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 110px"
+                                                    >
+                                                        Color
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 110px"
+                                                    >
+                                                        Po&nbsp;Qty
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 82px"
+                                                    >
+                                                        Shift Qty
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 62px"
+                                                    >
+                                                        Carton Qty
+                                                    </th>
+                                                    <th scope="col">UOM</th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 110px"
+                                                    >
+                                                        Invoice
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        style="width: 110px"
+                                                    >
+                                                        Remarks
+                                                    </th>
+                                                    <th
+                                                        style="
+                                                            text-align: center;
+                                                        "
+                                                    >
+                                                        <a
+                                                            type="button"
+                                                            class="btn btn-xs btn-outline-success"
+                                                            @click="
+                                                                addGeneralOrder
+                                                            "
+                                                        >
+                                                            <i
+                                                                class="ace-icon fa fa-plus bigger-120"
+                                                            ></i>
+                                                        </a>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr
+                                                    v-for="(
+                                                        order_item, index
+                                                    ) in inputField.order"
+                                                    :key="index"
+                                                >
+                                                    <td class="p-1">
+                                                        <v-select
+                                                            id="item"
+                                                            style="width: 135px"
+                                                            class="select-data"
+                                                            v-model="
+                                                                order_item.item
+                                                            "
+                                                            :options="
+                                                                Object.values(
+                                                                    cat_item
+                                                                )
+                                                            "
+                                                            label="item_name"
+                                                            :reduce="
+                                                                (item_name) =>
+                                                                    item_name.id
+                                                            "
+                                                            placeholder="Item..."
+                                                        ></v-select>
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="text"
+                                                            v-model="
+                                                                order_item.po_no
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="text"
+                                                            v-model="
+                                                                order_item.order_code
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="text"
+                                                            v-model="
+                                                                order_item.stl_no
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <textarea
+                                                            class="p-0 remarks"
+                                                            v-model="
+                                                                order_item.stl_description
+                                                            "
+                                                            style="
+                                                                border-radius: 6px;
+                                                                border: 1px
+                                                                    solid
+                                                                    #d7dbda;
+                                                                height: 35px;
+                                                                border-color: #d7dbda;
+                                                            "
+                                                            autocomplete="off"
+                                                            rows="1"
+                                                        ></textarea>
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="text"
+                                                            v-model="
+                                                                order_item.clr_name
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="number"
+                                                            v-model="
+                                                                order_item.po_qty
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="number"
+                                                            v-model="
+                                                                order_item.shift_qty
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="number"
+                                                            v-model="
+                                                                order_item.carton_qty
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <v-select
+                                                            style="width: 80px"
+                                                            class="select-data"
+                                                            v-model="
+                                                                order_item.uom
+                                                            "
+                                                            :options="
+                                                                resultData.uomList
+                                                            "
+                                                            label="measurement_short_name"
+                                                            :reduce="
+                                                                (
+                                                                    measurement_short_name
+                                                                ) =>
+                                                                    measurement_short_name.id
+                                                            "
+                                                            placeholder="UOM"
+                                                        ></v-select>
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <input
+                                                            type="text"
+                                                            v-model="
+                                                                order_item.invoice
+                                                            "
+                                                            class="form-control p-0"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                            autocomplete="off"
+                                                        />
+                                                    </td>
+                                                    <td class="p-1">
+                                                        <textarea
+                                                            class="p-0 remarks"
+                                                            v-model="
+                                                                order_item.rmks
+                                                            "
+                                                            style="
+                                                                border-radius: 6px;
+                                                                border: 1px
+                                                                    solid
+                                                                    #d7dbda;
+                                                                height: 35px;
+                                                                border-color: #d7dbda;
+                                                            "
+                                                            autocomplete="off"
+                                                            rows="1"
+                                                        ></textarea>
+                                                    </td>
+                                                    <td
+                                                        class="p-1"
+                                                        style="
+                                                            text-align: center;
+                                                        "
+                                                    >
+                                                        <a
+                                                            type="button"
+                                                            class="btn btn-xs btn-outline-danger"
+                                                            @click="
+                                                                removeGeneralOrder
+                                                            "
+                                                        >
+                                                            <i
+                                                                class="ace-icon fa fa-trash"
+                                                            >
+                                                            </i>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </template>
                         </div>
                         <div class="modal-footer py-1">
                             <button
@@ -444,7 +784,7 @@
         </div>
         <v-app>
             <!-- start addOrder modal -->
-            <v-dialog v-model="dialog" persistent max-width="600px">
+            <v-dialog v-model="dialog" persistent max-width="800px">
                 <v-card>
                     <v-card-title class="modal-card-title">
                         <h6 class="font-weight-bold modal-h4 text-center">
@@ -467,7 +807,10 @@
                                             class="sticky-top"
                                             style="background: aliceblue"
                                         >
-                                            <th scope="col"></th>
+                                            <th
+                                                scope="col"
+                                                style="width: 12px"
+                                            ></th>
                                             <th scope="col">Po NO</th>
                                             <th scope="col">Order Code</th>
                                             <th scope="col" style="width: 95px">
@@ -492,8 +835,9 @@
                                             v-for="(order_item, index) in order"
                                             :key="index"
                                         >
-                                            <td>
+                                            <td style="width: 12px">
                                                 <input
+                                                    style="width: 12px"
                                                     type="checkbox"
                                                     v-model="order_item.check"
                                                 />
@@ -548,11 +892,12 @@ export default {
                 unit: null,
                 buyer: null,
                 ship_mode: "",
-                challan_type: "",
+                challan_type: 0,
                 order: [],
             },
             dialog: false,
             order: [],
+            cat_item: [],
         };
     },
     created() {
@@ -561,7 +906,9 @@ export default {
     methods: {
         get_challan_no() {
             if (this.inputField.unit) {
-                this.inputField.order = [];
+                if (this.inputField.challan_type == 0) {
+                    this.inputField.order = [];
+                }
                 this.order = [];
                 this.inputField.challan_no =
                     this.resultData.unit[
@@ -575,7 +922,9 @@ export default {
         },
         refreshOrder() {
             if (this.inputField.buyer) {
-                this.inputField.order = [];
+                if (this.inputField.challan_type == 0) {
+                    this.inputField.order = [];
+                }
                 this.order = [];
             }
         },
@@ -643,6 +992,8 @@ export default {
                 $.notify("Provide Unit First!", "error");
             } else if (this.inputField.buyer == null) {
                 $.notify("Provide Buyer First!", "error");
+            } else if (this.inputField.challan_type == null) {
+                $.notify("Provide Challan Type First!", "error");
             } else {
                 try {
                     axios
@@ -662,11 +1013,108 @@ export default {
                 }
             }
         },
+        changeChalanType() {
+            this.inputField.order = [];
+            if (
+                this.inputField.challan_type == 1 &&
+                this.cat_item.length == 0
+            ) {
+                axios
+                    .get("/production/challan/getCatItem/")
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.cat_item = response.data.value;
+                        } else {
+                            this.cat_item = [];
+                        }
+                    });
+                this.inputField.order.push({
+                    item: null,
+                    po_no: null,
+                    order_code: null,
+                    stl_no: null,
+                    stl_description: null,
+                    clr_name: null,
+                    po_qty: null,
+                    shift_qty: null,
+                    carton_qty: null,
+                    uom: null,
+                    invoice: null,
+                    rmks: null,
+                });
+            }
+        },
+        addGeneralOrder() {
+            this.inputField.order.push({
+                item: null,
+                po_no: null,
+                order_code: null,
+                stl_no: null,
+                stl_description: null,
+                clr_name: null,
+                po_qty: null,
+                shift_qty: null,
+                carton_qty: null,
+                uom: null,
+                invoice: null,
+                rmks: null,
+            });
+        },
+        removeGeneralOrder(index) {
+            this.inputField.order.splice(index, 1);
+        },
     },
 };
 </script>
 
 <style scoped>
+.demo {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+}
+
+input {
+    width: 260px;
+    padding: 0.5rem;
+}
+
+ul {
+    width: 100%;
+    color: rgba(30, 39, 46, 1);
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0 0.5rem 0;
+}
+li {
+    margin: 0 0 0 0;
+    border-radius: 5px;
+    padding: 0.75rem 0 0.75rem 0.75rem;
+    display: flex;
+    align-items: center;
+}
+li:hover {
+    cursor: pointer;
+}
+
+.autosuggest-container {
+    display: flex;
+    justify-content: center;
+    width: 280px;
+}
+
+#autosuggest {
+    width: 100%;
+    display: block;
+}
+.autosuggest__results-item--highlighted {
+    background-color: rgba(51, 217, 178, 0.2);
+}
+.remarks {
+    border-radius: 6px !important;
+    border: 1px solid #d7dbda !important;
+    height: 35px;
+    border-color: #d7dbda !important;
+}
 .modal-header {
     position: sticky;
     top: 0;
@@ -703,6 +1151,7 @@ export default {
 }
 .form-control {
     height: 35px !important;
+    width: 100% !important;
 }
 .form-group label {
     color: black !important;

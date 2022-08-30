@@ -102,22 +102,46 @@ class ChallanController extends Controller
                 'vehicle_no' => $request->vehicle_no,
                 'created_by' => auth()->user()->id,
             ]);
-            $pr_challan_child=[];
-            foreach($request->order as $order){
-                $pr_challan_child[]=[
-                    'pr_challan_master_id' => $pr_challan_master_id,
-                    'po_id' => $order['po_id'],
-                    'shift_qty' => $order['shift_qty']??null,
-                    'carton_qty' => $order['carton_qty']??null,
-                    'uom_id' => $order['uom']??null,
-                    'invoice' => $order['invoice']??null,
-                    'remarks' => $order['rmks']??null,
-                ];
+            if($request->challan_type==0){
+                $pr_challan_child=[];
+                foreach($request->order as $order){
+                    $pr_challan_child[]=[
+                        'pr_challan_master_id' => $pr_challan_master_id,
+                        'po_id' => $order['po_id']??null,
+                        'shift_qty' => $order['shift_qty']??null,
+                        'carton_qty' => $order['carton_qty']??null,
+                        'uom_id' => $order['uom']??null,
+                        'invoice' => $order['invoice']??null,
+                        'remarks' => $order['rmks']??null,
+                    ];
+                }
+                if(count($pr_challan_child)!=0){
+                    DB::table('mbm_production.pr_challan_child')->insert($pr_challan_child);
+                }
+            }else{
+                $pr_challan_child_general=[];
+                foreach($request->order as $order){
+                    $pr_challan_child_general[]=[
+                        'pr_challan_master_id' => $pr_challan_master_id,
+                        'mr_cat_item_id' => $order['item']??null,
+                        'po_no' => $order['po_no']??null,
+                        'order_code' => $order['order_code']??null,
+                        'stl_no' => $order['stl_no']??null,
+                        'stl_description' => $order['stl_description']??null,
+                        'clr_name' => $order['clr_name']??null,
+                        'po_qty' => $order['po_qty']??null,
+                        'shift_qty' => $order['shift_qty']??null,
+                        'carton_qty' => $order['carton_qty']??null,
+                        'uom_id' => $order['uom']??null,
+                        'invoice' => $order['invoice']??null,
+                        'remarks' => $order['rmks']??null,
+                    ];
+                }
+                if(count($pr_challan_child_general)!=0){
+                    DB::table('mbm_production.pr_challan_child_general')->insert($pr_challan_child_general);
+                }
+            }
 
-            }
-            if(count($pr_challan_child)!=0){
-                DB::table('mbm_production.pr_challan_child')->insert($pr_challan_child);
-            }
 
             DB::commit();
             $data['type'] = 'success';
@@ -310,6 +334,8 @@ class ChallanController extends Controller
         try{
             DB::table('mbm_production.pr_challan_master')->where('id', $id)->delete();
             DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->delete();
+            DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->delete();
+
 
             DB::commit();
             $data['type'] = 'success';
@@ -330,7 +356,7 @@ class ChallanController extends Controller
             ->leftJoin('mr_style as c','b.mr_style_stl_id','c.stl_id')
             ->leftJoin('mr_material_color as d','a.clr_id','d.clr_id')
             ->leftJoin('mr_country as e','a.po_delivery_country','e.cnt_id')
-            ->where('a.sent_commercial', 1)
+            // ->where('a.sent_commercial', 1)
             ->where('b.unit_id',$unit_id)
             ->where('b.mr_buyer_b_id', $buyer_id)
             ->select('a.*','b.order_code', 'c.stl_no', 'c.stl_description','d.clr_name','b.unit_id','b.mr_buyer_b_id','e.cnt_name')
@@ -345,4 +371,17 @@ class ChallanController extends Controller
 
     }
 
+    public function getCatItem()
+    {
+        try{
+            $data['value'] = DB::table('mr_cat_item')->get();
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+
+    }
 }

@@ -5,9 +5,11 @@ namespace App\Models\Merch;
 use App\User;
 use App\Models\Hr\Unit;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class FactoryCapacity extends Model
 {
+    use LogsActivity;
 	protected $table = 'factory_capacity';
 	protected $primaryKey = 'id';
     protected $appends = ['month_name'];
@@ -16,6 +18,21 @@ class FactoryCapacity extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    protected static $logName = 'factory_capacity';
+    protected static $logOnlyDirty = true;
+    protected static $logAttributes = ['hr_unit_id','month','year','working_hour','working_day','manpower','effecienty','avg_smv'];
+
+    protected static function boot() {
+        parent::boot();
+        static::creating(function ($model) {
+            $model->created_by = auth()->user()->id;
+            $model->updated_by = NULL;
+        });
+        static::updating(function ($model) {
+            $model->updated_by = auth()->user()->id;
+        });
+    }
 
     public function getMonthNameAttribute()
     {

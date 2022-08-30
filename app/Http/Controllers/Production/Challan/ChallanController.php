@@ -107,7 +107,7 @@ class ChallanController extends Controller
                 foreach($request->order as $order){
                     $pr_challan_child[]=[
                         'pr_challan_master_id' => $pr_challan_master_id,
-                        'po_id' => $order['po_id'],
+                        'po_id' => $order['po_id']??null,
                         'shift_qty' => $order['shift_qty']??null,
                         'carton_qty' => $order['carton_qty']??null,
                         'uom_id' => $order['uom']??null,
@@ -123,13 +123,13 @@ class ChallanController extends Controller
                 foreach($request->order as $order){
                     $pr_challan_child_general[]=[
                         'pr_challan_master_id' => $pr_challan_master_id,
-                        'mr_cat_item_id' => $order['item'],
-                        'po_no' => $order['po_no'],
-                        'order_code' => $order['order_code'],
-                        'stl_no' => $order['stl_no'],
-                        'stl_description' => $order['stl_description'],
-                        'clr_name' => $order['clr_name'],
-                        'po_qty' => $order['po_qty'],
+                        'mr_cat_item_id' => $order['item']??null,
+                        'po_no' => $order['po_no']??null,
+                        'order_code' => $order['order_code']??null,
+                        'stl_no' => $order['stl_no']??null,
+                        'stl_description' => $order['stl_description']??null,
+                        'clr_name' => $order['clr_name']??null,
+                        'po_qty' => $order['po_qty']??null,
                         'shift_qty' => $order['shift_qty']??null,
                         'carton_qty' => $order['carton_qty']??null,
                         'uom_id' => $order['uom']??null,
@@ -334,6 +334,8 @@ class ChallanController extends Controller
         try{
             DB::table('mbm_production.pr_challan_master')->where('id', $id)->delete();
             DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->delete();
+            DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->delete();
+
 
             DB::commit();
             $data['type'] = 'success';

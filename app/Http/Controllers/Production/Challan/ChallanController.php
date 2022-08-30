@@ -247,6 +247,8 @@ class ChallanController extends Controller
                     }
                 }
             }
+            $data['child_general_data'] = DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->get();
+            $data['cat_item'] = $this->getCatItem()['value']??null;
             $data['value'] = $data;
             $data['type'] = 'success';
             return $data;
@@ -270,7 +272,7 @@ class ChallanController extends Controller
         try{
             DB::table('mbm_production.pr_challan_master')->where('id', $id)->update([
                 'ship_mode_id' => $request->ship_mode,
-                'challan_type' => $request->challan_type,
+                // 'challan_type' => $request->challan_type,
                 'licence_no' => $request->licence_no,
                 'lock_no' => $request->lock_no,
                 'transport_name' => $request->transport_name,
@@ -281,33 +283,70 @@ class ChallanController extends Controller
                 'created_by' => auth()->user()->id,
             ]);
 
+            if($request->challan_type ==0){
 
-            // update challan child
-            $previous_challan_info = DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->get();
-            $previous_challan_info_ids = $previous_challan_info->pluck('id')->toArray();
-            $existing_ids=[];
+                // update challan child
+                $previous_challan_info = DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->get();
+                $previous_challan_info_ids = $previous_challan_info->pluck('id')->toArray();
+                $existing_ids=[];
 
-            foreach($request->order as $challan_info){
-                $exist_id = $previous_challan_info->where('po_id',$challan_info['po_id'])->first()->id??null;
-                if($exist_id){
-                    $existing_ids[]=$exist_id;
+                foreach($request->order as $challan_info){
+                    $exist_id = $previous_challan_info->where('po_id',$challan_info['po_id'])->first()->id??null;
+                    if($exist_id){
+                        $existing_ids[]=$exist_id;
+                    }
+                    DB::table('mbm_production.pr_challan_child')
+                    ->updateOrInsert(
+                        ['pr_challan_master_id' => $id, 'po_id' => $challan_info['po_id']],
+                        [
+                            'shift_qty' => $challan_info['shift_qty']??null,
+                            'carton_qty' => $challan_info['carton_qty']??null,
+                            'uom_id' => $challan_info['uom_id']??null,
+                            'invoice' => $challan_info['invoice']??null,
+                            'remarks' => $challan_info['remarks']??null,
+                        ]
+                    );
                 }
-                DB::table('mbm_production.pr_challan_child')
-                ->updateOrInsert(
-                    ['pr_challan_master_id' => $id, 'po_id' => $challan_info['po_id']],
-                    [
-                        'shift_qty' => $challan_info['shift_qty']??null,
-                        'carton_qty' => $challan_info['carton_qty']??null,
-                        'uom_id' => $challan_info['uom_id']??null,
-                        'invoice' => $challan_info['invoice']??null,
-                        'remarks' => $challan_info['remarks']??null,
-                    ]
-                );
-            }
 
-            $removed_ids = array_diff($previous_challan_info_ids, $existing_ids);
-            foreach($removed_ids as $removed_id){
-                DB::table('mbm_production.pr_challan_child')->where('id',$removed_id)->delete();
+                $removed_ids = array_diff($previous_challan_info_ids, $existing_ids);
+                foreach($removed_ids as $removed_id){
+                    DB::table('mbm_production.pr_challan_child')->where('id',$removed_id)->delete();
+                }
+            }else{
+                // update challan child general
+                $previous_challan_general_info = DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->get();
+                $previous_challan_general_info_ids = $previous_challan_general_info->pluck('id')->toArray();
+                $existing_ids=[];
+
+                foreach($request->order as $challan_info){
+
+                    if(isset($challan_info['id'])){
+                        $existing_ids[] = $challan_info['id'];
+                    }
+                    DB::table('mbm_production.pr_challan_child_general')
+                    ->updateOrInsert(
+                        ['pr_challan_master_id' => $id, 'id' => $challan_info['id']],
+                        [
+                            'mr_cat_item_id' => $challan_info['item']??null,
+                            'po_no' => $challan_info['po_no']??null,
+                            'order_code' => $challan_info['order_code']??null,
+                            'stl_no' => $challan_info['stl_no']??null,
+                            'stl_description' => $challan_info['stl_description']??null,
+                            'clr_name' => $challan_info['clr_name']??null,
+                            'po_qty' => $challan_info['po_qty']??null,
+                            'shift_qty' => $challan_info['shift_qty']??null,
+                            'carton_qty' => $challan_info['carton_qty']??null,
+                            'uom_id' => $challan_info['uom']??null,
+                            'invoice' => $challan_info['invoice']??null,
+                            'remarks' => $challan_info['rmks']??null,
+                        ]
+                    );
+                }
+
+                $removed_ids = array_diff($previous_challan_general_info_ids, $existing_ids);
+                foreach($removed_ids as $removed_id){
+                    DB::table('mbm_production.pr_challan_child_general')->where('id',$removed_id)->delete();
+                }
             }
 
             DB::commit();

@@ -220,7 +220,7 @@ class BookingPiRepository
         ->groupBy('c.order_id', 'c.mr_material_category_mcat_id', 'c.mr_article_id')
         ->orderBy('c.mr_material_category_mcat_id', 'asc')
         ->get();
-        dd($po_wise_orders);
+        // dd($po_wise_orders);
         return $po_wise_orders;
     }
 }

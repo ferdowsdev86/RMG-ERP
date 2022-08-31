@@ -16346,9 +16346,9 @@ __webpack_require__.r(__webpack_exports__);
       this.viewShippingGuaranteeData = [];
 
       try {
-        axios.get('/commercial/import/local_chalan/sg-letter/' + data.id).then(function (response) {
+        axios.get("/commercial/import/local_chalan/sg-letter/" + data.id).then(function (response) {
           if (response.data.status === true) {
-            _this.viewShippingGuaranteeData = response.data.data;
+            _this.viewShippingGuaranteeData = response.data;
             _this.ShippingGuaranteeModal = true;
           }
         });
@@ -36700,11 +36700,27 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       },
       dialog: false,
       order: [],
-      cat_item: []
+      cat_item: [],
+      filter_po_no: ""
     };
   },
   created: function created() {
     this.resultData = this.data;
+  },
+  computed: {
+    filteredPoData: function filteredPoData() {
+      var _this = this;
+
+      var filteredPo = this.order;
+
+      if (this.filter_po_no && this.filter_po_no.lenght != 0) {
+        filteredPo = filteredPo.filter(function (value) {
+          return value.po_no.search(_this.filter_po_no) != -1;
+        });
+      }
+
+      return filteredPo;
+    }
   },
   methods: {
     get_challan_no: function get_challan_no() {
@@ -36730,7 +36746,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     addOrder: function addOrder() {
-      var _this = this;
+      var _this2 = this;
 
       if (this.inputField.unit == null) {
         $.notify("Provide Unit First!", "error");
@@ -36740,9 +36756,9 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         if (this.order.length == 0) {
           axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
             if (response.data.type === "success") {
-              _this.order = response.data.value;
+              _this2.order = response.data.value;
             } else {
-              _this.order = [];
+              _this2.order = [];
             }
           });
         }
@@ -36751,7 +36767,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     done: function done() {
-      var _this2 = this;
+      var _this3 = this;
 
       var inputOrderCount = this.inputField.order.length;
       var po_id = [];
@@ -36762,11 +36778,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
         if (value.check == true) {
           if (inputOrderCount == 0) {
-            _this2.inputField.order.push(value);
+            _this3.inputField.order.push(value);
           } else {
             var match = false;
             po_id.push(value.po_id);
-            Object.entries(_this2.inputField.order).forEach(function (_ref3) {
+            Object.entries(_this3.inputField.order).forEach(function (_ref3) {
               var _ref4 = _slicedToArray(_ref3, 2),
                   inputkey = _ref4[0],
                   inputvalue = _ref4[1];
@@ -36777,7 +36793,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
             });
 
             if (!match) {
-              _this2.inputField.order.push(value);
+              _this3.inputField.order.push(value);
             }
           }
         }
@@ -36790,7 +36806,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               ivalue = _ref6[1];
 
           if (po_id.includes(ivalue.po_id) == false) {
-            _this2.inputField.order.splice(ikey, 1);
+            _this3.inputField.order.splice(ikey, 1);
           }
         });
       }
@@ -36821,16 +36837,16 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     changeChalanType: function changeChalanType() {
-      var _this3 = this;
+      var _this4 = this;
 
       this.inputField.order = [];
 
       if (this.inputField.challan_type == 1 && this.cat_item.length == 0) {
         axios.get("/production/challan/getCatItem/").then(function (response) {
           if (response.data.type === "success") {
-            _this3.cat_item = response.data.value;
+            _this4.cat_item = response.data.value;
           } else {
-            _this3.cat_item = [];
+            _this4.cat_item = [];
           }
         });
         this.inputField.order.push({
@@ -36910,7 +36926,8 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       },
       dialog: false,
       order: [],
-      cat_item: []
+      cat_item: [],
+      filter_po_no: ""
     };
   },
   created: function created() {
@@ -36976,9 +36993,24 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       });
     });
   },
+  computed: {
+    filteredPoData: function filteredPoData() {
+      var _this2 = this;
+
+      var filteredPo = this.order;
+
+      if (this.filter_po_no && this.filter_po_no.lenght != 0) {
+        filteredPo = filteredPo.filter(function (value) {
+          return value.po_no.search(_this2.filter_po_no) != -1;
+        });
+      }
+
+      return filteredPo;
+    }
+  },
   methods: {
     done: function done() {
-      var _this2 = this;
+      var _this3 = this;
 
       var inputOrderCount = this.inputField.order.length;
       var po_id = [];
@@ -36989,11 +37021,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
         if (value.check == true) {
           if (inputOrderCount == 0) {
-            _this2.inputField.order.push(value);
+            _this3.inputField.order.push(value);
           } else {
             var match = false;
             po_id.push(value.po_id);
-            Object.entries(_this2.inputField.order).forEach(function (_ref5) {
+            Object.entries(_this3.inputField.order).forEach(function (_ref5) {
               var _ref6 = _slicedToArray(_ref5, 2),
                   inputkey = _ref6[0],
                   inputvalue = _ref6[1];
@@ -37004,7 +37036,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
             });
 
             if (!match) {
-              _this2.inputField.order.push(value);
+              _this3.inputField.order.push(value);
             }
           }
         }
@@ -37017,7 +37049,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               ivalue = _ref8[1];
 
           if (po_id.includes(ivalue.po_id) == false) {
-            _this2.inputField.order.splice(ikey, 1);
+            _this3.inputField.order.splice(ikey, 1);
           }
         });
       }
@@ -74846,8 +74878,23 @@ var render = function render() {
       key: "item.actions",
       fn: function fn(_ref4) {
         var item = _ref4.item;
-        return [_c("a", {
-          staticClass: "btn btn-xs btn-primary text-white",
+        return [_c("div", {
+          staticClass: "btn-group"
+        }, [_c("a", {
+          staticClass: "action-btn dropdown-toggle",
+          attrs: {
+            type: "button",
+            "data-toggle": "dropdown",
+            "aria-haspopup": "true",
+            "aria-expanded": "false",
+            title: "Action"
+          }
+        }, [_c("i", {
+          staticClass: "las la-cog action-icon-group"
+        })]), _vm._v(" "), _c("div", {
+          staticClass: "dropdown-menu"
+        }, [_c("a", {
+          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             type: "button",
             "data-toggle": "tooltip",
@@ -74857,8 +74904,10 @@ var render = function render() {
           }
         }, [_c("i", {
           staticClass: "ace-icon fa fa-pencil bigger-120"
-        })]), _vm._v(" "), _c("a", {
-          staticClass: "btn btn-xs btn-warning text-white",
+        }), _vm._v(" "), _c("span", {
+          staticClass: "text-black"
+        }, [_vm._v("Edit")])]), _vm._v(" "), _c("a", {
+          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           attrs: {
             type: "button",
             "data-toggle": "tooltip",
@@ -74871,8 +74920,10 @@ var render = function render() {
             }
           }
         }, [_c("i", {
-          staticClass: "ace-icon fa fa-file bigger-120"
-        })])];
+          staticClass: "text-warning fa fa-file bigger-120"
+        }), _vm._v(" "), _c("span", {
+          staticClass: "text-black"
+        }, [_vm._v("Shipping\n                                                    Guarantee")])])])])];
       }
     }])
   })], 1)])], 1)], 1)], 1)], 1), _vm._v(" "), _vm.ShippingGuaranteeModal ? _c("ShippingGuaranteeModal", {
@@ -128936,9 +128987,38 @@ var render = function render() {
     }
   }, [_c("v-card", [_c("v-card-title", {
     staticClass: "modal-card-title"
-  }, [_c("h6", {
-    staticClass: "font-weight-bold modal-h4 text-center"
-  }, [_vm._v("\n                        Order\n                    ")])]), _vm._v(" "), _c("v-card-text", {
+  }, [_c("div", {
+    staticClass: "d-flex justify-content-between",
+    staticStyle: {
+      "align-items": "center",
+      "padding-bottom": "5px",
+      width: "100%"
+    }
+  }, [_c("div", [_c("h6", [_vm._v("Order")])]), _vm._v(" "), _c("div", [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter_po_no,
+      expression: "filter_po_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_po_no",
+      autocomplete: "off",
+      placeholder: "Filter Po No"
+    },
+    domProps: {
+      value: _vm.filter_po_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.filter_po_no = $event.target.value;
+      }
+    }
+  })])])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
   }, [_c("v-container", {
     staticClass: "px-0"
@@ -128998,7 +129078,7 @@ var render = function render() {
     attrs: {
       colspan: "7"
     }
-  }, [_vm._v("\n                                            No Po Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.order, function (order_item, index) {
+  }, [_vm._v("\n                                            No Po Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredPoData, function (order_item, index) {
     return _c("tr", {
       key: index
     }, [_c("td", {
@@ -130288,9 +130368,38 @@ var render = function render() {
     }
   }, [_c("v-card", [_c("v-card-title", {
     staticClass: "modal-card-title"
-  }, [_c("h6", {
-    staticClass: "font-weight-bold modal-h4 text-center"
-  }, [_vm._v("\n                        Order\n                    ")])]), _vm._v(" "), _c("v-card-text", {
+  }, [_c("div", {
+    staticClass: "d-flex justify-content-between",
+    staticStyle: {
+      "align-items": "center",
+      "padding-bottom": "5px",
+      width: "100%"
+    }
+  }, [_c("div", [_c("h6", [_vm._v("Order")])]), _vm._v(" "), _c("div", [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.filter_po_no,
+      expression: "filter_po_no"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_po_no",
+      autocomplete: "off",
+      placeholder: "Filter Po No"
+    },
+    domProps: {
+      value: _vm.filter_po_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.filter_po_no = $event.target.value;
+      }
+    }
+  })])])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
   }, [_c("v-container", {
     staticClass: "px-0"
@@ -130347,7 +130456,7 @@ var render = function render() {
     attrs: {
       colspan: "7"
     }
-  }, [_vm._v("\n                                            No Po Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.order, function (order_item, index) {
+  }, [_vm._v("\n                                            No Po Found\n                                        ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.filteredPoData, function (order_item, index) {
     return _c("tr", {
       key: index
     }, [_c("td", [_c("input", {

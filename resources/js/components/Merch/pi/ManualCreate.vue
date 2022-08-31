@@ -37,18 +37,18 @@
                                       </div>
                                     </template>
                                 </v-select>
-                                <label for="supplier">Costing Supplier </label>
+                                <label for="supplier">Supplier </label>
                             </div>
                         </div>
 
-                        <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
+                        <!-- <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_category" :options="getBookingCategory" placeholder="Choose Booking category..." id="booking-category">
                                     
                                 </v-select>
                                 <label for="booking-category">Booking Category </label>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="col-sm-2">
                             <button type="button" class="btn btn-outline-success btn-md" @click="bookingFilter()"><i class="fa fa-search"></i> Search</button>
                         </div>
@@ -96,6 +96,7 @@
                                             <tr class="text-center active">
                                                 
                                                 <th class="vertical-align">Order No </th>
+                                                <th class="vertical-align">Style</th>
                                                 <th class="vertical-align">Season </th>
                                                 <th class="vertical-align">Item </th>
                                                 <th class="vertical-align">Item Description </th>
@@ -117,6 +118,7 @@
                                             <tr v-for="(item, f) in orderList" :key="f" class="">
                                                 
                                                 <td> {{ item.order_code }} </td>
+                                                <td> {{ item.stl_no }} </td>
                                                 <td> {{ item.season_name }} </td>
                                                 <td> {{ item.item_name }}</td>
                                                 <td>
@@ -182,10 +184,7 @@
           </div>
         </div>
 
-        <div v-if="bookingGreigeFlag">
-            <bookingGreige :getdata="getdata" :summary="summary" :fields="fields"></bookingGreige>
-        </div>
-        <div v-else>
+        <div>
             <!-- Booking details -->
             <div class="load-costing">
                 <div class="page-content content-show table-section-content">
@@ -299,6 +298,11 @@ export default {
                             this.searchValue.toLowerCase().trim()
                         ) || 
                         item.season_name
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) || 
+                        item.stl_no
                         ?.toLowerCase()
                         .includes(
                             this.searchValue.toLowerCase().trim()
@@ -478,7 +482,7 @@ export default {
             const config = { headers: { "Content-Type": "multipart/form-data" } };
             this.getdata[this.editIndex] = data;
             this.fields.data = this.getdata;
-            this.fields.shipment_date = data.shipment_date;
+            // this.fields.shipment_date = data.shipment_date;
             this.fields.pi_no = data.pi_no;
             this.fields.ship_mode = data.ship_mode;
             this.fields.pi_date = data.pi_date;
@@ -522,12 +526,9 @@ export default {
 
 
         changeSupplier(){
-            let supItem = this.attributes.supplier_items[this.fields.supplier_id];
-            if(supItem !== undefined && supItem.includes('1')){
-                this.bookingCatFlag = true;
-            }else{
+
                 this.bookingCatFlag = false;
-            }
+            
         },
         fileChange(e){
             this.attachments = e.target.files[0];

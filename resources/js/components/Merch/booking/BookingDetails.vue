@@ -50,7 +50,7 @@
                                         <div class="col-sm-3">
                                             <div class='pr0'>
                                                 <div class="form-group has-float-label">
-                                                    <textarea v-model="summary.item_description" id="description" class="form-control" rows="3"></textarea>
+                                                    <textarea v-model="details.item_description" id="description" class="form-control" rows="3"></textarea>
                                                     <label for="description">Item Description</label>
                                                 </div>
                                             </div>

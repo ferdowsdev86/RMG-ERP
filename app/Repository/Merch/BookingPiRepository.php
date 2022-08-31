@@ -174,8 +174,9 @@ class BookingPiRepository
     public function getOrderList($input)
     {
         $po_wise_orders = DB::table('mr_po_bom_costing_booking AS c')
-        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"))
+        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"),'s.stl_no')
         ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
+        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
         ->where('o.unit_id', $input['unit_id'])
         ->where('o.mr_buyer_b_id', $input['buyer_id'])
         ->where('c.mr_supplier_sup_id', $input['supplier_id'])
@@ -188,8 +189,9 @@ class BookingPiRepository
         $order_ids = collect($po_wise_orders)->pluck('order_id')->all();
 
         $orders = DB::table('mr_order_bom_costing_booking AS c')
-        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'order_costing' as booking_type"))
+        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'order_costing' as booking_type"),'s.stl_no')
         ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
+        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
         ->where('o.unit_id', $input['unit_id'])
         ->where('o.mr_buyer_b_id', $input['buyer_id'])
         ->where('c.mr_supplier_sup_id', $input['supplier_id'])
@@ -210,8 +212,9 @@ class BookingPiRepository
     {
         
         $po_wise_orders = DB::table('mr_po_bom_costing_booking AS c')
-        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"))
+        ->select('c.*', 'o.order_code', 'o.mr_season_se_id',DB::raw("'po_costing' as booking_type"),'s.stl_no')
         ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
+        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
         ->where('o.unit_id', $input['unit_id'])
         ->where('o.mr_buyer_b_id', $input['buyer_id'])
         ->where('c.mr_supplier_sup_id', $input['supplier_id'])

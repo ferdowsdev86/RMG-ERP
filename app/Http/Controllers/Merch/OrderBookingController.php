@@ -256,9 +256,10 @@ class OrderBookingController extends Controller
                                 
                             }
                         }
-                        
-                        $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
-                        DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
+                        if(isset($bookItemdetails['orderPo'])){
+                            $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
+                            DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
+                        }
                     }
                     
                 }

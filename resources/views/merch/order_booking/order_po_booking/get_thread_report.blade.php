@@ -16,7 +16,7 @@
                 <th width="10">Tex</th>
                 <th width="10">Consumption</th>
                 {{-- <th width="10">Price</th> --}}
-                <th width="10">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
+                <th width="10">Booking qty<br> (in Cone)</th>
                 <th width="10">Garment qty</th>
                 <th width="10">Trade Term</th>
             </tr>

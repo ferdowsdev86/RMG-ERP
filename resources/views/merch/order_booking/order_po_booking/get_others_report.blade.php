@@ -64,7 +64,7 @@
                                 </td>  
                                                     
                                 <td>{{ $details->qty??0 }}</td>
-                                <td>{{ $details->greige_garment_qty??0 }}</td>                                            
+                                <td>{{ $details->garment_qty??0 }}</td>                                            
                                 <td>{{ $booking->bom_term??'' }}</td>
                             </tr>
                         @endforeach
@@ -97,7 +97,7 @@
                             @endif
                         </td>
                         <td>{{ $booking->booking_qty??'' }}</td>
-                        <td>{{ $booking->garment_qty??0 }}</td>
+                        <td>{{ $booking->mr_booking_garment_qty??0 }}</td>
                         <td>{{ $booking->bom_term??'' }}</td>
                     </tr>
                 @endif

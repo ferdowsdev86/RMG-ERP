@@ -13,7 +13,7 @@
                                     <!-- <tr v-if="!epz_ship_mode"> -->
                                     <tr>
                                         <th >Ship Mode</th>
-                                        <td >{{inputField.ship_mode.shipping_mode_name}}</td>
+                                        <td >{{inputField.ship_mode}}</td>
                                         <th >Country</th>
                                         <td >
                                             {{inputField.country !=null?resultData.countryList[inputField.country]:''}}
@@ -21,7 +21,7 @@
                                         <th >Port</th>
                                         <td >{{port_list_single.port_name}}</td>
                                         <th >Shipping Company</th>
-                                        <td >{{inputField.ship_co.shipping_mode_name}}</td>
+                                        <td >{{inputField.ship_co}}</td>
                                         
                                     </tr>
                                         <tr>
@@ -30,13 +30,13 @@
                                         <th >Doc Type</th>
                                         <td >{{inputField.doc_type}}</td>
                                         <th >Mother Vessel</th>
-                                        <td >{{inputField.mother_vessel.vessel_name}}</td>
+                                        <td >{{inputField.mother_vessel!=null?inputField.mother_vessel.vessel_name:''}}</td>
                                         <th >Mother voyage No.</th>
                                         <td >{{inputField.mother_voyage_no}}</td>
                                     </tr>
                                         <tr>
                                         <th >Feeder Vessel</th>
-                                        <td >{{inputField.feeder_vessel.vessel_name}}</td>
+                                        <td >{{inputField.feeder_vessel!=null?inputField.feeder_vessel.vessel_name:''}}</td>
                                         <th >Feeder voyage No.</th>
                                         <td >{{inputField.feeder_voyage_no}}</td>
                                         <th >Docoument Received Date</th>
@@ -65,21 +65,21 @@
                                         <th >Fab Qty</th>
                                         <td >{{inputField.fab_qty}}</td>
                                         <th >Fab UOM</th>
-                                        <td >{{inputField.f_uom.measurement_short_name}}</td>
+                                        <td >{{inputField.f_uom!=null?inputField.f_uom.measurement_short_name:''}}</td>
                                         <th >Fab Value</th>
                                         <td >{{inputField.f_value}}</td>
                                         <th >Fab Currency</th>
-                                        <td >{{inputField.f_currency.currency_name}}</td>
+                                        <td >{{inputField.f_currency!=null?inputField.f_currency.currency_name:''}}</td>
                                     </tr>
                                         <tr v-if="Accessories_field">
                                         <th >Acc Qty</th>
                                         <td >{{inputField.acc_qty}}</td>
                                         <th >Acc UOM</th>
-                                        <td >{{inputField.acc_uom.measurement_short_name}}</td>
+                                        <td >{{inputField.acc_uom!=null?inputField.acc_uom.measurement_short_name:''}}</td>
                                         <th >Acc Value</th>
                                         <td >{{inputField.acc_value}}</td>
                                             <th >Acc Currency</th>
-                                        <td >{{inputField.acc_currency.currency_name}}</td>
+                                        <td >{{inputField.acc_currency!=null?inputField.acc_currency.currency_name:''}}</td>
                                         
                                     </tr>
                                         
@@ -307,9 +307,16 @@ export default {
             this.resultData.import_master.port_id != 0
                 ? this.resultData.import_master.port_id
                 : "";
-        this.inputField.ship_mode = this.resultData.ship_mode;
+        console.log(this.resultData);
+        this.inputField.ship_mode = 
+        this.resultData.ship_mode!=null?
+        this.resultData.ship_mode.shipping_mode_name:'';
+        console.log(this.inputField.ship_mode);
+
         this.inputField.ship_co =
-            this.resultData.ship_mode ;
+        this.resultData.shipping_company!=null?
+        this.resultData.shipping_company.ship_company_name:'';
+
         this.inputField.freight = this.resultData.import_master.freight;
         this.inputField.doc_type = this.resultData.import_master.doc_type;
         this.inputField.feeder_vessel =
@@ -405,18 +412,25 @@ export default {
             this.checkPiQtyAndInputedQty();
         },
          shipModeWiseBlDateNameAndField() {
-            var shipping_mode_name = this.inputField.ship_mode.shipping_mode_name;
+            var shipping_mode_name = this.inputField.ship_mode;
+           
         
             this.doc_date = "B.L. Dt";
             this.epz_ship_mode = false;
 
-            if (shipping_mode_name == "air") {
+            if (shipping_mode_name == "Air") {
                 this.doc_date = "Air Way B.L. Dt";
-            } else if (shipping_mode_name == "truck") {
+            }
+            else if (shipping_mode_name == "Sea") {
+                this.doc_date = "Sea B.L. Dt";
+            }  
+            else if (shipping_mode_name == "Truck") {
                 this.doc_date = "Truck Data";
-            } else if (shipping_mode_name == "road") {
+            } 
+            else if (shipping_mode_name == "Road") {
                 this.doc_date = "Road Data";
-            } else if (shipping_mode_name == "epz") {
+            } 
+            else if (shipping_mode_name == "EPZ") {
                 this.epz_ship_mode = true;
                 this.inputField.country = "";
                 this.inputField.port = "";

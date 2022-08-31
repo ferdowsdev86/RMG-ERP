@@ -6,13 +6,30 @@ use App\Models\Merch\MainCategory;
 use App\Models\Merch\McatItem;
 use App\Models\Merch\OrderBomCostingBooking;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 use DB;
 
 class McatItem extends Model
 {
+	use LogsActivity;
 	// public $with = ['item_placement', 'mr_material_category'];
     protected $table= 'mr_cat_item';
-    public $timestamps= false;
+    public $timestamps= true;
+
+	protected static $logName = 'mr_cat_item';
+    protected static $logOnlyDirty = true;
+    protected static $logAttributes = ['mcat_id','item_name','item_code','dependent_on','mr_material_sub_cat_id','description','tab_index'];
+
+	protected static function boot() {
+        parent::boot();
+        static::creating(function ($model) {
+            $model->created_by = auth()->user()->id;
+            $model->updated_by = NULL;
+        });
+        static::updating(function ($model) {
+            $model->updated_by = auth()->user()->id;
+        });
+    }
 
     public function item_placement()
 	{

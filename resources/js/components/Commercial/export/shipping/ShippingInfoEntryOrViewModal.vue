@@ -82,13 +82,13 @@
                                                         <tbody>
                                                            <tr>
                                                                 <th >Shipping Company</th>
-                                                                <td >{{inputField.shipping_co.short_name}}</td>
+                                                                <td >{{inputField.shipping_co !=null? inputField.shipping_co.short_name: ""}}</td>
                                                                 <th >Voyage</th>
                                                                 <td >{{inputField.voyage}}</td>
                                                                 <th >Staffing Dt.</th>
                                                                 <td >{{inputField.staffing_dt}}</td>
                                                                 <th >Feeder Vessel</th>
-                                                                <td >{{inputField.feeder_vessel.vessel_name}}</td>
+                                                                <td >{{inputField.feeder_vessel !=null? inputField.feeder_vessel.vessel_name: ""}}</td>
                                                             </tr>
                                                               <tr>
                                                                 <th >Vessel Berth</th>
@@ -143,9 +143,9 @@
                                                         <tbody>
                                                            <tr>
                                                                 <th >Hub</th>
-                                                                <td >{{inputField.hub.hub_name}}</td>
+                                                                <td >{{inputField.hub !=null? inputField.hub.hub_name: ""}}</td>
                                                                 <th >Mother Vessel</th>
-                                                                <td >{{inputField.mother_vessel.vessel_name}}</td>
+                                                                <td >{{inputField.mother_vessel !=null? inputField.mother_vessel.vessel_name: ""}}</td>
                                                                 <th >Etd. Hub</th>
                                                                 <td >{{inputField.etd_hub}}</td>
                                                                 <th >Eta. Dest</th>

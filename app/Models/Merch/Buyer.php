@@ -13,9 +13,12 @@ use App\Models\Merch\BuyerAgent;
 use App\Models\Merch\OrderEntry;
 use App\Models\Merch\SampleType;
 use App\Models\Merch\BuyerContact;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Buyer extends BaseModel
 {
+    use LogsActivity;
+
     protected $table= 'mr_buyer';
     public $timestamps= false;
     protected $primaryKey = 'b_id';
@@ -26,6 +29,22 @@ class Buyer extends BaseModel
      * @var array
      */
     protected $guarded = [];
+
+
+    protected static $logName = 'mr_buyer';
+    protected static $logOnlyDirty = true;
+    protected static $logAttributes = ['b_name','phone','mobile','tin','trade','vat','owner_name','owner_nid','owner_contact'];
+
+    protected static function boot() {
+        parent::boot();
+        static::creating(function ($model) {
+            $model->created_by = auth()->user()->id;
+            $model->updated_by = NULL;
+        });
+        static::updating(function ($model) {
+            $model->updated_by = auth()->user()->id;
+        });
+    }
     // All Buyer list
     public static function getBuyerList()
     {

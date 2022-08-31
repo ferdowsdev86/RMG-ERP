@@ -29,6 +29,7 @@ class BuyerController extends BaseController
 
     public function showForm()
     {
+       
         $brand = Brand::pluck('br_name', 'br_id');
         $buyers = DB::table('mr_buyer')->orderBy('b_id', 'desc')->get();
         $productType = DB::table('mr_product_type')->pluck('prd_type_name', 'prd_type_id');
@@ -1022,18 +1023,19 @@ class BuyerController extends BaseController
         $data = array();
         $data['type'] = 'error';
         $input = $request->all();
-        // check existing buyer
-        $input['march_b_name'] = $this->quoteReplaceHtmlEntry($request->march_b_name);
-        // $buyer = Buyer::checkExistBuyer($input);
 
+        // check existing buyer
+        // $buyer = Buyer::checkExistBuyer($input);
         // if ($buyer != null) {
         //     $data['message'] = ' This Buyer already exists';
         //     return response()->json($data);
         // }
         // return $input;
+        
+
         DB::beginTransaction();
         try {
-            $buyerName = $this->quoteReplaceHtmlEntry($request->march_b_name);
+            $buyerName = $this->quoteReplaceHtmlEntry($request->march_buyer_name);
 
             $newBuyer = new Brand();
             $newBuyer->b_id = $buyerName;
@@ -1043,6 +1045,8 @@ class BuyerController extends BaseController
             // $newBuyer->b_address = $this->quoteReplaceHtmlEntry($request->march_buyer_address);
             //$newBuyer->created_by = auth()->user()->id;
             $newBuyer->save();
+
+            
         // $this->logFileWrite("Buyer Added", $last_id); //log entry
         //     $data['type'] = 'success';
         //     $data['message'] = "Buyer successfully done.";

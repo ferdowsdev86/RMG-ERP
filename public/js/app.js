@@ -33697,6 +33697,33 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_Data_List",
@@ -33839,9 +33866,9 @@ __webpack_require__.r(__webpack_exports__);
       this.viewShippingGuaranteeData = [];
 
       try {
-        axios.get('/commercial/import/local_chalan/sg-letter/' + data.id).then(function (response) {
+        axios.get("/commercial/import/local_chalan/sg-letter/" + data.id).then(function (response) {
           if (response.data.status === true) {
-            _this.viewShippingGuaranteeData = response.data.data;
+            _this.viewShippingGuaranteeData = response.data;
             _this.ShippingGuaranteeModal = true;
           }
         });
@@ -34162,8 +34189,10 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.country = this.resultData.import_master.country_id != 0 ? parseInt(this.resultData.import_master.country_id) : "";
     this.getCountryWisePortData();
     this.inputField.port = this.resultData.import_master.port_id != 0 ? this.resultData.import_master.port_id : "";
-    this.inputField.ship_mode = this.resultData.ship_mode;
-    this.inputField.ship_co = this.resultData.ship_mode;
+    console.log(this.resultData);
+    this.inputField.ship_mode = this.resultData.ship_mode != null ? this.resultData.ship_mode.shipping_mode_name : '';
+    console.log(this.inputField.ship_mode);
+    this.inputField.ship_co = this.resultData.shipping_company != null ? this.resultData.shipping_company.ship_company_name : '';
     this.inputField.freight = this.resultData.import_master.freight;
     this.inputField.doc_type = this.resultData.import_master.doc_type;
     this.inputField.feeder_vessel = this.resultData.feeder_vessel;
@@ -34237,17 +34266,19 @@ __webpack_require__.r(__webpack_exports__);
       this.checkPiQtyAndInputedQty();
     },
     shipModeWiseBlDateNameAndField: function shipModeWiseBlDateNameAndField() {
-      var shipping_mode_name = this.inputField.ship_mode.shipping_mode_name;
+      var shipping_mode_name = this.inputField.ship_mode;
       this.doc_date = "B.L. Dt";
       this.epz_ship_mode = false;
 
-      if (shipping_mode_name == "air") {
+      if (shipping_mode_name == "Air") {
         this.doc_date = "Air Way B.L. Dt";
-      } else if (shipping_mode_name == "truck") {
+      } else if (shipping_mode_name == "Sea") {
+        this.doc_date = "Sea B.L. Dt";
+      } else if (shipping_mode_name == "Truck") {
         this.doc_date = "Truck Data";
-      } else if (shipping_mode_name == "road") {
+      } else if (shipping_mode_name == "Road") {
         this.doc_date = "Road Data";
-      } else if (shipping_mode_name == "epz") {
+      } else if (shipping_mode_name == "EPZ") {
         this.epz_ship_mode = true;
         this.inputField.country = "";
         this.inputField.port = "";
@@ -80292,6 +80323,28 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Challan_Create",
   props: ["data"],
@@ -80307,11 +80360,27 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       },
       dialog: false,
       order: [],
-      cat_item: []
+      cat_item: [],
+      filter_po_no: ""
     };
   },
   created: function created() {
     this.resultData = this.data;
+  },
+  computed: {
+    filteredPoData: function filteredPoData() {
+      var _this = this;
+
+      var filteredPo = this.order;
+
+      if (this.filter_po_no && this.filter_po_no.lenght != 0) {
+        filteredPo = filteredPo.filter(function (value) {
+          return value.po_no.search(_this.filter_po_no) != -1;
+        });
+      }
+
+      return filteredPo;
+    }
   },
   methods: {
     get_challan_no: function get_challan_no() {
@@ -80337,7 +80406,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     addOrder: function addOrder() {
-      var _this = this;
+      var _this2 = this;
 
       if (this.inputField.unit == null) {
         $.notify("Provide Unit First!", "error");
@@ -80347,9 +80416,9 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         if (this.order.length == 0) {
           axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
             if (response.data.type === "success") {
-              _this.order = response.data.value;
+              _this2.order = response.data.value;
             } else {
-              _this.order = [];
+              _this2.order = [];
             }
           });
         }
@@ -80358,7 +80427,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     done: function done() {
-      var _this2 = this;
+      var _this3 = this;
 
       var inputOrderCount = this.inputField.order.length;
       var po_id = [];
@@ -80369,11 +80438,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
         if (value.check == true) {
           if (inputOrderCount == 0) {
-            _this2.inputField.order.push(value);
+            _this3.inputField.order.push(value);
           } else {
             var match = false;
             po_id.push(value.po_id);
-            Object.entries(_this2.inputField.order).forEach(function (_ref3) {
+            Object.entries(_this3.inputField.order).forEach(function (_ref3) {
               var _ref4 = _slicedToArray(_ref3, 2),
                   inputkey = _ref4[0],
                   inputvalue = _ref4[1];
@@ -80384,7 +80453,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
             });
 
             if (!match) {
-              _this2.inputField.order.push(value);
+              _this3.inputField.order.push(value);
             }
           }
         }
@@ -80397,7 +80466,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               ivalue = _ref6[1];
 
           if (po_id.includes(ivalue.po_id) == false) {
-            _this2.inputField.order.splice(ikey, 1);
+            _this3.inputField.order.splice(ikey, 1);
           }
         });
       }
@@ -80428,16 +80497,16 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     changeChalanType: function changeChalanType() {
-      var _this3 = this;
+      var _this4 = this;
 
       this.inputField.order = [];
 
       if (this.inputField.challan_type == 1 && this.cat_item.length == 0) {
         axios.get("/production/challan/getCatItem/").then(function (response) {
           if (response.data.type === "success") {
-            _this3.cat_item = response.data.value;
+            _this4.cat_item = response.data.value;
           } else {
-            _this3.cat_item = [];
+            _this4.cat_item = [];
           }
         });
         this.inputField.order.push({
@@ -81362,6 +81431,28 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Challan_Edit",
   props: ["data"],
@@ -81378,7 +81469,8 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       },
       dialog: false,
       order: [],
-      cat_item: []
+      cat_item: [],
+      filter_po_no: ""
     };
   },
   created: function created() {
@@ -81444,9 +81536,24 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       });
     });
   },
+  computed: {
+    filteredPoData: function filteredPoData() {
+      var _this2 = this;
+
+      var filteredPo = this.order;
+
+      if (this.filter_po_no && this.filter_po_no.lenght != 0) {
+        filteredPo = filteredPo.filter(function (value) {
+          return value.po_no.search(_this2.filter_po_no) != -1;
+        });
+      }
+
+      return filteredPo;
+    }
+  },
   methods: {
     done: function done() {
-      var _this2 = this;
+      var _this3 = this;
 
       var inputOrderCount = this.inputField.order.length;
       var po_id = [];
@@ -81457,11 +81564,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
         if (value.check == true) {
           if (inputOrderCount == 0) {
-            _this2.inputField.order.push(value);
+            _this3.inputField.order.push(value);
           } else {
             var match = false;
             po_id.push(value.po_id);
-            Object.entries(_this2.inputField.order).forEach(function (_ref5) {
+            Object.entries(_this3.inputField.order).forEach(function (_ref5) {
               var _ref6 = _slicedToArray(_ref5, 2),
                   inputkey = _ref6[0],
                   inputvalue = _ref6[1];
@@ -81472,7 +81579,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
             });
 
             if (!match) {
-              _this2.inputField.order.push(value);
+              _this3.inputField.order.push(value);
             }
           }
         }
@@ -81485,7 +81592,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               ivalue = _ref8[1];
 
           if (po_id.includes(ivalue.po_id) == false) {
-            _this2.inputField.order.splice(ikey, 1);
+            _this3.inputField.order.splice(ikey, 1);
           }
         });
       }
@@ -89601,7 +89708,7 @@ __webpack_require__.r(__webpack_exports__);
         text: 'Requisition Date',
         value: 'requisition_date',
         align: 'center',
-        width: '10%',
+        width: '30%',
         divider: true
       }, {
         text: 'Status',
@@ -217487,8 +217594,12 @@ var render = function () {
                                                 _c("td", [
                                                   _vm._v(
                                                     _vm._s(
-                                                      _vm.inputField.shipping_co
-                                                        .short_name
+                                                      _vm.inputField
+                                                        .shipping_co != null
+                                                        ? _vm.inputField
+                                                            .shipping_co
+                                                            .short_name
+                                                        : ""
                                                     )
                                                   ),
                                                 ]),
@@ -217523,8 +217634,11 @@ var render = function () {
                                                   _vm._v(
                                                     _vm._s(
                                                       _vm.inputField
-                                                        .feeder_vessel
-                                                        .vessel_name
+                                                        .feeder_vessel != null
+                                                        ? _vm.inputField
+                                                            .feeder_vessel
+                                                            .vessel_name
+                                                        : ""
                                                     )
                                                   ),
                                                 ]),
@@ -217678,8 +217792,10 @@ var render = function () {
                                                 _c("td", [
                                                   _vm._v(
                                                     _vm._s(
-                                                      _vm.inputField.hub
-                                                        .hub_name
+                                                      _vm.inputField.hub != null
+                                                        ? _vm.inputField.hub
+                                                            .hub_name
+                                                        : ""
                                                     )
                                                   ),
                                                 ]),
@@ -217692,8 +217808,11 @@ var render = function () {
                                                   _vm._v(
                                                     _vm._s(
                                                       _vm.inputField
-                                                        .mother_vessel
-                                                        .vessel_name
+                                                        .mother_vessel != null
+                                                        ? _vm.inputField
+                                                            .mother_vessel
+                                                            .vessel_name
+                                                        : ""
                                                     )
                                                   ),
                                                 ]),
@@ -241718,53 +241837,99 @@ var render = function () {
                                   fn: function (ref) {
                                     var item = ref.item
                                     return [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs btn-primary text-white",
-                                          attrs: {
-                                            type: "button",
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "Consignment Edit",
-                                            href: "edit/" + item.id,
-                                          },
-                                        },
-                                        [
-                                          _c("i", {
+                                      _c("div", { staticClass: "btn-group" }, [
+                                        _c(
+                                          "a",
+                                          {
                                             staticClass:
-                                              "ace-icon fa fa-pencil bigger-120",
-                                          }),
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass:
-                                            "btn btn-xs btn-warning text-white",
-                                          attrs: {
-                                            type: "button",
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "Shipping Guarantee Latter",
-                                          },
-                                          on: {
-                                            click: function ($event) {
-                                              return _vm.viewShippingGuarantee(
-                                                item
-                                              )
+                                              "action-btn dropdown-toggle",
+                                            attrs: {
+                                              type: "button",
+                                              "data-toggle": "dropdown",
+                                              "aria-haspopup": "true",
+                                              "aria-expanded": "false",
+                                              title: "Action",
                                             },
                                           },
-                                        },
-                                        [
-                                          _c("i", {
-                                            staticClass:
-                                              "ace-icon fa fa-file bigger-120",
-                                          }),
-                                        ]
-                                      ),
+                                          [
+                                            _c("i", {
+                                              staticClass:
+                                                "las la-cog action-icon-group",
+                                            }),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "div",
+                                          { staticClass: "dropdown-menu" },
+                                          [
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                attrs: {
+                                                  type: "button",
+                                                  "data-toggle": "tooltip",
+                                                  "data-placement": "top",
+                                                  title: "Consignment Edit",
+                                                  href: "edit/" + item.id,
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "ace-icon fa fa-pencil bigger-120",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [_vm._v("Edit")]
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                attrs: {
+                                                  type: "button",
+                                                  "data-toggle": "tooltip",
+                                                  "data-placement": "top",
+                                                  title:
+                                                    "Shipping Guarantee Latter",
+                                                },
+                                                on: {
+                                                  click: function ($event) {
+                                                    return _vm.viewShippingGuarantee(
+                                                      item
+                                                    )
+                                                  },
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "text-warning fa fa-file bigger-120",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [
+                                                    _vm._v(
+                                                      "Shipping\n                                                    Guarantee"
+                                                    ),
+                                                  ]
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]),
                                     ]
                                   },
                                 },
@@ -241840,11 +242005,7 @@ var render = function () {
                   _c("tr", [
                     _c("th", [_vm._v("Ship Mode")]),
                     _vm._v(" "),
-                    _c("td", [
-                      _vm._v(
-                        _vm._s(_vm.inputField.ship_mode.shipping_mode_name)
-                      ),
-                    ]),
+                    _c("td", [_vm._v(_vm._s(_vm.inputField.ship_mode))]),
                     _vm._v(" "),
                     _c("th", [_vm._v("Country")]),
                     _vm._v(" "),
@@ -241868,9 +242029,7 @@ var render = function () {
                     _vm._v(" "),
                     _c("th", [_vm._v("Shipping Company")]),
                     _vm._v(" "),
-                    _c("td", [
-                      _vm._v(_vm._s(_vm.inputField.ship_co.shipping_mode_name)),
-                    ]),
+                    _c("td", [_vm._v(_vm._s(_vm.inputField.ship_co))]),
                   ]),
                   _vm._v(" "),
                   _c("tr", [
@@ -241885,7 +242044,13 @@ var render = function () {
                     _c("th", [_vm._v("Mother Vessel")]),
                     _vm._v(" "),
                     _c("td", [
-                      _vm._v(_vm._s(_vm.inputField.mother_vessel.vessel_name)),
+                      _vm._v(
+                        _vm._s(
+                          _vm.inputField.mother_vessel != null
+                            ? _vm.inputField.mother_vessel.vessel_name
+                            : ""
+                        )
+                      ),
                     ]),
                     _vm._v(" "),
                     _c("th", [_vm._v("Mother voyage No.")]),
@@ -241897,7 +242062,13 @@ var render = function () {
                     _c("th", [_vm._v("Feeder Vessel")]),
                     _vm._v(" "),
                     _c("td", [
-                      _vm._v(_vm._s(_vm.inputField.feeder_vessel.vessel_name)),
+                      _vm._v(
+                        _vm._s(
+                          _vm.inputField.feeder_vessel != null
+                            ? _vm.inputField.feeder_vessel.vessel_name
+                            : ""
+                        )
+                      ),
                     ]),
                     _vm._v(" "),
                     _c("th", [_vm._v("Feeder voyage No.")]),
@@ -241955,7 +242126,11 @@ var render = function () {
                         _vm._v(" "),
                         _c("td", [
                           _vm._v(
-                            _vm._s(_vm.inputField.f_uom.measurement_short_name)
+                            _vm._s(
+                              _vm.inputField.f_uom != null
+                                ? _vm.inputField.f_uom.measurement_short_name
+                                : ""
+                            )
                           ),
                         ]),
                         _vm._v(" "),
@@ -241967,7 +242142,11 @@ var render = function () {
                         _vm._v(" "),
                         _c("td", [
                           _vm._v(
-                            _vm._s(_vm.inputField.f_currency.currency_name)
+                            _vm._s(
+                              _vm.inputField.f_currency != null
+                                ? _vm.inputField.f_currency.currency_name
+                                : ""
+                            )
                           ),
                         ]),
                       ])
@@ -241984,7 +242163,9 @@ var render = function () {
                         _c("td", [
                           _vm._v(
                             _vm._s(
-                              _vm.inputField.acc_uom.measurement_short_name
+                              _vm.inputField.acc_uom != null
+                                ? _vm.inputField.acc_uom.measurement_short_name
+                                : ""
                             )
                           ),
                         ]),
@@ -241997,7 +242178,11 @@ var render = function () {
                         _vm._v(" "),
                         _c("td", [
                           _vm._v(
-                            _vm._s(_vm.inputField.acc_currency.currency_name)
+                            _vm._s(
+                              _vm.inputField.acc_currency != null
+                                ? _vm.inputField.acc_currency.currency_name
+                                : ""
+                            )
                           ),
                         ]),
                       ])
@@ -248242,7 +248427,7 @@ var render = function () {
                       _c("td", [
                         _vm._v(
                           _vm._s(
-                            _vm.inputField.feeder_vessel.vessel_name != null
+                            _vm.inputField.feeder_vessel != null
                               ? _vm.inputField.feeder_vessel.vessel_name
                               : ""
                           )
@@ -248254,7 +248439,7 @@ var render = function () {
                       _c("td", [
                         _vm._v(
                           _vm._s(
-                            _vm.inputField.mother_vessel.vessel_name != null
+                            _vm.inputField.mother_vessel != null
                               ? _vm.inputField.mother_vessel.vessel_name
                               : ""
                           )
@@ -248268,7 +248453,13 @@ var render = function () {
                       _c("th", [_vm._v("Port of Loading")]),
                       _vm._v(" "),
                       _c("td", [
-                        _vm._v(_vm._s(_vm.inputField.loading_port.port_name)),
+                        _vm._v(
+                          _vm._s(
+                            _vm.inputField.loading_port != null
+                              ? _vm.inputField.loading_port.port_name
+                              : ""
+                          )
+                        ),
                       ]),
                     ]),
                     _vm._v(" "),
@@ -248363,8 +248554,7 @@ var render = function () {
                           _c("td", [
                             _vm._v(
                               _vm._s(
-                                _vm.inputField.f_uom.measurement_short_name !=
-                                  null
+                                _vm.inputField.f_uom != null
                                   ? _vm.inputField.f_uom.measurement_short_name
                                   : ""
                               )
@@ -248379,7 +248569,11 @@ var render = function () {
                           _vm._v(" "),
                           _c("td", [
                             _vm._v(
-                              _vm._s(_vm.inputField.f_currency.currency_name)
+                              _vm._s(
+                                _vm.inputField.currency_name != null
+                                  ? _vm.inputField.f_currency.currency_name
+                                  : ""
+                              )
                             ),
                           ]),
                         ])
@@ -248397,8 +248591,7 @@ var render = function () {
                             _vm._v(
                               "\n                                            " +
                                 _vm._s(
-                                  _vm.inputField.acc_uom
-                                    .measurement_short_name != null
+                                  _vm.inputField.acc_uom != null
                                     ? _vm.inputField.acc_uom
                                         .measurement_short_name
                                     : ""
@@ -248415,7 +248608,11 @@ var render = function () {
                           _vm._v(" "),
                           _c("td", [
                             _vm._v(
-                              _vm._s(_vm.inputField.acc_currency.currency_name)
+                              _vm._s(
+                                _vm.inputField.currency_name != null
+                                  ? _vm.inputField.acc_currency.currency_name
+                                  : ""
+                              )
                             ),
                           ]),
                         ])
@@ -248507,7 +248704,11 @@ var render = function () {
                           _vm._v(" "),
                           _c("td", [
                             _vm._v(
-                              _vm._s(_vm.inputField.feeder_vessel.vessel_name)
+                              _vm._s(
+                                _vm.inputField.vessel_name != null
+                                  ? _vm.inputField.feeder_vessel.vessel_name
+                                  : ""
+                              )
                             ),
                           ]),
                           _vm._v(" "),
@@ -248619,7 +248820,11 @@ var render = function () {
                           _vm._v(" "),
                           _c("td", [
                             _vm._v(
-                              _vm._s(_vm.inputField.loading_port.port_name)
+                              _vm._s(
+                                _vm.inputField.port_name != null
+                                  ? _vm.inputField.loading_port.port_name
+                                  : ""
+                              )
                             ),
                           ]),
                         ]),
@@ -351623,12 +351828,47 @@ var render = function () {
                 [
                   _c("v-card-title", { staticClass: "modal-card-title" }, [
                     _c(
-                      "h6",
-                      { staticClass: "font-weight-bold modal-h4 text-center" },
+                      "div",
+                      {
+                        staticClass: "d-flex justify-content-between",
+                        staticStyle: {
+                          "align-items": "center",
+                          "padding-bottom": "5px",
+                          width: "100%",
+                        },
+                      },
                       [
-                        _vm._v(
-                          "\n                        Order\n                    "
-                        ),
+                        _c("div", [_c("h6", [_vm._v("Order")])]),
+                        _vm._v(" "),
+                        _c("div", [
+                          _c("input", {
+                            directives: [
+                              {
+                                name: "model",
+                                rawName: "v-model",
+                                value: _vm.filter_po_no,
+                                expression: "filter_po_no",
+                              },
+                            ],
+                            staticClass: "form-control",
+                            attrs: {
+                              type: "text",
+                              name: "filter",
+                              id: "filter_po_no",
+                              autocomplete: "off",
+                              placeholder: "Filter Po No",
+                            },
+                            domProps: { value: _vm.filter_po_no },
+                            on: {
+                              input: function ($event) {
+                                if ($event.target.composing) {
+                                  return
+                                }
+                                _vm.filter_po_no = $event.target.value
+                              },
+                            },
+                          }),
+                        ]),
                       ]
                     ),
                   ]),
@@ -351725,7 +351965,7 @@ var render = function () {
                                     ]),
                                     _vm._v(" "),
                                     _vm._l(
-                                      _vm.order,
+                                      _vm.filteredPoData,
                                       function (order_item, index) {
                                         return _c("tr", { key: index }, [
                                           _c(
@@ -353837,12 +354077,47 @@ var render = function () {
                 [
                   _c("v-card-title", { staticClass: "modal-card-title" }, [
                     _c(
-                      "h6",
-                      { staticClass: "font-weight-bold modal-h4 text-center" },
+                      "div",
+                      {
+                        staticClass: "d-flex justify-content-between",
+                        staticStyle: {
+                          "align-items": "center",
+                          "padding-bottom": "5px",
+                          width: "100%",
+                        },
+                      },
                       [
-                        _vm._v(
-                          "\n                        Order\n                    "
-                        ),
+                        _c("div", [_c("h6", [_vm._v("Order")])]),
+                        _vm._v(" "),
+                        _c("div", [
+                          _c("input", {
+                            directives: [
+                              {
+                                name: "model",
+                                rawName: "v-model",
+                                value: _vm.filter_po_no,
+                                expression: "filter_po_no",
+                              },
+                            ],
+                            staticClass: "form-control",
+                            attrs: {
+                              type: "text",
+                              name: "filter",
+                              id: "filter_po_no",
+                              autocomplete: "off",
+                              placeholder: "Filter Po No",
+                            },
+                            domProps: { value: _vm.filter_po_no },
+                            on: {
+                              input: function ($event) {
+                                if ($event.target.composing) {
+                                  return
+                                }
+                                _vm.filter_po_no = $event.target.value
+                              },
+                            },
+                          }),
+                        ]),
                       ]
                     ),
                   ]),
@@ -353936,7 +354211,7 @@ var render = function () {
                                     ]),
                                     _vm._v(" "),
                                     _vm._l(
-                                      _vm.order,
+                                      _vm.filteredPoData,
                                       function (order_item, index) {
                                         return _c("tr", { key: index }, [
                                           _c("td", [
@@ -354638,13 +354913,29 @@ var render = function () {
                             _c("tr", [
                               _c("td", { staticStyle: { width: "50%" } }, [
                                 _vm._v(
-                                  "\n                                To Address : "
+                                  "\n                                Factory Address :"
                                 ),
                                 _c("br"),
                                 _vm._v(
                                   "\n                                " +
                                     _vm._s(
-                                      _vm.resultData.master_data.destination
+                                      _vm.resultData.master_data
+                                        .factory_information.hr_unit_name
+                                    )
+                                ),
+                                _c("br"),
+                                _vm._v(
+                                  _vm._s(
+                                    _vm.resultData.master_data
+                                      .factory_information.hr_unit_address
+                                  )
+                                ),
+                                _c("br"),
+                                _vm._v(
+                                  "\n                                " +
+                                    _vm._s(
+                                      _vm.resultData.master_data
+                                        .factory_information.hr_unit_telephone
                                     ) +
                                     "\n                            "
                                 ),
@@ -354661,29 +354952,13 @@ var render = function () {
                                 },
                                 [
                                   _vm._v(
-                                    "\n                                Factory Address :"
+                                    "\n                                To Address : "
                                   ),
                                   _c("br"),
                                   _vm._v(
                                     "\n                                " +
                                       _vm._s(
-                                        _vm.resultData.master_data
-                                          .factory_information.hr_unit_name
-                                      )
-                                  ),
-                                  _c("br"),
-                                  _vm._v(
-                                    _vm._s(
-                                      _vm.resultData.master_data
-                                        .factory_information.hr_unit_address
-                                    )
-                                  ),
-                                  _c("br"),
-                                  _vm._v(
-                                    "\n                                " +
-                                      _vm._s(
-                                        _vm.resultData.master_data
-                                          .factory_information.hr_unit_telephone
+                                        _vm.resultData.master_data.destination
                                       ) +
                                       "\n                            "
                                   ),
@@ -374133,7 +374408,7 @@ var render = function () {
                           _vm._v(" "),
                           _c(
                             "div",
-                            { staticClass: "panel-body " },
+                            { staticClass: "panel-body approval-panel-body" },
                             [
                               _c("v-data-table", {
                                 staticClass: "elevation-2",
@@ -374561,30 +374836,28 @@ var render = function () {
                                         ),
                                         _vm._v(" "),
                                         !_vm.approvedlist
-                                          ? _c("div", [
-                                              _c(
-                                                "a",
-                                                {
-                                                  staticClass:
-                                                    "btn btn-xs btn-success text-white",
-                                                  on: {
-                                                    click: function ($event) {
-                                                      _vm.approvalStatus(
-                                                        item,
-                                                        _vm.tableData.indexOf(
-                                                          item
-                                                        )
+                                          ? _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "btn btn-xs btn-success text-white",
+                                                on: {
+                                                  click: function ($event) {
+                                                    _vm.approvalStatus(
+                                                      item,
+                                                      _vm.tableData.indexOf(
+                                                        item
                                                       )
-                                                    },
+                                                    )
                                                   },
                                                 },
-                                                [
-                                                  _c("i", {
-                                                    staticClass: "fa fa-check",
-                                                  }),
-                                                ]
-                                              ),
-                                            ])
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass: "fa fa-check",
+                                                }),
+                                              ]
+                                            )
                                           : _vm._e(),
                                       ]
                                     },

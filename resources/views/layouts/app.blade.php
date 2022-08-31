@@ -20,7 +20,7 @@
     {{-- Custom CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/custom.css?v=2.0') }}">
     <!-- Responsive CSS -->
-    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.0') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.1') }}">
     <script src="{{ asset('js/app.js') }}"></script>
     <script>
         var count = 0;
@@ -116,7 +116,7 @@
                                   @if(auth()->user()->employee)
                                   <img src='{{ emp_profile_picture(auth()->user()->employee)}}' class="img-fluid rounded mr-3" alt="{{ auth()->user()->name }}" >
                                   @else
-                                    <img class="img-fluid rounded mr-3" src="{{ asset('assets/images/user/09.jpg') }} ">
+                                    <img class="img-fluid sign-in-img rounded mr-3" src="{{ asset('assets/images/user/09.jpg') }} ">
                                   @endif
                                   <div class="caption">
                                      <h6 class="mb-0 line-height">{{ auth()->user()->name }}</h6>

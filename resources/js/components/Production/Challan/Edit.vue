@@ -769,9 +769,29 @@
             <v-dialog v-model="dialog" persistent max-width="800px">
                 <v-card>
                     <v-card-title class="modal-card-title">
-                        <h6 class="font-weight-bold modal-h4 text-center">
-                            Order
-                        </h6>
+                        <div
+                            class="d-flex justify-content-between"
+                            style="
+                                align-items: center;
+                                padding-bottom: 5px;
+                                width: 100%;
+                            "
+                        >
+                            <div>
+                                <h6>Order</h6>
+                            </div>
+                            <div>
+                                <input
+                                    v-model="filter_po_no"
+                                    type="text"
+                                    name="filter"
+                                    id="filter_po_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    placeholder="Filter Po No"
+                                />
+                            </div>
+                        </div>
                     </v-card-title>
 
                     <v-card-text class="card-padding">
@@ -811,7 +831,9 @@
                                             </td>
                                         </tr>
                                         <tr
-                                            v-for="(order_item, index) in order"
+                                            v-for="(
+                                                order_item, index
+                                            ) in filteredPoData"
                                             :key="index"
                                         >
                                             <td>
@@ -877,6 +899,7 @@ export default {
             dialog: false,
             order: [],
             cat_item: [],
+            filter_po_no: "",
         };
     },
     created() {
@@ -927,6 +950,18 @@ export default {
                 });
             }
         );
+    },
+    computed: {
+        filteredPoData: function () {
+            let filteredPo = this.order;
+            if (this.filter_po_no && this.filter_po_no.lenght != 0) {
+                filteredPo = filteredPo.filter((value) => {
+                    return value.po_no.search(this.filter_po_no) != -1;
+                });
+            }
+
+            return filteredPo;
+        },
     },
     methods: {
         done() {

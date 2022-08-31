@@ -28,7 +28,6 @@ class StyleService
         DB::beginTransaction();
         try {
             $input = $request->all();
-
             $styleInfo = $this->styleProcess($request);
             // style create
             $stlId = $this->styleRepository->store($styleInfo);
@@ -51,6 +50,8 @@ class StyleService
             $this->styleWashType($request->wash, $stlId);
             // costing template sync
             $this->syncCostingTemplate($request->costing_template, $stlId);
+            // style techpack
+           $this->styleMultiTechpack($request->techpack, $stlId);
 
             DB::commit();
 
@@ -75,15 +76,15 @@ class StyleService
         }
 
         // style tech-pack upload
-        if ($request->hasFile('techpack')) {
-            $dir = 'assets/files/techpack/';
-            $file = $request->file('techpack');
-            $filOriginalName = $file->getClientOriginalName();
-            $fileName = explode(".", $filOriginalName);
-            array_pop($fileName);
-            $fileFullName = implode($fileName) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $style['techpack'] = $this->fileSore($request->file('techpack'), $dir, 'file', $fileFullName);
-        }
+        // if ($request->hasFile('techpack')) {
+        //     $dir = 'assets/files/techpack/';
+        //     $file = $request->file('techpack');
+        //     $filOriginalName = $file->getClientOriginalName();
+        //     $fileName = explode(".", $filOriginalName);
+        //     array_pop($fileName);
+        //     $fileFullName = implode($fileName) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
+        //     $style['techpack'] = $this->fileSore($request->file('techpack'), $dir, 'file', $fileFullName);
+        // }
 
         $style['stl_type'] = $request->stl_order_type;
         $style['unit_id'] = auth()->user()->unit_permissions()[0];
@@ -101,6 +102,7 @@ class StyleService
         $style['mr_team_id'] = $request->mr_team_id;
         $style['created_by'] = auth()->id();
         $style['gender'] = $request->gender;
+        $style['stl_garment_description'] = $request->garment_description;
 
         if (isset($request->costing_template) && $request->costing_template != '') {
             $style['bom_status'] = 1;
@@ -352,7 +354,16 @@ class StyleService
     {
         $extension = $file->getClientOriginalExtension();
         if ($filename === null) {
-            $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+            if ($fileType == 'tech_pack') {
+                // $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+                $filOriginalName = $file->getClientOriginalName();
+                $fileNameExploded = explode(".", $filOriginalName);
+                array_pop($fileNameExploded);
+                $filename = implode($fileNameExploded) . '¿' . uniqid() . '.' . $file->getClientOriginalExtension();
+            }else{
+                $filename = uniqid() . '.' . $file->getClientOriginalExtension();
+            }
+            
         }
 
         $directory = $dir . date("Y") . '/' . date("m") . '/';
@@ -493,18 +504,18 @@ class StyleService
                     ];
 
                 } else {
-                    if(!isset($value['id'])){
-                        $value['id'] = null;
-                    }
-                    if(!isset($value['item_description'])){
-                        $value['item_description'] = null;
-                    }
-                    if(!isset($value['size'])){
-                        $value['size'] = null;
-                    }
-                    if(!isset($value['bom_term'])){
-                        $value['bom_term'] = null;
-                    }
+                    // if(!isset($value['id'])){
+                    //     $value['id'] = null;
+                    // }
+                    // if(!isset($value['item_description'])){
+                    //     $value['item_description'] = null;
+                    // }
+                    // if(!isset($value['size'])){
+                    //     $value['size'] = null;
+                    // }
+                    // if(!isset($value['bom_term'])){
+                    //     $value['bom_term'] = null;
+                    // }
                     if(!isset($value['precost_fob'])){
                         $value['precost_fob'] = 0;
                     }
@@ -514,17 +525,18 @@ class StyleService
                     if(!isset($value['precost_freight'])){
                         $value['precost_freight'] = 0;
                     }
-                    if(!isset($value['thread_brand'])){
-                        $value['thread_brand'] = null;
-                    }
+                    // if(!isset($value['thread_brand'])){
+                    //     $value['thread_brand'] = null;
+                    // }
                     // insert
                     $value['created_by'] = auth()->user()->id;
-                    $insertCosting[] = $value;
+                    // $insertCosting[] = $value;
+                    $this->styleRepository->singleBomNcostStore($value);
                 }
             }
-            if (count($insertCosting) > 0) {
-                $this->styleRepository->bomNcostStore($insertCosting);
-            }
+            // if (count($insertCosting) > 0) {
+            //     $this->styleRepository->bomNcostStore($insertCosting);
+            // }
 
             if (count($updateCosting) > 0) {
                 (new QueryExtra)
@@ -653,5 +665,36 @@ class StyleService
         $this->styleRepository->deleteStlCosting($stlId);
         $this->styleRepository->deleteStlSpOpr($stlId);
         $this->styleRepository->deleteStlOtherCosting($stlId);
+    }
+
+    public function styleMultiTechpack($techpack, $stlId)
+    {
+        
+    
+        if (is_array($techpack) && sizeof($techpack) > 0) {
+            $ins = [];
+                foreach ($techpack as $k => $file) {
+
+                    if ($file != "") {
+                        $dir = 'assets/files/techpack/';
+                        $techpackStore = $this->fileSore($file, $dir, 'tech_pack');
+                        $ins[] = [
+                            "subject_id" => $stlId,
+                            'subject_type' => 'tech_pack',
+                            "file" => $techpackStore,
+                        ];
+                    }
+                    
+                }
+
+                if (count($ins) > 0) {
+                    $this->styleRepository->stlTechPackStore($ins);
+                }               
+            // return $ins;
+            
+        }
+
+        
+        
     }
 }

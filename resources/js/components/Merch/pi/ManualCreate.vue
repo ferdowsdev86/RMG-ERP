@@ -4,58 +4,58 @@
             <div class="panel">
                 <div class="panel-body">
                     <div class="row">
-                        <div class='col-sm-3 pr0'>
+                        <div class="col-sm-2">
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_name" :reduce="hr_unit_name=>hr_unit_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
+                                <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit">
                                     <template slot="option.hr_unit_id" slot-scope="option">
-                                        <div style="display: flex; align-items: baseline">
-                                        <p>{{ option.hr_unit_name }}</p>
-                                        </div>
+                                      <div style="display: flex; align-items: baseline">
+                                        <p>{{ option.hr_unit_short_name }}</p>
+                                      </div>
                                     </template>
                                 </v-select>
                                 <label for="unit">Unit </label>
                             </div>
                         </div>
-                        <div class='col-sm-3 pr0'>
+                        <div class='col-sm-2 p-0'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.buyer_id" :options="attributes.buyer" label="b_name" :reduce="b_name=>b_name.b_id" placeholder="Choose Buyer..." id="buyer">
                                     <template slot="option.b_id" slot-scope="option">
-                                        <div style="display: flex; align-items: baseline">
+                                      <div style="display: flex; align-items: baseline">
                                         <p>{{ option.b_name }}</p>
-                                        </div>
+                                      </div>
                                     </template>
                                 </v-select>
                                 <label for="buyer">Buyer </label>
                             </div>
                         </div>
-                        <div class='col-sm-3 pr0'>
+                        <div class='col-sm-2 pr-0'>
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier">
+                                <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" @input="changeSupplier()">
                                     <template slot="option.sup_id" slot-scope="option">
-                                        <div style="display: flex; align-items: baseline">
+                                      <div style="display: flex; align-items: baseline">
                                         <p>{{ option.sup_name }}</p>
-                                        </div>
+                                      </div>
                                     </template>
                                 </v-select>
                                 <label for="supplier">Supplier </label>
                             </div>
                         </div>
-                        <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
+
+                        <!-- <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
                             <div class="form-group has-float-label has-required mb-0">
                                 <v-select v-model="fields.booking_category" :options="getBookingCategory" placeholder="Choose Booking category..." id="booking-category">
                                     
                                 </v-select>
                                 <label for="booking-category">Booking Category </label>
                             </div>
-                        </div>
-                        <div class="col-2">
+                        </div> -->
+                        <div class="col-sm-2">
                             <button type="button" class="btn btn-outline-success btn-md" @click="bookingFilter()"><i class="fa fa-search"></i> Search</button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
         <!-- search load modal -->
         <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
           <div class="modal-dialog modal-lg right-modal-width" role="document" > 
@@ -96,19 +96,21 @@
                                             <tr class="text-center active">
                                                 
                                                 <th class="vertical-align">Order No </th>
+                                                <th class="vertical-align">Style</th>
                                                 <th class="vertical-align">Season </th>
                                                 <th class="vertical-align">Item </th>
                                                 <th class="vertical-align">Item Description </th>
                                                 <th class="vertical-align">Supplier</th>
                                                 <th class="vertical-align">Article</th>
                                                 <!-- <th class="vertical-align">Color</th> -->
+                                                <th class="vertical-align">Depends On</th>
                                                 <th class="vertical-align">Unit Consumption</th>
                                                 <th class="vertical-align">UOM</th>
-                                                <!-- <th class="vertical-align">Size</th> -->
+                                                
                                                 <!-- <th class="vertical-align">Currency</th> -->
                                                 <th class="vertical-align">Unit Price</th>
                                                 <th class="vertical-align">Required Qty</th>
-                                                <th> &nbsp; </th>
+                                                <th  style="width: 50px;"> &nbsp; </th>
                                             </tr>
                                         </thead>
                                         
@@ -116,6 +118,7 @@
                                             <tr v-for="(item, f) in orderList" :key="f" class="">
                                                 
                                                 <td> {{ item.order_code }} </td>
+                                                <td> {{ item.stl_no }} </td>
                                                 <td> {{ item.season_name }} </td>
                                                 <td> {{ item.item_name }}</td>
                                                 <td>
@@ -125,6 +128,12 @@
                                                 </td>
                                                 <td> {{ item.supplier_name }} </td>
                                                 <td> {{ item.article_name }}</td>
+                                                <td class="text-center">
+                                                    <span v-if="parseInt(item.depends_on) === 0">None</span>
+                                                     <span v-if="parseInt(item.depends_on) === 1">Color</span>
+                                                     <span v-if="parseInt(item.depends_on) === 2">Size</span>
+                                                     <span v-if="parseInt(item.depends_on) === 3">Color & Size</span>
+                                                </td>
                                                 <!-- <td> {{ item.color_name }}</td> -->
                                                 <td> {{ item.unit_consumption }}</td>
                                                 <td> {{ item.uom }}</td>
@@ -135,11 +144,20 @@
                                                 <!-- <td> {{ item.currency }}</td> -->
                                                 <td> {{ item.precost_unit_price }}</td>
                                                 <td> {{ item.precost_req_qty }}</td>
-                                                <td class="">
-                                                    <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                      <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
-                                                      <label class="custom-control-label" :for="'item-'+item.id"></label>
-                                                   </div>
+                                                <td class="text-center">
+                                                    <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper'">
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
+                                                        </div>
+                                                    </template>
+                                                    <template v-else>
+                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <label class="custom-control-label" :for="'item-'+item.id"></label>
+                                                        </div>
+                                                    </template>
+                                                    
                                                 </td>
                                             </tr>
                                             <tr v-if="orderList.length === 0" >
@@ -165,159 +183,34 @@
             </div>
           </div>
         </div>
-        
-        <div v-if="bookingGreigeFlag">
-            <bookingGreige :getdata="getdata" :summary="summary" :fields="fields"></bookingGreige>
-        </div>
-        <div v-else>
-            <!-- PI details -->
+
+        <div>
+            <!-- Booking details -->
             <div class="load-costing">
                 <div class="page-content content-show table-section-content">
                     <div v-if="singleBom.item_name === 'Thread'">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">PI Details</div>
+                            <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :ship_mode="attributes.ship_mode" :fields="fields" @submitForm="submitFormData" />
+                                <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :ship_mode="attributes.ship_mode" :fields="fields" :currencies="currencies" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
                     <div v-else-if="singleBom.item_name === 'Zipper'">
                         <div class="panel panel-info border-panel">
-                            <div class="panel-heading">PI Details</div>
+                            <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields"  :ship_mode="attributes.ship_mode" @submitForm="submitFormData" />
+                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :ship_mode="attributes.ship_mode" :fields="fields" :currencies="currencies" @submitForm="submitFormData" />
                             </div>
                         </div>
-                    </div>
-                    <div v-else-if="summary.mr_material_category_mcat_id === '1'">
-                        <bookingDetails :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
                     </div>
                     <div v-else>
-                        <div class="panel panel-info border-panel">
-                            <div class="panel-heading">PI Details</div>
-
-                            <div class="panel-body">
-                                <div class="panel panel-info border-panel">
-                                    <div class="panel-body">
-                                        <div class='row'>
-                                            <div class='col-xs-12 col-sm-3'>
-                                                <div class="form-group has-float-label has-required mb-0">
-                                                    <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="fields.pi_no" required autocomplete="off">
-                                                    <label for="pi-no">PI No.</label>
-                                                </div>
-                                            </div>
-                                            <div class='col-xs-12 col-sm-2'>
-                                                <div class="form-group has-float-label has-required mb-0">
-                                                    <input type="date" class="form-control" id="piDate" placeholder="PI Date" v-model="fields.pi_date" required>
-                                                    <label for="piDate">PI Date</label>
-                                                </div>
-                                            </div>
-                                            <div class='col-sm-2 pr0'>
-                                                <div class="form-group has-float-label has-required mb-0">
-                                                    <v-select v-model="fields.pi_category" :options="pi_categories" placeholder="Choose PI Category..." id="pi-category">
-                                                    </v-select>
-                                                    <label for="pi-category">PI Category </label>
-                                                </div>
-                                            </div>
-                                            <div class='col-sm-2 pr0'>
-                                                <div class="form-group has-float-label has-required mb-0">
-                                                    <v-select v-model="fields.ship_mode" :options="attributes.ship_mode" label="shipping_mode_name" :reduce="shipping_mode_name=>shipping_mode_name.id" placeholder="Choose shipping mode..." id="ship-mode">
-                                                        <template slot="option.id" slot-scope="option">
-                                                        <div style="display: flex; align-items: baseline">
-                                                            <p>{{ option.shipping_mode_name }}</p>
-                                                        </div>
-                                                        </template>
-                                                    </v-select>
-                                                    <label for="ship-mode">Ship Mode </label>
-                                                </div>
-                                            </div>
-                                            
-                                            <div class='col-xs-12 col-sm-3 pl-0'>
-                                                <div class="form-group has-float-label mb-0">
-                                                    <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange">
-                                                    <label for="pi-file">PI Upload</label>
-                                                </div>
-                                            </div>
-                                            
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="item_section fixed_making border-1">
-                                    <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
-                                        <thead>
-                                            <tr class="text-center active">
-                                                
-                                                <th class="vertical-align">Item </th>
-                                                <th class="vertical-align">Item Description </th>
-                                                <th class="vertical-align">Supplier</th>
-                                                <th class="vertical-align">Article</th>
-                                                <th class="vertical-align">Unit Consumption</th>
-                                                <th class="vertical-align">UOM</th>
-                                                <th class="vertical-align">Unit Price</th>
-                                                <th class="vertical-align">Garments Qty</th>
-                                                <th class="vertical-align">Required Qty</th>
-                                                <th class="vertical-align" width="120">Booking Qty</th>
-                                                <th class="vertical-align">Total Value</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody v-if="dataLoading">
-                                            <tr>
-                                                <td colspan="11"><h4 class="text-center">Loading...</h4></td>
-                                            </tr>
-                                        </tbody>
-                                        <tbody v-else class="xyz-body">
-                                            <tr v-for="(item, f) in getdata" :key="f" class="">
-                                                
-                                                <td> {{ item.item_name }}</td>
-                                                <td>
-                                                    {{ item .item_description }}
-                                                    <br>
-                                                    {{ item.composition }}, {{ item.construction }}
-                                                </td>
-                                                <td> {{ item.supplier_name }} </td>
-                                                <td> {{ item.article_name }}</td>
-                                                <td> {{ item.unit_consumption }}</td>
-                                                <td> {{ item.uom }}</td>
-                                                <td> {{ item.precost_unit_price }}</td>
-                                                <td> {{ item.garments_qty }}</td>
-                                                <td> {{ item.precost_req_qty }}</td>
-                                                <td> 
-                                                    <input type="number" step="any" :value="item.booking_qty" class="form-control cursor-pointer" @click="selectedBom(item,f)" readonly>
-                                                </td>
-                                                <td> {{ item.total_value }}</td>
-                                                
-                                            </tr>
-                                            <tr v-if="getdata.length === 0" >
-                                                <td colspan="13"> <h4 class="text-center"> No item found! </h4></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>  
-                                <div class="panel panel-info border-panel pt-2 mt-2">
-                                    <div class="panel-body">
-                                        <div class='row'>
-                                            <div class='col-xs-12 col-sm-8 pr0'>
-                                                <div class="form-group has-float-label mb-0">
-                                                    <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
-                                                    <label for="remarks">Remarks</label>
-                                                </div>
-                                            </div> 
-                                            <div class='col-xs-12 col-sm-4 pr0'>
-                                                
-                                                <div class="submit-invoice invoice-save-btn pull-right">
-                                                    <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button> 
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div> 
-                            </div>
-                        </div>
+                        <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :ship_mode="attributes.ship_mode" :fields="fields" :currencies="currencies" :suppliers="attributes.supplier"></bookingDetails>
                     </div>
-                    
                 </div>
             </div>
         </div>
+
     </div>
 </template>
 <script>
@@ -345,10 +238,12 @@ export default {
                 pi_no: '',
                 ship_mode: '2',
                 pi_date: '',
+                shipment_date: '',
                 pi_category: 'Foreign',
                 remarks: '',
                 description: '',
                 booking_category: 'Assort',
+                currency:'1'
             },
             inputs: {
                 total_booking_qty: 0,
@@ -369,8 +264,8 @@ export default {
             editIndex:'',
             bookingGreigeFlag: false,
             bookingCatFlag: false,
-            attachments:''
-
+            attachments:'',
+            currencies:[]
         }
     },
 
@@ -393,6 +288,21 @@ export default {
                             this.searchValue.toLowerCase().trim()
                         ) || 
                         item.order_code
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) || 
+                        item.article_name
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) || 
+                        item.season_name
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) || 
+                        item.stl_no
                         ?.toLowerCase()
                         .includes(
                             this.searchValue.toLowerCase().trim()
@@ -469,26 +379,30 @@ export default {
                     }else{
                         this.bookingGreigeFlag = false;
                     }
-                    console.log(response.data)
+                    // console.log(response.data)
                     if(response.data.type === 'success'){
                         this.getdata = response.data.value;
                         if(this.fields.booking_category == 'Greige'){
                             this.summary = response.data.summary;
                         }else{
                             this.summary = response.data.summary.item;
-                            if(response.data.summary.item.item_name === 'Thread')
-                            {
+                            this.fields.pi_date = this.attributes.date;
+                            this.fields.shipment_date = this.attributes.date;
+                            if(response.data.summary.item.item_name === 'Thread'){
+                                this.dataLoading = false;
                                 this.editIndex = response.data.summary.item_key;
                                 this.fields.description = response.data.summary.item_description;
                                 this.shades = response.data.shades;
                                 this.singleBom = response.data.summary.item;
-                            }
-                            if(response.data.summary.item.item_name === 'Zipper')
-                            {
+                            }else if(response.data.summary.item.item_name === 'Zipper'){
+                                this.dataLoading = false;
                                 this.editIndex = response.data.summary.item_key;
                                 this.fields.description = response.data.summary.item_description;
                                 this.tapes = response.data.tapes;
                                 this.singleBom = response.data.summary.item;
+                                this.zipperOnLoadComponentCalcultation();
+                            }else{
+                                this.dataLoading = true;
                             }
                             
                         }
@@ -519,20 +433,6 @@ export default {
         selectedBom(item,index){//Arman
             this.singleBom = item;
             this.editIndex = index;//Arman
-            // if(this.singleBom.item_name === 'Zipper')
-            // {
-            //     Object.values(this.singleBom.orderDetails).forEach((orderDetails,key) => {
-                    
-            //         Object.values(orderDetails.orderBom).forEach((order,index) => {
-            //             let total_booking_qty = 0;
-            //             Object.values(order.poSize).forEach((data) => {
-            //                 total_booking_qty += data.booking_qty;
-            //             });
-            //             orderDetails[key].orderBom[index].total_booking_qty = total_booking_qty;
-            //         });
-                    
-            //     });
-            // }
             $("#bomModal").modal('show');
         },
         changePrice(category, key){
@@ -567,7 +467,7 @@ export default {
                 console.log(response.data)
                 $.notify(response.data.message, response.data.type);
                 if(response.data.type === 'success'){
-                    window.location.href = response.data.url;
+                     window.location.href = this.url+'/merch/proforma_invoice';
                 }
             })
             .catch(error => {
@@ -579,22 +479,26 @@ export default {
         submitFormData(data)
         {
             $('.app-loader').show();
+            const config = { headers: { "Content-Type": "multipart/form-data" } };
             this.getdata[this.editIndex] = data;
             this.fields.data = this.getdata;
-            this.fields.shipment_date = data.shipment_date;
+            // this.fields.shipment_date = data.shipment_date;
             this.fields.pi_no = data.pi_no;
             this.fields.ship_mode = data.ship_mode;
             this.fields.pi_date = data.pi_date;
             this.fields.pi_category = data.pi_category;
             this.fields.remarks = data.remarks;
             this.fields.description = data.description;
-            axios.post('/merch/manual-pi-booking', this.fields)
+            let formData = new FormData();
+            formData.append("files", data.file);
+            formData.append("inputs", JSON.stringify(this.fields));
+            axios.post('/merch/manual-pi-booking', formData, config)
             .then(response => {
                 $('.app-loader').hide();
                 console.log(response.data)
                 $.notify(response.data.message, response.data.type);
                 if(response.data.type === 'success'){
-                    window.location.href = response.data.url;
+                     window.location.href = this.url+'/merch/proforma_invoice';
                 }
             })
             .catch(error => {
@@ -622,27 +526,106 @@ export default {
 
 
         changeSupplier(){
-            let supItem = this.attributes.supplier_items[this.fields.supplier_id];
-            if(supItem !== undefined && supItem.includes('1')){
-                this.bookingCatFlag = true;
-            }else{
+
                 this.bookingCatFlag = false;
-            }
+            
         },
         fileChange(e){
-                this.attachments = e.target.files[0];
-                // let selectFiles = e.target.files;
-                // if(!selectFiles.length){
-                //     return false;
-                // }
-                // for (let i = 0; i < selectFiles.length; i++) {
-                //     this.attachments.push(selectFiles[i]);
-                // }
+            this.attachments = e.target.files[0];
 
-            }
+        },
+        zipperOnLoadComponentCalcultation()
+        {
+            let total_booking_consumption = 0;
+            let total_booking_price = 0;
+            let total_order_price = this.singleBom.orderDetails[0].orderBom.total_price;
+            let total_item = 0;
+            let total_consumption_item = 0;
+            let total_booking_qty = 0;
+            let total_booking_max_qty = 0;
+
+            Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                
+                Object.values(po.poSize).forEach((size) => {
+                    if(size.size_length){
+                        if(parseFloat(size.unit_consumption) > 0){
+                            
+                            total_booking_consumption += parseFloat(size.unit_consumption);
+                            total_consumption_item++;
+                            if(parseFloat(size.booking_price) > 0)
+                            {
+                                total_booking_price += parseFloat(size.unit_consumption) * parseFloat(size.booking_price);
+                                total_item++;
+                            }else{
+                                total_booking_price += 0;
+                            }
+                        }else{
+                            total_booking_consumption += 0;
+                        }
+                    }
+                });
+                let result = [];
+                po.poSize.reduce(function(res, value) {
+                    if(value.size_length){
+                        if (!res[value.size_length]) {
+                            res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty, max_qty: value.booking_max_qty };
+                            result.push(res[value.size_length]);
+                        }else{
+                            res[value.size_length].qty += value.booking_qty;
+                            res[value.size_length].max_qty += value.booking_max_qty;
+                        }
+                    }
+                    return res;
+                }, {});
+
+                let color_booking_qty = 0;
+                let color_booking_max_qty = 0;
+                Object.values(result).forEach((size_length) => {
+                    if(size_length.qty <= 50)
+                    {
+                        size_length.qty += 3;
+                    }else if(size_length.qty > 50 && size_length.qty <= 100)
+                    {
+                        size_length.qty += 5;
+                    }else{
+                        size_length.qty += 0;
+                    }
+                    if(size_length.max_qty <= 50)
+                    {
+                        size_length.max_qty += 3;
+                    }else if(size_length.max_qty > 50 && size_length.max_qty <= 100)
+                    {
+                        size_length.max_qty += 5;
+                    }else{
+                        size_length.max_qty += 0;
+                    }
+                    color_booking_qty +=  size_length.qty;
+                    color_booking_max_qty +=  size_length.max_qty;
+                });
+                po.booking_qty = color_booking_qty;
+                po.booking_max_qty = color_booking_max_qty;
+
+                total_booking_qty += color_booking_qty;
+                total_booking_max_qty += color_booking_max_qty;
+            });
+
+            const total_bk_price = total_item > 0 ? total_booking_price/total_item : 0;
+            const total_bk_consumption = total_consumption_item > 0 ? total_booking_consumption/total_consumption_item : 0;
+            
+            this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(4);
+            this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
+            this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
+            this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+            this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_bk_price)).toFixed(4);
+            this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_bk_price)).toFixed(4);
+            this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
+
+        },
     },
     mounted(){
         this.fields.pi_date = this.attributes.date;
+        this.fields.shipment_date = this.attributes.date;
+        this.currencies = this.attributes.currencies;
     }
 }
 </script>

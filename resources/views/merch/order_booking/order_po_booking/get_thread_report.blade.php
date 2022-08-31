@@ -1,0 +1,84 @@
+<div class="row fs-10 print-thread">
+    <div class="col-sm-12">
+        <table class="table table-bordered" style="width: 100%;">
+            <tr class="text-center">
+                <th width="5">SL</th>
+                <th width="10">Order No</th>
+                <th width="100">Style</th>
+                <th width="10">Season</th>
+                <th width="10">Item</th>
+                <th width="10">Description</th>
+                <th width="10">Construction</th>
+                <th width="10">UOM</th>
+                <th width="5">Color</th>
+                <th width="5">Shade</th>
+                <th width="10">Thread Brand</th>
+                <th width="10">Tex</th>
+                <th width="10">Consumption</th>
+                {{-- <th width="10">Price</th> --}}
+                <th width="10">Booking qty<br> (in Cone)</th>
+                <th width="10">Garment qty</th>
+                <th width="10">Trade Term</th>
+            </tr>
+            @php $i =1;   @endphp
+            @foreach ($bookingDetails as $booking )
+                @if(count($getDetails) > 0)
+                    @foreach ($getDetails as $colorWise)
+                        @foreach($colorWise->colors as $colors)
+                            @foreach ($colors->shades as $details)
+                            <tr class="text-center">
+                                <td>{{ $i++ }}</td>
+                                <td>{{ $booking->order_code??'' }}</td>
+                                <td>{{ $booking->stl_no??'' }}</td>
+                                <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
+                                <td>{{ $booking->item_name??''}}</td>
+                                <td>{{ $details->description??'' }}</td>
+                                <td>{{ $booking->construction??'' }}</td>
+                                <td>{{ $booking->uom??'' }}</td>
+                                @if ($loop->parent->index == 0 && $loop->index == 0)
+                                <td rowspan="{{$colorWise->colorRowSpan}}">
+                                    @if ($buyer_id == 68)
+                                        {{$details->pc_nine}} <br>
+                                        @if ($color[$details->pcnine_color_id]->clr_addt_name != '')
+                                        {{$color[$details->pcnine_color_id]->clr_addt_name??''}}
+                                        @else
+                                        {{ $color[$details->pcnine_color_id]->clr_name??'' }}
+                                        @endif 
+                                    @else
+                                        @if ($color[$details->crl_id]->clr_addt_name != '')
+                                        {{$color[$details->crl_id]->clr_addt_name??''}}
+                                        @else
+                                        {{ $color[$details->crl_id]->clr_name??'' }}
+                                        @endif 
+                                    @endif
+                                </td> 
+                                @endif
+                                @if ($loop->index == 0)
+                                <td rowspan="{{$colors->shadeRowSpan}}">{{ $getShade[$details->shade_id]->shade_name??'' }}</td>
+                                @endif
+                                <td>{{ $details->brand??'' }}</td>
+                                <td>{{ $getTex[$details->tex_id]->tex_name??'' }}</td>
+                                <td>{{ $details->unit_consumption??0 }}</td>
+                                {{-- <td>{{ $details->price??0 }}</td>                   --}}
+                                <td>{{ $details->qty??0 }}</td>                                            
+                                <td>{{ $details->garment_qty??0 }}</td>                                            
+                                <td>{{ $booking->bom_term??'' }}</td>
+                            </tr>
+                            @endforeach
+                        @endforeach 
+                    @endforeach
+                      
+                @endif
+            @endforeach
+
+            <tr class="font-bold text-center">
+                <td colspan="13" class="text-right">Total</td>
+                <td>{{ $totalBooking }}</td>
+                <td></td>
+                <td></td>
+                
+            </tr>
+
+        </table>
+    </div>
+</div>

@@ -948,4 +948,24 @@ class ChalanController extends Controller
         }
     }
 
+    public function sgLetter($id)
+    {
+
+        $data['status']=false;
+        $import_master = DB::table('mbmcomm.import_master as a')
+        ->join('cm_pi_details as b','a.id','b.pi_id')
+        ->select([
+            'a.*',
+        ])
+        ->where('id',$id)
+        ->first();
+        if($import_master)
+        {
+            $data['status'] = true;
+            $data['data'] = $import_master;
+        }
+        return response()->json($data);
+        
+    }
+
 }

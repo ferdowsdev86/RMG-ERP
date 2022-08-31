@@ -14,6 +14,7 @@ class StyleRepository
 {
     public function store($value)
     {
+        // dd($value);
         return Style::create($value)->stl_id;
     }
 
@@ -44,7 +45,24 @@ class StyleRepository
 
     public function stlOprCostStore($oprCost)
     {
-        OperationCost::insertOrIgnore($oprCost);
+        
+        for($i = 0; $i < sizeof($oprCost); $i++){
+            if($oprCost[$i]['opr_type'] == 1){    
+                //store without activity log                         
+                DB::table('mr_style_operation_n_cost')->insert([
+                    'mr_style_stl_id' => $oprCost[$i]['mr_style_stl_id'],
+                    'mr_operation_opr_id' => $oprCost[$i]['mr_operation_opr_id'],
+                    'opr_type' => $oprCost[$i]['opr_type']
+                ]);
+            }else{
+                //store with activity log 
+               OperationCost::create([
+                    'mr_style_stl_id' => $oprCost[$i]['mr_style_stl_id'],
+                    'mr_operation_opr_id' => $oprCost[$i]['mr_operation_opr_id'],
+                    'opr_type' => $oprCost[$i]['opr_type']
+                ]);
+            }
+        }
     }
 
     public function stlOprSmvStore($oprSmv)
@@ -75,6 +93,15 @@ class StyleRepository
     public function stlImageStore($stlImg)
     {
         DB::table('mr_style_image')->insertOrIgnore($stlImg);
+    }
+    public function stlTechPackStore($stlTechpack)
+    {
+        DB::table('mr_file')->insertOrIgnore($stlTechpack);
+        DB::table('mr_style')
+        ->where('stl_id',$stlTechpack[0]['subject_id'])
+        ->update([
+            'techpack' => $stlTechpack[0]['file']
+        ]);
     }
 
     public function getStyle($stlId, $fields=null)
@@ -112,6 +139,11 @@ class StyleRepository
         }
 
         // DB::table('mr_stl_bom_n_costing')->insertOrIgnore($bomNcost);
+    }
+
+    public function singleBomNcostStore($bomNcost)
+    {
+        DB::table('mr_stl_bom_n_costing')->insert($bomNcost);
     }
 
     public function oprNCostStore($oprNcost)

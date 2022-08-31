@@ -16,7 +16,7 @@
                 </ul><!-- /.breadcrumb -->
             </div>
             @include('inc/message')
-            {{-- <packing-entry :data="{{ json_encode($data) }}"/> --}}
+            <challan-list :data="{{ json_encode($data) }}"/>
         </div>
     </div><!--main-content-->
 @endsection

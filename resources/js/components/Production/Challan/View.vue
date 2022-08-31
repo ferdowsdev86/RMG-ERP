@@ -413,8 +413,6 @@ export default {
                 }
             );
         }
-        console.log(this.resultData.master_data.challan_type == 1);
-        console.log(this.resultData.master_data.challan_type == 0);
     },
     computed: {},
     methods: {

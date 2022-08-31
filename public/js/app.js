@@ -36931,8 +36931,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
     this.resultData = this.data;
     this.challan_id = this.resultData.challan_id;
-    var master_data = this.resultData.master_data; // console.log(this.resultData);
-
+    var master_data = this.resultData.master_data;
     this.inputField.unit = (_master_data$hr_unit_ = master_data.hr_unit_short_name) !== null && _master_data$hr_unit_ !== void 0 ? _master_data$hr_unit_ : null;
     this.inputField.buyer = (_master_data$b_name = master_data.b_name) !== null && _master_data$b_name !== void 0 ? _master_data$b_name : null;
     this.inputField.challan_no = (_master_data$challan_ = master_data.challan_no) !== null && _master_data$challan_ !== void 0 ? _master_data$challan_ : null;
@@ -37323,9 +37322,6 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         }
       });
     }
-
-    console.log(this.resultData.master_data.challan_type == 1);
-    console.log(this.resultData.master_data.challan_type == 0);
   },
   computed: {},
   methods: {

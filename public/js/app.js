@@ -58058,6 +58058,46 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BookingDetails",
   data: function data() {
@@ -58066,10 +58106,12 @@ __webpack_require__.r(__webpack_exports__);
       booking_supplier_id: '',
       comsumptionFlag: true,
       priceFlag: true,
-      qtyFlag: true
+      qtyFlag: true,
+      pi_categories: ['Foreign', 'Local'],
+      attachments: ''
     };
   },
-  props: ['getdata', 'summary', 'fields', 'suppliers'],
+  props: ['getdata', 'summary', 'fields', 'suppliers', 'ship_mode', 'currencies'],
   created: function created() {
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
@@ -58082,6 +58124,9 @@ __webpack_require__.r(__webpack_exports__);
     this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
   },
   methods: {
+    fileChange: function fileChange(e) {
+      this.attachments = e.target.files[0];
+    },
     changeConsumption: function changeConsumption(key, items, req, itemSum) {
       // console.log(key, items)
       var item = items[key];
@@ -58250,9 +58295,13 @@ __webpack_require__.r(__webpack_exports__);
             }
           };
           this.fields.data = this.getdata;
-          formData.append("files", this.attachments);
+          var formData = new FormData();
+          formData.append("files", this.attachments); // _.each(this.fields, (value, key) => {
+          //     formData.append(key, value)
+          // })
+
           formData.append("inputs", JSON.stringify(this.fields));
-          axios.post(this.url + '/merch/common-pi-booking', this.fields).then(function (response) {
+          axios.post(this.url + '/merch/common-pi-booking', formData, config).then(function (response) {
             $('.app-loader').hide(); // console.log(response.data)
 
             $.notify(response.data.message, response.data.type);
@@ -59247,9 +59296,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
 
 
 
@@ -59511,8 +59557,8 @@ __webpack_require__.r(__webpack_exports__);
         }
       };
       this.getdata[this.editIndex] = data;
-      this.fields.data = this.getdata;
-      this.fields.shipment_date = data.shipment_date;
+      this.fields.data = this.getdata; // this.fields.shipment_date = data.shipment_date;
+
       this.fields.pi_no = data.pi_no;
       this.fields.ship_mode = data.ship_mode;
       this.fields.pi_date = data.pi_date;
@@ -59552,13 +59598,7 @@ __webpack_require__.r(__webpack_exports__);
       console.log('hi');
     },
     changeSupplier: function changeSupplier() {
-      var supItem = this.attributes.supplier_items[this.fields.supplier_id];
-
-      if (supItem !== undefined && supItem.includes('1')) {
-        this.bookingCatFlag = true;
-      } else {
-        this.bookingCatFlag = false;
-      }
+      this.bookingCatFlag = false;
     },
     fileChange: function fileChange(e) {
       this.attachments = e.target.files[0];
@@ -60451,8 +60491,8 @@ __webpack_require__.r(__webpack_exports__);
           $.notify('Please select ship mode!', 'error');
         } else {
           this.singleBom.pi_no = this.fields.pi_no;
-          this.singleBom.pi_date = this.fields.pi_date;
-          this.singleBom.shipment_date = this.fields.shipment_date;
+          this.singleBom.pi_date = this.fields.pi_date; // this.singleBom.shipment_date = this.fields.shipment_date;
+
           this.singleBom.pi_category = this.fields.pi_category;
           this.singleBom.ship_mode = this.fields.ship_mode;
           this.singleBom.remarks = this.fields.remarks;
@@ -295748,161 +295788,12 @@ var render = function () {
                   _c("div", { staticClass: "panel border-1" }, [
                     _c("div", { staticClass: "panel-body fixed_making pb-0" }, [
                       _c("div", { staticClass: "row" }, [
-                        _c("div", { staticClass: "col-sm-9" }, [
-                          _c("div", { staticClass: "row" }, [
-                            _c(
-                              "div",
-                              { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                              [
-                                _c(
-                                  "div",
-                                  { staticClass: "form-group has-float-label" },
-                                  [
-                                    _c("input", {
-                                      staticClass: "form-control",
-                                      attrs: {
-                                        type: "text",
-                                        id: "order-no",
-                                        placeholder: "Order No",
-                                        autocomplete: "off",
-                                        readonly: "",
-                                      },
-                                      domProps: { value: details.order_code },
-                                    }),
-                                    _vm._v(" "),
-                                    _c(
-                                      "label",
-                                      { attrs: { for: "order-no" } },
-                                      [_vm._v("Order No")]
-                                    ),
-                                  ]
-                                ),
-                              ]
-                            ),
-                            _vm._v(" "),
-                            _c(
-                              "div",
-                              { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                              [
-                                _c(
-                                  "div",
-                                  { staticClass: "form-group has-float-label" },
-                                  [
-                                    _c("input", {
-                                      staticClass: "form-control",
-                                      attrs: {
-                                        type: "text",
-                                        id: "item-name",
-                                        placeholder: "Item Name",
-                                        readonly: "",
-                                      },
-                                      domProps: { value: details.item_name },
-                                    }),
-                                    _vm._v(" "),
-                                    _c(
-                                      "label",
-                                      { attrs: { for: "item-name" } },
-                                      [_vm._v("Item Name")]
-                                    ),
-                                  ]
-                                ),
-                              ]
-                            ),
-                            _vm._v(" "),
-                            _c("div", { staticClass: "col-sm-4 pr-0" }, [
-                              _c(
-                                "div",
-                                { staticClass: "form-group has-float-label" },
-                                [
-                                  _c("input", {
-                                    staticClass: "form-control",
-                                    attrs: {
-                                      type: "text",
-                                      id: "article",
-                                      placeholder: "Article",
-                                      readonly: "",
-                                    },
-                                    domProps: { value: details.article_name },
-                                  }),
-                                  _vm._v(" "),
-                                  _c("label", { attrs: { for: "article" } }, [
-                                    _vm._v("Article "),
-                                  ]),
-                                ]
-                              ),
-                            ]),
-                            _vm._v(" "),
-                            _c(
-                              "div",
-                              { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                              [
-                                _c(
-                                  "div",
-                                  { staticClass: "form-group has-float-label" },
-                                  [
-                                    _c("input", {
-                                      staticClass: "form-control",
-                                      attrs: {
-                                        type: "text",
-                                        id: "uom",
-                                        placeholder: "UOM",
-                                        autocomplete: "off",
-                                        readonly: "",
-                                      },
-                                      domProps: { value: details.uom },
-                                    }),
-                                    _vm._v(" "),
-                                    _c("label", { attrs: { for: "uom" } }, [
-                                      _vm._v("UOM"),
-                                    ]),
-                                  ]
-                                ),
-                              ]
-                            ),
-                            _vm._v(" "),
-                            _c(
-                              "div",
-                              { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                              [
-                                details.mr_material_category_mcat_id === "1"
-                                  ? _c(
-                                      "div",
-                                      {
-                                        staticClass:
-                                          "form-group has-float-label",
-                                      },
-                                      [
-                                        _c("input", {
-                                          staticClass: "form-control",
-                                          attrs: {
-                                            type: "text",
-                                            id: "width",
-                                            placeholder: "Width",
-                                            autocomplete: "off",
-                                            readonly: "",
-                                          },
-                                          domProps: { value: details.size },
-                                        }),
-                                        _vm._v(" "),
-                                        _c(
-                                          "label",
-                                          { attrs: { for: "width" } },
-                                          [_vm._v("Width")]
-                                        ),
-                                      ]
-                                    )
-                                  : _vm._e(),
-                              ]
-                            ),
-                          ]),
-                        ]),
-                        _vm._v(" "),
                         _c("div", { staticClass: "col-xs-12 col-sm-2" }, [
                           _c(
                             "div",
                             {
                               staticClass:
-                                "form-group has-float-label has-required mb-0",
+                                "form-group has-float-label has-required",
                             },
                             [
                               _c("input", {
@@ -295910,18 +295801,19 @@ var render = function () {
                                   {
                                     name: "model",
                                     rawName: "v-model",
-                                    value: _vm.fields.shipment_date,
-                                    expression: "fields.shipment_date",
+                                    value: _vm.fields.pi_no,
+                                    expression: "fields.pi_no",
                                   },
                                 ],
                                 staticClass: "form-control",
                                 attrs: {
-                                  type: "date",
-                                  id: "piDate",
-                                  placeholder: " Ex-Mil Date",
+                                  type: "text",
+                                  id: "pi-no",
+                                  placeholder: "Enter PI Number...",
                                   required: "",
+                                  autocomplete: "off",
                                 },
-                                domProps: { value: _vm.fields.shipment_date },
+                                domProps: { value: _vm.fields.pi_no },
                                 on: {
                                   input: function ($event) {
                                     if ($event.target.composing) {
@@ -295929,7 +295821,53 @@ var render = function () {
                                     }
                                     _vm.$set(
                                       _vm.fields,
-                                      "shipment_date",
+                                      "pi_no",
+                                      $event.target.value
+                                    )
+                                  },
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "pi-no" } }, [
+                                _vm._v("PI No."),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-xs-12 col-sm-2" }, [
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label has-required",
+                            },
+                            [
+                              _c("input", {
+                                directives: [
+                                  {
+                                    name: "model",
+                                    rawName: "v-model",
+                                    value: _vm.fields.pi_date,
+                                    expression: "fields.pi_date",
+                                  },
+                                ],
+                                staticClass: "form-control",
+                                attrs: {
+                                  type: "date",
+                                  id: "piDate",
+                                  placeholder: "PI Date",
+                                  required: "",
+                                },
+                                domProps: { value: _vm.fields.pi_date },
+                                on: {
+                                  input: function ($event) {
+                                    if ($event.target.composing) {
+                                      return
+                                    }
+                                    _vm.$set(
+                                      _vm.fields,
+                                      "pi_date",
                                       $event.target.value
                                     )
                                   },
@@ -295937,10 +295875,284 @@ var render = function () {
                               }),
                               _vm._v(" "),
                               _c("label", { attrs: { for: "piDate" } }, [
-                                _vm._v(" Ex-Mil Date"),
+                                _vm._v("PI Date"),
                               ]),
                             ]
                           ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-sm-2" }, [
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label has-required",
+                            },
+                            [
+                              _c("v-select", {
+                                attrs: {
+                                  options: _vm.pi_categories,
+                                  placeholder: "Choose PI Category...",
+                                  id: "pi-category",
+                                },
+                                model: {
+                                  value: _vm.fields.pi_category,
+                                  callback: function ($$v) {
+                                    _vm.$set(_vm.fields, "pi_category", $$v)
+                                  },
+                                  expression: "fields.pi_category",
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "pi-category" } }, [
+                                _vm._v("PI Category "),
+                              ]),
+                            ],
+                            1
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-sm-2" }, [
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label has-required",
+                            },
+                            [
+                              _c("v-select", {
+                                attrs: {
+                                  options: _vm.currencies,
+                                  label: "currency_name",
+                                  reduce: function (currency) {
+                                    return currency.id
+                                  },
+                                  placeholder: "Choose Currency...",
+                                  id: "currency",
+                                },
+                                model: {
+                                  value: _vm.fields.currency,
+                                  callback: function ($$v) {
+                                    _vm.$set(_vm.fields, "currency", $$v)
+                                  },
+                                  expression: "fields.currency",
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "currency" } }, [
+                                _vm._v("Currency "),
+                              ]),
+                            ],
+                            1
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-sm-2" }, [
+                          _c(
+                            "div",
+                            {
+                              staticClass:
+                                "form-group has-float-label has-required",
+                            },
+                            [
+                              _c("v-select", {
+                                attrs: {
+                                  options: _vm.ship_mode,
+                                  label: "shipping_mode_name",
+                                  reduce: function (shipping_mode_name) {
+                                    return shipping_mode_name.id
+                                  },
+                                  placeholder: "Choose shipping mode...",
+                                  id: "ship-mode",
+                                },
+                                scopedSlots: _vm._u(
+                                  [
+                                    {
+                                      key: "option.id",
+                                      fn: function (option) {
+                                        return [
+                                          _c(
+                                            "div",
+                                            {
+                                              staticStyle: {
+                                                display: "flex",
+                                                "align-items": "baseline",
+                                              },
+                                            },
+                                            [
+                                              _c("p", [
+                                                _vm._v(
+                                                  _vm._s(
+                                                    option.shipping_mode_name
+                                                  )
+                                                ),
+                                              ]),
+                                            ]
+                                          ),
+                                        ]
+                                      },
+                                    },
+                                  ],
+                                  null,
+                                  true
+                                ),
+                                model: {
+                                  value: _vm.fields.ship_mode,
+                                  callback: function ($$v) {
+                                    _vm.$set(_vm.fields, "ship_mode", $$v)
+                                  },
+                                  expression: "fields.ship_mode",
+                                },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "ship-mode" } }, [
+                                _vm._v("Ship Mode "),
+                              ]),
+                            ],
+                            1
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-xs-12 col-sm-2" }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("input", {
+                                staticClass: "form-control",
+                                attrs: {
+                                  type: "file",
+                                  id: "pi-file",
+                                  placeholder: "PI file",
+                                },
+                                on: { change: _vm.fileChange },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "pi-file" } }, [
+                                _vm._v("PI Upload"),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-xs-12 col-sm-2 " }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("input", {
+                                staticClass: "form-control",
+                                attrs: {
+                                  type: "text",
+                                  id: "order-no",
+                                  placeholder: "Order No",
+                                  autocomplete: "off",
+                                  readonly: "",
+                                },
+                                domProps: { value: details.order_code },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "order-no" } }, [
+                                _vm._v("Order No"),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-xs-12 col-sm-2 " }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("input", {
+                                staticClass: "form-control",
+                                attrs: {
+                                  type: "text",
+                                  id: "item-name",
+                                  placeholder: "Item Name",
+                                  readonly: "",
+                                },
+                                domProps: { value: details.item_name },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "item-name" } }, [
+                                _vm._v("Item Name"),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-sm-4 " }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("input", {
+                                staticClass: "form-control",
+                                attrs: {
+                                  type: "text",
+                                  id: "article",
+                                  placeholder: "Article",
+                                  readonly: "",
+                                },
+                                domProps: { value: details.article_name },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "article" } }, [
+                                _vm._v("Article "),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-xs-12 col-sm-2 " }, [
+                          _c(
+                            "div",
+                            { staticClass: "form-group has-float-label" },
+                            [
+                              _c("input", {
+                                staticClass: "form-control",
+                                attrs: {
+                                  type: "text",
+                                  id: "uom",
+                                  placeholder: "UOM",
+                                  autocomplete: "off",
+                                  readonly: "",
+                                },
+                                domProps: { value: details.uom },
+                              }),
+                              _vm._v(" "),
+                              _c("label", { attrs: { for: "uom" } }, [
+                                _vm._v("UOM"),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "col-xs-12 col-sm-2 " }, [
+                          details.mr_material_category_mcat_id === "1"
+                            ? _c(
+                                "div",
+                                { staticClass: "form-group has-float-label" },
+                                [
+                                  _c("input", {
+                                    staticClass: "form-control",
+                                    attrs: {
+                                      type: "text",
+                                      id: "width",
+                                      placeholder: "Width",
+                                      autocomplete: "off",
+                                      readonly: "",
+                                    },
+                                    domProps: { value: details.size },
+                                  }),
+                                  _vm._v(" "),
+                                  _c("label", { attrs: { for: "width" } }, [
+                                    _vm._v("Width"),
+                                  ]),
+                                ]
+                              )
+                            : _vm._e(),
                         ]),
                       ]),
                       _vm._v(" "),
@@ -297646,7 +297858,7 @@ var render = function () {
                             },
                           ],
                           staticClass: "form-control",
-                          attrs: { id: "description", rows: "3" },
+                          attrs: { id: "description", rows: "2" },
                           domProps: { value: _vm.summary.item_description },
                           on: {
                             input: function ($event) {
@@ -299762,45 +299974,12 @@ var render = function () {
                   }),
                   _vm._v(" "),
                   _c("label", { attrs: { for: "supplier" } }, [
-                    _vm._v("Costing Supplier "),
+                    _vm._v("Supplier "),
                   ]),
                 ],
                 1
               ),
             ]),
-            _vm._v(" "),
-            _vm.bookingCatFlag
-              ? _c("div", { staticClass: "col-sm-2 pr-0" }, [
-                  _c(
-                    "div",
-                    {
-                      staticClass:
-                        "form-group has-float-label has-required mb-0",
-                    },
-                    [
-                      _c("v-select", {
-                        attrs: {
-                          options: _vm.getBookingCategory,
-                          placeholder: "Choose Booking category...",
-                          id: "booking-category",
-                        },
-                        model: {
-                          value: _vm.fields.booking_category,
-                          callback: function ($$v) {
-                            _vm.$set(_vm.fields, "booking_category", $$v)
-                          },
-                          expression: "fields.booking_category",
-                        },
-                      }),
-                      _vm._v(" "),
-                      _c("label", { attrs: { for: "booking-category" } }, [
-                        _vm._v("Booking Category "),
-                      ]),
-                    ],
-                    1
-                  ),
-                ])
-              : _vm._e(),
             _vm._v(" "),
             _c("div", { staticClass: "col-sm-2" }, [
               _c(
@@ -300356,111 +300535,87 @@ var render = function () {
       ]
     ),
     _vm._v(" "),
-    _vm.bookingGreigeFlag
-      ? _c(
+    _c("div", [
+      _c("div", { staticClass: "load-costing" }, [
+        _c(
           "div",
+          { staticClass: "page-content content-show table-section-content" },
           [
-            _c("bookingGreige", {
-              attrs: {
-                getdata: _vm.getdata,
-                summary: _vm.summary,
-                fields: _vm.fields,
-              },
-            }),
-          ],
-          1
-        )
-      : _c("div", [
-          _c("div", { staticClass: "load-costing" }, [
-            _c(
-              "div",
-              {
-                staticClass: "page-content content-show table-section-content",
-              },
-              [
-                _vm.singleBom.item_name === "Thread"
-                  ? _c("div", [
-                      _c(
-                        "div",
-                        { staticClass: "panel panel-info border-panel" },
-                        [
-                          _c("div", { staticClass: "panel-heading" }, [
-                            _vm._v("Order Booking For"),
-                          ]),
-                          _vm._v(" "),
-                          _c(
-                            "div",
-                            { staticClass: "panel-body" },
-                            [
-                              _c("ThreadComponent", {
-                                attrs: {
-                                  singleBom: _vm.singleBom,
-                                  shades: _vm.shades,
-                                  threadBrands: _vm.getThreadBrand,
-                                  ship_mode: _vm.attributes.ship_mode,
-                                  fields: _vm.fields,
-                                  currencies: _vm.currencies,
-                                },
-                                on: { submitForm: _vm.submitFormData },
-                              }),
-                            ],
-                            1
-                          ),
-                        ]
-                      ),
-                    ])
-                  : _vm.singleBom.item_name === "Zipper"
-                  ? _c("div", [
-                      _c(
-                        "div",
-                        { staticClass: "panel panel-info border-panel" },
-                        [
-                          _c("div", { staticClass: "panel-heading" }, [
-                            _vm._v("Order Booking For"),
-                          ]),
-                          _vm._v(" "),
-                          _c(
-                            "div",
-                            { staticClass: "panel-body" },
-                            [
-                              _c("ZipperComponent", {
-                                attrs: {
-                                  singleBom: _vm.singleBom,
-                                  tapes: _vm.tapes,
-                                  ship_mode: _vm.attributes.ship_mode,
-                                  fields: _vm.fields,
-                                  currencies: _vm.currencies,
-                                },
-                                on: { submitForm: _vm.submitFormData },
-                              }),
-                            ],
-                            1
-                          ),
-                        ]
-                      ),
-                    ])
-                  : _c(
+            _vm.singleBom.item_name === "Thread"
+              ? _c("div", [
+                  _c("div", { staticClass: "panel panel-info border-panel" }, [
+                    _c("div", { staticClass: "panel-heading" }, [
+                      _vm._v("Order Booking For"),
+                    ]),
+                    _vm._v(" "),
+                    _c(
                       "div",
+                      { staticClass: "panel-body" },
                       [
-                        _vm.dataLoading
-                          ? _c("bookingDetails", {
-                              attrs: {
-                                getdata: _vm.getdata,
-                                summary: _vm.summary,
-                                ship_mode: _vm.attributes.ship_mode,
-                                fields: _vm.fields,
-                                currencies: _vm.currencies,
-                                suppliers: _vm.attributes.supplier,
-                              },
-                            })
-                          : _vm._e(),
+                        _c("ThreadComponent", {
+                          attrs: {
+                            singleBom: _vm.singleBom,
+                            shades: _vm.shades,
+                            threadBrands: _vm.getThreadBrand,
+                            ship_mode: _vm.attributes.ship_mode,
+                            fields: _vm.fields,
+                            currencies: _vm.currencies,
+                          },
+                          on: { submitForm: _vm.submitFormData },
+                        }),
                       ],
                       1
                     ),
-              ]
-            ),
-          ]),
-        ]),
+                  ]),
+                ])
+              : _vm.singleBom.item_name === "Zipper"
+              ? _c("div", [
+                  _c("div", { staticClass: "panel panel-info border-panel" }, [
+                    _c("div", { staticClass: "panel-heading" }, [
+                      _vm._v("Order Booking For"),
+                    ]),
+                    _vm._v(" "),
+                    _c(
+                      "div",
+                      { staticClass: "panel-body" },
+                      [
+                        _c("ZipperComponent", {
+                          attrs: {
+                            singleBom: _vm.singleBom,
+                            tapes: _vm.tapes,
+                            ship_mode: _vm.attributes.ship_mode,
+                            fields: _vm.fields,
+                            currencies: _vm.currencies,
+                          },
+                          on: { submitForm: _vm.submitFormData },
+                        }),
+                      ],
+                      1
+                    ),
+                  ]),
+                ])
+              : _c(
+                  "div",
+                  [
+                    _vm.dataLoading
+                      ? _c("bookingDetails", {
+                          attrs: {
+                            getdata: _vm.getdata,
+                            summary: _vm.summary,
+                            ship_mode: _vm.attributes.ship_mode,
+                            fields: _vm.fields,
+                            currencies: _vm.currencies,
+                            suppliers: _vm.attributes.supplier,
+                          },
+                        })
+                      : _vm._e(),
+                  ],
+                  1
+                ),
+          ]
+        ),
+      ]),
+    ]),
   ])
 }
 var staticRenderFns = [
@@ -302085,45 +302240,6 @@ var render = function () {
           _vm._v(" "),
           _c("label", { attrs: { for: "pi-file" } }, [_vm._v("PI Upload")]),
         ]),
-      ]),
-      _vm._v(" "),
-      _c("div", { staticClass: "col-xs-12 col-sm-2" }, [
-        _c(
-          "div",
-          { staticClass: "form-group has-float-label has-required mb-0" },
-          [
-            _c("input", {
-              directives: [
-                {
-                  name: "model",
-                  rawName: "v-model",
-                  value: _vm.fields.shipment_date,
-                  expression: "fields.shipment_date",
-                },
-              ],
-              staticClass: "form-control",
-              attrs: {
-                type: "date",
-                id: "piDate",
-                placeholder: "PI Date",
-                required: "",
-              },
-              domProps: { value: _vm.fields.shipment_date },
-              on: {
-                input: function ($event) {
-                  if ($event.target.composing) {
-                    return
-                  }
-                  _vm.$set(_vm.fields, "shipment_date", $event.target.value)
-                },
-              },
-            }),
-            _vm._v(" "),
-            _c("label", { attrs: { for: "piDate" } }, [
-              _vm._v("Shipment Date"),
-            ]),
-          ]
-        ),
       ]),
       _vm._v(" "),
       _c("div", { staticClass: "col-sm-2" }, [

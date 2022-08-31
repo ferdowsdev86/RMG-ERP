@@ -80,7 +80,7 @@
                         <td>{{ $booking->greige_size??'' }}</td>
                         <td>{{ $color[$booking->mr_material_color_id]->clr_name??'' }}</td>
                         <td>{{ $booking->booking_qty??'' }}</td>
-                        <td>{{ $booking->greige_garment_qty??0 }}</td>
+                        <td>{{ $booking->mr_booking_garment_qty??0 }}</td>
                         <td>{{ $booking->bom_term??'' }}</td>
                     </tr>
                 @endif

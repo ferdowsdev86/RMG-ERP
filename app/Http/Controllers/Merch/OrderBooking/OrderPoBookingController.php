@@ -2171,6 +2171,7 @@ class OrderPoBookingController extends Controller
     public function bookingReport($booking_id)
     {
 
+        
         $data = $this->bookingReportData($booking_id);
         
         $booking_info = $data['booking_info'];          
@@ -2435,6 +2436,11 @@ class OrderPoBookingController extends Controller
         $styleWash = implode(',', $styleWash);
 
         $supplier_id = $bookingMaster[0]->booking_supplier_id;
+        if(!empty($bookingMaster[0]->booking_supplier_id)){
+            $supplier_id = $bookingMaster[0]->booking_supplier_id;
+        }else{
+            $supplier_id = $bookingMaster[0]->mr_supplier_sup_id;
+        }
         $delivery_date = $bookingDetails[0]->delivery_date ?? '';
         $supplier_data = Supplier::findOrFail($supplier_id);
         $supplier_bank = DB::table('supplier_bank_accounts as sb')

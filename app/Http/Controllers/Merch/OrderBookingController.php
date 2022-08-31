@@ -256,9 +256,10 @@ class OrderBookingController extends Controller
                                 
                             }
                         }
-                        
-                        $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
-                        DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
+                        if(isset($bookItemdetails['orderPo'])){
+                            $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
+                            DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
+                        }
                     }
                     
                 }
@@ -631,6 +632,7 @@ class OrderBookingController extends Controller
                 'mr_buyer_b_id' => $request->buyer_id,
                 'unit_id' => $request->unit_id,
                 'mr_supplier_sup_id' => $request->supplier_id,
+                'booking_supplier_id' => $request->booking_supplier_id??$request->supplier_id,
                 'delivery_date' => $request->shipment_date,
                 'mr_team_id' => null,
                 'remarks' => $request->remarks,
@@ -798,8 +800,11 @@ class OrderBookingController extends Controller
                             }
                         }
                     }
-                    $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
-                    DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
+                    if(isset($bookItemdetails['orderPo'])){
+                        $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
+                        DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
+                    }
+                    
                     
                 }
             }

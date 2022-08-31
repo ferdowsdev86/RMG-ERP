@@ -53,16 +53,24 @@
                             </div>
                         </div>
 
-                        <div class='col-sm-2 pr-0' v-if="bookingCatFlag">
+                        <div class='col-sm-105 pr-0' v-if="bookingCatFlag">
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.booking_category" :options="getBookingCategory" placeholder="Choose Booking category..." id="booking-category">
+                                <v-select v-model="fields.booking_category" :options="getBookingCategory" placeholder="Choose Booking category..." id="booking-category" @input="changeBookingCategory">
                                     
                                 </v-select>
-                                <label for="booking-category">Booking Category </label>
+                                <label for="booking-category">Category </label>
                             </div>
                         </div>
-                        <div class="col-sm-2">
-                            <button type="button" class="btn btn-outline-success btn-md" @click="bookingFilter()"><i class="fa fa-search"></i> Search</button>
+                        <div class='col-sm-105 pr-0' v-if="bookingPoFlag">
+                            <div class="form-group has-float-label has-required mb-0 capitalize">
+                                <v-select v-model="fields.po_status" :options="getBookingPo" placeholder="Choose PO Exists..." id="booking-category">
+                                    
+                                </v-select>
+                                <label for="po-status">PO Exists </label>
+                            </div>
+                        </div>
+                        <div class="col-sm-1">
+                            <button type="button" class="btn btn-outline-success btn-md" @click="bookingFilter()"><i class="fa fa-search"></i> </button>
                         </div>
                     </div>
                 </div>
@@ -649,6 +657,7 @@
                     remarks: '',
                     description: '',
                     booking_category: 'Assort',
+                    po_status: 'yes',
                 },
                 inputs: {
                     total_booking_qty: 0,
@@ -657,6 +666,7 @@
                 getdata:[],
                 getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
                 getBookingCategory: ['Greige', 'Assort'],
+                getBookingPo: ['yes', 'no'],
                 singleBom:{},
                 summary:{},
                 chooseItem: {},
@@ -668,6 +678,7 @@
                 editIndex:'',
 
                 bookingGreigeFlag: false,
+                bookingPoFlag: true,
                 bookingCatFlag: false
 
             }
@@ -787,23 +798,25 @@
                         }else{
                             this.bookingGreigeFlag = false;
                         }
+
                         // console.log(response.data)
                         if(response.data.type === 'success'){
-                            
+                            this.dataLoading = false;
                             this.getdata = response.data.value;
+                            this.singleBom = {};
+                            this.editIndex = '';
+                            this.fields.description = '';
                             if(this.fields.booking_category == 'Greige'){
                                 this.summary = response.data.summary;
                             }else{
                                 this.summary = response.data.summary.item;
                                 this.fields.shipment_date = this.attributes.date;
                                 if(response.data.summary.item.item_name === 'Thread'){
-                                    this.dataLoading = false;
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.shades = response.data.shades;
                                     this.singleBom = response.data.summary.item;
                                 }else if(response.data.summary.item.item_name === 'Zipper'){
-                                    this.dataLoading = false;
                                     this.editIndex = response.data.summary.item_key;
                                     this.fields.description = response.data.summary.item_description;
                                     this.tapes = response.data.tapes;
@@ -1034,6 +1047,13 @@
                 this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
             },
+            changeBookingCategory(){
+                if(this.fields.booking_category === 'Assort'){
+                    this.bookingPoFlag = true;
+                }else{
+                    this.bookingPoFlag = false;
+                }
+            }
         },
         mounted(){
             this.fields.shipment_date = this.attributes.date;

@@ -27,13 +27,13 @@
                                         </tr>
                                             <tr>
                                             <th >Feeder Vessel</th>
-                                            <td >{{inputField.feeder_vessel.vessel_name!=null?inputField.feeder_vessel.vessel_name:""}}</td>
+                                            <td >{{inputField.feeder_vessel!=null?inputField.feeder_vessel.vessel_name:""}}</td>
                                             <th >Mother Vessel</th>
-                                            <td >{{inputField.mother_vessel.vessel_name!=null?inputField.mother_vessel.vessel_name:""}}</td>
+                                            <td >{{inputField.mother_vessel!=null?inputField.mother_vessel.vessel_name:""}}</td>
                                             <th >LC No</th>
                                             <td >{{inputField.lc}}</td>
                                             <th >Port of Loading</th>
-                                            <td >{{inputField.loading_port.port_name}}</td>
+                                            <td >{{inputField.loading_port!=null?inputField.loading_port.port_name:""}}</td>
                                         </tr>
                                             <tr>
                                             <th >Goods Shipped By</th>
@@ -82,11 +82,11 @@
                                             <th >Fab Qty</th>
                                             <td >{{inputField.fab_qty}}</td>
                                             <th >Fab UOM</th>
-                                            <td >{{inputField.f_uom.measurement_short_name!=null? inputField.f_uom.measurement_short_name: "" }}</td>
+                                            <td >{{inputField.f_uom!=null? inputField.f_uom.measurement_short_name: "" }}</td>
                                             <th >Fab Value</th>
                                             <td >{{inputField.fab_value}}</td>
                                             <th > Fab Currency</th>
-                                            <td >{{inputField.f_currency.currency_name}}</td>
+                                            <td >{{inputField.currency_name!=null? inputField.f_currency.currency_name: ""}}</td>
                                         </tr>
 
                                           <tr v-if="Accessories_field">
@@ -94,12 +94,12 @@
                                             <td >{{inputField.acc_qty}}</td>
                                             <th >Acc UOM</th>
                                             <td >
-                                            {{inputField.acc_uom.measurement_short_name!=null? inputField.acc_uom.measurement_short_name: "" }}
+                                            {{inputField.acc_uom!=null? inputField.acc_uom.measurement_short_name: "" }}
                                             </td>
                                             <th >Acc Value</th>
                                             <td >{{inputField.acc_value}}</td>
                                              <th >Acc Currency</th>
-                                            <td >{{inputField.acc_currency.currency_name}}</td>
+                                            <td >{{inputField.currency_name!=null? inputField.acc_currency.currency_name: ""}}</td>
                                         </tr>
 
                                     </tbody>
@@ -171,7 +171,7 @@
                                             <th >File</th>
                                             <td >{{inputField.file}}</td>
                                             <th >Feeder Vessel</th>
-                                            <td >{{inputField.feeder_vessel.vessel_name}}</td>
+                                            <td >{{inputField.vessel_name!=null? inputField.feeder_vessel.vessel_name: ""}}</td>
                                             <th >ETA. Ctg</th>
                                             <td >{{inputField.eta_ctg}}</td>
                                             <th >Document Submission To Bank</th>
@@ -224,7 +224,7 @@
                                             <th >Priority</th>
                                             <td >{{inputField.priority}}</td>
                                             <th >Port of Loading</th>
-                                            <td >{{inputField.loading_port.port_name}}</td>
+                                            <td >{{inputField.port_name!=null? inputField.loading_port.port_name: ""}}</td>
                                           
                                         </tr>
                                     </tbody>

@@ -12,13 +12,14 @@
                                     <!-- <th class="vertical-align">Item Description </th> -->
                                     <th class="vertical-align">Article</th>
                                     <th class="vertical-align">Color</th>
-                                    <th class="vertical-align" width="100">Unit Consumption</th>
-                                    <th class="vertical-align">Unit Price</th>
+                                    <!-- <th class="vertical-align" width="100">Unit Consumption</th> -->
+                                    <!-- <th class="vertical-align">Unit Price</th> -->
                                     <th class="vertical-align">UOM</th>
                                     <th class="vertical-align">Garments Qty</th>
-                                    <th class="vertical-align" width="100">Booking Consumption</th>
-                                    <th class="vertical-align" width="100">Booking Price</th>
-                                    <th class="vertical-align" width="80">Price Variation</th>
+                                    <th class="vertical-align" width="100">Unit Consumption</th>
+                                    <th class="vertical-align" width="100">Unit Price</th>
+                                    <th class="vertical-align" width="80">Total Price</th>
+                                    <th class="vertical-align" width="80">Total Variation</th>
                                     <th class="vertical-align">Required Qty</th>
                                     <th class="vertical-align" width="120">Booking Qty</th>
                                     <th class="vertical-align">Total Value</th>
@@ -27,13 +28,19 @@
                             </thead>
                             <tbody class="xyz-body" v-for="(item, f) in getdata" :key="f">
                                 <tr>
-                                    <td colspan="6"> <h4 class="capilize">{{ item.item_name }}</h4> </td>
+                                    <td colspan="4"> <h4 class="capilize">{{ item.item_name }}</h4> </td>
+                                    <td> 
+                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Consumption"  class="number fwb">{{ item.unit_consumption }}</a>
+                                    </td>
+                                    <td> 
+                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Price"  class="number fwb">{{ item.precost_unit_price }}</a>
+                                    </td>
                                     <td> 
                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">{{ item.total_price }}</a>
                                     </td>
-                                    <td> 
+                                    <!-- <td> 
                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price"  class="number fwb">{{ item.total_booking_price }}</a>
-                                    </td>
+                                    </td> -->
                                     <td> 
                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Variation Price"  class="number fwb">{{ item.variation_total_price }}</a>
                                     </td>
@@ -46,8 +53,8 @@
                                     
                                     <td> {{ item.article_name }}</td>
                                     <td> {{ item.color_name }}</td>
-                                    <td> {{ item.unit_consumption }}</td>
-                                    <td> {{ item.precost_unit_price }}</td>
+                                    <!-- <td> {{ item.unit_consumption }}</td> -->
+                                    <!-- <td> {{ item.precost_unit_price }}</td> -->
                                     <td> {{ item.uom }}</td>
                                     
                                     <td> {{ item.garments_qty }}</td>
@@ -58,6 +65,9 @@
                                     
                                     <td class="table-warning"> 
                                         <input type="number" step="any" v-model="item.booking_unit_price" class="form-control cursor-pointer" @input="changePrice(item)">
+                                    </td>
+                                    <td>
+                                        {{ item.total_booking_price }}
                                     </td>
                                     <td>
                                         {{ item.variation_unit_price }}

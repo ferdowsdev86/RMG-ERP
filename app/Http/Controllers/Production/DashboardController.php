@@ -31,6 +31,8 @@ class DashboardController extends Controller
             $date = date('Y-m-d', strtotime($request->date));
             $startDate = date('Y-m-01', strtotime($request->date));
             $endDate = $date;
+            $getWeeks = $this->getWeekByDateRange([],$startDate, $endDate);
+            
             $getEmployee = DB::connection('hrm')
                 ->table("hr_as_basic_info")
                 ->select('as_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
@@ -557,5 +559,25 @@ class DashboardController extends Controller
                                 B.FCR_NO)
                                where EX_FTY BETWEEN '$from_date' AND '$to_date'
                     GROUP BY UNIT"));
+    }
+
+    public function getWeekByDateRange($dates, $startDate, $endDate)
+    {
+        if(strtotime($startDate) > strtotime($endDate)){
+            return $dates;
+        }else{
+            $endModifyDate = date('Y-m-d', strtotime('+6 days', strtotime($startDate)));
+            if(strtotime($endModifyDate) > strtotime($endDate)){
+                $endModifyDate = $endDate;
+            }
+            $getDates = [
+                'start_date' => $startDate,
+                'end_date' => $endModifyDate
+            ];
+            array_push($dates, $getDates);
+            $strDate = date('Y-m-d', strtotime('+1 day', strtotime($endModifyDate)));
+            return $this->getWeekByDateRange($dates, $strDate, $endDate);
+        }
+        
     }
 }

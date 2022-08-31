@@ -60,31 +60,16 @@
                                     <div class="row ">
                                         <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
                                             <thead class="top_fixed_area">
-                                                <!-- <tr class="text-center active ">
-                                                    <th class="vertical-align" v-if="details.depends_on !== '0' && details.depends_on !== ''">
-                                                        <p v-if="details.depends_on === '1' || details.depends_on === '3'">Color</p> 
-                                                        <p v-if="details.depends_on === '2' || details.depends_on === '3'">Size</p>
-                                                        
-                                                    </th>
-                                                    <th class="vertical-align" width="100">Unit Consumption</th>
-                                                    <th class="vertical-align" width="80">Unit Price</th>
-                                                    <th class="vertical-align" width="120">Garments Qty</th>
-                                                    <th class="vertical-align" width="120">Booking Consumption</th>
-                                                    <th class="vertical-align" width="120">Booking Unit Price</th>
-                                                    <th class="vertical-align" width="120">Booking Total Price</th>
-                                                    <th class="vertical-align" width="80">Price Variation</th>
-                                                    <th class="vertical-align" width="100">Required Qty</th>
-                                                    <th class="vertical-align" width="120">Booking Req. Qty</th>
-                                                    <th class="vertical-align" width="140">Booking Qty</th>
-                                                    <th class="vertical-align" width="120">Total Value</th>
-                                                    <th class="vertical-align" width="120">Booking Value</th>
-                                                </tr> -->
+                                                
                                                 <tr class="text-center active ">
                                                     <th class="vertical-align" v-if="details.depends_on !== '0' && details.depends_on !== ''">
                                                         <p v-if="details.depends_on === '1' || details.depends_on === '3'">Color</p> 
                                                         <p v-if="details.depends_on === '2' || details.depends_on === '3'">Size</p>
-                                                        
                                                     </th>
+                                                    <template v-else>
+                                                        <th class="vertical-align">Color</th>
+                                                        <th class="vertical-align">Size</th>
+                                                    </template>
                                                     <th class="vertical-align" width="120">Garments Qty</th>
                                                     <th class="vertical-align" width="120">Unit Consumption</th>
                                                     <th class="vertical-align" width="120">Unit Price</th>
@@ -97,7 +82,7 @@
                                             </thead>
                                             <tbody class="xyz-body " v-for="orderDeta in details.orderDetails">
                                                 <tr class="type-active">
-                                                    <td v-if="orderDeta.orderBom.depends_on === '' || orderDeta.orderBom.depends_on === '0'"></td>
+                                                    <td v-if="orderDeta.orderBom.depends_on === '' || orderDeta.orderBom.depends_on === '0'" colspan="3"></td>
                                                     <td v-else colspan="2"></td>
                                                     <td>
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Consumption"  class="number fwb">
@@ -130,6 +115,9 @@
 
                                                 <template v-if="orderDeta.orderBom.depends_on === '' || orderDeta.orderBom.depends_on === '0'">
                                                     <tr>
+                                                        <td class="text-right"> {{ details.color_name }}</td>
+                                                        <td class="text-right"> {{ details.size }}</td>
+
                                                         <td class="text-right"> {{ orderDeta.orderBom.garments_qty }}</td>
                                                 
                                                         <td class="table-warning" :class="orderDeta.orderBom.consumption_status"> 
@@ -158,10 +146,11 @@
                                                                 {{ item.color_name }}
                                                                 </a>
                                                             </p>
-                                                            <p v-if="item.remarks !== null && fields.buyer_id === '68'">
-                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
-                                                                {{ item.remarks }}
-                                                                </a> &nbsp; | &nbsp; <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
+                                                            <p>
+                                                                <a v-if="item.remarks !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
+                                                                {{ item.remarks }}  &nbsp; | &nbsp;
+                                                                </a> 
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
                                                                 {{ item.additional_color }} 
                                                                 </a>
                                                             </p>

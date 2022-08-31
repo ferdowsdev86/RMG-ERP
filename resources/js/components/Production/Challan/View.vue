@@ -315,6 +315,25 @@ export default {
     created() {
         this.loader = false;
         this.resultData = this.data.value;
+        Object.entries(this.resultData.child_general_data).forEach(
+            ([key, value]) => {
+                this.resultData.child_data.push({
+                    id: value.id,
+                    item: value.mr_cat_item_id,
+                    po_no: value.po_no,
+                    order_code: value.order_code,
+                    stl_no: value.stl_no,
+                    stl_description: value.stl_description,
+                    clr_name: value.clr_name,
+                    po_qty: value.po_qty,
+                    shift_qty: value.shift_qty,
+                    carton_qty: value.carton_qty,
+                    uom: value.uom_id,
+                    invoice: value.invoice,
+                    remarks: value.remarks,
+                });
+            }
+        );
         if (this.resultData.child_data.length != 0) {
             Object.entries(this.resultData.child_data).forEach(
                 ([key, value]) => {

@@ -96,6 +96,7 @@
                                             <tr class="text-center active">
                                                 
                                                 <th class="vertical-align">Order No </th>
+                                                <th class="vertical-align">Style</th>
                                                 <th class="vertical-align">Season </th>
                                                 <th class="vertical-align">Item </th>
                                                 <th class="vertical-align">Item Description </th>
@@ -117,6 +118,7 @@
                                             <tr v-for="(item, f) in orderList" :key="f" class="">
                                                 
                                                 <td> {{ item.order_code }} </td>
+                                                <td> {{ item.stl_no }} </td>
                                                 <td> {{ item.season_name }} </td>
                                                 <td> {{ item.item_name }}</td>
                                                 <td>
@@ -296,6 +298,11 @@ export default {
                             this.searchValue.toLowerCase().trim()
                         ) || 
                         item.season_name
+                        ?.toLowerCase()
+                        .includes(
+                            this.searchValue.toLowerCase().trim()
+                        ) || 
+                        item.stl_no
                         ?.toLowerCase()
                         .includes(
                             this.searchValue.toLowerCase().trim()

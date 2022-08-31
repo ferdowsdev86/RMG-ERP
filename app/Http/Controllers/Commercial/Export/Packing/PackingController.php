@@ -410,7 +410,13 @@ class PackingController extends Controller
 
                     DB::table('mr_purchase_order')
                     ->where('po_id', $po_id)
-                    ->update(['packing_status' => $packing_status,'export_status' => $export_status]);
+                    ->update(['packing_status' => $packing_status,'export_status' => $export_status,'export_qty' => $total_packing_qty,]);
+
+                    DB::table('mbmcomm.export_child_po_info')
+                     ->where('mr_purchase_order_id', $po_id)
+                     ->update([
+                        'inv_qty' => $total_packing_qty,
+                    ]);
                 }
 
             }

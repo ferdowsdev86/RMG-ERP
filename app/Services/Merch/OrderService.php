@@ -121,11 +121,12 @@ class OrderService
                 if(isset($value['id']) && $value['id'] != null){
                     // update
                     $value['updated_by'] = auth()->user()->id;
-                    $updateCosting[] =
-                    [
-                        'data' => $value,
-                        'keyval' => $value['id']
-                    ];
+                    DB::table('mr_order_bom_costing_booking')->where('id', $value['id'])->update($value);
+                    // $updateCosting[] =
+                    // [
+                    //     'data' => $value,
+                    //     'keyval' => $value['id']
+                    // ];
 
                 }else{
                     if(!isset($value['mr_style_stl_id'])){
@@ -136,20 +137,22 @@ class OrderService
                     }
                     // insert
                     $value['created_by'] = auth()->user()->id;
-                    $insertCosting[] =$value;
+                    DB::table('mr_order_bom_costing_booking')->insert($value);
+                    // $insertCosting[] =$value;
                 }
             }
             
-            if(count($insertCosting) > 0){
-                $this->orderRepository->bomNcostStore($insertCosting);
-            }
+            // if(count($insertCosting) > 0){
 
-            if(count($updateCosting) > 0){
-                (new QueryExtra)
-                ->table('mr_order_bom_costing_booking')
-                ->whereKey('id')
-                ->bulkup($updateCosting);
-            }
+            //     $this->orderRepository->bomNcostStore($insertCosting);
+            // }
+
+            // if(count($updateCosting) > 0){
+            //     (new QueryExtra)
+            //     ->table('mr_order_bom_costing_booking')
+            //     ->whereKey('id')
+            //     ->bulkup($updateCosting);
+            // }
 
         }
     }

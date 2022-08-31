@@ -268,7 +268,7 @@ class DashboardController extends Controller
 
             $value['prodSta'] = $productionInfo;
             $value['ship'] = $ship;
-            dd($productionInfo);
+            // dd($productionInfo);
             
             $data['value'] = $value;
             return response()->json($data);

@@ -13,10 +13,88 @@ class TestController extends Controller
     public function check()
     {
         // $this->check_activity();
-        $data = $this->check_activity();
-        return view("merch.test", compact("data"));
+        // $data = $this->garment_qty_update();
+        //  $this->garment_qty_update();
+        // dd($data);
+        // return view("merch.test", compact("data"));
     }
     
+
+    public function garment_qty_update(){
+        $changed_order = [
+            1909,
+            1913,
+            1914,
+            1985,
+            1983,
+            1995,
+            1994,
+            1971,
+            1912,
+            1911,
+            1910,
+            1970,
+            2010,
+            1967,
+            2009,
+            2008,
+            2007,
+            2005,
+            2003,
+            2002,
+            2001,
+            2000,
+            1999,
+            1998,
+            1997,
+            1996,
+            1993,
+            1992,
+            1991,
+            1989,
+            1988,
+            1987,
+            1986,
+            1984,
+            1982,
+            1980,
+            1979,
+            1978,
+            1977,
+            1975,
+            1974,
+            1973,
+            1972,
+            1969,
+            1968,
+            1966,
+            1965,
+            1964,
+            1963,
+            1962,
+            1961,
+            1960,
+            1959,
+            1958,
+            1976,
+
+        ];
+        // $changed_order_2 = [975,1528];
+
+        for($i = 0; $i < sizeof($changed_order);$i++){
+
+            $order_qty = DB::table('mr_order_entry')
+            ->select('order_qty')
+            ->where('order_id',$changed_order[$i])->first();
+            DB::table('mr_order_bom_costing_booking')
+            ->where('order_id', $changed_order[$i])
+            ->update([
+                'garments_qty' => $order_qty->order_qty
+            ]);
+
+        }
+        // return $order_qty->order_qty;
+    }
 
     public function check_activity(){
 

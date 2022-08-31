@@ -24,7 +24,7 @@
             </tr>
             <tr>
                 <td><b>Subject:</b></td>
-                <td>{{ $item_name.' ('.$booking_category.')'.' booking information'}}</td>
+                <td>{{ $item_name.' booking information'}}</td>
                 <td><b>Buyer:</b></td>
                 <td>{{ $bookingMaster[0]->b_name??'' }}</td>
                 

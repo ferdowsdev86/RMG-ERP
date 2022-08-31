@@ -184,6 +184,13 @@ class DashboardController extends Controller
                 }elseif($p->cumulative_prod_plan == 0){
                     $p->cumulative_prod_divi_per = 100.00;
                 }
+                $p->productionWeek = [];
+                foreach ($getWeeks as $key => $value) {
+                    $p->productionWeek[$key]['plan'] = collect($production[$q])->whereBetween('production_date', [$value['start_date'], $value['end_date']])->sum('prod_plan')??0;
+                    $p->productionWeek[$key]['achive'] = collect($production[$q])->whereBetween('production_date', [$value['start_date'], $value['end_date']])->sum('prod_achive')??0;
+                    $p->productionWeek[$key]['achive'] = collect($production[$q])->whereBetween('production_date', [$value['start_date'], $value['end_date']])->sum('prod_achive')??0;
+                    // dd($p->productionWeek['plan']);
+                }
 
                 // cm section
                 $p->cumulative_cm_plan = isset($production[$q])?collect($production[$q])->sum('cm_plan'):0;

@@ -490,20 +490,20 @@ class ChalanController extends Controller
             $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')
             ->where('id',$data['import_master']->ship_mode_id)
             ->first();
-        
+
 
             $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')
             ->where('id',$data['import_master']->ship_company_id)
             ->first();
-   
+
             $data['document_type']=document_type();
 
-         
+
             $data['countryList'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
-            
+
             $data['importCode']= $data['import_master']->imp_code;
 
-            
+
 
             $data['feeder_vessel'] = DB::table('mbmcomm.setup_vessel_name')
             ->where('id',$data['import_master']->vessel_id_1)
@@ -511,19 +511,19 @@ class ChalanController extends Controller
             $data['mother_vessel'] = DB::table('mbmcomm.setup_vessel_name')
             ->where('id',$data['import_master']->vessel_id)
             ->first();
-    
+
             $data['fab_uom']= DB::table('uom')
             ->where('id',$data['import_master']->fab_uom_id)
             ->first();
-    
+
             $data['acc_uom']= DB::table('uom')
             ->where('id',$data['import_master']->acc_uom_id)
             ->first();
-    
+
             $data['f_currency']= DB::table('currencies')
             ->where('id',$data['import_master']->fab_currency_id)
             ->first();
-    
+
             $data['acc_currency']= DB::table('currencies')
             ->where('id',$data['import_master']->acc_currency_id)
             ->first();
@@ -937,7 +937,7 @@ class ChalanController extends Controller
         try {
             $portList = DB::table('mr_port')->where('cnt_id',$request->cnt_id)->select('port_name', 'id')->get();
             $data['port_list']  = DB::table('mr_port')->where('cnt_id',$request->cnt_id)->select('port_name', 'id')->first();
-            
+
             $data['value'] = $portList;
             $data['type'] = 'success';
             return $data;
@@ -950,22 +950,31 @@ class ChalanController extends Controller
 
     public function sgLetter($id)
     {
+        try {
 
-        $data['status']=false;
-        $import_master = DB::table('mbmcomm.import_master as a')
-        ->join('cm_pi_details as b','a.id','b.pi_id')
-        ->select([
-            'a.*',
-        ])
-        ->where('id',$id)
-        ->first();
-        if($import_master)
-        {
-            $data['status'] = true;
-            $data['data'] = $import_master;
+            $data['import_master'] =  DB::table('mbmcomm.import_master AS a')
+            ->select('a.*', 'b.lc_number',
+            'c.shipping_mode_name','d.address as bank_address','e.bank_name','f.file_no','f.hr_unit'
+            )
+            ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
+            ->join('mbmcomm.setup_shipping_mode AS c','a.ship_mode_id','c.id')
+            ->leftJoin('bank_branch AS d','b.bank_branch_id','d.id')
+            ->leftJoin('bank AS e','d.bank_id','e.id')
+            ->leftJoin('cm_file AS f','b.file_id','f.id')
+
+            ->where('a.id',$id)
+            ->first();
+            $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
+
+            $data['value'] = $data;
+            $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
         }
-        return response()->json($data);
-        
+
     }
 
 }

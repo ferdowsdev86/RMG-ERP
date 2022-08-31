@@ -98,16 +98,6 @@
                         >
                             <tr>
                                 <td style="width: 50%">
-                                    To Address : <br />
-                                    {{ resultData.master_data.destination }}
-                                </td>
-                                <td
-                                    style="
-                                        width: 50%;
-                                        border-left: 1px solid;
-                                        padding-left: 35px;
-                                    "
-                                >
                                     Factory Address :<br />
                                     {{
                                         resultData.master_data
@@ -122,6 +112,16 @@
                                             .factory_information
                                             .hr_unit_telephone
                                     }}
+                                </td>
+                                <td
+                                    style="
+                                        width: 50%;
+                                        border-left: 1px solid;
+                                        padding-left: 35px;
+                                    "
+                                >
+                                    To Address : <br />
+                                    {{ resultData.master_data.destination }}
                                 </td>
                             </tr>
                         </table>

@@ -693,6 +693,16 @@
                             ?.toLowerCase()
                             .includes(
                                 this.searchValue.toLowerCase().trim()
+                            ) || 
+                            item.article_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
+                            ) || 
+                            item.season_name
+                            ?.toLowerCase()
+                            .includes(
+                                this.searchValue.toLowerCase().trim()
                             )
                         );
                     });

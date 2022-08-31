@@ -265,7 +265,7 @@ class PIController extends Controller
                 'unit_id' => $input->unit_id,
                 'mr_supplier_sup_id' => $input->supplier_id,
                 'booking_supplier_id' => $input->supplier_id,
-                'delivery_date' => $input->shipment_date,
+                'delivery_date' => $input->pi_date,
                 'mr_team_id' => null,
                 'remarks' => $input->remarks,
                 'total_booking_qty' => $total_booking_qty,
@@ -328,12 +328,13 @@ class PIController extends Controller
                             'booking_consumption' => $bookingdetail['total_booking_consumption'],
                             'booking_unit_price' => $bookingdetail['booking_unit_price'],
                             'mr_supplier_sup_id' => $input->supplier_id,
-                            'delivery_date' => $input->shipment_date,
+                            'delivery_date' => $input->pi_date,
                             'order_id' => $bookingdetail['order_id'],
                             'currency' => $bookingdetail['currency'],
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
-                            'booking_type' => $bookingdetail['booking_type']
+                            'booking_type' => $bookingdetail['booking_type'],
+                            'description' => $item_description
                         ]);
 
                         DB::table('cm_pi_details')->insert([
@@ -352,7 +353,7 @@ class PIController extends Controller
                             'req_qty'=>$bookingdetail['total_booking_require_qty'],
                             'booking_qty'=>$order_booking_qty,
                             'currency'=>$bookingdetail['currency'],
-                            'delivery_date'=>$input->shipment_date,
+                            'delivery_date'=>$input->pi_date,
                             'pi_qty'=>$order_booking_qty,
                             'pi_unit_price'=>$bookingdetail['total_booking_price'],
                             'pi_value'=> $bookingdetail['total_booking_value']
@@ -421,6 +422,7 @@ class PIController extends Controller
                                         'crl_id' => $po['clr_id'],
                                         'qty' => $po['req_qty'],
                                         'garment_qty' => $po['qty'],
+                                        'description' => $item_description
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '2'){
@@ -433,6 +435,7 @@ class PIController extends Controller
                                         'size_id' => $po['mr_product_size_id'],
                                         'qty' => $po['req_qty'],
                                         'garment_qty' => $po['qty'],
+                                        'description' => $item_description
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '3'){
@@ -789,90 +792,88 @@ class PIController extends Controller
         return $data;
     }
 
-    public function greigeStore(Request $request)
-    {
-        $input = $request->all();
-        // dd($request->all());
-        $result['type'] = 'error';
-        DB::beginTransaction();
-        try {
-            $total_booking_qty = 0.00;
-            foreach ($request->data as $details) {
-                $total_booking_qty += $details['booking_qty']??0;
+    // public function greigeStore(Request $request)
+    // {
+    //     $input = $request->all();
+    //     dd($request->all());
+    //     $result['type'] = 'error';
+    //     DB::beginTransaction();
+    //     try {
+    //         $total_booking_qty = 0.00;
+    //         foreach ($request->data as $details) {
+    //             $total_booking_qty += $details['booking_qty']??0;
                 
-            }
-            if($total_booking_qty == 0){
-                $result['message'] = "Booking Quantity can't be 0";
-                return response()->json($result);
-            }
-            $bookingId = $request->supplier_id.$request->booking_category.$request->supplier_id.rand(0, 10000);
-            $booking_master = DB::table('mr_booking_masters')
-            ->insert([
-                'category' => $request->booking_category,
-                'mr_booking_id' => $bookingId,
-                'mr_buyer_b_id' => $request->buyer_id,
-                'unit_id' => $request->unit_id,
-                'mr_supplier_sup_id' => $request->supplier_id,
-                'delivery_date' => $request->shipment_date,
-                'mr_team_id' => null,
-                'remarks' => $request->remarks,
-                'total_booking_qty' => $total_booking_qty,
-                'created_by' => auth()->user()->id,
-            ]);
-            foreach ($request->data as $bookingdetail) {
-                if($bookingdetail['booking_qty'] > 0){
-                    $id = DB::table('mr_booking')
-                    ->insertGetId([
-                        'mr_booking_id' => $bookingId,
-                        'booking_type' => 'order_costing',
-                        'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
-                        'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
-                        'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
-                        'mr_material_color_id' => $bookingdetail['clr_id'],
-                        'size' => $bookingdetail['size'],
-                        'qty' => $bookingdetail['garments_qty'],
-                        'req_qty' => $bookingdetail['precost_req_qty'],
-                        'booking_qty' => $bookingdetail['booking_qty'],
-                        'booking_value' => $bookingdetail['booking_value'],
-                        'booking_unit_price' => $bookingdetail['booking_unit_price'],
-                        'mr_supplier_sup_id' => $request->supplier_id,
-                        'delivery_date' => $request->shipment_date,
-                        'order_id' => $bookingdetail['order_id'],
-                        'currency' => $bookingdetail['currency'],
-                        'description' => $request->description??'',
-                        'art_id' => $bookingdetail['mr_article_id'],
-                        'created_by' => auth()->user()->id,
-                    ]);
-                }
-            }
-            $result['type'] = 'success';
-            $result['url'] = url('merch/order_po_booking');
-            $result['message'] = "Booking create successfully!";
-            DB::commit();
-            return response()->json($result);
-        } catch (\Exception $e) {
-            DB::rollback();
-            $result['message'] = $e->getMessage();
-            return response()->json($result);
-        }
-    }
+    //         }
+    //         if($total_booking_qty == 0){
+    //             $result['message'] = "Booking Quantity can't be 0";
+    //             return response()->json($result);
+    //         }
+    //         $bookingId = $request->supplier_id.$request->booking_category.$request->supplier_id.rand(0, 10000);
+    //         $booking_master = DB::table('mr_booking_masters')
+    //         ->insert([
+    //             'category' => $request->booking_category,
+    //             'mr_booking_id' => $bookingId,
+    //             'mr_buyer_b_id' => $request->buyer_id,
+    //             'unit_id' => $request->unit_id,
+    //             'mr_supplier_sup_id' => $request->supplier_id,
+    //             'delivery_date' => $request->shipment_date,
+    //             'mr_team_id' => null,
+    //             'remarks' => $request->remarks,
+    //             'total_booking_qty' => $total_booking_qty,
+    //             'created_by' => auth()->user()->id,
+    //         ]);
+    //         foreach ($request->data as $bookingdetail) {
+    //             if($bookingdetail['booking_qty'] > 0){
+    //                 $id = DB::table('mr_booking')
+    //                 ->insertGetId([
+    //                     'mr_booking_id' => $bookingId,
+    //                     'booking_type' => 'order_costing',
+    //                     'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
+    //                     'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
+    //                     'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
+    //                     'mr_material_color_id' => $bookingdetail['clr_id'],
+    //                     'size' => $bookingdetail['size'],
+    //                     'qty' => $bookingdetail['garments_qty'],
+    //                     'req_qty' => $bookingdetail['precost_req_qty'],
+    //                     'booking_qty' => $bookingdetail['booking_qty'],
+    //                     'booking_value' => $bookingdetail['booking_value'],
+    //                     'booking_unit_price' => $bookingdetail['booking_unit_price'],
+    //                     'mr_supplier_sup_id' => $request->supplier_id,
+    //                     'delivery_date' => $request->shipment_date,
+    //                     'order_id' => $bookingdetail['order_id'],
+    //                     'currency' => $bookingdetail['currency'],
+    //                     'description' => $request->description??'',
+    //                     'art_id' => $bookingdetail['mr_article_id'],
+    //                     'created_by' => auth()->user()->id,
+    //                 ]);
+    //             }
+    //         }
+    //         $result['type'] = 'success';
+    //         $result['url'] = url('merch/order_po_booking');
+    //         $result['message'] = "Booking create successfully!";
+    //         DB::commit();
+    //         return response()->json($result);
+    //     } catch (\Exception $e) {
+    //         DB::rollback();
+    //         $result['message'] = $e->getMessage();
+    //         return response()->json($result);
+    //     }
+    // }
 
     public function commonStore(Request $request)
     {
         $input = json_decode($request->inputs);
 
-        // dd($input);
-
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
             $randOrder = rand(0, 10000);
-            $total_booking_qty = 0.00;
-            $total_booking_value = 0.00;
-            foreach ($request->data as $bookData) {
-                foreach ($bookData['orderDetails'] as $details) {
-                    $total_booking_qty += $details['orderBom']['booking_qty']??0;
-                    $total_booking_value += $details['orderBom']['total_booking_value']??0;
+            $total_booking_qty = 0;
+            $total_booking_value = 0;
+            foreach ($input->data as $bookData) {
+                foreach ($bookData->orderDetails as $details) {
+                    $total_booking_qty += $details->orderBom->booking_qty??0;
+                    $total_booking_value += $details->orderBom->total_booking_value??0;
                 }
             }
             $bookingId = $randOrder;
@@ -880,25 +881,47 @@ class PIController extends Controller
 
             $booking_master = DB::table('mr_booking_masters')
             ->insert([
-                'mr_booking_id' => $randOrder . $request->supplier_id,
-                'mr_buyer_b_id' => $request->buyer_id,
-                'unit_id' => $request->unit_id,
-                'mr_supplier_sup_id' => $request->supplier_id,
-                'booking_supplier_id' => $request->booking_supplier_id,
-                'delivery_date' => $request->shipment_date,
+                'mr_booking_id' => $randOrder . $input->supplier_id,
+                'mr_buyer_b_id' => $input->buyer_id,
+                'unit_id' => $input->unit_id,
+                'mr_supplier_sup_id' => $input->supplier_id,
+                'booking_supplier_id' => $input->supplier_id,
+                'delivery_date' => $input->shipment_date,
                 'mr_team_id' => null,
-                'remarks' => $request->remarks,
+                'remarks' => $input->remarks,
                 'total_booking_qty' => $total_booking_qty,
                 'total_booking_value' => $total_booking_value,
                 'created_by' => auth()->user()->id,
             ]);
-            foreach ($request->data as $bookingdetails) {
+            $pi_master = CmPiMaster::create([
+                'pi_no' => $input->pi_no,
+                'unit_id' => $input->unit_id,
+                'mr_buyer_b_id' => $input->buyer_id,
+                'mr_supplier_sup_id' => $input->supplier_id,
+                'pi_status' => 'Active',
+                'pi_date' => $input->pi_date,
+                'pi_category' => $input->pi_category,
+                'total_pi_value' => $total_booking_value,
+                'total_pi_qty' => $total_booking_qty,
+                'ship_mode' => $input->ship_mode,
+               'created_by' => auth()->user()->id,
+                
+            ]);
+            if ($request->hasFile("files")) {
+                $filePath = $this->fileProcess($request->file('files'));
+                $this->bookingPiRepository->piFileSore($pi_master->id, $filePath, 'PI');
+            }
+            foreach ($input->data as $bookingdetails) {
+                $bookingdetails = collect($bookingdetails)->all();
                 $item_description = $bookingdetails['item_description'];
+                $bookData = collect($bookData)->all();
            
                 foreach($bookData['orderDetails'] as $bookItemdetails){
-                    $bookingdetail = $bookItemdetails['orderBom'];
+                    $bookItemdetails = collect($bookItemdetails)->all();
+                    $bookingdetail = collect($bookItemdetails['orderBom'])->all();
+
                     if($bookingdetail['booking_qty'] > 0){
-                        $bookingID = $randOrder . $request->supplier_id;
+                        $bookingID = $randOrder . $input->supplier_id;
                         $id = DB::table('mr_booking')
                         ->insertGetId([
                             'mr_booking_id' => $bookingID,
@@ -914,14 +937,36 @@ class PIController extends Controller
                             'booking_value' => $bookingdetail['total_booking_value'],
                             'booking_consumption' => $bookingdetail['total_booking_consumption'],
                             'booking_unit_price' => $bookingdetail['booking_unit_price'],
-                            'mr_supplier_sup_id' => $request->supplier_id,
-                            'delivery_date' => $request->shipment_date,
+                            'mr_supplier_sup_id' => $input->supplier_id,
+                            'delivery_date' => $input->pi_date,
                             'order_id' => $bookingdetail['order_id'],
                             'currency' => $bookingdetail['currency'],
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
                             // 'booking_type' => 'order_costing'
-                            'booking_type' => $bookingdetail['booking_type']
+                            'booking_type' => $bookingdetail['booking_type'],
+                            'description' => $item_description
+                        ]);
+                        DB::table('cm_pi_details')->insert([
+                            'pi_id'=>$pi_master->id,
+                            'booking_id'=>$id, //mr_booking id
+                            'order_id'=>$bookingdetail['order_id'],
+                            'mr_supplier_sup_id'=>$input->supplier_id,
+                            'mr_order_bom_costing_booking_id'=>$bookingdetail['id'],
+                            'mr_cat_item_mcat_id'=> $bookingdetail['mr_material_category_mcat_id'],
+                            'mr_cat_item_id'=> $bookingdetail['mr_cat_item_id'],
+                            'clr_id'=>$bookingdetail['clr_id'],
+                            'art_id'=>$bookingdetail['mr_article_id'],
+                            'size'=>$bookingdetail['size'],
+                            'consumption'=>$bookingdetail['total_booking_consumption'],
+                            'uom'=>$bookingdetail['uom'],
+                            'req_qty'=>$bookingdetail['total_booking_require_qty'],
+                            'booking_qty'=>$bookingdetail['booking_qty'],
+                            'currency'=>$bookingdetail['currency'],
+                            'delivery_date'=>$input->pi_date,
+                            'pi_qty'=>$bookingdetail['booking_qty'],
+                            'pi_unit_price'=>$bookingdetail['total_booking_price'],
+                            'pi_value'=> $bookingdetail['total_booking_value']
                         ]);
                         $booking_status = 1;
                         if($bookingdetail['booking_type'] == 'po_costing')
@@ -932,6 +977,7 @@ class PIController extends Controller
                         }
                         if($bookingdetail['depends_on'] == '1'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
+                                $po = collect($po)->all();
                                 DB::table('mr_booking_details')
                                     ->insert([
                                         'booking_id' => $id,
@@ -940,11 +986,13 @@ class PIController extends Controller
                                         'unit_consumption' => $po['booking_consumption'],
                                         'qty' => $po['booking_qty'],
                                         'garment_qty' => $po['qty'],
-                                        'price' => $po['booking_unit_price']
+                                        'price' => $po['booking_unit_price'],
+                                        'description' => $item_description
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '2'){
                             foreach ($bookItemdetails['poSize'] as $key => $po) {
+                                $po = collect($po)->all();
                                 DB::table('mr_booking_details')
                                     ->insert([
                                         'booking_id' => $id,
@@ -953,12 +1001,15 @@ class PIController extends Controller
                                         'unit_consumption' => $po['booking_consumption'],
                                         'qty' => $po['booking_qty'],
                                         'garment_qty' => $po['qty'],
-                                        'price' => $po['booking_unit_price']
+                                        'price' => $po['booking_unit_price'],
+                                        'description' => $item_description
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '3'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
+                                $po = collect($po)->all();
                                 foreach ($bookItemdetails['poSize'] as $key => $value) {
+                                    $value = collect($value)->all();
                                     if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                     {
                                         DB::table('mr_booking_details')

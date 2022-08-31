@@ -45,12 +45,12 @@
                     <label for="pi-file">PI Upload</label>
                 </div>
             </div>
-             <div class='col-xs-12 col-sm-2'>
+             <!-- <div class='col-xs-12 col-sm-2'>
                 <div class="form-group has-float-label has-required mb-0">
                     <input type="date" class="form-control" id="piDate" placeholder="PI Date" v-model="fields.shipment_date" required>
                     <label for="piDate">Shipment Date</label>
                 </div>
-            </div>
+            </div> -->
                 <div class='col-sm-2'>
                     <div class="form-group has-float-label">
                         <input type="text" class="form-control" id="order-no" :value="singleBom.order_code" placeholder="Order No" autocomplete="off" readonly>
@@ -297,7 +297,7 @@ export default {
                 }else{
                     this.singleBom.pi_no = this.fields.pi_no;
                     this.singleBom.pi_date = this.fields.pi_date;
-                    this.singleBom.shipment_date = this.fields.shipment_date;
+                    // this.singleBom.shipment_date = this.fields.shipment_date;
                     this.singleBom.pi_category = this.fields.pi_category;
                     this.singleBom.ship_mode = this.fields.ship_mode;
                     this.singleBom.remarks = this.fields.remarks;

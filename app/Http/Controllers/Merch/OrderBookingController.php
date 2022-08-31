@@ -124,7 +124,8 @@ class OrderBookingController extends Controller
                             'currency' => $bookingdetail['currency'],
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
-                            'booking_type' => $bookingdetail['booking_type']
+                            'booking_type' => $bookingdetail['booking_type'],
+                            'description' => $item_description
                         ]);
                         
                         if($bookingdetail['item_name'] == 'Zipper'){
@@ -187,6 +188,7 @@ class OrderBookingController extends Controller
                                         'crl_id' => $po['clr_id'],
                                         'qty' => $po['req_qty'],
                                         'garment_qty' => $po['qty'],
+                                        'description' => $item_description
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '2'){
@@ -198,6 +200,7 @@ class OrderBookingController extends Controller
                                         'size_id' => $po['mr_product_size_id'],
                                         'qty' => $po['req_qty'],
                                         'garment_qty' => $po['qty'],
+                                        'description' => $item_description
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '3'){
@@ -224,6 +227,7 @@ class OrderBookingController extends Controller
                                                     'description' => $item_description,
                                                     'teeth_color' => $value['teeth_color'],
                                                     'puller_color' => $value['puller_color'],
+                                                    'description' => $item_description
                                                 ]);
                                             }
                                         }
@@ -674,7 +678,6 @@ class OrderBookingController extends Controller
     public function commonStore(Request $request)
     {
         $input = $request->all();
-
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -733,7 +736,8 @@ class OrderBookingController extends Controller
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
                             // 'booking_type' => 'order_costing'
-                            'booking_type' => $bookingdetail['booking_type']
+                            'booking_type' => $bookingdetail['booking_type'],
+                            'description' => $item_description
                         ]);
                         $booking_status = 1;
                         if($bookingdetail['booking_type'] == 'po_costing')
@@ -752,7 +756,8 @@ class OrderBookingController extends Controller
                                         'unit_consumption' => $po['booking_consumption'],
                                         'qty' => $po['booking_qty'],
                                         'garment_qty' => $po['qty'],
-                                        'price' => $po['booking_unit_price']
+                                        'price' => $po['booking_unit_price'],
+                                        'description' => $item_description
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '2'){
@@ -765,7 +770,8 @@ class OrderBookingController extends Controller
                                         'unit_consumption' => $po['booking_consumption'],
                                         'qty' => $po['booking_qty'],
                                         'garment_qty' => $po['qty'],
-                                        'price' => $po['booking_unit_price']
+                                        'price' => $po['booking_unit_price'],
+                                        'description' => $item_description
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '3'){

@@ -9,50 +9,90 @@
                             <div class="panel border-1">
                                 <div class="panel-body fixed_making pb-0">
                                     <div class='row'>
-                                        <div class="col-sm-9">
-                                            <div class="row">
-                                                <div class='col-xs-12 col-sm-2 pr-0'>
+                                                <div class='col-xs-12 col-sm-2'>
+                                                    <div class="form-group has-float-label has-required">
+                                                        <input type="text" class="form-control" id="pi-no" placeholder="Enter PI Number..." v-model="fields.pi_no" required autocomplete="off">
+                                                        <label for="pi-no">PI No.</label>
+                                                    </div>
+                                                </div>
+                                                <div class='col-xs-12 col-sm-2'>
+                                                    <div class="form-group has-float-label has-required">
+                                                        <input type="date" class="form-control" id="piDate" placeholder="PI Date" v-model="fields.pi_date" required>
+                                                        <label for="piDate">PI Date</label>
+                                                    </div>
+                                                </div>
+                                                <div class='col-sm-2'>
+                                                    <div class="form-group has-float-label has-required">
+                                                        <v-select v-model="fields.pi_category" :options="pi_categories" placeholder="Choose PI Category..." id="pi-category">
+                                                        </v-select>
+                                                        <label for="pi-category">PI Category </label>
+                                                    </div>
+                                                </div>
+                                                <div class='col-sm-2'>
+                                                    <div class="form-group has-float-label has-required">
+                                                        <v-select v-model="fields.currency" :options="currencies" label="currency_name" :reduce="currency=>currency.id" placeholder="Choose Currency..." id="currency">
+                                                        </v-select>
+                                                        <label for="currency">Currency </label>
+                                                    </div>
+                                                </div>
+                                                <div class='col-sm-2'>
+                                                    <div class="form-group has-float-label has-required">
+                                                        <v-select v-model="fields.ship_mode" :options="ship_mode" label="shipping_mode_name" :reduce="shipping_mode_name=>shipping_mode_name.id" placeholder="Choose shipping mode..." id="ship-mode">
+                                                            <template slot="option.id" slot-scope="option">
+                                                            <div style="display: flex; align-items: baseline">
+                                                                <p>{{ option.shipping_mode_name }}</p>
+                                                            </div>
+                                                            </template>
+                                                        </v-select>
+                                                        <label for="ship-mode">Ship Mode </label>
+                                                    </div>
+                                                </div>
+                                                <div class='col-xs-12 col-sm-2'>
+                                                    <div class="form-group has-float-label">
+                                                        <input type="file" class="form-control" id="pi-file" placeholder="PI file" @change="fileChange">
+                                                        <label for="pi-file">PI Upload</label>
+                                                    </div>
+                                                </div>
+                                                <div class='col-xs-12 col-sm-2 '>
                                                     <div class="form-group has-float-label">
                                                         <input type="text" class="form-control" id="order-no" :value="details.order_code" placeholder="Order No" autocomplete="off" readonly>
                                                         <label for="order-no">Order No</label>
                                                     </div>
                                                 </div>
-                                                <div class='col-xs-12 col-sm-2 pr-0'>
+                                                <div class='col-xs-12 col-sm-2 '>
                                                     <div class="form-group has-float-label">
                                                         <input type="text" class="form-control" id="item-name" :value="details.item_name" placeholder="Item Name" readonly>
                                                         <label for="item-name">Item Name</label>
                                                     </div>
                                                 </div>
                                                 
-                                                <div class='col-sm-4 pr-0'>
+                                                <div class='col-sm-4 '>
                                                     <div class="form-group has-float-label">
                                                         <input type="text" class="form-control" id="article" :value="details.article_name" placeholder="Article" readonly>
                                                         <label for="article">Article </label>
                                                     </div>
                                                 </div>
-                                                <div class='col-xs-12 col-sm-2 pr-0'>
+                                                <div class='col-xs-12 col-sm-2 '>
                                                     <div class="form-group has-float-label">
                                                         <input type="text" class="form-control" id="uom" :value="details.uom" placeholder="UOM" autocomplete="off" readonly>
                                                         <label for="uom">UOM</label>
                                                     </div>
                                                 </div>
                                                 
-                                                <div class='col-xs-12 col-sm-2 pr-0'>
+                                                <div class='col-xs-12 col-sm-2 '>
                                                     <div class="form-group has-float-label" v-if="details.mr_material_category_mcat_id === '1'">
                                                         <input type="text" class="form-control" id="width" :value="details.size" placeholder="Width" autocomplete="off" readonly>
                                                         <label for="width">Width</label>
                                                     </div>
                                                 </div>
                                                 
-                                            </div>
-                                            
-                                        </div>
-                                        <div class='col-xs-12 col-sm-2'>
+                                           
+                                        <!-- <div class='col-xs-12 col-sm-2'>
                                             <div class="form-group has-float-label has-required mb-0">
                                                 <input type="date" class="form-control" id="piDate" placeholder=" Ex-Mil Date" v-model="fields.shipment_date" required>
                                                 <label for="piDate"> Ex-Mil Date</label>
                                             </div>
-                                        </div>
+                                        </div> -->
                                         
                                         
                                     </div>
@@ -302,7 +342,7 @@
                                 <div class="col-sm-4">
                                             <div class='pr0'>
                                                 <div class="form-group has-float-label">
-                                                    <textarea v-model="summary.item_description" id="description" class="form-control" rows="3"></textarea>
+                                                    <textarea v-model="summary.item_description" id="description" class="form-control" rows="2"></textarea>
                                                     <label for="description">Item Description</label>
                                                 </div>
                                             </div>
@@ -350,10 +390,12 @@
                 booking_supplier_id : '',
                 comsumptionFlag: true,
                 priceFlag: true,
-                qtyFlag: true
+                qtyFlag: true,
+                pi_categories: ['Foreign', 'Local'],
+                attachments:''
             }
         },
-        props:['getdata', 'summary', 'fields', 'suppliers'],
+        props:['getdata', 'summary', 'fields', 'suppliers', 'ship_mode','currencies'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             setTimeout(function(){
@@ -364,6 +406,9 @@
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
         },
         methods:{
+            fileChange(e){
+                this.attachments = e.target.files[0];
+            },
             changeConsumption(key, items, req, itemSum){
                 // console.log(key, items)
                 let item = items[key];
@@ -522,9 +567,13 @@
                     }else{
                         const config = { headers: { "Content-Type": "multipart/form-data" } };
                         this.fields.data = this.getdata;
-                         formData.append("files",  this.attachments);
+                        let formData = new FormData();
+                        formData.append("files",  this.attachments);
+                        // _.each(this.fields, (value, key) => {
+                        //     formData.append(key, value)
+                        // })
                         formData.append("inputs", JSON.stringify(this.fields));
-                        axios.post(this.url+'/merch/common-pi-booking', this.fields)
+                        axios.post(this.url+'/merch/common-pi-booking', formData, config)
                         .then(response => {
                             $('.app-loader').hide();
                             // console.log(response.data)

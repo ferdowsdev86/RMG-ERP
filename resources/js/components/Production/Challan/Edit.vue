@@ -209,14 +209,20 @@
                                     </div>
 
                                     <div class="form-group has-float-label">
-                                        <input
-                                            type="text"
+                                        <textarea
                                             id="destination"
                                             v-model="inputField.destination"
-                                            class="form-control"
-                                            autocomplete="off"
                                             placeholder="Enter Destination"
-                                        />
+                                            style="
+                                                border-radius: 6px;
+                                                border: 1px solid #d7dbda;
+                                                height: 35px;
+                                                border-color: #d7dbda;
+                                                width: 100%;
+                                            "
+                                            autocomplete="off"
+                                            rows="1"
+                                        ></textarea>
                                         <label for="destination"
                                             >Destination</label
                                         >
@@ -878,7 +884,6 @@ export default {
         this.challan_id = this.resultData.challan_id;
 
         let master_data = this.resultData.master_data;
-        // console.log(this.resultData);
         this.inputField.unit = master_data.hr_unit_short_name ?? null;
         this.inputField.buyer = master_data.b_name ?? null;
         this.inputField.challan_no = master_data.challan_no ?? null;

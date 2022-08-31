@@ -98,13 +98,8 @@
                         >
                             <tr>
                                 <td style="width: 50%">
-                                    C&F Address : <br />
-                                    MBM GARMENTS LIMITED<br />
-                                    87,AGRABAD C/A<br />
-                                    FACY BUILDING (3RD FLOOR)<br />
-                                    CHITTAGONG <br />PHONE : 718031, 710126,
-                                    725834<br />
-                                    MOBILE : 01711-795875,01711-247755<br />
+                                    To Address : <br />
+                                    {{ resultData.master_data.destination }}
                                 </td>
                                 <td
                                     style="
@@ -144,15 +139,9 @@
                             style="display: table; line-height: 19px"
                         >
                             <tr>
-                                <td colspan="3">
+                                <td>
                                     Challan No :
                                     {{ resultData.master_data.challan_no }}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    Transport Name :
-                                    {{ resultData.master_data.transport_name }}
                                 </td>
                                 <td>
                                     Driver Name :
@@ -168,8 +157,8 @@
                             </tr>
                             <tr>
                                 <td>
-                                    Lock No :
-                                    {{ resultData.master_data.lock_no }}
+                                    Transport Name :
+                                    {{ resultData.master_data.transport_name }}
                                 </td>
                                 <td>
                                     Drever Licence No :
@@ -182,8 +171,8 @@
                             </tr>
                             <tr>
                                 <td>
-                                    Destination :
-                                    {{ resultData.master_data.destination }}
+                                    Lock No :
+                                    {{ resultData.master_data.lock_no }}
                                 </td>
                                 <td>
                                     Driver Contact No :
@@ -196,6 +185,7 @@
                             </tr>
                         </table>
                         <table
+                            v-if="resultData.master_data.challan_type == 0"
                             class="table table-sm table-bordered table-hover mt-2"
                             style="display: table"
                         >
@@ -237,6 +227,82 @@
                                     <td>
                                         {{ order_item.invoice }}
                                     </td>
+                                    <td>
+                                        {{ resultData.master_data.b_name }}
+                                    </td>
+                                    <td>{{ order_item.stl_no }}</td>
+                                    <td>{{ order_item.po_no }}</td>
+                                    <td>
+                                        {{ order_item.clr_name }}
+                                    </td>
+                                    <td>
+                                        {{ order_item.cnt_name }}
+                                    </td>
+
+                                    <td>
+                                        {{ order_item.shift_qty }}
+                                    </td>
+                                    <td>
+                                        {{ order_item.carton_qty }}
+                                    </td>
+
+                                    <td>
+                                        {{ order_item.remarks }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="7"></td>
+                                    <td>Total</td>
+                                    <td>{{ total_shift_qty }}</td>
+                                    <td>{{ total_carton_qty }}</td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table
+                            v-if="resultData.master_data.challan_type == 1"
+                            class="table table-sm table-bordered table-hover mt-2"
+                            style="display: table"
+                        >
+                            <thead>
+                                <tr style="background: aliceblue">
+                                    <th scope="col">SL#</th>
+                                    <th scope="col">Item</th>
+                                    <th scope="col">Order No</th>
+                                    <th scope="col">Buyer</th>
+                                    <th scope="col">Style No</th>
+                                    <th scope="col">Po NO</th>
+                                    <th scope="col">Color</th>
+                                    <th scope="col">Country</th>
+                                    <th scope="col">Shift Qty</th>
+                                    <th scope="col">Carton Qty</th>
+                                    <th scope="col">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td
+                                        colspan="11"
+                                        style="text-align: center"
+                                        v-if="resultData.child_data.length == 0"
+                                    >
+                                        No Po Found
+                                    </td>
+                                </tr>
+                                <tr
+                                    v-for="(
+                                        order_item, index
+                                    ) in resultData.child_data"
+                                    :key="index"
+                                >
+                                    <td>{{ index + 1 }}</td>
+                                    <td>
+                                        {{ order_item.item_name }}
+                                    </td>
+                                    <td>
+                                        {{ order_item.order_code }}
+                                    </td>
+
                                     <td>
                                         {{ resultData.master_data.b_name }}
                                     </td>
@@ -320,6 +386,7 @@ export default {
                 this.resultData.child_data.push({
                     id: value.id,
                     item: value.mr_cat_item_id,
+                    item_name: value.item_name,
                     po_no: value.po_no,
                     order_code: value.order_code,
                     stl_no: value.stl_no,
@@ -346,6 +413,8 @@ export default {
                 }
             );
         }
+        console.log(this.resultData.master_data.challan_type == 1);
+        console.log(this.resultData.master_data.challan_type == 0);
     },
     computed: {},
     methods: {

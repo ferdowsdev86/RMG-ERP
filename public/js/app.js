@@ -54196,6 +54196,16 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BookingGreige",
   data: function data() {
@@ -285437,10 +285447,42 @@ var render = function () {
                   _vm._l(_vm.getdata, function (item, f) {
                     return _c("tbody", { key: f, staticClass: "xyz-body" }, [
                       _c("tr", [
-                        _c("td", { attrs: { colspan: "6" } }, [
+                        _c("td", { attrs: { colspan: "4" } }, [
                           _c("h4", { staticClass: "capilize" }, [
                             _vm._v(_vm._s(item.item_name)),
                           ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("td", [
+                          _c(
+                            "a",
+                            {
+                              staticClass: "number fwb",
+                              attrs: {
+                                "data-toggle": "tooltip",
+                                "data-placement": "top",
+                                title: "",
+                                "data-original-title": "Unit Consumption",
+                              },
+                            },
+                            [_vm._v(_vm._s(item.unit_consumption))]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("td", [
+                          _c(
+                            "a",
+                            {
+                              staticClass: "number fwb",
+                              attrs: {
+                                "data-toggle": "tooltip",
+                                "data-placement": "top",
+                                title: "",
+                                "data-original-title": "Unit Price",
+                              },
+                            },
+                            [_vm._v(_vm._s(item.precost_unit_price))]
+                          ),
                         ]),
                         _vm._v(" "),
                         _c("td", [
@@ -285456,22 +285498,6 @@ var render = function () {
                               },
                             },
                             [_vm._v(_vm._s(item.total_price))]
-                          ),
-                        ]),
-                        _vm._v(" "),
-                        _c("td", [
-                          _c(
-                            "a",
-                            {
-                              staticClass: "number fwb",
-                              attrs: {
-                                "data-toggle": "tooltip",
-                                "data-placement": "top",
-                                title: "",
-                                "data-original-title": "Total Booking Price",
-                              },
-                            },
-                            [_vm._v(_vm._s(item.total_booking_price))]
                           ),
                         ]),
                         _vm._v(" "),
@@ -285515,12 +285541,6 @@ var render = function () {
                         _c("td", [_vm._v(" " + _vm._s(item.article_name))]),
                         _vm._v(" "),
                         _c("td", [_vm._v(" " + _vm._s(item.color_name))]),
-                        _vm._v(" "),
-                        _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]),
-                        _vm._v(" "),
-                        _c("td", [
-                          _vm._v(" " + _vm._s(item.precost_unit_price)),
-                        ]),
                         _vm._v(" "),
                         _c("td", [_vm._v(" " + _vm._s(item.uom))]),
                         _vm._v(" "),
@@ -285590,6 +285610,14 @@ var render = function () {
                               ],
                             },
                           }),
+                        ]),
+                        _vm._v(" "),
+                        _c("td", [
+                          _vm._v(
+                            "\n                                    " +
+                              _vm._s(item.total_booking_price) +
+                              "\n                                "
+                          ),
                         ]),
                         _vm._v(" "),
                         _c("td", [
@@ -285824,26 +285852,24 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("Color")]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
-          _vm._v("Unit Consumption"),
-        ]),
-        _vm._v(" "),
-        _c("th", { staticClass: "vertical-align" }, [_vm._v("Unit Price")]),
-        _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("UOM")]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("Garments Qty")]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
-          _vm._v("Booking Consumption"),
+          _vm._v("Unit Consumption"),
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
-          _vm._v("Booking Price"),
+          _vm._v("Unit Price"),
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align", attrs: { width: "80" } }, [
-          _vm._v("Price Variation"),
+          _vm._v("Total Price"),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "80" } }, [
+          _vm._v("Total Variation"),
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("Required Qty")]),

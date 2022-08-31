@@ -60,7 +60,6 @@ class OrderBookingController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -167,6 +166,7 @@ class OrderBookingController extends Controller
                                                     'tex_id' => $value['id'],
                                                     'brand' => $value['brand'],
                                                     'qty' => $value['req_qty'],
+                                                    'garment_qty' => $po['qty'],
                                                     'price' => $value['price'],
                                                     'description' => $item_description
                                                 ]);
@@ -186,6 +186,7 @@ class OrderBookingController extends Controller
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
                                         'qty' => $po['req_qty'],
+                                        'garment_qty' => $po['qty'],
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '2'){
@@ -196,6 +197,7 @@ class OrderBookingController extends Controller
                                         'po_id' => $po['po_id'],
                                         'size_id' => $po['mr_product_size_id'],
                                         'qty' => $po['req_qty'],
+                                        'garment_qty' => $po['qty'],
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '3'){
@@ -217,6 +219,7 @@ class OrderBookingController extends Controller
                                                     'size_length' => $value['size_length'],
                                                     'unit_consumption' => $value['unit_consumption'],
                                                     'qty' => $value['booking_qty'],
+                                                    'garment_qty' => $po['qty'],
                                                     'price' => $value['booking_price'],
                                                     'description' => $item_description,
                                                     'teeth_color' => $value['teeth_color'],
@@ -239,6 +242,7 @@ class OrderBookingController extends Controller
                                                 'size_length' => $value['size_length'],
                                                 'unit_consumption' => $value['unit_consumption'],
                                                 'qty' => $value['booking_qty'],
+                                                'garment_qty' => $po['qty'],
                                                 'price' => $value['booking_price'],
                                                 'description' => $item_description
                                             ]);
@@ -670,7 +674,7 @@ class OrderBookingController extends Controller
     public function commonStore(Request $request)
     {
         $input = $request->all();
-        // dd($input);
+
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -716,7 +720,8 @@ class OrderBookingController extends Controller
                             'mr_material_color_id' => $bookingdetail['clr_id'],
                             'size' => $bookingdetail['size'],
                             'qty' => $bookingdetail['garments_qty'],
-                            'req_qty' => $bookingdetail['precost_req_qty'],
+                            // 'req_qty' => $bookingdetail['precost_req_qty'],
+                            'req_qty' => $bookingdetail['total_booking_require_qty'],
                             'booking_qty' => $bookingdetail['booking_qty'],
                             'booking_value' => $bookingdetail['total_booking_value'],
                             'booking_consumption' => $bookingdetail['total_booking_consumption'],
@@ -746,6 +751,7 @@ class OrderBookingController extends Controller
                                         'crl_id' => $po['clr_id'],
                                         'unit_consumption' => $po['booking_consumption'],
                                         'qty' => $po['booking_qty'],
+                                        'garment_qty' => $po['qty'],
                                         'price' => $po['booking_unit_price']
                                     ]);
                             }
@@ -758,6 +764,7 @@ class OrderBookingController extends Controller
                                         'size_id' => $po['mr_product_size_id'],
                                         'unit_consumption' => $po['booking_consumption'],
                                         'qty' => $po['booking_qty'],
+                                        'garment_qty' => $po['qty'],
                                         'price' => $po['booking_unit_price']
                                     ]);
                             }
@@ -775,6 +782,7 @@ class OrderBookingController extends Controller
                                             'size_length' => $value['size_length'],
                                             'unit_consumption' => $value['unit_consumption'],
                                             'qty' => $value['booking_qty'],
+                                            'garment_qty' => $po['qty'],
                                             'price' => $value['booking_price'],
                                             'description' => $item_description
                                         ]);
@@ -784,6 +792,8 @@ class OrderBookingController extends Controller
                             }
                         }
                     }
+                    $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
+                    DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
                     
                 }
             }

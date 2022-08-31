@@ -26,8 +26,8 @@
 
                 <tbody class="xyz-body" v-for="(orderDeta, k) in singleBom.orderDetails" style="position:relative;">
                     <tr class="active">
-                        <td colspan="3" class="sticky-heading">
-                            <v-select v-model="brand" :options="threadBrands" @input="setTexBrand(orderDeta)" placeholder="Choose Brand..." id="item-thread-brand" style="width:250px;">
+                        <td colspan="3" class="sticky-heading table-warning">
+                            <v-select v-model="brand" :options="threadBrands" @input="setTexBrand(orderDeta)" placeholder="Choose Brand..." id="item-thread-brand" style="width:250px;background:white;">
                             
                             </v-select> 
                         </td>
@@ -63,7 +63,7 @@
                                         <a v-if="parseInt(sIndx) !== 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Remove" @click="removeShade(d,sIndx)">
                                             <i class="fa fa-minus-circle text-danger add-more-icon"></i>
                                         </a>
-                                        <v-select v-model="s.shade_id" :options="shades" label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:180px;">
+                                        <v-select v-model="s.shade_id" :options="shades" label="shade_name" :reduce="shade => shade.id" placeholder="Choose Shade..." :id="`item-thread-shade-${k}`" style="width:180px;background:white;">
                                 
                                         </v-select> 
                                     </td>

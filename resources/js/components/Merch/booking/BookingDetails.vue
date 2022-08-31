@@ -146,10 +146,11 @@
                                                                 {{ item.color_name }}
                                                                 </a>
                                                             </p>
-                                                            <p v-if="item.remarks !== null && fields.buyer_id === '68'">
-                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
-                                                                {{ item.remarks }}
-                                                                </a> &nbsp; | &nbsp; <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
+                                                            <p>
+                                                                <a v-if="item.remarks !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
+                                                                {{ item.remarks }}  &nbsp; | &nbsp;
+                                                                </a> 
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
                                                                 {{ item.additional_color }} 
                                                                 </a>
                                                             </p>

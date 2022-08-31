@@ -50,7 +50,7 @@
                                         <div class="col-sm-3">
                                             <div class='pr0'>
                                                 <div class="form-group has-float-label">
-                                                    <textarea v-model="summary.item_description" id="description" class="form-control" rows="3"></textarea>
+                                                    <textarea v-model="details.item_description" id="description" class="form-control" rows="3"></textarea>
                                                     <label for="description">Item Description</label>
                                                 </div>
                                             </div>
@@ -146,10 +146,11 @@
                                                                 {{ item.color_name }}
                                                                 </a>
                                                             </p>
-                                                            <p v-if="item.remarks !== null && fields.buyer_id === '68'">
-                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
-                                                                {{ item.remarks }}
-                                                                </a> &nbsp; | &nbsp; <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
+                                                            <p>
+                                                                <a v-if="item.remarks !== null && fields.buyer_id === '68'" data-toggle="tooltip" data-placement="top" title="" data-original-title="PC9"  class="number fwb">
+                                                                {{ item.remarks }}  &nbsp; | &nbsp;
+                                                                </a> 
+                                                                <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Color Name"  class="number fwb">
                                                                 {{ item.additional_color }} 
                                                                 </a>
                                                             </p>

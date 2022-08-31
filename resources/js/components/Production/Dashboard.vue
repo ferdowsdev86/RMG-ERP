@@ -175,7 +175,7 @@
                                         <td class="text-center" :class="resultData.prodSta[unit].eff_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].eff_divi }}</td>
                                         <td class="text-center" :class="resultData.prodSta[unit].cumulative_eff_divi < 0?'bg-danger':'bg-success'">{{ resultData.prodSta[unit].cumulative_eff_divi }}</td>
                                     </template>
-                                    <td class="text-center" :class="resultData.prodSta.AQL.cumulative_eff_divi < 0?'bg-danger':'bg-success'" v-if="column.AQL">{{ resultData.prodSta.AQL.cumulative_eff_divi }}</td>
+                                    
                                     
                                 </tr>
                             </tbody>

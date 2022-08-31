@@ -17,7 +17,7 @@ class DashboardController extends Controller
     {
         $data['report_date'] = date('Y-m-d', strtotime('-1 day'));
         $data['current_date'] = date('Y-m-d');
-        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9])->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data['unitList'] = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9,16])->pluck('hr_unit_short_name', 'hr_unit_id');
         return view('production.dashboard', compact('data'));
     }
 
@@ -31,6 +31,7 @@ class DashboardController extends Controller
             $date = date('Y-m-d', strtotime($request->date));
             $startDate = date('Y-m-01', strtotime($request->date));
             $endDate = $date;
+            $getWeeks = $this->getWeekByDateRange([],$startDate, $endDate);
             $getEmployee = DB::connection('hrm')
                 ->table("hr_as_basic_info")
                 ->select('as_id', 'as_doj', 'as_status_date', 'as_status', 'as_emp_type_id', 'as_subsection_id', 'as_department_id', DB::raw("CASE WHEN as_unit_id IN (1,4,5) then 1 ELSE as_unit_id END AS as_unit_id"))
@@ -74,8 +75,8 @@ class DashboardController extends Controller
                 ->whereBetween('production_date', [$startDate, $endDate])
                 ->get()
                 ->groupBy('unit_id', true);
-            $unit = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9])->pluck('hr_unit_id', 'hr_unit_short_name');
-            $productionInfo = collect($unit)->map(function($q, $k)use($date, $production, $requirement, $lefty, $value, $shipmentPo){
+            $unit = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,8,9,16])->pluck('hr_unit_id', 'hr_unit_short_name');
+            $productionInfo = collect($unit)->map(function($q, $k)use($date, $production, $requirement, $lefty, $value, $shipmentPo, $getWeeks){
                 $p = (object)[];
                 $prod = null;
                 if(isset($production[$q])){
@@ -143,7 +144,6 @@ class DashboardController extends Controller
                     $prod['hour_divi_per'] = -100.00;
                 }
                 
-                
                 // $p->daily = $prod;
                 $p = (object)$prod;
                 // requirement
@@ -157,7 +157,6 @@ class DashboardController extends Controller
                 }
 
                 // lefty
-                
                 if(isset($lefty[$q])){
                     $p->lefty = collect($lefty[$q])->where('as_status_date', $date)->count()??0;
                     $p->cumulative_lefty = collect($lefty[$q])->count()??0;
@@ -175,16 +174,9 @@ class DashboardController extends Controller
                 }
 
                 $totalDay = isset($production[$q])?collect($production[$q])->count():0;
+                // production section 
                 $p->cumulative_prod_plan = isset($production[$q])?collect($production[$q])->sum('prod_plan'):0;
                 $p->cumulative_prod_achive = isset($production[$q])?collect($production[$q])->sum('prod_achive'):0;
-                $p->cumulative_cm_plan = isset($production[$q])?collect($production[$q])->sum('cm_plan'):0;
-                $p->cumulative_cm_achive = isset($production[$q])?collect($production[$q])->sum('cm_achive'):0;
-                $p->cumulative_sah_plan = isset($production[$q])?collect($production[$q])->sum('sah_plan'):0;
-                $p->cumulative_sah_achive = isset($production[$q])?collect($production[$q])->sum('sah_achive'):0;
-                $cEffPlan = isset($production[$q])?collect($production[$q])->sum('eff_plan'):0;
-                $cEffAchive = isset($production[$q])?collect($production[$q])->sum('eff_achive'):0;
-                $p->cumulative_eff_plan = $cEffPlan > 0?number_format((float)$cEffPlan/$totalDay, 2, '.', ''):0;
-                $p->cumulative_eff_achive = $cEffAchive > 0?number_format((float)$cEffAchive/$totalDay, 2, '.', ''):0;
                 $p->cumulative_prod_divi = ($p->cumulative_prod_achive - $p->cumulative_prod_plan)??0;
                 $p->cumulative_prod_divi_per = 0;
                 if($p->cumulative_prod_divi != 0 && $p->cumulative_prod_plan != 0){
@@ -192,6 +184,10 @@ class DashboardController extends Controller
                 }elseif($p->cumulative_prod_plan == 0){
                     $p->cumulative_prod_divi_per = 100.00;
                 }
+
+                // cm section
+                $p->cumulative_cm_plan = isset($production[$q])?collect($production[$q])->sum('cm_plan'):0;
+                $p->cumulative_cm_achive = isset($production[$q])?collect($production[$q])->sum('cm_achive'):0;
                 $p->cumulative_cm_divi = ($p->cumulative_cm_achive - $p->cumulative_cm_plan)??0;
                 $p->cumulative_cm_divi_per = 0;
                 if($p->cumulative_cm_divi != 0 && $p->cumulative_cm_plan != 0){
@@ -199,6 +195,10 @@ class DashboardController extends Controller
                 }elseif($p->cumulative_cm_plan == 0){
                     $p->cumulative_cm_divi_per = 0.00;
                 }
+
+                // SAH section
+                $p->cumulative_sah_plan = isset($production[$q])?collect($production[$q])->sum('sah_plan'):0;
+                $p->cumulative_sah_achive = isset($production[$q])?collect($production[$q])->sum('sah_achive'):0;
                 $p->cumulative_sah_divi = ($p->cumulative_sah_achive - $p->cumulative_sah_plan)??0;
                 $p->cumulative_sah_divi_per = 0;
                 if($p->cumulative_sah_divi != 0 && $p->cumulative_sah_plan != 0){
@@ -206,6 +206,12 @@ class DashboardController extends Controller
                 }elseif($p->cumulative_sah_plan == 0){
                     $p->cumulative_sah_divi_per = 100.00;
                 }
+
+                // efficiency section
+                $cEffPlan = isset($production[$q])?collect($production[$q])->sum('eff_plan'):0;
+                $cEffAchive = isset($production[$q])?collect($production[$q])->sum('eff_achive'):0;
+                $p->cumulative_eff_plan = $cEffPlan > 0?number_format((float)$cEffPlan/$totalDay, 2, '.', ''):0;
+                $p->cumulative_eff_achive = $cEffAchive > 0?number_format((float)$cEffAchive/$totalDay, 2, '.', ''):0;
                 $p->cumulative_eff_divi = number_format((float)($p->cumulative_eff_achive - $p->cumulative_eff_plan)??0, 2, '.', '');
                 $p->cumulative_eff_divi_per = 0;
                 if($p->cumulative_eff_divi != 0 && $p->cumulative_eff_plan != 0){
@@ -214,7 +220,7 @@ class DashboardController extends Controller
                     $p->cumulative_eff_divi_per = 100.00;
                 }
                 
-                
+                // hourly section
                 $hourPlan = $totalDay * ($prod['hour_plan']??0);
                 $p->cumulative_hour_plan = (float)$hourPlan??0;
                 $p->cumulative_hour_achive = $value[$k]['cumulaOtHour']??0;
@@ -227,7 +233,8 @@ class DashboardController extends Controller
                 }
                 return $p;
             });
-            
+
+            // shipment section
             $dailyShip = $this->getShipmentInfo($date, $date);
             $dailyShip = collect($dailyShip)->groupBy('unit', true)->map(function($q){
                 return $q->first();
@@ -261,7 +268,7 @@ class DashboardController extends Controller
 
             $value['prodSta'] = $productionInfo;
             $value['ship'] = $ship;
-            
+            // dd($productionInfo);
             
             $data['value'] = $value;
             return response()->json($data);
@@ -557,5 +564,25 @@ class DashboardController extends Controller
                                 B.FCR_NO)
                                where EX_FTY BETWEEN '$from_date' AND '$to_date'
                     GROUP BY UNIT"));
+    }
+
+    public function getWeekByDateRange($dates, $startDate, $endDate)
+    {
+        if(strtotime($startDate) > strtotime($endDate)){
+            return $dates;
+        }else{
+            $endModifyDate = date('Y-m-d', strtotime('+6 days', strtotime($startDate)));
+            if(strtotime($endModifyDate) > strtotime($endDate)){
+                $endModifyDate = $endDate;
+            }
+            $getDates = [
+                'start_date' => $startDate,
+                'end_date' => $endModifyDate
+            ];
+            array_push($dates, $getDates);
+            $strDate = date('Y-m-d', strtotime('+1 day', strtotime($endModifyDate)));
+            return $this->getWeekByDateRange($dates, $strDate, $endDate);
+        }
+        
     }
 }

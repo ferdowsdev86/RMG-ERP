@@ -4,13 +4,31 @@ namespace App\Models\Merch;
 
 use App\Models\Merch\ProductSize;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 use DB;
 
 class ProductSize extends Model
 {
+    use LogsActivity;
     protected $table= 'mr_product_size';
     protected $fillable = ['mr_product_size_group_id', 'mr_product_pallete_name', 'mr_product_size_serial'];
-    public $timestamps= false;
+    public $timestamps= true;
+
+    protected static $logName = 'mr_product_size';
+    protected static $logOnlyDirty = true;
+    protected static $logAttributes = ['mr_product_size_group_id','mr_product_pallete_name','mr_product_size_serial'];
+
+
+    protected static function boot() {
+        parent::boot();
+        static::creating(function ($model) {
+            $model->created_by = auth()->user()->id;
+            $model->updated_by = NULL;
+        });
+        static::updating(function ($model) {
+            $model->updated_by = auth()->user()->id;
+        });
+    }
 
     public static function getPalleteNameSizeGroupIdWise($sizeGroupId, $value)
     {

@@ -7,7 +7,6 @@
 
    <!-- CSRF Token -->
    <meta name="csrf-token" content="{{ csrf_token() }}">
-
    <title>@yield('title') - MBM ERP</title>
    <!-- Favicon -->
    <link rel="shortcut icon" href="{{ asset('images/mbm.ico')}} " />
@@ -23,7 +22,7 @@
    {{-- store css --}}
    <link rel="stylesheet" href="{{ asset('assets/css/store-custom.css') }}" media='screen,print'>
    <!-- Responsive CSS -->
-   <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}" media='screen,print'>
+   <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.1') }}" media='screen,print'>
    <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
 
 

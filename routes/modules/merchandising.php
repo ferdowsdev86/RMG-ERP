@@ -700,6 +700,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('selected-manual-pi-item-booking', 'PIController@seletedItem');
 	Route::post('selected-manual-pi-group-item-booking', 'PIController@seletedGroupItem');
 	Route::post('manual-pi-booking', 'PIController@manual_pi_store');
+	Route::post('common-pi-booking', 'PIController@commonStore');
 
 });
 

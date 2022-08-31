@@ -142,6 +142,7 @@ class BookingPiRepository
 
     public function storePiMaster($value)
     {
+  
         $id = CmPiMaster::insertGetId($value);
         return $id;
     }

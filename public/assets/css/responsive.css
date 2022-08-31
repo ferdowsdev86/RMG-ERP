@@ -211,6 +211,95 @@
 	.sign-in-from{position: static;}
 }
 @media(max-width:479px) {
+	/* login */
+	.login-slider img{display: none;}
+	.sign-in-page-bg .no-gutters{ padding: 10px !important;}
+	.sign-in-detail{display: none;}
+	/* dashobard */
+	
+	.user-profile{
+		display: none;
+	}
+	.navbar-toggler{
+		display: none;
+	}
+	.content-page{
+		padding-top: 90px !important;
+		padding-right: 0px !important;
+		padding-bottom: 0px !important;
+		padding-left: 0px !important;
+	}
+	
+	.searchbox {
+		width: 50% !important;
+		position: absolute !important;
+		top: 0px !important;
+		left: 39px !important;
+	}
+	.iq-top-navbar .navbar-toggler, .iq-top-navbar .iq-navbar-custom .iq-menu-bt {
+		top: -8px !important;
+		width: 33px;
+		left: 0;
+	}
+	#loading{
+		display: none !important;
+	}
+
+	.iq-full-screen{
+		display: none !important;
+	}
+	div#breadcrumbs {
+		margin-top: 2px !important;
+	}
+
+	.collapse:not(.show) {
+		display: block !important;
+	}
+
+	#navbarSupportedContent{
+		position: absolute !important;
+		top: 0px !important;
+		width: 65px !important;
+		box-shadow: 0px 0px 0px 0px !important;
+		background: transparent !important;
+		background-color: transparent !important;
+	}
+
+	/* chemical inventory approval */
+	.navbar-collapse {
+		top: 5px !important;
+		left: 226px !important;
+	}
+
+	.theme--light{
+		left: 6px !important;
+	}
+	.v-select__selections{
+		margin: 2px !important;
+	}
+	.approval-panel-body {
+		padding: 13px 0px !important;
+	}
+	.v-application--is-ltr .v-data-footer__select {
+		margin-right: 0px 
+	}
+	
+	.v-data-table>.v-data-table__wrapper>table>tbody>tr>td, .v-data-table>.v-data-table__wrapper>table>tbody>tr>th, .v-data-table>.v-data-table__wrapper>table>tfoot>tr>td, .v-data-table>.v-data-table__wrapper>table>tfoot>tr>th, .v-data-table>.v-data-table__wrapper>table>thead>tr>td, .v-data-table>.v-data-table__wrapper>table>thead>tr>th {
+		padding: 0 16px !important;
+	}
+
+	.btn-xs {
+		font-size: 16px !important;
+		margin: 5px !important;
+	}
+	.iq-card-body {
+		width: 272px !important;
+	}
+	.iq-top-navbar .iq-sub-dropdown {
+		width: 273px !important;
+	}
+
+	/* others */
 	.display-1 { font-size: 2.0rem; font-weight: 500; }
 	.display-2 { font-size: 1.8rem; font-weight: 500; }
 	.display-3 { font-size: 1.6rem; font-weight: 500; }

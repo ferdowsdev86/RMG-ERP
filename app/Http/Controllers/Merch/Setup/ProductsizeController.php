@@ -299,8 +299,9 @@ class ProductsizeController extends Controller
                 'br_id' => $request->brand,
                 'size_grp_product_type' => $productType[$request->product_type],
                 'size_grp_gender' => $request->gender,
-                'size_grp_name' => $this->quoteReplaceHtmlEntry($request->sg_name)
-
+                'size_grp_name' => $this->quoteReplaceHtmlEntry($request->sg_name),
+                'updated_by' => auth()->user()->id,
+                'updated_at' => date('Y-m-d H:i:s')
             ]);
 
             productsize::where('mr_product_size_group_id', $request->prod_id)->delete();

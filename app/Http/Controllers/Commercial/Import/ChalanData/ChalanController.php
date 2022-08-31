@@ -488,12 +488,12 @@ class ChalanController extends Controller
             });
 
             $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')
-            ->where('id',$data['import_master']->ship_company_id)
+            ->where('id',$data['import_master']->ship_mode_id)
             ->first();
-           
+        
 
             $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')
-            ->where('id',$data['import_master']->fab_uom_id)
+            ->where('id',$data['import_master']->ship_company_id)
             ->first();
    
             $data['document_type']=document_type();
@@ -527,18 +527,6 @@ class ChalanController extends Controller
             $data['acc_currency']= DB::table('currencies')
             ->where('id',$data['import_master']->acc_currency_id)
             ->first();
-
-
-
-
-
-
-
-
-
-
-
-
 
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
             ->select('btb.*','s.sup_name','f.file_no','u.hr_unit_short_name','b.short_code as bank_short_name')

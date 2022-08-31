@@ -91,13 +91,14 @@
                             </thead>
                             <tbody>
                                 @php $i=0; @endphp
+                               
                                 @foreach($seasons as $season)
                                   <tr id="row-{{ $season->se_id }}">
                                     <td>{{ ++$i }}</td>
                                     <td id="season-buyer-{{ $season->se_id }}">{!! $season->b_name !!}</td>
                                     <td id="season-name-{{ $season->se_id }}">{!! $season->se_name !!}</td>
-                                    <td id="season-start-{{ $season->se_id }}">{{ numberToMonth($season->se_start) }}</td>
-                                    <td id="season-end-{{ $season->se_id }}">{{ numberToMonth($season->se_end) }}</td>
+                                    <td id="season-start-{{ $season->se_id }}">{{$season->se_start !=null? numberToMonth($season->se_start):'' }}</td>
+                                    <td id="season-end-{{ $season->se_id }}">{{$season->se_end !=null? numberToMonth($season->se_end):'' }}</td>
                                     <td id="season-status-{{ $season->se_id }}">{{ ($season->season_status ==1)? "Active":"Inactive" }}</td>
 
                                     {{-- <td width="20%">

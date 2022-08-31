@@ -3,12 +3,28 @@
 namespace App\Models\Merch;
 
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class GarmentsType extends Model
 {
+    use LogsActivity;
     protected $table = "mr_garment_type";
+    public $timestamps = true; 
 
-    public $timestamps = false; 
+    protected static $logName = 'mr_garment_type';
+    protected static $logOnlyDirty = true;
+    protected static $logAttributes = ['gmt_id','prd_id','gmt_name','gmt_remarks'];
+
+    protected static function boot() {
+        parent::boot();
+        static::creating(function ($model) {
+            $model->created_by = auth()->user()->id;
+            $model->updated_by = null;
+        });
+        static::updating(function ($model) {
+            $model->updated_by = auth()->user()->id;
+        });
+    }
 
     public static function getProductTypeWiseGarmentTypeList($product_type)
     {

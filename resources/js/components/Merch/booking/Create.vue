@@ -790,7 +790,7 @@
                     if(this.fields.booking_category === 'Greige'){
                         baseUrl = this.url+'/merch/selected-order-group-item-booking';
                     }
-                    axios.post(baseUrl, {booking_supplier_id:this.fields.booking_supplier_id,items:this.selectedItems})
+                    axios.post(baseUrl, {booking_supplier_id:this.fields.booking_supplier_id,po_status:this.fields.po_status,booking_category:this.fields.booking_category,items:this.selectedItems})
                     .then(response => {
                         $('.app-loader').hide();
                         if(this.fields.booking_category == 'Greige'){

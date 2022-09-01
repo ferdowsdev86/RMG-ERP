@@ -392,7 +392,6 @@ class OrderBookingController extends Controller
     {
         $data['type'] = 'success';
         try {
-            
             $selected_data = json_decode(json_encode($request->all()), FALSE);//Arman
             $bookItems = $this->selectedOrdItemBook($request);
             $data['value'] = $bookItems;
@@ -426,7 +425,6 @@ class OrderBookingController extends Controller
             ->select('mr_order_entry_order_id', 'po_id', 'po_qty', 'clr_id', 'remarks')
             ->get()
             ->groupBy('mr_order_entry_order_id', true);
-        
         $poSizes = DB::table('mr_po_size_qty')
             ->select('id', 'po_id', 'mr_product_size_id', 'qty')
             ->get();
@@ -444,9 +442,15 @@ class OrderBookingController extends Controller
         $itemDetails = json_decode(json_encode($request->items), FALSE);
 
         $itemDetails = collect($itemDetails)->sortBy('category_name');
+        $poStatus = json_decode(json_encode($request->po_status), FALSE);
+        $bookCategory = json_decode(json_encode($request->booking_category), FALSE);
+        $styleColor = DB::table('mr_style_color')
+            ->select('stl_id', 'clr_id')
+            ->get()
+            ->groupBy('stl_id', true);
         // dd(collect($itemDetails)->groupBy('item_group', true));
         $data = collect($itemDetails)->groupBy('item_group', true)
-            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id){
+            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id, $poStatus, $bookCategory, $styleColor){
                 $b = (object)[];
                 $x = array_values($s->toArray());
                 $b = clone $x[0];
@@ -459,7 +463,7 @@ class OrderBookingController extends Controller
                 
                 unset($b->item_group);
                 // $b->details = $s;
-                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id){
+                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id, $poStatus, $bookCategory, $styleColor){
                     
                     $bd_data = (object)[];
                     $rowspan = 1;
@@ -477,16 +481,31 @@ class OrderBookingController extends Controller
                     $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
 
                     $bd_data->orderBom = $bd;
-                    if($bd->booking_type == 'po_costing' && $bd->depends_on != '0' && $bd->depends_on != ''){
-                        
+                    if($bookCategory == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != ''){
                         $orderPo = $purchaseOrder[$bd->order_id]??[];
-                        $orderPo = collect($orderPo)->map(function($op)use($getColor){
-                            $op->color_name = $getColor[$op->clr_id]->clr_name;
-                            $op->additional_color = $getColor[$op->clr_id]->clr_addt_name??'';
-                            $op->shade_id = '';//Arman
-                            $op->brand = '';//Arman
-                            return $op;
-                        });
+                        if($poStatus == 'no'){
+                            $orderPo = $styleColor[$bd->mr_style_stl_id]??[];
+                            $orderPo = collect($orderPo)->map(function($op)use($getColor, $bd){
+                                $op->mr_order_entry_order_id = $bd->order_id;
+                                $op->po_id = null;
+                                $op->po_qty = 0;
+                                $op->remarks = null;
+                                $op->color_name = $getColor[$op->clr_id]->clr_name;
+                                $op->additional_color = $getColor[$op->clr_id]->clr_addt_name??'';
+                                $op->shade_id = '';
+                                $op->brand = '';
+                                return $op;
+                            });
+                        }else{
+                            $orderPo = collect($orderPo)->map(function($op)use($getColor){
+                                $op->color_name = $getColor[$op->clr_id]->clr_name;
+                                $op->additional_color = $getColor[$op->clr_id]->clr_addt_name??'';
+                                $op->shade_id = '';
+                                $op->brand = '';
+                                return $op;
+                            });
+                        }
+                        
                         if(in_array($bd->depends_on, [2,3])){
                             if(count($orderPo) > 0){
                                 $poId = array_column($orderPo->toArray(), 'po_id');

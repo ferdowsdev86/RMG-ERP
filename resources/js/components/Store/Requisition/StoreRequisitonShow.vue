@@ -42,7 +42,7 @@
                                             <td>
                                                 {{ tableData.requisition_no }}
                                             </td>
-                                            <td
+                                            <td  class="web-view"
                                                 rowspan="3"
                                                 style="
                                                     width: 50%;
@@ -80,7 +80,78 @@
                                     <!-- /.col -->
                                 </div>
                             </div>
-                            <div class="row">
+							
+								
+                            <div class="row mobile-view" style="display:none ;">
+                                <div class="col">
+                                    <!-- <div class="table-responsive" > -->
+                                    <table class="table table-bordered ">
+                                        <thead class="table-head">
+                                            <tr>
+                                              
+                                                <th
+                                                    class="text-110 text-center"
+                                                >
+                                                    Item
+                                                </th>
+                                                <th
+                                                    class="text-110 text-center"
+                                                >
+                                                    Machine
+                                                </th>
+                                                 <th
+                                                    class="text-110 text-center"
+                                                >
+                                                    Machine&nbsp;No
+                                                </th>
+                                              
+                                                <th
+                                                    class="text-110 text-center"
+                                                    style="width: 30px"
+                                                >
+                                                    Quantity
+                                                </th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody
+                                            class="text-95 text-secondary-d3"
+                                        >
+                                            <tr></tr>
+                                            <tr v-if="table_length < 1">
+                                                <td colspan="7">
+                                                    <h4 class="text-center">
+                                                        No Data Found
+                                                    </h4>
+                                                </td>
+                                            </tr>
+                                            <tr
+                                                v-for="(data, k) in items"
+                                                :key="k"
+                                                v-else
+                                            >
+                                               
+                                                <td>
+                                                    {{ data.item_name }}
+                                                </td>
+                                                <td>
+                                                    {{ data.machine_name }}
+                                                </td>
+                                                <td>
+                                                    {{ data.machine_no }}
+                                                </td>
+                                           
+                                                <td>
+                                                    {{ data.qty }}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+							
+							
+                            <div class="row web-view">
                                 <div class="col">
                                     <!-- <div class="table-responsive" > -->
                                     <table class="table table-bordered ">
@@ -162,6 +233,8 @@
                                     </table>
                                 </div>
                             </div>
+							
+							
                             <div class="row">
                                 <div class="col">
                                     <div class="print-bottom-part">
@@ -373,6 +446,7 @@
                                     </div>
                                 </div>
                             </div>
+							
                         </div>
                     </div>
                 </div>

@@ -1,0 +1,111 @@
+.hidden-print {
+    display: none;
+}
+a {
+    text-decoration: none;
+}
+.table td {
+    border: 1px solid #dee2e6 !important;
+}
+.table-bordered {
+    border: 1px solid #dee2e6 !important;
+}
+
+.empty-cell {
+    border: none;
+    /* background: white !important; */
+}
+
+.total {
+    background: yellow;
+}
+.delivery_date {
+    width: 100px !important;
+}
+.custom-control-label {
+    min-width: 45px;
+}
+
+.report-section-fixed {
+    height: calc(100vh - 185px);
+    padding-bottom: 10px;
+    /* overflow: auto; */
+    top: 0;
+}
+
+#report-section table thead tr th {
+    position: sticky;
+    top: 0;
+    /* border-bottom: 1px solid #ccc; */
+}
+.custom-control {
+    padding-top: 4px;
+}
+
+.table-warning {
+    background-color: #fff271;
+}
+.table-danger {
+    background-color: #ff7775;
+}
+.table-success {
+    background-color: #4ac223;
+}
+.text-block {
+    white-space: nowrap;
+    width: 80px;
+}
+.text-block-extra {
+    width: 200px;
+}
+.bg-yellow {
+    background: yellow;
+}
+.modal {
+    background: rgba(0, 0, 0, 0.5) !important;
+}
+.icon-input {
+    margin-bottom: 10px;
+    position: relative;
+    float: right;
+}
+.icon-input i {
+    position: absolute;
+    top: 0;
+    right: 0px;
+    width: 30px;
+    height: 35px;
+    background: #0796a5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0 6px 6px 0;
+    color: white;
+}
+.cursor-pointer {
+    cursor: pointer;
+}
+.line-height-15 {
+    line-height: 15px;
+}
+.bt-1 {
+    /* border-top: 1px solid #ccc; */
+}
+.min-width-td {
+    min-width: 50px;
+    display: block;
+}
+.td-fields-text {
+    padding: 3px 4px !important;
+}
+.table-customization {
+    color: #fff;
+    background: linear-gradient(to right, #089bab 0, #0db5c8 100%);
+}
+.red-bold {
+    color: red;
+    font-weight: bold;
+}
+.table-hover .table-success:hover {
+    background-color: white;
+}

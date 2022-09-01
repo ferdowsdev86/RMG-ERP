@@ -93,19 +93,17 @@
                                                             </div>
                                                             <div class="col-md-12 px-0">
                                                                 <table class="table table-bordered">
-                                                                    <thead class="bg-primary">
-                                                                        <tr>
-                                                                            <th class="text-center" style="width:200px;">Brand</th>
-                                                                            <th class="text-center">Length</th>
-                                                                            <!-- <th class="text-center" style="width:150px;">Unit Consumption</th> -->
-                                                                            <th class="text-center" style="width:170px;">Booking Consumption</th>
-                                                                            <th class="text-center">Unit Price</th>
-                                                                            <th class="text-center">Booking Price</th>
-                                                                            <th class="text-center" style="width:115px;">Cone Quantity</th>
-                                                                            <th class="text-center" style="width:100px;">Total Value</th>
-                                                                        </tr>
-                                                                    </thead>
                                                                     <tbody>
+                                                                        <tr class="bg-primary">
+                                                                            <td class="text-center" style="width:200px;">Brand</td>
+                                                                            <td class="text-center">Length</td>
+                                                                            <!-- <th class="text-center" style="width:150px;">Unit Consumption</th> -->
+                                                                            <td class="text-center" style="width:170px;">Consumption (Meter)</td>
+                                                                            <td class="text-center">Unit Price</td>
+                                                                            <td class="text-center">Booking Price</td>
+                                                                            <td class="text-center" style="width:115px;">Cone Quantity</td>
+                                                                            <td class="text-center" style="width:100px;">Total Value</td>
+                                                                        </tr>
                                                                         <tr>
                                                                             <td class="text-center" :class="t.brand ? 'table-warning' : 'table-danger'">
                                                                                 <v-select v-model="t.brand" :options="threadBrands" placeholder="Choose Brand..." id="item-thread-brand" class="bg-white">
@@ -153,10 +151,11 @@
                         <td class="text-center">
                             <a class="font-weight-bold" :class="parseFloat(garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking Garments Quantity" > {{ parseFloat(garments_qty).toFixed(4) }}</a>
                         </td>
+                        <td></td>
                         <td class="text-center" :colspan="orderDeta.orderPo[0].texCount.length">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Cone Quantity" > {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
                         </td>
-                        <td></td>
+                        
                         <td class="text-right">
                             <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : ' text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</a>
                         </td>

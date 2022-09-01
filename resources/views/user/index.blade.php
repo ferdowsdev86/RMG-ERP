@@ -145,7 +145,7 @@
          @endif
       </div>
       <div class="col-lg-8 pl-0">
-         <div class="iq-card iq-card-block iq-card-stretch iq-card-height">
+         <div class="iq-card iq-card-block iq-card-stretch iq-card-height mbm-erp">
             <div class="iq-card-body pb-0">
                <div class="row"> 
                     <div class="col-sm-12">

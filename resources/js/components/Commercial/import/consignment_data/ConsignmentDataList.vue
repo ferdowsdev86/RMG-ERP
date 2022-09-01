@@ -312,7 +312,7 @@ export default {
                 axios
                     .get("/commercial/import/local_chalan/sg-letter/" + data.id)
                     .then((response) => {
-                        if (response.data.status === true) {
+                        if (response.data.type === "success") {
                             this.viewShippingGuaranteeData = response.data;
                             this.ShippingGuaranteeModal = true;
                         }

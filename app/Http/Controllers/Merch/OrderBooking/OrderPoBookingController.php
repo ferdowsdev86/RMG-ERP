@@ -2409,6 +2409,7 @@ class OrderPoBookingController extends Controller
             'c.mr_brand_br_id',
             'f.item_name',
             'h.consumption as greige_consumption',
+            'h.extra_percent',
             'h.uom',
             'h.size as assort_size',
             'h.clr_id as assort_clr_id',
@@ -2428,7 +2429,7 @@ class OrderPoBookingController extends Controller
 
         $bookingDetails = $query->get();
 
-
+// dd($bookingDetails);
 
         $styleId = $bookingDetails[0]->stl_id;
 

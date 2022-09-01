@@ -78,7 +78,7 @@
                         <td>{{ $booking->description??'' }}</td>
                         <td>{{ $booking->construction??'' }}</td>
                         <td>{{ $booking->uom??'' }}</td>
-                        <td>{{ $booking->greige_consumption??'' }}</td>
+                        <td>{{ number_format(((($booking->greige_consumption ?? 0) * ($booking->extra_percent ?? 0))/100) + $booking->greige_consumption,4,'.','') }}</td>
                         {{-- <td>{{ $booking->greige_unit_price??'' }}</td> --}}
                         <td>
                             @if ($booking->greige_size != '')

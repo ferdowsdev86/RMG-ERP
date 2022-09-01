@@ -55622,8 +55622,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadComponent",
   props: ['singleBom', 'shades', 'threadBrands', 'fields'],
@@ -290323,9 +290321,9 @@ var render = function () {
                                                             "table table-bordered",
                                                         },
                                                         [
-                                                          _vm._m(0, true),
-                                                          _vm._v(" "),
                                                           _c("tbody", [
+                                                            _vm._m(0, true),
+                                                            _vm._v(" "),
                                                             _c("tr", [
                                                               _c(
                                                                 "td",
@@ -290894,38 +290892,36 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("thead", { staticClass: "bg-primary" }, [
-      _c("tr", [
-        _c(
-          "th",
-          { staticClass: "text-center", staticStyle: { width: "200px" } },
-          [_vm._v("Brand")]
-        ),
-        _vm._v(" "),
-        _c("th", { staticClass: "text-center" }, [_vm._v("Length")]),
-        _vm._v(" "),
-        _c(
-          "th",
-          { staticClass: "text-center", staticStyle: { width: "170px" } },
-          [_vm._v("Booking Consumption")]
-        ),
-        _vm._v(" "),
-        _c("th", { staticClass: "text-center" }, [_vm._v("Unit Price")]),
-        _vm._v(" "),
-        _c("th", { staticClass: "text-center" }, [_vm._v("Booking Price")]),
-        _vm._v(" "),
-        _c(
-          "th",
-          { staticClass: "text-center", staticStyle: { width: "115px" } },
-          [_vm._v("Cone Quantity")]
-        ),
-        _vm._v(" "),
-        _c(
-          "th",
-          { staticClass: "text-center", staticStyle: { width: "100px" } },
-          [_vm._v("Total Value")]
-        ),
-      ]),
+    return _c("tr", { staticClass: "bg-primary" }, [
+      _c(
+        "td",
+        { staticClass: "text-center", staticStyle: { width: "200px" } },
+        [_vm._v("Brand")]
+      ),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [_vm._v("Length")]),
+      _vm._v(" "),
+      _c(
+        "td",
+        { staticClass: "text-center", staticStyle: { width: "170px" } },
+        [_vm._v("Consumption (Meter)")]
+      ),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [_vm._v("Unit Price")]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [_vm._v("Booking Price")]),
+      _vm._v(" "),
+      _c(
+        "td",
+        { staticClass: "text-center", staticStyle: { width: "115px" } },
+        [_vm._v("Cone Quantity")]
+      ),
+      _vm._v(" "),
+      _c(
+        "td",
+        { staticClass: "text-center", staticStyle: { width: "100px" } },
+        [_vm._v("Total Value")]
+      ),
     ])
   },
   function () {

@@ -93,19 +93,17 @@
                                                             </div>
                                                             <div class="col-md-12 px-0">
                                                                 <table class="table table-bordered">
-                                                                    <thead class="bg-primary">
-                                                                        <tr>
-                                                                            <th class="text-center" style="width:200px;">Brand</th>
-                                                                            <th class="text-center">Length</th>
-                                                                            <!-- <th class="text-center" style="width:150px;">Unit Consumption</th> -->
-                                                                            <th class="text-center" style="width:170px;">Booking Consumption</th>
-                                                                            <th class="text-center">Unit Price</th>
-                                                                            <th class="text-center">Booking Price</th>
-                                                                            <th class="text-center" style="width:115px;">Cone Quantity</th>
-                                                                            <th class="text-center" style="width:100px;">Total Value</th>
-                                                                        </tr>
-                                                                    </thead>
                                                                     <tbody>
+                                                                        <tr class="bg-primary">
+                                                                            <td class="text-center" style="width:200px;">Brand</td>
+                                                                            <td class="text-center">Length</td>
+                                                                            <!-- <th class="text-center" style="width:150px;">Unit Consumption</th> -->
+                                                                            <td class="text-center" style="width:170px;">Consumption (Meter)</td>
+                                                                            <td class="text-center">Unit Price</td>
+                                                                            <td class="text-center">Booking Price</td>
+                                                                            <td class="text-center" style="width:115px;">Cone Quantity</td>
+                                                                            <td class="text-center" style="width:100px;">Total Value</td>
+                                                                        </tr>
                                                                         <tr>
                                                                             <td class="text-center" :class="t.brand ? 'table-warning' : 'table-danger'">
                                                                                 <v-select v-model="t.brand" :options="threadBrands" placeholder="Choose Brand..." id="item-thread-brand" class="bg-white">

@@ -15,8 +15,10 @@
       <!-- Style CSS -->
       <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">  
       <!-- Responsive CSS -->
-      <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
+      <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.1') }}">
       <style>
+
+        
           .sign-in-page{
             position: absolute;
             top: 35%;

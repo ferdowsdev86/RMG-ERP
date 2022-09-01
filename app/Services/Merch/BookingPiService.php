@@ -282,7 +282,7 @@ class BookingPiService
         $color = material_color_by_id();
         $article = article_by_id();
         $season = season_by_id();
-        if($input['booking_category'] == 'Greige'){
+        if($input['booking_category'] == 'Greige' || $input['po_status'] == 'no'){
             $items = $this->bookingPiRepository->getOrderCostingList($input);
         }else{
             $items = $this->bookingPiRepository->getPoWiseOrderList($input);

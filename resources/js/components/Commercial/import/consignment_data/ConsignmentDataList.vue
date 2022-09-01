@@ -2,9 +2,7 @@
     <div class="panel panel-info">
         <div class="panel-body">
             <div class="col-md-12 text-right">
-                <a class="btn btn-primary btn-sm"
-                :href="`entry`"
-                >
+                <a class="btn btn-primary btn-sm" :href="`entry`">
                     <i class="las la-plus-circle"></i> Add New
                 </a>
             </div>
@@ -94,31 +92,70 @@
                                     </template>
 
                                     <template v-slot:item.actions="{ item }">
-                                        <a
-                                            type="button"
-                                            class="btn btn-xs btn-primary text-white"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title="Consignment Edit"
-                                            :href="`edit/${item.id}`"
-                                            ><i
-                                                class="ace-icon fa fa-pencil bigger-120"
-                                            ></i
-                                        ></a>
-                                        <a
+                                        <div class="btn-group">
+                                            <a
+                                                type="button"
+                                                class="action-btn dropdown-toggle"
+                                                data-toggle="dropdown"
+                                                aria-haspopup="true"
+                                                aria-expanded="false"
+                                                title="Action"
+                                            >
+                                                <i
+                                                    class="las la-cog action-icon-group"
+                                                ></i>
+                                            </a>
+                                            <div class="dropdown-menu">
+                                               <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Consignment View"
+                                                    :href="`view/${item.id}`"
+                                                    ><i
+                                                        class="ace-icon fa fa-eye bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >View</span
+                                                    >
+                                                </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Consignment Edit"
+                                                    :href="`edit/${item.id}`"
+                                                    ><i
+                                                        class="ace-icon fa fa-pencil bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Edit</span
+                                                    >
+                                                </a>
 
-                                            type="button"
-                                            class="btn btn-xs btn-warning text-white"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title="Shipping Guarantee Latter"
-                                             @click="viewShippingGuarantee(item)"
-                                            ><i
-                                                class="ace-icon fa fa-file bigger-120"
-                                            ></i
-                                        ></a>
-                                        
-                                       
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Shipping Guarantee Latter"
+                                                    @click="
+                                                        viewShippingGuarantee(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Shipping
+                                                        Guarantee</span
+                                                    >
+                                                </a>
+                                            </div>
+                                        </div>
                                     </template>
                                 </v-data-table>
                             </div>
@@ -127,23 +164,27 @@
                 </v-main>
             </v-app>
         </div>
-        <ShippingGuaranteeModal v-if="ShippingGuaranteeModal" :item="viewShippingGuaranteeData" @hideModal="ShippingGuaranteeModal = false"  />
+        <ShippingGuaranteeModal
+            v-if="ShippingGuaranteeModal"
+            :item="viewShippingGuaranteeData"
+            @hideModal="ShippingGuaranteeModal = false"
+        />
     </div>
 </template>
 
 <script>
-import ShippingGuaranteeModal from './ShippingGuaranteeModal';
+import ShippingGuaranteeModal from "./ShippingGuaranteeModal";
 export default {
     name: "Consignment_Data_List",
-    components:{
-        ShippingGuaranteeModal
+    components: {
+        ShippingGuaranteeModal,
     },
     data() {
         return {
             filterIlcNbrInput: "",
             search: "",
-            ShippingGuaranteeModal:false,
-            viewShippingGuaranteeData:[],
+            ShippingGuaranteeModal: false,
+            viewShippingGuaranteeData: [],
             headers: [
                 {
                     text: "SL",
@@ -279,19 +320,19 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterIlcNbrInput.toLowerCase());
         },
-        viewShippingGuarantee(data)
-        {
+        viewShippingGuarantee(data) {
             this.viewShippingGuaranteeData = [];
-            try{
-                axios.get('/commercial/import/local_chalan/sg-letter/'+data.id)
-                .then(response => {
-                        if(response.data.status === true){
-                            this.viewShippingGuaranteeData = response.data.data;
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/sg-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.status === true) {
+                            this.viewShippingGuaranteeData = response.data;
                             this.ShippingGuaranteeModal = true;
                         }
-                    })
-            } catch (e){
-                console.log(e)
+                    });
+            } catch (e) {
+                console.log(e);
             }
         },
     },

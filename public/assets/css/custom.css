@@ -1682,3 +1682,11 @@ color:#2fa360 ;
     border: 1px solid #ccc;
     border-radius: 5px;
 }
+.col-sm-105 {
+    flex: 0 0 12.5%;
+    max-width: 12.5%;
+    position: relative;
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+}

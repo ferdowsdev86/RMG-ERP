@@ -116,7 +116,7 @@
                                             :class="'btn-warning'"
                                             data-toggle="tooltip"
                                             data-placement="top"
-                                            :title="'Consignment View'"
+                                            :title="'High Seas/Port View'"
                                             :href="`/comm/import/import-data-update/consignment/view/${item.id}`"
                                             ><i
                                                 class="ace-icon fa fa-eye bigger-120"

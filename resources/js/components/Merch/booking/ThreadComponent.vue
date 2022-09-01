@@ -153,10 +153,11 @@
                         <td class="text-center">
                             <a class="font-weight-bold" :class="parseFloat(garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking Garments Quantity" > {{ parseFloat(garments_qty).toFixed(4) }}</a>
                         </td>
+                        <td></td>
                         <td class="text-center" :colspan="orderDeta.orderPo[0].texCount.length">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Cone Quantity" > {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
                         </td>
-                        <td></td>
+                        
                         <td class="text-right">
                             <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : ' text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</a>
                         </td>

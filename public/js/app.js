@@ -55623,6 +55623,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadComponent",
   props: ['singleBom', 'shades', 'threadBrands', 'fields'],
@@ -290673,6 +290674,8 @@ var render = function () {
                   ),
                 ]),
                 _vm._v(" "),
+                _c("td"),
+                _vm._v(" "),
                 _c(
                   "td",
                   {
@@ -290702,8 +290705,6 @@ var render = function () {
                     ),
                   ]
                 ),
-                _vm._v(" "),
-                _c("td"),
                 _vm._v(" "),
                 _c("td", { staticClass: "text-right" }, [
                   _c(

@@ -60,6 +60,7 @@ class OrderBookingController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
+ 
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -257,8 +258,12 @@ class OrderBookingController extends Controller
                             }
                         }
                         if(isset($bookItemdetails['orderPo'])){
-                            $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
-                            DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
+                            if(count($bookItemdetails['orderPo']) > 0)
+                            {
+                                $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
+                                DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
+                            }
+                           
                         }
                     }
                     
@@ -437,13 +442,14 @@ class OrderBookingController extends Controller
             ->get()
             ->groupBy('supplier_id', true);
         $size_measurements = DB::table('mr_size_measurements')->get();
-   
+
         $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
         $itemDetails = json_decode(json_encode($request->items), FALSE);
 
         $itemDetails = collect($itemDetails)->sortBy('category_name');
         $poStatus = json_decode(json_encode($request->po_status), FALSE);
         $bookCategory = json_decode(json_encode($request->booking_category), FALSE);
+        
         $styleColor = DB::table('mr_style_color')
             ->select('stl_id', 'clr_id')
             ->get()
@@ -481,9 +487,12 @@ class OrderBookingController extends Controller
                     $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
 
                     $bd_data->orderBom = $bd;
+                    
                     if($bookCategory == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != ''){
+    
                         $orderPo = $purchaseOrder[$bd->order_id]??[];
                         if($poStatus == 'no'){
+                           
                             $orderPo = $styleColor[$bd->mr_style_stl_id]??[];
                             $orderPo = collect($orderPo)->map(function($op)use($getColor, $bd){
                                 $op->mr_order_entry_order_id = $bd->order_id;

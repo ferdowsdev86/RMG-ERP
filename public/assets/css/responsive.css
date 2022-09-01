@@ -215,6 +215,12 @@
 	.login-slider img{display: none;}
 	.sign-in-page-bg .no-gutters{ padding: 10px !important;}
 	.sign-in-detail{display: none;}
+	.collapse.notification:not(.show) {
+		display: block !important;
+	} 
+	.iq-full-screen{
+		display: none !important;
+	}
 }
 
 @media(max-width:479px) {
@@ -224,7 +230,11 @@
 	.sign-in-detail{display: none;}
 	/* dashobard */
 	
-	.user-profile{
+	.user-details-block {
+		padding-left: 110px !important;
+		margin-top: 10px !important;
+	}
+    .mbm-erp{
 		display: none !important;
 	}
 	.navbar-toggler{
@@ -270,21 +280,11 @@
 		display: block !important;
 	} 
 
-	div.iq-card.iq-card-block.iq-card-stretch.iq-card-height
-	{
-		display: none !important;
-	}
-
-	div.panel.iq-card-block.iq-card-stretch.iq-card-height{
-		display: none !important;
-	}
-
 	.iq-menu-bt-sidebar{
 		position: absolute;
 		left: 196px;
 	}
 
-	
 	#navbarSupportedContent{
 		position: absolute !important;
 		top: 0px !important;
@@ -326,6 +326,17 @@
 	}
 	.iq-top-navbar .iq-sub-dropdown {
 		width: 273px !important;
+	}
+
+	.mobile-view{
+		display: block !important;
+	}
+
+	.web-view{
+		display: none !important;
+	}
+	.mobile-view-hide{
+		display: none !important;
 	}
 
 	/* others */

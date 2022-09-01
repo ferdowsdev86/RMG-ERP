@@ -210,6 +210,13 @@
 	.sign-in-page .sign-in-page-bg::after{right: 0;}
 	.sign-in-from{position: static;}
 }
+
+@media(max-width:700px) {
+	.login-slider img{display: none;}
+	.sign-in-page-bg .no-gutters{ padding: 10px !important;}
+	.sign-in-detail{display: none;}
+}
+
 @media(max-width:479px) {
 	/* login */
 	.login-slider img{display: none;}
@@ -232,7 +239,6 @@
 		padding-bottom: 0px !important;
 		padding-left: 0px !important;
 	}
-	
 	.searchbox {
 		width: 50% !important;
 		position: absolute !important;

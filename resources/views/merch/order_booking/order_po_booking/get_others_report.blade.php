@@ -54,7 +54,6 @@
                                     @else
                                         {{ $color[$details->crl_id]->clr_name??'' }}
                                     @endif 
-                                    
                                 </td>  
                                                     
                                 <td>{{ $details->qty??0 }}</td>

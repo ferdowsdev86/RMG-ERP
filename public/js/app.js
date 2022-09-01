@@ -54966,6 +54966,10 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
 
 
 
@@ -55569,6 +55573,18 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadComponent",
   props: ['singleBom', 'shades', 'threadBrands', 'fields'],
@@ -55577,7 +55593,9 @@ __webpack_require__.r(__webpack_exports__);
       brand: '',
       texModal: '',
       texCountArray: [0, 1],
-      priceFlag: false
+      priceFlag: false,
+      qtyFlag: false,
+      garments_qty: 0
     };
   },
   created: function created() {
@@ -55586,13 +55604,15 @@ __webpack_require__.r(__webpack_exports__);
     }, 500);
     this.singleBom.shipment_date = this.fields.shipment_date;
     this.singleBom.description = this.fields.description;
+    this.totalGarmentsQty();
   },
-  mounted: function mounted() {
-    console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
+  mounted: function mounted() {// console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
   },
   methods: {
     submitForm: function submitForm() {
-      if (this.priceFlag) {
+      if (this.qtyFlag) {
+        $.notify("Garment quantity must be numeric value and greater than 0!", 'error');
+      } else if (this.priceFlag) {
         $.notify("Order total booking price must be less than or equal to order total price!", 'error');
       } else {
         this.$emit('submitForm', this.singleBom);
@@ -55643,6 +55663,107 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Please select shade first!", 'error');
       }
     },
+    totalGarmentsQty: function totalGarmentsQty() {
+      var total_garments_qty = 0;
+      Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
+        if (parseFloat(po.qty) > 0) {
+          total_garments_qty += parseFloat(po.qty);
+        } else {
+          total_garments_qty += 0;
+        }
+      });
+      this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
+    },
+    threadGarmentQty: function threadGarmentQty(d, orderDeta) {
+      if (isNaN(d.qty) || parseFloat(d.qty) < 0) {
+        d.qty = 0;
+        $.notify("Garment quantity must be numeric value and greater than 0!", 'error');
+      } else {
+        var shade_booking_price = 0;
+        var shade_total_value = 0;
+        var total_order_price = orderDeta.orderBom.total_price;
+        var total_booking_price = 0;
+        var total_booking_qty = 0;
+        var total_garments_qty = 0;
+        Object.values(orderDeta.orderPo).forEach(function (po) {
+          if (parseFloat(po.qty) > 0) {
+            total_garments_qty += parseFloat(po.qty);
+          } else {
+            total_garments_qty += 0;
+          }
+        });
+        this.garments_qty = parseFloat(total_garments_qty).toFixed(4);
+        orderDeta.orderBom.garments_qty = parseFloat(this.garments_qty).toFixed(4);
+        this.qtyFlag = false;
+
+        if (parseFloat(orderDeta.orderBom.garments_qty) > parseFloat(this.singleBom.garments_qty)) {
+          // this.garments_qty -= parseFloat(d.qty).toFixed(4);
+          // orderDeta.orderBom.garments_qty = parseFloat(this.garments_qty).toFixed(4);
+          // d.qty = 0;
+          this.qtyFlag = true;
+          $.notify('Total booking garments quantity must be less than or equal to total order garments quantity!', 'error');
+        }
+
+        Object.values(d.shades).forEach(function (s) {
+          Object.values(s.tex).forEach(function (t) {
+            if (parseFloat(t.unit_consumption) > 0 && parseFloat(d.qty) > 0) {
+              var len = parseInt(t.length);
+              t.req_qty = Math.round(d.qty * t.unit_consumption / len);
+              t.booking_price = t.length > 0 ? (t.unit_consumption * (t.price > 0 ? parseFloat(t.price) : 0) / parseInt(t.length)).toFixed(4) : 0;
+              t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.booking_price > 0 ? parseFloat(t.booking_price) : 0)).toFixed(4);
+
+              if (parseFloat(t.price) > 0) {
+                shade_booking_price += parseFloat(t.booking_price);
+              } else {
+                shade_booking_price += 0;
+              }
+
+              if (parseFloat(t.total_value) > 0) {
+                shade_total_value += parseFloat(t.total_value);
+              } else {
+                shade_total_value += 0;
+              }
+            } else {
+              shade_booking_price += 0;
+              shade_total_value += 0;
+            }
+          });
+          s.total_price = shade_booking_price ? parseFloat(shade_booking_price).toFixed(4) : 0;
+          s.total_value = shade_total_value ? parseFloat(shade_total_value).toFixed(4) : 0;
+        });
+        Object.values(orderDeta.orderPo).forEach(function (po) {
+          Object.values(po.shades).forEach(function (shade) {
+            Object.values(shade.tex).forEach(function (tex) {
+              if (parseFloat(tex.unit_consumption) > 0 && parseFloat(po.qty) > 0) {
+                if (parseFloat(tex.booking_price) > 0) {
+                  total_booking_price += parseFloat(tex.booking_price);
+                } else {
+                  total_booking_price += 0;
+                }
+              } else {
+                total_booking_price += 0;
+              }
+
+              if (parseFloat(tex.req_qty) > 0) {
+                total_booking_qty += parseFloat(tex.req_qty);
+              } else {
+                total_booking_qty += 0;
+              }
+            });
+          });
+        });
+        orderDeta.orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
+        orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+        orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_price) * parseFloat(orderDeta.orderBom.total_booking_qty)).toFixed(4);
+
+        if (parseFloat(total_booking_price) > parseFloat(total_order_price)) {
+          this.priceFlag = true;
+          $.notify("Order total booking price must be less than or equal to order total price!", 'error');
+        } else {
+          this.priceFlag = false;
+        }
+      }
+    },
     unitConsumption: function unitConsumption(t, qty) {
       if (isNaN(t.unit_consumption) || parseFloat(t.unit_consumption) < 0) {
         t.unit_consumption = '';
@@ -55652,8 +55773,7 @@ __webpack_require__.r(__webpack_exports__);
         var cons = t.unit_consumption ? parseFloat(t.unit_consumption) : 0;
         t.req_qty = Math.round(qty * cons / len);
         t.booking_price = t.length > 0 ? (cons * (t.price > 0 ? parseFloat(t.price) : 0) / parseInt(t.length)).toFixed(4) : 0;
-        t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.booking_price > 0 ? parseFloat(t.booking_price) : 0)).toFixed(4);
-        console.log(t);
+        t.total_value = ((t.req_qty > 0 ? parseFloat(t.req_qty) : 0) * (t.booking_price > 0 ? parseFloat(t.booking_price) : 0)).toFixed(4); // console.log(t);
       }
     },
     closeTexModal: function closeTexModal(t, s, orderDeta) {
@@ -117123,7 +117243,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.add-more-icon[data-v-15e4f912]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-15e4f912]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-15e4f912]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-15e4f912]{\r\n  top: 60px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-15e4f912]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-15e4f912]{\r\n    background-color:yellow;\n}\r\n", ""]);
+exports.push([module.i, "\n.add-more-icon[data-v-15e4f912]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-15e4f912]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-15e4f912]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-15e4f912]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-15e4f912]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-15e4f912]{\r\n    background-color:yellow;\n}\r\n", ""]);
 
 // exports
 
@@ -286752,126 +286872,259 @@ var render = function () {
                                                       "Thread" ||
                                                     item.item_name === "Zipper"
                                                       ? [
-                                                          _c(
-                                                            "div",
-                                                            {
-                                                              staticClass:
-                                                                "custom-control custom-checkbox custom-control-inline move-checkbox",
-                                                            },
-                                                            [
-                                                              _c("input", {
-                                                                directives: [
-                                                                  {
-                                                                    name: "model",
-                                                                    rawName:
-                                                                      "v-model",
-                                                                    value:
-                                                                      _vm.selectedItems,
-                                                                    expression:
-                                                                      "selectedItems",
-                                                                  },
-                                                                ],
-                                                                staticClass:
-                                                                  "custom-control-input",
-                                                                attrs: {
-                                                                  disabled:
-                                                                    parseInt(
-                                                                      item.depends_on
-                                                                    ) === 0,
-                                                                  type: "checkbox",
-                                                                  id:
-                                                                    "item-" +
-                                                                    item.id,
+                                                          item.item_name ===
+                                                          "Thread"
+                                                            ? _c(
+                                                                "div",
+                                                                {
+                                                                  staticClass:
+                                                                    "custom-control custom-checkbox custom-control-inline move-checkbox",
                                                                 },
-                                                                domProps: {
-                                                                  value: item,
-                                                                  checked:
-                                                                    Array.isArray(
-                                                                      _vm.selectedItems
-                                                                    )
-                                                                      ? _vm._i(
-                                                                          _vm.selectedItems,
-                                                                          item
-                                                                        ) > -1
-                                                                      : _vm.selectedItems,
-                                                                },
-                                                                on: {
-                                                                  change:
-                                                                    function (
-                                                                      $event
-                                                                    ) {
-                                                                      var $$a =
-                                                                          _vm.selectedItems,
-                                                                        $$el =
-                                                                          $event.target,
-                                                                        $$c =
-                                                                          $$el.checked
-                                                                            ? true
-                                                                            : false
-                                                                      if (
-                                                                        Array.isArray(
-                                                                          $$a
-                                                                        )
-                                                                      ) {
-                                                                        var $$v =
-                                                                            item,
-                                                                          $$i =
-                                                                            _vm._i(
-                                                                              $$a,
-                                                                              $$v
-                                                                            )
-                                                                        if (
-                                                                          $$el.checked
-                                                                        ) {
-                                                                          $$i <
-                                                                            0 &&
-                                                                            (_vm.selectedItems =
-                                                                              $$a.concat(
-                                                                                [
-                                                                                  $$v,
-                                                                                ]
-                                                                              ))
-                                                                        } else {
-                                                                          $$i >
-                                                                            -1 &&
-                                                                            (_vm.selectedItems =
-                                                                              $$a
-                                                                                .slice(
-                                                                                  0,
-                                                                                  $$i
-                                                                                )
-                                                                                .concat(
-                                                                                  $$a.slice(
-                                                                                    $$i +
-                                                                                      1
-                                                                                  )
-                                                                                ))
-                                                                        }
-                                                                      } else {
-                                                                        _vm.selectedItems =
-                                                                          $$c
-                                                                      }
+                                                                [
+                                                                  _c("input", {
+                                                                    directives:
+                                                                      [
+                                                                        {
+                                                                          name: "model",
+                                                                          rawName:
+                                                                            "v-model",
+                                                                          value:
+                                                                            _vm.selectedItems,
+                                                                          expression:
+                                                                            "selectedItems",
+                                                                        },
+                                                                      ],
+                                                                    staticClass:
+                                                                      "custom-control-input",
+                                                                    attrs: {
+                                                                      disabled:
+                                                                        parseInt(
+                                                                          item.depends_on
+                                                                        ) === 0,
+                                                                      type: "checkbox",
+                                                                      id:
+                                                                        "item-" +
+                                                                        item.id,
                                                                     },
+                                                                    domProps: {
+                                                                      value:
+                                                                        item,
+                                                                      checked:
+                                                                        Array.isArray(
+                                                                          _vm.selectedItems
+                                                                        )
+                                                                          ? _vm._i(
+                                                                              _vm.selectedItems,
+                                                                              item
+                                                                            ) >
+                                                                            -1
+                                                                          : _vm.selectedItems,
+                                                                    },
+                                                                    on: {
+                                                                      change:
+                                                                        function (
+                                                                          $event
+                                                                        ) {
+                                                                          var $$a =
+                                                                              _vm.selectedItems,
+                                                                            $$el =
+                                                                              $event.target,
+                                                                            $$c =
+                                                                              $$el.checked
+                                                                                ? true
+                                                                                : false
+                                                                          if (
+                                                                            Array.isArray(
+                                                                              $$a
+                                                                            )
+                                                                          ) {
+                                                                            var $$v =
+                                                                                item,
+                                                                              $$i =
+                                                                                _vm._i(
+                                                                                  $$a,
+                                                                                  $$v
+                                                                                )
+                                                                            if (
+                                                                              $$el.checked
+                                                                            ) {
+                                                                              $$i <
+                                                                                0 &&
+                                                                                (_vm.selectedItems =
+                                                                                  $$a.concat(
+                                                                                    [
+                                                                                      $$v,
+                                                                                    ]
+                                                                                  ))
+                                                                            } else {
+                                                                              $$i >
+                                                                                -1 &&
+                                                                                (_vm.selectedItems =
+                                                                                  $$a
+                                                                                    .slice(
+                                                                                      0,
+                                                                                      $$i
+                                                                                    )
+                                                                                    .concat(
+                                                                                      $$a.slice(
+                                                                                        $$i +
+                                                                                          1
+                                                                                      )
+                                                                                    ))
+                                                                            }
+                                                                          } else {
+                                                                            _vm.selectedItems =
+                                                                              $$c
+                                                                          }
+                                                                        },
+                                                                    },
+                                                                  }),
+                                                                  _vm._v(" "),
+                                                                  _c("label", {
+                                                                    staticClass:
+                                                                      "custom-control-label",
+                                                                    class:
+                                                                      parseInt(
+                                                                        item.depends_on
+                                                                      ) === 0
+                                                                        ? "disable-color"
+                                                                        : "",
+                                                                    attrs: {
+                                                                      for:
+                                                                        "item-" +
+                                                                        item.id,
+                                                                    },
+                                                                  }),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
+                                                          _vm._v(" "),
+                                                          item.item_name ===
+                                                          "Zipper"
+                                                            ? _c(
+                                                                "div",
+                                                                {
+                                                                  staticClass:
+                                                                    "custom-control custom-checkbox custom-control-inline move-checkbox",
                                                                 },
-                                                              }),
-                                                              _vm._v(" "),
-                                                              _c("label", {
-                                                                staticClass:
-                                                                  "custom-control-label",
-                                                                class:
-                                                                  parseInt(
-                                                                    item.depends_on
-                                                                  ) === 0
-                                                                    ? "disable-color"
-                                                                    : "",
-                                                                attrs: {
-                                                                  for:
-                                                                    "item-" +
-                                                                    item.id,
-                                                                },
-                                                              }),
-                                                            ]
-                                                          ),
+                                                                [
+                                                                  _c("input", {
+                                                                    directives:
+                                                                      [
+                                                                        {
+                                                                          name: "model",
+                                                                          rawName:
+                                                                            "v-model",
+                                                                          value:
+                                                                            _vm.selectedItems,
+                                                                          expression:
+                                                                            "selectedItems",
+                                                                        },
+                                                                      ],
+                                                                    staticClass:
+                                                                      "custom-control-input",
+                                                                    attrs: {
+                                                                      disabled:
+                                                                        parseInt(
+                                                                          item.depends_on
+                                                                        ) !== 3,
+                                                                      type: "checkbox",
+                                                                      id:
+                                                                        "item-" +
+                                                                        item.id,
+                                                                    },
+                                                                    domProps: {
+                                                                      value:
+                                                                        item,
+                                                                      checked:
+                                                                        Array.isArray(
+                                                                          _vm.selectedItems
+                                                                        )
+                                                                          ? _vm._i(
+                                                                              _vm.selectedItems,
+                                                                              item
+                                                                            ) >
+                                                                            -1
+                                                                          : _vm.selectedItems,
+                                                                    },
+                                                                    on: {
+                                                                      change:
+                                                                        function (
+                                                                          $event
+                                                                        ) {
+                                                                          var $$a =
+                                                                              _vm.selectedItems,
+                                                                            $$el =
+                                                                              $event.target,
+                                                                            $$c =
+                                                                              $$el.checked
+                                                                                ? true
+                                                                                : false
+                                                                          if (
+                                                                            Array.isArray(
+                                                                              $$a
+                                                                            )
+                                                                          ) {
+                                                                            var $$v =
+                                                                                item,
+                                                                              $$i =
+                                                                                _vm._i(
+                                                                                  $$a,
+                                                                                  $$v
+                                                                                )
+                                                                            if (
+                                                                              $$el.checked
+                                                                            ) {
+                                                                              $$i <
+                                                                                0 &&
+                                                                                (_vm.selectedItems =
+                                                                                  $$a.concat(
+                                                                                    [
+                                                                                      $$v,
+                                                                                    ]
+                                                                                  ))
+                                                                            } else {
+                                                                              $$i >
+                                                                                -1 &&
+                                                                                (_vm.selectedItems =
+                                                                                  $$a
+                                                                                    .slice(
+                                                                                      0,
+                                                                                      $$i
+                                                                                    )
+                                                                                    .concat(
+                                                                                      $$a.slice(
+                                                                                        $$i +
+                                                                                          1
+                                                                                      )
+                                                                                    ))
+                                                                            }
+                                                                          } else {
+                                                                            _vm.selectedItems =
+                                                                              $$c
+                                                                          }
+                                                                        },
+                                                                    },
+                                                                  }),
+                                                                  _vm._v(" "),
+                                                                  _c("label", {
+                                                                    staticClass:
+                                                                      "custom-control-label",
+                                                                    class:
+                                                                      parseInt(
+                                                                        item.depends_on
+                                                                      ) === 0
+                                                                        ? "disable-color"
+                                                                        : "",
+                                                                    attrs: {
+                                                                      for:
+                                                                        "item-" +
+                                                                        item.id,
+                                                                    },
+                                                                  }),
+                                                                ]
+                                                              )
+                                                            : _vm._e(),
                                                         ]
                                                       : [
                                                           _c(
@@ -289401,11 +289654,11 @@ var render = function () {
                   "td",
                   {
                     staticClass: "sticky-heading table-warning",
-                    attrs: { colspan: "3" },
+                    staticStyle: { width: "200px" },
                   },
                   [
                     _c("v-select", {
-                      staticStyle: { width: "250px", background: "white" },
+                      staticStyle: { width: "200px", background: "white" },
                       attrs: {
                         options: _vm.threadBrands,
                         placeholder: "Choose Brand...",
@@ -289427,6 +289680,31 @@ var render = function () {
                   ],
                   1
                 ),
+                _vm._v(" "),
+                _c("td", { staticClass: "text-center" }, [
+                  _c(
+                    "a",
+                    {
+                      staticClass: "font-weight-bold text-primary",
+                      attrs: {
+                        "data-toggle": "tooltip",
+                        "data-placement": "top",
+                        title: "",
+                        "data-original-title": "Total Garments Quantity",
+                      },
+                    },
+                    [
+                      _vm._v(
+                        " " +
+                          _vm._s(
+                            parseFloat(_vm.singleBom.garments_qty).toFixed(4)
+                          )
+                      ),
+                    ]
+                  ),
+                ]),
+                _vm._v(" "),
+                _c("td"),
                 _vm._v(" "),
                 _c(
                   "td",
@@ -289526,6 +289804,7 @@ var render = function () {
                   "td",
                   {
                     staticClass: "text-center font-weight-bold sticky-heading",
+                    staticStyle: { width: "110px" },
                   },
                   [_vm._v("Garment Qty")]
                 ),
@@ -289597,7 +289876,9 @@ var render = function () {
                               )
                             : _vm._e(),
                           _vm._v(" "),
-                          sIndx == 0 && mIndx == 0
+                          sIndx == 0 &&
+                          mIndx == 0 &&
+                          _vm.fields.po_status === "yes"
                             ? _c(
                                 "td",
                                 {
@@ -289608,11 +289889,68 @@ var render = function () {
                               )
                             : _vm._e(),
                           _vm._v(" "),
+                          sIndx == 0 &&
+                          mIndx == 0 &&
+                          _vm.fields.po_status === "no"
+                            ? _c(
+                                "td",
+                                {
+                                  staticClass: "text-center",
+                                  class: d.qty
+                                    ? "table-warning"
+                                    : "table-danger",
+                                  attrs: { rowspan: d.shades.length * 2 },
+                                },
+                                [
+                                  _c("input", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: d.qty,
+                                        expression: "d.qty",
+                                      },
+                                    ],
+                                    staticClass:
+                                      "form-control text-center bg-white",
+                                    staticStyle: { width: "100px" },
+                                    attrs: {
+                                      type: "text",
+                                      id: "garment_qty_" + dIndx,
+                                    },
+                                    domProps: { value: d.qty },
+                                    on: {
+                                      input: [
+                                        function ($event) {
+                                          if ($event.target.composing) {
+                                            return
+                                          }
+                                          _vm.$set(
+                                            d,
+                                            "qty",
+                                            $event.target.value
+                                          )
+                                        },
+                                        function ($event) {
+                                          return _vm.threadGarmentQty(
+                                            d,
+                                            orderDeta
+                                          )
+                                        },
+                                      ],
+                                    },
+                                  }),
+                                ]
+                              )
+                            : _vm._e(),
+                          _vm._v(" "),
                           mIndx == 0
                             ? _c(
                                 "td",
                                 {
-                                  staticClass: "table-warning",
+                                  class: s.shade_id
+                                    ? "table-warning"
+                                    : "table-danger",
                                   staticStyle: {
                                     position: "relative",
                                     "padding-left": "25px",
@@ -289678,6 +290016,7 @@ var render = function () {
                                       background: "white",
                                     },
                                     attrs: {
+                                      disabled: !d.qty,
                                       options: _vm.shades,
                                       label: "shade_name",
                                       reduce: function (shade) {
@@ -289841,12 +290180,17 @@ var render = function () {
                                                                 "td",
                                                                 {
                                                                   staticClass:
-                                                                    "text-center table-warning",
+                                                                    "text-center",
+                                                                  class: t.brand
+                                                                    ? "table-warning"
+                                                                    : "table-danger",
                                                                 },
                                                                 [
                                                                   _c(
                                                                     "v-select",
                                                                     {
+                                                                      staticClass:
+                                                                        "bg-white",
                                                                       attrs: {
                                                                         options:
                                                                           _vm.threadBrands,
@@ -289895,7 +290239,11 @@ var render = function () {
                                                                 "td",
                                                                 {
                                                                   staticClass:
-                                                                    "text-center table-warning",
+                                                                    "text-center",
+                                                                  class:
+                                                                    t.unit_consumption
+                                                                      ? "table-warning"
+                                                                      : "table-danger",
                                                                 },
                                                                 [
                                                                   _c("input", {
@@ -289912,7 +290260,7 @@ var render = function () {
                                                                         },
                                                                       ],
                                                                     staticClass:
-                                                                      "form-control text-right",
+                                                                      "form-control text-right bg-white",
                                                                     attrs: {
                                                                       type: "text",
                                                                       id:
@@ -290150,6 +290498,31 @@ var render = function () {
               _c("tr", { staticClass: "text-center active" }, [
                 _vm._m(1, true),
                 _vm._v(" "),
+                _c("td", { staticClass: "text-center" }, [
+                  _c(
+                    "a",
+                    {
+                      staticClass: "font-weight-bold",
+                      class:
+                        parseFloat(_vm.garments_qty) >
+                        parseFloat(_vm.singleBom.garments_qty)
+                          ? "text-danger"
+                          : "text-dark",
+                      attrs: {
+                        "data-toggle": "tooltip",
+                        "data-placement": "top",
+                        title: "",
+                        "data-original-title": "Booking Garments Quantity",
+                      },
+                    },
+                    [
+                      _vm._v(
+                        " " + _vm._s(parseFloat(_vm.garments_qty).toFixed(4))
+                      ),
+                    ]
+                  ),
+                ]),
+                _vm._v(" "),
                 _c(
                   "td",
                   {
@@ -290165,7 +290538,7 @@ var render = function () {
                           "data-toggle": "tooltip",
                           "data-placement": "top",
                           title: "",
-                          "data-original-title": "Total Cone Quantity",
+                          "data-original-title": "Total Booking Cone Quantity",
                         },
                       },
                       [
@@ -290179,6 +290552,8 @@ var render = function () {
                     ),
                   ]
                 ),
+                _vm._v(" "),
+                _c("td"),
                 _vm._v(" "),
                 _c("td", { staticClass: "text-right" }, [
                   _c(
@@ -290406,7 +290781,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { attrs: { colspan: "3" } }, [_c("b", [_vm._v("Total")])])
+    return _c("td", [_c("b", [_vm._v("Total")])])
   },
 ]
 render._withStripped = true

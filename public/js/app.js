@@ -33724,6 +33724,19 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Consignment_Data_List",
@@ -80377,7 +80390,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
       if (this.filter_po_no && this.filter_po_no.lenght != 0) {
         filteredPo = filteredPo.filter(function (value) {
-          return value.po_no.search(_this.filter_po_no) != -1;
+          return value.po_no.search(_this.filter_po_no.trim()) != -1;
         });
       }
 
@@ -81546,7 +81559,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
       if (this.filter_po_no && this.filter_po_no.lenght != 0) {
         filteredPo = filteredPo.filter(function (value) {
-          return value.po_no.search(_this2.filter_po_no) != -1;
+          return value.po_no.search(_this2.filter_po_no.trim()) != -1;
         });
       }
 
@@ -241874,6 +241887,33 @@ var render = function () {
                                                   type: "button",
                                                   "data-toggle": "tooltip",
                                                   "data-placement": "top",
+                                                  title: "Consignment View",
+                                                  href: "view/" + item.id,
+                                                },
+                                              },
+                                              [
+                                                _c("i", {
+                                                  staticClass:
+                                                    "ace-icon fa fa-eye bigger-120",
+                                                }),
+                                                _vm._v(" "),
+                                                _c(
+                                                  "span",
+                                                  { staticClass: "text-black" },
+                                                  [_vm._v("View")]
+                                                ),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass:
+                                                  "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                attrs: {
+                                                  type: "button",
+                                                  "data-toggle": "tooltip",
+                                                  "data-placement": "top",
                                                   title: "Consignment Edit",
                                                   href: "edit/" + item.id,
                                                 },
@@ -248332,7 +248372,7 @@ var render = function () {
                                           type: "button",
                                           "data-toggle": "tooltip",
                                           "data-placement": "top",
-                                          title: "Consignment View",
+                                          title: "High Seas/Port View",
                                           href:
                                             "/comm/import/import-data-update/consignment/view/" +
                                             item.id,

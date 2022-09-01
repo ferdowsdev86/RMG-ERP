@@ -956,7 +956,7 @@ export default {
             let filteredPo = this.order;
             if (this.filter_po_no && this.filter_po_no.lenght != 0) {
                 filteredPo = filteredPo.filter((value) => {
-                    return value.po_no.search(this.filter_po_no) != -1;
+                    return value.po_no.search(this.filter_po_no.trim()) != -1;
                 });
             }
 

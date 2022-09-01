@@ -106,6 +106,20 @@
                                                 ></i>
                                             </a>
                                             <div class="dropdown-menu">
+                                               <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Consignment View"
+                                                    :href="`view/${item.id}`"
+                                                    ><i
+                                                        class="ace-icon fa fa-eye bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >View</span
+                                                    >
+                                                </a>
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -131,8 +145,7 @@
                                                         viewShippingGuarantee(
                                                             item
                                                         )
-                                                    "
-                                                    ><i
+                                                    "><i
                                                         class="text-warning fa fa-file bigger-120"
                                                     ></i>
                                                     <span class="text-black"

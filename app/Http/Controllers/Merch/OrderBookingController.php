@@ -538,6 +538,7 @@ class OrderBookingController extends Controller
                                     
                                     $ps->tex_count = '';
                                     $ps->thread_brand = '';
+                                    $ps->po_id = $pzs[0]->po_id;
                                     $ps->mr_product_size_id = $pzs[0]->mr_product_size_id;
                                     $ps->qty = collect($q)->sum('qty');
                                     $ps->req_qty = $bd->item_name == 'Zipper' ? (int) round($ps->qty * $bd->unit_consumption) : round($ps->qty * $bd->unit_consumption);
@@ -708,6 +709,7 @@ class OrderBookingController extends Controller
     public function commonStore(Request $request)
     {
         $input = $request->all();
+        // dd($input);
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -765,7 +767,6 @@ class OrderBookingController extends Controller
                             'currency' => $bookingdetail['currency'],
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
-                            // 'booking_type' => 'order_costing'
                             'booking_type' => $bookingdetail['booking_type'],
                             'description' => $item_description
                         ]);
@@ -778,7 +779,8 @@ class OrderBookingController extends Controller
                         }
                         if($bookingdetail['depends_on'] == '1'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
-                                DB::table('mr_booking_details')
+                                if($po['qty'] > 0 && $po['booking_qty'] > 0){
+                                    DB::table('mr_booking_details')
                                     ->insert([
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
@@ -789,6 +791,8 @@ class OrderBookingController extends Controller
                                         'price' => $po['booking_unit_price'],
                                         'description' => $item_description
                                     ]);
+                                }
+                                
                             }
                         }else if($bookingdetail['depends_on'] == '2'){
                             foreach ($bookItemdetails['poSize'] as $key => $po) {

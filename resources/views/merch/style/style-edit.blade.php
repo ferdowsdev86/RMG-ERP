@@ -1,6 +1,7 @@
 @extends('merch.layout')
 @section('title', 'Style Edit')
 @push('css')
+
 <link href="{{ asset('assets/css/bootstrap4-toggle.min.css') }}" rel="stylesheet" media="screen, print">
 <style>
     .ui-autocomplete {
@@ -278,13 +279,25 @@
                                                 ];
                                             @endphp
                                             {{ Form::select('gender', $gender, $style->gender, [
-                                                'placeholder' => 'Please
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            Select Gender',
+                                                'placeholder' => 'Please Select Gender',
                                                 'id' => 'gender',
                                                 'class' => 'form-control col-xs-12 ',
                                                 'required' => 'required',
                                             ]) }}
                                             <label for="gender"> Gender </label>
+
+                                        </div>
+
+                                        <div class="form-group has-float-label select-search-group has-required">
+                                        
+                                            {{ Form::select('clr_id[]', $colors, $color,[
+                                                'placeholder' => 'Please Select Color',
+                                                'id' => 'clr_id',
+                                                'class' => 'form-control col-xs-12 ',
+                                                'required' => 'required',
+                                                 'multiple'
+                                            ]) }}
+                                            <label for="clr_id">Style Color</label>
 
                                         </div>
 

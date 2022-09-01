@@ -10,6 +10,7 @@ use App\Models\Merch\Buyer;
 use App\Models\Merch\Country;
 use App\Models\Merch\GarmentsType;
 use App\Models\Merch\MrTeam;
+use App\Models\Merch\MrStyleColor;
 use App\Models\Merch\Operation;
 use App\Models\Merch\OperationCost;
 use App\Models\Merch\ProductSize;
@@ -28,6 +29,7 @@ use App\Models\Merch\StyleSpecialMachine;
 use App\Models\Merch\WashCategory;
 use App\Models\Merch\WashType;
 use App\Services\Merch\StyleService;
+use App\Models\Merch\MaterialColor;
 use App\User;
 use Auth;
 use DataTables;
@@ -49,6 +51,7 @@ class StyleController extends Controller
 
     public function showForm()
     {
+        $data['color']= collect(MaterialColor::select(['clr_name', 'clr_id'])->get())->pluck('clr_name', 'clr_id')->toArray();
         $data['buyer'] = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
         $data['productType'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
         $data['machine'] = collect(special_machine_by_id())->pluck('spmachine_name', 'spmachine_id');
@@ -73,8 +76,13 @@ class StyleController extends Controller
 
     public function editForm($id)
     {
-        $buyerList = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
-        $productType = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+
+       
+      $colors = collect(MaterialColor::select(['clr_name', 'clr_id'])->get())->pluck('clr_name', 'clr_id')->toArray();
+      $buyerList = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
+      $productType = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+
+
 
         $garmentsType = collect(garment_type_by_id())->pluck('gmt_name', 'gmt_id');
         $sampleType = collect(sample_type_by_id())->pluck('sample_name', 'sample_id');
@@ -113,6 +121,13 @@ class StyleController extends Controller
         }
 
         $season = Season::where('b_id', '=', $style->b_id)->pluck('se_name', 'se_id');
+
+         // get style color
+         $color = DB::table("mr_style_color")
+         ->where("stl_id",$id )
+         ->pluck('clr_id')->toArray();
+
+        
 
         // get samples id
 
@@ -388,8 +403,9 @@ class StyleController extends Controller
             'selectedOpSmvData',
             'operationTypeWiseSmv',
             'operationSmv',
-            'mr_teams'
-
+            'mr_teams',
+            'colors',
+            'color'
         ));
     }
 
@@ -1502,6 +1518,8 @@ class StyleController extends Controller
     # Update Style data
     public function styleUpdate(Request $request)
     {
+       
+       // dd($request->clr_id);
         //  dd($request->all());
         $request->merge([
             'mr_buyer_b_id' => $request->b_id,
@@ -1599,6 +1617,8 @@ class StyleController extends Controller
 
             // dd($request->localAgent);
 
+
+
             // Style Data Update
             $style_record = Style::where('stl_id', $request->style_id)->update([
                 'stl_type' => $stl_type,
@@ -1619,6 +1639,7 @@ class StyleController extends Controller
                 'updated_at' => null,
                 'techpack' => $techpackimage,
             ]);
+
 
             if (is_array($request->style_img_multi) && sizeof($request->style_img_multi) > 0) {
                 foreach ($request->style_img_multi as $k => $img) {
@@ -1798,8 +1819,38 @@ class StyleController extends Controller
                     //$this->logFileWrite("Style Wash Inserted", DB::getPdo()->lastInsertId());
                 }
             } else {
+                
                 StlWashType::where('mr_style_stl_id', $request->style_id)->delete();
             }
+
+              // Update Style color
+              if (is_array($request->clr_id) && sizeof($request->clr_id) > 0) {
+                MrStyleColor::where('stl_id', $request->style_id)->delete();
+                foreach ($request->clr_id as $key => $value) {
+                    if (!empty($value))
+                    {
+                        MrStyleColor::insert([
+                            'stl_id' => $request->style_id,
+                            'clr_id' => $value,
+                            'updated_by'=>auth()->user()->id,
+                            'updated_at'=>date('Y-m-d H:i:s'),
+                        ]);
+                    }
+                }
+            } else {
+                MrStyleColor::where('stl_id', $request->style_id)->delete();
+            }
+
+
+
+
+
+
+
+
+
+
+
             //------------store history--------------
             // StyleHistory::insert([
             //  "stl_id" => $stl_id,

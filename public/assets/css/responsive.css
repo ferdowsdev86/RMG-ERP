@@ -210,6 +210,19 @@
 	.sign-in-page .sign-in-page-bg::after{right: 0;}
 	.sign-in-from{position: static;}
 }
+
+@media(max-width:700px) {
+	.login-slider img{display: none;}
+	.sign-in-page-bg .no-gutters{ padding: 10px !important;}
+	.sign-in-detail{display: none;}
+	.collapse.notification:not(.show) {
+		display: block !important;
+	} 
+	.iq-full-screen{
+		display: none !important;
+	}
+}
+
 @media(max-width:479px) {
 	/* login */
 	.login-slider img{display: none;}
@@ -217,11 +230,18 @@
 	.sign-in-detail{display: none;}
 	/* dashobard */
 	
-	.user-profile{
-		display: none;
+	.user-details-block {
+		padding-left: 110px !important;
+		margin-top: 10px !important;
+	}
+    .mbm-erp{
+		display: none !important;
 	}
 	.navbar-toggler{
-		display: none;
+		display: none !important;
+	}
+	#appsModal{
+		display: none !important;
 	}
 	.content-page{
 		padding-top: 90px !important;
@@ -229,41 +249,50 @@
 		padding-bottom: 0px !important;
 		padding-left: 0px !important;
 	}
-	
 	.searchbox {
 		width: 50% !important;
 		position: absolute !important;
 		top: 0px !important;
-		left: 39px !important;
+		left: 60px !important;
 	}
+
 	.iq-top-navbar .navbar-toggler, .iq-top-navbar .iq-navbar-custom .iq-menu-bt {
 		top: -8px !important;
 		width: 33px;
-		left: 0;
+		left: 18px;
 	}
-	#loading{
+	 #loading{
 		display: none !important;
 	}
-
+   
 	.iq-full-screen{
 		display: none !important;
 	}
+	
 	div#breadcrumbs {
 		margin-top: 2px !important;
 	}
-
-	.collapse:not(.show) {
+	.user-details-block{
+		text-align: center;
+	}
+	
+	 .collapse.notification:not(.show) {
 		display: block !important;
+	} 
+
+	.iq-menu-bt-sidebar{
+		position: absolute;
+		left: 196px;
 	}
 
 	#navbarSupportedContent{
 		position: absolute !important;
 		top: 0px !important;
-		width: 65px !important;
+		width: 73px !important;
 		box-shadow: 0px 0px 0px 0px !important;
 		background: transparent !important;
 		background-color: transparent !important;
-	}
+	} 
 
 	/* chemical inventory approval */
 	.navbar-collapse {
@@ -297,6 +326,17 @@
 	}
 	.iq-top-navbar .iq-sub-dropdown {
 		width: 273px !important;
+	}
+
+	.mobile-view{
+		display: block !important;
+	}
+
+	.web-view{
+		display: none !important;
+	}
+	.mobile-view-hide{
+		display: none !important;
 	}
 
 	/* others */

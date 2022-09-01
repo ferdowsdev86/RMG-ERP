@@ -23,7 +23,7 @@ use App\Models\Merch\OrderBomCostingBooking;
 class OrderPoBookingController extends Controller
 {
     private $poBomRepository;
-    private $replace_key = ['{DELIVERY_DATE}','{BANK_NAME}','{BANK_ADDRESS}','{BANK_BRANCH}','{SWIFT_CODE}'];
+    private $replace_key = ['{BOOKING_DATE}','{DELIVERY_DATE}','{BANK_NAME}','{BANK_ADDRESS}','{BANK_BRANCH}','{SWIFT_CODE}'];
 
     public function __construct(PoBomRepository $poBomRepository)
     {
@@ -2284,11 +2284,11 @@ class OrderPoBookingController extends Controller
         $styleWash = $data['styleWash'];
         $bookingTerms = $data['bookingTerms'];
         $userName = $data['userName'];
-        $totalBooking = $data['totalBooking'];
-        $totalPrice = $data['totalPrice'];                
+        // $totalBooking = $data['totalBooking'];
+        // $totalPrice = $data['totalPrice'];                
         $uniqueBooking = $data['uniqueBooking'];
         $orderQty = $data['orderQty'];
-// dd($reportType);
+        // dd($reportType);
         // switch (true) {
         //     case ($booking_cat_id==1):
         //         //Fabric 
@@ -2309,20 +2309,24 @@ class OrderPoBookingController extends Controller
         switch ($reportType) {
             case 'Fabric':
                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','greige_date'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                // $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id'))->render();
                 break;
             case 'Zipper':
                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                // $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id'))->render();
                 break;
             case 'Thread':
                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                // $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id'))->render();
                 break;
             default:
                  //Others 
                  $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
-                 $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id'))->render();  
+                //  $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id'))->render();  
+                 $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id'))->render();  
         }
 
         
@@ -2395,6 +2399,7 @@ class OrderPoBookingController extends Controller
             'a.mr_cat_item_id',
             'a.order_id',
             'a.qty as mr_booking_garment_qty',
+            'a.delivery_date',
             'b.order_code',
             'b.order_qty as greige_order_qty',
             'b.mr_season_se_id',
@@ -2441,7 +2446,8 @@ class OrderPoBookingController extends Controller
         }else{
             $supplier_id = $bookingMaster[0]->mr_supplier_sup_id;
         }
-        $delivery_date = $bookingDetails[0]->delivery_date ?? '';
+        $delivery_date = date('d-M-y',strtotime($bookingDetails[0]->delivery_date)) ?? '';
+
         $supplier_data = Supplier::findOrFail($supplier_id);
         $supplier_bank = DB::table('supplier_bank_accounts as sb')
         ->select('sb.*','b.bank_name','br.branch_name','br.address','br.swift_code')
@@ -2455,7 +2461,8 @@ class OrderPoBookingController extends Controller
         $bank_address = $supplier_bank ? $supplier_bank->address : '';
         $bank_branch = $supplier_bank ? $supplier_bank->branch_name : '';
         $swift_code = $supplier_bank ? $supplier_bank->swift_code : '';
-        $replace_key_value = [$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
+        $booking_date = $bookingMaster[0]->created_at ? date('d-M-y',strtotime($bookingMaster[0]->created_at)) : '';
+        $replace_key_value = [$booking_date,$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
 
         $bookingTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($this->replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
 
@@ -2469,16 +2476,16 @@ class OrderPoBookingController extends Controller
             ->get();
         $userName = $findUser[0]->name;
 
-        $totalBooking = 0;
-        $totalPrice = 0;
+        // $totalBooking = 0;
+        // $totalPrice = 0;
 
-        foreach ($bookingDetails as $booking) {
+        // foreach ($bookingDetails as $booking) {
 
-            $totalBooking += $booking->booking_qty;
-            $totalPrice += $booking->booking_value;
-        }
+        //     $totalBooking += $booking->booking_qty;
+        //     $totalPrice += $booking->booking_value;
+        // }
 
-        
+        // dd($totalBooking);
         $reportType = 'Others';
 
         switch (true) {
@@ -2508,8 +2515,8 @@ class OrderPoBookingController extends Controller
         $data['bookingTerms'] = $bookingTerms;
 
         $data['userName'] = $userName;
-        $data['totalBooking'] = $totalBooking;
-        $data['totalPrice'] = $totalPrice;
+        // $data['totalBooking'] = $totalBooking;
+        // $data['totalPrice'] = $totalPrice;
         $data['booking_info'] = $booking_info;
 
         $data['uniqueBooking'] = $uniqueBooking;

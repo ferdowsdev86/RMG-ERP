@@ -443,16 +443,14 @@ class ChalanController extends Controller
     }
 
 
-       //View form
-       public function viewForm($id){
+    //View form
+    public function viewForm($id){
         try {
             $data=[];
             $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
             $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
-
             $data['import_child'] = DB::table('mbmcomm.import_child')
             ->where('import_id',$id)->get();
-
             $import_child_pi = DB::table('mbmcomm.import_child_pi as a')
             ->leftJoin('cm_pi_details as b','a.cm_pi_details_id','=','b.id')
             ->leftJoin('cm_pi_master as c','b.pi_id','=','c.id')
@@ -463,8 +461,6 @@ class ChalanController extends Controller
             ->whereIn('import_child_id', $data['import_child']->pluck('id'))
             ->select('a.*','b.pi_qty','b.pi_unit_price','b.pi_value', 'c.pi_no','d.clr_name','f.stl_description', 'g.construction')
             ->get();
-
-
             $previous_calan_qty =DB::table('mbmcomm.import_child_pi')->whereIn('cm_pi_details_id',($import_child_pi->pluck('cm_pi_details_id')??[]))->groupBy('cm_pi_details_id')->select(DB::raw('SUM(qty) as previous_calan_qty'),'cm_pi_details_id')->get();
 
             collect($import_child_pi)->map(function ($q, $k) use($previous_calan_qty) {
@@ -491,7 +487,6 @@ class ChalanController extends Controller
             ->where('id',$data['import_master']->ship_mode_id)
             ->first();
 
-
             $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')
             ->where('id',$data['import_master']->ship_company_id)
             ->first();
@@ -502,8 +497,6 @@ class ChalanController extends Controller
             $data['countryList'] = collect(country_by_id())->pluck('cnt_name', 'cnt_id');
 
             $data['importCode']= $data['import_master']->imp_code;
-
-
 
             $data['feeder_vessel'] = DB::table('mbmcomm.setup_vessel_name')
             ->where('id',$data['import_master']->vessel_id_1)

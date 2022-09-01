@@ -166,8 +166,12 @@
                                                 <td> {{ item.precost_req_qty }}</td>
                                                 <td class="text-center">
                                                     <template v-if="item.item_name === 'Thread' || item.item_name === 'Zipper'">
-                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                        <div v-if="item.item_name === 'Thread'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                             <input :disabled="parseInt(item.depends_on) === 0" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
+                                                            <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
+                                                        </div>
+                                                        <div v-if="item.item_name === 'Zipper'" class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                            <input :disabled="parseInt(item.depends_on) !== 3" type="checkbox" class="custom-control-input" :id="'item-'+item.id" v-model="selectedItems" :value="item">
                                                             <label class="custom-control-label" :class="parseInt(item.depends_on) === 0 ? 'disable-color' : ''" :for="'item-'+item.id"></label>
                                                         </div>
                                                     </template>
@@ -790,7 +794,7 @@
                     if(this.fields.booking_category === 'Greige'){
                         baseUrl = this.url+'/merch/selected-order-group-item-booking';
                     }
-                    axios.post(baseUrl, {booking_supplier_id:this.fields.booking_supplier_id,items:this.selectedItems})
+                    axios.post(baseUrl, {booking_supplier_id:this.fields.booking_supplier_id,po_status:this.fields.po_status,booking_category:this.fields.booking_category,items:this.selectedItems})
                     .then(response => {
                         $('.app-loader').hide();
                         if(this.fields.booking_category == 'Greige'){

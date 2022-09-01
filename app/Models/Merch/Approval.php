@@ -3,9 +3,11 @@
 namespace App\Models\Merch;
 
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Approval extends Model
 {
+    use LogsActivity;
     protected $table= 'mr_approval_hirarchy';
     public $timestamps= true;
 

@@ -322,6 +322,12 @@ class HolidayRosterController extends Controller
 		    		}else{
 		    			$input['type'] = 3;
 		    		}
+		    	}else{
+		    		if(isset($input['type']) && $input['type'] == 1){
+		    			$input['type'] = 2;
+		    		}else{
+		    			$input['type'] = 1;
+		    		}
 		    	}
 		    	unset($input['_method']);
 		    	$holiday->update($input);

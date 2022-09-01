@@ -222,7 +222,6 @@
                                         ]) }}
                                         <label for="prd_type_id"> Product Type </label>
                                     </div>
-
                                     <div class="form-group has-float-label select-search-group">
                                         {{ Form::select('gmt_id', $garmentsType, null, [
                                         'placeholder' => 'Please Select Garments Type', 'id' => 'gmt_id',

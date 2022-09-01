@@ -80375,7 +80375,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
       if (this.filter_po_no && this.filter_po_no.lenght != 0) {
         filteredPo = filteredPo.filter(function (value) {
-          return value.po_no.search(_this.filter_po_no) != -1;
+          return value.po_no.search(_this.filter_po_no.trim()) != -1;
         });
       }
 
@@ -81544,7 +81544,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
       if (this.filter_po_no && this.filter_po_no.lenght != 0) {
         filteredPo = filteredPo.filter(function (value) {
-          return value.po_no.search(_this2.filter_po_no) != -1;
+          return value.po_no.search(_this2.filter_po_no.trim()) != -1;
         });
       }
 

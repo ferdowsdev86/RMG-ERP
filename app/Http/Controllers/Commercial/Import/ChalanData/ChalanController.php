@@ -944,22 +944,31 @@ class ChalanController extends Controller
     public function sgLetter($id)
     {
         try {
-
             $data['import_master'] =  DB::table('mbmcomm.import_master AS a')
-            ->select('a.*', 'b.lc_number',
-            'c.shipping_mode_name','d.address as bank_address','e.bank_name','f.file_no','f.hr_unit'
-            )
             ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
             ->join('mbmcomm.setup_shipping_mode AS c','a.ship_mode_id','c.id')
             ->leftJoin('bank_branch AS d','b.bank_branch_id','d.id')
             ->leftJoin('bank AS e','d.bank_id','e.id')
             ->leftJoin('cm_file AS f','b.file_id','f.id')
-
+            ->leftJoin('mr_supplier AS g','b.mr_supplier_id','g.sup_id')
+            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.address as bank_address','e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code'
+            )
             ->where('a.id',$id)
             ->first();
-            $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
 
-            $data['value'] = $data;
+            $mr_cat_ids=explode(',',$data['import_master']->mr_cat_id);
+            $data['import_master']->fabrics_item = false;
+            $data['import_master']->accessories_item = false;
+            foreach($mr_cat_ids as $key => $cat_id){
+                if($cat_id=='1'){
+                    $data['import_master']->fabrics_item = true;
+                }else{
+                    $data['import_master']->accessories_item = true;
+                }
+            }
+            $data['uom'] = uom_by_id();
+            $data['currency'] = Currency::get()->keyBy('id')->toArray();
+            $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

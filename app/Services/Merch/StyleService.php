@@ -8,6 +8,7 @@ use App\Models\Merch\Style;
 use App\Notifications\Merch\StyleCostingApprovalNotification;
 use App\Packages\QueryExtra\QueryExtra;
 use App\Repository\Merch\StyleRepository;
+use App\Models\Merch\MrStyleColor;
 use App\User;
 use DB;
 use Illuminate\Support\Facades\Cache;
@@ -34,6 +35,8 @@ class StyleService
 
             // style multi image create
             $this->styleMultiImage($request->style_img_multi, $stlId);
+            // style color 
+            $this->styleColor($request->color_id, $stlId);
             // t&a create
             $this->styleRepository->tnaBomStore($stlId);
             // process Style Operation
@@ -259,6 +262,26 @@ class StyleService
             }
         }
     }
+
+ // style color create
+    public function styleColor($color, $stlId)
+    {
+        if (is_array($color) && sizeof($color) > 0) {
+            foreach ($color as $key => $value) {
+                if (!empty($value))
+                {
+                    MrStyleColor::insert([
+                        'stl_id' => $stlId,
+                        'clr_id' => $value,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'created_by'=>auth()->user()->id
+                    ]);
+                }
+            }
+        }    
+    }
+
+    
 
     public function syncCostingTemplate($templateId, $stlId)
     {

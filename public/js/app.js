@@ -53915,12 +53915,23 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BookingDetails",
   data: function data() {
     return {
       url: window.location.origin,
       booking_supplier_id: '',
+      garmentFlag: true,
       comsumptionFlag: true,
       priceFlag: true,
       qtyFlag: true
@@ -53939,6 +53950,28 @@ __webpack_require__.r(__webpack_exports__);
     this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
   },
   methods: {
+    changeGarmentQty: function changeGarmentQty(key, items, req, itemSum) {
+      var garmentQty = 0;
+      $.each(items, function (index, val) {
+        if (val.qty !== '') {
+          garmentQty += parseFloat(val.qty);
+        }
+      });
+      itemSum.total_garments = garmentQty;
+
+      if (parseFloat(garmentQty) > parseFloat(req)) {
+        $.notify("The garment qty can't exceed the costing garment qty!", 'error');
+        this.garmentFlag = false;
+        item.garment_qty_status = 'table-danger';
+      } else {
+        this.garmentFlag = true;
+        $.each(items, function (index, val) {
+          val.garment_qty_status = 'table-warning';
+        });
+      }
+
+      this.changeConsumption(key, items, req, itemSum);
+    },
     changeConsumption: function changeConsumption(key, items, req, itemSum) {
       // console.log(key, items)
       var item = items[key];
@@ -54074,6 +54107,11 @@ __webpack_require__.r(__webpack_exports__);
 
       if (!this.comsumptionFlag) {
         $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+        flag = 1;
+      }
+
+      if (!this.garmentFlag) {
+        $.notify("The garment qty can't exceed the costing garment qty!", 'error');
         flag = 1;
       }
 
@@ -283971,8 +284009,33 @@ var render = function () {
                                   _c("tr", { staticClass: "type-active" }, [
                                     orderDeta.orderBom.depends_on === "" ||
                                     orderDeta.orderBom.depends_on === "0"
-                                      ? _c("td", { attrs: { colspan: "3" } })
-                                      : _c("td", { attrs: { colspan: "2" } }),
+                                      ? _c("td", { attrs: { colspan: "2" } })
+                                      : _c("td"),
+                                    _vm._v(" "),
+                                    _c("td", [
+                                      _c(
+                                        "a",
+                                        {
+                                          staticClass: "number fwb",
+                                          attrs: {
+                                            "data-toggle": "tooltip",
+                                            "data-placement": "top",
+                                            title: "",
+                                            "data-original-title":
+                                              "Garments Qty",
+                                          },
+                                        },
+                                        [
+                                          _vm._v(
+                                            "\n                                                        " +
+                                              _vm._s(
+                                                orderDeta.orderBom.garments_qty
+                                              ) +
+                                              "\n                                                    "
+                                          ),
+                                        ]
+                                      ),
+                                    ]),
                                     _vm._v(" "),
                                     _c("td", [
                                       _c(
@@ -284067,7 +284130,12 @@ var render = function () {
                                         [
                                           _vm._v(
                                             "\n                                                        " +
-                                              _vm._s(orderDeta.total_req_qty) +
+                                              _vm._s(
+                                                Math.round(
+                                                  orderDeta.orderBom
+                                                    .precost_req_qty
+                                                )
+                                              ) +
                                               "\n                                                    "
                                           ),
                                         ]
@@ -284093,7 +284161,7 @@ var render = function () {
                                           _vm._v(
                                             "\n                                                        " +
                                               _vm._s(
-                                                orderDeta.total_req_value
+                                                orderDeta.orderBom.precost_value
                                               ) +
                                               "\n                                                    "
                                           ),
@@ -284439,11 +284507,74 @@ var render = function () {
                                               ]),
                                             ]),
                                             _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              { staticClass: "text-right" },
-                                              [_vm._v(" " + _vm._s(item.qty))]
-                                            ),
+                                            _vm.fields.po_status === "yes"
+                                              ? _c(
+                                                  "td",
+                                                  { staticClass: "text-right" },
+                                                  [
+                                                    _vm._v(
+                                                      " " + _vm._s(item.qty)
+                                                    ),
+                                                  ]
+                                                )
+                                              : _c(
+                                                  "td",
+                                                  {
+                                                    staticClass:
+                                                      "table-warning",
+                                                    class:
+                                                      item.garment_qty_status,
+                                                  },
+                                                  [
+                                                    _c("input", {
+                                                      directives: [
+                                                        {
+                                                          name: "model",
+                                                          rawName: "v-model",
+                                                          value: item.qty,
+                                                          expression:
+                                                            "item.qty",
+                                                        },
+                                                      ],
+                                                      staticClass:
+                                                        "form-control cursor-pointer",
+                                                      attrs: {
+                                                        type: "number",
+                                                        step: "any",
+                                                      },
+                                                      domProps: {
+                                                        value: item.qty,
+                                                      },
+                                                      on: {
+                                                        input: [
+                                                          function ($event) {
+                                                            if (
+                                                              $event.target
+                                                                .composing
+                                                            ) {
+                                                              return
+                                                            }
+                                                            _vm.$set(
+                                                              item,
+                                                              "qty",
+                                                              $event.target
+                                                                .value
+                                                            )
+                                                          },
+                                                          function ($event) {
+                                                            return _vm.changeGarmentQty(
+                                                              k,
+                                                              orderDeta.orderPo,
+                                                              orderDeta.orderBom
+                                                                .garments_qty,
+                                                              orderDeta
+                                                            )
+                                                          },
+                                                        ],
+                                                      },
+                                                    }),
+                                                  ]
+                                                ),
                                             _vm._v(" "),
                                             _c(
                                               "td",
@@ -285298,9 +285429,26 @@ var render = function () {
                                               "fwb tsticky-bottom text-right",
                                           },
                                           [
-                                            _vm._v(
-                                              _vm._s(orderDeta.total_garments)
-                                            ),
+                                            orderDeta.total_garments >
+                                            orderDeta.orderBom.garments_qty
+                                              ? _c(
+                                                  "p",
+                                                  { staticClass: "text-red" },
+                                                  [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        orderDeta.total_garments
+                                                      )
+                                                    ),
+                                                  ]
+                                                )
+                                              : _c("p", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      orderDeta.total_garments
+                                                    )
+                                                  ),
+                                                ]),
                                           ]
                                         ),
                                         _vm._v(" "),
@@ -285390,7 +285538,9 @@ var render = function () {
                                           },
                                           [
                                             orderDeta.total_book_max_req_qty >
-                                            orderDeta.total_req_qty
+                                            Math.round(
+                                              orderDeta.orderBom.precost_req_qty
+                                            )
                                               ? _c(
                                                   "p",
                                                   { staticClass: "text-red" },
@@ -285417,7 +285567,7 @@ var render = function () {
                                           { staticClass: "fwb tsticky-bottom" },
                                           [
                                             orderDeta.total_book_req_qty >
-                                            _vm.summary.total_book_max_req_qty
+                                            orderDeta.total_book_max_req_qty
                                               ? _c(
                                                   "p",
                                                   { staticClass: "text-red" },
@@ -285447,7 +285597,7 @@ var render = function () {
                                           },
                                           [
                                             orderDeta.total_book_value >
-                                            orderDeta.total_req_value
+                                            orderDeta.orderBom.precost_value
                                               ? _c(
                                                   "p",
                                                   { staticClass: "text-red" },

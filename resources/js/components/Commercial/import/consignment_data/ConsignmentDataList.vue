@@ -145,8 +145,7 @@
                                                         viewShippingGuarantee(
                                                             item
                                                         )
-                                                    "
-                                                    ><i
+                                                    "><i
                                                         class="text-warning fa fa-file bigger-120"
                                                     ></i>
                                                     <span class="text-black"

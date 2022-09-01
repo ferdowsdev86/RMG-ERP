@@ -2170,7 +2170,6 @@ class OrderPoBookingController extends Controller
 
     public function bookingReport($booking_id)
     {
-
         
         $data = $this->bookingReportData($booking_id);
         
@@ -2400,6 +2399,7 @@ class OrderPoBookingController extends Controller
             'a.order_id',
             'a.qty as mr_booking_garment_qty',
             'a.delivery_date',
+            'a.description',
             'b.order_code',
             'b.order_qty as greige_order_qty',
             'b.mr_season_se_id',
@@ -2427,6 +2427,7 @@ class OrderPoBookingController extends Controller
         
 
         $bookingDetails = $query->get();
+
 
 
         $styleId = $bookingDetails[0]->stl_id;

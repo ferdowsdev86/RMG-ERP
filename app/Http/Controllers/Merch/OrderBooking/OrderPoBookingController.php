@@ -2288,7 +2288,7 @@ class OrderPoBookingController extends Controller
         $totalPrice = $data['totalPrice'];                
         $uniqueBooking = $data['uniqueBooking'];
         $orderQty = $data['orderQty'];
-// dd($reportType);
+        // dd($reportType);
         // switch (true) {
         //     case ($booking_cat_id==1):
         //         //Fabric 

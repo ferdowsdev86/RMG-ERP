@@ -1819,6 +1819,7 @@ class StyleController extends Controller
                     //$this->logFileWrite("Style Wash Inserted", DB::getPdo()->lastInsertId());
                 }
             } else {
+                
                 StlWashType::where('mr_style_stl_id', $request->style_id)->delete();
             }
 

@@ -218,10 +218,13 @@
 	/* dashobard */
 	
 	.user-profile{
-		display: none;
+		display: none !important;
 	}
 	.navbar-toggler{
-		display: none;
+		display: none !important;
+	}
+	#appsModal{
+		display: none !important;
 	}
 	.content-page{
 		padding-top: 90px !important;
@@ -234,36 +237,56 @@
 		width: 50% !important;
 		position: absolute !important;
 		top: 0px !important;
-		left: 39px !important;
+		left: 60px !important;
 	}
+
 	.iq-top-navbar .navbar-toggler, .iq-top-navbar .iq-navbar-custom .iq-menu-bt {
 		top: -8px !important;
 		width: 33px;
-		left: 0;
+		left: 18px;
 	}
-	#loading{
+	 #loading{
 		display: none !important;
 	}
-
+   
 	.iq-full-screen{
 		display: none !important;
 	}
+	
 	div#breadcrumbs {
 		margin-top: 2px !important;
 	}
-
-	.collapse:not(.show) {
+	.user-details-block{
+		text-align: center;
+	}
+	
+	 .collapse.notification:not(.show) {
 		display: block !important;
+	} 
+
+	div.iq-card.iq-card-block.iq-card-stretch.iq-card-height
+	{
+		display: none !important;
 	}
 
+	div.panel.iq-card-block.iq-card-stretch.iq-card-height{
+		display: none !important;
+	}
+
+	.iq-menu-bt-sidebar{
+		position: absolute;
+		left: 196px;
+	}
+
+	
 	#navbarSupportedContent{
 		position: absolute !important;
 		top: 0px !important;
-		width: 65px !important;
+		width: 73px !important;
 		box-shadow: 0px 0px 0px 0px !important;
 		background: transparent !important;
 		background-color: transparent !important;
-	}
+	} 
 
 	/* chemical inventory approval */
 	.navbar-collapse {

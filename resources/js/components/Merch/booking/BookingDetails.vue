@@ -82,8 +82,13 @@
                                             </thead>
                                             <tbody class="xyz-body " v-for="orderDeta in details.orderDetails">
                                                 <tr class="type-active">
-                                                    <td v-if="orderDeta.orderBom.depends_on === '' || orderDeta.orderBom.depends_on === '0'" colspan="3"></td>
-                                                    <td v-else colspan="2"></td>
+                                                    <td v-if="orderDeta.orderBom.depends_on === '' || orderDeta.orderBom.depends_on === '0'" colspan="2"></td>
+                                                    <td v-else ></td>
+                                                    <td>
+                                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Qty"  class="number fwb">
+                                                            {{ orderDeta.orderBom.garments_qty }}
+                                                        </a>
+                                                    </td>
                                                     <td>
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Consumption"  class="number fwb">
                                                             {{ orderDeta.orderBom.unit_consumption }}
@@ -102,13 +107,13 @@
                                                     <td></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Requied Quantity"  class="number fwb">
-                                                            {{ orderDeta.total_req_qty }}
+                                                            {{ Math.round(orderDeta.orderBom.precost_req_qty) }}
                                                         </a>
                                                     </td>
                                                     <td></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Requied Value"  class="number fwb">
-                                                            {{ orderDeta.total_req_value }}
+                                                            {{ orderDeta.orderBom.precost_value }}
                                                         </a>
                                                     </td>
                                                 </tr>
@@ -155,8 +160,10 @@
                                                                 </a>
                                                             </p>
                                                         </td>
-                                                        <td class="text-right"> {{ item.qty }}</td>
-                                                
+                                                        <td class="text-right" v-if="fields.po_status === 'yes'"> {{ item.qty }}</td>
+                                                        <td v-else class="table-warning" :class="item.garment_qty_status"> 
+                                                            <input type="number" step="any" v-model="item.qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta)">
+                                                        </td>
                                                         <td class="table-warning" :class="item.consumption_status"> 
                                                             <input type="number" step="any" v-model="item.booking_consumption" class="form-control cursor-pointer" @input="changeConsumption(k,orderDeta.orderPo, orderDeta.orderBom.unit_consumption, orderDeta)">
                                                         </td>
@@ -256,7 +263,10 @@
                                                 </template>
                                                 <tr v-if="orderDeta.orderBom.depends_on !== '' && orderDeta.orderBom.depends_on > 0 ">
                                                     <td class="tsticky-bottom"><h4 class="capilize fwb">Total</h4></td>
-                                                    <td class="fwb tsticky-bottom text-right">{{ orderDeta.total_garments }}</td>
+                                                    <td class="fwb tsticky-bottom text-right">
+                                                        <p v-if="orderDeta.total_garments > orderDeta.orderBom.garments_qty" class="text-red">{{ orderDeta.total_garments }}</p>
+                                                        <p v-else>{{ orderDeta.total_garments }}</p>
+                                                    </td>
                                                     <td class="fwb tsticky-bottom">
                                                         <p v-if="orderDeta.total_book_consum > orderDeta.orderBom.unit_consumption" class="text-red">{{ orderDeta.total_book_consum }}</p>
                                                         <p v-else>{{ orderDeta.total_book_consum }}</p>
@@ -269,17 +279,17 @@
                                                     <td class="fwb tsticky-bottom">{{ orderDeta.total_price_varia }}</td>
                                                     
                                                     <td class="text-right fwb tsticky-bottom">
-                                                        <p v-if="orderDeta.total_book_max_req_qty > orderDeta.total_req_qty" class="text-red">{{ orderDeta.total_book_max_req_qty }}</p>
+                                                        <p v-if="orderDeta.total_book_max_req_qty > Math.round(orderDeta.orderBom.precost_req_qty)" class="text-red">{{ orderDeta.total_book_max_req_qty }}</p>
                                                         <p v-else>{{ orderDeta.total_book_max_req_qty }}</p>
                                                     </td>
                                                     <td class="fwb tsticky-bottom">
-                                                        <p v-if="orderDeta.total_book_req_qty > summary.total_book_max_req_qty" class="text-red">{{ orderDeta.total_book_req_qty }}</p>
+                                                        <p v-if="orderDeta.total_book_req_qty > orderDeta.total_book_max_req_qty" class="text-red">{{ orderDeta.total_book_req_qty }}</p>
                                                         <p v-else>{{ orderDeta.total_book_req_qty }}</p>
                                                         
                                                     </td>
                                                     
                                                     <td class="text-right fwb tsticky-bottom">
-                                                        <p v-if="orderDeta.total_book_value > orderDeta.total_req_value" class="text-red">{{ orderDeta.total_book_value }}</p>
+                                                        <p v-if="orderDeta.total_book_value > orderDeta.orderBom.precost_value" class="text-red">{{ orderDeta.total_book_value }}</p>
                                                         <p v-else>{{ orderDeta.total_book_value }}</p>
                                                     </td>
                                                 </tr>
@@ -347,6 +357,7 @@
             return {
                 url: window.location.origin,
                 booking_supplier_id : '',
+                garmentFlag: true,
                 comsumptionFlag: true,
                 priceFlag: true,
                 qtyFlag: true
@@ -363,6 +374,26 @@
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
         },
         methods:{
+            changeGarmentQty(key, items, req, itemSum){
+                let garmentQty = 0;
+                $.each(items, function(index, val){
+                    if(val.qty !== ''){
+                        garmentQty += parseFloat(val.qty);
+                    }
+                });
+                itemSum.total_garments = garmentQty;
+                if(parseFloat(garmentQty) > parseFloat(req)){
+                    $.notify("The garment qty can't exceed the costing garment qty!", 'error');
+                    this.garmentFlag = false;
+                    item.garment_qty_status = 'table-danger';
+                }else{
+                    this.garmentFlag = true;
+                    $.each(items, function(index, val){
+                        val.garment_qty_status = 'table-warning';
+                    });
+                }
+                this.changeConsumption(key, items, req, itemSum)
+            },
             changeConsumption(key, items, req, itemSum){
                 // console.log(key, items)
                 let item = items[key];
@@ -491,6 +522,10 @@
                 let flag = 0;
                 if(!this.comsumptionFlag){
                     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
+                    flag = 1;
+                }
+                if(!this.garmentFlag){
+                    $.notify("The garment qty can't exceed the costing garment qty!", 'error');
                     flag = 1;
                 }
                 if(!this.priceFlag){

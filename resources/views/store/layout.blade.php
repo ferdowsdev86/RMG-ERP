@@ -112,7 +112,7 @@
                            data-placement="right" title="" data-original-title="Window FullScreen"><i
                               class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>
                      </div>
-                     <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                     <div class="collapse navbar-collapse notification" id="navbarSupportedContent">
                         @if(auth()->user()->employee)
                         @include('store.notification-icon')
                         @endif

@@ -1,5 +1,5 @@
 <div class="row fs-10 print-thread">
-    <div class="col-sm-12">
+    <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
                 <th width="5">SL</th>
@@ -20,7 +20,7 @@
                 <th width="10">Garment qty</th>
                 <th width="10">Trade Term</th>
             </tr>
-            @php $i =1;   @endphp
+            @php $i =1;   $totalBooking = 0; @endphp
             @foreach ($bookingDetails as $booking )
                 @if(count($getDetails) > 0)
                     @foreach ($getDetails as $colorWise)
@@ -64,6 +64,9 @@
                                 <td>{{ $details->garment_qty??0 }}</td>                                            
                                 <td>{{ $booking->bom_term??'' }}</td>
                             </tr>
+                            @php
+                                $totalBooking += $details->qty
+                            @endphp
                             @endforeach
                         @endforeach 
                     @endforeach

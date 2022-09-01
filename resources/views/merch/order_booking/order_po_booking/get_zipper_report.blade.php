@@ -1,5 +1,5 @@
 <div class="row fs-10 print-zipper">
-    <div class="col-sm-12">
+    <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100% !important;">
             <tr class="text-center">
                 <th width="5">SL</th>
@@ -22,15 +22,15 @@
             </tr>
             @php
             $i =1;
+            $totalBooking = 0;
             @endphp
             @foreach ($bookingDetails as $booking )
 
                 @if(count($getDetails) > 0)
-                    @php $j =1; @endphp
                     @foreach($getDetails as $masterDetails)
                         @foreach ($masterDetails as $details)
                         <tr class="text-center">
-                            <td>{{ $j++ }}</td>
+                            <td>{{ $i++ }}</td>
                             <td>{{ $booking->order_code??'' }}</td>
                             <td>{{ $booking->stl_no??'' }}</td>
                             <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
@@ -65,7 +65,9 @@
                             <td>{{ $details->garment_qty??0 }}</td>                                          
                             <td>{{ $booking->bom_term??'' }}</td>
                         </tr>
-                            
+                        @php
+                        $totalBooking += $details->qty
+                        @endphp
                         @endforeach
                         {{-- @if (count($getDetails) > 1)
                             <div class="pagebreak"> </div>

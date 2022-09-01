@@ -23,7 +23,7 @@ use App\Models\Merch\OrderBomCostingBooking;
 class OrderPoBookingController extends Controller
 {
     private $poBomRepository;
-    private $replace_key = ['{DELIVERY_DATE}','{BANK_NAME}','{BANK_ADDRESS}','{BANK_BRANCH}','{SWIFT_CODE}'];
+    private $replace_key = ['{BOOKING_DATE}','{DELIVERY_DATE}','{BANK_NAME}','{BANK_ADDRESS}','{BANK_BRANCH}','{SWIFT_CODE}'];
 
     public function __construct(PoBomRepository $poBomRepository)
     {
@@ -2399,6 +2399,7 @@ class OrderPoBookingController extends Controller
             'a.mr_cat_item_id',
             'a.order_id',
             'a.qty as mr_booking_garment_qty',
+            'a.delivery_date',
             'b.order_code',
             'b.order_qty as greige_order_qty',
             'b.mr_season_se_id',
@@ -2445,7 +2446,8 @@ class OrderPoBookingController extends Controller
         }else{
             $supplier_id = $bookingMaster[0]->mr_supplier_sup_id;
         }
-        $delivery_date = $bookingDetails[0]->delivery_date ?? '';
+        $delivery_date = date('d-M-y',strtotime($bookingDetails[0]->delivery_date)) ?? '';
+
         $supplier_data = Supplier::findOrFail($supplier_id);
         $supplier_bank = DB::table('supplier_bank_accounts as sb')
         ->select('sb.*','b.bank_name','br.branch_name','br.address','br.swift_code')
@@ -2459,7 +2461,8 @@ class OrderPoBookingController extends Controller
         $bank_address = $supplier_bank ? $supplier_bank->address : '';
         $bank_branch = $supplier_bank ? $supplier_bank->branch_name : '';
         $swift_code = $supplier_bank ? $supplier_bank->swift_code : '';
-        $replace_key_value = [$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
+        $booking_date = $bookingMaster[0]->created_at ? date('d-M-y',strtotime($bookingMaster[0]->created_at)) : '';
+        $replace_key_value = [$booking_date,$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
 
         $bookingTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($this->replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
 

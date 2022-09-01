@@ -39,18 +39,12 @@
                                 <td rowspan="{{$colorWise->colorRowSpan}}">
                                     @if ($buyer_id == 68)
                                         {{$details->pc_nine}} <br>
-                                        @if ($color[$details->pcnine_color_id]->clr_addt_name != '')
-                                        {{$color[$details->pcnine_color_id]->clr_addt_name??''}}
-                                        @else
-                                        {{ $color[$details->pcnine_color_id]->clr_name??'' }}
-                                        @endif 
+                                    @endif 
+                                    @if ($color[$details->crl_id]->clr_addt_name != '')
+                                    {{$color[$details->crl_id]->clr_addt_name??''}}
                                     @else
-                                        @if ($color[$details->crl_id]->clr_addt_name != '')
-                                        {{$color[$details->crl_id]->clr_addt_name??''}}
-                                        @else
-                                        {{ $color[$details->crl_id]->clr_name??'' }}
-                                        @endif 
-                                    @endif
+                                    {{ $color[$details->crl_id]->clr_name??'' }}
+                                    @endif 
                                 </td> 
                                 @endif
                                 @if ($loop->index == 0)

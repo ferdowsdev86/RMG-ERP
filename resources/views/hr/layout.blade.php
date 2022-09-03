@@ -19,7 +19,7 @@
     {{-- Custom CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/custom.css?v=2.0') }}" media='screen,print'>
     <!-- Responsive CSS -->
-    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.0') }}" media='screen,print'>
+    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.1') }}" media='screen,print'>
     
 </head>
 <body class="@if(request()->segment(3) =='monthly-attendance-activity' || request()->segment(3) =='salary' || request()->segment(3) =='increment-approval' || request()->segment(3) =='assessment-approval' || request()->segment(3) =='assessment' || request()->segment(2) =='employee-search') sidebar-main-menu @endif">

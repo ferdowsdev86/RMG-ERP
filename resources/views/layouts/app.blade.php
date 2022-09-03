@@ -20,7 +20,7 @@
     {{-- Custom CSS --}}
     <link rel="stylesheet" href="{{ asset('assets/css/custom.css?v=2.0') }}">
     <!-- Responsive CSS -->
-    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.2') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.3') }}">
     <script src="{{ asset('js/app.js') }}"></script>
     <script>
         var count = 0;

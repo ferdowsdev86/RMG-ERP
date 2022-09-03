@@ -25108,6 +25108,7 @@ __webpack_require__.r(__webpack_exports__);
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
+    this.fields.description = this.summary.item_description;
   },
   methods: {
     changeConsumption: function changeConsumption(item) {
@@ -99216,8 +99217,8 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.summary.description,
-      expression: "summary.description"
+      value: _vm.fields.description,
+      expression: "fields.description"
     }],
     staticClass: "form-control",
     attrs: {
@@ -99225,13 +99226,13 @@ var render = function render() {
       rows: "2"
     },
     domProps: {
-      value: _vm.summary.description
+      value: _vm.fields.description
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.summary, "description", $event.target.value);
+        _vm.$set(_vm.fields, "description", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {

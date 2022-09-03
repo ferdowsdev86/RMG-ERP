@@ -2214,7 +2214,7 @@ class OrderPoBookingController extends Controller
                 }
                 
             }else{
-                $greige_date = '';
+                $greige_date = date('d-M-y',strtotime($bookingMaster[0]->created_at));
             } 
         }
 

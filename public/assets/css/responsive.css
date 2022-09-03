@@ -287,7 +287,7 @@
 
 	#navbarSupportedContent{
 		position: absolute !important;
-		top: 0px !important;
+		top: 2px !important;
 		width: 73px !important;
 		box-shadow: 0px 0px 0px 0px !important;
 		background: transparent !important;
@@ -295,9 +295,9 @@
 	} 
 
 	/* chemical inventory approval */
-	.navbar-collapse {
+	.notification-bell {
 		top: 5px !important;
-		left: 226px !important;
+		left: 217px !important;
 	}
 
 	.theme--light{

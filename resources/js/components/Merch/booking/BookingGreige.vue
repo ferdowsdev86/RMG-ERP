@@ -97,7 +97,7 @@
                                 </div> 
                                 <div class='col-xs-12 col-sm-4 pr0'>
                                     <div class="form-group has-float-label mb-0">
-                                        <textarea v-model="summary.description" id="description" class="form-control" rows="2"></textarea>
+                                        <textarea v-model="fields.description" id="description" class="form-control" rows="2"></textarea>
                                         <label for="description">Description</label>
                                     </div>
                                 </div> 
@@ -133,6 +133,7 @@
         props:['getdata', 'summary', 'fields'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+            this.fields.description = this.summary.item_description;
         },
         methods:{
             changeConsumption(item){

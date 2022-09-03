@@ -61,14 +61,14 @@
                                 <label for="booking-category">Category </label>
                             </div>
                         </div>
-                        <div class='col-sm-105 pr-0' v-if="bookingPoFlag">
+                        <!-- <div class='col-sm-105 pr-0' v-if="bookingPoFlag">
                             <div class="form-group has-float-label has-required mb-0 capitalize">
                                 <v-select v-model="fields.po_status" :options="getBookingPo" placeholder="Choose PO Exists..." id="booking-category">
                                     
                                 </v-select>
                                 <label for="po-status">PO Exists </label>
                             </div>
-                        </div>
+                        </div> -->
                         <div class="col-sm-1">
                             <button type="button" class="btn btn-outline-success btn-md" @click="bookingFilter()"><i class="fa fa-search"></i> </button>
                         </div>

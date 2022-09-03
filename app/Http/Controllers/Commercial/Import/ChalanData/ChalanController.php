@@ -951,10 +951,13 @@ class ChalanController extends Controller
             ->leftJoin('bank AS e','d.bank_id','e.id')
             ->leftJoin('cm_file AS f','b.file_id','f.id')
             ->leftJoin('mr_supplier AS g','b.mr_supplier_id','g.sup_id')
-            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.address as bank_address','e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code'
+            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.address as bank_address','e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address'
             )
             ->where('a.id',$id)
             ->first();
+            if(strtolower($data['import_master']->shipping_mode_name)=='epz'){
+                $data['import_master']->mother_vessel_name=DB::table('mbmcomm.setup_vessel_name')->where('id',$data['import_master']->vessel_id)->first()->vessel_name??null;
+            }
 
             $mr_cat_ids=explode(',',$data['import_master']->mr_cat_id);
             $data['import_master']->fabrics_item = false;

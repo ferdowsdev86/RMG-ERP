@@ -169,7 +169,7 @@
                                                 placeholder="Y-m"
                                                 autocomplete="off" />
                                             <label for="from_date"
-                                                >From Month</label
+                                                >From Date</label
                                             >
                                         </div>
                                     </div>
@@ -183,7 +183,7 @@
                                                 id="to_date"
                                                 placeholder="Y-m"
                                                 autocomplete="off"/>
-                                            <label for="to_date">To Month</label>
+                                            <label for="to_date">To Date</label>
                                         </div>
                                     </div>
                                 </div>

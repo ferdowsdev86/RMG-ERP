@@ -201494,7 +201494,7 @@ var render = function () {
                                                                   "div",
                                                                   {
                                                                     staticClass:
-                                                                      "form-group has-required has-float-label",
+                                                                      "form-group has-float-label",
                                                                   },
                                                                   [
                                                                     _c(

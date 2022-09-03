@@ -605,12 +605,16 @@ class ExportEntryController extends Controller
                 }
             return $q;
         })->all();
-        $po_ids = collect($export_po)->pluck('po_id')->all();
+        $export_child_po_ids = collect($export_po)->pluck('id')->all();
+        
+        $pr_po_packings = DB::table('mbm_production.pr_po_packing')->whereIn('export_child_po_info_id',$export_child_po_ids)->get();
+        $pr_po_packing_no = !$pr_po_packings->isEmpty() ? collect($pr_po_packings)->pluck('packing_no')->unique()->all() : [];
+        $total_packing_files = count($pr_po_packing_no) > 0 ?  DB::table('mbm_production.pr_po_file')->whereIn('packing_no',$pr_po_packing_no)->count() : 0;
         $packaging_files = new stdClass;
         $packaging_files->icon =  "<i class='fa fa-file-archive-o text-success fa-3x'></i>";
         $packaging_files->file_name =  "Packaging";
         $packaging_files->file_path =  "";
-        $packaging_files->total_files =  DB::table('mbm_production.pr_po_file')->whereIn('po_id',$po_ids)->count();
+        $packaging_files->total_files =  $total_packing_files;
 
         if($packaging_files->total_files > 0)
         {
@@ -1106,19 +1110,20 @@ class ExportEntryController extends Controller
 
     public function packaging_files_download(int $id)
     {
-        $po_ids = collect(DB::table('mbmcomm.export_child_po_info')
-            ->where('export_master_id',$id)->get())->pluck('mr_purchase_order_id')->all();
-         
-        if(count($po_ids) > 0)
+        $export_child_po_ids = collect(DB::table('mbmcomm.export_child_po_info')
+            ->where('export_master_id',$id)->get())->pluck('id')->all();
+        $pr_po_packings = DB::table('mbm_production.pr_po_packing')->whereIn('export_child_po_info_id',$export_child_po_ids)->get();
+        $pr_po_packing_no = !$pr_po_packings->isEmpty() ? collect($pr_po_packings)->pluck('packing_no')->unique()->all() : [];
+        if(count($pr_po_packing_no) > 0)
         {
-            $poFiles=DB::table('mbm_production.pr_po_file')->whereIn('po_id',$po_ids)->get();
+            $poFiles=DB::table('mbm_production.pr_po_file')->whereIn('packing_no',$pr_po_packing_no)->get();
             $fileName = 'assets/files/po/'.$id.'_po.zip';
             if(File::exists(public_path($fileName))){
                 File::delete($fileName);
             }
             $zip      = new ZipArchive;
             if ($zip->open(public_path($fileName), ZipArchive::CREATE) === TRUE) {
-                foreach($poFiles as $key=>$poFile){
+                foreach($poFiles as $key => $poFile){
                     $filepath = public_path($poFile->path);
                     if(File::exists($filepath)){
                         $zip->addFile($filepath, $id.'_'.$poFile->id.'_'.last(explode("/",$filepath)));

@@ -38,7 +38,7 @@ class OrderService
                 $bomCosting = $request->trims_bom;
             }
 
-            $this->orderCostingProcess($bomCosting, $order->order_id);
+            $this->orderCostingProcess($bomCosting, $order->order_id, $order->mr_style_stl_id);
             // remove costing
             if(isset($input['remove_bom']) && count($input['remove_bom']) > 0){
                 $costingIds = array_column($input['remove_bom'], 'id');
@@ -70,7 +70,7 @@ class OrderService
         }
     }
 
-    public function orderCostingProcess($data, $orderId)
+    public function orderCostingProcess($data, $orderId, $stlId)
     {
         if(count($data) > 0){
             $updateCosting = [];
@@ -129,9 +129,7 @@ class OrderService
                     // ];
 
                 }else{
-                    if(!isset($value['mr_style_stl_id'])){
-                        $value['mr_style_stl_id'] = null;
-                    }
+                    $value['mr_style_stl_id'] = $stlId;
                     if(!isset($value['stl_bom_id'])){
                         $value['stl_bom_id'] = null;
                     }

@@ -1376,6 +1376,7 @@ class PoService
 
                 }else{
                     // insert
+                    $value['ord_bom_id'] = null;
                     $value['created_by'] = auth()->user()->id;
                     $insertCosting[] =$value;
                 }

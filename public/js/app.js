@@ -291278,7 +291278,7 @@ var render = function () {
                           _vm._v(" "),
                           sIndx == 0 &&
                           mIndx == 0 &&
-                          _vm.fields.po_status === "yes"
+                          orderDeta.po_status === "yes"
                             ? _c(
                                 "td",
                                 {
@@ -291291,7 +291291,7 @@ var render = function () {
                           _vm._v(" "),
                           sIndx == 0 &&
                           mIndx == 0 &&
-                          _vm.fields.po_status === "no"
+                          orderDeta.po_status === "no"
                             ? _c(
                                 "td",
                                 {

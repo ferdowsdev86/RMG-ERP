@@ -54,6 +54,7 @@ class ReportBuilderController extends Controller
             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
             ->select('order_id', 'order_code')
             ->get();
+        $data['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
         return view('merch.reports.index', compact('data'));
     }
 
@@ -1456,9 +1457,9 @@ class ReportBuilderController extends Controller
                             WHEN a.byr = 'GST' THEN 'G-STAR'
                              ELSE a.byr END AS b_name"),
                     'a.erp_id',
-                    'b.erp_id as b_id')
+                    'b.erp_id as b_id', 's.SMV as stl_smv', DB::raw('(SMV * qty)/60 as order_sah'))
                 ->join('byr_info as b', 'a.byr', '=', 'b.byr')
-                // ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
+                ->join('style_information as s', 'a.auto_code', '=', 's.auto_code')
                 // ->whereBetween(DB::raw("CONCAT(order_year, '-', order_mon)"), [$fromSMonYear, $toSMonYear])
                 // ->whereBetween(DB::raw("CONCAT_WS('-', order_year, order_mon)"), [$fromSMonYear, $toSMonYear])
                 ->whereNull('a.erp_id')
@@ -1472,7 +1473,7 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.yr', 'desc')
                 ->orderBy('a.mon', 'desc')
                 ->get());
-        // dd($mornthYear1[0]);
+        
         $mornthYear = collect(DB::table('mr_order_entry as a')
                 ->select(DB::raw('(CASE
                     WHEN a.order_month = "1" THEN "Jan"
@@ -1489,9 +1490,10 @@ class ReportBuilderController extends Controller
                     WHEN a.order_month = "12" THEN "Dec"
                     ELSE 0
                     END) AS order_mon'), 'a.order_year', 'e.hr_unit_short_name', 'a.unit_id',
-                    'a.order_qty', 'f.b_shortname as b_name', 'a.order_code as order_no', 'f.b_id')
+                    'a.order_qty', 's.stl_smv', 'f.b_shortname as b_name', 'a.order_code as order_no', 'f.b_id', DB::raw('(stl_smv * order_qty)/60 as order_sah'))
                 ->join('hr_unit as e', 'a.unit_id', '=', 'e.hr_unit_id')
                 ->join('mr_buyer as f', 'a.mr_buyer_b_id', '=', 'f.b_id')
+                ->join('mr_style as s', 'a.mr_style_stl_id', '=', 's.stl_id')
                 ->where('a.unit_id', '<>', 8)
                 ->where('a.order_qty', '>', 0)
                 ->orderBy('a.unit_id', 'asc')
@@ -1499,7 +1501,7 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get());
-
+        
         $mornthYear = $mornthYear->merge($mornthYear1);
 
         $months = [];
@@ -1536,9 +1538,11 @@ class ReportBuilderController extends Controller
                     $mdata = collect($months)->map(function ($x) use ($q, $bkey, $ukey, $resBuyerUnit) {
                         $rQty = $resBuyerUnit[$ukey][$bkey][$x]->r_qty??0;
                         $ordQty = collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0;
+                        $ordSah = round(collect($q)->where('monthyear', $x)->sum('order_sah') ?? 0);
                         return (object) [
                             'r_qty' => $rQty,
                             'o_qty' => $ordQty,
+                            'o_sah' => $ordSah,
                             'd_qty' => $ordQty - $rQty,
                             'month' => $x,
                             'b_id' => collect($q)->first()->b_id ?? null,
@@ -1554,6 +1558,7 @@ class ReportBuilderController extends Controller
                 return collect($months)->map(function ($x) use ($p) {
                     return (object) [
                         'o_qty' => collect($p)->where('monthyear', $x)->sum('order_qty') ?? 0,
+                        'o_sah' => round(collect($p)->where('monthyear', $x)->sum('order_sah') ?? 0),
                         'month' => $x,
                     ];
                 });
@@ -1565,6 +1570,7 @@ class ReportBuilderController extends Controller
                     ->map(function ($q) {
                         return (object) [
                             'o_qty' => collect($q)->pluck('o_qty')->first(),
+                            'o_sah' => round(collect($q)->pluck('o_sah')->first()??0),
                         ];
                     });
             });
@@ -1575,10 +1581,11 @@ class ReportBuilderController extends Controller
                     ->map(function ($q) use ($months) {
                         return (object) [
                             'bTotal' => collect($q)->whereIn('monthyear', $months)->sum('order_qty') ?? 0,
+                            'sahTotal' => round(collect($q)->whereIn('monthyear', $months)->sum('order_sah') ?? 0),
                         ];
                     });
             });
-
+        
         $factory_capacity = collect(DB::table('factory_capacity as a')
                 ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"), DB::raw("CONCAT_WS('-', year, month) AS month_year"))
                 ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
@@ -1597,6 +1604,7 @@ class ReportBuilderController extends Controller
         $reserveNdevi = collect($reservationUnit)->map(function($u, $ukey)use($byrmnthtot, $factoryCapacity){
             return collect($u)->groupBy('monthyear_f', true)->map(function($s, $mKey)use($ukey, $byrmnthtot, $factoryCapacity){
                 $orderQty = $byrmnthtot[$ukey][$mKey]->o_qty??0;
+                $orderSah = round($byrmnthtot[$ukey][$mKey]->o_sah??0);
                 $capacity = 0;
                 if(isset($factoryCapacity[$ukey])){
                     if(isset($factoryCapacity[$ukey][$mKey])){
@@ -1608,6 +1616,7 @@ class ReportBuilderController extends Controller
                 $v->d_qty =  (int)$orderQty - (int)$v->r_qty;
                 $v->c_qty =  $capacity;
                 $v->o_qty =  $orderQty;
+                $v->o_sah =  $orderSah;
                 if($v->r_qty > 0 && $orderQty > 0)
                 {
                     $v->booking_percentage = round((($orderQty/$v->r_qty) * 100));
@@ -1627,6 +1636,7 @@ class ReportBuilderController extends Controller
                 return $v;
             });
         })->filter();
+        
         $reserveNdeviSum = collect($reserveNdevi)->map(function($q){
             $booking_percentage = 0;
             $over_booked = false;

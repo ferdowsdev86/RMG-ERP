@@ -388,7 +388,10 @@ export default {
                             this.summary = response.data.summary.item;
                             this.fields.pi_date = this.attributes.date;
                             this.fields.shipment_date = this.attributes.date;
+                            this.fields.description = '';
+                            this.singleBom = {};
                             if(response.data.summary.item.item_name === 'Thread'){
+                                console.log(response.data.summary.item);
                                 this.dataLoading = false;
                                 this.editIndex = response.data.summary.item_key;
                                 this.fields.description = response.data.summary.item_description;

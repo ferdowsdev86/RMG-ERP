@@ -10,36 +10,36 @@
                                 <div class="panel-body fixed_making pb-0">
                                     <div class='row'>
                                         <div class="col-sm-9">
-                                            <div class="row">
+                                            <div class="row" v-for="detailSingle in details.orderDetails">
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
                                                     <div class="form-group has-float-label">
-                                                        <input type="text" class="form-control" id="order-no" :value="details.order_code" placeholder="Order No" autocomplete="off" readonly>
+                                                        <input type="text" class="form-control" id="order-no" :value="detailSingle.orderBom.order_code" placeholder="Order No" autocomplete="off" readonly>
                                                         <label for="order-no">Order No</label>
                                                     </div>
                                                 </div>
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
                                                     <div class="form-group has-float-label">
-                                                        <input type="text" class="form-control" id="item-name" :value="details.item_name" placeholder="Item Name" readonly>
+                                                        <input type="text" class="form-control" id="item-name" :value="detailSingle.orderBom.item_name" placeholder="Item Name" readonly>
                                                         <label for="item-name">Item Name</label>
                                                     </div>
                                                 </div>
                                                 
                                                 <div class='col-sm-4 pr-0'>
                                                     <div class="form-group has-float-label">
-                                                        <input type="text" class="form-control" id="article" :value="details.article_name" placeholder="Article" readonly>
+                                                        <input type="text" class="form-control" id="article" :value="detailSingle.orderBom.article_name" placeholder="Article" readonly>
                                                         <label for="article">Article </label>
                                                     </div>
                                                 </div>
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
                                                     <div class="form-group has-float-label">
-                                                        <input type="text" class="form-control" id="uom" :value="details.uom" placeholder="UOM" autocomplete="off" readonly>
+                                                        <input type="text" class="form-control" id="uom" :value="detailSingle.orderBom.uom" placeholder="UOM" autocomplete="off" readonly>
                                                         <label for="uom">UOM</label>
                                                     </div>
                                                 </div>
                                                 
                                                 <div class='col-xs-12 col-sm-2 pr-0'>
-                                                    <div class="form-group has-float-label" v-if="details.mr_material_category_mcat_id === '1'">
-                                                        <input type="text" class="form-control" id="width" :value="details.size" placeholder="Width" autocomplete="off" readonly>
+                                                    <div class="form-group has-float-label" v-if="detailSingle.orderBom.mr_material_category_mcat_id === '1'">
+                                                        <input type="text" class="form-control" id="width" :value="detailSingle.orderBom.size" placeholder="Width" autocomplete="off" readonly>
                                                         <label for="width">Width</label>
                                                     </div>
                                                 </div>
@@ -100,7 +100,7 @@
                                                         </a>
                                                     </td>
                                                     <td>
-                                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Unit Price"  class="number fwb">
+                                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">
                                                             {{ orderDeta.orderBom.total_price }}
                                                         </a>
                                                     </td>
@@ -160,7 +160,7 @@
                                                                 </a>
                                                             </p>
                                                         </td>
-                                                        <td class="text-right" v-if="fields.po_status === 'yes'"> {{ item.qty }}</td>
+                                                        <td class="text-right" v-if="orderDeta.po_status === 'yes'"> {{ item.qty }}</td>
                                                         <td v-else class="table-warning" :class="item.garment_qty_status"> 
                                                             <input type="number" step="any" v-model="item.qty" class="form-control cursor-pointer" @input="changeGarmentQty(k,orderDeta.orderPo, orderDeta.orderBom.garments_qty, orderDeta)">
                                                         </td>
@@ -273,7 +273,7 @@
                                                     </td>
                                                     <td class="fwb tsticky-bottom">{{ orderDeta.total_book_unit_price }}</td>
                                                     <td class="fwb tsticky-bottom">
-                                                        <p v-if="orderDeta.total_book_price > summary.total_price" class="text-red">{{ orderDeta.total_book_price }}</p>
+                                                        <p v-if="orderDeta.total_book_price > orderDeta.orderBom.total_price" class="text-red">{{ orderDeta.total_book_price }}</p>
                                                         <p v-else>{{ orderDeta.total_book_price }}</p>
                                                     </td>
                                                     <td class="fwb tsticky-bottom">{{ orderDeta.total_price_varia }}</td>
@@ -289,7 +289,7 @@
                                                     </td>
                                                     
                                                     <td class="text-right fwb tsticky-bottom">
-                                                        <p v-if="orderDeta.total_book_value > orderDeta.orderBom.precost_value" class="text-red">{{ orderDeta.total_book_value }}</p>
+                                                        <p v-if="parseFloat(orderDeta.total_book_value) > parseFloat(orderDeta.orderBom.precost_value)" class="text-red">{{ orderDeta.total_book_value }}</p>
                                                         <p v-else>{{ orderDeta.total_book_value }}</p>
                                                     </td>
                                                 </tr>
@@ -434,6 +434,7 @@
                 }
                 if(parseFloat(bookingMaxQty) > 0){
                     itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+                    itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
                     itemSum.total_book_req_qty = itemSum.total_book_max_req_qty;
                 }
 
@@ -487,6 +488,17 @@
                     $.notify("The booking qty can't exceed the booking required qty!", 'error');
                     item.booking_qty = item.booking_max_qty;
                 }
+                item.booking_value = parseFloat(item.total_booking_price*item.booking_qty).toFixed(4);
+                let bookingQty = 0;
+                $.each(items, function(index, val){
+                    if(val.booking_qty !== ''){
+                        bookingQty += parseFloat(val.booking_qty);
+                    }
+                });
+
+                itemSum.total_book_req_qty = Math.round(bookingQty);
+                itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
+                itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_price)).toFixed(4);
             },
             changeSummary(item){
                 item.total_booking_value = parseFloat(item.total_booking_price * item.booking_qty).toFixed(4)

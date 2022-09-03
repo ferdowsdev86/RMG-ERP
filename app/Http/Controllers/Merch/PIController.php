@@ -517,7 +517,7 @@ class PIController extends Controller
     {
         $data['type'] = 'success';
         try {
-            $getItems = $this->bookingPiService->filteredOrderList($request);
+            $getItems = $this->bookingPiService->filteredOrderItemsList($request);
             $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
             $data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
             return response()->json($data);
@@ -665,7 +665,7 @@ class PIController extends Controller
                 $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
 
                 $bd_data->orderBom = $bd;
-                if($bd->booking_type == 'po_costing' && $bd->depends_on != '0' && $bd->depends_on != ''){
+                if($bd->depends_on != '0' && $bd->depends_on != ''){
                     
                     $orderPo = $purchaseOrder[$bd->order_id]??[];
                     $orderPo = collect($orderPo)->map(function($op)use($getColor){

@@ -27702,8 +27702,11 @@ __webpack_require__.r(__webpack_exports__);
               _this3.summary = response.data.summary.item;
               _this3.fields.pi_date = _this3.attributes.date;
               _this3.fields.shipment_date = _this3.attributes.date;
+              _this3.fields.description = '';
+              _this3.singleBom = {};
 
               if (response.data.summary.item.item_name === 'Thread') {
+                console.log(response.data.summary.item);
                 _this3.dataLoading = false;
                 _this3.editIndex = response.data.summary.item_key;
                 _this3.fields.description = response.data.summary.item_description;
@@ -27969,9 +27972,6 @@ __webpack_require__.r(__webpack_exports__);
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500); // this.singleBom.shipment_date = this.fields.shipment_date;
     // this.singleBom.description = this.fields.description;
-  },
-  mounted: function mounted() {
-    console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
   },
   methods: {
     fileChange: function fileChange(e) {
@@ -53438,7 +53438,7 @@ var render = function render() {
   }, [_vm.modalType === "Add" ? _c("div", {
     staticClass: "col-md-2 col-sm-4 px-1 pt-0 pb-3"
   }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       filterable: false,
@@ -101446,7 +101446,7 @@ var render = function render() {
   }, [_vm._v("Unit Price")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
-      height: "45vh",
+      height: "55vh",
       overflow: "scroll"
     }
   }, [_c("table", {
@@ -101841,7 +101841,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       id: "remarks",
-      rows: "2"
+      rows: "1"
     },
     domProps: {
       value: _vm.singleBom.remarks
@@ -101871,7 +101871,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       id: "description",
-      rows: "2"
+      rows: "1"
     },
     domProps: {
       value: _vm.singleBom.description
@@ -107409,7 +107409,7 @@ var render = function render() {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("div", {
+  return _vm.singleBom.orderDetails[0].orderPo.length ? _c("div", {
     staticClass: "col-md-12"
   }, [_c("div", {
     staticClass: "row mb-3"
@@ -107548,7 +107548,7 @@ var render = function render() {
           }
         }, [_c("p", [_vm._v(_vm._s(option.shipping_mode_name))])])];
       }
-    }]),
+    }], null, false, 1018397866),
     model: {
       value: _vm.fields.ship_mode,
       callback: function callback($$v) {
@@ -107775,7 +107775,7 @@ var render = function render() {
               rowspan: d.shades.length * 2
             }
           }, [_vm._v(_vm._s(d.qty))]) : _vm._e(), _vm._v(" "), mIndx == 0 ? _c("td", {
-            staticClass: "table-warning",
+            "class": s.shade_id ? "table-warning" : "table-danger",
             staticStyle: {
               position: "relative",
               "padding-left": "25px",
@@ -107875,7 +107875,8 @@ var render = function render() {
             }, [_c("table", {
               staticClass: "table table-bordered"
             }, [_vm._m(0, true), _vm._v(" "), _c("tbody", [_c("tr", [_c("td", {
-              staticClass: "text-center table-warning"
+              staticClass: "text-center",
+              "class": t.brand ? "table-warning" : "table-danger"
             }, [_c("v-select", {
               staticStyle: {
                 background: "white"
@@ -107895,7 +107896,8 @@ var render = function render() {
             })], 1), _vm._v(" "), _c("td", {
               staticClass: "text-center"
             }, [_vm._v(_vm._s(t.length))]), _vm._v(" "), _c("td", {
-              staticClass: "text-center table-warning"
+              staticClass: "text-center",
+              "class": t.unit_consumption ? "table-warning" : "table-danger"
             }, [_c("input", {
               directives: [{
                 name: "model",
@@ -107969,6 +107971,16 @@ var render = function render() {
     }), _vm._v(" "), _c("tr", {
       staticClass: "text-center active"
     }, [_vm._m(1, true), _vm._v(" "), _c("td", {
+      staticClass: "text-center"
+    }, [_c("a", {
+      staticClass: "font-weight-bold text-dark",
+      attrs: {
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "",
+        "data-original-title": "Total Garments Quantity"
+      }
+    }, [_vm._v(" " + _vm._s(parseFloat(_vm.singleBom.garments_qty).toFixed(4)))])]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", {
       staticClass: "text-center",
       attrs: {
         colspan: orderDeta.orderPo[0].texCount.length
@@ -108081,7 +108093,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-save"
-  }), _vm._v(" Save")])])])])]);
+  }), _vm._v(" Save")])])])])]) : _c("div", [_vm._m(2)]);
 };
 
 var staticRenderFns = [function () {
@@ -108102,7 +108114,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       width: "170px"
     }
-  }, [_vm._v("Booking Consumption")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Consumption (Meter)")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
@@ -108121,11 +108133,16 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("td", {
-    attrs: {
-      colspan: "3"
-    }
-  }, [_c("b", [_vm._v("Total")])]);
+  return _c("td", [_c("b", [_vm._v("Total")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "col-md-12 text-center"
+  }, [_c("p", {
+    staticClass: "text-danger font-weight-bold"
+  }, [_vm._v("No PO Data Found")])]);
 }];
 render._withStripped = true;
 
@@ -108417,7 +108434,7 @@ var render = function render() {
   }, [_vm._v("Unit Price")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
-      height: "45vh",
+      height: "55vh",
       overflow: "scroll"
     }
   }, [_c("table", {
@@ -108812,7 +108829,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       id: "remarks",
-      rows: "2"
+      rows: "1"
     },
     domProps: {
       value: _vm.singleBom.remarks
@@ -108842,7 +108859,7 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       id: "description",
-      rows: "2"
+      rows: "1"
     },
     domProps: {
       value: _vm.singleBom.description
@@ -167874,7 +167891,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.add-more-icon[data-v-446f49d0]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-446f49d0]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-446f49d0]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-446f49d0]{\r\n  top: 60px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-446f49d0]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-446f49d0]{\r\n    background-color:yellow;\n}\r\n", ""]);
+exports.push([module.i, "\n.add-more-icon[data-v-446f49d0]{\r\n    position: absolute;\r\n    top: 35%;\r\n    left: 3px;\r\n    font-size: 20px;\n}\n.tex-head[data-v-446f49d0]{\r\n    background: #ceebee;\n}\n.toolTip[data-v-446f49d0]{\r\n    width: 100%;\r\n    height: 100%;\r\n    position: fixed;\r\n    top: 0;\r\n    /* height: 170px; */\r\n    margin: 0 auto;\r\n    left: 0;\r\n    background: rgba(0, 0, 0, 0.28);\r\n    display: block;\r\n    margin-bottom: 5px;\r\n    padding: 5px;\r\n    pointer-events: none;\r\n    transform: translateY(10px);\r\n    transition: all .25s ease-out;\r\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\r\n    border-radius: 5px;\r\n    text-align: center;\r\n    z-index:999;\r\n    border: 1px solid #0badbf;\r\n    opacity: 1;\r\n    pointer-events: auto;\r\n    transform: translateY(0px);\n}\n.toolTip .tex-modal[data-v-446f49d0]{\r\n  top: 100px;\r\n  width: 900px;\r\n    margin: 0 auto;\r\n  background: white;\r\n  border-radius: 5px;\n}\n.toolTip input[data-v-446f49d0]{\r\n    z-index:9999;\n}\n.bg-yellow[data-v-446f49d0]{\r\n    background-color:yellow;\n}\r\n", ""]);
 
 // exports
 

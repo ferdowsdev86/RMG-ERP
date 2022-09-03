@@ -141110,7 +141110,70 @@ var render = function render() {
       expression: "search"
     }
   })], 1)], 1), _vm._v(" "), _c("div", {
-    staticClass: "panel-body"
+    staticClass: "panel-body approval-panel-body mobile-view",
+    staticStyle: {
+      display: "none"
+    }
+  }, [_c("table", {
+    staticClass: "table table-bordered text-center"
+  }, [_c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      width: "5%"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "10%"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Requisition No")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "10%"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Requisition Date")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "10%"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Status")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "65%"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Actions")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.tableData, function (data, k) {
+    return _c("tr", {
+      key: k
+    }, [_c("th", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.requisition_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.requisition_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.request_status))]), _vm._v(" "), _c("td", [_c("a", {
+      staticClass: "btn btn-xs btn-primary text-white article-update",
+      attrs: {
+        type: "button",
+        href: "/store/requisition/" + data.id + "?send=requisition"
+      }
+    }, [_c("i", {
+      staticClass: "ace-icon fa fa-eye bigger-120"
+    })]), _vm._v(" "), _c("a", {
+      staticClass: "btn btn-xs btn-danger text-white",
+      on: {
+        click: function click($event) {
+          _vm.deleteIssue(data, _vm.tableData.indexOf(data));
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fa fa-trash"
+    })])])]);
+  }), 0)])]), _vm._v(" "), _c("div", {
+    staticClass: "panel-body web-view"
   }, [_c("v-data-table", {
     staticClass: "elevation-2",
     attrs: {

@@ -2182,6 +2182,7 @@ class OrderPoBookingController extends Controller
         $booking_category = $data['booking_category'];
         $reportType = $data['reportType'];
         // dd($booking_item_id,$bookingDetails);
+        $mr_booking_ids = collect($bookingDetails)->pluck('id')->unique();
         $items = collect($bookingDetails)->pluck('item_name','mr_cat_item_id')->unique();
         if(sizeof($items)>1){
             $item_name = implode(', ', $items->all());
@@ -2242,6 +2243,10 @@ class OrderPoBookingController extends Controller
             })->values();
 
             // dd($getDetails);
+        }else if($reportType == 'Others'){
+            $getDetails = $bookingDetails;
+            // dd($getDetails);
+           
         }else{
             $query = DB::table('mr_booking_details as mbd')
             ->where('booking_id', $booking_info->id)
@@ -2253,6 +2258,7 @@ class OrderPoBookingController extends Controller
             $getDetails = $query->get();
             // dd($getDetails);
             $getDetails = collect( $getDetails)->chunk(10);
+
         }
         
         // if ($booking_category == 'Assort') {
@@ -2364,7 +2370,24 @@ class OrderPoBookingController extends Controller
         $booking_type = $booking_info->booking_type;
         $booking_cat_id = $booking_info->mr_cat_item_mcat_id;
         $booking_item_id = $booking_info->mr_cat_item_id;
-        
+        $reportType = 'Others';
+
+        switch (true) {
+            case ($booking_cat_id==1):
+                $reportType = 'Fabric';
+                break;
+            case ($booking_cat_id== 2 && $booking_item_id == 26):
+                //zipper 
+                $reportType = 'Zipper';
+                break;
+            case ($booking_cat_id== 2 && $booking_item_id == 167):
+                //Thread 
+                $reportType = 'Thread';
+                break;
+            default:
+                //Others 
+                $reportType = 'Others';      
+        }
 
         $query = DB::table('mr_booking as a')
         
@@ -2400,6 +2423,7 @@ class OrderPoBookingController extends Controller
             'a.qty as mr_booking_garment_qty',
             'a.delivery_date',
             'a.description',
+            'a.booking_consumption',
             'b.order_code',
             'b.order_qty as greige_order_qty',
             'b.mr_season_se_id',
@@ -2418,7 +2442,10 @@ class OrderPoBookingController extends Controller
 
         ]);
 
-        
+        if($reportType == 'Others'){
+            $query->leftJoin('mr_booking_details as mbd', 'a.id', 'mbd.booking_id')
+            ->addSelect('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty as details_gmt_qty','mbd.unit_consumption as details_consumption','mbd.price','mbd.description as details_description','mbd.brand','mbd.po_id');
+        }
 
         // if ($booking_category == 'Assort') {
         //     $query->leftJoin('mr_booking_details as j', 'a.id', 'j.booking_id')
@@ -2488,24 +2515,7 @@ class OrderPoBookingController extends Controller
         // }
 
         // dd($totalBooking);
-        $reportType = 'Others';
-
-        switch (true) {
-            case ($booking_cat_id==1):
-                $reportType = 'Fabric';
-                break;
-            case ($booking_cat_id== 2 && $booking_item_id == 26):
-                //zipper 
-                $reportType = 'Zipper';
-                break;
-            case ($booking_cat_id== 2 && $booking_item_id == 167):
-                //Thread 
-                $reportType = 'Thread';
-                break;
-            default:
-                //Others 
-                $reportType = 'Others';      
-        }
+        
         $uniqueBooking = array_unique(collect($bookingDetails)->sortBy('order_code')->pluck('order_code')->toArray());
         $orderQty = collect($bookingDetails)->sortBy('order_code')->pluck('order_qty')->toArray();
 

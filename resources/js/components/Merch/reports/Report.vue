@@ -3673,7 +3673,6 @@ export default {
 
             var link = window.URL.createObjectURL(blob);
             window.location = link;
-            // window.saveAs(blob, fileName);
         },
 
         showTrafficLightReport(item) {

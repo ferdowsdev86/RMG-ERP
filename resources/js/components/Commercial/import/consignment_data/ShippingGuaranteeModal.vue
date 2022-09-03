@@ -40,10 +40,62 @@
                         class="modal-content-result content-result"
                         id="body_result_section"
                     >
-                        <div class="panel" id="printAreaOdc">
+                        <div class="panel">
                             <div class="panel-body">
-                                <div class="row">
-                                    <div class="col">
+                                <div
+                                    class="row"
+                                    v-if="shipping_guarantee_mode == 'epz'"
+                                >
+                                    <div
+                                        style="
+                                            display: flex;
+                                            padding-left: 15px;
+                                        "
+                                    >
+                                        <div class="pr-2">EPZ:</div>
+
+                                        <div
+                                            class="form-check form-check-inline"
+                                        >
+                                            <input
+                                                class="form-check-input"
+                                                v-model="depz"
+                                                type="checkbox"
+                                                name="inlineRadioOptions"
+                                                id="inlineRadio1"
+                                            />
+                                            <label
+                                                class="form-check-label"
+                                                for="inlineRadio1"
+                                                >DEPZ</label
+                                            >
+                                        </div>
+                                        <div
+                                            class="form-check form-check-inline"
+                                        >
+                                            <input
+                                                class="form-check-input"
+                                                v-model="aepz"
+                                                type="checkbox"
+                                                name="inlineRadioOptions"
+                                                id="inlineRadio2"
+                                            />
+                                            <label
+                                                class="form-check-label"
+                                                for="inlineRadio2"
+                                                >AEPZ</label
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" id="printAreaOdc">
+                                    <div
+                                        class="col"
+                                        v-if="
+                                            shipping_guarantee_mode == 'air' ||
+                                            shipping_guarantee_mode == 'epz'
+                                        "
+                                    >
                                         <div class="row">
                                             <div class="col">
                                                 <div
@@ -118,13 +170,33 @@
                                                         "
                                                     >
                                                         Release order against
-                                                        AWB # ------ & HAWB #
-                                                        ------ DT.------
+                                                        AWB #
+                                                        {{
+                                                            item.import_master
+                                                                .transp_doc_no1
+                                                        }}
+                                                        & HAWB #
+                                                        {{
+                                                            item.import_master
+                                                                .transp_doc_no2
+                                                        }}
+                                                        DT.{{
+                                                            item.import_master
+                                                                .transp_doc_date
+                                                        }}
                                                     </span>
                                                     <span v-else>
                                                         DELIVERY ORDER AGAINST
-                                                        CHALLAN # ED000012 DT.
-                                                        29-12-2022
+                                                        DELEVERY CHALLAN #
+                                                        {{
+                                                            item.import_master
+                                                                .transp_doc_no1
+                                                        }}
+                                                        DT.
+                                                        {{
+                                                            item.import_master
+                                                                .transp_doc_date
+                                                        }}
                                                     </span>
                                                     UNDER L/C #
                                                     {{
@@ -222,13 +294,109 @@
                                                                 .accessories_item
                                                         "
                                                     >
-                                                        Accesories item
+                                                        <span
+                                                            v-if="
+                                                                item
+                                                                    .import_master
+                                                                    .fabrics_item
+                                                            "
+                                                            >and</span
+                                                        >
+                                                        {{
+                                                            item.import_master
+                                                                .acc_qty
+                                                        }}
+                                                        <span
+                                                            v-if="
+                                                                typeof item.uom[
+                                                                    item
+                                                                        .import_master
+                                                                        .acc_uom_id
+                                                                ] != 'undefined'
+                                                            "
+                                                        >
+                                                            {{
+                                                                item.uom[
+                                                                    item
+                                                                        .import_master
+                                                                        .acc_uom_id
+                                                                ]
+                                                                    .measurement_name
+                                                            }}
+                                                        </span>
+
+                                                        Accessories for
+                                                        Readymade Garments
+                                                        valued
+                                                        <span
+                                                            v-if="
+                                                                typeof item
+                                                                    .currency[
+                                                                    item
+                                                                        .import_master
+                                                                        .acc_currency_id
+                                                                ] != 'undefined'
+                                                            "
+                                                        >
+                                                            {{
+                                                                item.currency[
+                                                                    item
+                                                                        .import_master
+                                                                        .acc_currency_id
+                                                                ].currency_name
+                                                            }}
+                                                            {{
+                                                                item.currency[
+                                                                    item
+                                                                        .import_master
+                                                                        .acc_currency_id
+                                                                ]
+                                                                    .currency_symbol
+                                                            }} </span
+                                                        >{{
+                                                            item.import_master
+                                                                .acc_value
+                                                        }}
                                                     </span>
 
-                                                    against L/C # 1425462545 has
-                                                    been ready for delivery from
-                                                    YKK Bangladesh Pte Ltd,
-                                                    DEPZ, Savar By "TRUCK".
+                                                    against
+                                                    <span
+                                                        v-if="
+                                                            shipping_guarantee_mode ==
+                                                            'air'
+                                                        "
+                                                        >above mentioned L/C is
+                                                        arriving / has arrived
+                                                        at ------------- per
+                                                        "---------".</span
+                                                    >
+                                                    <span v-else>
+                                                        L/C #
+                                                        {{
+                                                            item.import_master
+                                                                .lc_number
+                                                        }}
+                                                        has been ready for
+                                                        delivery from
+                                                        {{
+                                                            item.import_master
+                                                                .sup_name
+                                                        }},
+                                                        <span v-if="depz"
+                                                            >DEPZ</span
+                                                        >
+                                                        <span v-if="aepz"
+                                                            >AEPZ</span
+                                                        >,
+                                                        {{
+                                                            item.import_master
+                                                                .sup_address
+                                                        }}
+                                                        By "{{
+                                                            item.import_master
+                                                                .mother_vessel_name
+                                                        }}".
+                                                    </span>
                                                 </p>
                                                 <br />
                                                 <p>
@@ -236,19 +404,54 @@
                                                     delivery order by endorsing
                                                     the enclosed documents and
                                                     issuing a Letter to
-                                                    Superintendent of Customs
-                                                    Excise Savar, Dhaka,
-                                                    Bangladesh requesting them
-                                                    to release the original
-                                                    Delivery Note and
-                                                    consignment in our favour.
+                                                    <span
+                                                        v-if="
+                                                            shipping_guarantee_mode ==
+                                                            'air'
+                                                        "
+                                                    >
+                                                        ---------</span
+                                                    >
+                                                    <span v-else>
+                                                        Superintendent of
+                                                        Customs Excise -----,
+                                                        -----, ----</span
+                                                    >
+                                                    requesting them to release
+                                                    the original
+                                                    <span
+                                                        v-if="
+                                                            shipping_guarantee_mode ==
+                                                            'air'
+                                                        "
+                                                        >Air Waybill</span
+                                                    >
+                                                    <span v-else>
+                                                        Delivery Note
+                                                    </span>
+                                                    and consignment<span
+                                                        v-if="
+                                                            shipping_guarantee_mode ==
+                                                            'air'
+                                                        "
+                                                        >there under</span
+                                                    >
+                                                    in our favour.
                                                 </p>
                                                 <br />
                                                 <p>
                                                     We hereby undertake to
                                                     accept the original
-                                                    documents even if it
-                                                    contains any discrepancy.
+                                                    documents<span
+                                                        v-if="
+                                                            shipping_guarantee_mode ==
+                                                            'air'
+                                                        "
+                                                        >of same value &
+                                                        document reference</span
+                                                    >
+                                                    even if it contains any
+                                                    discrepancy.
                                                 </p>
 
                                                 <br />
@@ -276,44 +479,56 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        <div
-                                            class="row bb-2"
-                                            style="font-style: italic"
-                                        >
-                                            <p>{{ item.unit.hr_unit_name }}</p>
-                                        </div>
-                                        <div class="row footer-address-section">
-                                            <div class="col br-2">
+                                        <div class="content-footer-part">
+                                            <div
+                                                class="row bb-2"
+                                                style="font-style: italic"
+                                            >
                                                 <p>
-                                                    Factory:{{
-                                                        item.unit
-                                                            .hr_unit_address
-                                                    }}
-                                                </p>
-                                                <p>
-                                                    {{
-                                                        item.unit
-                                                            .hr_unit_telephone
-                                                    }}
-                                                </p>
-                                                <p>
-                                                    Email:mbmcomm@mbmdhaka.com
+                                                    {{ item.unit.hr_unit_name }}
                                                 </p>
                                             </div>
-                                            <div class="col">
-                                                <p>
-                                                    Corporate Office: Plot: #
-                                                    1358, Road # 50 (old),9
-                                                    (new)
-                                                </p>
-                                                <p>
-                                                    Avenue # 11, Mirpur
-                                                    DOHS,Dhaka, PABX: +8809611
-                                                    411 411
-                                                </p>
-                                                <p>Email:info@mbmdhaka.com</p>
+                                            <div
+                                                class="row footer-address-section"
+                                            >
+                                                <div class="col br-2">
+                                                    <p>
+                                                        Factory:{{
+                                                            item.unit
+                                                                .hr_unit_address
+                                                        }}
+                                                    </p>
+                                                    <p>
+                                                        {{
+                                                            item.unit
+                                                                .hr_unit_telephone
+                                                        }}
+                                                    </p>
+                                                    <p>
+                                                        Email:mbmcomm@mbmdhaka.com
+                                                    </p>
+                                                </div>
+                                                <div class="col">
+                                                    <p>
+                                                        Corporate Office: Plot:
+                                                        # 1358, Road # 50
+                                                        (old),9 (new)
+                                                    </p>
+                                                    <p>
+                                                        Avenue # 11, Mirpur
+                                                        DOHS,Dhaka, PABX:
+                                                        +8809611 411 411
+                                                    </p>
+                                                    <p>
+                                                        Email:info@mbmdhaka.com
+                                                    </p>
+                                                </div>
                                             </div>
                                         </div>
+                                    </div>
+                                    <div class="col" v-else>
+                                        Shipping Guarantee only available for
+                                        Air & EPZ
                                     </div>
                                 </div>
                             </div>
@@ -329,6 +544,10 @@
                         ><i class="las la-times"></i> Cancel
                     </a>
                     <button
+                        v-if="
+                            shipping_guarantee_mode == 'air' ||
+                            shipping_guarantee_mode == 'epz'
+                        "
                         type="button"
                         class="btn btn-primary btn-sm"
                         @click="printFunction()"
@@ -348,6 +567,8 @@ export default {
     data() {
         return {
             date: new Date(),
+            aepz: false,
+            depz: false,
             image_src: "",
             shipping_guarantee_mode: "",
             month: [

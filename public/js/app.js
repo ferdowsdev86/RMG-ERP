@@ -16643,6 +16643,8 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       date: new Date(),
+      aepz: false,
+      depz: false,
       image_src: "",
       shipping_guarantee_mode: "",
       month: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -31801,7 +31803,7 @@ __webpack_require__.r(__webpack_exports__);
         type: "application/vnd.ms-excel;charset=utf-8"
       });
       var link = window.URL.createObjectURL(blob);
-      window.location = link; // window.saveAs(blob, fileName);
+      window.location = link;
     },
     showTrafficLightReport: function showTrafficLightReport(item) {
       var _this5 = this;
@@ -75444,15 +75446,110 @@ var render = function render() {
       id: "body_result_section"
     }
   }, [_c("div", {
-    staticClass: "panel",
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body"
+  }, [_vm.shipping_guarantee_mode == "epz" ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticStyle: {
+      display: "flex",
+      "padding-left": "15px"
+    }
+  }, [_c("div", {
+    staticClass: "pr-2"
+  }, [_vm._v("EPZ:")]), _vm._v(" "), _c("div", {
+    staticClass: "form-check form-check-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.depz,
+      expression: "depz"
+    }],
+    staticClass: "form-check-input",
+    attrs: {
+      type: "checkbox",
+      name: "inlineRadioOptions",
+      id: "inlineRadio1"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.depz) ? _vm._i(_vm.depz, null) > -1 : _vm.depz
+    },
+    on: {
+      change: function change($event) {
+        var $$a = _vm.depz,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+
+        if (Array.isArray($$a)) {
+          var $$v = null,
+              $$i = _vm._i($$a, $$v);
+
+          if ($$el.checked) {
+            $$i < 0 && (_vm.depz = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.depz = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.depz = $$c;
+        }
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "form-check-label",
+    attrs: {
+      "for": "inlineRadio1"
+    }
+  }, [_vm._v("DEPZ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-check form-check-inline"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.aepz,
+      expression: "aepz"
+    }],
+    staticClass: "form-check-input",
+    attrs: {
+      type: "checkbox",
+      name: "inlineRadioOptions",
+      id: "inlineRadio2"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.aepz) ? _vm._i(_vm.aepz, null) > -1 : _vm.aepz
+    },
+    on: {
+      change: function change($event) {
+        var $$a = _vm.aepz,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+
+        if (Array.isArray($$a)) {
+          var $$v = null,
+              $$i = _vm._i($$a, $$v);
+
+          if ($$el.checked) {
+            $$i < 0 && (_vm.aepz = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.aepz = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.aepz = $$c;
+        }
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "form-check-label",
+    attrs: {
+      "for": "inlineRadio2"
+    }
+  }, [_vm._v("AEPZ")])])])]) : _vm._e(), _vm._v(" "), _c("div", {
+    staticClass: "row",
     attrs: {
       id: "printAreaOdc"
     }
-  }, [_c("div", {
-    staticClass: "panel-body"
-  }, [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
+  }, [_vm.shipping_guarantee_mode == "air" || _vm.shipping_guarantee_mode == "epz" ? _c("div", {
     staticClass: "col"
   }, [_c("div", {
     staticClass: "row"
@@ -75478,18 +75575,22 @@ var render = function render() {
     staticStyle: {
       "font-weight": "600 !important"
     }
-  }, [_vm._v("\n                                                Subject:\n                                                "), _vm.shipping_guarantee_mode == "air" ? _c("span", [_vm._v("\n                                                    Release order against\n                                                    AWB # ------ & HAWB #\n                                                    ------ DT.------\n                                                ")]) : _c("span", [_vm._v("\n                                                    DELIVERY ORDER AGAINST\n                                                    CHALLAN # ED000012 DT.\n                                                    29-12-2022\n                                                ")]), _vm._v("\n                                                UNDER L/C #\n                                                " + _vm._s(_vm.item.import_master.lc_number) + "\n                                                Date.\n                                                " + _vm._s(_vm.item.import_master.lc_date) + "\n                                                "), _vm.shipping_guarantee_mode == "air" ? _c("span", [_vm._v("Supplier:\n                                                    " + _vm._s(_vm.item.import_master.sup_name) + " ")]) : _vm._e(), _vm._v(".\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                A consignmnt of\n                                                "), _vm.item.import_master.fabrics_item ? _c("span", [_vm._v("\n                                                    " + _vm._s(_vm.item.import_master.fab_qty) + "\n                                                    "), typeof _vm.item.uom[_vm.item.import_master.fab_uom_id] != "undefined" ? _c("span", [_vm._v("\n                                                        " + _vm._s(_vm.item.uom[_vm.item.import_master.fab_uom_id].measurement_name) + "\n                                                    ")]) : _vm._e(), _vm._v("\n\n                                                    Fabric for Readymade\n                                                    Garments valued\n                                                    "), typeof _vm.item.currency[_vm.item.import_master.fab_currency_id] != "undefined" ? _c("span", [_vm._v("\n                                                        " + _vm._s(_vm.item.currency[_vm.item.import_master.fab_currency_id].currency_name) + "\n                                                        " + _vm._s(_vm.item.currency[_vm.item.import_master.fab_currency_id].currency_symbol) + " ")]) : _vm._e(), _vm._v(_vm._s(_vm.item.import_master.fab_value) + "\n                                                ")]) : _vm._e(), _vm._v(" "), _vm.item.import_master.accessories_item ? _c("span", [_vm._v("\n                                                    Accesories item\n                                                ")]) : _vm._e(), _vm._v('\n\n                                                against L/C # 1425462545 has\n                                                been ready for delivery from\n                                                YKK Bangladesh Pte Ltd,\n                                                DEPZ, Savar By "TRUCK".\n                                            ')]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We request you to issue\n                                                delivery order by endorsing\n                                                the enclosed documents and\n                                                issuing a Letter to\n                                                Superintendent of Customs\n                                                Excise Savar, Dhaka,\n                                                Bangladesh requesting them\n                                                to release the original\n                                                Delivery Note and\n                                                consignment in our favour.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We hereby undertake to\n                                                accept the original\n                                                documents even if it\n                                                contains any discrepancy.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                                Subject:\n                                                "), _vm.shipping_guarantee_mode == "air" ? _c("span", [_vm._v("\n                                                    Release order against\n                                                    AWB #\n                                                    " + _vm._s(_vm.item.import_master.transp_doc_no1) + "\n                                                    & HAWB #\n                                                    " + _vm._s(_vm.item.import_master.transp_doc_no2) + "\n                                                    DT." + _vm._s(_vm.item.import_master.transp_doc_date) + "\n                                                ")]) : _c("span", [_vm._v("\n                                                    DELIVERY ORDER AGAINST\n                                                    DELEVERY CHALLAN #\n                                                    " + _vm._s(_vm.item.import_master.transp_doc_no1) + "\n                                                    DT.\n                                                    " + _vm._s(_vm.item.import_master.transp_doc_date) + "\n                                                ")]), _vm._v("\n                                                UNDER L/C #\n                                                " + _vm._s(_vm.item.import_master.lc_number) + "\n                                                Date.\n                                                " + _vm._s(_vm.item.import_master.lc_date) + "\n                                                "), _vm.shipping_guarantee_mode == "air" ? _c("span", [_vm._v("Supplier:\n                                                    " + _vm._s(_vm.item.import_master.sup_name) + " ")]) : _vm._e(), _vm._v(".\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                A consignmnt of\n                                                "), _vm.item.import_master.fabrics_item ? _c("span", [_vm._v("\n                                                    " + _vm._s(_vm.item.import_master.fab_qty) + "\n                                                    "), typeof _vm.item.uom[_vm.item.import_master.fab_uom_id] != "undefined" ? _c("span", [_vm._v("\n                                                        " + _vm._s(_vm.item.uom[_vm.item.import_master.fab_uom_id].measurement_name) + "\n                                                    ")]) : _vm._e(), _vm._v("\n\n                                                    Fabric for Readymade\n                                                    Garments valued\n                                                    "), typeof _vm.item.currency[_vm.item.import_master.fab_currency_id] != "undefined" ? _c("span", [_vm._v("\n                                                        " + _vm._s(_vm.item.currency[_vm.item.import_master.fab_currency_id].currency_name) + "\n                                                        " + _vm._s(_vm.item.currency[_vm.item.import_master.fab_currency_id].currency_symbol) + " ")]) : _vm._e(), _vm._v(_vm._s(_vm.item.import_master.fab_value) + "\n                                                ")]) : _vm._e(), _vm._v(" "), _vm.item.import_master.accessories_item ? _c("span", [_vm.item.import_master.fabrics_item ? _c("span", [_vm._v("and")]) : _vm._e(), _vm._v("\n                                                    " + _vm._s(_vm.item.import_master.acc_qty) + "\n                                                    "), typeof _vm.item.uom[_vm.item.import_master.acc_uom_id] != "undefined" ? _c("span", [_vm._v("\n                                                        " + _vm._s(_vm.item.uom[_vm.item.import_master.acc_uom_id].measurement_name) + "\n                                                    ")]) : _vm._e(), _vm._v("\n\n                                                    Accessories for\n                                                    Readymade Garments\n                                                    valued\n                                                    "), typeof _vm.item.currency[_vm.item.import_master.acc_currency_id] != "undefined" ? _c("span", [_vm._v("\n                                                        " + _vm._s(_vm.item.currency[_vm.item.import_master.acc_currency_id].currency_name) + "\n                                                        " + _vm._s(_vm.item.currency[_vm.item.import_master.acc_currency_id].currency_symbol) + " ")]) : _vm._e(), _vm._v(_vm._s(_vm.item.import_master.acc_value) + "\n                                                ")]) : _vm._e(), _vm._v("\n\n                                                against\n                                                "), _vm.shipping_guarantee_mode == "air" ? _c("span", [_vm._v('above mentioned L/C is\n                                                    arriving / has arrived\n                                                    at ------------- per\n                                                    "---------".')]) : _c("span", [_vm._v("\n                                                    L/C #\n                                                    " + _vm._s(_vm.item.import_master.lc_number) + "\n                                                    has been ready for\n                                                    delivery from\n                                                    " + _vm._s(_vm.item.import_master.sup_name) + ",\n                                                    "), _vm.depz ? _c("span", [_vm._v("DEPZ")]) : _vm._e(), _vm._v(" "), _vm.aepz ? _c("span", [_vm._v("AEPZ")]) : _vm._e(), _vm._v(",\n                                                    " + _vm._s(_vm.item.import_master.sup_address) + '\n                                                    By "' + _vm._s(_vm.item.import_master.mother_vessel_name) + '".\n                                                ')])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We request you to issue\n                                                delivery order by endorsing\n                                                the enclosed documents and\n                                                issuing a Letter to\n                                                "), _vm.shipping_guarantee_mode == "air" ? _c("span", [_vm._v("\n                                                    ---------")]) : _c("span", [_vm._v("\n                                                    Superintendent of\n                                                    Customs Excise -----,\n                                                    -----, ----")]), _vm._v("\n                                                requesting them to release\n                                                the original\n                                                "), _vm.shipping_guarantee_mode == "air" ? _c("span", [_vm._v("Air Waybill")]) : _c("span", [_vm._v("\n                                                    Delivery Note\n                                                ")]), _vm._v("\n                                                and consignment"), _vm.shipping_guarantee_mode == "air" ? _c("span", [_vm._v("there under")]) : _vm._e(), _vm._v("\n                                                in our favour.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We hereby undertake to\n                                                accept the original\n                                                documents"), _vm.shipping_guarantee_mode == "air" ? _c("span", [_vm._v("of same value &\n                                                    document reference")]) : _vm._e(), _vm._v("\n                                                even if it contains any\n                                                discrepancy.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours faithfully,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticClass: "bt-1"
   }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _vm._m(0)])]), _vm._v(" "), _c("div", {
+    staticClass: "content-footer-part"
+  }, [_c("div", {
     staticClass: "row bb-2",
     staticStyle: {
       "font-style": "italic"
     }
-  }, [_c("p", [_vm._v(_vm._s(_vm.item.unit.hr_unit_name))])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
     staticClass: "row footer-address-section"
   }, [_c("div", {
     staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                Factory:" + _vm._s(_vm.item.unit.hr_unit_address) + "\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.unit.hr_unit_telephone) + "\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                Email:mbmcomm@mbmdhaka.com\n                                            ")])]), _vm._v(" "), _vm._m(1)])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("p", [_vm._v("\n                                                    Factory:" + _vm._s(_vm.item.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(1)])])]) : _c("div", {
+    staticClass: "col"
+  }, [_vm._v("\n                                    Shipping Guarantee only available for\n                                    Air & EPZ\n                                ")])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -75504,7 +75605,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-times"
-  }), _vm._v(" Cancel\n                ")]), _vm._v(" "), _c("button", {
+  }), _vm._v(" Cancel\n                ")]), _vm._v(" "), _vm.shipping_guarantee_mode == "air" || _vm.shipping_guarantee_mode == "epz" ? _c("button", {
     staticClass: "btn btn-primary btn-sm",
     attrs: {
       type: "button",
@@ -75517,7 +75618,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-print"
-  }), _vm._v(" Print\n                ")])])])])]);
+  }), _vm._v(" Print\n                ")]) : _vm._e()])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -75533,7 +75634,7 @@ var staticRenderFns = [function () {
 
   return _c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                Corporate Office: Plot: #\n                                                1358, Road # 50 (old),9\n                                                (new)\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                Avenue # 11, Mirpur\n                                                DOHS,Dhaka, PABX: +8809611\n                                                411 411\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("Email:info@mbmdhaka.com")])]);
+  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }];
 render._withStripped = true;
 

@@ -301,7 +301,7 @@ class PIController extends Controller
                 $item_description = $bookingdetails['item_description'];
                 $bookData = collect($bookData)->all();
                
-                foreach($bookData['orderDetails'] as $bookItemdetails){
+                foreach($bookingdetails['orderDetails'] as $bookItemdetails){
                     $bookItemdetails = collect($bookItemdetails)->all();
                     $bookingdetail = collect($bookItemdetails['orderBom'])->all();
                     
@@ -917,7 +917,7 @@ class PIController extends Controller
                 $item_description = $bookingdetails['item_description'];
                 $bookData = collect($bookData)->all();
            
-                foreach($bookData['orderDetails'] as $bookItemdetails){
+                foreach($bookingdetails['orderDetails'] as $bookItemdetails){
                     $bookItemdetails = collect($bookItemdetails)->all();
                     $bookingdetail = collect($bookItemdetails['orderBom'])->all();
 

@@ -140357,7 +140357,7 @@ var render = function render() {
     staticClass: "table table-bordered text-center"
   }, [_c("thead", [_c("tr", [_c("th", {
     staticStyle: {
-      width: "10%"
+      width: "5%"
     },
     attrs: {
       scope: "col"
@@ -140385,7 +140385,7 @@ var render = function render() {
     }
   }, [_vm._v("Status")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "60%"
+      width: "65%"
     },
     attrs: {
       scope: "col"
@@ -141457,7 +141457,7 @@ var render = function render() {
   }, [_c("table", {
     staticClass: "table table-bordered"
   }, [_vm._m(0), _vm._v(" "), _c("tbody", {
-    staticClass: "text-95 text-secondary-d3"
+    staticClass: "text-50 text-secondary-d3"
   }, [_c("tr"), _vm._v(" "), _vm.table_length < 1 ? _c("tr", [_vm._m(1)]) : _vm._l(_vm.items, function (data, k) {
     return _c("tr", {
       key: k
@@ -141522,13 +141522,13 @@ var staticRenderFns = [function () {
   return _c("thead", {
     staticClass: "table-head"
   }, [_c("tr", [_c("th", {
-    staticClass: "text-110 text-center"
+    staticClass: "text-50 text-center"
   }, [_vm._v("\n                                                Item\n                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-110 text-center"
+    staticClass: "text-50 text-center"
   }, [_vm._v("\n                                                Machine\n                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-110 text-center"
+    staticClass: "text-50 text-center"
   }, [_vm._v("\n                                                Machine No\n                                            ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-110 text-center",
+    staticClass: "text-50 text-center",
     staticStyle: {
       width: "30px"
     }

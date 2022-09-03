@@ -31,11 +31,11 @@
                                                     <table class="table table-bordered text-center">
                                                     <thead>
                                                         <tr>
-                                                        <th scope="col" style="width: 10%;">SL</th>
+                                                        <th scope="col" style="width: 5%;">SL</th>
                                                         <th scope="col" style="width: 10%;">Requisition No</th>
                                                         <th scope="col" style="width: 10%;">Requisition Date</th>
                                                         <th scope="col" style="width: 10%;">Status</th>
-                                                        <th scope="col" style="width: 60%;">Actions</th>
+                                                        <th scope="col" style="width: 65%;">Actions</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>

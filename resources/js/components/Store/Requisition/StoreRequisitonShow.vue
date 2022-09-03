@@ -90,23 +90,23 @@
                                             <tr>
                                               
                                                 <th
-                                                    class="text-110 text-center"
+                                                    class="text-50 text-center"
                                                 >
                                                     Item
                                                 </th>
                                                 <th
-                                                    class="text-110 text-center"
+                                                    class="text-50 text-center"
                                                 >
                                                     Machine
                                                 </th>
                                                  <th
-                                                    class="text-110 text-center"
+                                                    class="text-50 text-center"
                                                 >
                                                     Machine&nbsp;No
                                                 </th>
                                               
                                                 <th
-                                                    class="text-110 text-center"
+                                                    class="text-50 text-center"
                                                     style="width: 30px"
                                                 >
                                                     Quantity
@@ -115,7 +115,7 @@
                                         </thead>
 
                                         <tbody
-                                            class="text-95 text-secondary-d3"
+                                            class="text-50 text-secondary-d3"
                                         >
                                             <tr></tr>
                                             <tr v-if="table_length < 1">

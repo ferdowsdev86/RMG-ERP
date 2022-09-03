@@ -22,9 +22,8 @@
    {{-- store css --}}
    <link rel="stylesheet" href="{{ asset('assets/css/store-custom.css') }}" media='screen,print'>
    <!-- Responsive CSS -->
-   <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.4') }}" media='screen,print'>
+   <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.5') }}" media='screen,print'>
    <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
-
 
    <style>
       /* .content-page{

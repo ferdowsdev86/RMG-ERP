@@ -54522,6 +54522,7 @@ __webpack_require__.r(__webpack_exports__);
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
+    this.fields.description = this.summary.item_description;
   },
   methods: {
     changeConsumption: function changeConsumption(item) {
@@ -287491,20 +287492,20 @@ var render = function () {
                             {
                               name: "model",
                               rawName: "v-model",
-                              value: _vm.summary.description,
-                              expression: "summary.description",
+                              value: _vm.fields.description,
+                              expression: "fields.description",
                             },
                           ],
                           staticClass: "form-control",
                           attrs: { id: "description", rows: "2" },
-                          domProps: { value: _vm.summary.description },
+                          domProps: { value: _vm.fields.description },
                           on: {
                             input: function ($event) {
                               if ($event.target.composing) {
                                 return
                               }
                               _vm.$set(
-                                _vm.summary,
+                                _vm.fields,
                                 "description",
                                 $event.target.value
                               )

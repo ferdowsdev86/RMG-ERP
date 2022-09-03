@@ -1,5 +1,5 @@
 <template>
-    <div class="col-md-12">
+    <div class="col-md-12" v-if="singleBom.orderDetails[0].orderPo.length">
         <div class="row mb-3">
             <div class='col-xs-12 col-sm-2'>
                 <div class="form-group has-float-label has-required">
@@ -233,6 +233,9 @@
             </div>
         </div>
     </div>
+    <div v-else>
+        <div class="col-md-12 text-center"><p class="text-danger font-weight-bold">No PO Data Found</p></div>
+    </div>
 </template>
 
 <script>
@@ -254,9 +257,7 @@ export default {
         // this.singleBom.shipment_date = this.fields.shipment_date;
         // this.singleBom.description = this.fields.description;
     },
-    mounted(){
-        console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
-    },
+
     methods: {
         fileChange(e){
             this.attachments = e.target.files[0];
@@ -554,7 +555,7 @@ export default {
 }
 
 .toolTip .tex-modal{
-  top: 60px;
+  top: 100px;
   width: 900px;
     margin: 0 auto;
   background: white;

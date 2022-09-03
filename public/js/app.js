@@ -317644,25 +317644,28 @@ var render = function () {
                                                       "cursor-pointer td-fields-text tr-right-border",
                                                   },
                                                   [
-                                                    bm.d_qty < 0 &&
-                                                    !_vm.attributes.reqMonth.includes(
-                                                      bm.month
-                                                    )
+                                                    bm.d_qty < 0
                                                       ? _c(
                                                           "p",
                                                           {
                                                             staticClass:
-                                                              "min-width-td text-red",
+                                                              "min-width-td",
+                                                            class:
+                                                              !_vm.attributes.reqMonth.includes(
+                                                                bm.month
+                                                              )
+                                                                ? "text-red"
+                                                                : "",
                                                           },
                                                           [
                                                             _vm._v(
-                                                              "\n                                                " +
+                                                              "\n                                                (" +
                                                                 _vm._s(
                                                                   Math.abs(
                                                                     bm.d_qty
                                                                   )
                                                                 ) +
-                                                                "\n                                            "
+                                                                ")\n                                            "
                                                             ),
                                                           ]
                                                         )
@@ -317841,19 +317844,20 @@ var render = function () {
                                                             .reserveNdevi[u][m]
                                                             .d_qty
                                                         : 0
-                                                    ) < 0 &&
-                                                    !_vm.attributes.reqMonth.includes(
-                                                      m
-                                                    )
+                                                    ) < 0
                                                       ? _c(
                                                           "p",
                                                           {
-                                                            staticClass:
-                                                              "text-red",
+                                                            class:
+                                                              !_vm.attributes.reqMonth.includes(
+                                                                m
+                                                              )
+                                                                ? "text-red"
+                                                                : "",
                                                           },
                                                           [
                                                             _vm._v(
-                                                              "\n                                                " +
+                                                              "\n                                                (" +
                                                                 _vm._s(
                                                                   Math.abs(
                                                                     _vm
@@ -317876,7 +317880,7 @@ var render = function () {
                                                                       : 0
                                                                   )
                                                                 ) +
-                                                                "\n                                            "
+                                                                ")\n                                            "
                                                             ),
                                                           ]
                                                         )

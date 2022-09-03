@@ -27,109 +27,38 @@
                                                 
                                                   <div class="panel-body approval-panel-body mobile-view" style="display:none ;" >
 
-                                                    <v-data-table
-                                                    :headers="headers2"
-                                                    :items="filteredData"
-                                                    :items-per-page="5"
-                                                    :search="search"
-                                                    class="elevation-2"
-                                                    >
 
-                                                    <template v-slot:header.unit.hr_unit_name="{ header }">
-                                                        {{ header.text }}
-                                                        <v-menu offset-y :close-on-content-click="false">
-                                                        <template v-slot:activator="{ on, attrs }">
-                                                            <v-btn icon v-bind="attrs" v-on="on">
-                                                            <v-icon small :color="filterUnitInput ? '#089bab' : ''">
-                                                                mdi-filter
-                                                            </v-icon>
-                                                            </v-btn>
-                                                        </template>
-                                                        <div style="background-color: white; width: 280px">
-                                                            <v-text-field
-                                                            v-model="filterUnitInput"
-                                                            autofocus
-                                                            class="pa-4"
-                                                            type="text"
-                                                            label="Enter the search term"
-                                                            ></v-text-field>
-                                                            <v-btn
-                                                            @click="filterUnitInput = ''"
-                                                            small
-                                                            text
-                                                            color="primary"
-                                                            class="ml-2 mb-2"
-                                                            >Clean</v-btn>
-                                                        </div>
-                                                        </v-menu>
-                                                    </template>
+                                                    <table class="table table-bordered text-center">
+                                                    <thead>
+                                                        <tr>
+                                                        <th scope="col" style="width: 10%;">SL</th>
+                                                        <th scope="col" style="width: 10%;">Requisition No</th>
+                                                        <th scope="col" style="width: 10%;">Requisition Date</th>
+                                                        <th scope="col" style="width: 10%;">Status</th>
+                                                        <th scope="col" style="width: 60%;">Actions</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
 
-                                                    <template v-slot:header.supplier.sup_name="{ header }">
-                                                        {{ header.text }}
-                                                        <v-menu offset-y :close-on-content-click="false">
-                                                        <template v-slot:activator="{ on, attrs }">
-                                                            <v-btn icon v-bind="attrs" v-on="on">
-                                                            <v-icon small :color="filterDepartmentInput ? '#089bab' : ''">
-                                                                mdi-filter
-                                                            </v-icon>
-                                                            </v-btn>
-                                                        </template>
-                                                        <div style="background-color: white; width: 280px">
-                                                            <v-text-field
-                                                            v-model="filterDepartmentInput"
-                                                            autofocus
-                                                            class="pa-4"
-                                                            type="text"
-                                                            label="Enter the search term"
-                                                            ></v-text-field>
-                                                            <v-btn
-                                                            @click="filterDepartmentInput = ''"
-                                                            small
-                                                            text
-                                                            color="primary"
-                                                            class="ml-2 mb-2"
-                                                            >Clean</v-btn>
-                                                        </div>
-                                                        </v-menu>
-                                                    </template>
-                                                    <template v-slot:header.requisition_no="{ header }">
-                                                        {{ header.text }}
-                                                        <v-menu offset-y :close-on-content-click="false">
-                                                        <template v-slot:activator="{ on, attrs }">
-                                                            <v-btn icon v-bind="attrs" v-on="on">
-                                                            <v-icon small :color="filterInvoiceInput ? '#089bab' : ''">
-                                                                mdi-filter
-                                                            </v-icon>
-                                                            </v-btn>
-                                                        </template>
-                                                        <div style="background-color: white; width: 200px">
-                                                            <v-text-field
-                                                            v-model="filterInvoiceInput"
-                                                            autofocus
-                                                            class="pa-4"
-                                                            type="text"
-                                                            label="Enter the search term"
-                                                            ></v-text-field>
-                                                            <v-btn
-                                                            @click="filterInvoiceInput = ''"
-                                                            small
-                                                            text
-                                                            color="primary"
-                                                            class="ml-2 mb-2"
-                                                            >Clean</v-btn>
-                                                        </div>
-                                                        </v-menu>
-                                                    </template>
-                                                    <template #item.index="{ item }">
-                                                        {{ tableData.indexOf(item) +1 }}
-                                                    </template>
-                                                    <template v-slot:item.actions="{ item }">
-                                                            <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.id+'?send=approval'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                                         
-                                                                <a v-if="!approvedlist" class='btn btn-xs btn-success text-white' @click="approvalStatus(item, tableData.indexOf(item))" ><i class="fa fa-check"></i></a>
-                                                           
-                                                    </template>
-                                                    </v-data-table>
+                                                        <tr 
+                                                        v-for="(data, k) in tableData" :key="k"
+                                                        
+                                                        >
+                                                        <th >{{k + 1}}</th>
+                                                        <td>{{data.requisition_no}}</td>
+                                                        <td>{{data.requisition_date}}</td>
+                                                        <td>{{data.request_status}}</td>
+                                                        <td> 
+                                                        <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+data.id+'?send=approval'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
+                                                         <a v-if="!approvedlist" class='btn btn-xs btn-success text-white' @click="approvalStatus(data, tableData.indexOf(data))" ><i class="fa fa-check"></i></a>
+                                                    </td>
+                                                        </tr>
+                                                      
+                                                     
+                                                    </tbody>
+                                                    </table>
+
+                                              
                                                 </div>
 
                                                 <div class="panel-body approval-panel-body web-view">
@@ -232,8 +161,7 @@
                                                     </template>
                                                     <template v-slot:item.actions="{ item }">
                                                             <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+item.id+'?send=approval'"><i class="ace-icon fa fa-eye bigger-120"></i></a>
-                                                         
-                                                                <a v-if="!approvedlist" class='btn btn-xs btn-success text-white' @click="approvalStatus(item, tableData.indexOf(item))" ><i class="fa fa-check"></i></a>
+                                                            <a v-if="!approvedlist" class='btn btn-xs btn-success text-white' @click="approvalStatus(item, tableData.indexOf(item))" ><i class="fa fa-check"></i></a>
                                                            
                                                     </template>
                                                     </v-data-table>

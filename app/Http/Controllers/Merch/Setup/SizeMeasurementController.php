@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
-use Validator,DB;
+use Validator,DB,Excel;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Merch\MrSizeMeasurement;
+use App\Imports\Merch\sizeMeasurementFileImport;
 
 class SizeMeasurementController extends Controller
 {
@@ -202,52 +203,38 @@ class SizeMeasurementController extends Controller
             $getSupplier = array();
 		    if ($request->hasFile('excelDataFile')) {
                 $extension =pathinfo($request->file("excelDataFile")->getClientOriginalName(), PATHINFO_EXTENSION);
+               
                 if($extension!='xlsx' && $extension!='xls')
                 {
                     $data["message"] = "Only .xls or .xlsx file supported!";
                     return $data;
                 }
-                $this->filename = date("d_m_Y")."_".auth()->user()->associate_id."_".uniqid().".".pathinfo($request->file("excelDataFile")->getClientOriginalName(), PATHINFO_EXTENSION);
-                $request->file('excelDataFile')->move($this->filedir.'/', $this->filename);
+               
                }
 
-               if (file_exists($this->filedir.'/'.$this->filename))
+               if ($extension=='xlsx' || $extension=='xls')
                { 
-                $SM = (new FastExcel)->import($this->filedir.'/'.$this->filename, function ($line) {
-             
-				
-                return $getExcelData = array("supplier_id"=>Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($line["supplier"])?$line["supplier"]:null)))->value('sup_id'),
-                "size"=>(!empty($line["size"])?$line["size"]:null),
-                "measurement"=>(!empty($line["measurement"])?$line["measurement"]:null),
-                "created_by"=>auth()->user()->id,
-                "created_at"=>date('Y-m-d H:i:s')
-               );
-            });
 
-            foreach ($SM as $getData) {
+            $SM = Excel::toArray(new sizeMeasurementFileImport, request()->file('excelDataFile'));
 
-                if(DB::table('mr_size_measurements')->where('supplier_id',$getData['supplier_id'])->where('size',$getData['size'])->exists())
+            foreach ($SM[0] as $getData) {
+                if(DB::table('mr_size_measurements')->where('supplier_id',Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('sup_id'))->where('size',$getData[1])->exists())
                 {
                     $data["message"] = "This record already used!";
-                    return $data;
+                    continue;
                 }
-               
-                if(collect($SM)->where('supplier_id',$getData['supplier_id'])->where('size',$getData['size'])->count()>=2)
-                {
-                    $data["message"] = "Duplicate record entry!";
-                    return $data;
-                }
-                                  } 
-            foreach ($SM as $getData) {
+                else{
                     $sizeMeasurement= new MrSizeMeasurement();
-                    $sizeMeasurement->supplier_id = $getData['supplier_id'];
-                    $sizeMeasurement->size = $getData["size"];
-                    $sizeMeasurement->measurement = $getData["measurement"];
+                    $sizeMeasurement->supplier_id = Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('sup_id');
+                    $sizeMeasurement->size = $getData[1];
+                    $sizeMeasurement->measurement = $getData[2];
                     $sizeMeasurement->created_by = auth()->user()->id;
                     $sizeMeasurement->created_at = date('Y-m-d H:i:s');
-                    $sizeMeasurementr->save();
-                    $getId[] = $tapeColor->id;
-            } 
+                    $sizeMeasurement->save();
+                    $getId[] = $sizeMeasurement->id;
+
+                }
+                } 
 			}
 			else
 			{

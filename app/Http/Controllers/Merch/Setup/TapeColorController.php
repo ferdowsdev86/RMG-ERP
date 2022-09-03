@@ -7,7 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Models\Merch\MrTapeColor;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Validator,DB;
+use App\Imports\Merch\tapeColorFileImport;
+use Validator,DB,Excel;
 
 class TapeColorController extends Controller
 {
@@ -211,63 +212,51 @@ class TapeColorController extends Controller
                     $data["message"] = "Only .xls or .xlsx file supported!";
                     return $data;
                 }
-                $this->filename = date("d_m_Y")."_".auth()->user()->associate_id."_".uniqid().".".pathinfo($request->file("excelDataFile")->getClientOriginalName(), PATHINFO_EXTENSION);
-                $request->file('excelDataFile')->move($this->filedir.'/', $this->filename);
+              
                }
              
 
-               if (file_exists($this->filedir.'/'.$this->filename))
+               if ($extension=='xlsx' || $extension=='xls')
                { 
-                $SM = (new FastExcel)->import($this->filedir.'/'.$this->filename, function ($line) {
 
-                return $getExcelData = array("supplier_id"=>Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($line["supplier"])?$line["supplier"]:null)))->value('sup_id'),
-                 "tape_color"=>(!empty($line["tape_color"])?$line["tape_color"]:null),
-                 "created_by"=>auth()->user()->id,
-                 "created_at"=>date('Y-m-d H:i:s')
-                );
-				});
-        
-            foreach ($SM as $getData) {
-                if(DB::table('mr_tape_color')->where('supplier_id',$getData['supplier_id'])->where('tape_color',$getData['tape_color'])->exists())
+                $TC = Excel::toArray(new tapeColorFileImport, request()->file('excelDataFile'));
+
+                    foreach ($TC[0] as $getData) {
+                        if(DB::table('mr_tape_color')->where('supplier_id',Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('sup_id'))->where('tape_color',$getData[1])->exists())
+                        {
+                            $data["message"] = "This record already used!";
+                            continue;
+                        }
+                        else{
+                            $tapeColor= new MrTapeColor();
+                            $tapeColor->supplier_id = Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('sup_id');
+                            $tapeColor->tape_color = $getData[1];
+                            $tapeColor->created_by = auth()->user()->id;
+                            $tapeColor->created_at = date('Y-m-d H:i:s');
+                            $tapeColor->save();
+                            $getId[] = $tapeColor->id;
+
+                        }
+                        } 
+			            }
+                else
                 {
-                    $data["message"] = "This record already used!";
+                    $data["message"] = "File not Found!";
                     return $data;
                 }
-               
-                if(collect($SM)->where('supplier_id',$getData['supplier_id'])->where('tape_color',$getData['tape_color'])->count()>=2)
-                {
-                    $data["message"] = "Duplicate record entry!";
-                    return $data;
-                }
-                                  } 
-            foreach ($SM as $getData) {
-                    $tapeColor= new MrTapeColor();
-                    $tapeColor->supplier_id = $getData['supplier_id'];
-                    $tapeColor->tape_color = $getData['tape_color'];
-                    $tapeColor->created_by = auth()->user()->id;
-                    $tapeColor->created_at = date('Y-m-d H:i:s');
-                    $tapeColor->save();
-                    $getId[] = $tapeColor->id;
-            } 
-			}
-            else
-            {
-                $data["message"] = "File not Found!";
-                return $data;
+                $data["id"]= $getId;
+                $data["value"] = MrTapeColor::with('supplier')
+                ->whereIn('id',$getId)
+                ->get();
+                $data['status'] = true;
+                $data["message"] = "Excel upload successfully.";
+                DB::commit();
+            } catch (\Exception $e) {
+                DB::rollback();
+                $data["message"] = $e->getMessage();
+                return response($data);
             }
-            $data["id"]= $getId;
-            $data["value"] = MrTapeColor::with('supplier')
-            ->whereIn('id',$getId)
-            ->get();
-            $data['status'] = true;
-            $data["message"] = "Excel upload successfully.";
-            DB::commit();
-        } catch (\Exception $e) {
-            DB::rollback();
-        	$data["message"] = $e->getMessage();
-            return response($data);
-        }
-        return response()->json($data);
+            return response()->json($data);
 
-    }
+        }
 }

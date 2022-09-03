@@ -54226,6 +54226,7 @@ __webpack_require__.r(__webpack_exports__);
 
       if (parseFloat(bookingMaxQty) > 0) {
         itemSum.total_book_max_req_qty = Math.round(bookingMaxQty);
+        itemSum.orderBom.booking_qty = itemSum.total_book_max_req_qty;
         itemSum.total_book_req_qty = itemSum.total_book_max_req_qty;
       }
 
@@ -54280,6 +54281,17 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("The booking qty can't exceed the booking required qty!", 'error');
         item.booking_qty = item.booking_max_qty;
       }
+
+      item.booking_value = parseFloat(item.total_booking_price * item.booking_qty).toFixed(4);
+      var bookingQty = 0;
+      $.each(items, function (index, val) {
+        if (val.booking_qty !== '') {
+          bookingQty += parseFloat(val.booking_qty);
+        }
+      });
+      itemSum.total_book_req_qty = Math.round(bookingQty);
+      itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
+      itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_price)).toFixed(4);
     },
     changeSummary: function changeSummary(item) {
       item.total_booking_value = parseFloat(item.total_booking_price * item.booking_qty).toFixed(4);
@@ -285051,94 +285063,81 @@ var render = function () {
                   _c("div", { staticClass: "panel border-1" }, [
                     _c("div", { staticClass: "panel-body fixed_making pb-0" }, [
                       _c("div", { staticClass: "row" }, [
-                        _c("div", { staticClass: "col-sm-9" }, [
-                          _c("div", { staticClass: "row" }, [
-                            _c(
-                              "div",
-                              { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                              [
-                                _c(
-                                  "div",
-                                  { staticClass: "form-group has-float-label" },
-                                  [
-                                    _c("input", {
-                                      staticClass: "form-control",
-                                      attrs: {
-                                        type: "text",
-                                        id: "order-no",
-                                        placeholder: "Order No",
-                                        autocomplete: "off",
-                                        readonly: "",
-                                      },
-                                      domProps: { value: details.order_code },
-                                    }),
-                                    _vm._v(" "),
-                                    _c(
-                                      "label",
-                                      { attrs: { for: "order-no" } },
-                                      [_vm._v("Order No")]
-                                    ),
-                                  ]
-                                ),
-                              ]
-                            ),
-                            _vm._v(" "),
-                            _c(
-                              "div",
-                              { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                              [
-                                _c(
-                                  "div",
-                                  { staticClass: "form-group has-float-label" },
-                                  [
-                                    _c("input", {
-                                      staticClass: "form-control",
-                                      attrs: {
-                                        type: "text",
-                                        id: "item-name",
-                                        placeholder: "Item Name",
-                                        readonly: "",
-                                      },
-                                      domProps: { value: details.item_name },
-                                    }),
-                                    _vm._v(" "),
-                                    _c(
-                                      "label",
-                                      { attrs: { for: "item-name" } },
-                                      [_vm._v("Item Name")]
-                                    ),
-                                  ]
-                                ),
-                              ]
-                            ),
-                            _vm._v(" "),
-                            _c("div", { staticClass: "col-sm-4 pr-0" }, [
+                        _c(
+                          "div",
+                          { staticClass: "col-sm-9" },
+                          _vm._l(details.orderDetails, function (detailSingle) {
+                            return _c("div", { staticClass: "row" }, [
                               _c(
                                 "div",
-                                { staticClass: "form-group has-float-label" },
+                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
                                 [
-                                  _c("input", {
-                                    staticClass: "form-control",
-                                    attrs: {
-                                      type: "text",
-                                      id: "article",
-                                      placeholder: "Article",
-                                      readonly: "",
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass: "form-group has-float-label",
                                     },
-                                    domProps: { value: details.article_name },
-                                  }),
-                                  _vm._v(" "),
-                                  _c("label", { attrs: { for: "article" } }, [
-                                    _vm._v("Article "),
-                                  ]),
+                                    [
+                                      _c("input", {
+                                        staticClass: "form-control",
+                                        attrs: {
+                                          type: "text",
+                                          id: "order-no",
+                                          placeholder: "Order No",
+                                          autocomplete: "off",
+                                          readonly: "",
+                                        },
+                                        domProps: {
+                                          value:
+                                            detailSingle.orderBom.order_code,
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _c(
+                                        "label",
+                                        { attrs: { for: "order-no" } },
+                                        [_vm._v("Order No")]
+                                      ),
+                                    ]
+                                  ),
                                 ]
                               ),
-                            ]),
-                            _vm._v(" "),
-                            _c(
-                              "div",
-                              { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                              [
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
+                                [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass: "form-group has-float-label",
+                                    },
+                                    [
+                                      _c("input", {
+                                        staticClass: "form-control",
+                                        attrs: {
+                                          type: "text",
+                                          id: "item-name",
+                                          placeholder: "Item Name",
+                                          readonly: "",
+                                        },
+                                        domProps: {
+                                          value:
+                                            detailSingle.orderBom.item_name,
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _c(
+                                        "label",
+                                        { attrs: { for: "item-name" } },
+                                        [_vm._v("Item Name")]
+                                      ),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c("div", { staticClass: "col-sm-4 pr-0" }, [
                                 _c(
                                   "div",
                                   { staticClass: "form-group has-float-label" },
@@ -285147,58 +285146,96 @@ var render = function () {
                                       staticClass: "form-control",
                                       attrs: {
                                         type: "text",
-                                        id: "uom",
-                                        placeholder: "UOM",
-                                        autocomplete: "off",
+                                        id: "article",
+                                        placeholder: "Article",
                                         readonly: "",
                                       },
-                                      domProps: { value: details.uom },
+                                      domProps: {
+                                        value:
+                                          detailSingle.orderBom.article_name,
+                                      },
                                     }),
                                     _vm._v(" "),
-                                    _c("label", { attrs: { for: "uom" } }, [
-                                      _vm._v("UOM"),
+                                    _c("label", { attrs: { for: "article" } }, [
+                                      _vm._v("Article "),
                                     ]),
                                   ]
                                 ),
-                              ]
-                            ),
-                            _vm._v(" "),
-                            _c(
-                              "div",
-                              { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                              [
-                                details.mr_material_category_mcat_id === "1"
-                                  ? _c(
-                                      "div",
-                                      {
-                                        staticClass:
-                                          "form-group has-float-label",
-                                      },
-                                      [
-                                        _c("input", {
-                                          staticClass: "form-control",
-                                          attrs: {
-                                            type: "text",
-                                            id: "width",
-                                            placeholder: "Width",
-                                            autocomplete: "off",
-                                            readonly: "",
-                                          },
-                                          domProps: { value: details.size },
-                                        }),
-                                        _vm._v(" "),
-                                        _c(
-                                          "label",
-                                          { attrs: { for: "width" } },
-                                          [_vm._v("Width")]
-                                        ),
-                                      ]
-                                    )
-                                  : _vm._e(),
-                              ]
-                            ),
-                          ]),
-                        ]),
+                              ]),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
+                                [
+                                  _c(
+                                    "div",
+                                    {
+                                      staticClass: "form-group has-float-label",
+                                    },
+                                    [
+                                      _c("input", {
+                                        staticClass: "form-control",
+                                        attrs: {
+                                          type: "text",
+                                          id: "uom",
+                                          placeholder: "UOM",
+                                          autocomplete: "off",
+                                          readonly: "",
+                                        },
+                                        domProps: {
+                                          value: detailSingle.orderBom.uom,
+                                        },
+                                      }),
+                                      _vm._v(" "),
+                                      _c("label", { attrs: { for: "uom" } }, [
+                                        _vm._v("UOM"),
+                                      ]),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
+                                [
+                                  detailSingle.orderBom
+                                    .mr_material_category_mcat_id === "1"
+                                    ? _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "width",
+                                              placeholder: "Width",
+                                              autocomplete: "off",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value: detailSingle.orderBom.size,
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "width" } },
+                                            [_vm._v("Width")]
+                                          ),
+                                        ]
+                                      )
+                                    : _vm._e(),
+                                ]
+                              ),
+                            ])
+                          }),
+                          0
+                        ),
                         _vm._v(" "),
                         _c("div", { staticClass: "col-sm-3" }, [
                           _c("div", { staticClass: "pr0" }, [
@@ -285458,7 +285495,8 @@ var render = function () {
                                             "data-toggle": "tooltip",
                                             "data-placement": "top",
                                             title: "",
-                                            "data-original-title": "Unit Price",
+                                            "data-original-title":
+                                              "Total Price",
                                           },
                                         },
                                         [
@@ -285868,7 +285906,7 @@ var render = function () {
                                               ]),
                                             ]),
                                             _vm._v(" "),
-                                            _vm.fields.po_status === "yes"
+                                            orderDeta.po_status === "yes"
                                               ? _c(
                                                   "td",
                                                   { staticClass: "text-right" },
@@ -286857,7 +286895,7 @@ var render = function () {
                                           { staticClass: "fwb tsticky-bottom" },
                                           [
                                             orderDeta.total_book_price >
-                                            _vm.summary.total_price
+                                            orderDeta.orderBom.total_price
                                               ? _c(
                                                   "p",
                                                   { staticClass: "text-red" },
@@ -286957,8 +286995,12 @@ var render = function () {
                                               "text-right fwb tsticky-bottom",
                                           },
                                           [
-                                            orderDeta.total_book_value >
-                                            orderDeta.orderBom.precost_value
+                                            parseFloat(
+                                              orderDeta.total_book_value
+                                            ) >
+                                            parseFloat(
+                                              orderDeta.orderBom.precost_value
+                                            )
                                               ? _c(
                                                   "p",
                                                   { staticClass: "text-red" },
@@ -287947,39 +287989,6 @@ var render = function () {
                       _vm._v(" "),
                       _c("label", { attrs: { for: "booking-category" } }, [
                         _vm._v("Category "),
-                      ]),
-                    ],
-                    1
-                  ),
-                ])
-              : _vm._e(),
-            _vm._v(" "),
-            _vm.bookingPoFlag
-              ? _c("div", { staticClass: "col-sm-105 pr-0" }, [
-                  _c(
-                    "div",
-                    {
-                      staticClass:
-                        "form-group has-float-label has-required mb-0 capitalize",
-                    },
-                    [
-                      _c("v-select", {
-                        attrs: {
-                          options: _vm.getBookingPo,
-                          placeholder: "Choose PO Exists...",
-                          id: "booking-category",
-                        },
-                        model: {
-                          value: _vm.fields.po_status,
-                          callback: function ($$v) {
-                            _vm.$set(_vm.fields, "po_status", $$v)
-                          },
-                          expression: "fields.po_status",
-                        },
-                      }),
-                      _vm._v(" "),
-                      _c("label", { attrs: { for: "po-status" } }, [
-                        _vm._v("PO Exists "),
                       ]),
                     ],
                     1
@@ -291269,7 +291278,7 @@ var render = function () {
                           _vm._v(" "),
                           sIndx == 0 &&
                           mIndx == 0 &&
-                          _vm.fields.po_status === "yes"
+                          orderDeta.po_status === "yes"
                             ? _c(
                                 "td",
                                 {
@@ -291282,7 +291291,7 @@ var render = function () {
                           _vm._v(" "),
                           sIndx == 0 &&
                           mIndx == 0 &&
-                          _vm.fields.po_status === "no"
+                          orderDeta.po_status === "no"
                             ? _c(
                                 "td",
                                 {

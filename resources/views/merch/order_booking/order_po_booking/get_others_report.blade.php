@@ -41,10 +41,15 @@
                                 <td>{{ $booking->uom??'' }}</td>
                                 <td>{{ $details->unit_consumption??0 }}</td>
                                 {{-- <td>{{ $details->price??0 }}</td> --}}
+                                
                                 <td>@if ($booking->greige_size != '')
                                     {{$booking->greige_size}}
                                     @else
-                                    {{ $booking->assort_size??'' }}
+                                        @if ($details->size_id != null)
+                                            {{ $size[$details->size_id]->mr_product_pallete_name??'' }}
+                                        @else
+                                            {{ $booking->assort_size??'' }}
+                                        @endif
                                     @endif
                                 </td>
                                 <td>
@@ -78,7 +83,7 @@
                         <td>{{ $booking->description??'' }}</td>
                         <td>{{ $booking->construction??'' }}</td>
                         <td>{{ $booking->uom??'' }}</td>
-                        <td>{{ $booking->greige_consumption??'' }}</td>
+                        <td>{{ number_format(((($booking->greige_consumption ?? 0) * ($booking->extra_percent ?? 0))/100) + $booking->greige_consumption,4,'.','') }}</td>
                         {{-- <td>{{ $booking->greige_unit_price??'' }}</td> --}}
                         <td>
                             @if ($booking->greige_size != '')

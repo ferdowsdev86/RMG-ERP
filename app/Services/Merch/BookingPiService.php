@@ -312,4 +312,45 @@ class BookingPiService
         })->filter();
         return $getItems;
     }
+
+    public function filteredOrderItemsList($request)
+    {
+        $input = $request->all();
+        $supplier = supplier_by_id();
+        $item = item_by_id();
+        $color = material_color_by_id();
+        $article = article_by_id();
+        $season = season_by_id();
+        if($input['booking_category'] == 'Greige'){
+            $items = $this->bookingPiRepository->getOrderCostingList($input);
+        }else{
+            $items = $this->bookingPiRepository->getOrderPoCostingList($input);  
+        }
+
+        $getItems = collect($items)->map(function($q)use($supplier, $item, $color, $article, $season){
+            $q->item_name = isset($item[$q->mr_cat_item_id]) ? $item[$q->mr_cat_item_id]->item_name : '';
+            $q->article_name = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->art_name : '';
+            $q->composition = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->composition : '';
+            $q->construction = isset($article[$q->mr_article_id]) ? $article[$q->mr_article_id]->construction : '';
+            $q->color_name = isset( $color[$q->clr_id]) ? $color[$q->clr_id]->clr_name : '';
+            $q->supplier_name = isset($supplier[$q->mr_supplier_sup_id]) ? $supplier[$q->mr_supplier_sup_id]->sup_name : '';
+            $q->category_name = $q->mr_material_category_mcat_id == 1?'fabric':'trims';
+            $article_id = $q->mr_article_id == null?'N/A':$q->mr_article_id;
+            $color_id = $q->clr_id == null?'N/A':$q->clr_id;
+            $size = $q->size == null?'N/A':$q->size;
+            $tex_count = $q->tex_count == null?'N/A':$q->tex_count;
+            $q->item_group = $q->mr_cat_item_id.'-'.$article_id.'-'.$color_id.'-'.$size.'-'.$tex_count;
+            $extraQty = ($q->consumption * $q->extra_percent)/100;
+            $q->extra_qty = number_format((float)$extraQty, 4, '.', '');
+            $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
+            $q->season_name = isset($season[$q->mr_season_se_id]) ? $season[$q->mr_season_se_id]->se_name : '';
+            $q->currency = "USD";
+            $q->pi_qty = $q->precost_req_qty;
+            $q->total_price = number_format((float)$q->precost_unit_price * $q->unit_consumption, 4, '.', '');;
+            unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
+            return $q;
+        })->filter();
+
+        return $getItems;
+    }
 }

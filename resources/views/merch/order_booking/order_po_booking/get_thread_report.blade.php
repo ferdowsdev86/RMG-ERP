@@ -1,11 +1,28 @@
 <div class="row fs-10 print-thread">
     <div class="col-sm-12">
         <table class="table table-bordered" style="width: 100%;">
+            @foreach ($bookingDetails as $key => $booking )
+                @if($key == 0)
+                        <tr class="text-left">
+                            <td><b>Order No:</b></td>
+                            <td>{{ $booking->order_code??'' }}</td>
+                            <td><b>Style:</b></td>
+                            <td>{{ $booking->stl_no??'' }}</td>
+                            <td><b>Season:</b></td>
+                            <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
+                        </tr>
+                       
+                 @endif      
+            @endforeach
+        </table>
+                            
+    </div>
+</div>
+<div class="row fs-10 print-thread">
+    <div class="col-sm-12 table-responsive">
+        <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
                 <th width="5">SL</th>
-                <th width="10">Order No</th>
-                <th width="100">Style</th>
-                <th width="10">Season</th>
                 <th width="10">Item</th>
                 <th width="10">Description</th>
                 <th width="10">Construction</th>
@@ -20,7 +37,7 @@
                 <th width="10">Garment qty</th>
                 <th width="10">Trade Term</th>
             </tr>
-            @php $i =1;   @endphp
+            @php $i =1;   $totalBooking = 0; @endphp
             @foreach ($bookingDetails as $booking )
                 @if(count($getDetails) > 0)
                     @foreach ($getDetails as $colorWise)
@@ -28,9 +45,6 @@
                             @foreach ($colors->shades as $details)
                             <tr class="text-center">
                                 <td>{{ $i++ }}</td>
-                                <td>{{ $booking->order_code??'' }}</td>
-                                <td>{{ $booking->stl_no??'' }}</td>
-                                <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
                                 <td>{{ $booking->item_name??''}}</td>
                                 <td>{{ $details->description??'' }}</td>
                                 <td>{{ $booking->construction??'' }}</td>
@@ -39,18 +53,12 @@
                                 <td rowspan="{{$colorWise->colorRowSpan}}">
                                     @if ($buyer_id == 68)
                                         {{$details->pc_nine}} <br>
-                                        @if ($color[$details->pcnine_color_id]->clr_addt_name != '')
-                                        {{$color[$details->pcnine_color_id]->clr_addt_name??''}}
-                                        @else
-                                        {{ $color[$details->pcnine_color_id]->clr_name??'' }}
-                                        @endif 
+                                    @endif 
+                                    @if ($color[$details->crl_id]->clr_addt_name != '')
+                                    {{$color[$details->crl_id]->clr_addt_name??''}}
                                     @else
-                                        @if ($color[$details->crl_id]->clr_addt_name != '')
-                                        {{$color[$details->crl_id]->clr_addt_name??''}}
-                                        @else
-                                        {{ $color[$details->crl_id]->clr_name??'' }}
-                                        @endif 
-                                    @endif
+                                    {{ $color[$details->crl_id]->clr_name??'' }}
+                                    @endif 
                                 </td> 
                                 @endif
                                 @if ($loop->index == 0)
@@ -64,6 +72,9 @@
                                 <td>{{ $details->garment_qty??0 }}</td>                                            
                                 <td>{{ $booking->bom_term??'' }}</td>
                             </tr>
+                            @php
+                                $totalBooking += $details->qty
+                            @endphp
                             @endforeach
                         @endforeach 
                     @endforeach
@@ -72,7 +83,7 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="13" class="text-right">Total</td>
+                <td colspan="10" class="text-right">Total</td>
                 <td>{{ $totalBooking }}</td>
                 <td></td>
                 <td></td>

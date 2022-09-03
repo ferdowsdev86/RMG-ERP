@@ -1,5 +1,5 @@
 <div class="row fs-10">
-    <div class="col-sm-12">
+    <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
                 <th width="5">SL</th>
@@ -20,6 +20,8 @@
             </tr>
             @php
             $i =1;
+            $totalBookingDetails = 0;
+            $totalBooking = 0;
             @endphp
             @foreach ($bookingDetails as $booking )
 
@@ -60,6 +62,9 @@
                                 <td>{{ $details->garment_qty??0 }}</td>                                            
                                 <td>{{ $booking->bom_term??'' }}</td>
                             </tr>
+                            @php
+                            $totalBookingDetails += $details->qty;
+                        @endphp
                         @endforeach
                     
                     @endforeach
@@ -73,7 +78,7 @@
                         <td>{{ $booking->description??'' }}</td>
                         <td>{{ $booking->construction??'' }}</td>
                         <td>{{ $booking->uom??'' }}</td>
-                        <td>{{ $booking->greige_consumption??'' }}</td>
+                        <td>{{ number_format(((($booking->greige_consumption ?? 0) * ($booking->extra_percent ?? 0))/100) + $booking->greige_consumption,4,'.','') }}</td>
                         {{-- <td>{{ $booking->greige_unit_price??'' }}</td> --}}
                         <td>
                             @if ($booking->greige_size != '')
@@ -93,13 +98,20 @@
                         <td>{{ $booking->mr_booking_garment_qty??0 }}</td>
                         <td>{{ $booking->bom_term??'' }}</td>
                     </tr>
+                    @php
+                    $totalBooking += $booking->booking_qty
+                    @endphp
                 @endif
                 
             @endforeach
 
             <tr class="font-bold text-center">
                 <td colspan="11" class="text-right">Total</td>
-                <td>{{ $totalBooking }}</td>
+                @if(count($getDetails) > 0)
+                    <td>{{$totalBookingDetails}}</td>
+                @else
+                    <td>{{ $totalBooking }}</td>
+                @endif
                 <td></td>
                 <td></td>
                 

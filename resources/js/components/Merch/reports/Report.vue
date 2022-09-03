@@ -235,14 +235,10 @@
                     <div class="panel">
                         <div
                             class="panel-body table-responsive"
-                            id="report-section"
-                        >
+                            id="report-section">
                             <div class="headline">
                                 <div class="row">
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 25%; float: left"
-                                    >
+                                    <div class="col-sm-3" style="width: 25%; float: left">
                                         <button
                                             type="button"
                                             class="btn btn-sm btn-primary hidden-print"
@@ -251,8 +247,7 @@
                                             data-placement="top"
                                             title=""
                                             data-original-title="Print Report"
-                                            style="font-size: 14px"
-                                        >
+                                            style="font-size: 14px">
                                             <i class="las la-print"></i>
                                         </button>
                                         <button
@@ -263,23 +258,20 @@
                                             data-placement="top"
                                             title=""
                                             data-original-title="Excel Download"
-                                            style="font-size: 14px"
-                                        >
+                                            style="font-size: 14px">
                                             <i class="fa fa-file-excel-o"></i>
                                         </button>
                                     </div>
                                     <div
                                         class="col-sm-6"
-                                        style="width: 50%; float: left"
-                                    >
+                                        style="width: 50%; float: left">
                                         <h4
                                             style="
                                                 margin: 4px 10px;
                                                 font-weight: bold;
                                                 text-align: center;
                                                 text-transform: capitalize;
-                                            "
-                                        >
+                                            ">
                                             {{ reportName }} Report
                                         </h4>
                                     </div>
@@ -332,8 +324,7 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey"
-                                            class="table-customization cursor-pointer p-0 line-height-15"
-                                        >
+                                            class="table-customization cursor-pointer p-0 line-height-15 tr-right-border">
                                             <p>{{ m }}</p>
                                         </th>
 
@@ -359,17 +350,15 @@
                                             <th
                                                 class="table-customization cursor-pointer p-0 line-height-15"
                                             >
-                                                Res
+                                                Res.
                                             </th>
                                             <th
                                                 class="table-customization cursor-pointer p-0 line-height-15"
                                             >
-                                                Order
+                                                Act.
                                             </th>
-                                            <th
-                                                class="table-customization cursor-pointer p-0 line-height-15"
-                                            >
-                                                Diff
+                                            <th class="table-customization cursor-pointer p-0 line-height-15 tr-right-border">
+                                                Var.
                                             </th>
                                         </template>
                                     </tr>
@@ -377,8 +366,7 @@
                                     <tr
                                         v-for="(d, b) in unitData"
                                         :key="b"
-                                        class="text-center"
-                                    >
+                                        class="text-center">
                                         <td class="text-left">{{ b }}</td>
                                         <td class="empty-cell"></td>
                                         <template v-for="(bm, bmkey) in d">
@@ -389,35 +377,20 @@
                                                         u,
                                                         [bm.b_id],
                                                         bm.month
-                                                    )
-                                                "
-                                            >
+                                                    )">
                                                 <a class="min-width-td">{{
                                                     bm.r_qty
                                                 }}</a>
                                             </td>
-                                            <td
-                                                class="cursor-pointer td-fields-text"
-                                                @click="
-                                                    showOrderDetailsReportModal(
-                                                        u,
-                                                        [bm.b_id],
-                                                        bm.month
-                                                    )
-                                                "
-                                            >
+                                            <td class="cursor-pointer td-fields-text" 
+                                                @click="showOrderDetailsReportModal(u,[bm.b_id],bm.month)" data-toggle="tooltip" data-placement="top" title="" :data-original-title="'SAH: '+bm.o_sah" >
                                                 <a class="min-width-td">{{
                                                     bm.o_qty
                                                 }}</a>
                                             </td>
-                                            <td
-                                                class="cursor-pointer td-fields-text"
-                                            >
-                                                <p
-                                                    class="min-width-td red-bold"
-                                                    v-if="bm.d_qty < 0"
-                                                >
-                                                    {{ Math.abs(bm.d_qty) }}
+                                            <td class="cursor-pointer td-fields-text tr-right-border">
+                                                <p v-if="bm.d_qty < 0" class="min-width-td" :class="!attributes.reqMonth.includes(bm.month)?'text-red':''">
+                                                    ({{ Math.abs(bm.d_qty) }})
                                                 </p>
                                                 <p class="min-width-td" v-else>
                                                     {{ bm.d_qty }}
@@ -439,60 +412,85 @@
                                             }}
                                         </td>
                                     </tr>
+
                                     <tr class="table-success text-center">
-                                        <td class="text-left">PLACED</td>
+                                        <td class="text-left uppercase">Total</td>
                                         <td class="empty-cell"></td>
-                                        <td
-                                            colspan="3"
-                                            class="cursor-pointer"
-                                            v-for="(
-                                                m, mkey
-                                            ) in resultData.months"
-                                            :key="mkey"
-                                            @click="
-                                                showOrderDetailsReportData(
-                                                    u,
-                                                    unitData,
-                                                    m
-                                                )
-                                            "
-                                        >
-                                            {{
-                                                resultData.byrmnthtot[u][m]
-                                                    .o_qty
-                                            }}
-                                            <span
-                                                v-if="
-                                                    resultData.reserveNdevi[
-                                                        u
-                                                    ] !== null &&
-                                                    typeof resultData
-                                                        .reserveNdevi[u][m] !==
-                                                        'undefined'
-                                                "
-                                                :title="
-                                                    resultData.reserveNdevi[u][
-                                                        m
-                                                    ].over_booked === true
-                                                        ? 'Over Booked'
-                                                        : ''
-                                                "
-                                                :class="
-                                                    resultData.reserveNdevi[u][
-                                                        m
-                                                    ].over_booked === true
-                                                        ? 'font-weight-bold text-danger'
-                                                        : 'text-black'
-                                                "
-                                                style="font-size: 8px"
-                                            >
-                                                ({{
-                                                    resultData.reserveNdevi[u][
-                                                        m
-                                                    ].booking_percentage
-                                                }}%)</span
-                                            >
-                                        </td>
+                                        <template v-for="(m) in resultData.months">
+                                            <td class="cursor-pointer" @click="showReservationReportModal(u,[],m)">
+                                                <a class="cursor-pointer font-weight-bold">
+                                                    {{
+                                                        resultData.reserveNdevi[
+                                                            u
+                                                        ] !== null &&
+                                                        typeof resultData
+                                                            .reserveNdevi[u][m] !==
+                                                            "undefined"
+                                                            ? resultData
+                                                                  .reserveNdevi[u][
+                                                                  m
+                                                              ].r_qty
+                                                            : 0
+                                                    }}
+                                                </a>
+                                            </td>
+                                            <td class="cursor-pointer" @click=" showOrderDetailsReportData(u,unitData,m)">
+                                                {{
+                                                    resultData.byrmnthtot[u][m]
+                                                        .o_qty
+                                                }}
+                                                
+                                            </td>
+                                            <td class="cursor-pointer tr-right-border">
+                                                <p v-if="
+                                                        parseInt(
+                                                            resultData.reserveNdevi[
+                                                                u
+                                                            ] != null &&
+                                                                typeof resultData
+                                                                    .reserveNdevi[
+                                                                    u
+                                                                ][m] !== 'undefined'
+                                                                ? resultData
+                                                                      .reserveNdevi[
+                                                                      u
+                                                                  ][m].d_qty
+                                                                : 0
+                                                        ) < 0 " :class="!attributes.reqMonth.includes(m)?'text-red':''">
+                                                    ({{
+                                                        Math.abs(
+                                                            resultData.reserveNdevi[
+                                                                u
+                                                            ] != null &&
+                                                                typeof resultData
+                                                                    .reserveNdevi[
+                                                                    u
+                                                                ][m] !== "undefined"
+                                                                ? resultData
+                                                                      .reserveNdevi[
+                                                                      u
+                                                                  ][m].d_qty
+                                                                : 0
+                                                        )
+                                                    }})
+                                                </p>
+                                                <p v-else>
+                                                    {{
+                                                        resultData.reserveNdevi[
+                                                            u
+                                                        ] != null &&
+                                                        typeof resultData
+                                                            .reserveNdevi[u][m] !==
+                                                            "undefined"
+                                                            ? resultData
+                                                                  .reserveNdevi[u][
+                                                                  m
+                                                              ].d_qty
+                                                            : 0
+                                                    }}
+                                                </p>
+                                            </td>
+                                        </template>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
                                             <span
@@ -508,8 +506,7 @@
                                                     )
                                                 "
                                             ></span>
-                                            <span
-                                                v-if="
+                                            <!-- <span v-if="
                                                     resultData.reserveNdeviSum[
                                                         u
                                                     ]
@@ -528,173 +525,53 @@
                                                         ? 'font-weight-bold text-danger'
                                                         : 'text-black'
                                                 "
-                                                style="font-size: 8px"
-                                            >
+                                                style="font-size: 8px">
                                                 ({{
                                                     resultData.reserveNdeviSum[
                                                         u
                                                     ].booking_percentage
-                                                }}%)</span
-                                            >
+                                                }}%)</span> -->
                                         </td>
                                     </tr>
                                     <tr class="table-primary text-center">
-                                        <td class="text-left uppercase">
-                                            Reservation
-                                        </td>
+                                        <td class="text-left">SAH</td>
                                         <td class="empty-cell"></td>
-                                        <td
-                                            colspan="3"
-                                            class="cursor-pointer"
+                                        <td colspan="3" class="cursor-pointer tr-right-border"
                                             v-for="(
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey"
                                             @click="
-                                                showReservationReportModal(
+                                                showOrderDetailsReportData(
                                                     u,
-                                                    [],
+                                                    unitData,
                                                     m
                                                 )
-                                            "
-                                        >
-                                            <a
-                                                class="cursor-pointer font-weight-bold"
-                                            >
-                                                {{
-                                                    resultData.reserveNdevi[
-                                                        u
-                                                    ] !== null &&
-                                                    typeof resultData
-                                                        .reserveNdevi[u][m] !==
-                                                        "undefined"
-                                                        ? resultData
-                                                              .reserveNdevi[u][
-                                                              m
-                                                          ].r_qty
-                                                        : 0
-                                                }}
-                                            </a>
-                                        </td>
-                                        <td class="empty-cell"></td>
-                                        <!-- <td class="cursor-pointer" v-html="totalReserve(resultData.reserveNdevi[u])"></td> -->
-                                        <td class="cursor-pointer">
+                                            ">
                                             {{
-                                                resultData.reserveNdeviSum[u]
-                                                    ? resultData
-                                                          .reserveNdeviSum[u]
-                                                          .r_sum_qty
-                                                    : 0
+                                                resultData.byrmnthtot[u][m]
+                                                    .o_sah
                                             }}
-                                        </td>
-                                    </tr>
-                                    <tr class="table-warning text-center">
-                                        <td class="text-left uppercase">
-                                            Deviation
-                                        </td>
-                                        <td class="empty-cell"></td>
-                                        <td
-                                            colspan="3"
-                                            class="cursor-pointer"
-                                            v-for="(
-                                                m, mkey
-                                            ) in resultData.months"
-                                            :key="mkey"
-                                        >
-                                            <p
-                                                v-if="
-                                                    parseInt(
-                                                        resultData.reserveNdevi[
-                                                            u
-                                                        ] != null &&
-                                                            typeof resultData
-                                                                .reserveNdevi[
-                                                                u
-                                                            ][m] !== 'undefined'
-                                                            ? resultData
-                                                                  .reserveNdevi[
-                                                                  u
-                                                              ][m].d_qty
-                                                            : 0
-                                                    ) < 0
-                                                "
-                                                class="red-bold"
-                                            >
-                                                {{
-                                                    Math.abs(
-                                                        resultData.reserveNdevi[
-                                                            u
-                                                        ] != null &&
-                                                            typeof resultData
-                                                                .reserveNdevi[
-                                                                u
-                                                            ][m] !== "undefined"
-                                                            ? resultData
-                                                                  .reserveNdevi[
-                                                                  u
-                                                              ][m].d_qty
-                                                            : 0
-                                                    )
-                                                }}
-                                            </p>
-                                            <p v-else>
-                                                {{
-                                                    resultData.reserveNdevi[
-                                                        u
-                                                    ] != null &&
-                                                    typeof resultData
-                                                        .reserveNdevi[u][m] !==
-                                                        "undefined"
-                                                        ? resultData
-                                                              .reserveNdevi[u][
-                                                              m
-                                                          ].d_qty
-                                                        : 0
-                                                }}
-                                            </p>
+                                            
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
-                                            <p
-                                                v-if="
-                                                    parseInt(
-                                                        resultData
-                                                            .reserveNdeviSum[u]
-                                                            ? resultData
-                                                                  .reserveNdeviSum[
-                                                                  u
-                                                              ].d_sum_qty
-                                                            : 0
-                                                    ) < 0
-                                                "
-                                                class="red-bold"
-                                            >
-                                                {{
-                                                    Math.abs(
-                                                        resultData
-                                                            .reserveNdeviSum[u]
-                                                            ? resultData
-                                                                  .reserveNdeviSum[
-                                                                  u
-                                                              ].d_sum_qty
-                                                            : 0
+                                            <span
+                                                v-html="
+                                                    sahTotal(
+                                                        resultData.byrTotal[u]
                                                     )
-                                                }}
-                                            </p>
-                                            <p v-else>
-                                                {{
-                                                    resultData.reserveNdeviSum[
-                                                        u
-                                                    ]
-                                                        ? resultData
-                                                              .reserveNdeviSum[
-                                                              u
-                                                          ].d_sum_qty
-                                                        : 0
-                                                }}
-                                            </p>
+                                                "
+                                                @click="
+                                                    showOrderDetailsReportData(
+                                                        u,
+                                                        unitData
+                                                    )
+                                                "
+                                            ></span>
                                         </td>
                                     </tr>
+
                                     <tr class="table-secondary text-center">
                                         <td class="text-left uppercase">
                                             CAPACITY
@@ -702,12 +579,11 @@
                                         <td class="empty-cell"></td>
                                         <td
                                             colspan="3"
-                                            class="cursor-pointer"
+                                            class="cursor-pointer tr-right-border"
                                             v-for="(
                                                 m, mkey
                                             ) in resultData.months"
-                                            :key="mkey"
-                                        >
+                                            :key="mkey">
                                             {{
                                                 resultData.reserveNdevi[u] !=
                                                     null &&
@@ -731,7 +607,66 @@
                                             }}
                                         </td>
                                     </tr>
-
+                                    <tr class="table-warning text-center">
+                                        <td class="text-left">Capacity(%)</td>
+                                        <td class="empty-cell"></td>
+                                        <td colspan="3"
+                                            class="cursor-pointer tr-right-border" v-for="(m, mkey) in resultData.months" :key="mkey">
+                                            
+                                            <span v-if="
+                                                    resultData.reserveNdevi[
+                                                        u
+                                                    ] !== null &&
+                                                    typeof resultData
+                                                        .reserveNdevi[u][m] !==
+                                                        'undefined'
+                                                "
+                                                :title="
+                                                    resultData.reserveNdevi[u][
+                                                        m
+                                                    ].over_booked === true
+                                                        ? 'Over Booked'
+                                                        : ''
+                                                "
+                                                :class="
+                                                    resultData.reserveNdevi[u][
+                                                        m
+                                                    ].over_booked === true
+                                                        ? 'font-weight-bold text-danger'
+                                                        : 'text-black'
+                                                ">
+                                                {{
+                                                    resultData.reserveNdevi[u][
+                                                        m
+                                                    ].booking_percentage
+                                                }}%</span
+                                            >
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td class="cursor-pointer">
+                                            
+                                            <span v-if="resultData.reserveNdeviSum[
+                                                        u
+                                                    ]
+                                                " :title="
+                                                    resultData.reserveNdeviSum[
+                                                        u
+                                                    ].over_booked === true
+                                                        ? 'Over Booked'
+                                                        : ''
+                                                " :class="
+                                                    resultData.reserveNdeviSum[
+                                                        u
+                                                    ].over_booked === true
+                                                        ? 'font-weight-bold text-danger'
+                                                        : 'text-black'">
+                                                {{
+                                                    resultData.reserveNdeviSum[
+                                                        u
+                                                    ].booking_percentage
+                                                }}%</span>
+                                        </td>
+                                    </tr>
                                     <tr>
                                         <td colspan="22" class="empty-cell">
                                             <br />
@@ -3372,6 +3307,15 @@ export default {
 
             return combainTotal;
         },
+        sahTotal(item) {
+            var sahTotal = 0;
+
+            Object.values(item).forEach((val) => {
+                sahTotal += parseInt(val.sahTotal);
+            });
+
+            return sahTotal;
+        },
         totalReserve(item) {
             var total = 0;
             $.map(item, function (value) {
@@ -3729,7 +3673,6 @@ export default {
 
             var link = window.URL.createObjectURL(blob);
             window.location = link;
-            // window.saveAs(blob, fileName);
         },
 
         showTrafficLightReport(item) {
@@ -3859,6 +3802,7 @@ export default {
 .empty-cell {
     border: none;
     background: white;
+    padding: 5px;
 }
 .total {
     background: yellow;
@@ -3967,5 +3911,8 @@ export default {
 .red-bold {
     color: red;
     font-weight: bold;
+}
+.tr-right-border{
+    border-right:2px solid #29b0ce5e;
 }
 </style>

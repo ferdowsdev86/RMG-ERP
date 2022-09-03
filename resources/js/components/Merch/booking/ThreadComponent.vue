@@ -59,8 +59,8 @@
                             <template v-for="(s, sIndx) in d.shades">
                                 <tr v-for="(m, mIndx) in texCountArray" :key="dIndx+'_'+sIndx+'_'+mIndx">
                                     <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2"><span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{ d.remarks }} | {{ d.additional_color }}</span> <span v-else>{{ d.color_name }}</span></td>
-                                    <td v-if="sIndx == 0 && mIndx == 0 && fields.po_status === 'yes'" :rowspan="d.shades.length * 2" class="text-center">{{ d.qty }}</td>
-                                    <td v-if="sIndx == 0 && mIndx == 0 && fields.po_status === 'no'" :rowspan="d.shades.length * 2" class="text-center" :class="d.qty ? 'table-warning' : 'table-danger'">
+                                    <td v-if="sIndx == 0 && mIndx == 0 && orderDeta.po_status === 'yes'" :rowspan="d.shades.length * 2" class="text-center">{{ d.qty }}</td>
+                                    <td v-if="sIndx == 0 && mIndx == 0 && orderDeta.po_status === 'no'" :rowspan="d.shades.length * 2" class="text-center" :class="d.qty ? 'table-warning' : 'table-danger'">
                                         <input type="text" v-model="d.qty" class="form-control text-center bg-white" :id="`garment_qty_${dIndx}`" style="width:100px;" @input="threadGarmentQty(d,orderDeta)">
                                     </td>
                                     <td :class="s.shade_id ? 'table-warning' : 'table-danger'" v-if="mIndx == 0" :rowspan="texCountArray.length" style="position:relative;padding-left:25px;width:200px;">
@@ -93,19 +93,17 @@
                                                             </div>
                                                             <div class="col-md-12 px-0">
                                                                 <table class="table table-bordered">
-                                                                    <thead class="bg-primary">
-                                                                        <tr>
-                                                                            <th class="text-center" style="width:200px;">Brand</th>
-                                                                            <th class="text-center">Length</th>
-                                                                            <!-- <th class="text-center" style="width:150px;">Unit Consumption</th> -->
-                                                                            <th class="text-center" style="width:170px;">Booking Consumption</th>
-                                                                            <th class="text-center">Unit Price</th>
-                                                                            <th class="text-center">Booking Price</th>
-                                                                            <th class="text-center" style="width:115px;">Cone Quantity</th>
-                                                                            <th class="text-center" style="width:100px;">Total Value</th>
-                                                                        </tr>
-                                                                    </thead>
                                                                     <tbody>
+                                                                        <tr class="bg-primary">
+                                                                            <td class="text-center" style="width:200px;">Brand</td>
+                                                                            <td class="text-center">Length</td>
+                                                                            <!-- <th class="text-center" style="width:150px;">Unit Consumption</th> -->
+                                                                            <td class="text-center" style="width:170px;">Consumption (Meter)</td>
+                                                                            <td class="text-center">Unit Price</td>
+                                                                            <td class="text-center">Booking Price</td>
+                                                                            <td class="text-center" style="width:115px;">Cone Quantity</td>
+                                                                            <td class="text-center" style="width:100px;">Total Value</td>
+                                                                        </tr>
                                                                         <tr>
                                                                             <td class="text-center" :class="t.brand ? 'table-warning' : 'table-danger'">
                                                                                 <v-select v-model="t.brand" :options="threadBrands" placeholder="Choose Brand..." id="item-thread-brand" class="bg-white">
@@ -153,10 +151,11 @@
                         <td class="text-center">
                             <a class="font-weight-bold" :class="parseFloat(garments_qty) > parseFloat(singleBom.garments_qty) ? 'text-danger' : 'text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking Garments Quantity" > {{ parseFloat(garments_qty).toFixed(4) }}</a>
                         </td>
+                        <td></td>
                         <td class="text-center" :colspan="orderDeta.orderPo[0].texCount.length">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Cone Quantity" > {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
                         </td>
-                        <td></td>
+                        
                         <td class="text-right">
                             <a class="font-weight-bold" :class="parseFloat(orderDeta.orderBom.total_price) < parseFloat(orderDeta.orderBom.total_booking_price) ? 'text-danger' : ' text-dark'" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Price" > {{ parseFloat(orderDeta.orderBom.total_booking_price).toFixed(4) }}</a>
                         </td>

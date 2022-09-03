@@ -5,7 +5,7 @@
                 <tr>
                     <td><b>To:</b></td>
                     <td>{{ $bookingMaster[0]->sup_name??'' }}</td>
-                    <td><b>Greaige Booking Date:</b></td>
+                    <td><b>Greige Booking Date:</b></td>
                     <td>{{ $greige_date }}</td>
                 </tr>
                 <tr>

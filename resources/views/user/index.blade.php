@@ -61,7 +61,7 @@
                </div>
             </div>
          </div>
-         <div class="col-sm-12">
+         <div class="col-sm-12 mbm-erp">
             <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                <div class="panel-heading d-flex justify-content-between">
                      <h6 >My Logs</h6>
@@ -89,7 +89,7 @@
             </div>
          </div>
          @if($user->hasRole('Super Admin') || $user->can(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
-         <div class="col-sm-12">
+         <div class="col-sm-12 mbm-erp">
             <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                <div class="panel-heading d-flex justify-content-between">
                      <h6 >My Leave - {{ date('Y') }}</h6>

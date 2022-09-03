@@ -873,7 +873,7 @@ class OrderBookingController extends Controller
     public function greigeStore(Request $request)
     {
         $input = $request->all();
-        // dd($request->all());
+
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -901,6 +901,7 @@ class OrderBookingController extends Controller
                 'total_booking_qty' => $total_booking_qty,
                 'created_by' => auth()->user()->id,
             ]);
+
             foreach ($request->data as $bookingdetail) {
                 if($bookingdetail['booking_qty'] > 0){
                     $id = DB::table('mr_booking')

@@ -1,5 +1,5 @@
 <template>
-    <div class="col-md-12">
+    <div class="col-md-12" v-if="singleBom.orderDetails[0].orderPo.length">
         <div class="row mb-3">
             <div class='col-xs-12 col-sm-2'>
                 <div class="form-group has-float-label has-required">
@@ -107,7 +107,7 @@
                                 <tr v-for="(m, mIndx) in texCountArray" :key="dIndx+'_'+sIndx+'_'+mIndx">
                                     <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2"><span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{ d.remarks }} | {{ d.additional_color }}</span> <span v-else>{{ d.color_name }}</span></td>
                                     <td v-if="sIndx == 0 && mIndx == 0" :rowspan="d.shades.length * 2" class="text-center">{{ d.qty }}</td>
-                                    <td class="table-warning" v-if="mIndx == 0" :rowspan="texCountArray.length" style="position:relative;padding-left:25px;width:200px;">
+                                    <td :class="s.shade_id ? 'table-warning' : 'table-danger'" v-if="mIndx == 0" :rowspan="texCountArray.length" style="position:relative;padding-left:25px;width:200px;">
                                         <a v-if="parseInt(sIndx) === 0" data-toggle="tooltip" data-placement="top" title="" data-original-title="Add More Shade" @click="addMoreShade(d)">
                                             <i class="fa fa-plus-circle text-success add-more-icon"></i>
                                         </a>
@@ -142,7 +142,7 @@
                                                                             <th class="text-center" style="width:200px;">Brand</th>
                                                                             <th class="text-center">Length</th>
                                                                             <!-- <th class="text-center" style="width:150px;">Unit Consumption</th> -->
-                                                                            <th class="text-center" style="width:170px;">Booking Consumption</th>
+                                                                            <th class="text-center" style="width:170px;">Consumption (Meter)</th>
                                                                             <th class="text-center">Unit Price</th>
                                                                             <th class="text-center">Booking Price</th>
                                                                             <th class="text-center" style="width:115px;">Cone Quantity</th>
@@ -151,14 +151,14 @@
                                                                     </thead>
                                                                     <tbody>
                                                                         <tr>
-                                                                            <td class="text-center table-warning">
+                                                                            <td class="text-center"  :class="t.brand ? 'table-warning' : 'table-danger'">
                                                                                 <v-select v-model="t.brand" :options="threadBrands" placeholder="Choose Brand..." id="item-thread-brand" style="background:white;">
                             
                                                                                 </v-select> 
                                                                             </td>
                                                                             <td class="text-center">{{ t.length }}</td>
                                                                             <!-- <td class="text-center">{{ parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty) }}</td> -->
-                                                                            <td class="text-center table-warning">
+                                                                            <td class="text-center" :class="t.unit_consumption ? 'table-warning' : 'table-danger'">
                                                                                 <input type="text" :id="`unit_consumption-${sIndx+tIndx}`" v-model="t.unit_consumption" @input="unitConsumption(t,d.qty)" class="form-control text-right bg-white">
                                                                             </td>
                                                                             <td class="text-right">{{ t.price }}</td>
@@ -192,7 +192,12 @@
                             </template> 
                     </template>
                     <tr class="text-center active">
-                        <td colspan="3"><b>Total</b></td>
+                        <td><b>Total</b></td>
+
+                        <td class="text-center">
+                            <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Garments Quantity" > {{ parseFloat(singleBom.garments_qty).toFixed(4) }}</a>
+                        </td>
+                        <td></td>
                         <td class="text-center" :colspan="orderDeta.orderPo[0].texCount.length">
                             <a class="font-weight-bold text-dark" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Cone Quantity" > {{ parseInt(orderDeta.orderBom.total_booking_qty) }}</a>
                         </td>
@@ -228,6 +233,9 @@
             </div>
         </div>
     </div>
+    <div v-else>
+        <div class="col-md-12 text-center"><p class="text-danger font-weight-bold">No PO Data Found</p></div>
+    </div>
 </template>
 
 <script>
@@ -249,9 +257,7 @@ export default {
         // this.singleBom.shipment_date = this.fields.shipment_date;
         // this.singleBom.description = this.fields.description;
     },
-    mounted(){
-        console.log(this.singleBom.orderDetails[0].orderPo[0].totalTexCount);
-    },
+
     methods: {
         fileChange(e){
             this.attachments = e.target.files[0];
@@ -549,7 +555,7 @@ export default {
 }
 
 .toolTip .tex-modal{
-  top: 60px;
+  top: 100px;
   width: 900px;
     margin: 0 auto;
   background: white;

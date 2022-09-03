@@ -33,7 +33,7 @@
                     </div>
                 </div>
             </div>
-        <div class='row' style="height:45vh;overflow:scroll;">
+        <div class='row' style="height:55vh;overflow:scroll;">
             <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
                 <thead>
                     <tr class="text-center active">
@@ -167,13 +167,13 @@
         <div class='row pt-5'>
             <div class='col-xs-12 col-sm-4 pr0'>
                 <div class="form-group has-float-label mb-0">
-                    <textarea v-model="singleBom.remarks" id="remarks" class="form-control" rows="2"></textarea>
+                    <textarea v-model="singleBom.remarks" id="remarks" class="form-control" rows="1"></textarea>
                     <label for="remarks">Remarks</label>
                 </div>
             </div> 
             <div class='col-xs-12 col-sm-4 pr0'>
                 <div class="form-group has-float-label mb-0">
-                    <textarea v-model="singleBom.description" id="description" class="form-control" rows="2"></textarea>
+                    <textarea v-model="singleBom.description" id="description" class="form-control" rows="1"></textarea>
                     <label for="description">Description</label>
                 </div>
             </div> 

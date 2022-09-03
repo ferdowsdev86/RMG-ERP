@@ -22,9 +22,8 @@
    {{-- store css --}}
    <link rel="stylesheet" href="{{ asset('assets/css/store-custom.css') }}" media='screen,print'>
    <!-- Responsive CSS -->
-   <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.2') }}" media='screen,print'>
+   <link rel="stylesheet" href="{{ asset('assets/css/responsive.css?v=2.5') }}" media='screen,print'>
    <link rel="stylesheet" href="{{asset('assets/css/bootstrap-datepicker-1-9-0.min.css')}}" media="screen, print">
-
 
    <style>
       /* .content-page{
@@ -112,7 +111,13 @@
                            data-placement="right" title="" data-original-title="Window FullScreen"><i
                               class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>
                      </div>
-                     <div class="collapse navbar-collapse notification" id="navbarSupportedContent">
+                     <div class="collapse navbar-collapse web-view" id="navbarSupportedContent">
+                        @if(auth()->user()->employee)
+                        @include('store.notification-icon')
+                        @endif
+                     </div>
+
+                     <div class="mobile-view notification-bell" id="navbarSupportedContent" style="display:none ;">
                         @if(auth()->user()->employee)
                         @include('store.notification-icon')
                         @endif

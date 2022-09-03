@@ -112,7 +112,7 @@
                                                     <h5 class="floating-title">ELC Information</h5>
                                                     <div class="row py-3">
                                                         <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-if="modalType === 'Add'">
-                                                            <div class="form-group has-required has-float-label">
+                                                            <div class="form-group has-float-label">
                                                                 <v-select v-model="po_id" :filterable="false" @input="getPOData" :options="pos" label="po_no"
                                                                  :reduce="po=>po.po_id" @search="onPOSearch" id="po_no" placeholder="Search PO No. ...">
                                                                 <template slot="no-options">

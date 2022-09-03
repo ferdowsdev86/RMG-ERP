@@ -301,7 +301,7 @@ class PIController extends Controller
                 $item_description = $bookingdetails['item_description'];
                 $bookData = collect($bookData)->all();
                
-                foreach($bookData['orderDetails'] as $bookItemdetails){
+                foreach($bookingdetails['orderDetails'] as $bookItemdetails){
                     $bookItemdetails = collect($bookItemdetails)->all();
                     $bookingdetail = collect($bookItemdetails['orderBom'])->all();
                     
@@ -517,7 +517,7 @@ class PIController extends Controller
     {
         $data['type'] = 'success';
         try {
-            $getItems = $this->bookingPiService->filteredOrderList($request);
+            $getItems = $this->bookingPiService->filteredOrderItemsList($request);
             $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
             $data['getItems'] = collect($getItems)->sortBy('mr_material_category_mcat_id');
             return response()->json($data);
@@ -665,7 +665,7 @@ class PIController extends Controller
                 $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
 
                 $bd_data->orderBom = $bd;
-                if($bd->booking_type == 'po_costing' && $bd->depends_on != '0' && $bd->depends_on != ''){
+                if($bd->depends_on != '0' && $bd->depends_on != ''){
                     
                     $orderPo = $purchaseOrder[$bd->order_id]??[];
                     $orderPo = collect($orderPo)->map(function($op)use($getColor){
@@ -769,11 +769,26 @@ class PIController extends Controller
                             }
                             return $cs;
                         })->sortBy('size_name')->values();
-                    $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');   
-                    $bd_data->total_book_consum =  number_format((float)(collect($bd_data->orderPo)->sum('booking_consumption')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
-                    $bd_data->total_book_unit_price =  number_format((float)(collect($bd_data->orderPo)->sum('booking_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
-                    $bd_data->total_book_price =  number_format((float)(collect($bd_data->orderPo)->sum('total_booking_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
-                    $bd_data->total_price_varia =  number_format((float)(collect($bd_data->orderPo)->sum('variation_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
+                    // $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');   
+                    // $bd_data->total_book_consum =  number_format((float)(collect($bd_data->orderPo)->sum('booking_consumption')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
+                    // $bd_data->total_book_unit_price =  number_format((float)(collect($bd_data->orderPo)->sum('booking_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
+                    // $bd_data->total_book_price =  number_format((float)(collect($bd_data->orderPo)->sum('total_booking_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
+                    // $bd_data->total_price_varia =  number_format((float)(collect($bd_data->orderPo)->sum('variation_unit_price')/collect($bd_data->orderPo)->count())??0, 4, '.', '');   
+                    // $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');   
+                    // $bd_data->total_book_max_req_qty =  $bd_data->total_book_req_qty;   
+                    // $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');   
+                    // $bd_data->total_req_value =  number_format((float)collect($bd_data->orderPo)->sum('req_value'), 4, '.', '');   
+                    // $bd_data->total_book_value =  number_format((float)collect($bd_data->orderPo)->sum('booking_value'), 4, '.', ''); 
+
+                    $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
+                    $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
+                    $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                    $totalBookingUnitP = collect($bd_data->orderPo)->sum('booking_unit_price')??0;
+                    $bd_data->total_book_unit_price =  $totalBookingUnitP > 0?number_format((float)($totalBookingUnitP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                    $totalBookingTotalP = collect($bd_data->orderPo)->sum('total_booking_price')??0; 
+                    $bd_data->total_book_price =  $totalBookingTotalP > 0?number_format((float)($totalBookingTotalP/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
+                    $totalVariPrice = collect($bd_data->orderPo)->sum('variation_unit_price')??0;
+                    $bd_data->total_price_varia =  $totalVariPrice > 0?number_format((float)($totalVariPrice/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;   
                     $bd_data->total_book_req_qty =  collect($bd_data->orderPo)->sum('booking_qty');   
                     $bd_data->total_book_max_req_qty =  $bd_data->total_book_req_qty;   
                     $bd_data->total_req_qty =  collect($bd_data->orderPo)->sum('req_qty');   
@@ -917,7 +932,7 @@ class PIController extends Controller
                 $item_description = $bookingdetails['item_description'];
                 $bookData = collect($bookData)->all();
            
-                foreach($bookData['orderDetails'] as $bookItemdetails){
+                foreach($bookingdetails['orderDetails'] as $bookItemdetails){
                     $bookItemdetails = collect($bookItemdetails)->all();
                     $bookingdetail = collect($bookItemdetails['orderBom'])->all();
 

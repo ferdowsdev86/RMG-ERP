@@ -60394,6 +60394,11 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ThreadComponent",
   props: ['singleBom', 'shades', 'threadBrands', 'fields', 'ship_mode', 'currencies'],
@@ -303398,7 +303403,9 @@ var render = function () {
                             ? _c(
                                 "td",
                                 {
-                                  staticClass: "table-warning",
+                                  class: s.shade_id
+                                    ? "table-warning"
+                                    : "table-danger",
                                   staticStyle: {
                                     position: "relative",
                                     "padding-left": "25px",
@@ -303627,7 +303634,10 @@ var render = function () {
                                                                 "td",
                                                                 {
                                                                   staticClass:
-                                                                    "text-center table-warning",
+                                                                    "text-center",
+                                                                  class: t.brand
+                                                                    ? "table-warning"
+                                                                    : "table-danger",
                                                                 },
                                                                 [
                                                                   _c(
@@ -303686,7 +303696,11 @@ var render = function () {
                                                                 "td",
                                                                 {
                                                                   staticClass:
-                                                                    "text-center table-warning",
+                                                                    "text-center",
+                                                                  class:
+                                                                    t.unit_consumption
+                                                                      ? "table-warning"
+                                                                      : "table-danger",
                                                                 },
                                                                 [
                                                                   _c("input", {
@@ -303941,6 +303955,31 @@ var render = function () {
               _c("tr", { staticClass: "text-center active" }, [
                 _vm._m(1, true),
                 _vm._v(" "),
+                _c("td", { staticClass: "text-center" }, [
+                  _c(
+                    "a",
+                    {
+                      staticClass: "font-weight-bold text-dark",
+                      attrs: {
+                        "data-toggle": "tooltip",
+                        "data-placement": "top",
+                        title: "",
+                        "data-original-title": "Total Garments Quantity",
+                      },
+                    },
+                    [
+                      _vm._v(
+                        " " +
+                          _vm._s(
+                            parseFloat(_vm.singleBom.garments_qty).toFixed(4)
+                          )
+                      ),
+                    ]
+                  ),
+                ]),
+                _vm._v(" "),
+                _c("td"),
+                _vm._v(" "),
                 _c(
                   "td",
                   {
@@ -304133,7 +304172,7 @@ var staticRenderFns = [
         _c(
           "th",
           { staticClass: "text-center", staticStyle: { width: "170px" } },
-          [_vm._v("Booking Consumption")]
+          [_vm._v("Consumption (Meter)")]
         ),
         _vm._v(" "),
         _c("th", { staticClass: "text-center" }, [_vm._v("Unit Price")]),
@@ -304158,7 +304197,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { attrs: { colspan: "3" } }, [_c("b", [_vm._v("Total")])])
+    return _c("td", [_c("b", [_vm._v("Total")])])
   },
 ]
 render._withStripped = true

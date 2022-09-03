@@ -389,8 +389,8 @@
                                                 }}</a>
                                             </td>
                                             <td class="cursor-pointer td-fields-text tr-right-border">
-                                                <p v-if="bm.d_qty < 0 && !attributes.reqMonth.includes(bm.month)" class="min-width-td text-red">
-                                                    {{ Math.abs(bm.d_qty) }}
+                                                <p v-if="bm.d_qty < 0" class="min-width-td" :class="!attributes.reqMonth.includes(bm.month)?'text-red':''">
+                                                    ({{ Math.abs(bm.d_qty) }})
                                                 </p>
                                                 <p class="min-width-td" v-else>
                                                     {{ bm.d_qty }}
@@ -456,8 +456,8 @@
                                                                       u
                                                                   ][m].d_qty
                                                                 : 0
-                                                        ) < 0  && !attributes.reqMonth.includes(m)" class="text-red">
-                                                    {{
+                                                        ) < 0 " :class="!attributes.reqMonth.includes(m)?'text-red':''">
+                                                    ({{
                                                         Math.abs(
                                                             resultData.reserveNdevi[
                                                                 u
@@ -472,7 +472,7 @@
                                                                   ][m].d_qty
                                                                 : 0
                                                         )
-                                                    }}
+                                                    }})
                                                 </p>
                                                 <p v-else>
                                                     {{

@@ -376386,7 +376386,7 @@ var render = function () {
                                       _c(
                                         "th",
                                         {
-                                          staticStyle: { width: "10%" },
+                                          staticStyle: { width: "5%" },
                                           attrs: { scope: "col" },
                                         },
                                         [_vm._v("SL")]
@@ -376422,7 +376422,7 @@ var render = function () {
                                       _c(
                                         "th",
                                         {
-                                          staticStyle: { width: "60%" },
+                                          staticStyle: { width: "65%" },
                                           attrs: { scope: "col" },
                                         },
                                         [_vm._v("Actions")]
@@ -378382,7 +378382,7 @@ var render = function () {
                       _vm._v(" "),
                       _c(
                         "tbody",
-                        { staticClass: "text-95 text-secondary-d3" },
+                        { staticClass: "text-50 text-secondary-d3" },
                         [
                           _c("tr"),
                           _vm._v(" "),
@@ -378728,19 +378728,19 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("thead", { staticClass: "table-head" }, [
       _c("tr", [
-        _c("th", { staticClass: "text-110 text-center" }, [
+        _c("th", { staticClass: "text-50 text-center" }, [
           _vm._v(
             "\n                                                Item\n                                            "
           ),
         ]),
         _vm._v(" "),
-        _c("th", { staticClass: "text-110 text-center" }, [
+        _c("th", { staticClass: "text-50 text-center" }, [
           _vm._v(
             "\n                                                Machine\n                                            "
           ),
         ]),
         _vm._v(" "),
-        _c("th", { staticClass: "text-110 text-center" }, [
+        _c("th", { staticClass: "text-50 text-center" }, [
           _vm._v(
             "\n                                                Machine No\n                                            "
           ),
@@ -378749,7 +378749,7 @@ var staticRenderFns = [
         _c(
           "th",
           {
-            staticClass: "text-110 text-center",
+            staticClass: "text-50 text-center",
             staticStyle: { width: "30px" },
           },
           [

@@ -1833,6 +1833,7 @@ class StyleController extends Controller
                             'stl_id' => $request->style_id,
                             'clr_id' => $value,
                             'updated_by'=>auth()->user()->id,
+                            'created_by'=>auth()->user()->id,
                             'updated_at'=>date('Y-m-d H:i:s'),
                         ]);
                     }

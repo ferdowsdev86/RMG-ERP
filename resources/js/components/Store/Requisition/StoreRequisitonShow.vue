@@ -99,12 +99,6 @@
                                                 >
                                                     Machine
                                                 </th>
-                                                 <th
-                                                    class="text-50 text-center"
-                                                >
-                                                    Machine&nbsp;No
-                                                </th>
-                                              
                                                 <th
                                                     class="text-50 text-center"
                                                     style="width: 30px"
@@ -137,9 +131,7 @@
                                                 <td>
                                                     {{ data.machine_name }}
                                                 </td>
-                                                <td>
-                                                    {{ data.machine_no }}
-                                                </td>
+                                               
                                            
                                                 <td>
                                                     {{ data.qty }}

@@ -1587,7 +1587,7 @@ class ReportBuilderController extends Controller
             });
         
         $factory_capacity = collect(DB::table('factory_capacity as a')
-                ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"), DB::raw("CONCAT_WS('-', year, month) AS month_year"))
+                ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity", 'capacity_sah'), DB::raw("CONCAT_WS('-', year, month) AS month_year"))
                 ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
                 ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [$fromMonYear, $toMonYear])
                 ->get());
@@ -1597,7 +1597,7 @@ class ReportBuilderController extends Controller
                 return $q;
             });
             return collect($d)->groupBy('month_year', true)->map(function($m){
-                return $m->sum('quantity')??0;
+                return $m->sum('capacity_sah')??0;
             });
         });
        

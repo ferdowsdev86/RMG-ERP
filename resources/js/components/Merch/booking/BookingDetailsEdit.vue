@@ -307,7 +307,7 @@
                             <div class='row'>
                                 <div class='col-xs-12 col-sm-6'>
                                     <div class="form-group has-float-label mb-0">
-                                        <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
+                                        <textarea v-model="booking_master.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                         <label for="remarks">Remarks</label>
                                     </div>
                                 </div> 
@@ -317,28 +317,17 @@
                                         <label for="description">Description</label>
                                     </div>
                                 </div>  -->
-                                <div class='col-sm-2 pr-0'>
-                                    <div class="form-group has-float-label mb-0">
-                                        <v-select v-model="booking_supplier_id" :options="suppliers" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="booking-supplier">
-                                            <template slot="option.sup_id" slot-scope="option">
-                                              <div style="display: flex; align-items: baseline">
-                                                <p>{{ option.sup_name }}</p>
-                                              </div>
-                                            </template>
-                                        </v-select>
-                                        <label for="booking-supplier">Booking Supplier </label>
-                                    </div>
-                                </div>
+
                                 <div class='col-xs-12 col-sm-2'>
                                     <div class="form-group has-float-label has-required mb-0">
-                                        <input type="date" class="form-control" id="piDate" placeholder=" Ex-Mil Date" v-model="fields.shipment_date" required>
+                                        <input type="date" class="form-control" id="piDate" placeholder=" Ex-Mil Date" v-model="booking_master.delivery_date" required>
                                         <label for="piDate"> Ex-Mil Date</label>
                                     </div>
                                 </div>
-                                <div class='col-xs-12 col-sm-2 pr0'>
+                                <div class='col-xs-12 col-sm-4 pr0'>
                                     
                                     <div class="submit-invoice invoice-save-btn pull-right">
-                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button> 
+                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button> 
                                     </div>
                                 </div>
                             </div>
@@ -360,10 +349,11 @@
                 garmentFlag: true,
                 comsumptionFlag: true,
                 priceFlag: true,
-                qtyFlag: true
+                qtyFlag: true,
+
             }
         },
-        props:['getdata', 'summary', 'fields', 'suppliers'],
+        props:['getdata', 'summary', 'fields', 'suppliers','booking_master'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             setTimeout(function(){
@@ -372,6 +362,12 @@
                 }, 2000);
             }, 400);
             this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
+            this.fields.shipment_date = this.booking_master.delivery_date;
+            console.log(this.fields.shipment_date);
+            console.log(this.booking_master);
+        },
+        mounted() {
+            
         },
         methods:{
             changeGarmentQty(key, items, req, itemSum){
@@ -551,7 +547,8 @@
                 if(flag === 0){
                     $('.app-loader').show();
                     this.fields.data = this.getdata;
-                    this.fields.booking_supplier_id = this.booking_supplier_id;
+                    this.fields.remarks = this.booking_master.remark;
+                    this.fields.shipment_date = this.booking_master.delivery_date;
                     axios.post(this.url+'/merch/order-common-booking', this.fields)
                     .then(response => {
                         $('.app-loader').hide();

@@ -54608,6 +54608,8 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
 //
 //
 //
@@ -54948,18 +54950,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-/* harmony default export */ __webpack_exports__["default"] = ({
+/* harmony default export */ __webpack_exports__["default"] = (_defineProperty({
   name: "BookingDetailsEdit",
   data: function data() {
     return {
@@ -54971,7 +54962,7 @@ __webpack_require__.r(__webpack_exports__);
       qtyFlag: true
     };
   },
-  props: ['getdata', 'summary', 'fields', 'suppliers'],
+  props: ['getdata', 'summary', 'fields', 'suppliers', 'booking_master'],
   created: function created() {
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
@@ -54982,7 +54973,11 @@ __webpack_require__.r(__webpack_exports__);
       }, 2000);
     }, 400);
     this.summary.total_price = parseFloat(this.summary.unit_consumption * this.summary.precost_unit_price).toFixed(4);
+    this.fields.shipment_date = this.booking_master.delivery_date;
+    console.log(this.fields.shipment_date);
+    console.log(this.booking_master);
   },
+  mounted: function mounted() {},
   methods: {
     changeGarmentQty: function changeGarmentQty(key, items, req, itemSum) {
       var garmentQty = 0;
@@ -55174,7 +55169,8 @@ __webpack_require__.r(__webpack_exports__);
       if (flag === 0) {
         $('.app-loader').show();
         this.fields.data = this.getdata;
-        this.fields.booking_supplier_id = this.booking_supplier_id;
+        this.fields.remarks = this.booking_master.remark;
+        this.fields.shipment_date = this.booking_master.delivery_date;
         axios.post(this.url + '/merch/order-common-booking', this.fields).then(function (response) {
           $('.app-loader').hide(); // console.log(response.data)
 
@@ -55190,15 +55186,14 @@ __webpack_require__.r(__webpack_exports__);
         });
       }
     }
-  },
-  mounted: function mounted() {
-    var self = this; // console.log(this.fields.supplier_id)
-
-    setTimeout(function () {
-      self.booking_supplier_id = self.fields.supplier_id;
-    }, 400);
   }
-});
+}, "mounted", function mounted() {
+  var self = this; // console.log(this.fields.supplier_id)
+
+  setTimeout(function () {
+    self.booking_supplier_id = self.fields.supplier_id;
+  }, 400);
+}));
 
 /***/ }),
 
@@ -56723,10 +56718,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Booking-Create",
   components: {
-    bookingGreige: _BookingGreigeEdit_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
-    ThreadComponent: _ThreadComponentEdit_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
-    bookingDetails: _BookingDetailsEdit_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
-    ZipperComponent: _ZipperComponentEdit_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
+    bookingGreigeEdit: _BookingGreigeEdit_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
+    ThreadComponentEdit: _ThreadComponentEdit_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
+    bookingDetailsEdit: _BookingDetailsEdit_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
+    ZipperComponentEdit: _ZipperComponentEdit_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
   },
   props: ['attributes'],
   data: function data() {
@@ -56739,7 +56734,7 @@ __webpack_require__.r(__webpack_exports__);
         buyer_id: '',
         supplier_id: '',
         booking_supplier_id: '',
-        shipment_date: '',
+        shipment_date: '2022-09-04',
         remarks: '',
         description: '',
         booking_category: 'Assort',
@@ -56773,7 +56768,9 @@ __webpack_require__.r(__webpack_exports__);
     this.singleBom = {};
     this.editIndex = '';
     this.fields.description = this.fields.description = this.attributes.summary.item_description;
+    this.fields.remarks = this.attributes.booking_master.remarks;
     this.fields.shipment_date = this.attributes.booking_master.delivery_date;
+    console.log('Edit = ' + this.fields.shipment_date);
 
     if (this.attributes.booking_master.category === 'Greige') {
       this.bookingGreigeFlag = true;
@@ -56788,8 +56785,7 @@ __webpack_require__.r(__webpack_exports__);
       } else if (this.attributes.summary.item.item_name === 'Zipper') {
         this.editIndex = this.attributes.summary.item_key;
         this.tapes = this.attributes.tapes;
-        this.singleBom = this.attributes.summary.item;
-        this.zipperOnLoadComponentCalcultation();
+        this.singleBom = this.attributes.summary.item; // this.zipperOnLoadComponentCalcultation();
       } else {
         this.dataLoading = true;
       }
@@ -58975,11 +58971,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
-//
-//
 /* harmony default export */ __webpack_exports__["default"] = ({
-  name: "ZipperComponentEdit",
+  name: "ZipperComponent",
   props: ['singleBom', 'tapes', 'fields'],
   data: function data() {
     return {
@@ -58996,7 +58989,7 @@ __webpack_require__.r(__webpack_exports__);
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
     this.singleBom.shipment_date = this.fields.shipment_date;
-    this.singleBom.description = this.fields.description;
+    this.singleBom.description = this.fields.description; // this.zipperOnLoadComponentCalcultation();
   },
   methods: {
     submitForm: function submitForm() {
@@ -292329,20 +292322,20 @@ var render = function () {
                             {
                               name: "model",
                               rawName: "v-model",
-                              value: _vm.fields.remarks,
-                              expression: "fields.remarks",
+                              value: _vm.booking_master.remarks,
+                              expression: "booking_master.remarks",
                             },
                           ],
                           staticClass: "form-control",
                           attrs: { id: "remarks", rows: "2" },
-                          domProps: { value: _vm.fields.remarks },
+                          domProps: { value: _vm.booking_master.remarks },
                           on: {
                             input: function ($event) {
                               if ($event.target.composing) {
                                 return
                               }
                               _vm.$set(
-                                _vm.fields,
+                                _vm.booking_master,
                                 "remarks",
                                 $event.target.value
                               )
@@ -292354,57 +292347,6 @@ var render = function () {
                           _vm._v("Remarks"),
                         ]),
                       ]
-                    ),
-                  ]),
-                  _vm._v(" "),
-                  _c("div", { staticClass: "col-sm-2 pr-0" }, [
-                    _c(
-                      "div",
-                      { staticClass: "form-group has-float-label mb-0" },
-                      [
-                        _c("v-select", {
-                          attrs: {
-                            options: _vm.suppliers,
-                            label: "sup_name",
-                            reduce: function (sup_name) {
-                              return sup_name.sup_id
-                            },
-                            placeholder: "Choose Supplier...",
-                            id: "booking-supplier",
-                          },
-                          scopedSlots: _vm._u([
-                            {
-                              key: "option.sup_id",
-                              fn: function (option) {
-                                return [
-                                  _c(
-                                    "div",
-                                    {
-                                      staticStyle: {
-                                        display: "flex",
-                                        "align-items": "baseline",
-                                      },
-                                    },
-                                    [_c("p", [_vm._v(_vm._s(option.sup_name))])]
-                                  ),
-                                ]
-                              },
-                            },
-                          ]),
-                          model: {
-                            value: _vm.booking_supplier_id,
-                            callback: function ($$v) {
-                              _vm.booking_supplier_id = $$v
-                            },
-                            expression: "booking_supplier_id",
-                          },
-                        }),
-                        _vm._v(" "),
-                        _c("label", { attrs: { for: "booking-supplier" } }, [
-                          _vm._v("Booking Supplier "),
-                        ]),
-                      ],
-                      1
                     ),
                   ]),
                   _vm._v(" "),
@@ -292421,8 +292363,8 @@ var render = function () {
                             {
                               name: "model",
                               rawName: "v-model",
-                              value: _vm.fields.shipment_date,
-                              expression: "fields.shipment_date",
+                              value: _vm.booking_master.delivery_date,
+                              expression: "booking_master.delivery_date",
                             },
                           ],
                           staticClass: "form-control",
@@ -292432,15 +292374,15 @@ var render = function () {
                             placeholder: " Ex-Mil Date",
                             required: "",
                           },
-                          domProps: { value: _vm.fields.shipment_date },
+                          domProps: { value: _vm.booking_master.delivery_date },
                           on: {
                             input: function ($event) {
                               if ($event.target.composing) {
                                 return
                               }
                               _vm.$set(
-                                _vm.fields,
-                                "shipment_date",
+                                _vm.booking_master,
+                                "delivery_date",
                                 $event.target.value
                               )
                             },
@@ -292454,7 +292396,7 @@ var render = function () {
                     ),
                   ]),
                   _vm._v(" "),
-                  _c("div", { staticClass: "col-xs-12 col-sm-2 pr0" }, [
+                  _c("div", { staticClass: "col-xs-12 col-sm-4 pr0" }, [
                     _c(
                       "div",
                       {
@@ -292475,7 +292417,7 @@ var render = function () {
                           },
                           [
                             _c("i", { staticClass: "fa fa-save" }),
-                            _vm._v(" Save"),
+                            _vm._v(" Update"),
                           ]
                         ),
                       ]
@@ -296755,7 +296697,7 @@ var render = function () {
       ? _c(
           "div",
           [
-            _c("bookingGreige", {
+            _c("bookingGreigeEdit", {
               attrs: {
                 getdata: _vm.getdata,
                 summary: _vm.summary,
@@ -296787,7 +296729,7 @@ var render = function () {
                             "div",
                             { staticClass: "panel-body" },
                             [
-                              _c("ThreadComponent", {
+                              _c("ThreadComponentEdit", {
                                 attrs: {
                                   singleBom: _vm.singleBom,
                                   shades: _vm.shades,
@@ -296816,7 +296758,7 @@ var render = function () {
                             "div",
                             { staticClass: "panel-body" },
                             [
-                              _c("ZipperComponent", {
+                              _c("ZipperComponentEdit", {
                                 attrs: {
                                   singleBom: _vm.singleBom,
                                   tapes: _vm.tapes,
@@ -296834,9 +296776,10 @@ var render = function () {
                       "div",
                       [
                         _vm.dataLoading
-                          ? _c("bookingDetails", {
+                          ? _c("bookingDetailsEdit", {
                               attrs: {
                                 getdata: _vm.getdata,
+                                booking_master: _vm.attributes.booking_master,
                                 summary: _vm.summary,
                                 fields: _vm.fields,
                                 suppliers: _vm.attributes.supplier,
@@ -300545,9 +300488,31 @@ var render = function () {
                     _vm._v(" "),
                     _c("td", { staticClass: "sticky-heading" }),
                     _vm._v(" "),
-                    _c("td", { staticClass: "sticky-heading" }),
-                    _vm._v(" "),
-                    _c("td", { staticClass: "sticky-heading" }),
+                    _c("td", { staticClass: "sticky-heading" }, [
+                      _c(
+                        "a",
+                        {
+                          staticClass: "font-weight-bold text-primary",
+                          attrs: {
+                            "data-toggle": "tooltip",
+                            "data-placement": "top",
+                            title: "",
+                            "data-original-title":
+                              "Total Order Require Quantity",
+                          },
+                        },
+                        [
+                          _vm._v(
+                            " " +
+                              _vm._s(
+                                parseInt(
+                                  Math.round(_vm.singleBom.precost_req_qty)
+                                )
+                              )
+                          ),
+                        ]
+                      ),
+                    ]),
                     _vm._v(" "),
                     _c("td", { staticClass: "sticky-heading" }),
                     _vm._v(" "),
@@ -300568,7 +300533,7 @@ var render = function () {
                             " " +
                               _vm._s(
                                 parseFloat(
-                                  orderDeta.orderBom.total_req_value
+                                  orderDeta.orderBom.total_booking_req_value
                                 ).toFixed(4)
                               )
                           ),
@@ -300909,7 +300874,9 @@ var render = function () {
                               [
                                 _vm._v(
                                   " " +
-                                    _vm._s(parseInt(Math.round(data.req_qty))) +
+                                    _vm._s(
+                                      parseInt(Math.round(data.booking_max_qty))
+                                    ) +
                                     " "
                                 ),
                               ]
@@ -300965,23 +300932,6 @@ var render = function () {
                                     ],
                                   },
                                 }),
-                              ]
-                            ),
-                            _vm._v(" "),
-                            _c(
-                              "td",
-                              {
-                                staticClass: "text-right",
-                                staticStyle: { "padding-top": "15px" },
-                              },
-                              [
-                                _vm._v(
-                                  _vm._s(
-                                    parseFloat(
-                                      data.total_require_value
-                                    ).toFixed(4)
-                                  )
-                                ),
                               ]
                             ),
                             _vm._v(" "),
@@ -301115,32 +301065,6 @@ var render = function () {
                                 parseFloat(
                                   orderDeta.orderBom.total_price_variation
                                 ).toFixed(4)
-                              )
-                          ),
-                        ]
-                      ),
-                    ]),
-                    _vm._v(" "),
-                    _c("td", { staticClass: "text-center tsticky-bottom" }, [
-                      _c(
-                        "a",
-                        {
-                          staticClass: "font-weight-bold text-dark",
-                          attrs: {
-                            "data-toggle": "tooltip",
-                            "data-placement": "top",
-                            title: "",
-                            "data-original-title":
-                              "Total Order Require Quantity",
-                          },
-                        },
-                        [
-                          _vm._v(
-                            " " +
-                              _vm._s(
-                                parseInt(
-                                  Math.round(_vm.singleBom.precost_req_qty)
-                                )
                               )
                           ),
                         ]
@@ -301405,13 +301329,9 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("Require Qty")]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align" }, [
-          _vm._v("Require Booking Qty"),
-        ]),
-        _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("Booking Qty")]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align" }, [_vm._v("Required Value")]),
+        _c("th", { staticClass: "vertical-align" }, [_vm._v("Booking Value")]),
       ]),
     ])
   },

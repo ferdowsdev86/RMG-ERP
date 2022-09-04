@@ -1626,7 +1626,10 @@ class OrderPoBookingController extends Controller
 
 
                             <div class=\"dropdown-menu \">
-
+                                <a href=" . url('merch/order-booking/' . $data->mr_booking_id.'/edit') ." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+                                <center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
+        
+                                </a>
 
                                 <a href=" . url('merch/order_po_booking/booking_report/' . $data->mr_booking_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
                                 <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
@@ -1637,10 +1640,7 @@ class OrderPoBookingController extends Controller
                             </div>
 
                         </div></center>";
-                        // <a href=" . url('merch/order_po_booking/edit/' . $data->mr_booking_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-                        // <center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
-
-                        // </a>
+                        
                 // <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
                 // <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
 

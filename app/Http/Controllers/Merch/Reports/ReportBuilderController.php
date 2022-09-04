@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Merch\Reports;
 
 use DB;
 use Excel;
+use PDF;
 use DateTime;
 use stdClass;
 use DatePeriod;
@@ -202,8 +203,13 @@ class ReportBuilderController extends Controller
                 $result['data'] = $data;
 
                 if (isset($input['export']) && $input['export'] == 'excel') {
+
                     $result['data']['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    if (isset($input['export_type']) && $input['export_type'] == 'pdf') {
+                        $pdf = PDF::loadView('merch.reports.capacity-utilization-excel', $result);
+                        return $pdf->download($filename.'.pdf');
+                    }
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
@@ -1594,7 +1600,7 @@ class ReportBuilderController extends Controller
             });
 
         $factory_capacity = collect(DB::table('factory_capacity as a')
-                ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"), DB::raw("CONCAT_WS('-', year, month) AS month_year"))
+                ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity", 'capacity_sah'), DB::raw("CONCAT_WS('-', year, month) AS month_year"))
                 ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
                 ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [$fromMonYear, $toMonYear])
                 ->get());
@@ -1604,7 +1610,7 @@ class ReportBuilderController extends Controller
                 return $q;
             });
             return collect($d)->groupBy('month_year', true)->map(function($m){
-                return $m->sum('quantity')??0;
+                return $m->sum('capacity_sah')??0;
             });
         });
 

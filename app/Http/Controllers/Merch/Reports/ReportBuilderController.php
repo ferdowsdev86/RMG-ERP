@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Merch\Reports;
 
 use DB;
 use Excel;
+use PDF;
 use DateTime;
 use stdClass;
 use DatePeriod;
@@ -202,8 +203,13 @@ class ReportBuilderController extends Controller
                 $result['data'] = $data;
 
                 if (isset($input['export']) && $input['export'] == 'excel') {
+
                     $result['data']['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    if (isset($input['export_type']) && $input['export_type'] == 'pdf') {
+                        $pdf = PDF::loadView('merch.reports.capacity-utilization-excel', $result);
+                        return $pdf->download($filename.'.pdf');
+                    }
                     $filename .= '.xlsx';
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }

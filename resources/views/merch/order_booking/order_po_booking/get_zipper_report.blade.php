@@ -43,9 +43,13 @@
                                         {{$details->pc_nine}} <br>
                                     @endif 
                                     @if ($color[$details->crl_id]->clr_addt_name != '')
-                                    {{$color[$details->crl_id]->clr_addt_name??''}}
+                                        {{$color[$details->crl_id]->clr_addt_name??''}} <br>
+                                        {{$details->teeth_color??''}} <br>
+                                        {{$details->puller_color??''}} 
                                     @else
-                                    {{ $color[$details->crl_id]->clr_name??'' }}
+                                        {{ $color[$details->crl_id]->clr_name??'' }}<br>
+                                        {{$details->teeth_color??''}} <br>
+                                        {{$details->puller_color??''}} 
                                     @endif 
                             </td>
                             <td>{{ $tape_color[$details->tape_id]->tape_color??'' }}</td>

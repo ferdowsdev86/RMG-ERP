@@ -1552,6 +1552,11 @@ class ReportBuilderController extends Controller
                         $rQty = $resBuyerUnit[$ukey][$bkey][$x]->r_qty??0;
                         $ordQty = collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0;
                         $ordSah = round(collect($q)->where('monthyear', $x)->sum('order_sah') ?? 0);
+                        if($ordQty > 0 && $rQty > 0){
+                            $perDivi = round(100 - (($ordQty/$rQty) * 100));
+                        }else{
+                            $perDivi = 0;
+                        }
                         return (object) [
                             'r_qty' => $rQty,
                             'o_qty' => $ordQty,
@@ -1559,6 +1564,7 @@ class ReportBuilderController extends Controller
                             'd_qty' => $ordQty - $rQty,
                             'month' => $x,
                             'b_id' => collect($q)->first()->b_id ?? null,
+                            'per_divi' => $perDivi
                         ];
                     });
                     return collect($mdata)->sum('o_qty') > 0 ? $mdata : null;
@@ -1632,7 +1638,13 @@ class ReportBuilderController extends Controller
                 $v->o_sah =  $orderSah;
                 if($v->r_qty > 0 && $orderQty > 0)
                 {
-                    $v->booking_percentage = round((($orderQty/$v->r_qty) * 100));
+                    // $v->booking_percentage = round((($orderQty/$v->r_qty) * 100));
+                    if($v->o_sah > 0 && $v->c_qty > 0){
+                        $capacityDivi = round((($v->o_sah/$v->c_qty) * 100));
+                    }else{
+                        $capacityDivi = 0;
+                    }
+                    $v->booking_percentage = $capacityDivi;
                 }else{
                     $v->booking_percentage = 0;
                 }

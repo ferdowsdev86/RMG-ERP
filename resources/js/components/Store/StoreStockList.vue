@@ -412,13 +412,11 @@ computed: {
     resultMobileViewData: function () {
             let filteredPo = this.tableData;
             if (this.search && this.search.lenght != 0) {
-                filteredPo = filteredPo.filter((value) => {
-                  
+                filteredPo = filteredPo.filter((value) => {  
               return (value.item.item_name
                 ?.toLowerCase()
                 .includes(this.search.toLowerCase().trim()) 
                 );
-              
                 });
             }
             return filteredPo;

@@ -21,6 +21,7 @@ $segment5 = request()->segment(5);
             <a href="{{ url('/production/export-invoice') }}" class="iq-waves-effect"><i class="las la-file-export"></i><span>Export Invoice</span></a>
         </li>
         @endif
+        @if(auth()->user()->canany(['Daily Production Operation']) || $user->hasRole('Super Admin'))
         <li class="@if($segment2 == 'operation') active @endif">
          <a href="#operation" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-money-check-alt"></i><span>Operation</span><i class="las la-angle-right iq-arrow-right"></i></a>
          <ul id="operation" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
@@ -31,22 +32,25 @@ $segment5 = request()->segment(5);
             @endif
          </ul>
         </li>
+        @endif
+        @if(auth()->user()->canany(['Production Packing Entry','Production Packing List']) || $user->hasRole('Super Admin'))
         <li class="@if($segment1=='production'&&$segment2 == 'packing') active @endif">
             <a href="#packing" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i class="las la-box" ></i><span>Packing</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="packing" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                @if($user->can('production packing entry'))
+                @if($user->can('Production Packing Entry'))
                     <li class="@if($segment3 == 'entry' ) active @endif">
                         <a href="{{ url('production/packing/entry') }}"><i class="las la-plus"></i>Entry</a>
                     </li>
                 @endif
-                @if($user->can('production packing list'))
+                @if($user->can('Production Packing List'))
                     <li class="@if($segment3 == 'list' ) active @endif">
                         <a href="{{ url('production/packing/list') }}"><i class="las la-list-ul"></i>List</a>
                     </li>
                 @endif
             </ul>
         </li>
-        @if($user->can('production challan list'))
+        @endif
+        @if($user->can('Production Challan List'))
             <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'list') active @endif">
                 <a href="{{ url('/production/challan/list') }}" class="iq-waves-effect"><i class="las la-truck"></i><span>Challan List</span></a>
             </li>

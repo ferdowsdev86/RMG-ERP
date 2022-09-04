@@ -8,7 +8,7 @@
                 <th width="10">Season</th>
                 <th width="10">Item</th>
                 <th width="10">Description</th>
-                <th width="10">Color</th>
+                <th width="100">Color</th>
                 <th width="10">Tape Color</th>
                 <th width="10">Size</th>
                 <th width="10">Mesurement</th>

@@ -313,12 +313,11 @@
                                         <label for="mr_sample_style"> Sample Type </label>
                                     </div>
 
-                                    <div class="form-group has-float-label select-search-group has-required">
+                                    <div class="form-group has-float-label select-search-group">
                                         
                                         {{ Form::select('color_id[]', $color, null,[
                                             'id' => 'color_id',
                                             'class' => 'form-control col-xs-12 ',
-                                            'required' => 'required',
                                              'multiple'
                                         ]) }}
                                         <label for="color_id">Style Color</label>

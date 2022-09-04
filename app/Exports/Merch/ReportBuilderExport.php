@@ -23,6 +23,8 @@ class ReportBuilderExport implements FromView, WithHeadingRow
 
         if ($this->page_type == 'report_builder' && $fields['input']['report_type'] == "po_cutting_sheet") {
             return view('merch.reports.po-cutting-sheet-excel', $fields);
+        } else if ($this->page_type == 'report_builder' && $fields['input']['report_type'] == "capacity_utilization") {
+            return view('merch.reports.capacity-utilization-excel', $fields);
         } else if ($this->page_type == 'report_builder' && $fields['input']['report_type'] == "order_po_details") {
             $wash_columns = [];
             $wash_types = collect($fields['data'])->pluck('wash_type')->filter()->unique()->values()->all();

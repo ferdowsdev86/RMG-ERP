@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Merch\Reports;
 
 use DB;
 use Excel;
+use PDF;
 use DateTime;
 use stdClass;
 use DatePeriod;
@@ -200,6 +201,18 @@ class ReportBuilderController extends Controller
                 $data = $this->capacityUtilizationReport($input);
                 $result['input'] = $input;
                 $result['data'] = $data;
+
+                if (isset($input['export']) && $input['export'] == 'excel') {
+
+                    $result['data']['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    if (isset($input['export_type']) && $input['export_type'] == 'pdf') {
+                        $pdf = PDF::loadView('merch.reports.capacity-utilization-excel', $result);
+                        return $pdf->download($filename.'.pdf');
+                    }
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
                 return response()->json($result);
             } elseif ($input['report_type'] == 'load_vs_capacity') {
                 $data = $this->loadVsCapacityReport($input);
@@ -1290,7 +1303,7 @@ class ReportBuilderController extends Controller
                     }
                 }
             }
-           
+
             return $q;
 
         })->sortBy('po_ex_fty');
@@ -1399,7 +1412,7 @@ class ReportBuilderController extends Controller
 
         $fromDate = ($input['from_month'] == null || $input['from_month'] == '')?date('Y-m-d'):date('Y-m-d', strtotime($input['from_month'].'-01'));
         $toDate = ($input['to_month'] == null || $input['to_month'] == '')?date('Y-m-t', strtotime('+5 months')):date('Y-m-t', strtotime($input['to_month'].'-01'));
-       
+
         $start_month = (new DateTime($fromDate))->modify('first day of this month');
         $end_month = (new DateTime($toDate))->modify('first day of next month');
         $interval = DateInterval::createFromDateString('1 month');
@@ -1473,7 +1486,7 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.yr', 'desc')
                 ->orderBy('a.mon', 'desc')
                 ->get());
-        
+
         $mornthYear = collect(DB::table('mr_order_entry as a')
                 ->select(DB::raw('(CASE
                     WHEN a.order_month = "1" THEN "Jan"
@@ -1501,7 +1514,7 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.order_year', 'desc')
                 ->orderBy('a.order_month', 'desc')
                 ->get());
-        
+
         $mornthYear = $mornthYear->merge($mornthYear1);
 
         $months = [];
@@ -1539,6 +1552,11 @@ class ReportBuilderController extends Controller
                         $rQty = $resBuyerUnit[$ukey][$bkey][$x]->r_qty??0;
                         $ordQty = collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0;
                         $ordSah = round(collect($q)->where('monthyear', $x)->sum('order_sah') ?? 0);
+                        if($ordQty > 0 && $rQty > 0){
+                            $perDivi = round(100 - (($ordQty/$rQty) * 100));
+                        }else{
+                            $perDivi = 0;
+                        }
                         return (object) [
                             'r_qty' => $rQty,
                             'o_qty' => $ordQty,
@@ -1546,13 +1564,14 @@ class ReportBuilderController extends Controller
                             'd_qty' => $ordQty - $rQty,
                             'month' => $x,
                             'b_id' => collect($q)->first()->b_id ?? null,
+                            'per_divi' => $perDivi
                         ];
                     });
                     return collect($mdata)->sum('o_qty') > 0 ? $mdata : null;
                 })->filter();
 
             });
-        
+
         $byr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p) use ($months) {
                 return collect($months)->map(function ($x) use ($p) {
@@ -1585,9 +1604,9 @@ class ReportBuilderController extends Controller
                         ];
                     });
             });
-        
+
         $factory_capacity = collect(DB::table('factory_capacity as a')
-                ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"), DB::raw("CONCAT_WS('-', year, month) AS month_year"))
+                ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity", 'capacity_sah'), DB::raw("CONCAT_WS('-', year, month) AS month_year"))
                 ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
                 ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [$fromMonYear, $toMonYear])
                 ->get());
@@ -1597,10 +1616,10 @@ class ReportBuilderController extends Controller
                 return $q;
             });
             return collect($d)->groupBy('month_year', true)->map(function($m){
-                return $m->sum('quantity')??0;
+                return $m->sum('capacity_sah')??0;
             });
         });
-       
+
         $reserveNdevi = collect($reservationUnit)->map(function($u, $ukey)use($byrmnthtot, $factoryCapacity){
             return collect($u)->groupBy('monthyear_f', true)->map(function($s, $mKey)use($ukey, $byrmnthtot, $factoryCapacity){
                 $orderQty = $byrmnthtot[$ukey][$mKey]->o_qty??0;
@@ -1619,7 +1638,13 @@ class ReportBuilderController extends Controller
                 $v->o_sah =  $orderSah;
                 if($v->r_qty > 0 && $orderQty > 0)
                 {
-                    $v->booking_percentage = round((($orderQty/$v->r_qty) * 100));
+                    // $v->booking_percentage = round((($orderQty/$v->r_qty) * 100));
+                    if($v->o_sah > 0 && $v->c_qty > 0){
+                        $capacityDivi = round((($v->o_sah/$v->c_qty) * 100));
+                    }else{
+                        $capacityDivi = 0;
+                    }
+                    $v->booking_percentage = $capacityDivi;
                 }else{
                     $v->booking_percentage = 0;
                 }
@@ -1632,11 +1657,11 @@ class ReportBuilderController extends Controller
                 }else{
                     $v->over_booked = false;
                 }
-                
+
                 return $v;
             });
         })->filter();
-        
+
         $reserveNdeviSum = collect($reserveNdevi)->map(function($q){
             $booking_percentage = 0;
             $over_booked = false;
@@ -1665,7 +1690,7 @@ class ReportBuilderController extends Controller
         });
         $data['from_month_year'] = date('M-Y', strtotime($fromMonYear.'-01'));
         $data['to_month_year'] = date('M-Y', strtotime($toMonYear.'-01'));
-        
+
         $data['mornthbyr'] = $mornthbyr;
         $data['months'] = $months;
         $data['byrTotal'] = $byrTotal;
@@ -2465,7 +2490,7 @@ class ReportBuilderController extends Controller
         try {
             $wash_types = $this->style_wash_types();
             $input = $request->all();
-            
+
             $unit = [];
             if ( $request->has('unit') && !empty($request->unit)) {
                 $unit[] =  $request->unit;
@@ -2473,7 +2498,7 @@ class ReportBuilderController extends Controller
                     array_push($unit, 'CEG');
                 }
             }
-          
+
             $buyer_id = $request->buyer;
             $month_year = $request->month_year ?? '';
 
@@ -2486,11 +2511,11 @@ class ReportBuilderController extends Controller
 
             $erpMonYear = [];
             $oracleMonYear = [];
-            
+
             if (isset($month_year) && !empty($month_year)) {
                 $erpMonYear[] = explode('-', $month_year)[1].'-'.(int) date('m',strtotime(explode('-', $month_year)[0]));
                 $oracleMonYear[] = substr(explode('-', $month_year)[1], 2, 2).'-'.explode('-', $month_year)[0];
-                
+
             } else {
                 $start_month = (new DateTime($from_date))->modify('first day of this month');
                 $end_month = (new DateTime($to_date))->modify('first day of next month');
@@ -2623,7 +2648,7 @@ class ReportBuilderController extends Controller
                 ->orderBy('a.yr', 'desc')
                 ->orderBy('a.mon', 'desc')
                 ->get();
-                   
+
             $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
 
             $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
@@ -2679,7 +2704,7 @@ class ReportBuilderController extends Controller
                 }
                 return $q;
             })->values();
-           
+
             if (isset($input['global_search'])) {
                 $report_data = collect($report_data)->filter(function ($item) use ($input) {
                     return strtolower($item->unit) == strtolower($input['global_search']) ||
@@ -2792,7 +2817,7 @@ class ReportBuilderController extends Controller
                 ->where('b.order_code', $order_no)
                 ->orderByDesc('a.po_ex_fty')
                 ->get());
-            
+
             $oracleOrderList = collect(DB::connection('oracle')->table('order_po_info as po')
                     ->join('mbm_order as o', 'po.mbm_order', '=', 'o.mbm_order')
                     ->join('style_information as s', 'o.auto_code', '=', 's.auto_code')
@@ -2832,7 +2857,7 @@ class ReportBuilderController extends Controller
                     ->orderByDesc('po.po_gdd')
                     ->get());
 
-            
+
             $orderListData = $erpOrderList->merge($oracleOrderList)->map(function ($q) use ($wash_types, $input) {
                 $q->wash_type = '';
                 $q->wash_type_data = '';
@@ -2855,9 +2880,9 @@ class ReportBuilderController extends Controller
                         }
                     }
                 }
-                
+
                 return $q;
-    
+
             })->sortBy('po_ex_fty');
             // dd($orderListData);
 
@@ -2881,7 +2906,7 @@ class ReportBuilderController extends Controller
                     $item->smv == $input['global_search'];
                 });
             }
-            
+
             $result['unit'] = $request->unit;
             $result['order_no'] = $request->order_no;
             $result['style'] = $request->style;
@@ -2901,7 +2926,7 @@ class ReportBuilderController extends Controller
                 $filename = 'Order-'.$request->order_no.'-PO-Details-Report.xlsx';
                 return Excel::download(new OrderPODetailsReportExport($result), $filename);
             }
-   
+
         } catch (\Exception $e) {
             $result['type'] = 'error';
             $result['message'] = $e->getMessage();

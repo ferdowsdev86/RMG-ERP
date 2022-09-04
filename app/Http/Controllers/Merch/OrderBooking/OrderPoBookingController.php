@@ -1626,7 +1626,10 @@ class OrderPoBookingController extends Controller
 
 
                             <div class=\"dropdown-menu \">
-
+                                <a href=" . url('merch/order-booking/' . $data->mr_booking_id.'/edit') ." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+                                <center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
+        
+                                </a>
 
                                 <a href=" . url('merch/order_po_booking/booking_report/' . $data->mr_booking_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
                                 <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
@@ -1637,10 +1640,7 @@ class OrderPoBookingController extends Controller
                             </div>
 
                         </div></center>";
-                        // <a href=" . url('merch/order_po_booking/edit/' . $data->mr_booking_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-                        // <center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
-
-                        // </a>
+                        
                 // <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
                 // <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
 
@@ -2250,7 +2250,7 @@ class OrderPoBookingController extends Controller
         }else{
             $query = DB::table('mr_booking_details as mbd')
             ->where('booking_id', $booking_info->id)
-            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id');
+            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id','mbd.teeth_color','mbd.puller_color');
             if ($booking_category == 'Assort') {
                 $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
                 ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');

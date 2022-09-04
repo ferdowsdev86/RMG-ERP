@@ -21,7 +21,7 @@
                                                 </div>
                                                 
                                                 
-                                                 <div class="panel-body approval-panel-body mobile-view" style="display:none ;"  >
+                                                 <div class="panel-body approval-panel-body mobile-view" style="display:none"  >
                                                 <table class="table table-bordered text-center">
                                                 <thead>
                                                     <tr>
@@ -35,8 +35,7 @@
                                                 <tbody>
 
                                                     <tr 
-                                                    v-for="(data, k) in tableData" :key="k"
-                                                    
+                                                    v-for="(data, k) in resultMobileViewData" :key="k"
                                                     >
                                                     <th >{{k + 1}}</th>
                                                     <td>{{data.requisition_no}}</td>
@@ -227,7 +226,7 @@ data() {
             { text: 'Requisition Date', value: 'requisition_date', align: 'center', width: '10%',divider: true},
             { text: 'Status', value: 'request_status', align: 'center', width: '10%',divider: true},
             { text: 'Delivery Status', value: 'request_delivery_status', align: 'center', width: '10%',divider: true},
-            { text: 'Actions', value: 'actions',width: '5%',align: 'center', sortable: false ,divider: true},
+            { text: 'Actions', value: 'actions',width: '10%',align: 'center', sortable: false ,divider: true},
             
             
             
@@ -267,7 +266,21 @@ computed: {
         } 
 
         return this.tableData;
-    }
+    },
+    resultMobileViewData: function () {
+            let filteredPo = this.tableData;
+            if (this.search && this.search.lenght != 0) {
+                filteredPo = filteredPo.filter((value) => {
+                  
+              return (value.requisition_no
+                ?.toLowerCase()
+                .includes(this.search.toLowerCase().trim()) 
+                );
+              
+                });
+            }
+            return filteredPo;
+        },
 },
 methods: {
     filterUnit(item) {

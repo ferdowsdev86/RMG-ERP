@@ -1534,6 +1534,25 @@ class ReportBuilderController extends Controller
                     $q->order_year = '20' . $q->order_year;
                 }
                 $q->monthyear = ($q->order_mon . "-" . $q->order_year);
+                if($q->b_name == 'LEVIS'){
+                    $q->b_sl = 100;
+                }else if($q->b_name == 'JCP'){
+                    $q->b_sl = 99;
+                }else if($q->b_name == 'H&M'){
+                    $q->b_sl = 98;
+                }else if($q->b_name == 'G-STAR'){
+                    $q->b_sl = 97;
+                }else if($q->b_name == 'OVS'){
+                    $q->b_sl = 96;
+                }else if($q->b_name == 'BOR'){
+                    $q->b_sl = 95;
+                }else if($q->b_name == 'PPJ'){
+                    $q->b_sl = 94;
+                }else if($q->b_name == 'SANMAR'){
+                    $q->b_sl = 93;
+                }else{
+                    $q->b_sl = 1;
+                }
                 unset($q->order_mon, $q->order_year);
                 return $q;
             }
@@ -1545,6 +1564,9 @@ class ReportBuilderController extends Controller
         if(count($input['buyer']) > 0){
             $mornthYear = collect($mornthYear)->whereIn('b_id', $input['buyer']);
         }
+
+        $mornthYear = collect($mornthYear)->sortByDesc('b_sl');
+
         $mornthbyr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p, $ukey) use ($months, $resBuyerUnit) {
                 return collect($p)->groupBy('b_name', true)->map(function ($q, $bkey) use ($months, $ukey, $resBuyerUnit) {
@@ -1571,7 +1593,7 @@ class ReportBuilderController extends Controller
                 })->filter();
 
             });
-
+        
         $byr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p) use ($months) {
                 return collect($months)->map(function ($x) use ($p) {

@@ -39987,41 +39987,6 @@ __webpack_require__.r(__webpack_exports__);
         sortable: false,
         divider: true
       }],
-      headers2: [{
-        text: 'SL',
-        align: 'center',
-        sortable: false,
-        value: 'index',
-        width: '3%',
-        divider: true,
-        "class": 'custom-header'
-      }, {
-        text: 'Requisition No',
-        value: 'requisition_no',
-        align: 'center',
-        width: '10%',
-        filterable: true,
-        divider: true
-      }, {
-        text: 'Requisition Date',
-        value: 'requisition_date',
-        align: 'center',
-        width: '30%',
-        divider: true
-      }, {
-        text: 'Status',
-        value: 'request_status',
-        align: 'center',
-        width: '10%',
-        divider: true
-      }, {
-        text: 'Actions',
-        value: 'actions',
-        width: '10%',
-        align: 'center',
-        sortable: false,
-        divider: true
-      }],
       tableData: []
     };
   },
@@ -40057,6 +40022,21 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       return this.tableData;
+    },
+    resultMobileViewData: function resultMobileViewData() {
+      var _this = this;
+
+      var filteredPo = this.tableData;
+
+      if (this.search && this.search.lenght != 0) {
+        filteredPo = filteredPo.filter(function (value) {
+          var _value$requisition_no;
+
+          return (_value$requisition_no = value.requisition_no) === null || _value$requisition_no === void 0 ? void 0 : _value$requisition_no.toLowerCase().includes(_this.search.toLowerCase().trim());
+        });
+      }
+
+      return filteredPo;
     }
   },
   methods: {
@@ -40295,7 +40275,7 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: 'Actions',
         value: 'actions',
-        width: '5%',
+        width: '10%',
         align: 'center',
         sortable: false,
         divider: true
@@ -40335,6 +40315,21 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       return this.tableData;
+    },
+    resultMobileViewData: function resultMobileViewData() {
+      var _this = this;
+
+      var filteredPo = this.tableData;
+
+      if (this.search && this.search.lenght != 0) {
+        filteredPo = filteredPo.filter(function (value) {
+          var _value$requisition_no;
+
+          return (_value$requisition_no = value.requisition_no) === null || _value$requisition_no === void 0 ? void 0 : _value$requisition_no.toLowerCase().includes(_this.search.toLowerCase().trim());
+        });
+      }
+
+      return filteredPo;
     }
   },
   methods: {
@@ -40354,16 +40349,16 @@ __webpack_require__.r(__webpack_exports__);
       console.log(this.itemDelete.id);
     },
     deleteConfirm: function deleteConfirm() {
-      var _this = this;
+      var _this2 = this;
 
       try {
         axios["delete"]('/store/requisition/' + this.itemDelete.id).then(function (response) {
           if (response.data.type === 'success') {
-            var k = _this.itemDelete.index;
+            var k = _this2.itemDelete.index;
 
-            _this.filteredData.splice(k, 1);
+            _this2.filteredData.splice(k, 1);
 
-            _this.dialogDelete = false;
+            _this2.dialogDelete = false;
           }
 
           $.notify(response.data.message, response.data.type);
@@ -42302,6 +42297,21 @@ __webpack_require__.r(__webpack_exports__);
       }
 
       return this.tableData;
+    },
+    resultMobileViewData: function resultMobileViewData() {
+      var _this = this;
+
+      var filteredPo = this.tableData;
+
+      if (this.search && this.search.lenght != 0) {
+        filteredPo = filteredPo.filter(function (value) {
+          var _value$item$item_name;
+
+          return (_value$item$item_name = value.item.item_name) === null || _value$item$item_name === void 0 ? void 0 : _value$item$item_name.toLowerCase().includes(_this.search.toLowerCase().trim());
+        });
+      }
+
+      return filteredPo;
     }
   },
   methods: {
@@ -42364,16 +42374,16 @@ __webpack_require__.r(__webpack_exports__);
       this.itemDelete.index = k; // console.log(this.itemDelete.id)
     },
     deleteConfirm: function deleteConfirm() {
-      var _this = this;
+      var _this2 = this;
 
       try {
         axios["delete"]('/store/issue/' + this.itemDelete.id).then(function (response) {
           if (response.data.type === 'success') {
-            var k = _this.itemDelete.index;
+            var k = _this2.itemDelete.index;
 
-            _this.filteredData.splice(k, 1);
+            _this2.filteredData.splice(k, 1);
 
-            _this.dialogDelete = false;
+            _this2.dialogDelete = false;
           }
 
           $.notify(response.data.message, response.data.type);
@@ -140529,7 +140539,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Actions")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.tableData, function (data, k) {
+  }, [_vm._v("Actions")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.resultMobileViewData, function (data, k) {
     return _c("tr", {
       key: k
     }, [_c("th", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.requisition_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.requisition_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.request_status))]), _vm._v(" "), _c("td", [_c("a", {
@@ -140835,7 +140845,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col-xs-12 col-sm-2 pr0"
+    staticClass: "col-lg-4 col-sm-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
   }, [_c("v-select", {
@@ -140870,7 +140880,7 @@ var render = function render() {
       "for": "unit"
     }
   }, [_vm._v("Unit ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-4 pl-0 pr-0"
+    staticClass: "col-lg-4 col-sm-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
   }, [_c("v-select", {
@@ -140905,9 +140915,7 @@ var render = function render() {
       "for": "department"
     }
   }, [_vm._v("Department ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-sm-4"
-  }), _vm._v(" "), _c("div", {
-    staticClass: "col-xs-12 col-sm-2"
+    staticClass: "col-lg-4 col-sm-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required mb-0"
   }, [_c("input", {
@@ -140939,6 +140947,14 @@ var render = function render() {
       "for": "serviceDate"
     }
   }, [_vm._v("Requisition Date")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "panel panel-info border-panel"
+  }, [_c("div", {
+    staticClass: "panel-body"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
     staticClass: "item_section"
   }, [_c("table", {
     staticClass: "table table-bordered table-hover table-fixed table-head",
@@ -140949,7 +140965,7 @@ var render = function render() {
     staticClass: "text-center active"
   }, [_c("th", {
     attrs: {
-      width: "2%"
+      width: "5%"
     }
   }, [_c("button", {
     staticClass: "btn btn-xs btn-outline-success",
@@ -140961,27 +140977,27 @@ var render = function render() {
   })])]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align",
     attrs: {
-      width: "10"
+      width: "5%"
     }
   }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align",
     attrs: {
-      width: "110"
+      width: "35%"
     }
   }, [_vm._v("Item ")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align",
     attrs: {
-      width: "70"
+      width: "20%"
     }
   }, [_vm._v("Machine")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align",
     attrs: {
-      width: "70"
+      width: "20%"
     }
   }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     staticClass: "vertical-align",
     attrs: {
-      width: "80"
+      width: "15%"
     }
   }, [_vm._v("Qty")])])]), _vm._v(" "), _c("tbody", {
     staticClass: "xyz-body"
@@ -141066,7 +141082,7 @@ var render = function render() {
         fn: function fn(option) {
           return [_c("div", {
             staticClass: "selected d-center"
-          }, [_vm._v("\n                                        " + _vm._s(option.machine_no) + " -" + _vm._s(option.machine_name) + "\n                                        ")])];
+          }, [_vm._v("\n                                            " + _vm._s(option.machine_no) + " -" + _vm._s(option.machine_name) + "\n                                            ")])];
         }
       }], null, true),
       model: {
@@ -141129,7 +141145,7 @@ var render = function render() {
         }
       }
     })])]);
-  }), 0)])]), _vm._v(" "), _c("div", {
+  }), 0)])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "panel panel-info border-panel"
   }, [_c("div", {
     staticClass: "panel-body"
@@ -141272,7 +141288,7 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Actions")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.tableData, function (data, k) {
+  }, [_vm._v("Actions")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.resultMobileViewData, function (data, k) {
     return _c("tr", {
       key: k
     }, [_c("th", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.requisition_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.requisition_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.request_status))]), _vm._v(" "), _c("td", [_c("a", {
@@ -145948,12 +145964,12 @@ var render = function render() {
       expression: "search"
     }
   }), _vm._v(" "), _c("v-spacer"), _vm._v(" "), _c("v-btn", {
-    staticClass: "mb-2 btn btn-succes mr-3",
+    staticClass: "mb-2 btn btn-succes mr-3 web-view",
     on: {
       click: _vm.printReport
     }
   }, [_vm._v("\n                                                    Print\n                                                    ")]), _vm._v(" "), _c("v-btn", {
-    staticClass: "mb-2 btn-warning text-white",
+    staticClass: "mb-2 btn-warning text-white web-view",
     "class": {
       stock_regular: _vm.stockType
     },
@@ -145966,7 +145982,85 @@ var render = function render() {
       }
     }
   }, [_vm._v("\n                                                    " + _vm._s(_vm.stockType ? "Regular Stock" : "Low stock") + "\n                                                    ")])], 1)], 1), _vm._v(" "), _c("div", {
-    staticClass: "panel-body",
+    staticClass: "panel-body approval-panel-body mobile-view",
+    staticStyle: {
+      display: "none"
+    },
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("div", {
+    staticClass: "col-md-4"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 text-center"
+  }, [_c("div", {
+    staticClass: "report-header",
+    staticStyle: {
+      "text-align": "center",
+      width: "100%"
+    }
+  }, [_c("h5", {
+    staticStyle: {
+      margin: "0"
+    }
+  }, [_c("b", [_vm._v("Store Stock Report")])]), _c("b", [_vm._v("Date:" + _vm._s(_vm.currentDate()))])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-md-12"
+  }, [_c("table", {
+    staticClass: "table table-bordered text-center"
+  }, [_c("thead", [_c("tr", [_c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Item")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Rack")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Uom")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Total Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Loan Qty")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Unit Price")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Stock Value")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Loan Value")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("Total Value")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.resultMobileViewData, function (data, k) {
+    return _c("tr", {
+      key: k
+    }, [_c("td", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.item.item_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.rack != null ? data.rack.rack_name : ""))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.uom_name))]), _vm._v(" "), _c("td", [_c("div", {
+      staticClass: "w-100 p-0 m-0 h-100 d-flex justify-content-center stock_qty",
+      "class": data.total_qty < 10 ? "bg-danger" : "",
+      staticStyle: {
+        "align-items": "center"
+      }
+    }, [_vm._v(_vm._s(data.total_qty))])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.loan_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s((data.total_qty * data.price).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.loan_qty * data.price))]), _vm._v(" "), _c("td", [_vm._v(_vm._s((data.total_qty * data.price + data.loan_qty * data.price).toFixed(2)))])]);
+  }), 0)])])]), _vm._v(" "), _c("div", {
+    staticClass: "panel-body web-view",
     attrs: {
       id: "printArea"
     }
@@ -168872,7 +168966,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.stock_regular {\r\n  color:white !important;\r\n  background:#0692a2 !important;\n}\n.text-white{\r\n    color:white !important;\n}\n.elevation-2 td:nth-child(5)\r\n{\r\n    padding: 0 !important;\n}\r\n", ""]);
+exports.push([module.i, "\n.stock_regular {\r\ncolor:white !important;\r\nbackground:#0692a2 !important;\n}\n.text-white{\r\ncolor:white !important;\n}\n.elevation-2 td:nth-child(5)\r\n{\r\npadding: 0 !important;\n}\r\n", ""]);
 
 // exports
 

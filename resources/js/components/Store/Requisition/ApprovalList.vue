@@ -41,7 +41,7 @@
                                                     <tbody>
 
                                                         <tr 
-                                                        v-for="(data, k) in tableData" :key="k"
+                                                        v-for="(data, k) in resultMobileViewData" :key="k"
                                                         
                                                         >
                                                         <th >{{k + 1}}</th>
@@ -237,25 +237,6 @@ data() {
 
 
         ],
-        
-           headers2: [
-            {
-                text: 'SL',
-                align: 'center',
-                sortable: false,
-                value: 'index',
-                width: '3%',
-                divider: true,
-                class: 'custom-header'
-
-            },
-            { text: 'Requisition No', value: 'requisition_no', align: 'center', width: '10%',filterable: true ,divider: true},
-            { text: 'Requisition Date', value: 'requisition_date', align: 'center', width: '30%',divider: true},
-            { text: 'Status', value: 'request_status', align: 'center', width: '10%',divider: true},
-            { text: 'Actions', value: 'actions',width: '10%',align: 'center', sortable: false ,divider: true},
-
-
-        ],
         tableData:[]
     };
 },
@@ -291,7 +272,21 @@ computed: {
         }
 
         return this.tableData;
-    }
+    },
+    resultMobileViewData: function () {
+            let filteredPo = this.tableData;
+            if (this.search && this.search.lenght != 0) {
+                filteredPo = filteredPo.filter((value) => {
+                  
+              return (value.requisition_no
+                ?.toLowerCase()
+                .includes(this.search.toLowerCase().trim()) 
+                );
+              
+                });
+            }
+            return filteredPo;
+        },
 },
 methods: {
     filterUnit(item) {

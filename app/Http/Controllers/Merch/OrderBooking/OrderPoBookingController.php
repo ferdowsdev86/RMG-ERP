@@ -2250,7 +2250,7 @@ class OrderPoBookingController extends Controller
         }else{
             $query = DB::table('mr_booking_details as mbd')
             ->where('booking_id', $booking_info->id)
-            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id');
+            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id','mbd.teeth_color','mbd.puller_color');
             if ($booking_category == 'Assort') {
                 $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
                 ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');

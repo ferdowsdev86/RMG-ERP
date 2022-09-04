@@ -255,7 +255,7 @@
                                         >
                                             <i class="las la-print"></i>
                                         </button>
-                                        <button
+                                        <!-- <button
                                             type="button"
                                             class="btn btn-sm btn-info hidden-print"
                                             @click="excelDownload()"
@@ -266,7 +266,7 @@
                                             style="font-size: 14px"
                                         >
                                             <i class="fa fa-file-excel-o"></i>
-                                        </button>
+                                        </button> -->
 
                                         <a
                                             :href="urldata"
@@ -279,6 +279,17 @@
                                             data-original-title="Excel Download"
                                             ><i class="fa fa-file-excel-o"></i
                                         ></a>
+                                        <a
+                                            :href="urldata + '&export_type=pdf'"
+                                            target="_blank"
+                                            class="btn btn-sm btn-success hidden-print"
+                                            id="pdf"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="PDF Download"
+                                            ><i class="fa fa-file-pdf-o"></i>
+                                        </a>
                                     </div>
                                     <div
                                         class="col-sm-6"

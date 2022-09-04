@@ -300,9 +300,8 @@ class OrderBookingController extends Controller
      */
     public function edit($id)
     {
-        //
+        
     }
-
     /**
      * Update the specified resource in storage.
      *
@@ -918,6 +917,7 @@ class OrderBookingController extends Controller
                         'booking_qty' => $bookingdetail['booking_qty'],
                         'booking_value' => $bookingdetail['booking_value'],
                         'booking_unit_price' => $bookingdetail['booking_unit_price'],
+                        'booking_consumption' => $bookingdetail['booking_consumption'],
                         'mr_supplier_sup_id' => $request->supplier_id,
                         'delivery_date' => $request->shipment_date,
                         'order_id' => $bookingdetail['order_id'],

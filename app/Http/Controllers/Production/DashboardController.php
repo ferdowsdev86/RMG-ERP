@@ -184,14 +184,6 @@ class DashboardController extends Controller
                 }elseif($p->cumulative_prod_plan == 0){
                     $p->cumulative_prod_divi_per = 100.00;
                 }
-                $p->productionWeek = [];
-                // foreach ($getWeeks as $key => $value) {
-                //     $p->productionWeek[$key]['plan'] = collect($production[$q])->whereBetween('production_date', [$value['start_date'], $value['end_date']])->sum('prod_plan')??0;
-                //     $p->productionWeek[$key]['achive'] = collect($production[$q])->whereBetween('production_date', [$value['start_date'], $value['end_date']])->sum('prod_achive')??0;
-                //     $p->productionWeek[$key]['achive'] = collect($production[$q])->whereBetween('production_date', [$value['start_date'], $value['end_date']])->sum('prod_achive')??0;
-                //     // dd($p->productionWeek['plan']);
-                // }
-                 
                 // cm section
                 $p->cumulative_cm_plan = isset($production[$q])?collect($production[$q])->sum('cm_plan'):0;
                 $p->cumulative_cm_achive = isset($production[$q])?collect($production[$q])->sum('cm_achive'):0;
@@ -226,6 +218,74 @@ class DashboardController extends Controller
                 }elseif($p->cumulative_eff_plan == 0){
                     $p->cumulative_eff_divi_per = 100.00;
                 }
+
+                $p->productionWeek = [];
+                $p->sahWeek = [];
+                $p->effWeek = [];
+                $p->shipWeek = [];
+                $p->cmWeek = [];
+                // dd($getWeeks);
+                foreach ($getWeeks as $wkey => $wvalue) {
+                    // weekly production
+                    $proPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_plan'):0;
+                    $p->productionWeek[$wkey]['plan'] = $proPlan;
+                    $p->productionWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('prod_achive'):0;
+                    $proDivi = ((float)$p->productionWeek[$wkey]['achive'] - (float)$proPlan)??0;
+                    $p->productionWeek[$wkey]['divi'] = $proDivi;
+                    if($proDivi != 0){
+                        $p->productionWeek[$wkey]['divi_per'] = number_format((float)($proDivi/$proPlan)*100??0, 2, '.', '');
+                    }elseif($proDivi == 0){
+                        $p->productionWeek[$wkey]['divi_per'] = 100.00;
+                    }
+
+                    // weekly cm
+                    $cmPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('cm_plan'):0;
+                    $p->cmWeek[$wkey]['plan'] = $cmPlan;
+                    $p->cmWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('cm_achive'):0;
+                    $cmDivi = ((float)$p->cmWeek[$wkey]['achive'] - (float)$cmPlan)??0;
+                    $p->cmWeek[$wkey]['divi'] = $cmDivi;
+                    if($cmDivi != 0 && $cmPlan !=0){
+                        $p->cmWeek[$wkey]['divi_per'] = number_format((float)($cmDivi/$cmPlan)*100??0, 2, '.', '');
+                    }elseif($cmDivi == 0){
+                        $p->cmWeek[$wkey]['divi_per'] = 100.00;
+                    }
+
+                    // weekly sah
+                    $sahPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('sah_plan'):0;
+                    $p->sahWeek[$wkey]['plan'] = $sahPlan;
+                    $p->sahWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('sah_achive'):0;
+                    $sahDivi = ((float)$p->sahWeek[$wkey]['achive'] - (float)$sahPlan)??0;
+                    $p->sahWeek[$wkey]['divi'] = $sahDivi;
+                    if($sahDivi != 0 && $sahPlan != 0){
+                        $p->sahWeek[$wkey]['divi_per'] = number_format((float)($sahDivi/$sahPlan)*100??0, 2, '.', '');
+                    }elseif($sahDivi == 0){
+                        $p->sahWeek[$wkey]['divi_per'] = 100.00;
+                    }
+
+                    // weekly eff
+                    $effPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('eff_plan'):0;
+                    $p->effWeek[$wkey]['plan'] = $effPlan;
+                    $p->effWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('eff_achive'):0;
+                    $effDivi = ((float)$p->effWeek[$wkey]['achive'] - (float)$effPlan)??0;
+                    $p->effWeek[$wkey]['divi'] = $effDivi;
+                    if($effDivi != 0 && $effPlan != 0){
+                        $p->effWeek[$wkey]['divi_per'] = number_format((float)($effDivi/$effPlan)*100??0, 2, '.', '');
+                    }elseif($effDivi == 0){
+                        $p->effWeek[$wkey]['divi_per'] = 100.00;
+                    }
+
+                    // weekly ship
+                    $shipPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('ship_plan'):0;
+                    $p->shipWeek[$wkey]['plan'] = $shipPlan;
+                    $p->shipWeek[$wkey]['achive'] = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('ship_achive'):0;
+                    $shipDivi = ((float)$p->shipWeek[$wkey]['achive'] - (float)$shipPlan)??0;
+                    $p->shipWeek[$wkey]['divi'] = $shipDivi;
+                    if($shipDivi != 0 && $shipPlan != 0){
+                        $p->shipWeek[$wkey]['divi_per'] = number_format((float)($shipDivi/$shipPlan)*100??0, 2, '.', '');
+                    }elseif($shipDivi == 0){
+                        $p->shipWeek[$wkey]['divi_per'] = 100.00;
+                    }
+                }
                 
                 // hourly section
                 $hourPlan = $totalDay * ($prod['hour_plan']??0);
@@ -240,7 +300,7 @@ class DashboardController extends Controller
                 }
                 return $p;
             });
-
+            
             // shipment section
             $dailyShip = $this->getShipmentInfo($date, $date);
             $dailyShip = collect($dailyShip)->groupBy('unit', true)->map(function($q){

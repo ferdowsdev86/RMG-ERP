@@ -717,6 +717,9 @@
                                                                 @else
                                                                     @foreach ($styleCatMcats as $catwise)
                                                                         @foreach ($catwise as $styleCatMcat)
+                                                                        @php
+                                                                            $extraQty = (($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100)??0;
+                                                                        @endphp
                                                                             <tr>
                                                                                 <td>{{ $styleCatMcat->mcat_name }}</td>
                                                                                 <td>{{ $styleCatMcat->item_name }}</td>
@@ -743,7 +746,8 @@
                                                                                 <td><?= ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 ?>
                                                                                 </td>
 
-                                                                                <td><?= $styleCatMcat->extra_percent != 0 ? ($styleCatMcat->consumption * $styleCatMcat->extra_percent) / 100 + $styleCatMcat->consumption : 0 ?>
+                                                                                <td>
+                                                                                    <?= ($extraQty + $styleCatMcat->consumption) ?>
                                                                                 </td>
                                                                             </tr>
                                                                         @endforeach

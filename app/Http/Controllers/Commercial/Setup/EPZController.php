@@ -55,7 +55,7 @@ class EPZController extends Controller
             }
             return $data;
         }else{
-            if(DB::table('mbmcomm.cm_epz')->where('name',$request->name)->exists())
+            if(DB::table('mbmcomm.cm_epz')->where('name',$request->name)->whereNull('deleted_at')->exists())
             {
                 $data["message"] = "This data already used!";
                 return $data;
@@ -129,7 +129,9 @@ class EPZController extends Controller
             }
             return $data;
         }else{
-            if(DB::table('mbmcomm.cm_epz')->where([['name',$request->name],['id','<>',$request->id]])->exists())
+            if(DB::table('mbmcomm.cm_epz')->where([['name',$request->name],['id','<>',$request->id]])
+            ->whereNull('deleted_at')
+            ->exists())
             {
                 $data["message"] = "This data already used!";
                 return $data;

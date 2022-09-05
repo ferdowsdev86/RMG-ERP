@@ -114,7 +114,7 @@ class ImportDataUpdateController extends Controller
         ->where('id',$data['import_master']->acc_currency_id)
         ->first();
 
-      
+
         $data['import_child_container'] = DB::table('mbmcomm.import_child_container')->select('name AS container_name', 'size AS container_size')->where('import_id',$id)->get()->toArray();
 
         $data['portList']= Port::select('port_name', 'id')
@@ -128,9 +128,9 @@ class ImportDataUpdateController extends Controller
         $msg= $e->getMessage();
         return redirect()->back()->with('error', $msg);
     }
-  
-   
-  
+
+
+
   }
 
   public function valueWisePackage($vId)
@@ -266,7 +266,9 @@ class ImportDataUpdateController extends Controller
     public function list()
     {
         $data  = DB::table('mbmcomm.import_master AS a')
-            ->select('a.*', DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ), 'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name','f.short_name AS shipping_company_name','g.file_no AS file', 's.sup_name')
+            ->select('a.*',
+            // DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ),
+            'b.lc_number', 'c.cnt_name', 'd.port_name', 'e.shipping_mode_name','f.short_name AS shipping_company_name','g.file_no AS file', 's.sup_name')
             ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
             ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
             ->leftJoin('mr_country AS c','a.country_id','c.cnt_id')

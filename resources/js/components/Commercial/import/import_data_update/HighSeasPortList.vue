@@ -100,19 +100,31 @@
                                         ></a>
                                         <a
                                             type="button"
-                                            class="btn btn-xs  text-white"
-                                            :class="(item.vsl_berth)?'btn-primary':'btn-secondary'"
+                                            class="btn btn-xs text-white"
+                                            :class="
+                                                item.vsl_berth
+                                                    ? 'btn-primary'
+                                                    : 'btn-secondary'
+                                            "
                                             data-toggle="tooltip"
                                             data-placement="top"
-                                            :title="(item.vsl_berth)?'Consignment on Port':'Insert vsl berth first'"
-                                            :href="(item.vsl_berth)?`/comm/import/import-data-update/consignment/port/${item.id}`:'#'"
+                                            :title="
+                                                item.vsl_berth
+                                                    ? 'Consignment on Port'
+                                                    : 'Insert vsl berth first'
+                                            "
+                                            :href="
+                                                item.vsl_berth
+                                                    ? `/comm/import/import-data-update/consignment/port/${item.id}`
+                                                    : '#'
+                                            "
                                             ><i
                                                 class="ace-icon fa fa-pencil bigger-120"
                                             ></i
                                         ></a>
-                                           <a
+                                        <a
                                             type="button"
-                                            class="btn btn-xs  text-white"
+                                            class="btn btn-xs text-white"
                                             :class="'btn-warning'"
                                             data-toggle="tooltip"
                                             data-placement="top"
@@ -168,7 +180,7 @@ export default {
                 },
                 {
                     text: "Value",
-                    value: "value",
+                    value: "pkg_value",
                     align: "center",
                     // width: "20%",
                     filterable: true,

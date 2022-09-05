@@ -318,7 +318,7 @@
                                     </div>
                                 </div>  -->
                                 <div class='col-sm-2 pr-0'>
-                                    <div class="form-group has-float-label mb-0">
+                                    <!-- <div class="form-group has-float-label mb-0">
                                         <v-select v-model="booking_supplier_id" :options="suppliers" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="booking-supplier">
                                             <template slot="option.sup_id" slot-scope="option">
                                               <div style="display: flex; align-items: baseline">
@@ -327,7 +327,7 @@
                                             </template>
                                         </v-select>
                                         <label for="booking-supplier">Booking Supplier </label>
-                                    </div>
+                                    </div> -->
                                 </div>
                                 <div class='col-xs-12 col-sm-2'>
                                     <div class="form-group has-float-label has-required mb-0">
@@ -552,7 +552,7 @@
                 if(flag === 0){
                     $('.app-loader').show();
                     this.fields.data = this.getdata;
-                    this.fields.booking_supplier_id = this.booking_supplier_id;
+                    // this.fields.booking_supplier_id = this.booking_supplier_id;
                     axios.post(this.url+'/merch/order-common-booking', this.fields)
                     .then(response => {
                         $('.app-loader').hide();
@@ -574,9 +574,9 @@
         mounted(){
             let self = this;
             // console.log(this.fields.supplier_id)
-            setTimeout(function(){
-                self.booking_supplier_id = self.fields.supplier_id;
-            }, 400);
+            // setTimeout(function(){
+            //     self.booking_supplier_id = self.fields.supplier_id;
+            // }, 400);
         }
     }
 </script>

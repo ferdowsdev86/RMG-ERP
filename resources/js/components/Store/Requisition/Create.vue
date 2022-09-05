@@ -5,7 +5,7 @@
                 <div class="panel panel-info border-panel">
                     <div class="panel-body">
                         <div class='row'>
-                            <div class='col-xs-12 col-sm-2 pr0'>
+                            <div class='col-lg-4 col-sm-12'>
                                 <div class="form-group has-float-label has-required mb-0">
                                     <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose unit..." >
                                         <template slot="option.hr_unit_id" slot-scope="option">
@@ -17,7 +17,7 @@
                                     <label for="unit">Unit </label>
                                 </div>
                             </div>
-                            <div class='col-xs-12 col-sm-4 pl-0 pr-0'>
+                            <div class='col-lg-4 col-sm-12'>
                                 <div class="form-group has-float-label has-required mb-0">
                                     <v-select v-model="fields.department_id" :options="attributes.department" label="hr_department_name" :reduce="hr_department_name=>hr_department_name.hr_department_id" placeholder="Choose department..." >
                                         <template slot="option.hr_department_id" slot-scope="option">
@@ -29,8 +29,8 @@
                                     <label for="department">Department </label>
                                 </div>
                             </div>
-                            <div class="col-sm-4"></div>
-                            <div class='col-xs-12 col-sm-2'>
+                        
+                            <div class='col-lg-4 col-sm-12'>
                                 <div class="form-group has-float-label has-required mb-0">
                                     <input type="date" class="form-control" id="serviceDate" placeholder="Requisition Date" v-model="fields.requisition_date" required>
                                     <label for="serviceDate">Requisition Date</label>
@@ -41,16 +41,22 @@
                     </div>
                 </div> 
 
-                <div class="item_section">
-                    <table class="table table-bordered table-hover table-fixed table-head" id="itemList">
+              
+				   <div class="panel panel-info border-panel" >
+                    <div class="panel-body" >
+                        <div class='row'>
+                            <div class='col-12'>
+                                 <div class="item_section">
+                   
+                    <table class="table table-bordered table-hover table-fixed table-head" id="itemList" >
                         <thead>
                             <tr class="text-center active">
-                                <th width="2%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
-                                <th width="10" class="vertical-align">SL</th>
-                                <th width="110" class="vertical-align">Item </th>
-                                <th width="70" class="vertical-align">Machine</th>
-                                <th width="70" class="vertical-align">UOM</th>
-                                <th width="80" class="vertical-align">Qty</th>
+                                <th width="5%" ><button class="btn btn-xs btn-outline-success" @click="addRow"><i class="ace-icon fa fa-plus"></i></button></th>
+                                <th width="5%" class="vertical-align">SL</th>
+                                <th width="35%" class="vertical-align">Item </th>
+                                <th width="20%" class="vertical-align">Machine</th>
+                                <th width="20%" class="vertical-align">UOM</th>
+                                <th width="15%" class="vertical-align">Qty</th>
                                 
                             </tr>
                             
@@ -105,9 +111,17 @@
                             </tr>
                         </tbody>
                     </table>
+               
                 </div>  
-                <div class="panel panel-info border-panel">
-                    <div class="panel-body">
+							   
+							   
+                            </div> 
+                         
+                        </div>
+                    </div>
+                </div> 
+                <div class="panel panel-info border-panel" >
+                    <div class="panel-body" >
                         <div class='row'>
                             <div class='col-xs-12 col-sm-8 pr0'>
                                 <div class="form-group has-float-label mb-0">

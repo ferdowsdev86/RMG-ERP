@@ -12,8 +12,7 @@ use Validator,DB,Excel;
 
 class TapeColorController extends Controller
 {
-    protected $filename;
-	protected $filedir = "./assets/excel/tapeColor";
+    
     /**
      * Display a listing of the resource.
      *

@@ -505,6 +505,8 @@ Route::group(['prefix' => 'merch/setup','namespace' => 'Merch\Setup'], function(
 	Route::resource('tape_color', 'TapeColorController');
 	Route::post('tape_color/excel_data_upload', 'TapeColorController@excelDataUpload');
 
+	//Thread brand
+    Route::resource('thread_brand','ThreadBrandController');
 });
 
 

@@ -1146,8 +1146,8 @@ class OrderController extends Controller
                 $data['styleImages'] =$styleImages;
                 $data['orderBomCost'] =$orderBomCost;
 
-                 $pdf = PDF::loadView('merch.order.order_costing_pdf', $data);
-                 return $pdf->download('order_costing.pdf');
+                $pdf = PDF::loadView('merch.order.order_costing_pdf', $data);
+                return $pdf->download('order_costing.pdf');
 
 
             }else {

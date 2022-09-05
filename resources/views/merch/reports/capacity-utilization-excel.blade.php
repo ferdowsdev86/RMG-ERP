@@ -1,14 +1,7 @@
 <table>
     <tr><td colspan="22" style="text-align: center;font-size: 26px; font-weight: bolder;">Capacity Utilization Report</td></tr>
     <tr><td colspan="22" style="text-align: center;font-size: 20px;">( For {{ $data['from_month_year'] }} To {{ $data['to_month_year'] }} )</td></tr>
-
-
-
-
     @foreach ($data['mornthbyr'] as $u => $unitData)
-
-
-
         <tr>
             <th rowspan="2" style="text-align: center; color: white; background: #0db5c8; border: 1px solid #dee2e6;">{{ $u }}</th>
             <th rowspan="2"></th>

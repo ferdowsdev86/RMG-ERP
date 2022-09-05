@@ -56,6 +56,9 @@ class DashboardController extends Controller
             $absentUnit = collect($absent)->groupBy('hr_unit', true)->map(function($q){
                 return $q->count();
             });
+            $empOnroll = collect($getEmployee)->where('as_status', 1)->groupBy('hr_unit', true)->map(function($q){
+                return $q->count();
+            });
             
             $value['MBM'] = $this->getProData($mbmData, $absentUnit[1]??0);
             $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2]??0);
@@ -237,6 +240,8 @@ class DashboardController extends Controller
                     }elseif($proDivi == 0){
                         $p->productionWeek[$wkey]['divi_per'] = 100.00;
                     }
+                    // summery of weekly production
+                    // $p->
 
                     // weekly cm
                     $cmPlan = isset($production[$q])?collect($production[$q])->whereBetween('production_date', [$wvalue['start_date'], $wvalue['end_date']])->sum('cm_plan'):0;
@@ -286,7 +291,7 @@ class DashboardController extends Controller
                         $p->shipWeek[$wkey]['divi_per'] = 100.00;
                     }
                 }
-                
+
                 // hourly section
                 $hourPlan = $totalDay * ($prod['hour_plan']??0);
                 $p->cumulative_hour_plan = (float)$hourPlan??0;
@@ -310,31 +315,52 @@ class DashboardController extends Controller
             $cumulativeShip = collect($cumulativeShip)->groupBy('unit', true)->map(function($q){
                 return $q->first();
             });
-            
+
+            $mbmDaPla = $productionInfo['MBM']->ship_plan??0;
+            $mbmDaAct = $dailyShip['MBM']->pcs??0;
+            $mbmCumPla = $productionInfo['MBM']->cumulative_ship_plan??0;
+            $mbmCumAct = $cumulativeShip['MBM']->pcs??0;
             $ship['MBM'] = [
                 'daily_pcs' => $dailyShip['MBM']->pcs??0,
+                'daily_vari' => $mbmDaAct - $mbmDaPla,
                 'daily_value' => $dailyShip['MBM']->value??0,
                 'cumulative_pcs' => $cumulativeShip['MBM']->pcs??0,
+                'cumulative_vari' => $mbmCumAct - $mbmCumPla,
                 'cumulative_value' => $cumulativeShip['MBM']->value??0
             ];
 
+            $cegDaPla = $productionInfo['CEIL']->ship_plan??0;
+            $cegDaAct = $dailyShip['CEG']->pcs??0;
+            $cegCumPla = $productionInfo['CEIL']->cumulative_ship_plan??0;
+            $cegCumAct = $cumulativeShip['CEG']->pcs??0;
             $ship['CEIL'] = [
                 'daily_pcs' => $dailyShip['CEG']->pcs??0,
                 'daily_value' => $dailyShip['CEG']->value??0,
+                'daily_vari' => $cegDaAct - $cegDaPla,
                 'cumulative_pcs' => $cumulativeShip['CEG']->pcs??0,
+                'cumulative_vari' => $cegCumAct - $cegCumPla,
                 'cumulative_value' => $cumulativeShip['CEG']->value??0
             ];
 
+            $aqlDaPla = $productionInfo['AQL']->ship_plan??0;
+            $aqlDaAct = $dailyShip['AQL']->pcs??0;
+            $aqlCumPla = $productionInfo['AQL']->cumulative_ship_plan??0;
+            $aqlCumAct = $cumulativeShip['AQL']->pcs??0;
             $ship['AQL'] = [
                 'daily_pcs' => $dailyShip['AQL']->pcs??0,
                 'daily_value' => $dailyShip['AQL']->value??0,
+                'daily_vari' => $aqlDaAct - $aqlDaPla,
                 'cumulative_pcs' => $cumulativeShip['AQL']->pcs??0,
+                'cumulative_vari' => $aqlCumAct - $aqlCumPla,
                 'cumulative_value' => $cumulativeShip['AQL']->value??0
             ];
-            
+
+            $ship['tDailyVaria'] = collect($ship)->sum('daily_vari')??0;
+            $ship['tCumulativeVaria'] = collect($ship)->sum('cumulative_vari')??0;
 
             $value['prodSta'] = $productionInfo;
             $value['ship'] = $ship;
+            $value['getWeeks'] = $getWeeks;
             // dd($productionInfo);
             
             $data['value'] = $value;

@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addSupplierShade"><i class="las la-plus-circle"></i> Add New</button>
+                    <button class="btn btn-primary btn-sm" @click="addEPZ"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -33,8 +33,8 @@
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
                                     <template v-slot:item.actions="{ item }">  
-                                    <a  class='btn btn-xs btn-info text-white' @click="editSupplierShade(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <a class='btn btn-xs btn-danger text-white' @click="deleteSupplierShade(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+                                    <a  class='btn btn-xs btn-info text-white' @click="editEPZ(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                    <a class='btn btn-xs btn-danger text-white' @click="deleteEPZ(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                    
                                     </template>
                                   
@@ -231,7 +231,7 @@ export default {
         filterType(item) {
             return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
         },
-        addSupplierShade()
+        addEPZ()
         {
            this.fields= {
                 name:"",
@@ -241,7 +241,7 @@ export default {
             this.modalType = 'Add';
             this.modalTitle = `EPZ`;
         },
-        deleteSupplierShade(data, k){
+        deleteEPZ(data, k){
              this.fields= {
                 name:"",
                 address:""
@@ -280,7 +280,7 @@ export default {
             }
            
         },
-        editSupplierShade(data, k){
+        editEPZ(data, k){
             this.fields.name = data.name;
             this.fields.id = data.id;
             this.fields.address = data.address;

@@ -42,52 +42,6 @@
                     >
                         <div class="panel">
                             <div class="panel-body">
-                                <div
-                                    class="row"
-                                    v-if="shipping_guarantee_mode == 'epz'"
-                                >
-                                    <div
-                                        style="
-                                            display: flex;
-                                            padding-left: 15px;
-                                        "
-                                    >
-                                        <div class="pr-2">EPZ:</div>
-
-                                        <div
-                                            class="form-check form-check-inline"
-                                        >
-                                            <input
-                                                class="form-check-input"
-                                                v-model="depz"
-                                                type="checkbox"
-                                                name="inlineRadioOptions"
-                                                id="inlineRadio1"
-                                            />
-                                            <label
-                                                class="form-check-label"
-                                                for="inlineRadio1"
-                                                >DEPZ</label
-                                            >
-                                        </div>
-                                        <div
-                                            class="form-check form-check-inline"
-                                        >
-                                            <input
-                                                class="form-check-input"
-                                                v-model="aepz"
-                                                type="checkbox"
-                                                name="inlineRadioOptions"
-                                                id="inlineRadio2"
-                                            />
-                                            <label
-                                                class="form-check-label"
-                                                for="inlineRadio2"
-                                                >AEPZ</label
-                                            >
-                                        </div>
-                                    </div>
-                                </div>
                                 <div class="row" id="printAreaOdc">
                                     <div
                                         class="col"
@@ -367,8 +321,12 @@
                                                         "
                                                         >above mentioned L/C is
                                                         arriving / has arrived
-                                                        at ------------- per
-                                                        "---------".</span
+                                                        at Hazrat Shahjalal
+                                                        International Airport
+                                                        per "{{
+                                                            item.import_master
+                                                                .ship_company_name
+                                                        }}".</span
                                                     >
                                                     <span v-else>
                                                         L/C #
@@ -382,12 +340,10 @@
                                                             item.import_master
                                                                 .sup_name
                                                         }},
-                                                        <span v-if="depz"
-                                                            >DEPZ</span
-                                                        >
-                                                        <span v-if="aepz"
-                                                            >AEPZ</span
-                                                        >,
+                                                        {{
+                                                            item.import_master
+                                                                .epz_name
+                                                        }},
                                                         {{
                                                             item.import_master
                                                                 .sup_address
@@ -410,12 +366,16 @@
                                                             'air'
                                                         "
                                                     >
-                                                        ---------</span
+                                                        , Biman Bangladesh
+                                                        Airlines</span
                                                     >
                                                     <span v-else>
                                                         Superintendent of
-                                                        Customs Excise -----,
-                                                        -----, ----</span
+                                                        Customs Excise
+                                                        {{
+                                                            item.import_master
+                                                                .epz_address
+                                                        }}</span
                                                     >
                                                     requesting them to release
                                                     the original
@@ -567,8 +527,6 @@ export default {
     data() {
         return {
             date: new Date(),
-            aepz: false,
-            depz: false,
             image_src: "",
             shipping_guarantee_mode: "",
             month: [

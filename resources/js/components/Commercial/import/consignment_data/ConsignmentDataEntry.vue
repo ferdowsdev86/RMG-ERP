@@ -44,6 +44,21 @@
                                 <label for="ship_mode"> Ship Mode </label>
                             </div>
                             <div
+                                v-if="epz_ship_mode"
+                                class="form-group has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.epz_id"
+                                    :options="resultData.epz_list"
+                                    label="name"
+                                    :reduce="(name) => name.id"
+                                    placeholder="Choose EPZ..."
+                                ></v-select>
+
+                                <label for="epz_id"> EPZ </label>
+                            </div>
+                            <div
                                 v-if="!epz_ship_mode"
                                 class="form-group has-float-label"
                             >
@@ -1069,7 +1084,7 @@ export default {
     name: "Consignment_Data_Entry",
     data() {
         return {
-            epz_ship_mode: true,
+            epz_ship_mode: false,
             doc_date: "B.L. Date",
             dialog: false,
             pi_dialog: false,
@@ -1093,6 +1108,7 @@ export default {
                 acc_currency: "",
                 ilc_nbr: "",
                 country: "",
+                epz_id: "",
                 port: "",
                 ship_mode: "",
                 ship_co: "",
@@ -1499,6 +1515,7 @@ export default {
             });
             this.doc_date = "B.L. Dt";
             this.epz_ship_mode = false;
+            this.inputField.epz_id = "";
 
             if (shipping_mode_name == "air") {
                 this.doc_date = "Air Way B.L. Dt";

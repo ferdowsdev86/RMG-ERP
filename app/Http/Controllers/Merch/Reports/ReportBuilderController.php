@@ -207,7 +207,9 @@ class ReportBuilderController extends Controller
                     $result['data']['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     if (isset($input['export_type']) && $input['export_type'] == 'pdf') {
-                        $pdf = PDF::loadView('merch.reports.capacity-utilization-excel', $result);
+                        $pdf = PDF::loadView('merch.reports.capacity-utilization-pdf', $result,[
+                            'format' => 'A4-L'
+                          ]);
                         return $pdf->download($filename.'.pdf');
                     }
                     $filename .= '.xlsx';

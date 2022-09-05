@@ -60847,11 +60847,6 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (typeof this.newItem.article.text === 'undefined') {
-        $("#item-article").notify('Please Choose article!', 'error');
-        flag = 1;
-      }
-
       if (typeof this.newItem.unit_of_measurement.measurement_name === 'undefined') {
         $("#item-uom").notify('Please Choose UOM!', 'error');
         flag = 1;
@@ -60887,11 +60882,6 @@ __webpack_require__.r(__webpack_exports__);
 
       if (typeof this.upItem.supplier.text === 'undefined') {
         $("#item-update-supplier").notify('Please Choose Supplier!', 'error');
-        flag = 1;
-      }
-
-      if (typeof this.upItem.article.text === 'undefined') {
-        $("#item-update-article").notify('Please Choose article!', 'error');
         flag = 1;
       }
 
@@ -65380,11 +65370,6 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (typeof this.newItem.article.text === 'undefined') {
-        $("#item-article").notify('Please Choose article!', 'error');
-        flag = 1;
-      }
-
       if (typeof this.newItem.unit_of_measurement.measurement_name === 'undefined') {
         $("#item-uom").notify('Please Choose UOM!', 'error');
         flag = 1;
@@ -65420,11 +65405,6 @@ __webpack_require__.r(__webpack_exports__);
 
       if (typeof this.upItem.supplier.text === 'undefined') {
         $("#item-update-supplier").notify('Please Choose Supplier!', 'error');
-        flag = 1;
-      }
-
-      if (typeof this.upItem.article.text === 'undefined') {
-        $("#item-update-article").notify('Please Choose article!', 'error');
         flag = 1;
       }
 
@@ -82537,11 +82517,6 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (typeof this.newItem.article.text === 'undefined') {
-        $("#item-article").notify('Please Choose article!', 'error');
-        flag = 1;
-      }
-
       if (typeof this.newItem.unit_of_measurement.measurement_name === 'undefined') {
         $("#item-uom").notify('Please Choose UOM!', 'error');
         flag = 1;
@@ -82569,11 +82544,6 @@ __webpack_require__.r(__webpack_exports__);
 
       if (typeof this.upItem.supplier.text === 'undefined') {
         $("#item-update-supplier").notify('Please Choose Supplier!', 'error');
-        flag = 1;
-      }
-
-      if (typeof this.upItem.article.text === 'undefined') {
-        $("#item-update-article").notify('Please Choose article!', 'error');
         flag = 1;
       }
 
@@ -303862,10 +303832,7 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "div",
-                              {
-                                staticClass:
-                                  "form-group has-float-label has-required",
-                              },
+                              { staticClass: "form-group has-float-label" },
                               [
                                 _c("v-select", {
                                   attrs: {
@@ -305188,10 +305155,7 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "div",
-                              {
-                                staticClass:
-                                  "form-group has-float-label has-required",
-                              },
+                              { staticClass: "form-group has-float-label" },
                               [
                                 _c("v-select", {
                                   attrs: {
@@ -315781,10 +315745,7 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "div",
-                              {
-                                staticClass:
-                                  "form-group has-float-label has-required",
-                              },
+                              { staticClass: "form-group has-float-label" },
                               [
                                 _c("v-select", {
                                   attrs: {
@@ -317040,10 +317001,7 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "div",
-                              {
-                                staticClass:
-                                  "form-group has-float-label has-required",
-                              },
+                              { staticClass: "form-group has-float-label" },
                               [
                                 _c("v-select", {
                                   attrs: {
@@ -357159,10 +357117,7 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "div",
-                              {
-                                staticClass:
-                                  "form-group has-float-label has-required",
-                              },
+                              { staticClass: "form-group has-float-label" },
                               [
                                 _c("v-select", {
                                   attrs: {
@@ -358171,10 +358126,7 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "div",
-                              {
-                                staticClass:
-                                  "form-group has-float-label has-required",
-                              },
+                              { staticClass: "form-group has-float-label" },
                               [
                                 _c("v-select", {
                                   attrs: {

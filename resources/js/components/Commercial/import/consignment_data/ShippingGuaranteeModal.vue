@@ -181,66 +181,34 @@
                                                 <br />
                                                 <p>
                                                     A consignmnt of
+                                                    {{
+                                                        item.import_master
+                                                            .package
+                                                    }}
+                                                    <span
+                                                        v-if="
+                                                            typeof item.uom[
+                                                                item
+                                                                    .import_master
+                                                                    .pkg_uom_id
+                                                            ] != 'undefined'
+                                                        "
+                                                    >
+                                                        {{
+                                                            item.uom[
+                                                                item
+                                                                    .import_master
+                                                                    .pkg_uom_id
+                                                            ].measurement_name
+                                                        }}
+                                                    </span>
                                                     <span
                                                         v-if="
                                                             item.import_master
                                                                 .fabrics_item
                                                         "
                                                     >
-                                                        {{
-                                                            item.import_master
-                                                                .fab_qty
-                                                        }}
-                                                        <span
-                                                            v-if="
-                                                                typeof item.uom[
-                                                                    item
-                                                                        .import_master
-                                                                        .fab_uom_id
-                                                                ] != 'undefined'
-                                                            "
-                                                        >
-                                                            {{
-                                                                item.uom[
-                                                                    item
-                                                                        .import_master
-                                                                        .fab_uom_id
-                                                                ]
-                                                                    .measurement_name
-                                                            }}
-                                                        </span>
-
-                                                        Fabric for Readymade
-                                                        Garments valued
-                                                        <span
-                                                            v-if="
-                                                                typeof item
-                                                                    .currency[
-                                                                    item
-                                                                        .import_master
-                                                                        .fab_currency_id
-                                                                ] != 'undefined'
-                                                            "
-                                                        >
-                                                            {{
-                                                                item.currency[
-                                                                    item
-                                                                        .import_master
-                                                                        .fab_currency_id
-                                                                ].currency_name
-                                                            }}
-                                                            {{
-                                                                item.currency[
-                                                                    item
-                                                                        .import_master
-                                                                        .fab_currency_id
-                                                                ]
-                                                                    .currency_symbol
-                                                            }} </span
-                                                        >{{
-                                                            item.import_master
-                                                                .fab_value
-                                                        }}
+                                                        Fabric
                                                     </span>
                                                     <span
                                                         v-if="
@@ -256,62 +224,39 @@
                                                             "
                                                             >and</span
                                                         >
-                                                        {{
-                                                            item.import_master
-                                                                .acc_qty
-                                                        }}
-                                                        <span
-                                                            v-if="
-                                                                typeof item.uom[
-                                                                    item
-                                                                        .import_master
-                                                                        .acc_uom_id
-                                                                ] != 'undefined'
-                                                            "
-                                                        >
-                                                            {{
-                                                                item.uom[
-                                                                    item
-                                                                        .import_master
-                                                                        .acc_uom_id
-                                                                ]
-                                                                    .measurement_name
-                                                            }}
-                                                        </span>
 
-                                                        Accessories for
-                                                        Readymade Garments
-                                                        valued
-                                                        <span
-                                                            v-if="
-                                                                typeof item
-                                                                    .currency[
-                                                                    item
-                                                                        .import_master
-                                                                        .acc_currency_id
-                                                                ] != 'undefined'
-                                                            "
-                                                        >
-                                                            {{
-                                                                item.currency[
-                                                                    item
-                                                                        .import_master
-                                                                        .acc_currency_id
-                                                                ].currency_name
-                                                            }}
-                                                            {{
-                                                                item.currency[
-                                                                    item
-                                                                        .import_master
-                                                                        .acc_currency_id
-                                                                ]
-                                                                    .currency_symbol
-                                                            }} </span
-                                                        >{{
-                                                            item.import_master
-                                                                .acc_value
-                                                        }}
+                                                        Accessories
                                                     </span>
+                                                    for Readymade Garments
+                                                    valued
+                                                    <span
+                                                        v-if="
+                                                            typeof item
+                                                                .currency[
+                                                                item
+                                                                    .import_master
+                                                                    .pkg_currency_id
+                                                            ] != 'undefined'
+                                                        "
+                                                    >
+                                                        {{
+                                                            item.currency[
+                                                                item
+                                                                    .import_master
+                                                                    .pkg_currency_id
+                                                            ].currency_name
+                                                        }}
+                                                        {{
+                                                            item.currency[
+                                                                item
+                                                                    .import_master
+                                                                    .pkg_currency_id
+                                                            ].currency_symbol
+                                                        }} </span
+                                                    >{{
+                                                        item.import_master
+                                                            .pkg_value
+                                                    }}
 
                                                     against
                                                     <span

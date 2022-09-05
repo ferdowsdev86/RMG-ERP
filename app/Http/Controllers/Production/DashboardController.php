@@ -56,6 +56,9 @@ class DashboardController extends Controller
             $absentUnit = collect($absent)->groupBy('hr_unit', true)->map(function($q){
                 return $q->count();
             });
+            $empOnroll = collect($getEmployee)->where('as_status', 1)->groupBy('hr_unit', true)->map(function($q){
+                return $q->count();
+            });
             
             $value['MBM'] = $this->getProData($mbmData, $absentUnit[1]??0);
             $value['CEIL'] = $this->getProData($ceilData, $absentUnit[2]??0);

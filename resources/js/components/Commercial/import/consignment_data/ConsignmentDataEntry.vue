@@ -44,6 +44,21 @@
                                 <label for="ship_mode"> Ship Mode </label>
                             </div>
                             <div
+                                v-if="epz_ship_mode"
+                                class="form-group has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.epz_id"
+                                    :options="resultData.epz_list"
+                                    label="name"
+                                    :reduce="(name) => name.id"
+                                    placeholder="Choose EPZ..."
+                                ></v-select>
+
+                                <label for="epz_id"> EPZ </label>
+                            </div>
+                            <div
                                 v-if="!epz_ship_mode"
                                 class="form-group has-float-label"
                             >
@@ -122,7 +137,10 @@
 
                                 <label for="mother_vessel">Mother Vessel</label>
                             </div>
-                            <div class="form-group has-float-label">
+                            <div
+                                v-if="!epz_ship_mode && !road_ship_mode"
+                                class="form-group has-float-label"
+                            >
                                 <input
                                     type="text"
                                     v-model="inputField.mother_voyage_no"
@@ -145,7 +163,10 @@
                                     >Feeder Vessel</label
                                 >
                             </div>
-                            <div class="form-group has-float-label">
+                            <div
+                                v-if="!epz_ship_mode && !road_ship_mode"
+                                class="form-group has-float-label"
+                            >
                                 <input
                                     type="text"
                                     v-model="inputField.feeder_voyage_no"
@@ -236,16 +257,70 @@
                                     </div>
                                 </div>
                             </div>
-                            <div
-                                class="form-group has-required has-float-label"
-                            >
-                                <input
-                                    type="number"
-                                    v-model="inputField.package"
-                                    class="form-control"
-                                    autocomplete="off"
-                                />
-                                <label for="package">Package</label>
+
+                            <div class="row my-0">
+                                <div class="col-6 py-0 pr-1">
+                                    <div
+                                        class="form-group has-required has-float-label"
+                                    >
+                                        <input
+                                            type="number"
+                                            v-model="inputField.package"
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="package">Package</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 py-0 pl-1">
+                                    <div class="form-group has-float-label">
+                                        <v-select
+                                            class="select-data"
+                                            v-model="inputField.pkg_uom_id"
+                                            :options="resultData.uomList"
+                                            label="measurement_short_name"
+                                            :reduce="
+                                                (measurement_short_name) =>
+                                                    measurement_short_name.id
+                                            "
+                                            placeholder="UOM"
+                                        ></v-select>
+
+                                        <label for="pkg_uom_id">UOM</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row my-0">
+                                <div class="col-6 py-0 pr-1">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            v-model="inputField.pkg_value"
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="pkg_value">Value</label>
+                                    </div>
+                                </div>
+                                <div class="col-6 py-0 pl-1">
+                                    <div class="form-group has-float-label">
+                                        <v-select
+                                            class="select-data"
+                                            v-model="inputField.pkg_currency_id"
+                                            :options="resultData.currencyList"
+                                            label="currency_name"
+                                            :reduce="
+                                                (currency_name) =>
+                                                    currency_name.id
+                                            "
+                                            placeholder="Currency"
+                                        ></v-select>
+
+                                        <label for="pkg_currency_id"
+                                            >Currency</label
+                                        >
+                                    </div>
+                                </div>
                             </div>
 
                             <div v-if="Fabric_field">
@@ -280,7 +355,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row my-0">
+                                <!-- <div class="row my-0">
                                     <div class="col-6 py-0 pr-1">
                                         <div class="form-group has-float-label">
                                             <input
@@ -315,7 +390,7 @@
                                             >
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
 
                             <div v-if="Accessories_field">
@@ -350,7 +425,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row my-0">
+                                <!-- <div class="row my-0">
                                     <div class="col-6 py-0 pr-1">
                                         <div class="form-group has-float-label">
                                             <input
@@ -387,7 +462,7 @@
                                             >
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                     </div>
@@ -1069,7 +1144,8 @@ export default {
     name: "Consignment_Data_Entry",
     data() {
         return {
-            epz_ship_mode: true,
+            epz_ship_mode: false,
+            road_ship_mode: false,
             doc_date: "B.L. Date",
             dialog: false,
             pi_dialog: false,
@@ -1089,10 +1165,13 @@ export default {
                 import_code: "",
                 f_uom: "",
                 f_currency: "",
+                pkg_currency_id: "",
+                pkg_uom_id: "",
                 acc_uom: "",
                 acc_currency: "",
                 ilc_nbr: "",
                 country: "",
+                epz_id: "",
                 port: "",
                 ship_mode: "",
                 ship_co: "",
@@ -1499,12 +1578,15 @@ export default {
             });
             this.doc_date = "B.L. Dt";
             this.epz_ship_mode = false;
+            this.road_ship_mode = false;
+            this.inputField.epz_id = "";
 
             if (shipping_mode_name == "air") {
                 this.doc_date = "Air Way B.L. Dt";
             } else if (shipping_mode_name == "truck") {
                 this.doc_date = "Tr. Dt";
             } else if (shipping_mode_name == "road") {
+                this.road_ship_mode = true;
                 this.doc_date = "Road Dt";
             } else if (shipping_mode_name == "epz") {
                 this.epz_ship_mode = true;

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Hr\Setup;
 
 use App\Models\Hr\Machine;
-use App\Http\Controllers\Controller;
+use App\Models\Hr\Operation;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Validator, DB;
 
 class MachineController extends Controller
 {
@@ -15,8 +17,9 @@ class MachineController extends Controller
      */
     public function index()
     {
-        $machines = Operation::pluck('name', 'id');
-        return view('hr.setup.operation',compact('operations'));
+        $operations = Operation::pluck('name', 'id');
+        $machines = Machine::orderBy('id', 'desc')->get();
+        return view('hr.setup.machine',compact('operations','machines'));
     }
 
     /**
@@ -38,7 +41,8 @@ class MachineController extends Controller
     public function store(Request $request)
     {
         $validator= Validator::make($request->all(),[
-    		'operation_name' => 'required'
+    		'machine_name' => 'required',
+    		'opr_id' => 'required'
     	]);
     	if($validator->fails()){
     		return back()
@@ -46,11 +50,18 @@ class MachineController extends Controller
     			->withInput();
     	}
     	else{
-    		$operation= new Operation();
-    		$operation->name= $request->operation_name;
-    		if($operation->save())
+    		$machine= new Machine();
+    		$machine->name= $request->machine_name;
+    		if($machine->save())
     		{
-                $this->logFileWrite("Setup Operation Entry Saved",$operation->id );
+                for($i=0;$i<sizeof($request->opr_id);$i++){
+                    DB::table('hr_machine_operation')->insert([
+                        'machine_id' => $machine->id,
+                        'operation_id' => $request->opr_id[$i],
+                        'created_by' => auth()->user()->id,
+                    ]);
+                }
+                $this->logFileWrite("Setup Machine Entry Saved",$machine->id );
     			toastr()->success('Saved Successfully!');
                 return back();
     		}

@@ -947,8 +947,8 @@ Route::group(['middleware' => 'permission:Basic Setup'], function(){
 //Machine
 Route::group(['middleware' => 'permission:Basic Setup'], function(){
 	Route::get('hr/setup/machine', 'Hr\Setup\MachineController@index');
-	Route::post('hr/setup/operation', 'Hr\Setup\MachineController@store');
-	Route::post('hr/setup/operationUpdate', 'Hr\Setup\MachineController@update');
+	Route::post('hr/setup/machine', 'Hr\Setup\MachineController@store');
+	Route::post('hr/setup/machineUpdate', 'Hr\Setup\MachineController@update');
 });
 
 //Salary Structure

@@ -55758,8 +55758,8 @@ __webpack_require__.r(__webpack_exports__);
 
       if (flag === 0) {
         $('.app-loader').show();
-        this.fields.data = this.getdata;
-        this.fields.booking_supplier_id = this.booking_supplier_id;
+        this.fields.data = this.getdata; // this.fields.booking_supplier_id = this.booking_supplier_id;
+
         axios.post(this.url + '/merch/order-common-booking', this.fields).then(function (response) {
           $('.app-loader').hide(); // console.log(response.data)
 
@@ -55778,10 +55778,9 @@ __webpack_require__.r(__webpack_exports__);
   },
   mounted: function mounted() {
     var self = this; // console.log(this.fields.supplier_id)
-
-    setTimeout(function () {
-      self.booking_supplier_id = self.fields.supplier_id;
-    }, 400);
+    // setTimeout(function(){
+    //     self.booking_supplier_id = self.fields.supplier_id;
+    // }, 400);
   }
 });
 
@@ -292805,56 +292804,7 @@ var render = function () {
                     ),
                   ]),
                   _vm._v(" "),
-                  _c("div", { staticClass: "col-sm-2 pr-0" }, [
-                    _c(
-                      "div",
-                      { staticClass: "form-group has-float-label mb-0" },
-                      [
-                        _c("v-select", {
-                          attrs: {
-                            options: _vm.suppliers,
-                            label: "sup_name",
-                            reduce: function (sup_name) {
-                              return sup_name.sup_id
-                            },
-                            placeholder: "Choose Supplier...",
-                            id: "booking-supplier",
-                          },
-                          scopedSlots: _vm._u([
-                            {
-                              key: "option.sup_id",
-                              fn: function (option) {
-                                return [
-                                  _c(
-                                    "div",
-                                    {
-                                      staticStyle: {
-                                        display: "flex",
-                                        "align-items": "baseline",
-                                      },
-                                    },
-                                    [_c("p", [_vm._v(_vm._s(option.sup_name))])]
-                                  ),
-                                ]
-                              },
-                            },
-                          ]),
-                          model: {
-                            value: _vm.booking_supplier_id,
-                            callback: function ($$v) {
-                              _vm.booking_supplier_id = $$v
-                            },
-                            expression: "booking_supplier_id",
-                          },
-                        }),
-                        _vm._v(" "),
-                        _c("label", { attrs: { for: "booking-supplier" } }, [
-                          _vm._v("Booking Supplier "),
-                        ]),
-                      ],
-                      1
-                    ),
-                  ]),
+                  _c("div", { staticClass: "col-sm-2 pr-0" }),
                   _vm._v(" "),
                   _c("div", { staticClass: "col-xs-12 col-sm-2" }, [
                     _c(

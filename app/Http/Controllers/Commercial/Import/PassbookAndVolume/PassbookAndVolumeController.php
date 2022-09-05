@@ -16,7 +16,9 @@ class PassbookAndVolumeController extends Controller
     public function index()
     {
         $data  = DB::table('mbmcomm.import_master AS a')
-            ->select('a.*', DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' ), 'b.lc_number', 'e.shipping_mode_name', 'g.file_no AS file', 's.sup_name')
+            ->select('a.*'
+            // , DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value' )
+            , 'b.lc_number', 'e.shipping_mode_name', 'g.file_no AS file', 's.sup_name')
             ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
             ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
             ->join('mbmcomm.setup_shipping_mode AS e','a.ship_mode_id','e.id')

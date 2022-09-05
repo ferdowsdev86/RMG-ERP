@@ -54759,7 +54759,7 @@ __webpack_require__.r(__webpack_exports__);
           val.booking_qty = Math.round(val.booking_max_qty);
           val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
           val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
-          val.booking_value = parseFloat(val.total_booking_price * val.booking_qty).toFixed(4);
+          val.booking_value = parseFloat(val.booking_unit_price * val.booking_qty).toFixed(4);
           total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
           totalPrice += parseFloat(val.total_booking_price);
           bookingMaxQty += parseFloat(val.booking_max_qty);
@@ -54806,7 +54806,7 @@ __webpack_require__.r(__webpack_exports__);
         if (val.booking_unit_price !== '') {
           val.total_booking_price = parseFloat(val.booking_unit_price * val.booking_consumption).toFixed(4);
           val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
-          val.booking_value = parseFloat(val.total_booking_price * val.booking_qty).toFixed(4);
+          val.booking_value = parseFloat(val.booking_unit_price * val.booking_qty).toFixed(4);
           total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
           totalPrice += parseFloat(val.total_booking_price);
           bookingValue += parseFloat(val.booking_value);
@@ -54846,7 +54846,7 @@ __webpack_require__.r(__webpack_exports__);
         item.booking_qty = item.booking_max_qty;
       }
 
-      item.booking_value = parseFloat(item.total_booking_price * item.booking_qty).toFixed(4);
+      item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(4);
       var bookingQty = 0;
       $.each(items, function (index, val) {
         if (val.booking_qty !== '') {
@@ -54855,10 +54855,10 @@ __webpack_require__.r(__webpack_exports__);
       });
       itemSum.total_book_req_qty = Math.round(bookingQty);
       itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
-      itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_price)).toFixed(4);
+      itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(4);
     },
     changeSummary: function changeSummary(item) {
-      item.total_booking_value = parseFloat(item.total_booking_price * item.booking_qty).toFixed(4);
+      item.total_booking_value = parseFloat(item.total_book_unit_price * item.booking_qty).toFixed(4);
     },
     changeSinConsumption: function changeSinConsumption(item) {
       if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
@@ -55717,7 +55717,7 @@ __webpack_require__.r(__webpack_exports__);
       this.changeSummary(item);
     },
     changeSummary: function changeSummary(item) {
-      item.booking_value = parseFloat(item.total_booking_price * item.booking_qty).toFixed(4);
+      item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(4);
     },
     formSubmit: function formSubmit() {
       $('.app-loader').show();
@@ -60766,7 +60766,7 @@ __webpack_require__.r(__webpack_exports__);
         this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
       }
 
-      this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4); // this.calculateTotal();
+      this[type].total_value = parseFloat(totalPrice * this[type].required_qty).toFixed(4); // this.calculateTotal();
       // this.summaryChange();
     },
     calPriceValue: function calPriceValue(k, cat) {
@@ -60793,7 +60793,7 @@ __webpack_require__.r(__webpack_exports__);
 
       type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
       type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(4);
-      type.total_value = parseFloat(type.total * type.required_qty).toFixed(4);
+      type.total_value = parseFloat(totalPrice * type.required_qty).toFixed(4);
       this.calculateCatTotal(cat);
     },
     calculateCatTotal: function calculateCatTotal(itemBom) {
@@ -65289,7 +65289,7 @@ __webpack_require__.r(__webpack_exports__);
         this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
       }
 
-      this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4); // this.calculateTotal();
+      this[type].total_value = parseFloat(totalPrice * this[type].required_qty).toFixed(4); // this.calculateTotal();
       // this.summaryChange();
     },
     calPriceValue: function calPriceValue(k, cat) {
@@ -65316,7 +65316,7 @@ __webpack_require__.r(__webpack_exports__);
 
       type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
       type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(4);
-      type.total_value = parseFloat(type.total * type.required_qty).toFixed(4);
+      type.total_value = parseFloat(totalPrice * type.required_qty).toFixed(4);
       this.calculateCatTotal(cat);
     },
     calculateCatTotal: function calculateCatTotal(itemBom) {

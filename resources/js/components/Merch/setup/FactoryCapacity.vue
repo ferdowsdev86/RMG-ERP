@@ -115,15 +115,15 @@
                     <div class="modal-header bg-primary">
                         <h4 class="modal-title text-white">{{ modalTitle }}</h4>
                         <a
-            data-toggle="tooltip"
-            data-dismiss="modal"
-            data-placement="top"
-            title=""
-            data-original-title="Back"
-            class="btn btn-danger btn-sm"
-            @click="dialog = false"
-            ><i class="fa fa-window-close"></i
-          ></a>
+                        data-toggle="tooltip"
+                        data-dismiss="modal"
+                        data-placement="top"
+                        title=""
+                        data-original-title="Back"
+                        class="btn btn-danger btn-sm"
+                        @click="dialog = false"
+                        ><i class="fa fa-window-close"></i
+                      ></a>
                     </div>
                     <form id="sampleModal">
                         <div class="modal-body" style="padding: 0px 15px;">
@@ -162,7 +162,7 @@
                                     </div>
                                     <div class="form-group col-md-6 has-required has-float-label">
                                         <input type="text" id="effecienty" class="form-control" v-model="fields.effecienty" autocomplete="off" required />
-                                        <label for="effecienty" >Effeciency</label>
+                                        <label for="effecienty" >Efficiency</label>
                                         <small v-if="errors.effecienty" class="text-danger">{{ errors.effecienty[0] }}</small>
                                     </div>
                                     <div class="form-group col-md-6 has-required has-float-label">
@@ -170,7 +170,11 @@
                                         <label for="avg_smv" >Avg. SMV</label>
                                         <small v-if="errors.avg_smv" class="text-danger">{{ errors.avg_smv[0] }}</small>
                                     </div>
-                                   
+                                   <!-- <div class="form-group col-md-6 has-required has-float-label">
+                                        <input type="text" id="avg_smv" class="form-control" v-model="fields.avg_smv" autocomplete="off" required />
+                                        <label for="avg_smv" >Capacity SAH</label>
+                                        <small v-if="errors.avg_smv" class="text-danger">{{ errors.avg_smv[0] }}</small>
+                                    </div> -->
                                 </div>
                             </div>
                         </div>

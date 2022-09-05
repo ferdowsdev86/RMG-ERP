@@ -1,0 +1,470 @@
+<template>
+    <div>
+
+        <div v-if="bookingGreigeFlag">
+            <bookingGreigeEdit :getdata="getdata" :summary="summary" :fields="fields"></bookingGreigeEdit>
+        </div>
+        <div v-else>
+            <!-- Booking details -->
+            <div class="load-costing">
+                <div class="page-content content-show table-section-content">
+                    <div v-if="singleBom.item_name === 'Thread'">
+                        <div class="panel panel-info border-panel">
+                            <div class="panel-heading">Order Booking For</div>
+                            <div class="panel-body">
+                                <ThreadComponentEdit :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else-if="singleBom.item_name === 'Zipper'">
+                        <div class="panel panel-info border-panel">
+                            <div class="panel-heading">Order Booking For</div>
+                            <div class="panel-body">
+                                <ZipperComponentEdit :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else>
+                        <bookingDetailsEdit v-if="dataLoading" :getdata="getdata" :booking_master="attributes.booking_master" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetailsEdit>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</template>
+<script>
+    import moment from 'moment'
+    import bookingGreigeEdit from './BookingGreigeEdit.vue';
+    import ThreadComponentEdit from './ThreadComponentEdit.vue';
+    import bookingDetailsEdit from './BookingDetailsEdit.vue';
+    import ZipperComponentEdit from './ZipperComponentEdit.vue';
+    
+    export default {
+        name: "Booking-Create",
+        components: {
+            bookingGreigeEdit,ThreadComponentEdit, bookingDetailsEdit,ZipperComponentEdit
+        },
+        props:['attributes'],
+        data() {
+            return {
+                url: window.location.origin,
+                dataLoading: false,
+                itemLoading: false,
+                fields: {
+                    unit_id: '',
+                    buyer_id: '',
+                    supplier_id: '',
+                    booking_supplier_id: '',
+                    shipment_date: '2022-09-04',
+                    remarks: '',
+                    description: '',
+                    booking_category: 'Assort',
+                    po_status: 'yes',
+                },
+                inputs: {
+                    total_booking_qty: 0,
+                    total_booking_value: 0,
+                },
+                getdata:[],
+                getThreadBrand: ['Astra', 'Dual Duty', 'Epic', 'PPC'],
+                getBookingCategory: ['Greige', 'Assort'],
+                singleBom:{},
+                summary:{},
+                chooseItem: {},
+                searchValue:"",
+                selectedItems:[],
+                errors: {},
+                shades:[], 
+                tapes:[], 
+                editIndex:'',
+
+                bookingGreigeFlag: false,
+                bookingPoFlag: true,
+                bookingCatFlag: false
+
+            }
+        },
+ 
+        created() {
+            $('.app-loader').hide();
+
+            this.dataLoading = false;
+            this.getdata = this.attributes.value;
+            this.singleBom = {};
+            this.editIndex = '';
+            this.fields.description = this.fields.description = this.attributes.summary.item_description;
+            this.fields.remarks = this.attributes.booking_master.remarks;
+            this.fields.shipment_date = this.attributes.booking_master.delivery_date;
+            console.log('Edit = '+this.fields.shipment_date);
+            if(this.attributes.booking_master.category === 'Greige'){
+                this.bookingGreigeFlag = true;
+                this.summary = this.attributes.summary;
+            }else{
+                this.summary = this.attributes.summary.item;
+                
+                if(this.attributes.summary.item.item_name === 'Thread'){
+                    this.editIndex = this.attributes.summary.item_key;
+                    this.shades = this.attributes.shades;
+                    this.singleBom = this.attributes.summary.item;
+                }else if(this.attributes.summary.item.item_name === 'Zipper'){
+                    this.editIndex = this.attributes.summary.item_key;
+                    this.tapes = this.attributes.tapes;
+                    this.singleBom = this.attributes.summary.item;
+                    // this.zipperOnLoadComponentCalcultation();
+                }else{
+                    this.dataLoading = true;
+                }
+                 this.bookingGreigeFlag = false;
+                
+            }
+
+                        
+        },
+        methods:{
+
+            selectedOk(){
+                if(this.selectedItems.length > 0){
+                    $('.app-loader').show();
+                    let baseUrl = this.url+'/merch/selected-order-item-booking';
+                    if(this.fields.booking_category === 'Greige'){
+                        baseUrl = this.url+'/merch/selected-order-group-item-booking';
+                    }
+                    axios.post(baseUrl, {
+                        booking_supplier_id:this.fields.booking_supplier_id,
+                        po_status:this.fields.po_status,
+                        booking_category:this.fields.booking_category,
+                        items:this.selectedItems})
+                    .then(response => {
+                        $('.app-loader').hide();
+                        if(this.fields.booking_category == 'Greige'){
+                            this.bookingGreigeFlag = true;
+                        }else{
+                            this.bookingGreigeFlag = false;
+                        }
+
+                        // console.log(response.data)
+                        if(response.data.type === 'success'){
+                            this.dataLoading = false;
+                            this.getdata = response.data.value;
+                            this.singleBom = {};
+                            this.editIndex = '';
+                            this.fields.description = '';
+                            if(this.fields.booking_category == 'Greige'){
+                                this.summary = response.data.summary;
+                            }else{
+                                this.summary = response.data.summary.item;
+                                this.fields.shipment_date = this.attributes.date;
+                                if(response.data.summary.item.item_name === 'Thread'){
+                                    this.editIndex = response.data.summary.item_key;
+                                    this.fields.description = response.data.summary.item_description;
+                                    this.shades = response.data.shades;
+                                    this.singleBom = response.data.summary.item;
+                                }else if(response.data.summary.item.item_name === 'Zipper'){
+                                    this.editIndex = response.data.summary.item_key;
+                                    this.fields.description = response.data.summary.item_description;
+                                    this.tapes = response.data.tapes;
+                                    this.singleBom = response.data.summary.item;
+                                    this.zipperOnLoadComponentCalcultation();
+                                }else{
+                                    this.dataLoading = true;
+                                }
+                                
+                            }
+                            $('.close').click();
+                        }else{
+                            $.notify(response.data.message, response.data.type);
+                        }
+                    })
+                    .catch(error => {
+                        $('.app-loader').hide();
+                        $.notify("Something wrong, please try again!", 'error');
+                        console.log(error)
+                    })
+                }else{
+                    $.notify('No item choose!', 'error');
+                }
+            },
+            checkAllGroup(val){
+                if($("#book-"+val).is(':checked')){
+                    $('.pay-'+id).each(function() {
+                        $(this).prop("checked", true);
+                    });
+                }else{
+                    console.log('no-checked');
+                }
+
+            },
+            selectedBom(item,index){//Arman
+                this.singleBom = item;
+                this.editIndex = index;//Arman
+                // if(this.singleBom.item_name === 'Zipper')
+                // {
+                //     Object.values(this.singleBom.orderDetails).forEach((orderDetails,key) => {
+                        
+                //         Object.values(orderDetails.orderBom).forEach((order,index) => {
+                //             let total_booking_qty = 0;
+                //             Object.values(order.poSize).forEach((data) => {
+                //                 total_booking_qty += data.booking_qty;
+                //             });
+                //             orderDetails[key].orderBom[index].total_booking_qty = total_booking_qty;
+                //         });
+                        
+                //     });
+                // }
+                $("#bomModal").modal('show');
+            },
+            changePrice(category, key){
+                let qty = this.getdata.details[category][key].pi_qty??0;
+                let price = this.getdata.details[category][key].pi_price??0;
+                this.getdata.details[category][key].pi_value = parseFloat(qty*price).toFixed(4);
+                this.totoalCalculate()
+            },
+            totoalCalculate(){
+                let totalQty = 0;
+                let totalValue = 0;
+                $.each(this.getdata.details, function(cat, items) {
+                    $.each(items, function(index, val) {
+                        if(parseFloat(val.pi_price) > 0){
+                            totalQty += parseFloat(val.pi_qty);
+                            totalValue += parseFloat(val.pi_value);
+                        }
+                    });
+                });
+                this.inputs.total_pi_qty = parseFloat(totalQty);
+                this.inputs.total_pi_value = parseFloat(totalValue).toFixed(4);
+            },
+            pivalue: function (qty, price) {
+                return parseFloat(qty*price).toFixed(4);
+            },
+            formSubmit(){
+                $('.app-loader').show();
+                this.fields.data = this.getdata;
+                axios.post(this.url+'/merch/order-booking', this.fields)
+                .then(response => {
+                    $('.app-loader').hide();
+                    console.log(response.data)
+                    $.notify(response.data.message, response.data.type);
+                    if(response.data.type === 'success'){
+                        window.location.href = response.data.url;
+                    }
+                })
+                .catch(error => {
+                    $('.app-loader').hide();
+                    $.notify("Something wrong, please try again!", 'error');
+                    console.log(error)
+                })
+            },
+            submitFormData(data)
+            {
+                $('.app-loader').show();
+                this.getdata[this.editIndex] = data;
+                this.fields.data = this.getdata;
+                this.fields.shipment_date = data.shipment_date;
+                this.fields.remarks = data.remarks;
+                this.fields.description = data.description;
+                axios.post('/merch/order-booking', this.fields)
+                .then(response => {
+                    $('.app-loader').hide();
+                    console.log(response.data)
+                    $.notify(response.data.message, response.data.type);
+                    if(response.data.type === 'success'){
+                        window.location.href = response.data.url;
+                    }
+                })
+                .catch(error => {
+                    $('.app-loader').hide();
+                    $.notify("Something wrong, please try again!", 'error');
+                    console.log(error)
+                })
+            },
+
+            seletedDetailsOk(){
+                const index = this.editIndex;
+                this.getdata[index] = this.singleBom;
+                if(this.singleBom.item_name === 'Thread')
+                {
+                    this.getdata[index].total_value = this.singleBom.total_booking_value;
+                }
+                
+                this.editIndex = '';
+                $('.close').click();
+            },
+            //End :: Arman
+            singleDetailChange(){
+                console.log('hi')
+            },
+
+            changeSupplier(){
+                let supItem = this.attributes.supplier_items[this.fields.supplier_id];
+                this.fields.booking_supplier_id = this.fields.supplier_id;
+                if(supItem !== undefined && supItem.includes('1')){
+                    this.bookingCatFlag = true;
+                }else{
+                    this.bookingCatFlag = false;
+                }
+            },
+            zipperOnLoadComponentCalcultation()
+            {
+                let total_booking_consumption = 0;
+                let total_booking_price = 0;
+                let total_order_price = this.singleBom.orderDetails[0].orderBom.total_price;
+                let total_item = 0;
+                let total_consumption_item = 0;
+                let total_booking_qty = 0;
+                let total_booking_max_qty = 0;
+
+                Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                    
+                    Object.values(po.poSize).forEach((size) => {
+                        if(size.size_length){
+                            if(parseFloat(size.unit_consumption) > 0){
+                                
+                                total_booking_consumption += parseFloat(size.unit_consumption);
+                                total_consumption_item++;
+                                if(parseFloat(size.booking_price) > 0)
+                                {
+                                    total_booking_price += parseFloat(size.unit_consumption) * parseFloat(size.booking_price);
+                                    total_item++;
+                                }else{
+                                    total_booking_price += 0;
+                                }
+                            }else{
+                                total_booking_consumption += 0;
+                            }
+                        }
+                    });
+                    let result = [];
+                    po.poSize.reduce(function(res, value) {
+                        if(value.size_length){
+                            if (!res[value.size_length]) {
+                                res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty, max_qty: value.booking_max_qty };
+                                result.push(res[value.size_length]);
+                            }else{
+                                res[value.size_length].qty += value.booking_qty;
+                                res[value.size_length].max_qty += value.booking_max_qty;
+                            }
+                        }
+                        return res;
+                    }, {});
+
+                    let color_booking_qty = 0;
+                    let color_booking_max_qty = 0;
+                    Object.values(result).forEach((size_length) => {
+                        if(size_length.qty <= 50)
+                        {
+                            size_length.qty += 3;
+                        }else if(size_length.qty > 50 && size_length.qty <= 100)
+                        {
+                            size_length.qty += 5;
+                        }else{
+                            size_length.qty += 0;
+                        }
+                        if(size_length.max_qty <= 50)
+                        {
+                            size_length.max_qty += 3;
+                        }else if(size_length.max_qty > 50 && size_length.max_qty <= 100)
+                        {
+                            size_length.max_qty += 5;
+                        }else{
+                            size_length.max_qty += 0;
+                        }
+                        color_booking_qty +=  size_length.qty;
+                        color_booking_max_qty +=  size_length.max_qty;
+                    });
+                    po.booking_qty = color_booking_qty;
+                    po.booking_max_qty = color_booking_max_qty;
+
+                    total_booking_qty += color_booking_qty;
+                    total_booking_max_qty += color_booking_max_qty;
+                });
+
+                const total_bk_price = total_item > 0 ? total_booking_price/total_item : 0;
+                const total_bk_consumption = total_consumption_item > 0 ? total_booking_consumption/total_consumption_item : 0;
+                
+                this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(4);
+                this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
+                this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
+                this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+                this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_bk_price)).toFixed(4);
+                this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_bk_price)).toFixed(4);
+                this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
+
+            },
+            changeBookingCategory(){
+                if(this.fields.booking_category === 'Assort'){
+                    this.bookingPoFlag = true;
+                }else{
+                    this.bookingPoFlag = false;
+                }
+            }
+        },
+        mounted(){
+            this.fields.shipment_date = this.attributes.date;
+        }
+    }
+</script>
+<style scoped>
+    .form-control { line-height: 20px;}
+    .fixed_making{
+        height: calc(45vh);
+        overflow: auto;
+    }
+    .icon-input {
+      position: relative;
+    }
+    .icon-input i {
+      position: absolute;
+      top: 0;
+      right: 0px;
+      width: 30px;
+      height: 35px;
+      background: #0796a5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 0 6px 6px 0;
+      color: white;
+    }
+    .modal-content{
+        position:relative;
+    }
+    .modal-header{
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 100%;
+        z-index: 999999;
+        background: white;
+    }
+    .modal-body{
+        padding-top: 0px;
+        margin-top: 60px;
+        height: 100%;
+        overflow: scroll;
+    }
+    .modal-footer{
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        width: 100%;
+        z-index: 999999;
+        background: white;
+    }
+    
+    .sticky-heading{
+        position: sticky;
+        top:62px;
+        z-index: 999;
+        background: #f0f0f0;
+        box-shadow: 0 0.5px 1px 0px rgba(0,0,0,0.2);
+
+    }
+    .has-float-label label, .has-float-label > span
+    {
+        z-index: 0 !important;
+    }
+    .disable-color::after{
+        background-color: #c8c8c8;
+    }
+</style>

@@ -288,14 +288,12 @@
 
                                         </div>
 
-                                        <div class="form-group has-float-label select-search-group has-required">
+                                        <div class="form-group has-float-label select-search-group">
                                         
                                             {{ Form::select('clr_id[]', $colors, $color,[
                                                 'placeholder' => 'Please Select Color',
                                                 'id' => 'clr_id',
-                                                'class' => 'form-control col-xs-12 ',
-                                                'required' => 'required',
-                                                 'multiple'
+                                                'class' => 'form-control col-xs-12 ','multiple'
                                             ]) }}
                                             <label for="clr_id">Style Color</label>
 

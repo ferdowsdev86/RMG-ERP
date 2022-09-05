@@ -207,7 +207,9 @@ class ReportBuilderController extends Controller
                     $result['data']['reqMonth'] = [date('M-Y'), date('M-Y', strtotime('+1 month'))];
                     $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
                     if (isset($input['export_type']) && $input['export_type'] == 'pdf') {
-                        $pdf = PDF::loadView('merch.reports.capacity-utilization-excel', $result);
+                        $pdf = PDF::loadView('merch.reports.capacity-utilization-pdf', $result,[
+                            'format' => 'A4-L'
+                          ]);
                         return $pdf->download($filename.'.pdf');
                     }
                     $filename .= '.xlsx';
@@ -1534,6 +1536,25 @@ class ReportBuilderController extends Controller
                     $q->order_year = '20' . $q->order_year;
                 }
                 $q->monthyear = ($q->order_mon . "-" . $q->order_year);
+                if($q->b_name == 'LEVIS'){
+                    $q->b_sl = 100;
+                }else if($q->b_name == 'JCP'){
+                    $q->b_sl = 99;
+                }else if($q->b_name == 'H&M'){
+                    $q->b_sl = 98;
+                }else if($q->b_name == 'G-STAR'){
+                    $q->b_sl = 97;
+                }else if($q->b_name == 'OVS'){
+                    $q->b_sl = 96;
+                }else if($q->b_name == 'BOR'){
+                    $q->b_sl = 95;
+                }else if($q->b_name == 'PPJ'){
+                    $q->b_sl = 94;
+                }else if($q->b_name == 'SANMAR'){
+                    $q->b_sl = 93;
+                }else{
+                    $q->b_sl = 1;
+                }
                 unset($q->order_mon, $q->order_year);
                 return $q;
             }
@@ -1545,6 +1566,9 @@ class ReportBuilderController extends Controller
         if(count($input['buyer']) > 0){
             $mornthYear = collect($mornthYear)->whereIn('b_id', $input['buyer']);
         }
+
+        $mornthYear = collect($mornthYear)->sortByDesc('b_sl');
+
         $mornthbyr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p, $ukey) use ($months, $resBuyerUnit) {
                 return collect($p)->groupBy('b_name', true)->map(function ($q, $bkey) use ($months, $ukey, $resBuyerUnit) {
@@ -1552,6 +1576,11 @@ class ReportBuilderController extends Controller
                         $rQty = $resBuyerUnit[$ukey][$bkey][$x]->r_qty??0;
                         $ordQty = collect($q)->where('monthyear', $x)->sum('order_qty') ?? 0;
                         $ordSah = round(collect($q)->where('monthyear', $x)->sum('order_sah') ?? 0);
+                        if($ordQty > 0 && $rQty > 0){
+                            $perDivi = round(100 - (($ordQty/$rQty) * 100));
+                        }else{
+                            $perDivi = 0;
+                        }
                         return (object) [
                             'r_qty' => $rQty,
                             'o_qty' => $ordQty,
@@ -1559,13 +1588,14 @@ class ReportBuilderController extends Controller
                             'd_qty' => $ordQty - $rQty,
                             'month' => $x,
                             'b_id' => collect($q)->first()->b_id ?? null,
+                            'per_divi' => $perDivi
                         ];
                     });
                     return collect($mdata)->sum('o_qty') > 0 ? $mdata : null;
                 })->filter();
 
             });
-
+        
         $byr = collect($mornthYear)->groupBy('hr_unit_short_name', true)
             ->map(function ($p) use ($months) {
                 return collect($months)->map(function ($x) use ($p) {
@@ -1600,7 +1630,7 @@ class ReportBuilderController extends Controller
             });
 
         $factory_capacity = collect(DB::table('factory_capacity as a')
-                ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity"), DB::raw("CONCAT_WS('-', year, month) AS month_year"))
+                ->select('b.hr_unit_short_name', 'a.*', DB::raw("((((a.manpower * a.working_hour * a.working_day)* (a.effecienty/100)) * 60)/avg_smv) as quantity", 'capacity_sah'), DB::raw("CONCAT_WS('-', year, month) AS month_year"))
                 ->leftJoin('hr_unit as b', 'a.hr_unit_id', 'b.hr_unit_id')
                 ->whereBetween(DB::raw("CONCAT_WS('-', year, month)"), [$fromMonYear, $toMonYear])
                 ->get());
@@ -1610,7 +1640,7 @@ class ReportBuilderController extends Controller
                 return $q;
             });
             return collect($d)->groupBy('month_year', true)->map(function($m){
-                return $m->sum('quantity')??0;
+                return $m->sum('capacity_sah')??0;
             });
         });
 
@@ -1632,7 +1662,13 @@ class ReportBuilderController extends Controller
                 $v->o_sah =  $orderSah;
                 if($v->r_qty > 0 && $orderQty > 0)
                 {
-                    $v->booking_percentage = round((($orderQty/$v->r_qty) * 100));
+                    // $v->booking_percentage = round((($orderQty/$v->r_qty) * 100));
+                    if($v->o_sah > 0 && $v->c_qty > 0){
+                        $capacityDivi = round((($v->o_sah/$v->c_qty) * 100));
+                    }else{
+                        $capacityDivi = 0;
+                    }
+                    $v->booking_percentage = $capacityDivi;
                 }else{
                     $v->booking_percentage = 0;
                 }

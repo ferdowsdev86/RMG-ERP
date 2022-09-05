@@ -29,6 +29,21 @@
                                 <label for="ship_mode"> Ship Mode </label>
                             </div>
                             <div
+                                v-if="epz_ship_mode"
+                                class="form-group has-float-label"
+                            >
+                                <v-select
+                                    class="select-data"
+                                    v-model="inputField.epz_id"
+                                    :options="resultData.epz_list"
+                                    label="name"
+                                    :reduce="(name) => name.id"
+                                    placeholder="Choose EPZ..."
+                                ></v-select>
+
+                                <label for="epz_id"> EPZ </label>
+                            </div>
+                            <div
                                 v-if="!epz_ship_mode"
                                 class="form-group has-float-label"
                             >
@@ -1083,6 +1098,7 @@ export default {
 
                 ilc_nbr: "",
                 country: "",
+                epz_id: "",
                 port: "",
                 ship_mode: "",
                 ship_co: "",
@@ -1148,13 +1164,16 @@ export default {
         this.inputField.ship_mode = this.resultData.import_master.ship_mode_id;
         this.inputField.ship_co =
             this.resultData.import_master.ship_company_id != 0
-                ? this.resultData.import_master.ship_company_id
+                ? parseInt(this.resultData.import_master.ship_company_id)
                 : null;
         this.inputField.freight = this.resultData.import_master.freight;
         this.inputField.doc_type = this.resultData.import_master.doc_type;
-        this.inputField.mother_vessel1 =
-            this.resultData.import_master.vessel_id_1;
-        this.inputField.mother_vessel = this.resultData.import_master.vessel_id;
+        this.inputField.mother_vessel1 = parseInt(
+            this.resultData.import_master.vessel_id_1
+        );
+        this.inputField.mother_vessel = parseInt(
+            this.resultData.import_master.vessel_id
+        );
         this.inputField.rcv_date = this.resultData.import_master.doc_recv_date;
         this.inputField.transport_doc_no =
             this.resultData.import_master.transp_doc_no1;
@@ -1195,6 +1214,10 @@ export default {
         this.inputField.pi = this.resultData.import_child;
         this.totalPiQty();
         this.shipModeWiseBlDateNameAndField();
+        this.inputField.epz_id =
+            this.resultData.import_master.epz_id != 0
+                ? parseInt(this.resultData.import_master.epz_id)
+                : null;
     },
     computed: {
         filteredOptions() {
@@ -1555,7 +1578,7 @@ export default {
             });
             this.doc_date = "B.L. Dt";
             this.epz_ship_mode = false;
-
+            this.inputField.epz_id = "";
             if (shipping_mode_name == "air") {
                 this.doc_date = "Air Way B.L. Dt";
             } else if (shipping_mode_name == "truck") {

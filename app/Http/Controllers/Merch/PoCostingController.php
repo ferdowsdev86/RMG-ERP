@@ -128,7 +128,7 @@ class PoCostingController extends Controller
                     $q->garments_qty = ($q->garments_qty == null || $q->garments_qty == 0) ?$poQty:$q->garments_qty;
                     $q->required_qty = number_format((float)$q->unit_consumption * $q->garments_qty, 4, '.', '');
                     $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
-                    $q->total_value = number_format((float)$q->total * $q->required_qty, 4, '.', '');
+                    $q->total_value = number_format((float)$q->precost_unit_price * $q->required_qty, 4, '.', '');
                     if($q->item_name == 'Thread'){
                         $size = $q->size??0;
                         if(isset($q->unit_of_measurement->measurement_name) && $q->unit_of_measurement->measurement_name == 'Cone' && $size > 0){
@@ -139,7 +139,7 @@ class PoCostingController extends Controller
                             $q->total = number_format((float)(($q->unit_consumption * $q->precost_unit_price) / $size), 4, '.', '');
                         }
                         
-                        $q->total_value = number_format((float)($q->total * $q->garments_qty), 4, '.', '');
+                        $q->total_value = number_format((float)($q->precost_unit_price * $q->garments_qty), 4, '.', '');
                     }
                     return $q;
                 });

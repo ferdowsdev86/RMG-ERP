@@ -106,7 +106,7 @@
                                                 ></i>
                                             </a>
                                             <div class="dropdown-menu">
-                                               <a
+                                                <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     data-toggle="tooltip"
@@ -145,12 +145,51 @@
                                                         viewShippingGuarantee(
                                                             item
                                                         )
-                                                    "><i
+                                                    "
+                                                    ><i
                                                         class="text-warning fa fa-file bigger-120"
                                                     ></i>
                                                     <span class="text-black"
                                                         >Shipping
                                                         Guarantee</span
+                                                    >
+                                                </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Original Document Latter"
+                                                    @click="
+                                                        viewOriginalDocument(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Original Document</span
+                                                    >
+                                                </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Assessment
+                                                        Purpose Latter"
+                                                    @click="
+                                                        viewAssessmentPurpose(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Assessment
+                                                        Purpose</span
                                                     >
                                                 </a>
                                             </div>
@@ -168,22 +207,41 @@
             :item="viewShippingGuaranteeData"
             @hideModal="ShippingGuaranteeModal = false"
         />
+        <OriginalDocumentModal
+            v-if="originalDocumentModal"
+            :item="viewOriginalDocumentData"
+            @hideModal="originalDocumentModal = false"
+        />
+        <AssessmentPurposeModal
+            v-if="assessmentPurposeModal"
+            :item="viewAssessmentPurposeData"
+            @hideModal="assessmentPurposeModal = false"
+        />
     </div>
 </template>
 
 <script>
 import ShippingGuaranteeModal from "./ShippingGuaranteeModal";
+import OriginalDocumentModal from "./OriginalDocumentModal";
+import AssessmentPurposeModal from "./AssessmentPurposeModal";
+
 export default {
     name: "Consignment_Data_List",
     components: {
         ShippingGuaranteeModal,
+        OriginalDocumentModal,
+        AssessmentPurposeModal,
     },
     data() {
         return {
             filterIlcNbrInput: "",
             search: "",
             ShippingGuaranteeModal: false,
+            originalDocumentModal: false,
+            assessmentPurposeModal: false,
             viewShippingGuaranteeData: [],
+            viewOriginalDocumentData: [],
+            viewAssessmentPurposeData: [],
             headers: [
                 {
                     text: "SL",
@@ -328,6 +386,36 @@ export default {
                         if (response.data.type === "success") {
                             this.viewShippingGuaranteeData = response.data;
                             this.ShippingGuaranteeModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewOriginalDocument(data) {
+            this.viewOriginalDocumentData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/sg-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewOriginalDocumentData = response.data;
+                            this.originalDocumentModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewAssessmentPurpose(data) {
+            this.viewAssessmentPurposeData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/sg-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.viewAssessmentPurposeData = response.data;
+                            this.assessmentPurposeModal = true;
                         }
                     });
             } catch (e) {

@@ -326910,11 +326910,8 @@ var render = function () {
                                         [
                                           _c(
                                             "td",
-                                            {
-                                              staticClass:
-                                                "text-left uppercase",
-                                            },
-                                            [_vm._v("Cap.SAH(%)")]
+                                            { staticClass: "text-left" },
+                                            [_vm._v("CAPACITY(%)")]
                                           ),
                                           _vm._v(" "),
                                           _c("td", {

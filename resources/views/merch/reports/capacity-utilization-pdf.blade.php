@@ -201,7 +201,7 @@
             </td>
         </tr>
         <tr >
-            <td style="background: #fffacc; border:1px solid #e0d994; border-bottom:2px solid #e0d994;">Capacity(%)</td>
+            <td style="background: #fffacc; border:1px solid #e0d994; border-bottom:2px solid #e0d994;">CAPACITY(%)</td>
             <td class="empt-cell" style="border-bottom: 1px solid white;"></td>
             @foreach ($data['months'] as $mkey => $m)
                 @if(isset($data['reserveNdevi'][$u][$m]) && $data['reserveNdevi'][$u][$m]->over_booked == true)

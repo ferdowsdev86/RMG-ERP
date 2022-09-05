@@ -689,7 +689,7 @@
                                         </td>
                                     </tr>
                                     <tr class="table-warning text-center">
-                                        <td class="text-left uppercase">Cap.SAH(%)</td>
+                                        <td class="text-left">Capacity(%)</td>
                                         <td class="empty-cell"></td>
                                         <td
                                             colspan="3"

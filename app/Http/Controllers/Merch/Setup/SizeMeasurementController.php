@@ -13,8 +13,6 @@ use App\Imports\Merch\sizeMeasurementFileImport;
 class SizeMeasurementController extends Controller
 {
 
-    protected $filename;
-	protected $filedir = "./assets/excel/sizeMeasurement";
     /**
      * Display a listing of the resource.
      *

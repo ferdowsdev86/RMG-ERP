@@ -2,7 +2,7 @@
     <div>
 
         <div v-if="bookingGreigeFlag">
-            <bookingGreige :getdata="getdata" :summary="summary" :fields="fields"></bookingGreige>
+            <bookingGreigeEdit :getdata="getdata" :summary="summary" :fields="fields"></bookingGreigeEdit>
         </div>
         <div v-else>
             <!-- Booking details -->
@@ -12,7 +12,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ThreadComponent :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
+                                <ThreadComponentEdit :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -20,12 +20,12 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ZipperComponent :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
+                                <ZipperComponentEdit :singleBom="singleBom" :tapes="tapes" :fields="fields" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
                     <div v-else>
-                        <bookingDetails v-if="dataLoading" :getdata="getdata" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetails>
+                        <bookingDetailsEdit v-if="dataLoading" :getdata="getdata" :booking_master="attributes.booking_master" :summary="summary" :fields="fields" :suppliers="attributes.supplier"></bookingDetailsEdit>
                     </div>
                 </div>
             </div>
@@ -35,15 +35,15 @@
 </template>
 <script>
     import moment from 'moment'
-    import bookingGreige from './BookingGreigeEdit.vue';
-    import ThreadComponent from './ThreadComponentEdit.vue';
-    import bookingDetails from './BookingDetailsEdit.vue';
-    import ZipperComponent from './ZipperComponentEdit.vue';
+    import bookingGreigeEdit from './BookingGreigeEdit.vue';
+    import ThreadComponentEdit from './ThreadComponentEdit.vue';
+    import bookingDetailsEdit from './BookingDetailsEdit.vue';
+    import ZipperComponentEdit from './ZipperComponentEdit.vue';
     
     export default {
         name: "Booking-Create",
         components: {
-            bookingGreige,ThreadComponent, bookingDetails,ZipperComponent
+            bookingGreigeEdit,ThreadComponentEdit, bookingDetailsEdit,ZipperComponentEdit
         },
         props:['attributes'],
         data() {
@@ -56,7 +56,7 @@
                     buyer_id: '',
                     supplier_id: '',
                     booking_supplier_id: '',
-                    shipment_date: '',
+                    shipment_date: '2022-09-04',
                     remarks: '',
                     description: '',
                     booking_category: 'Assort',
@@ -94,7 +94,9 @@
             this.singleBom = {};
             this.editIndex = '';
             this.fields.description = this.fields.description = this.attributes.summary.item_description;
+            this.fields.remarks = this.attributes.booking_master.remarks;
             this.fields.shipment_date = this.attributes.booking_master.delivery_date;
+            console.log('Edit = '+this.fields.shipment_date);
             if(this.attributes.booking_master.category === 'Greige'){
                 this.bookingGreigeFlag = true;
                 this.summary = this.attributes.summary;
@@ -109,7 +111,7 @@
                     this.editIndex = this.attributes.summary.item_key;
                     this.tapes = this.attributes.tapes;
                     this.singleBom = this.attributes.summary.item;
-                    this.zipperOnLoadComponentCalcultation();
+                    // this.zipperOnLoadComponentCalcultation();
                 }else{
                     this.dataLoading = true;
                 }

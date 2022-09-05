@@ -73,8 +73,8 @@ Route::group(['prefix' => 'commercial'], function(){
 		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
 		Route::get('getPiInformation', 'ChalanController@getPiInformation');
 		Route::get('list', 'ChalanController@showList');
-		Route::get('list', 'ChalanController@showList');
 		Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
+
 	});
 
 
@@ -297,6 +297,6 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::resource('commercial/setup/shipping_company', 'Commercial\Setup\ShppingCompanyController');
 	Route::resource('commercial/setup/lc_charge', 'Commercial\Setup\LCChargeController');
 	Route::resource('commercial/setup/epz', 'Commercial\Setup\EPZController');
-	
+
 
 // });

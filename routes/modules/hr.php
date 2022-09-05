@@ -942,6 +942,20 @@ Route::group(['middleware' => 'permission:Basic Setup'], function(){
 	Route::post('hr/setup/loan_type_update','Hr\Setup\LoanTypeController@updateLoanType');
 });
 
+//Operation
+Route::group(['middleware' => 'permission:Basic Setup'], function(){
+	Route::get('hr/setup/operation', 'Hr\Setup\OperationController@index');
+	Route::post('hr/setup/operation', 'Hr\Setup\OperationController@store');
+	Route::post('hr/setup/operationUpdate', 'Hr\Setup\OperationController@update');
+});
+
+//Machine
+Route::group(['middleware' => 'permission:Basic Setup'], function(){
+	Route::get('hr/setup/machine', 'Hr\Setup\MachineController@index');
+	Route::post('hr/setup/machine', 'Hr\Setup\MachineController@store');
+	Route::post('hr/setup/machineUpdate', 'Hr\Setup\MachineController@update');
+});
+
 //Salary Structure
 Route::group(['middleware' => 'permission:Salary Structure Setup'], function(){
 	Route::get('hr/setup/salary_structure', 'Hr\Setup\SalaryStructureController@showForm');

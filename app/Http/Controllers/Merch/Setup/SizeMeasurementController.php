@@ -20,7 +20,6 @@ class SizeMeasurementController extends Controller
      */
     public function index()
     {
-        //
         $data['sizeMeasurement'] = MrSizeMeasurement::with('supplier')->orderBy('id', 'desc')->get();
         $data['supplier'] = Supplier::get();
         return view('merch.setup.size_measurement',compact('data'));

@@ -54838,6 +54838,7 @@ __webpack_require__.r(__webpack_exports__);
 
       if (parseFloat(total) > 0) {
         itemSum.booking_unit_price = parseFloat(total / items.length).toFixed(4);
+        itemSum.total_book_unit_price = itemSum.booking_unit_price;
       }
 
       if (parseFloat(bookingValue) > 0) {

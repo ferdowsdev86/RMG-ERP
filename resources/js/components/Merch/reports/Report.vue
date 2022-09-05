@@ -282,7 +282,7 @@
                                         <a
                                             :href="urldata + '&export_type=pdf'"
                                             target="_blank"
-                                            class="btn btn-sm btn-success hidden-print"
+                                            class="btn btn-sm btn-danger hidden-print"
                                             id="pdf"
                                             data-toggle="tooltip"
                                             data-placement="top"
@@ -415,7 +415,7 @@
                                                     )
                                                 "
                                             >
-                                                <a class="min-width-td">{{
+                                                <a class="min-width-td text-blue5">{{
                                                     bm.r_qty
                                                 }}</a>
                                             </td>
@@ -435,14 +435,13 @@
                                                     'SAH: ' + bm.o_sah
                                                 "
                                             >
-                                                <a class="min-width-td">{{
+                                                <a class="min-width-td fwb text-black">{{
                                                     bm.o_qty
                                                 }}</a>
                                             </td>
-                                            <td
-                                                class="cursor-pointer td-fields-text tr-right-border"
-                                            >
-                                                <p
+                                            <td class="cursor-pointer td-fields-text tr-right-border">
+                                                <p v-if="parseInt(bm.per_divi) > 5">
+                                                    <a
                                                     v-if="bm.d_qty < 0"
                                                     class="min-width-td"
                                                     :class="
@@ -450,13 +449,13 @@
                                                             bm.month
                                                         )
                                                             ? 'text-red'
-                                                            : ''
-                                                    "
-                                                >
-                                                    ({{ Math.abs(bm.d_qty) }})
-                                                </p>
-                                                <p class="min-width-td" v-else>
-                                                    {{ bm.d_qty }}
+                                                            : 'text-blue5'
+                                                    ">
+                                                        ({{ Math.abs(bm.d_qty) }})
+                                                    </a>
+                                                    <a class="min-width-td text-blue5" v-else>
+                                                        {{ bm.d_qty }}
+                                                    </a>
                                                 </p>
                                             </td>
                                         </template>
@@ -495,7 +494,7 @@
                                                 "
                                             >
                                                 <a
-                                                    class="cursor-pointer font-weight-bold"
+                                                    class="cursor-pointer font-weight-bold  text-blue5"
                                                 >
                                                     {{
                                                         resultData.reserveNdevi[
@@ -521,12 +520,12 @@
                                                         unitData,
                                                         m
                                                     )
-                                                "
-                                            >
-                                                {{
+                                                ">
+                                                <a class="fwb text-black">{{
                                                     resultData.byrmnthtot[u][m]
                                                         .o_qty
-                                                }}
+                                                }}</a>
+                                                
                                             </td>
                                             <td
                                                 class="cursor-pointer tr-right-border"
@@ -555,7 +554,7 @@
                                                             m
                                                         )
                                                             ? 'text-red'
-                                                            : ''
+                                                            : 'text-blue5'
                                                     "
                                                 >
                                                     ({{
@@ -577,7 +576,7 @@
                                                         )
                                                     }})
                                                 </p>
-                                                <p v-else>
+                                                <p v-else class="text-blue5">
                                                     {{
                                                         resultData.reserveNdevi[
                                                             u
@@ -610,35 +609,11 @@
                                                     )
                                                 "
                                             ></span>
-                                            <!-- <span v-if="
-                                                    resultData.reserveNdeviSum[
-                                                        u
-                                                    ]
-                                                "
-                                                :title="
-                                                    resultData.reserveNdeviSum[
-                                                        u
-                                                    ].over_booked === true
-                                                        ? 'Over Booked'
-                                                        : ''
-                                                "
-                                                :class="
-                                                    resultData.reserveNdeviSum[
-                                                        u
-                                                    ].over_booked === true
-                                                        ? 'font-weight-bold text-danger'
-                                                        : 'text-black'
-                                                "
-                                                style="font-size: 8px">
-                                                ({{
-                                                    resultData.reserveNdeviSum[
-                                                        u
-                                                    ].booking_percentage
-                                                }}%)</span> -->
+                                            
                                         </td>
                                     </tr>
                                     <tr class="table-primary text-center">
-                                        <td class="text-left">SAH</td>
+                                        <td class="text-left">Act. SAH</td>
                                         <td class="empty-cell"></td>
                                         <td
                                             colspan="3"
@@ -653,12 +628,11 @@
                                                     unitData,
                                                     m
                                                 )
-                                            "
-                                        >
-                                            {{
+                                            ">
+                                            <a class="fwb text-black">{{
                                                 resultData.byrmnthtot[u][m]
                                                     .o_sah
-                                            }}
+                                            }}</a>
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
@@ -679,8 +653,8 @@
                                     </tr>
 
                                     <tr class="table-secondary text-center">
-                                        <td class="text-left uppercase">
-                                            CAPACITY
+                                        <td class="text-left ">
+                                            Cap.SAH
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td
@@ -689,9 +663,8 @@
                                             v-for="(
                                                 m, mkey
                                             ) in resultData.months"
-                                            :key="mkey"
-                                        >
-                                            {{
+                                            :key="mkey">
+                                            <a class="fwb text-black">{{
                                                 resultData.reserveNdevi[u] !=
                                                     null &&
                                                 typeof resultData.reserveNdevi[
@@ -701,7 +674,8 @@
                                                           u
                                                       ][m].c_qty
                                                     : 0
-                                            }}
+                                            }}</a>
+                                            
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td>
@@ -715,7 +689,7 @@
                                         </td>
                                     </tr>
                                     <tr class="table-warning text-center">
-                                        <td class="text-left">Capacity(%)</td>
+                                        <td class="text-left">CAPACITY(%)</td>
                                         <td class="empty-cell"></td>
                                         <td
                                             colspan="3"
@@ -4034,5 +4008,11 @@ export default {
 }
 .tr-right-border {
     border-right: 2px solid #29b0ce5e;
+}
+.table-warning th, .table-warning td, .table-warning thead th, .table-warning tbody + tbody {
+    border-color: #e0d994;
+}
+.text-blue5{
+    color: #0066ff;
 }
 </style>

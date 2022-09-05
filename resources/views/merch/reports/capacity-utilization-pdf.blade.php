@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <style>
+        body{
+            font-family: Poppins, sans-serif;
+            font-weight: 500;
+            margin: 0;
+            padding:0;
+        }
+        .empty-cell {
+            border: 1px solid white !important;
+            background: white;
+            padding: 5px;
+        }
+        .text-center{text-align: center;}
+        .text-left{text-align: left;}
+        .text-right{text-align: right;}
+        .text-justify{text-align: justify;}
+        .table-bordered {
+            border: 1px solid #dee2e6;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        .table-bordered thead th, .table-bordered thead td {
+            border-bottom-width: 2px;
+            
+        }
+        .table-bordered thead th {
+        border-bottom: 2px solid #dee2e6;
+        }
+        .table-bordered th, .table-bordered td {
+            border: 1px solid #dee2e6;
+        }
+        .table-bordered td {
+            padding: 3px 10px;
+        }
+     
+
+        .line-height-15 {
+            line-height: 15px;
+        }
+        .bt-1 {
+            border-top: 1px solid #ccc;
+        }
+        .min-width-td {
+            min-width: 50px;
+            display: block;
+        }
+        .td-fields-text {
+            padding: 3px 4px !important;
+        }
+        .table-customization {
+            color: #fff;
+            background: linear-gradient(to right, #089bab 0, #0db5c8 100%);
+        }
+        .red-bold {
+            color: red;
+            font-weight: bold;
+        }
+        .tr-right-border {
+            border-right: 2px solid #70ddf5;
+        }
+        .table-warning th, .table-warning td, .table-warning thead th, .table-warning tbody + tbody {
+            border-color: #e0d994;
+        }
+        .text-blue5{
+            color: #0066ff;
+        }
+
+    </style>
+</head>
+<body>
+<table class="table table-bordered" style="margin:0;padding:0;">
+    <tr><td colspan="22" style="text-align: center;font-size: 26px; font-weight: bolder;border: 1px solid white;"><b>Capacity Utilization Report</td></tr>
+    <tr><td colspan="22" style="text-align: center;font-size: 20px;border: 1px solid white;">( From {{ $data['from_month_year'] }} To {{ $data['to_month_year'] }} )</td></tr>
+    @foreach ($data['mornthbyr'] as $u => $unitData)
+        <tr>
+            <th rowspan="2" class="table-customization" style="text-align: left !important; color: white;padding-left:10px;">{{ $u }}</th>
+            <th rowspan="2" class="empty-cell" style="border-bottom: 1px solid white;"></th>
+
+            @foreach ($data['months'] as $mkey => $m)
+                <th colspan="3" class="table-customization tr-right-border" style="text-align: center; color: white;border-right: 2px solid #70ddf5;">{{ $m }}</th>
+            @endforeach
+
+
+            <th rowspan="2" class="empty-cell" style="border-bottom: 1px solid white;"></th>
+            <th rowspan="2" class="table-customization" style="text-align: center; color: white;">Total</th>
+        </tr>
+        <tr>
+            @foreach ($data['months'] as $mkey => $m)
+                <th class="table-customization " style="text-align: center; color: white;">Res.</th>
+                <th class="table-customization " style="text-align: center; color: white;">Act.</th>
+                <th class="table-customization tr-right-border" style="text-align: center; color: white;border-right: 2px solid #70ddf5;">Var.</th>
+            @endforeach
+        </tr>
+
+        @foreach ($unitData as $b => $d)
+
+            <tr>
+
+                <td>{{ $b }}</td>
+                <td class="empty-cell" style="border-bottom: 1px solid white;"></td>
+                @foreach ($d as $bmkey => $bm)
+
+                    <td class="text-center text-blue5" style="text-align: center;">{{ $bm->r_qty }}</td>
+                    <td class="text-center" style="text-align: center;"><b>{{ $bm->o_qty }}</b></td>
+                    @if((int)($bm->per_divi) > 5)
+                        @if ($bm->d_qty < 0)
+                            @if (!in_array($bm->month, $data['reqMonth']))
+                                <td class="text-center tr-right-border" style="color:red;border-right: 2px solid #70ddf5;text-align: center;">({{ abs($bm->d_qty) }})</td>
+                            @else
+                                <td class="text-center text-blue5 tr-right-border" style="border-right: 2px solid #70ddf5;text-align: center;">({{ abs($bm->d_qty) }})</td>
+                            @endif
+                        @else
+                            <td class="text-center text-blue5 tr-right-border" style="border-right: 2px solid #70ddf5;text-align: center;">{{ $bm->d_qty }}</td>
+                        @endif
+                    @else
+                    <td class="text-center text-blue5 tr-right-border" style="border-right: 2px solid #70ddf5;"></td>
+                    @endif
+                @endforeach
+
+                <td class="empty-cell" style="border-bottom: 1px solid white;"></td>
+                <td class="text-center" style="text-align: center;">{{ $data['byrTotal'][$u][$b]->bTotal }}</td>
+            </tr>
+        @endforeach
+        <tr>
+            <td style="background: #c7eed8; border:1px solid #98dfb6;">TOTAL</td>
+            <td class="empty-cell" style="border-bottom: 1px solid white;"></td>
+            @foreach ($data['months'] as $m)
+
+
+                <td class="text-center text-blue5" style="background: #c7eed8; border:1px solid #98dfb6;text-align: center;">
+                    <b>{{isset($data['reserveNdevi'][$u][$m])?$data['reserveNdevi'][$u][$m]->r_qty:0}}</b>
+                </td>
+                <td class="text-center" style="background: #c7eed8; border:1px solid #98dfb6;text-align: center;">
+                    <b>{{
+                        $data['byrmnthtot'][$u][$m]->o_qty
+                    }}</b>
+                </td>
+                @php
+                    $d_qty = isset($data['reserveNdevi'][$u][$m]) ? (int)$data['reserveNdevi'][$u][$m]->d_qty : 0;
+                @endphp
+                @if ($d_qty< 0)
+                    @if (!in_array($m, $data['reqMonth']))
+                        <td class="text-center tr-right-border" style="color:red;background: #c7eed8; border:1px solid #98dfb6;border-right: 2px solid #70ddf5;text-align: center;">({{ abs($d_qty) }})</td>
+                    @else
+                        <td class="text-center text-blue5 tr-right-border" style="background: #c7eed8; border:1px solid #98dfb6;border-right: 2px solid #70ddf5;text-align: center;">({{ abs($d_qty) }})</td>
+                    @endif
+                @else
+                    <td class="text-center text-blue5 tr-right-border" style="background: #c7eed8; border:1px solid #98dfb6;border-right: 2px solid #70ddf5;text-align: center;">{{ abs($d_qty) }}</td>
+                @endif
+            @endforeach
+            <td class="empty-cell" style="border-bottom: 1px solid white;"></td>
+            <td  class="text-center" style="background: #c7eed8; border:1px solid #98dfb6;text-align: center;">
+                @php
+                    $combainTotal=0;
+                    foreach ($data['byrTotal'][$u] as $comData) {
+                        $combainTotal += (int)$comData->bTotal;
+                    }
+                @endphp
+                {{$combainTotal}}
+            </td>
+        </tr>
+        <tr>
+            <td style="background: #c6e0f5; border:1px solid #95c5ed;">Act.SAH</td>
+            <td class="empty-cell" style="border-bottom: 1px solid white;"></td>
+            @foreach ($data['months'] as $mkey => $m)
+                <td class="text-center tr-right-border" colspan="3" style="background: #c6e0f5; border:1px solid #95c5ed;border-right: 2px solid #70ddf5;text-align: center;">
+                    <b>{{$data['byrmnthtot'][$u][$m]->o_sah}}</b>
+                </td>
+            @endforeach
+
+            <td class="empty-cell" style="border-bottom: 1px solid white;"></td>
+            @php
+                $sahTotal=0;
+                foreach ($data['byrTotal'][$u] as $sahData) {
+                    $sahTotal += (int)$sahData->sahTotal;
+                }
+            @endphp
+            <td class="text-center" style="background: #c6e0f5; border:1px solid #95c5ed;text-align: center;">{{$sahTotal}}</td>
+        </tr>
+
+        <tr>
+            <td style="background: #d6d8db; border:1px solid #b3b7bb;">Cap.SAH</td>
+            <td class="empty-cell" style="border-bottom: 1px solid white;"></td>
+            @foreach ($data['months'] as $mkey => $m)
+                <td class="text-center tr-right-border" colspan="3" style="background: #d6d8db; border:1px solid #b3b7bb;border-right: 2px solid #70ddf5;text-align: center;">
+                    <b>{{isset($data['reserveNdevi'][$u][$m])?$data['reserveNdevi'][$u][$m]->c_qty:0}}</b>
+                </td>
+            @endforeach
+
+            <td class="empty-cell" style="border-bottom: 1px solid white;"></td>
+            <td class="text-center" style="background: #d6d8db; border:1px solid #b3b7bb;text-align: center;">
+                {{$data['reserveNdeviSum'][$u] ? $data['reserveNdeviSum'][$u]->c_sum_qty : 0}}
+            </td>
+        </tr>
+        <tr >
+            <td style="background: #fffacc; border:1px solid #e0d994; border-bottom:2px solid #e0d994;">CAPACITY(%)</td>
+            <td class="empt-cell" style="border-bottom: 1px solid white;"></td>
+            @foreach ($data['months'] as $mkey => $m)
+                @if(isset($data['reserveNdevi'][$u][$m]) && $data['reserveNdevi'][$u][$m]->over_booked == true)
+                    <td class="text-center tr-right-border" colspan="3" style="color: red;background: #fffacc; border:1px solid #e0d994;border-bottom:2px solid #e0d994;border-right: 2px solid #70ddf5;text-align: center;"><b>{{$data['reserveNdevi'][$u][$m]->booking_percentage??0}}%</b></td>
+                @else
+                    <td class="text-center tr-right-border" colspan="3" style="background: #fffacc; border:1px solid #e0d994;border-bottom:2px solid #e0d994;border-right: 2px solid #70ddf5;text-align: center;">{{$data['reserveNdevi'][$u][$m]->booking_percentage??0}}%</td>
+                @endif
+            @endforeach
+
+
+            <td class="empt-cell" style="border-bottom: 1px solid white;"></td>
+            @if ($data['reserveNdeviSum'][$u]->over_booked === true)
+                <td class="text-center" style="color: red;background: #fffacc; border:1px solid #e0d994;border-bottom:2px solid #e0d994;text-align: center;">{{$data['reserveNdeviSum'][$u]->booking_percentage}}%</td>
+            @else
+                <td class="text-center" style="background: #fffacc; border:1px solid #e0d994;border-bottom:2px solid #e0d994;text-align: center;">{{$data['reserveNdeviSum'][$u]->booking_percentage??0}}%</td>
+            @endif
+        </tr>
+        <tr>
+            <td colspan="{{ (count($data['months']) * 3) + 4 }}" style="height:20px;border: 1px solid white;"></td>
+        </tr>
+    @endforeach
+</table>
+</body>
+</html>

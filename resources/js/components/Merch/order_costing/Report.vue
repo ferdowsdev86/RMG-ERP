@@ -352,7 +352,7 @@
 			                                    </v-select>
 		                    					<label for="supplier">Supplier</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label has-required">
+		                    				<div class="form-group has-float-label">
 		                    					<v-select v-model="newItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-article">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
@@ -561,7 +561,7 @@
 			                                    </v-select>
 		                    					<label for="supplier">Supplier</label>
 		                    				</div>
-		                    				<div class="form-group has-float-label has-required">
+		                    				<div class="form-group has-float-label">
 		                    					<v-select v-model="upItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-update-article">
 			                                        <template slot="option.id" slot-scope="option">
 			                                          <div style="display: flex; align-items: baseline">
@@ -1073,10 +1073,7 @@
 	        		$("#item-supplier").notify('Please Choose Supplier!', 'error');
 	        		flag = 1;
 	        	}
-	        	if(typeof this.newItem.article.text === 'undefined'){
-	        		$("#item-article").notify('Please Choose article!', 'error');
-	        		flag = 1;
-	        	}
+	        	
 	        	if(typeof this.newItem.unit_of_measurement.measurement_name === 'undefined'){
 	        		$("#item-uom").notify('Please Choose UOM!', 'error');
 	        		flag = 1;
@@ -1108,10 +1105,7 @@
 	        		$("#item-update-supplier").notify('Please Choose Supplier!', 'error');
 	        		flag = 1;
 	        	}
-	        	if(typeof this.upItem.article.text === 'undefined'){
-	        		$("#item-update-article").notify('Please Choose article!', 'error');
-	        		flag = 1;
-	        	}
+	        	
 	        	if(typeof this.upItem.unit_of_measurement.measurement_name === 'undefined'){
 	        		$("#item-update-uom").notify('Please Choose UOM!', 'error');
 	        		flag = 1;

@@ -164,7 +164,7 @@
                 this.changeSummary(item);
             },
             changeSummary(item){
-                item.booking_value = parseFloat(item.total_booking_price * item.booking_qty).toFixed(4)
+                item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(4)
             },
             formSubmit(){
                 $('.app-loader').show();

@@ -149,42 +149,44 @@ class POController extends Controller
 
             ->addColumn('action', function ($data) use ($orderPoQty) {
                 $totalPoQty = $orderPoQty[$data->order_id]??0;
-            
-                $action_buttons = "<center><div class=\"btn-group\">
+                $action_buttons = '';
+                if (auth()->user()->hasRole('Super Admin') || auth()->user()->can('View Po Action')) {
+                    $action_buttons = "<center><div class=\"btn-group\">
 
-                <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
-                <i class=\"las la-cog\"></i>
-                </a>
-                <div class=\"dropdown-menu\">
-                <a href='" . url('merch/po-order?order_id=').$data->order_id."' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Order wise PO List\">
-                <center>
-                <i class=\" ace-icon fa fa-list bigger-120\"></i>
-                </center>
-                </a>";
-                if ($data->sent_commercial != 1) {
-                    $action_buttons .= "<a href='" . url('merch/po/') . '/' . $data->po_id . '/edit' . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
-                        <center>
-                        <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
-                        </center>
-                        </a>
-                        
-                        <a href='" . url("merch/purchase-order-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Details Costing\">
-                        <center>
-                        <i class=\"las la-dollar-sign icon-action\"></i>
-                        </center>
-                        </a>";
-                }
-                
-                $action_buttons .= "<a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">
+                    <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
+                    <i class=\"las la-cog\"></i>
+                    </a>
+                    <div class=\"dropdown-menu\">
+                    <a href='" . url('merch/po-order?order_id=').$data->order_id."' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"Order wise PO List\">
                     <center>
-                    <i class=\"las la-eye icon-action\"></i>
+                    <i class=\" ace-icon fa fa-list bigger-120\"></i>
                     </center>
                     </a>";
-                
-                $action_buttons .= "</div>
-                </div>
-                </center>";
-
+                    if ($data->sent_commercial != 1) {
+                        $action_buttons .= "<a href='" . url('merch/po/') . '/' . $data->po_id . '/edit' . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Edit\">
+                            <center>
+                            <i class=\" ace-icon fa fa-pencil bigger-120\"></i>
+                            </center>
+                            </a>
+                            
+                            <a href='" . url("merch/purchase-order-costing/$data->po_id") . "' class=\" dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"PO Details Costing\">
+                            <center>
+                            <i class=\"las la-dollar-sign icon-action\"></i>
+                            </center>
+                            </a>";
+                    }
+                    
+                    $action_buttons .= "<a href='" . url("merch/po-profile/$data->po_id") . "' class=\"dropdown-item btn btn-sm text-white \" data-toggle=\"tooltip\" title=\"View PO\">
+                        <center>
+                        <i class=\"las la-eye icon-action\"></i>
+                        </center>
+                        </a>";
+                    
+                    $action_buttons .= "</div>
+                    </div>
+                    </center>";
+                }
+            
                 return $action_buttons;
             })
             ->rawColumns(['order_code', 'order_ref_no', 'hr_unit_name', 'b_name', 'se_name', 'stl_no', 'order_qty', 'order_delivery_date', 'action', 'po_status'])

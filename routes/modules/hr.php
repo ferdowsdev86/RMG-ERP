@@ -522,6 +522,11 @@ Route::get('hr/reports/employee-cross-analysis', 'Hr\Reports\CrossAnalysisContro
 Route::get('hr/reports/employee-cross-analysis-report', 'Hr\Reports\CrossAnalysisController@report');
 Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\CrossAnalysisController@filterReport');
 
+// cross analysis
+Route::get('hr/reports/employee-migration', 'Hr\Reports\EmployeeMigrationController@index');
+Route::get('hr/reports/employee-migration-report', 'Hr\Reports\EmployeeMigrationController@report');
+// Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\CrossAnalysisController@filterReport');
+
 Route::get('hr/search-type', 'Hr\Search\SearchController@type');
 Route::get('hr/type-wise-data-view', 'Hr\Search\SearchController@view');
 
@@ -935,6 +940,20 @@ Route::group(['middleware' => 'permission:Basic Setup'], function(){
 	Route::get('hr/setup/loan_type/delete/{id}','Hr\Setup\LoanTypeController@loanTypeDelete');
 	Route::get('hr/setup/loan_type/edit/{id}','Hr\Setup\LoanTypeController@loanTypeEdit');
 	Route::post('hr/setup/loan_type_update','Hr\Setup\LoanTypeController@updateLoanType');
+});
+
+//Operation
+Route::group(['middleware' => 'permission:Basic Setup'], function(){
+	Route::get('hr/setup/operation', 'Hr\Setup\OperationController@index');
+	Route::post('hr/setup/operation', 'Hr\Setup\OperationController@store');
+	Route::post('hr/setup/operationUpdate', 'Hr\Setup\OperationController@update');
+});
+
+//Machine
+Route::group(['middleware' => 'permission:Basic Setup'], function(){
+	Route::get('hr/setup/machine', 'Hr\Setup\MachineController@index');
+	Route::post('hr/setup/machine', 'Hr\Setup\MachineController@store');
+	Route::post('hr/setup/machineUpdate', 'Hr\Setup\MachineController@update');
 });
 
 //Salary Structure

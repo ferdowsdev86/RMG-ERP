@@ -3,11 +3,12 @@ namespace App\Http\Controllers\Merch\Salescontract;
 
 use DB;
 use Auth;
+use File;
 use App\User;
-use File, PDF;
 use Validator;
 use DataTables;
 use App\Models\Hr\Unit;
+use Barryvdh\DomPDF\Facade as PDF;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\MrFile;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ use App\Models\Commercial\SalesContractAmend;
 use App\Models\Commercial\SalesContractOrder;
 use App\Notifications\SendEmailWithAttachment;
 use App\Notifications\Merch\NotifyEmailWithAttachment;
+
 
 class SalesContractController extends Controller
 {
@@ -1008,7 +1010,8 @@ class SalesContractController extends Controller
         $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
 
         $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
-        return $pdf->download('sales-contract-'.$sales->lc_contract_no.'.pdf');
+        return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
+       
     }
 
     public function amendment_report_pdf_download($sales_id,$amendment_id)
@@ -1047,6 +1050,7 @@ class SalesContractController extends Controller
         $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
         $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
         $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
+        
         return $pdf->download('sales-contract-'.$sales->lc_contract_no.'-amendment-'.$amend->amend_no.'.pdf');
     }
 

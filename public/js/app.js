@@ -28427,11 +28427,6 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (typeof this.newItem.article.text === 'undefined') {
-        $("#item-article").notify('Please Choose article!', 'error');
-        flag = 1;
-      }
-
       if (typeof this.newItem.unit_of_measurement.measurement_name === 'undefined') {
         $("#item-uom").notify('Please Choose UOM!', 'error');
         flag = 1;
@@ -28467,11 +28462,6 @@ __webpack_require__.r(__webpack_exports__);
 
       if (typeof this.upItem.supplier.text === 'undefined') {
         $("#item-update-supplier").notify('Please Choose Supplier!', 'error');
-        flag = 1;
-      }
-
-      if (typeof this.upItem.article.text === 'undefined') {
-        $("#item-update-article").notify('Please Choose article!', 'error');
         flag = 1;
       }
 
@@ -30724,11 +30714,6 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (typeof this.newItem.article.text === 'undefined') {
-        $("#item-article").notify('Please Choose article!', 'error');
-        flag = 1;
-      }
-
       if (typeof this.newItem.unit_of_measurement.measurement_name === 'undefined') {
         $("#item-uom").notify('Please Choose UOM!', 'error');
         flag = 1;
@@ -30764,11 +30749,6 @@ __webpack_require__.r(__webpack_exports__);
 
       if (typeof this.upItem.supplier.text === 'undefined') {
         $("#item-update-supplier").notify('Please Choose Supplier!', 'error');
-        flag = 1;
-      }
-
-      if (typeof this.upItem.article.text === 'undefined') {
-        $("#item-update-article").notify('Please Choose article!', 'error');
         flag = 1;
       }
 
@@ -38089,11 +38069,6 @@ __webpack_require__.r(__webpack_exports__);
         flag = 1;
       }
 
-      if (typeof this.newItem.article.text === 'undefined') {
-        $("#item-article").notify('Please Choose article!', 'error');
-        flag = 1;
-      }
-
       if (typeof this.newItem.unit_of_measurement.measurement_name === 'undefined') {
         $("#item-uom").notify('Please Choose UOM!', 'error');
         flag = 1;
@@ -38121,11 +38096,6 @@ __webpack_require__.r(__webpack_exports__);
 
       if (typeof this.upItem.supplier.text === 'undefined') {
         $("#item-update-supplier").notify('Please Choose Supplier!', 'error');
-        flag = 1;
-      }
-
-      if (typeof this.upItem.article.text === 'undefined') {
-        $("#item-update-article").notify('Please Choose article!', 'error');
         flag = 1;
       }
 
@@ -107489,7 +107459,7 @@ var render = function render() {
       "for": "supplier"
     }
   }, [_vm._v("Supplier")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label has-required"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: _vm.getArticle,
@@ -108295,7 +108265,7 @@ var render = function render() {
       "for": "supplier"
     }
   }, [_vm._v("Supplier")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label has-required"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: _vm.getArticle,
@@ -114139,7 +114109,7 @@ var render = function render() {
       "for": "supplier"
     }
   }, [_vm._v("Supplier")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label has-required"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: _vm.getArticle,
@@ -114910,7 +114880,7 @@ var render = function render() {
       "for": "supplier"
     }
   }, [_vm._v("Supplier")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label has-required"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: _vm.getArticle,
@@ -120590,8 +120560,8 @@ var render = function render() {
     }), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(_vm.resultData.reserveNdeviSum[u] ? _vm.resultData.reserveNdeviSum[u].c_sum_qty : 0) + "\n                                    ")])], 2), _vm._v(" "), _c("tr", {
       staticClass: "table-warning text-center"
     }, [_c("td", {
-      staticClass: "text-left uppercase"
-    }, [_vm._v("Cap.SAH(%)")]), _vm._v(" "), _c("td", {
+      staticClass: "text-left"
+    }, [_vm._v("CAPACITY(%)")]), _vm._v(" "), _c("td", {
       staticClass: "empty-cell"
     }), _vm._v(" "), _vm._l(_vm.resultData.months, function (m, mkey) {
       return _c("td", {
@@ -130552,7 +130522,7 @@ var render = function render() {
       "for": "supplier"
     }
   }, [_vm._v("Supplier")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label has-required"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: _vm.getArticle,
@@ -131182,7 +131152,7 @@ var render = function render() {
       "for": "supplier"
     }
   }, [_vm._v("Supplier")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label has-required"
+    staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     attrs: {
       options: _vm.getArticle,

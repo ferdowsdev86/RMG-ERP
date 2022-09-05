@@ -951,8 +951,8 @@ class ChalanController extends Controller
             ->leftJoin('bank AS e','d.bank_id','e.id')
             ->leftJoin('cm_file AS f','b.file_id','f.id')
             ->leftJoin('mr_supplier AS g','b.mr_supplier_id','g.sup_id')
-            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.address as bank_address','e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address'
-            )
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS h','a.ship_company_id','h.id')
+            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.address as bank_address','e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address', 'h.ship_company_name')
             ->where('a.id',$id)
             ->first();
             if(strtolower($data['import_master']->shipping_mode_name)=='epz'){

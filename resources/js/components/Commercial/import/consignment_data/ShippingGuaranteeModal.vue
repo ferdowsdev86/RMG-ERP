@@ -367,8 +367,12 @@
                                                         "
                                                         >above mentioned L/C is
                                                         arriving / has arrived
-                                                        at ------------- per
-                                                        "---------".</span
+                                                        at Hazrat Shahjalal
+                                                        International Airport
+                                                        per "{{
+                                                            item.import_master
+                                                                .ship_company_name
+                                                        }}".</span
                                                     >
                                                     <span v-else>
                                                         L/C #
@@ -410,7 +414,8 @@
                                                             'air'
                                                         "
                                                     >
-                                                        ---------</span
+                                                        , Biman Bangladesh
+                                                        Airlines</span
                                                     >
                                                     <span v-else>
                                                         Superintendent of

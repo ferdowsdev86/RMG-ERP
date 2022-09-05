@@ -13,8 +13,6 @@ use App\Imports\Merch\sizeMeasurementFileImport;
 class SizeMeasurementController extends Controller
 {
 
-    protected $filename;
-	protected $filedir = "./assets/excel/sizeMeasurement";
     /**
      * Display a listing of the resource.
      *
@@ -22,7 +20,6 @@ class SizeMeasurementController extends Controller
      */
     public function index()
     {
-        //
         $data['sizeMeasurement'] = MrSizeMeasurement::with('supplier')->orderBy('id', 'desc')->get();
         $data['supplier'] = Supplier::get();
         return view('merch.setup.size_measurement',compact('data'));

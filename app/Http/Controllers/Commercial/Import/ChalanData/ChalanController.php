@@ -14,7 +14,7 @@ use App\Models\Commercial\Port;
 use App\Models\Commercial\Item;
 use App\Models\Commercial\CommBank;
 use App\Models\Commercial\ImportDataEntry;
-use App\Models\Commercial\Vessel;
+use App\Models\Commercial\Setup\Vessel;
 use App\Models\Commercial\VesselVoyage;
 use App\Models\Commercial\ImportInvoice;
 use App\Models\Commercial\fabPocket;
@@ -24,6 +24,8 @@ use App\Models\Hr\Unit;
 use App\Models\Merch\Country;
 use App\Http\Controllers\Commercial\Import\ImportData\ImportDataController as ImportController;
 use App\Models\Currency;
+use App\Models\Commercial\Setup\ShippingCompany;
+use App\Models\Commercial\Setup\Epz;
 
 use Validator, DB, ACL, Auth, DataTables;
 
@@ -34,11 +36,14 @@ class ChalanController extends Controller
     public function showForm(){
         $data=[];
         $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
-        $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+        // $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+        $data['shipping_company'] = ShippingCompany::get();
+        $data['epz_list'] = Epz::get();
         $data['document_type']=document_type();
         $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
         $data['importCode']= $this->autoCode();
-        $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
+        // $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
+        $data['vesselList']= Vessel::get();
         $data['currencyList']= Currency::get();
         $data['uomList']= DB::table('uom')->get();
         $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
@@ -193,7 +198,7 @@ class ChalanController extends Controller
                 'acc_currency_id' => $request->acc_currency,
                 'mother_voyage_vessel_no' => $request->mother_voyage_no,
                 'feeder_voyage_vessel_no' => $request->feeder_voyage_no,
-
+                'epz_id' => $request->epz_id,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->mother_vessel1,
                 'created_by' => auth()->user()->id,
@@ -375,11 +380,16 @@ class ChalanController extends Controller
             });
 
             $data['ship_mode']=DB::table('mbmcomm.setup_shipping_mode')->get();
-            $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+            // $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+            $data['shipping_company'] = ShippingCompany::get();
+
             $data['document_type']=document_type();
             $data['countryList']= Country::select('cnt_name', 'cnt_id')->get();
             $data['importCode']= $data['import_master']->imp_code;
-            $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
+            // $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
+            $data['vesselList']= Vessel::get();
+            $data['epz_list'] = Epz::get();
+
             $data['currencyList']= Currency::get();
             $data['uomList']= DB::table('uom')->get();
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
@@ -748,7 +758,7 @@ class ChalanController extends Controller
                 'feeder_voyage_vessel_no' => $request->feeder_voyage_no,
                 'vessel_id' => $request->mother_vessel,
                 'vessel_id_1' => $request->mother_vessel1,
-
+                'epz_id' => $request->epz_id,
             ]);
 
             $import_child_ids=DB::table('mbmcomm.import_child')->where('import_id',$import_master_id)->pluck('id');
@@ -951,11 +961,15 @@ class ChalanController extends Controller
             ->leftJoin('bank AS e','d.bank_id','e.id')
             ->leftJoin('cm_file AS f','b.file_id','f.id')
             ->leftJoin('mr_supplier AS g','b.mr_supplier_id','g.sup_id')
-            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.address as bank_address','e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address'
-            )
+            ->leftJoin('mbmcomm.setup_shipping_company_name AS h','a.ship_company_id','h.id')
+            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.address as bank_address','e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address', 'h.ship_company_name')
             ->where('a.id',$id)
             ->first();
             if(strtolower($data['import_master']->shipping_mode_name)=='epz'){
+                $cm_epz = DB::table('mbmcomm.cm_epz')->where('id',$data['import_master']->epz_id)->first();
+                $data['import_master']->epz_name = $cm_epz->name??null;
+                $data['import_master']->epz_address = $cm_epz->address??null;
+
                 $data['import_master']->mother_vessel_name=DB::table('mbmcomm.setup_vessel_name')->where('id',$data['import_master']->vessel_id)->first()->vessel_name??null;
             }
 

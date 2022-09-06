@@ -502,7 +502,7 @@
                 itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(4);
             },
             changeSummary(item){
-                item.total_booking_value = parseFloat(item.total_book_unit_price * item.booking_qty).toFixed(4)
+                item.total_booking_value = parseFloat(item.precost_unit_price * item.booking_qty).toFixed(4)
             },
             changeSinConsumption(item){
                 if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){

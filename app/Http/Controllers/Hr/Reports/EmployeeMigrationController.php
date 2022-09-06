@@ -88,53 +88,26 @@ class EmployeeMigrationController extends Controller
                 $q->as_subsection_id = $q->sub_section_id;
                 return $q;
             });
-            $getData = collect($getSalaryInfo)
-                ->groupBy('as_unit_id', true)
+            $data['getData'] = collect($getSalaryInfo)->groupBy('as_unit_id', true)
                 ->map(function($u)use($getEmployee){
-                    return collect($u)->groupBy('ot_status', true)
-                        ->map(function($o)use($getEmployee){
-                            return collect($o)->groupBy('as_department_id', true)
-                                ->map(function($depart)use($getEmployee){
-                                    return $depart->where('emp_status', 1)->count()??0;
+                    return collect($u)->groupBy('yearmonth', true)
+                        ->map(function($m, $mk)use($getEmployee){
+                            return collect($m)->groupBy('ot_status', true)
+                                ->map(function($o)use($getEmployee, $mk){
+                                    $d = (object)[];
+                                    $d->join_emp = collect($getEmployee)->whereBetween('as_doj', [date('Y-m-d', strtotime($mk.'-01')), date('Y-m-t', strtotime($mk.'-01'))])->count();
+                                    $d->left_emp = collect($getEmployee)->whereBetween('as_status_date', [date('Y-m-d', strtotime($mk.'-01')), date('Y-m-t', strtotime($mk.'-01'))])->whereNotIn('as_status', [1,6])->count();
+                                    $d->active_emp = collect($o)->where('emp_status', 1)->count();
+                                    $d->department_wise = collect($o)->groupBy('as_department_id', true)
+                                        ->map(function($depart){
+                                            return $depart->where('emp_status', 1)->count()??0;
+                                        });
+                                    return $d;
                                 });
+
                         });
                 });
-            $getActivity = collect($getEmployee)->groupBy('as_unit_id', true)
-                ->map(function($u){
-                    return collect($u)->groupBy('ot_status', true)
-                        ->map(function($o){
-                            $d = (object)[];
-                            $d->joinemp = $o->whereBetween('')
-                        });
-                });
-            dd($getData);
-            $data['getSalaryGroup'] = collect($getSalaryInfo)
-                ->groupBy($input['report_group'], true)
-                ->map(function($q, $k) use ($getEmployee){
-                    return collect($q)->groupBy('yearmonth', true)
-                    ->map(function($j, $m) use ($getEmployee, $k){
-                        $d = (object)[];
-                        if(isset($getEmployee[$k][$m])){
-                            $d->joinemp = $getEmployee[$k][$m]->emp;
-                        }else{
-                            $d->joinemp = 0;
-                            $d->totalJoinSalary = 0;
-                        }
-                        $d->yearmonth = $m;
-                        $d->totalSalary = $j->where('emp_status', 1)->sum('gross');
-                        $d->totalLeftSalary = $j->where('emp_status', 5)->sum('gross');
-                        $d->totalResignSalary = $j->where('emp_status', 2)->sum('gross');
-                        $d->totalLeftResignSalary = $d->totalLeftSalary + $d->totalResignSalary;
-                        $d->empcount = $j->where('emp_status', 1)->count();
-                        $d->leftemp = $j->where('emp_status', 5)->count();
-                        $d->resignemp = $j->where('emp_status', 2)->count();
-                        $d->leftresignemp = $d->leftemp + $d->resignemp;
-                        return $d;
-                    });
-                });
-            
-            
-            $data['format'] = $input['report_group'];     
+                
             $data['type'] = 'success';
             return view('hr.reports.employee_migration.report', $data);
         } catch (\Exception $e) {

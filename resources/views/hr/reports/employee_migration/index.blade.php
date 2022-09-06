@@ -67,36 +67,14 @@
                                   <button type="button" class="btn btn-sm btn-primary hidden-print" onclick="printDiv('report_section')" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" style="margin-top: 3px;"><i class="las la-print"></i> </button>
                                 </div>
                               </div>
-                              <div class="text-center" style="width: 47%; float: left">
-                                
+                              <div class="text-center" style="width: 75%; float: left">
+                                <h4 class="text-center">Employee Migration Report</h4>
                               </div>
 
                               <input type="hidden" id="reportFormat" name="report_format" value="1">
-                              <div style="width: 40%; float: left">
+                              <div style="width: 12%; float: right">
                                 <div class="row">
-                                  <div class="col-3 p-0">
-                                      &nbsp;
-                                  </div>
-                                  <div class="col-4 pr-0">
-                                    <div class="format">
-                                      
-                                      <div class="form-group has-float-label select-search-group mb-0">
-                                          <?php
-                                            
-                                            $type = ['as_unit_id'=>'Unit','as_location'=>'Location','as_department_id'=>'Department','as_designation_id'=>'Designation','as_section_id'=>'Section','as_subsection_id'=>'Sub Section'];
-                                            if(auth()->user()->hasRole('Super Admin')){
-                                              $selectGroup = 'as_unit_id';
-                                            }else{
-                                              $selectGroup = 'as_department_id';
-                                            }
-                                          ?>
-                                          
-                                          {{ Form::select('report_group', $type, 'as_unit_id', ['class'=>'form-control capitalize', 'id'=>'reportGroupHead']) }}
-                                          <label for="reportGroupHead">Report Format</label>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div class="col-5 pl-0">
+                                  <div class="col pl-0">
                                     <div class="text-right">
                                       <a class="btn view no-padding clear-filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Clear Filter">
                                         <i class="las la-redo-alt" style="color: #f64b4b; border-color:#be7979"></i>
@@ -104,13 +82,6 @@
                                       <a class="btn view no-padding filter" data-toggle="tooltip" data-placement="top" title="" data-original-title="Advanced Filter">
                                         <i class="fa fa-filter"></i>
                                       </a>
-                                      <a class="btn view grid_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Summary Report View" id="1">
-                                        <i class="las la-th-large"></i>
-                                      </a>
-                                      <a class="btn view list_view no-padding" data-toggle="tooltip" data-placement="top" title="" data-original-title="Graph Report View" id="0">
-                                        <i class="las la-chart-bar"></i>
-                                      </a>
-                                      
                                     </div>
                                   </div>
                                 </div>

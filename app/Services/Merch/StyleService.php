@@ -520,11 +520,12 @@ class StyleService
                 if (isset($value['id']) && $value['id'] != null) {
                     // update
                     $value['updated_by'] = auth()->user()->id;
-                    $updateCosting[] =
-                        [
-                        'data' => $value,
-                        'keyval' => $value['id'],
-                    ];
+                    DB::table('mr_stl_bom_n_costing')->where('id', $value['id'])->update($value);
+                    // $updateCosting[] =
+                    //     [
+                    //     'data' => $value,
+                    //     'keyval' => $value['id'],
+                    // ];
 
                 } else {
                     // if(!isset($value['id'])){
@@ -561,12 +562,12 @@ class StyleService
             //     $this->styleRepository->bomNcostStore($insertCosting);
             // }
 
-            if (count($updateCosting) > 0) {
-                (new QueryExtra)
-                    ->table('mr_stl_bom_n_costing')
-                    ->whereKey('id')
-                    ->bulkup($updateCosting);
-            }
+            // if (count($updateCosting) > 0) {
+            //     (new QueryExtra)
+            //         ->table('mr_stl_bom_n_costing')
+            //         ->whereKey('id')
+            //         ->bulkup($updateCosting);
+            // }
         }
     }
 

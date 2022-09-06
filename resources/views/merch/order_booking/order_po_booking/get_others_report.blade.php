@@ -3,7 +3,7 @@
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
                 <th width="5">SL</th>
-                <th width="10">Order No</th>
+                <th width="10">Order Ref No</th>
                 <th width="100">Style</th>
                 <th width="10">Season</th>
                 <th width="10">Item</th>

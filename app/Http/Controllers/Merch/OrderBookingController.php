@@ -110,6 +110,7 @@ class OrderBookingController extends Controller
                         }else{
                             $order_booking_qty += $bookingdetail['booking_qty']??0;
                         }
+           
                         $id = DB::table('mr_booking')
                         ->insertGetId([
                             'mr_booking_id' => $bookingID,
@@ -122,6 +123,8 @@ class OrderBookingController extends Controller
                             'req_qty' => $bookingdetail['total_booking_require_qty'],
                             'booking_qty' => $order_booking_qty,
                             'booking_value' => $bookingdetail['total_booking_value'],
+                            'booking_consumption' => $bookingdetail['total_booking_consumption'],
+                            'booking_unit_price' => $bookingdetail['booking_unit_price'],
                             'mr_supplier_sup_id' => $request->supplier_id,
                             'delivery_date' => $request->shipment_date,
                             'order_id' => $bookingdetail['order_id'],
@@ -417,7 +420,7 @@ class OrderBookingController extends Controller
                     $b->variation_total_price = number_format((float)($b->total_price - $b->total_booking_price), 4, '.', '');
                     $b->booking_max_qty = round($b->booking_consumption * $b->garments_qty);
                     $b->booking_qty = round($b->booking_quantity);
-                    // $b->booking_value = $s->booking_value;
+                    $b->booking_value = number_format($b->booking_unit_price * $b->booking_qty, 4, '.', '');
                     return $b;
                 });
             
@@ -479,16 +482,17 @@ class OrderBookingController extends Controller
                     $rowspan = 1;
                     $bd->booking_qty = number_format($bd->booking_quantity, 4, '.', '');
                     $bd->total_price = number_format((float)$bd->precost_unit_price * $bd->unit_consumption, 4, '.', '');
+
                     $bd->total_booking_price = $bd->item_name == 'Thread' ? 0 : $bd->total_price;
-                    $bd->booking_unit_price = $bd->item_name == 'Thread' ? 0 : $bd->precost_unit_price;
+                    $bd->booking_unit_price = $bd->item_name == 'Thread' ? 0 : $bd->booking_unit_price;
                     $bd->total_price_variation = $bd->item_name == 'Thread' ? 0 : number_format((float)($bd->total_price - $bd->total_booking_price), 4, '.', '');
                     $bd->total_booking_require_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_quantity;//Arman
                     $bd->total_booking_qty = $bd->item_name == 'Thread' ? 0 : $bd->booking_quantity;//Arman
 
-                    $bd->total_req_value = number_format((float)$bd->booking_qty * $bd->total_price, 4, '.', '');
-                    $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->total_price, 4, '.', '');
-                    $bd->total_booking_value = $bd->item_name == 'Thread' ? 0 : number_format((float)$bd->total_booking_qty * $bd->total_booking_price, 4, '.', '');
-                    $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
+                    $bd->total_req_value = number_format((float)$bd->booking_qty * $bd->booking_unit_price, 4, '.', '');
+                    $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 4, '.', '');
+                    $bd->total_booking_value = $bd->item_name == 'Thread' ? 0 : number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 4, '.', '');
+                    $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$bd->booking_consumption, 4, '.', '');
 
                     $bd_data->orderBom = $bd;
                     if($booking_master->category == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != ''){
@@ -1491,7 +1495,7 @@ class OrderBookingController extends Controller
     {
         $input = $request->all();
         // dd($request->booking_master['remarks']);
-        dd($request->all());
+        // dd($request->all());
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -1540,6 +1544,8 @@ class OrderBookingController extends Controller
                                 'booking_value' => $bookItemdetails['total_book_value'],
                                 'booking_consumption' => $bookItemdetails['total_book_consum'],
                                 'booking_unit_price' => $bookItemdetails['total_book_unit_price'],
+                                'booking_consumption' => $bookingdetail['total_booking_consumption'],
+                            'booking_unit_price' => $bookingdetail['booking_unit_price'],
                                 // 'mr_supplier_sup_id' => $request->supplier_id,
                                 'delivery_date' => $request->shipment_date,
                                 // 'order_id' => $bookingdetail['order_id'],

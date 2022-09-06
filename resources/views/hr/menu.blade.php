@@ -549,7 +549,9 @@
             @if($user->id == 17)
             <li class="@if($segment3 == 'monthly-salary-sheet') active @endif"><a href="{{ url('hr/reports/monthly-salary-sheet') }}"><i class="las la-calendar-alt"></i>Salary  Excel</a></li>
             @endif
-
+            @if($user->hasRole('Super Admin'))
+            <li class="@if($segment3 == 'employee-migration') active @endif"><a href="{{ url('hr/reports/employee-migration') }}"><i class="las la-user-minus"></i>Employee Migration</a></li>
+            @endif
             @if($user->hasRole('Super Admin'))
             <li class="@if($segment3 == 'employee-cross-analysis') active @endif"><a href="{{ url('hr/reports/employee-cross-analysis') }}"><i class="las la-calendar-alt"></i>Employee Cross Analysis</a></li>
             @endif

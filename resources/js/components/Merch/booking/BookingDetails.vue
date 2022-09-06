@@ -107,7 +107,7 @@
                                                     <td></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Requied Quantity"  class="number fwb">
-                                                            {{ Math.round(orderDeta.orderBom.precost_req_qty) }}
+                                                            {{ orderDeta.orderBom.precost_req_qty }}
                                                         </a>
                                                     </td>
                                                     <td></td>

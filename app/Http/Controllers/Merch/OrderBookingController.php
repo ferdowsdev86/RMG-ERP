@@ -54,12 +54,6 @@ class OrderBookingController extends Controller
         return view('merch.order_booking.create', compact('data'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
         $input = $request->all();
@@ -290,23 +284,13 @@ class OrderBookingController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function show($id)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+
     public function edit($id)
     {
         $booking_master = DB::table('mr_booking_masters as bm')
@@ -547,7 +531,7 @@ class OrderBookingController extends Controller
                                 }else{
                                     $ps->size_length = '';
                                 }
-                                
+                                $ps->details_id =  $bdetails ?  $bdetails->id : '';
                                 $ps->tex_count = '';
                                 $ps->thread_brand = '';
                                 $ps->po_id = $pzs[0]->po_id;
@@ -584,39 +568,44 @@ class OrderBookingController extends Controller
                         }else{
                             $bd_data->poSize = (object)[];
                         }
-                        // dd($bd_data->poSize);
+                        // dd($orderPo);
                         $poSizeGroup = $bd_data->poSize;
                         $bd_data->orderPo = collect($orderPo)->groupBy('color_name', true)
                             ->map(function ($cn, $ck)use($booking_details,$bd, $getTexCount, $poSizeGroup,$booking_supplier_id,$bd_data,$b){
                                 
-                                
+                            
                                 $cs = (object)[];
                                 $cns = array_values($cn->toArray());
-                               
+                                // if($cns[0]->po_id == '3092')
+                                // {
+                                //     dd($poSizeGroup);
+                                // }
                                 if(in_array($bd->depends_on, [2,3]))
                                 {
+                                    
                                     $bk_details = collect($booking_details)->where('booking_id',$bd->booking_id)->where('po_id', $cns[0]->po_id);
-                                    //dd($bd->booking_id,$cns[0]->po_id,collect($booking_details)->where('booking_id',$bd->booking_id)->where('po_id', $cns[0]->po_id));
                                     $bdetails = (object)[];
                                     $bdetails->garment_qty = count($bk_details) > 0 ? $bk_details->sum('garment_qty') : 0;
                                     $bdetails->qty = count($bk_details) > 0 ? $bk_details->sum('qty') : 0;
                                     $bdetails->unit_consumption = count($bk_details) > 0 ? number_format($bk_details->sum('unit_consumption')/count($bk_details),4,'.','') : 0;
                                     $bdetails->price = count($bk_details) > 0 ? number_format($bk_details->sum('price')/count($bk_details),4,'.','') : 0;
-                                    // dd($bdetails);
+                                    $cs->details_id = '';
                                 }else{
                                     $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cns[0]->clr_id)->first();
+                                    $cs->details_id = $bdetails ? $bdetails->id : '';
                                 }
                                 
                 
                                 // dd($bd->booking_id,$cns[0]->clr_id,$cns[0]->po_id,$bdetails,$booking_details);
                                 $cs->color_name = $ck;
-                                $cs->clr_id = $cns[0]->clr_id;
-                                $cs->remarks = $cns[0]->remarks;
+                                
+                                $cs->clr_id =  $cns[0]->clr_id;
+                                $cs->remarks =  $cns[0]->remarks;
                                 $cs->additional_color = $cns[0]->additional_color;
                                 $cs->size_length = '';//collect($booking_details)->where('booking_id',$bd->booking_id)->where('clr_id',$cs->clr_id)->where('po_id',$cns[0]->po_id)->value('size_length');
                                 $cs->tex_count = '';
                                 $cs->thread_brand = '';
-                                $cs->po_id = $cns[0]->po_id;
+                                $cs->po_id =  $cns[0]->po_id;
                                 $cs->qty = $bdetails ? $bdetails->garment_qty : collect($cn)->sum('po_qty');
                                 $cs->req_qty = (int) round($cs->qty * $bd->unit_consumption);
                                
@@ -629,7 +618,7 @@ class OrderBookingController extends Controller
                                 if($bd->item_name == 'Thread'){
                                     $supplier_id = $booking_supplier_id;
                                     $cs->shades[] = [
-                                        'shade_id' => count($bdetails) > 0 ? $bdetails[0]->shade_id : '',
+                                        'shade_id' => count($bdetails) > 0 ? $bdetails->shade_id : '',
                                         'tex' => $getTexCount[$supplier_id],
                                         'total_price' => 0,
                                         'total_booking_qty' => 0,
@@ -640,19 +629,22 @@ class OrderBookingController extends Controller
                                 }
                                 if($bd->item_name == 'Zipper'){
                                     $bdetails = $booking_details->where('booking_id',$bd->booking_id)->where('crl_id',$cs->clr_id)->where('po_id',$cs->po_id);
-
-                                   
-                                    $cs->tape_id = count($bdetails) > 0 ? $bdetails[0]->tape_id : '';
+                                    
+                                    $cs->tape_id = count($bdetails) > 0 ? collect($bdetails)->first()->tape_id : '';
                                   
-                                    if(count($bd_data->poSize) > 0)
+                                    if(count($poSizeGroup) > 0)
                                     {
-                                        $cs->poSize = collect($bd_data->poSize)->map(function($ps) use ($bdetails,$cs,$bd,$b){
+                                        // $size_group = clone $poSizeGroup;
+                                        $cs->poSize = collect($poSizeGroup)->map(function($ps) use ($bdetails,$cs,$bd,$b){
                                             
-
-                                            $size_details = collect($bdetails)->where('size_id',$ps->mr_product_size_id)->first();
+                                            $size_details = collect($bdetails)->where('crl_id',$cs->clr_id)->where('size_id',$ps->mr_product_size_id)->first();
                                             
-
-                                            $ps->qty = $size_details ? $size_details->garment_qty : collect($q)->sum('qty');
+                                            $ps->details_id =  $size_details ?  $size_details->id : '';
+                                            $pss = (object)[];
+                                            // $pss = 
+                                            $pss->id = $size_details->id??'';
+                                            return $pss;
+                                            $ps->qty = $size_details ? $size_details->garment_qty : $ps->qty;
                                             $ps->req_qty = (int) round($ps->qty * $bd->unit_consumption);
                                             
                                             $ps->unit_consumption =$size_details ? $size_details->unit_consumption : 0;
@@ -684,21 +676,19 @@ class OrderBookingController extends Controller
                                     }else{
                                         $cs->poSize = [];
                                     }
-                                    // dd($cs);
-                                    
                                 }
                                 // additional info
                                 
                                 $cs->variation_unit_price = number_format($bd->precost_unit_price - $cs->booking_unit_price, 4, '.', '');
                                 $cs->total_booking_price = number_format((float)$cs->booking_consumption * $cs->booking_unit_price, 4, '.', '');
                                 $cs->booking_value = number_format( $cs->booking_unit_price * $cs->booking_qty, 4, '.', '');
-                                if($bd->depends_on == 3){
-                                    $cs->poSize = $poSizeGroup;
-                                }
-                                // dd($cs);
+                                // if($bd->depends_on == 3){
+                                //     $cs->poSize = $poSizeGroup;
+                                // }
+                               
                                 return $cs;
                             })->sortBy('size_name')->values();
-                        // dd(collect($bd_data->orderPo)->sum('booking_max_qty'));
+                        // dd(collect($bd_data->orderPo));
                         $bd_data->total_garments =  collect($bd_data->orderPo)->sum('qty');
                         $totalBookingConsumption =  collect($bd_data->orderPo)->sum('booking_consumption')??0;
                         $bd_data->total_book_consum =  $totalBookingConsumption > 0?number_format((float)($totalBookingConsumption/collect($bd_data->orderPo)->count()), 4, '.', ''):0.0000;
@@ -743,28 +733,6 @@ class OrderBookingController extends Controller
         
         // dd($data['summary']);
         return view('merch.order_booking.edit',compact('data'));
-    }
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
     }
 
     public function getItem(Request $request)
@@ -840,13 +808,14 @@ class OrderBookingController extends Controller
         $data['type'] = 'success';
         try {
             $selected_data = json_decode(json_encode($request->all()), FALSE);//Arman
+            $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
             // $bookItems = $this->selectedOrdItemBook($request);
             $bookItems = $this->selectedOrdItemBookOperation($request);
             $data['value'] = $bookItems;
             $data['shades'] = count($selected_data->items) > 0 ? MrSupplierShade::select('id','shade_name')
-            ->where('supplier_id',collect($selected_data->items)->first()->mr_supplier_sup_id)->get() : []; //Arman
+            ->where('supplier_id',$booking_supplier_id)->get() : []; //Arman
             $data['tapes'] = count($selected_data->items) > 0 ? DB::table('mr_tape_color')->select('id','tape_color')
-            ->where('supplier_id',collect($selected_data->items)->first()->mr_supplier_sup_id)->get() : []; //Arman
+            ->where('supplier_id',$booking_supplier_id)->get() : []; //Arman
             $data['summary'] = [
                 'item' => collect($bookItems)->first(),
                 'item_key'=> array_key_first(collect($bookItems)->all()),
@@ -1105,6 +1074,7 @@ class OrderBookingController extends Controller
         $size_measurements = DB::table('mr_size_measurements')->get();
    
         $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
+        
         $itemDetails = json_decode(json_encode($request->items), FALSE);
 
         $itemDetails = collect($itemDetails)->sortBy('category_name');
@@ -1580,7 +1550,7 @@ class OrderBookingController extends Controller
                                 'booking_consumption' => $bookItemdetails['total_book_consum'],
                                 'booking_unit_price' => $bookItemdetails['total_book_unit_price'],
                                 'booking_consumption' => $bookingdetail['total_booking_consumption'],
-                            'booking_unit_price' => $bookingdetail['booking_unit_price'],
+                                'booking_unit_price' => $bookingdetail['booking_unit_price'],
                                 // 'mr_supplier_sup_id' => $request->supplier_id,
                                 'delivery_date' => $request->shipment_date,
                                 // 'order_id' => $bookingdetail['order_id'],
@@ -1698,6 +1668,371 @@ class OrderBookingController extends Controller
             $result['type'] = 'success';
             $result['url'] = url('merch/order_po_booking');
             $result['message'] = "Booking updated successfully!";
+            DB::commit();
+            return response()->json($result);
+        } catch (\Exception $e) {
+            DB::rollback();
+            $result['message'] = $e->getMessage();
+            return response()->json($result);
+        }
+    }
+
+    public function globalUpdate(Request $request)
+    {
+        $input = $request->all();
+        // dd($request->all());
+        $result['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $randOrder = rand(0, 10000);
+            $total_booking_qty = 0;
+            $total_booking_value = 0;
+            foreach ($request->data as $bookData) {
+                foreach ($bookData['orderDetails'] as $details) {
+                    if($details['orderBom']['item_name'] == 'Thread' || $details['orderBom']['item_name'] == 'Zipper'){
+                        $total_booking_qty += $details['orderBom']['total_booking_qty']??0;
+                    }else{
+                        $total_booking_qty += $details['orderBom']['booking_qty']??0;
+                    }
+                    
+                    $total_booking_value += $details['orderBom']['total_booking_value']??0;
+                }
+            }
+
+
+            $booking_master = MrBookingMaster::findOrFail($request->booking_master['id']);
+            if($booking_master)
+            {
+                $booking_master->update([
+                    'delivery_date' => $request->shipment_date,
+                    'mr_team_id' => null,
+                    'remarks' => $request->remarks,
+                    'total_booking_qty' => $total_booking_qty,
+                    'total_booking_value' => $total_booking_value,
+                    'updated_by' => auth()->user()->id,
+                ]);
+            }
+           
+
+            foreach ($request->data as $bookingdetails) {
+                $item_description = $bookingdetails['item_description'];
+           
+                foreach($bookingdetails['orderDetails'] as $bookItemdetails){
+                    
+                    $bookingdetail = $bookItemdetails['orderBom'];
+                    if($bookingdetail['booking_qty'] > 0){
+                        $bookingID = $randOrder . $request->supplier_id;
+                        $order_booking_qty = 0;
+                        if($bookingdetail['item_name'] == 'Thread' || $bookingdetail['item_name'] == 'Zipper'){
+                            $order_booking_qty += $bookingdetail['total_booking_qty']??0;
+                        }else{
+                            $order_booking_qty += $bookingdetail['booking_qty']??0;
+                        }
+                        $mr_booking = MrBooking::findOrFail($bookingdetail['booking_id']);
+
+                        if($mr_booking)
+                        {
+                            $mr_booking->update([
+                                'size' => $bookingdetail['size'],
+                                'qty' => $bookingdetail['garments_qty'],
+                                'req_qty' => $bookingdetail['total_booking_require_qty'],
+                                'booking_qty' => $order_booking_qty,
+                                'booking_value' => $bookingdetail['total_booking_value'],
+                                'booking_consumption' => $bookingdetail['total_booking_consumption'],
+                                'booking_unit_price' => $bookingdetail['booking_unit_price'],
+                                'delivery_date' => $request->shipment_date,
+                                'updated_by' => auth()->user()->id,
+                                'description' => $item_description
+                            ]);
+                            $id = $mr_booking->id;
+                        }else{
+                            $id = DB::table('mr_booking')
+                            ->insertGetId([
+                                'mr_booking_id' => $bookingID,
+                                'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
+                                'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
+                                'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
+                                'mr_material_color_id' => $bookingdetail['clr_id'],
+                                'size' => $bookingdetail['size'],
+                                'qty' => $bookingdetail['garments_qty'],
+                                'req_qty' => $bookingdetail['total_booking_require_qty'],
+                                'booking_qty' => $order_booking_qty,
+                                'booking_value' => $bookingdetail['total_booking_value'],
+                                'booking_consumption' => $bookingdetail['total_booking_consumption'],
+                                'booking_unit_price' => $bookingdetail['booking_unit_price'],
+                                'mr_supplier_sup_id' => $request->supplier_id,
+                                'delivery_date' => $request->shipment_date,
+                                'order_id' => $bookingdetail['order_id'],
+                                'currency' => $bookingdetail['currency'],
+                                'art_id' => $bookingdetail['mr_article_id'],
+                                'created_by' => auth()->user()->id,
+                                'booking_type' => $bookingdetail['booking_type'],
+                                'description' => $item_description,
+                                'created_at' => date('Y-m-d H:i:s')
+                            ]);
+                        }
+           
+                        $booking_details = DB::table('mr_booking_details')->where('booking_id',$id)->get();
+                        $old_details_id = [];
+                        if(!$booking_details->isEmpty())
+                        {
+                            $old_details_id = collect($booking_details)->pluck('id')->all();
+                        }
+                        // dd($old_details_id);
+                        
+                        if($bookingdetail['item_name'] == 'Zipper'){
+                            $booking_status = 2;
+                            if($bookingdetail['total_booking_require_qty'] == $order_booking_qty)
+                            {
+                                $booking_status = 1;
+                            }
+                            if($bookingdetail['booking_type'] == 'po_costing')
+                            {
+                                DB::table('mr_po_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
+                            }else{
+                                DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
+                            }
+                        }
+                       
+                        if($bookingdetail['item_name'] == 'Thread'){
+                            if($bookingdetail['booking_type'] == 'po_costing')
+                            {
+                                DB::table('mr_po_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => 1]);
+                            }else{
+                                DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => 1]);
+                            }
+                            foreach ($bookItemdetails['orderPo'] as $key => $po) {
+                                foreach ($po['shades'] as $key => $shade) {
+                                    
+                                    if(!empty($shade['shade_id']))
+                                    {
+                                        $updated_details_id    = collect($shade['tex'])->pluck('details_id')->all();
+                                        $remove_details_id = array_diff($old_details_id,$updated_details_id);
+                                        foreach ($shade['tex'] as $key => $value) {
+
+                                            if($value['details_id'])
+                                            {
+                                                MrBookingDetail::findOrFail($value['details_id'])->update([
+                                                    'booking_id' => $id,
+                                                    'po_id' => $po['po_id'],
+                                                    'crl_id' => $po['clr_id'],
+                                                    'shade_id' => $shade['shade_id'],
+                                                    'unit_consumption' => $value['unit_consumption'],
+                                                    'tex_id' => $value['id'],
+                                                    'brand' => $value['brand'],
+                                                    'qty' => $value['req_qty'],
+                                                    'garment_qty' => $po['qty'],
+                                                    'price' => $value['price'],
+                                                    'description' => $item_description
+                                                ]);
+                                            }else{
+                                                if(!empty($value['unit_consumption']) && !empty($value['price']) && !empty($value['req_qty']))
+                                                {
+                                                    MrBookingDetail::create([
+                                                        'booking_id' => $id,
+                                                        'po_id' => $po['po_id'],
+                                                        'crl_id' => $po['clr_id'],
+                                                        'shade_id' => $shade['shade_id'],
+                                                        'unit_consumption' => $value['unit_consumption'],
+                                                        'tex_id' => $value['id'],
+                                                        'brand' => $value['brand'],
+                                                        'qty' => $value['req_qty'],
+                                                        'garment_qty' => $po['qty'],
+                                                        'price' => $value['price'],
+                                                        'description' => $item_description
+                                                    ]);
+                                                }
+                                            }
+                                            
+                                            
+                                        }
+
+                                        MrBookingDetail::whereIn('id',$remove_details_id)->delete();
+                                    }
+                                    
+                                }
+                                    
+                            }
+                        }else if($bookingdetail['depends_on'] == '1'){
+                            $updated_details_id    = collect($bookItemdetails['orderPo'])->pluck('details_id')->all();
+                            $remove_details_id = array_diff($old_details_id,$updated_details_id);
+                            foreach ($bookItemdetails['orderPo'] as $key => $po) {
+                               
+                                if($po['details_id'])
+                                {
+                                    MrBookingDetail::findOrFail($po['details_id'])->update([
+                                        'booking_id' => $id,
+                                        'po_id' => $po['po_id'],
+                                        'crl_id' => $po['clr_id'],
+                                        'qty' => $po['req_qty'],
+                                        'garment_qty' => $po['qty'],
+                                        'description' => $item_description
+                                    ]);
+                                }else{
+                                    MrBookingDetail::create([
+                                            'booking_id' => $id,
+                                            'po_id' => $po['po_id'],
+                                            'crl_id' => $po['clr_id'],
+                                            'qty' => $po['req_qty'],
+                                            'garment_qty' => $po['qty'],
+                                            'description' => $item_description
+                                        ]);
+                                }
+                              
+                            }
+                            MrBookingDetail::whereIn('id',$remove_details_id)->delete();
+                        }else if($bookingdetail['depends_on'] == '2'){
+                            $updated_details_id    = collect($bookItemdetails['poSize'])->pluck('details_id')->all();
+                            $remove_details_id = array_diff($old_details_id,$updated_details_id);
+                            foreach ($bookItemdetails['poSize'] as $key => $po) {
+                                if($po['details_id'])
+                                {
+                                    MrBookingDetail::findOrFail($po['details_id'])->update([
+                                            'booking_id' => $id,
+                                            'po_id' => $po['po_id'],
+                                            'size_id' => $po['mr_product_size_id'],
+                                            'qty' => $po['req_qty'],
+                                            'garment_qty' => $po['qty'],
+                                            'description' => $item_description
+                                        ]);
+                                }else{
+                                    MrBookingDetail::create([
+                                            'booking_id' => $id,
+                                            'po_id' => $po['po_id'],
+                                            'size_id' => $po['mr_product_size_id'],
+                                            'qty' => $po['req_qty'],
+                                            'garment_qty' => $po['qty'],
+                                            'description' => $item_description
+                                        ]);
+                                }
+                               
+                            }
+                            MrBookingDetail::whereIn('id',$remove_details_id)->delete();
+                        }else if($bookingdetail['depends_on'] == '3'){
+                            $updated_details_id = [];
+                            foreach ($bookItemdetails['orderPo'] as $key => $po) {
+                                
+                                if($bookingdetail['item_name'] == 'Zipper'){
+
+                                    // if(!empty($po['tape_id']))
+                                    // {
+                                        
+                                        foreach ($po['poSize'] as $key => $value) {
+                                           
+                                            if($value['details_id'])
+                                            {
+                                                if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
+                                                {
+                                                    $updated_details_id[] = $value['details_id'];
+                                                    MrBookingDetail::findOrFail($value['details_id'])->update([
+                                                        'booking_id' => $id,
+                                                        'po_id' => $po['po_id'],
+                                                        'crl_id' => $po['clr_id'],
+                                                        'tape_id' => $po['tape_id'],
+                                                        'size_id' => $value['mr_product_size_id'],
+                                                        'size_length' => $value['size_length'],
+                                                        'unit_consumption' => $value['unit_consumption'],
+                                                        'qty' => $value['booking_qty'],
+                                                        'garment_qty' => $value['qty'],
+                                                        'price' => $value['booking_price'],
+                                                        'description' => $item_description,
+                                                        'teeth_color' => $value['teeth_color'],
+                                                        'puller_color' => $value['puller_color'],
+                                                        'description' => $item_description
+                                                    ]);
+                                                }
+                                            }else{
+                                                if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
+                                                {
+                                                    MrBookingDetail::create([
+                                                        'booking_id' => $id,
+                                                        'po_id' => $po['po_id'],
+                                                        'crl_id' => $po['clr_id'],
+                                                        'tape_id' => $po['tape_id'],
+                                                        'size_id' => $value['mr_product_size_id'],
+                                                        'size_length' => $value['size_length'],
+                                                        'unit_consumption' => $value['unit_consumption'],
+                                                        'qty' => $value['booking_qty'],
+                                                        'garment_qty' => $value['qty'],
+                                                        'price' => $value['booking_price'],
+                                                        'description' => $item_description,
+                                                        'teeth_color' => $value['teeth_color'],
+                                                        'puller_color' => $value['puller_color'],
+                                                        'description' => $item_description
+                                                    ]);
+                                                }
+                                            }
+                                            
+                                        }
+                                        
+                                    // }
+                                }else{
+                                    $updated_details_id = [];
+                                    foreach ($bookItemdetails['poSize'] as $key => $value) {
+
+                                        if($value['details_id']){
+                                            if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
+                                            {
+                                                $updated_details_id[] = $value['details_id'];
+                                                MrBookingDetail::findOrFail($value['details_id'])->update([
+                                                    'booking_id' => $id,
+                                                    'po_id' => $po['po_id'],
+                                                    'crl_id' => $po['clr_id'],
+                                                    'tape_id' => $po['tape_id'],
+                                                    'size_id' => $value['mr_product_size_id'],
+                                                    'size_length' => $value['size_length'],
+                                                    'unit_consumption' => $value['unit_consumption'],
+                                                    'qty' => $value['booking_qty'],
+                                                    'garment_qty' => $value['qty'],
+                                                    'price' => $value['booking_price'],
+                                                    'description' => $item_description
+                                                ]);
+                                            }
+                                        }else{
+                                            if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
+                                            {
+                                                MrBookingDetail::create([
+                                                    'booking_id' => $id,
+                                                    'po_id' => $po['po_id'],
+                                                    'crl_id' => $po['clr_id'],
+                                                    'tape_id' => $po['tape_id'],
+                                                    'size_id' => $value['mr_product_size_id'],
+                                                    'size_length' => $value['size_length'],
+                                                    'unit_consumption' => $value['unit_consumption'],
+                                                    'qty' => $value['booking_qty'],
+                                                    'garment_qty' => $value['qty'],
+                                                    'price' => $value['booking_price'],
+                                                    'description' => $item_description
+                                                ]);
+                                            }
+                                        }
+                                        
+                                    }
+                                    $remove_details_id = array_diff($old_details_id,$updated_details_id);
+                                    MrBookingDetail::whereIn('id',$remove_details_id)->delete();
+                                }
+                               
+                                
+                            }
+                            $remove_details_id = array_diff($old_details_id,$updated_details_id);
+                            dd($old_details_id,$updated_details_id,$remove_details_id);
+                            MrBookingDetail::whereIn('id',$remove_details_id)->delete();
+                        }
+                        if(isset($bookItemdetails['orderPo'])){
+                            if(count($bookItemdetails['orderPo']) > 0)
+                            {
+                                $po_ids = collect($bookItemdetails['orderPo'])->pluck('po_id')->all();
+                                DB::table('mr_purchase_order')->whereIn('po_id',$po_ids)->update(['po_status'=>1]);
+                            }
+                           
+                        }
+                    }
+                    
+                }
+            }
+            $result['type'] = 'success';
+            $result['url'] = url('merch/order_po_booking');
+            $result['message'] = "Booking create successfully!";
             DB::commit();
             return response()->json($result);
         } catch (\Exception $e) {

@@ -85,7 +85,7 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="10" class="text-right">Total</td>
+                <td colspan="11" class="text-right">Total</td>
                 <td>{{ $totalBooking }}</td>
                 <td></td>
                 <td></td>

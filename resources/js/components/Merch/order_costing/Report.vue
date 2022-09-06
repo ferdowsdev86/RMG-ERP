@@ -1008,7 +1008,7 @@
 	            }else{
 	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
 	            }
-	            this[type].total_value = parseFloat(this[type].total * this[type].required_qty).toFixed(4);
+	            this[type].total_value = parseFloat(totalPrice * this[type].required_qty).toFixed(4);
 	            // this.calculateTotal();
 	            // this.summaryChange();
 	        },
@@ -1034,7 +1034,7 @@
 	           	}
 	            type.total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
 	            type.required_qty = parseFloat(garmentQty * type.unit_consumption).toFixed(4);
-	            type.total_value = parseFloat(type.total * type.required_qty).toFixed(4);
+	            type.total_value = parseFloat(totalPrice * type.required_qty).toFixed(4);
 	            this.calculateCatTotal(cat);
 	        },
 	        calculateCatTotal(itemBom){

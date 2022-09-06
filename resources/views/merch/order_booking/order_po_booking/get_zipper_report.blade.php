@@ -1,12 +1,30 @@
+<div class="row fs-10 print-thread">
+    <div class="col-sm-12">
+        <table class="table table-bordered" style="width: 100%;">
+            @foreach ($bookingDetails as $key => $booking )
+                @if($key == 0)
+                        <tr class="text-left">
+                            <td><b>Order No:</b></td>
+                            <td>{{ $booking->order_code??'' }}</td>
+                            <td><b>Style:</b></td>
+                            <td>{{ $booking->stl_no??'' }}</td>
+                            <td><b>Season:</b></td>
+                            <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
+                        </tr>
+                       
+                 @endif      
+            @endforeach
+        </table>
+                            
+    </div>
+</div>
 <div class="row fs-10 print-zipper">
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100% !important;">
             <tr class="text-center">
                 <th width="5">SL</th>
-                <th width="10">Order No</th>
-                <th width="100">Style</th>
-                <th width="10">Season</th>
                 <th width="10">Item</th>
+                <th width="10">Article</th>
                 <th width="10">Description</th>
                 <th width="100">Color</th>
                 <th width="10">Tape Color</th>
@@ -33,10 +51,8 @@
                         @foreach ($masterDetails as $details)
                         <tr class="text-center">
                             <td>{{ $i++ }}</td>
-                            <td>{{ $booking->order_code??'' }}</td>
-                            <td>{{ $booking->stl_no??'' }}</td>
-                            <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
                             <td>{{ $booking->item_name??''}}</td>
+                            <td>{{ $article[$booking->art_id]->art_name??''}}</td>
                             <td>{{ $details->description??'' }}</td>
                             <td>
                                 @if ($buyer_id == 68)
@@ -83,8 +99,11 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="13" class="text-right">Total</td>
-                <td>{{ $totalBooking }}</td>
+                <td colspan="8" class="text-right">Total</td>
+                <td>{{ $bookingDetails->first()->booking_qty }}</td>
+                <td></td>
+                <td></td>
+                <td></td>
                 <td></td>
                 <td></td>
                 

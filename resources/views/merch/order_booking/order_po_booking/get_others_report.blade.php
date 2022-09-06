@@ -7,6 +7,7 @@
                 <th width="100">Style</th>
                 <th width="10">Season</th>
                 <th width="10">Item</th>
+                <th width="10">Article</th>
                 <th width="10">Description</th>
                 <th width="10">Construction</th>
                 <th width="10">UOM</th>
@@ -31,6 +32,7 @@
                 <td>{{ $booking->stl_no??'' }}</td>
                 <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
                 <td>{{ $booking->item_name??''}}</td>
+                <td>{{ $article[$booking->art_id]->art_name??''}}</td>
                 <td>@if ($booking->description != '')
                     {{$booking->description??'' }}
                         

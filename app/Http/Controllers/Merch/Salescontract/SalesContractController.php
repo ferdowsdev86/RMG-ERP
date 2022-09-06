@@ -1002,15 +1002,22 @@ class SalesContractController extends Controller
         $sales->last_order_delivery_date = date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date)));
         $sales->last_amend_no = collect($amend)->last()->amend_no;
 
-        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}'];
-        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date];
+        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{UNIT_NAME}'];
+        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date,$sales->mr_unit->hr_unit_name];
 
         $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
         $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
         $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
-
+        
+      if($sales->mr_buyer->b_id==47){
+        $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales','sales_order'));
+        return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
+      }else{
         $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
+
+      }
+        
        
     }
 

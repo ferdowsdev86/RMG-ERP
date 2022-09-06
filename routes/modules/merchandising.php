@@ -726,6 +726,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('order-greige-booking', 'OrderBookingController@greigeStore');
 	Route::post('order-common-booking', 'OrderBookingController@commonStore');
 	Route::post('order-common-booking-update', 'OrderBookingController@commonUpdate');
+	Route::post('order-booking-global-update', 'OrderBookingController@globalUpdate');
 });
 
 

@@ -137,8 +137,11 @@
                 </li>
                 <li class="active"> Booking Report </li>
                 <li class="top-nav-btn">
+                    <a type="button" class="btn btn-primary las la-plus"
+                        href="{{ url('merch/order-booking/create') }}" data-toggle="tooltip"
+                        data-placement="bottom" title="Create Booking" style="font-size:17px; "></a>
                     <button type="button" onclick="location.href='/merch/order_po_booking'"
-                        class="inline btn btn-primary btn-sm" title="Booking List">
+                        class="inline btn btn-success btn-sm" title="Booking List">
                         <i class="fa fa-list"></i>
                     </button>
                     <button type="button" onclick="printReport()" class="inline btn btn-warning btn-sm"

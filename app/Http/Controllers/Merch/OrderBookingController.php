@@ -594,7 +594,7 @@ class OrderBookingController extends Controller
                                     $bdetails->qty = count($bk_details) > 0 ? $bk_details->sum('qty') : 0;
                                     $bdetails->unit_consumption = count($bk_details) > 0 ? $bk_details->sum('unit_consumption')/count($bk_details) : 0;
                                     $bdetails->price = count($bk_details) > 0 ? $bk_details->sum('price')/count($bk_details) : 0;
-                                    dd($bdetails);
+                                    // dd($bdetails);
                                 }else{
                                     $bdetails = collect($booking_details)->where('booking_id',$bd->booking_id)->where('crl_id',$cns[0]->clr_id)->first();
                                 }
@@ -656,7 +656,7 @@ class OrderBookingController extends Controller
                                 if($bd->depends_on == 3){
                                     $cs->poSize = $poSizeGroup;
                                 }
-                                dd($cs);
+                                // dd($cs);
                                 return $cs;
                             })->sortBy('size_name')->values();
                         // dd(collect($bd_data->orderPo)->sum('booking_max_qty'));

@@ -3,14 +3,18 @@
 namespace App\Http\Controllers\Production;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Repository\Hr\AttendanceRepository;
 use DB;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct()
+    protected $attendanceRepository;
+
+    public function __construct(AttendanceRepository $attendanceRepository)
     {
         ini_set('zlib.output_compression', 1);
+        $this->attendanceRepository = $attendanceRepository;
     }
 
     public function index()

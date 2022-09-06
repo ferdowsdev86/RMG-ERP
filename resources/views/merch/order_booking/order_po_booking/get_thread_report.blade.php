@@ -4,7 +4,7 @@
             @foreach ($bookingDetails as $key => $booking )
                 @if($key == 0)
                         <tr class="text-left">
-                            <td><b>Order No:</b></td>
+                            <td><b>Order Ref No:</b></td>
                             <td>{{ $booking->order_code??'' }}</td>
                             <td><b>Style:</b></td>
                             <td>{{ $booking->stl_no??'' }}</td>

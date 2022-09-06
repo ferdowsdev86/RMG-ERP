@@ -156,10 +156,6 @@ $(document).ready(function(){
 });
 
 
-
-$('body').on('click', '.RemoveBtn_bu', function(){
-    $(this).parent().parent().remove();
-});
 $(document).on("click", ".machine-update", function(e) {
 
   var top = e.pageY-165;

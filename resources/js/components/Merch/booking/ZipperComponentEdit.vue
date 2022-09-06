@@ -215,7 +215,7 @@ export default {
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             this.singleBom.shipment_date = this.fields.shipment_date;
             this.singleBom.description = this.fields.description;
-            // this.zipperOnLoadComponentCalcultation();
+            this.zipperOnLoadComponentCalcultation();
     },
     methods: {
        
@@ -304,62 +304,61 @@ export default {
                 d.poSize.reduce(function(res, value) {
                     if(value.size_length){
                         if (!res[value.size_length]) {
-                            res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty, max_qty: value.booking_max_qty };
+                            res[value.size_length] = { size_length: value.size_length, qty: parseInt(value.booking_qty), max_qty: parseInt(value.booking_max_qty) };
                             result.push(res[value.size_length]);
                         }else{
-                            res[value.size_length].qty += value.booking_qty;
-                            res[value.size_length].max_qty += value.booking_max_qty;
+                            res[value.size_length].qty += parseInt(value.booking_qty);
+                            res[value.size_length].max_qty += parseInt(value.booking_max_qty);
                         }
                     }
                     return res;
                 }, {});
 
+        
+
                 let color_booking_qty = 0;
                 let color_booking_max_qty = 0;
                 Object.values(result).forEach((size_length) => {
-                    if(size_length.qty <= 50)
+                    if(parseInt(size_length.qty) <= 50)
                     {
                         size_length.qty += 3;
-                    }else if(size_length.qty > 50 && size_length.qty <= 100)
+                    }else if(parseInt(size_length.qty) > 50 && parseInt(size_length.qty) <= 100)
                     {
                         size_length.qty += 5;
                     }else{
                          size_length.qty += 0;
                     }
-                    if(size_length.max_qty <= 50)
+                    if(parseInt(size_length.max_qty) <= 50)
                     {
                         size_length.max_qty += 3;
-                    }else if(size_length.max_qty > 50 && size_length.max_qty <= 100)
+                    }else if(parseInt(size_length.max_qty) > 50 && parseInt(size_length.max_qty) <= 100)
                     {
                         size_length.max_qty += 5;
                     }else{
                          size_length.max_qty += 0;
                     }
-                    color_booking_qty +=  size_length.qty;
-                    color_booking_max_qty +=  size_length.max_qty;
+                    color_booking_qty +=  parseInt(size_length.qty);
+                    color_booking_max_qty +=  parseInt(size_length.max_qty);
                 });
                 
-                d.booking_qty = color_booking_qty;
-                d.booking_max_qty = color_booking_max_qty;
-
+                d.booking_qty = parseInt(color_booking_qty);
+                d.booking_max_qty = parseInt(color_booking_max_qty);
 
                 Object.values(orderDeta.orderPo).forEach((po) => {
-                    if(po.booking_qty > 0)
+                    if(parseInt(po.booking_qty) > 0)
                     {
-                        total_booking_qty += po.booking_qty;
+                        total_booking_qty += parseInt(po.booking_qty);
                     }else{
                         total_booking_qty += 0;
                     }
-                    if(po.booking_max_qty > 0)
+                    if(parseInt(po.booking_max_qty) > 0)
                     {
-                        total_booking_max_qty += po.booking_max_qty;
+                        total_booking_max_qty += parseInt(po.booking_max_qty);
                     }else{
                         total_booking_max_qty += 0;
                     }
                     
                 });
-                
-
 
                 const total_bk_price = total_item > 0 ? total_booking_price/total_item : 0;
                 const total_u_price = total_item > 0 ? total_unit_price/total_item : 0;
@@ -370,8 +369,8 @@ export default {
                 orderDeta.orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
                 orderDeta.orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
                 orderDeta.orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                orderDeta.orderBom.total_booking_value = (parseFloat(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
-                orderDeta.orderBom.total_booking_req_value = (parseFloat(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
+                orderDeta.orderBom.total_booking_value = (parseInt(orderDeta.orderBom.total_booking_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
+                orderDeta.orderBom.total_booking_req_value = (parseInt(orderDeta.orderBom.total_booking_require_qty) * parseFloat(total_u_price).toFixed(4)).toFixed(4);
                 orderDeta.orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
                 if(parseFloat(total_bk_price).toFixed(4) > parseFloat(total_order_price).toFixed(4))
@@ -575,7 +574,7 @@ export default {
                 }
             }
         },
-        zipperOnLoadComponentCalcultation()
+         zipperOnLoadComponentCalcultation()
         {
             let total_booking_consumption = 0;
             let total_booking_price = 0;
@@ -611,11 +610,11 @@ export default {
                 po.poSize.reduce(function(res, value) {
                     if(value.size_length){
                         if (!res[value.size_length]) {
-                            res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty, max_qty: value.booking_max_qty };
+                            res[value.size_length] = { size_length: value.size_length, qty: parseInt(value.booking_qty), max_qty: parseInt(value.booking_max_qty) };
                             result.push(res[value.size_length]);
                         }else{
-                            res[value.size_length].qty += value.booking_qty;
-                            res[value.size_length].max_qty += value.booking_max_qty;
+                            res[value.size_length].qty += parseInt(value.booking_qty);
+                            res[value.size_length].max_qty += parseInt(value.booking_max_qty);
                         }
                     }
                     return res;
@@ -642,14 +641,14 @@ export default {
                     }else{
                         size_length.max_qty += 0;
                     }
-                    color_booking_qty +=  size_length.qty;
-                    color_booking_max_qty +=  size_length.max_qty;
+                    color_booking_qty += parseInt(size_length.qty);
+                    color_booking_max_qty +=  parseInt(size_length.max_qty);
                 });
-                po.booking_qty = color_booking_qty;
-                po.booking_max_qty = color_booking_max_qty;
+                po.booking_qty = parseInt(color_booking_qty);
+                po.booking_max_qty = parseInt(color_booking_max_qty);
 
-                total_booking_qty += color_booking_qty;
-                total_booking_max_qty += color_booking_max_qty;
+                total_booking_qty += parseInt(color_booking_qty);
+                total_booking_max_qty += parseInt(color_booking_max_qty);
             });
 
             const total_bk_price = total_item > 0 ? total_booking_price/total_item : 0;
@@ -661,8 +660,8 @@ export default {
             this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
             this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
             this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-            this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
-            this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
+            this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
+            this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
             this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
         },

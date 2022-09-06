@@ -5,8 +5,12 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta http-equiv="X-UA-Compatible" content="ie=edge">
       <title>Sales Contract Report</title>
-      <style>
-         body{
+  <style>
+    @page { margin: 120px 40px; }
+    #header { position: fixed; left: 0px; top: -150px; right: 0px; height: 120px;  text-align: center; }
+    #footer { position: fixed; left: 0px; bottom: -150px; right: 0px; height: 120px;  }
+    #footer .page:after { content: counter(page, upper-roman); }
+    body{
          font-family: Poppins, sans-serif;
          }
          .table-heading th,.table-heading td{
@@ -58,55 +62,23 @@
          vertical-align: top;
          padding: 3px 10px;
          }
-         /** Define the margins of your page **/
-         @page {
-         margin: 100px 25px;
-         }
-         header {
-         position: fixed;
-         top: -60px;
-         left: 0px;
-         right: 0px;
-         height: 100px;
-         font-size: 10px !important;
-        
-         /** Extra personal styles **/
-         line-height: 35px;
-         /* margin-bottom:300px; */
-         }
-         footer {
-         position: fixed; 
-         bottom: -50px; 
-         left: 20px; 
-         right: 10px;
-         height: 100px; 
-         font-size: 20px !important;
-         /** Extra personal styles **/
-         line-height: 0.8px;
-         }
-      </style>
-   </head>
-   <body>
-      <!-- Define header and footer blocks before your content -->
-      <header>
-         <div  style="width: 100px;  height: 100px;  padding-left: 600px; ">
+  </style>
+<body>
+  <div id="header">
+  <div  style="width: 100px;  height: 100px; padding-left:590px; padding-top:50px;" >
             <img 
-               src="{{'assets/hm.png'}}"
-               width="100" height="100"
-               alt="No Image">
+               src="{{'assets/hm.png'}}" width="100" height="100" alt="No Image">
          </div>
-      </header>
-      <footer>
+  </div>
+  <div id="footer">
          <hr style="line-height: 1.0px;">
          <h5 style="line-height: 0.8px; font-size: 16px; padding:0px; margin: 20px 0px 15px 0px;">Puls Trading Far East Ltd (Bangladesh Liaison Office) .</h5>
          <p style="line-height: 0.8px; font-size: 14px;">House # NW(K) 8/A, Road # 50, Gulshan - 2, Dhaka - 1212, Bangladesh.</p>
          <p style="line-height: 0.8px; font-size: 14px;">Tel  : Int: +880-2-8826091, +880-2-8829416, +880-2-8810871, +880-2-8817771</p>
          <p style="line-height: 0.8px; font-size: 14px;">Fax : Int: +880-2-8823623, +880-2-8816251</p>
-      </footer>
-      <!-- Wrap the content of your PDF inside a main tag -->
-      <main>
-         <div style="width:100%;">
-            <table class="table table-borderless mb-3" style="width:100%;">
+  </div>
+  <div id="content">
+  <table class="table table-borderless " style="width:100%;">
                <tbody>
                   <tr>
                      <td class="text-center">
@@ -121,10 +93,13 @@
                   <tr>
                      <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Contract No.</b></td>
                      <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>#  {{ $sales->lc_contract_no }}</b></td>
+                     <td rowspan="{{ $sales->last_amend_no != 0 ? '3' : '2' }}" style="text-align:right;">
+                        @if($sales->mr_unit->hr_unit_logo)<img src="{{ asset($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" style="max-height: 35px;">@endif
+                    </td>
                   </tr>
                   <tr>
                      <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Date</b></td>
-                     <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ $sales->last_order_delivery_date }} </b></td>
+                     <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ $sales->contract_issue_date }} </b></td>
                   </tr>
                   @if($sales->last_amend_no != 0)
                   <tr>
@@ -330,7 +305,6 @@
                   </tr>
                </tbody>
             </table>
-         </div>
-      </main>
-   </body>
+  </div>
+</body>
 </html>

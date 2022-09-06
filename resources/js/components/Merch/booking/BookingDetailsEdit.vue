@@ -113,7 +113,7 @@
                                                     <td></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Requied Value"  class="number fwb">
-                                                            {{ orderDeta.orderBom.precost_value }}
+                                                            {{ orderDeta.orderBom.precost_value }} 
                                                         </a>
                                                     </td>
                                                 </tr>
@@ -285,7 +285,7 @@
                                                     <td class="fwb tsticky-bottom">
                                                         <p v-if="orderDeta.total_book_req_qty > orderDeta.total_book_max_req_qty" class="text-red">{{ orderDeta.total_book_req_qty }}</p>
                                                         <p v-else>{{ orderDeta.total_book_req_qty }}</p>
-                                                        
+                
                                                     </td>
                                                     
                                                     <td class="text-right fwb tsticky-bottom">
@@ -472,6 +472,7 @@
 
                 if(parseFloat(total) > 0){
                     itemSum.booking_unit_price = parseFloat(total/items.length).toFixed(4);
+                    itemSum.total_book_unit_price = itemSum.booking_unit_price;
                 }
 
                 if(parseFloat(bookingValue) > 0){
@@ -549,7 +550,8 @@
                     this.fields.data = this.getdata;
                     this.fields.remarks = this.booking_master.remark;
                     this.fields.shipment_date = this.booking_master.delivery_date;
-                    axios.post(this.url+'/merch/order-common-booking', this.fields)
+                    this.fields.booking_master = this.booking_master;
+                    axios.post(this.url+'/merch/order-common-booking-update', this.fields)
                     .then(response => {
                         $('.app-loader').hide();
                         // console.log(response.data)

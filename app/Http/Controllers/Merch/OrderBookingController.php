@@ -211,8 +211,8 @@ class OrderBookingController extends Controller
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
 
                                 if($bookingdetail['item_name'] == 'Zipper'){
-                                    if(!empty($po['tape_id']))
-                                    {
+                                    // if(!empty($po['tape_id']))
+                                    // {
                                         foreach ($po['poSize'] as $key => $value) {
                                             if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                             {
@@ -235,7 +235,7 @@ class OrderBookingController extends Controller
                                                 ]);
                                             }
                                         }
-                                    }
+                                    // }
                                 }else{
                                     foreach ($bookItemdetails['poSize'] as $key => $value) {
                                         if(!empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))

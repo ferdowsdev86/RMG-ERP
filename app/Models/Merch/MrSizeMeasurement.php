@@ -2,8 +2,9 @@
 
 namespace App\Models\Merch;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Merch\Style;
 use App\Models\Merch\Supplier;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -20,7 +21,7 @@ class MrSizeMeasurement extends Model
 
     protected static $logName = 'mr_size_measurements';
     protected static $logOnlyDirty = true;
-    protected static $logAttributes = ['supplier_id','size','measurement'];
+    protected static $logAttributes = ['style_id', 'supplier_id','size','measurement'];
 
     protected static function boot() {
         parent::boot();
@@ -36,5 +37,10 @@ class MrSizeMeasurement extends Model
     public function supplier()
     {
         return $this->belongsTo(Supplier::class,'supplier_id','sup_id');
+    }
+
+    public function style()
+    {
+        return $this->belongsTo(Style::class,'style_id','stl_id');
     }
 }

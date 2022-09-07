@@ -57579,6 +57579,7 @@ __webpack_require__.r(__webpack_exports__);
 
         axios.post(baseUrl, {
           booking_supplier_id: this.fields.booking_supplier_id,
+          buyer_id: this.fields.buyer_id,
           po_status: this.fields.po_status,
           booking_category: this.fields.booking_category,
           items: this.selectedItems
@@ -63106,6 +63107,9 @@ __webpack_require__.r(__webpack_exports__);
               _this.fields.buyer_id = _this.getdata.booking.mr_buyer_b_id;
               _this.fields.supplier_id = _this.getdata.booking.mr_supplier_sup_id;
               _this.getdata.details = response.data.details;
+              setTimeout(function () {
+                _this.totoalCalculate();
+              }, 500);
             }
           }
 
@@ -63160,6 +63164,9 @@ __webpack_require__.r(__webpack_exports__);
         setTimeout(function () {
           return _this2.itemLoading = false;
         }, 500);
+        setTimeout(function () {
+          _this2.totoalCalculate();
+        }, 500);
       })["catch"](function (error) {
         console.log(error);
         _this2.errors = true;
@@ -63180,6 +63187,10 @@ __webpack_require__.r(__webpack_exports__);
           } else {
             $.notify(response.data.message, response.data.type);
           }
+
+          setTimeout(function () {
+            _this3.totoalCalculate();
+          }, 500);
         })["catch"](function (error) {
           $('.app-loader').hide();
           $.notify("Something wrong, please try again!", 'error');
@@ -63219,6 +63230,7 @@ __webpack_require__.r(__webpack_exports__);
       });
       this.inputs.total_pi_qty = parseFloat(totalQty);
       this.inputs.total_pi_value = parseFloat(totalValue).toFixed(4);
+      console.log(this.inputs.total_pi_qty);
     },
     pivalue: function pivalue(qty, price) {
       return parseFloat(qty * price).toFixed(4);
@@ -312466,7 +312478,7 @@ var render = function () {
                                     _vm._v(" "),
                                     _c("td", [
                                       _vm._v(
-                                        " " + _vm._s(item.precost_unit_price)
+                                        " " + _vm._s(item.booking_unit_price)
                                       ),
                                     ]),
                                     _vm._v(" "),
@@ -312485,7 +312497,7 @@ var render = function () {
                                           },
                                         ],
                                         staticClass: "form-control",
-                                        attrs: { type: "number", min: "0" },
+                                        attrs: { type: "number" },
                                         domProps: { value: item.pi_price },
                                         on: {
                                           input: [

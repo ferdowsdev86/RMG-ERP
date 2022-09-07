@@ -1605,7 +1605,7 @@ class OrderPoBookingController extends Controller
             ->select('a.mr_booking_id', 'b.b_name', 'c.sup_name', 'a.delivery_date as order_delivery_date', 'a.total_booking_qty as booking_qty');
 
         $data = $data->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
-            ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id', 'c.sup_id')
+            ->leftJoin('mr_supplier as c', 'a.booking_supplier_id', 'c.sup_id')
             ->orderBy('a.id', 'DESC')
             ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions());
         if (!login_user_team()->isEmpty()) {
@@ -1615,6 +1615,11 @@ class OrderPoBookingController extends Controller
             });
         }
         $data = $data->get();
+        // $booking_info = DB::table('mr_booking')->get();
+        // $orderIds = collect($booking_info)->pluck('order_id');
+        // $styleIds = DB::table('mr_order_entry')->whereIn('order_id',$orderIds)->pluck('mr_style_stl_id');
+        // $style  = DB::table('mr_style')->
+        // dd($styleIds);
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($data) {

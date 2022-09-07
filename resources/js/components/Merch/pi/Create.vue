@@ -269,9 +269,9 @@
                                             {{ item.size }}
                                         </td>
                                         <td> {{ item.currency }}</td>
-                                        <td> {{ item.precost_unit_price }}</td>
+                                        <td> {{ item.booking_unit_price }}</td>
                                         <td> {{ item.pi_qty }}</td>
-                                        <td><input type="number" class="form-control" v-model="item.pi_price" min="0" @input="changePrice(category, f)"></td>
+                                        <td><input type="number" class="form-control" v-model="item.pi_price"  @input="changePrice(category, f)"></td>
                                         <td>
                                             <!-- <p v-html="pivalue(item.pi_qty, item.pi_price)"></p> -->
                                             <p>{{ item.pi_value }}</p>
@@ -369,6 +369,9 @@
                                 this.fields.buyer_id = this.getdata.booking.mr_buyer_b_id;
                                 this.fields.supplier_id = this.getdata.booking.mr_supplier_sup_id;
                                 this.getdata.details = response.data.details;
+                                setTimeout(() => {
+                                    this.totoalCalculate();
+                                }, 500);
                             }
                         }
                         
@@ -409,13 +412,18 @@
                 })
                 .then(response => {
                     console.log(response.data.getItems)
+
                     if(response.data.getItems === '' || response.data.booking === null){
                         $.notify('No booking Item found!', 'error');
                         this.chooseItem = '';
                     }else{
                         this.chooseItem = response.data.getItems;
+                        
                     }
                     setTimeout(() => this.itemLoading = false, 500);
+                    setTimeout(() => {
+                        this.totoalCalculate();
+                    }, 500);
                     
                 })
                 .catch(error => {
@@ -432,11 +440,14 @@
                         if(response.data.type === 'success'){
                             this.getdata.booking = '';
                             this.getdata.details = response.data.details;
+                            
                             $('.close').click();
                         }else{
                             $.notify(response.data.message, response.data.type);
                         }
-                        
+                        setTimeout(() => {
+                        this.totoalCalculate();
+                    }, 500);
                     })
                     .catch(error => {
                         $('.app-loader').hide();
@@ -476,6 +487,7 @@
                 });
                 this.inputs.total_pi_qty = parseFloat(totalQty);
                 this.inputs.total_pi_value = parseFloat(totalValue).toFixed(4);
+              console.log(this.inputs.total_pi_qty);
             },
             pivalue: function (qty, price) {
                 return parseFloat(qty*price).toFixed(4);

@@ -66,6 +66,7 @@ class BookingPiService
             $data['details'] = $detailsCatGroup;
             $data['booking'] = $booking;
         }
+        
         return $data;
     }
     public function bookingFilterWise($request)
@@ -157,9 +158,11 @@ class BookingPiService
                     $b = (object)[];
                     $x = array_values($s->toArray());
                     $b = clone $x[0];
-                    $b->pi_price = 0;
-                    $b->pi_value = 0;
-                    $b->pi_qty = number_format((float)$s->sum('booking_qty'), 4, '.', '');
+                    
+                    $b->pi_price = $b->booking_unit_price ? $b->booking_unit_price : 0;
+                    
+                    $b->pi_qty = (int) $b->booking_qty;
+                    $b->pi_value = $b->booking_value ? $b->booking_value : 0;
                     unset($b->item_group);
                     $b->details = $s;
                     return $b;

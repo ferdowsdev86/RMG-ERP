@@ -2,7 +2,7 @@
     <div>
 
         <div v-if="bookingGreigeFlag">
-            <bookingGreigeEdit :getdata="getdata" :summary="summary" :fields="fields"></bookingGreigeEdit>
+            <bookingGreigeEdit :getdata="getdata" :summary="summary" :fields="fields" :booking_master="attributes.booking_master"></bookingGreigeEdit>
         </div>
         <div v-else>
             <!-- Booking details -->

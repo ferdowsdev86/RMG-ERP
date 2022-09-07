@@ -132,38 +132,51 @@
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container">
                             <div class="row">
-                                   <div class="col-12 ">
-								      <div class="row"  v-if="modalType === 'Add'">
-									  <div class="col-12 " >
-                                        <div class="form-group has-float-label has-required"
-                                            style="margin-bottom: 0px">
+                                <div class="col-12 ">
+								    <div class="row"  v-if="modalType === 'Add'">
+									   <div class="col-12 " >
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                                <v-select v-model="fields.style_id" multiple :options="attributes.style" label="stl_no" :reduce="style=>style.stl_id" id="style">
+                                                </v-select>
+                                                <label for="style">Style</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 " >
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px">
                                                 <v-select v-model="fields.supplier_id" multiple :options="supplierList" label="sup_name" :reduce="supplier=>supplier.sup_id" id="supplier">
-                                                    </v-select>
-                                                        <label for="supplier">Supplier</label>
-                                                </div>
-                                                  </div>
+                                                </v-select>
+                                                <label for="supplier">Supplier</label>
+                                            </div>
+                                        </div>
 
-                                                  <div class="col-12">
-                                                        <div class="form-group has-float-label has-required"
-                                                            style="margin-bottom: 0px">
-                                                            <input type="text" class="form-control"
-                                                                id="size" v-model="fields.size"
-                                                                placeholder="size" autocomplete="off" />
-                                                            <label for="size">Size</label>
-                                                        </div>
-                                                  </div>
-                                                    <div class="col-12">
-                                                        <div class="form-group has-float-label has-required"
-                                                            style="margin-bottom: 0px">
-                                                            <input type="text" class="form-control"
-                                                                id="measurement" v-model="fields.measurement"
-                                                                placeholder="Measurement" autocomplete="off" />
-                                                            <label for="measurement">Measurement</label>
-                                                        </div>
-                                                  </div>
-											
-
-															 </div>
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="size" v-model="fields.size"
+                                                    placeholder="size" autocomplete="off" />
+                                                <label for="size">Size</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="measurement" v-model="fields.measurement"
+                                                    placeholder="Measurement" autocomplete="off" />
+                                                <label for="measurement">Measurement</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label"
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="additional_measurement" v-model="fields.additional_measurement"
+                                                    placeholder="additional_measurement" autocomplete="off" />
+                                                <label for="additional_measurement">Additional Measurement</label>
+                                            </div>
+                                        </div>
+									</div>
                                        <div class="row" v-if="modalType === 'Update'" >
 									  <div class="col-12 " >
                                         <div class="form-group has-float-label has-required"
@@ -246,6 +259,14 @@ export default {
                     class: "custom-header",
                 },
                 {
+                    text: "Style",
+                    value: "style.stl_no",
+                    align: "center",
+                //   width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Supplier",
                     value: "supplier.sup_name",
                     align: "center",
@@ -271,6 +292,15 @@ export default {
                     filterable: true,
                     divider: true,
                 },
+
+                 {
+                    text: "Addt Measurement",
+                    value: "additional_measurement",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
                
                 {
                     text: "Actions",
@@ -289,6 +319,7 @@ export default {
     props: ["attributes"],
     created() {
         this.tableData = this.attributes.sizeMeasurement;
+        this.supplierList= this.attributes.supplier;
         this.supplierList= this.attributes.supplier;
     },
     computed: {
@@ -342,9 +373,11 @@ export default {
         addSizeMeasurement()
         {
            this.fields= {
+                style_id:[],
                 supplier_id:[],
                 size:"",
-                measurement:""
+                measurement:"",
+                additional_measurement: ''
             };
             this.dialog = true;
             this.modalType = 'Add';
@@ -352,9 +385,11 @@ export default {
         },
         deleteSizeMeasurement(data, k){
              this.fields= {
+                style_id:[],
                 supplier_id:[],
                 size:"",
-                measurement:""
+                measurement:"",
+                additional_measurement: ''
             };
             this.dialogDelete = true
             this.fields.id = data.id;
@@ -380,10 +415,12 @@ export default {
             }
         },
         editSizeMeasurement(data, k){
+            this.fieldsEdit.style_id = parseInt(data.style_id);
             this.fieldsEdit.supplier_id = parseInt(data.supplier_id);
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.size = data.size;
             this.fieldsEdit.measurement= data.measurement;
+            this.fieldsEdit.additional_measurement= data.additional_measurement;
             this.fieldsEdit.index = k;
             this.dialog= true;
             this.modalType = 'Update';
@@ -403,8 +440,10 @@ export default {
                             this.filteredData[k].measurement = response.data.value.measurement;
                             this.filteredData[k].supplier = response.data.value.supplier;
                             this.filteredData[k].supplier_id = response.data.value.supplier_id;
+                            this.filteredData[k].style_id = response.data.value.style_id;
                            
                             this.fieldsEdit= {
+                                style_id:"",
                                 supplier_id:"",
                                 size:"",
                                 measurement:""
@@ -448,20 +487,23 @@ export default {
         {
              axios.post("/merch/setup/size_measurement",this.fields)
                    .then((response) => {
-                    console.log(this.filteredData);
+                    
                         if(response.data.status === true)
                         {
-                           for (let i = 0; i < Object.values(response.data.value).length; i++) 
-                           {
+                            for (let i = 0; i < Object.values(response.data.value).length; i++) 
+                            {
                               this.filteredData.unshift(response.data.value[i]);
-                           }
+                            }
+                            this.fields= {
+                                style_id:[],
+                                supplier_id:[],
+                                size:"",
+                                measurement:"",
+                                additional_measurement:""
+                            };
                             this.dialog = false; 
+
                         }
-                        this.fields= {
-                        supplier_id:[],
-                        size:"",
-                        measurement:""
-                                    };
                         
                         $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                    })

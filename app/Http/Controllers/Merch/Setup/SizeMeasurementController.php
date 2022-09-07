@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Merch\Setup;
 
-use Validator,DB,Excel;
-use Illuminate\Http\Request;
-use App\Models\Merch\Supplier;
 use App\Http\Controllers\Controller;
-use Rap2hpoutre\FastExcel\FastExcel;
-use App\Models\Merch\MrSizeMeasurement;
 use App\Imports\Merch\sizeMeasurementFileImport;
+use App\Models\Merch\MrSizeMeasurement;
+use App\Models\Merch\Style;
+use App\Models\Merch\Supplier;
+use Illuminate\Http\Request;
+use Rap2hpoutre\FastExcel\FastExcel;
+use Validator,DB,Excel;
 
 class SizeMeasurementController extends Controller
 {
@@ -20,8 +21,9 @@ class SizeMeasurementController extends Controller
      */
     public function index()
     {
-        $data['sizeMeasurement'] = MrSizeMeasurement::with('supplier')->orderBy('id', 'desc')->get();
+        $data['sizeMeasurement'] = MrSizeMeasurement::with(['supplier', 'style'])->orderBy('id', 'desc')->get();
         $data['supplier'] = Supplier::get();
+        $data['style'] = Style::select('stl_id','stl_no')->get();
         return view('merch.setup.size_measurement',compact('data'));
     }
 
@@ -59,33 +61,67 @@ class SizeMeasurementController extends Controller
             }
             return $data;
         }
-
+        // dd($input);
         DB::beginTransaction();
         try {
             $getId = array();
-               
+            if(count($input['style_id']) == 0 && count($input['supplier_id']) == 0){
+                $data["message"] = "Style or Supplier entry required!";
+                return $data;
+            }
 
-            foreach($request->supplier_id as $x => $val) 
-            {
-               
-                if(DB::table('mr_size_measurements')->where([['supplier_id',$val],['size',$request->size]])->exists())
-                {
-                    $data["message"] = "This record already used!";
-                    return $data;
+            if(count($input['style_id']) > 0 && count($input['supplier_id']) > 0){
+                $data["message"] = "Select Either Style or Supplier !";
+                return $data;
+            }
+
+            if(count($input['style_id']) > 0){
+                foreach ($input['style_id'] as $key => $val) {
+                    if(DB::table('mr_size_measurements')->where([['style_id',$val],['size',$request->size]])->whereNull('deleted_at')->exists())
+                    {
+                        $data["message"] = "This record already used!";
+                        return $data;
+                    }
+
+                    $sizeMeasure = new MrSizeMeasurement();
+                    $sizeMeasure->style_id = $val;
+                    $sizeMeasure->supplier_id = null;
+                    $sizeMeasure->size = $request->size;
+                    $sizeMeasure->measurement = $request->measurement;
+                    $sizeMeasure->additional_measurement = $request->additional_measurement;
+                    $sizeMeasure->created_by = auth()->user()->id;
+                    $sizeMeasure->created_at = date('Y-m-d H:i:s');
+                    $sizeMeasure->save();
+                    $getId[] = $sizeMeasure->id;
                 }
+            }
 
-                $SizeMeasurement = new MrSizeMeasurement();
-                $SizeMeasurement->supplier_id = $val;
-                $SizeMeasurement->size = $request->size;
-                $SizeMeasurement->measurement = $request->measurement;
-                $SizeMeasurement->created_by = auth()->user()->id;
-                $SizeMeasurement->created_at = date('Y-m-d H:i:s');
-                $SizeMeasurement->save();
-                $getId[] = $SizeMeasurement->id;
-              }
+            if(count($input['supplier_id']) > 0){
+                foreach($request->supplier_id as $x => $val) 
+                {
+                   
+                    if(DB::table('mr_size_measurements')->where([['supplier_id',$val],['size',$request->size]])->whereNull('deleted_at')->exists())
+                    {
+                        $data["message"] = "This record already used!";
+                        return $data;
+                    }
+
+                    $sizeMeasure = new MrSizeMeasurement();
+                    $sizeMeasure->supplier_id = $val;
+                    $sizeMeasure->style_id = null;
+                    $sizeMeasure->size = $request->size;
+                    $sizeMeasure->measurement = $request->measurement;
+                    $sizeMeasure->additional_measurement = $request->additional_measurement;
+                    $sizeMeasure->created_by = auth()->user()->id;
+                    $sizeMeasure->created_at = date('Y-m-d H:i:s');
+                    $sizeMeasure->save();
+                    $getId[] = $sizeMeasure->id;
+                }
+            }
+
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
-            $data["value"] = MrSizeMeasurement::with('supplier')
+            $data["value"] = MrSizeMeasurement::with(['supplier', 'style'])
             ->whereIn('id', $getId)
             ->where('size',$request->size)
             ->get();

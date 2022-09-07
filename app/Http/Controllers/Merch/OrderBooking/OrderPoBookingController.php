@@ -2382,7 +2382,7 @@ class OrderPoBookingController extends Controller
             case ($booking_cat_id==1):
                 $reportType = 'Fabric';
                 break;
-            case ($booking_cat_id== 2 && $booking_item_id == 26):
+            case ($booking_cat_id== 2 && ($booking_item_id == 26 || $booking_item_id == 586)):
                 //zipper 
                 $reportType = 'Zipper';
                 break;

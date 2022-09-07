@@ -229,7 +229,7 @@
                      <td style="width:80%">
                      <div  style="width: 100px;  height: 50px; " >
             <img 
-               src="{{'assets/commercial/images/signature/mbm_zahead.png'}}" width="100" height="50" alt="No Image">
+               src="{{ asset('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
          </div>
               </div>
                <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>

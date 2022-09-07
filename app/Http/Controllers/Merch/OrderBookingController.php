@@ -808,6 +808,7 @@ class OrderBookingController extends Controller
         try {
             $selected_data = json_decode(json_encode($request->all()), FALSE);//Arman
             $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
+            
             // $bookItems = $this->selectedOrdItemBook($request);
             $bookItems = $this->selectedOrdItemBookOperation($request);
             $data['value'] = $bookItems;
@@ -1073,6 +1074,7 @@ class OrderBookingController extends Controller
         $size_measurements = DB::table('mr_size_measurements')->get();
    
         $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
+        $booking_buyer_id = json_decode(json_encode($request->buyer_id), FALSE);
         
         $itemDetails = json_decode(json_encode($request->items), FALSE);
 
@@ -1094,7 +1096,7 @@ class OrderBookingController extends Controller
             ->groupBy('stl_id', true);
         // dd(collect($itemDetails)->groupBy('item_group', true));
         $data = collect($itemDetails)->groupBy('item_group', true)
-            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id, $poStatus, $bookCategory, $styleColor){
+            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id,$booking_buyer_id, $poStatus, $bookCategory, $styleColor){
                 $b = (object)[];
                 $x = array_values($s->toArray());
                 $b = clone $x[0];
@@ -1107,7 +1109,7 @@ class OrderBookingController extends Controller
                 
                 unset($b->item_group);
                 // $b->details = $s;
-                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id, $poStatus, $bookCategory, $styleColor){
+                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id,$booking_buyer_id, $poStatus, $bookCategory, $styleColor){
                     
                     $bd_data = (object)[];
                     $rowspan = 1;
@@ -1160,15 +1162,28 @@ class OrderBookingController extends Controller
                                 return $pza;
                             });
                             $bd_data->poSize = collect($poSizeData)->groupBy('size_name', true)
-                            ->map(function ($q, $k) use($bd,$size_measurements,$b,$booking_supplier_id){
+                            ->map(function ($q, $k) use($bd,$size_measurements,$b,$booking_supplier_id,$booking_buyer_id){
                                 $ps = (object)[];
                                 $pzs = array_values($q->toArray());
                                 $ps->size_name = $k;
                                 if(!$size_measurements->isEmpty())
                                 {
                                     $supplier_id = $booking_supplier_id == $bd->mr_supplier_sup_id ? $bd->mr_supplier_sup_id : $booking_supplier_id;
-                                    $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
-                                    $ps->size_length = $measurement ? $measurement->measurement : '';
+                                    
+                                    if($booking_buyer_id == 68)
+                                    {
+                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
+                                        if($bd->item_name == 'Hidden Zipper')
+                                        {
+                                            $ps->size_length = $measurement ? $measurement->additional_measurement : '';
+                                        }else{
+                                            $ps->size_length = $measurement ? $measurement->measurement : '';
+                                        }
+                                        
+                                    }else{
+                                        $ps->size_length = '';
+                                    }
+                                    
                                 }else{
                                     $ps->size_length = '';
                                 }
@@ -1233,7 +1248,7 @@ class OrderBookingController extends Controller
                                     $cs->texCount = $getTexCount[$supplier_id];
                                     $cs->totalTexCount = count($getTexCount[$supplier_id]);
                                 }
-                                if($bd->item_name == 'Zipper'){
+                                if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
                                     $cs->tape_id = '';
                                     $cs->poSize = $bd_data->poSize;
                                 }

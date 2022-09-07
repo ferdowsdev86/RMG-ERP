@@ -999,8 +999,8 @@ class SalesContractController extends Controller
             ->where('cm_sales_contract_id',$id)
             ->get();
 
-        $sales->last_order_delivery_date = date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date)));
-        $sales->last_amend_no = collect($amend)->last()->amend_no;
+        $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date))) : '';
+        $sales->last_amend_no = collect($sales_order)->count() > 0 ? collect($amend)->last()->amend_no : '';
 
         $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{UNIT_NAME}'];
         $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date,$sales->mr_unit->hr_unit_name];
@@ -1014,7 +1014,7 @@ class SalesContractController extends Controller
         $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales','sales_order'));
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
       }
-    elseif($sales->mr_buyer->b_id==68){
+        elseif($sales->mr_buyer->b_id==68){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales','sales_order'));
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
       }
@@ -1053,8 +1053,8 @@ class SalesContractController extends Controller
             ->where([['cm_sales_contract_id',$sales_id],['cm_sales_contract_amend_id',$amendment_id]])
             ->get();
 
-        $sales->last_order_delivery_date = date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date)));
-        $sales->last_amend_no = $amend->amend_no;
+        $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->last()->order_delivery_date))) : '';
+        $sales->last_amend_no = collect($sales_order)->count() > 0 ? $amend->amend_no : '';
 
         $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}'];
         $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date];
@@ -1063,8 +1063,20 @@ class SalesContractController extends Controller
         $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
         $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
         $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
-        
-        return $pdf->download('sales-contract-'.$sales->lc_contract_no.'-amendment-'.$amend->amend_no.'.pdf');
+        if($sales->mr_buyer->b_id==47){
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales','sales_order'));
+            return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'-amendment.pdf');
+        }
+        elseif($sales->mr_buyer->b_id==68){
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales','sales_order'));
+            return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'-amendment.pdf');
+        }
+        else{
+            $pdf = PDF::loadView('merch.salescontract.report-pdf', compact('sales','sales_order'));
+            return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'-amendment.pdf');
+
+        }
+        //return $pdf->download('sales-contract-'.$sales->lc_contract_no.'-amendment-'.$amend->amend_no.'.pdf');
     }
 
     public function send_report_via_mail(int $id,int $type)

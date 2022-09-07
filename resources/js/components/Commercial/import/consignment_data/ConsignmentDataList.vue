@@ -342,6 +342,7 @@ export default {
     mounted() {},
     created() {
         this.tableData = this.data;
+        console.log(this.tableData.length);
     },
     computed: {
         filteredData() {
@@ -425,4 +426,13 @@ export default {
     },
 };
 </script>
-<style></style>
+<!-- <style scoped v-if="tableData.length < 2">
+.dropdown-menu.show {
+    display: flex;
+}
+</style>
+<style scoped v-else>
+.dropdown-menu.show {
+    /* display: block; */
+}
+</style> -->

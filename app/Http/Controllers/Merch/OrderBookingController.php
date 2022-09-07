@@ -57,7 +57,7 @@ class OrderBookingController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
- 
+        // dd($input);
         $result['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -119,7 +119,7 @@ class OrderBookingController extends Controller
                             'booking_qty' => $order_booking_qty,
                             'booking_value' => $bookingdetail['total_booking_value'],
                             'booking_consumption' => $bookingdetail['total_booking_consumption'],
-                            'booking_unit_price' => $bookingdetail['booking_unit_price'],
+                            'booking_unit_price' => $bookingdetail['item_name'] != 'Thread' ? $bookingdetail['booking_unit_price'] : $bookingdetail['total_booking_price'],
                             'mr_supplier_sup_id' => $request->supplier_id,
                             'delivery_date' => $request->shipment_date,
                             'order_id' => $bookingdetail['order_id'],

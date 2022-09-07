@@ -23,7 +23,7 @@
                 </tr>
                 <tr>
                     <td><b>Subject:</b></td>
-                    <td>{{ $item_name.' ('.$booking_category.')'.' booking information'}}</td>
+                    <td>{{ $item_name.' Fabric ('.$booking_category.')'.' booking information'}}</td>
                     <td><b>Buyer:</b></td>
                     <td>{{ $bookingMaster[0]->b_name??'' }}</td>
                     
@@ -58,7 +58,7 @@
                 </tr>
                 <tr>
                     <td><b>Subject:</b></td>
-                    <td>{{ $item_name.' ('.$booking_category.')'.' booking information'}}</td>
+                    <td>{{ $item_name.'  Fabric  ('.$booking_category.')'.' booking information'}}</td>
                     <td><b>Ref No:</b></td>
                     <td>{{ $bookingMaster[0]->mr_booking_id??'' }}</td>
                     

@@ -282,14 +282,14 @@ class PiForwardingController extends Controller
     {
         $data = DB::table('cm_pi_master as a')
                 ->leftJoin('mr_supplier as b','a.mr_supplier_sup_id','b.sup_id')
-				->select([
+                ->leftJoin('mbmcomm.setup_shipping_mode as sm','a.ship_mode','=','sm.id')
+                ->select([
 					'a.id',
 					'a.pi_no',
 					'a.mr_supplier_sup_id',
 					'a.total_pi_qty',
 					'a.pi_category',
-					'a.ship_mode',
-					'a.ship_mode',
+					'sm.shipping_mode_name as ship_mode',
 					'a.pi_date',
 					'a.pi_status',
                     'a.status',
@@ -681,6 +681,12 @@ public function view($pi_id)
 			$buyerList = buyer_by_id()->pluck('b_name','b_id');
 			//  dd($buyerList);
 		 	$piMaster = CmPiMaster::with('hr_unit')->find($pi_id);
+       if($piMaster->ship_mode)
+       {
+         $piMaster->ship_mode = DB::table('mbmcomm.setup_shipping_mode')->where('id',$piMaster->ship_mode)->value('shipping_mode_name');
+       }else{
+         $piMaster->ship_mode = '';
+       }
             $extensions = ['.pdf','.docx','.csv','.xls','.xlsx','.jpg','.jpeg','.png','.svg','.webp'];
 			 $pi_files = collect(DB::table('mr_file')->where([
 				 'subject_id'=> $pi_id,

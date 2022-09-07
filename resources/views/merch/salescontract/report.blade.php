@@ -4,6 +4,9 @@
 <style>
 .condition-table td{
     vertical-align: top !important;
+},
+#terms_conditions_three table{
+    max-height:0px !important;
 }
 </style>
 @endpush
@@ -194,7 +197,7 @@
                                     text-decoration-thickness: 2px;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HERE UNDER</h5></td></tr>
                             </tbody>
                         </table>
-                        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
+                        <div class="terms_conditions" id="terms_conditions_three" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
                             {!! $sales->buyer_terms_conditions_three !!}
                         </div>
 

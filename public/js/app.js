@@ -26036,6 +26036,7 @@ __webpack_require__.r(__webpack_exports__);
 
         axios.post(baseUrl, {
           booking_supplier_id: this.fields.booking_supplier_id,
+          buyer_id: this.fields.buyer_id,
           po_status: this.fields.po_status,
           booking_category: this.fields.booking_category,
           items: this.selectedItems

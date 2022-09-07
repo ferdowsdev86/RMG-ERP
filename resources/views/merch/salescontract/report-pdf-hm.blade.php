@@ -13,17 +13,22 @@
     body{
          font-family: Poppins, sans-serif;
          }
+         td p{
+            padding: 0px;
+            margin: 0px;
+            font-size: 10px;
+         }
          .table-heading th,.table-heading td{
-         font-size: 12px;
+         font-size: 10px;
          padding: 0 !important;
          }
          .table-heading p{
-         font-size: 12px;
+         font-size: 10px;
          padding: 0 !important;
          margin: 0 !important;
          }
          .table-authorize{
-         font-size: 12px;
+         font-size: 10px;
          padding: 0 !important;
          }
          .text-center{text-align: center;}
@@ -31,10 +36,10 @@
          .text-right{text-align: right;}
          .text-justify{text-align: justify;}
          .terms_conditions{
-         font-size: 12px;
+         font-size: 10px;
          }
          .terms_conditions table {
-         font-size: 12px;
+         font-size: 10px;
          }
          .finish-goods th,.finish-goods td{
          font-size: 10px;
@@ -44,6 +49,7 @@
          border: 1px solid #dee2e6;
          }
          table {
+            height: auto !important;
          border-collapse: collapse;
          }
          .table-bordered thead th, .table-bordered thead td {
@@ -62,6 +68,8 @@
          vertical-align: top;
          padding: 3px 10px;
          }
+        
+       
   </style>
 <body>
   <div id="header">
@@ -72,17 +80,17 @@
   </div>
   <div id="footer">
          <hr style="line-height: 1.0px;">
-         <h5 style="line-height: 0.8px; font-size: 16px; padding:0px; margin: 20px 0px 15px 0px;">Puls Trading Far East Ltd (Bangladesh Liaison Office) .</h5>
-         <p style="line-height: 0.8px; font-size: 14px;">House # NW(K) 8/A, Road # 50, Gulshan - 2, Dhaka - 1212, Bangladesh.</p>
-         <p style="line-height: 0.8px; font-size: 14px;">Tel  : Int: +880-2-8826091, +880-2-8829416, +880-2-8810871, +880-2-8817771</p>
-         <p style="line-height: 0.8px; font-size: 14px;">Fax : Int: +880-2-8823623, +880-2-8816251</p>
+         <h5 style="line-height: 0.8px; font-size: 14px; padding:0px; margin: 20px 0px 15px 0px;">Puls Trading Far East Ltd (Bangladesh Liaison Office) .</h5>
+         <p style="line-height: 0.8px; font-size: 12px;">House # NW(K) 8/A, Road # 50, Gulshan - 2, Dhaka - 1212, Bangladesh.</p>
+         <p style="line-height: 0.8px; font-size: 12px;">Tel  : Int: +880-2-8826091, +880-2-8829416, +880-2-8810871, +880-2-8817771</p>
+         <p style="line-height: 0.8px; font-size: 12px;">Fax : Int: +880-2-8823623, +880-2-8816251</p>
   </div>
   <div id="content">
-  <h2 class="text-center"> <u>CONTRACT</u></h2>
-  <table class="table table-borderless " style="width:100%;">
+  <h3 class="text-center" style="padding:0px; margin:0px;"> <u>CONTRACT</u></h3>
+  <table class="table table-borderless " style="line-height: 1.0px;width:100%;">
                <tbody>
                   <tr>
-                     <td class="text-left">
+                     <td class="text-left" font-size: 10px;>
                         <p >Contract Ref: {{ $sales->lc_contract_no }}</p>
                      </td>
                      <td class="text-right">
@@ -94,7 +102,7 @@
            
       
          
-            <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:5px;margin-bottom:5px;padding:5px;">
+            <div class="terms_conditions" id="termone" style="width:100%;text-align:justify; line-height: 1.0 !important;">
                {!! $sales->buyer_terms_conditions_one !!}
             </div>
    
@@ -102,8 +110,8 @@
                <thead>
                   <tr>
                   <th style="width:5%">SL</th>
-                     <th style="width:10%">Order No.</th>
-                     <th style="width:35%">Garments Description</th>
+                     <th style="width:15%">Order No.</th>
+                     <th style="width:30%">Garments Description</th>
                      <th style="width:10%">Qty (PCS)</th>
                     
                     
@@ -153,10 +161,10 @@
                {!! $sales->buyer_terms_conditions_two !!}
             </div>
           
-            <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:20px;">
+            <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:5px;">
                {!! $sales->buyer_terms_conditions_three !!}
             </div>
-            <table class="table table-borderless table-authorize" style="margin-top:80px;width:100%;">
+            <table class="table table-borderless table-authorize" style="margin-top:5px;width:100%;">
                <tbody>
                   <tr>
                      <td  style=" width:60%">
@@ -166,6 +174,11 @@
                      </td>
 
                      <td  style=" width:40%">
+                     <div  style="width: 130px;  height: 65px; " >
+            <img 
+               src="{{ asset('assets/commercial/images/signature/mbm_zahead.png') }}" width="130" height="65" alt="No Image">
+         </div>
+              
                      <hr style="border: 1px solid black; width:50%; padding:0px; margin:0px;">
                         For and on behalf of<br>
                         <b>{{$sales->mr_unit->hr_unit_name }}</b>

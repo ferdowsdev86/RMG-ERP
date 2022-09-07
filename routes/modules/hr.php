@@ -522,10 +522,9 @@ Route::get('hr/reports/employee-cross-analysis', 'Hr\Reports\CrossAnalysisContro
 Route::get('hr/reports/employee-cross-analysis-report', 'Hr\Reports\CrossAnalysisController@report');
 Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\CrossAnalysisController@filterReport');
 
-// cross analysis
+// employee migration
 Route::get('hr/reports/employee-migration', 'Hr\Reports\EmployeeMigrationController@index');
 Route::get('hr/reports/employee-migration-report', 'Hr\Reports\EmployeeMigrationController@report');
-// Route::get('hr/reports/employee-cross-analysis-filter-report', 'Hr\Reports\CrossAnalysisController@filterReport');
 
 Route::get('hr/search-type', 'Hr\Search\SearchController@type');
 Route::get('hr/type-wise-data-view', 'Hr\Search\SearchController@view');

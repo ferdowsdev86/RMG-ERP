@@ -56725,7 +56725,7 @@ __webpack_require__.r(__webpack_exports__);
       url: window.location.origin
     };
   },
-  props: ['getdata', 'summary', 'fields'],
+  props: ['getdata', 'summary', 'fields', 'booking_master'],
   created: function created() {
     setTimeout(function () {
       return $('[data-toggle="tooltip"]').tooltip();
@@ -56769,7 +56769,10 @@ __webpack_require__.r(__webpack_exports__);
       $('.app-loader').show();
       this.fields.data = this.getdata;
       this.fields.summary = this.summary;
-      axios.post(this.url + '/merch/order-greige-booking', this.fields).then(function (response) {
+      this.fields.remarks = this.booking_master.remark;
+      this.fields.shipment_date = this.booking_master.delivery_date;
+      this.fields.booking_master = this.booking_master;
+      axios.post(this.url + '/merch/order-greige-booking-update', this.fields).then(function (response) {
         $('.app-loader').hide();
         console.log(response.data);
         $.notify(response.data.message, response.data.type);
@@ -57579,6 +57582,7 @@ __webpack_require__.r(__webpack_exports__);
 
         axios.post(baseUrl, {
           booking_supplier_id: this.fields.booking_supplier_id,
+          buyer_id: this.fields.buyer_id,
           po_status: this.fields.po_status,
           booking_category: this.fields.booking_category,
           items: this.selectedItems
@@ -63152,6 +63156,9 @@ __webpack_require__.r(__webpack_exports__);
               _this.fields.buyer_id = _this.getdata.booking.mr_buyer_b_id;
               _this.fields.supplier_id = _this.getdata.booking.mr_supplier_sup_id;
               _this.getdata.details = response.data.details;
+              setTimeout(function () {
+                _this.totoalCalculate();
+              }, 500);
             }
           }
 
@@ -63206,6 +63213,9 @@ __webpack_require__.r(__webpack_exports__);
         setTimeout(function () {
           return _this2.itemLoading = false;
         }, 500);
+        setTimeout(function () {
+          _this2.totoalCalculate();
+        }, 500);
       })["catch"](function (error) {
         console.log(error);
         _this2.errors = true;
@@ -63226,6 +63236,10 @@ __webpack_require__.r(__webpack_exports__);
           } else {
             $.notify(response.data.message, response.data.type);
           }
+
+          setTimeout(function () {
+            _this3.totoalCalculate();
+          }, 500);
         })["catch"](function (error) {
           $('.app-loader').hide();
           $.notify("Something wrong, please try again!", 'error');
@@ -63265,6 +63279,7 @@ __webpack_require__.r(__webpack_exports__);
       });
       this.inputs.total_pi_qty = parseFloat(totalQty);
       this.inputs.total_pi_value = parseFloat(totalValue).toFixed(4);
+      console.log(this.inputs.total_pi_qty);
     },
     pivalue: function pivalue(qty, price) {
       return parseFloat(qty * price).toFixed(4);
@@ -78593,6 +78608,19 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "supplierShade",
   data: function data() {
@@ -78629,6 +78657,13 @@ __webpack_require__.r(__webpack_exports__);
         divider: true,
         "class": "custom-header"
       }, {
+        text: "Style",
+        value: "style.stl_no",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Supplier",
         value: "supplier.sup_name",
         align: "center",
@@ -78650,6 +78685,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Addt Measurement",
+        value: "additional_measurement",
+        align: "center",
+        //   width: "25%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Actions",
         value: "actions",
         //   width: "25%",
@@ -78665,6 +78707,7 @@ __webpack_require__.r(__webpack_exports__);
   props: ["attributes"],
   created: function created() {
     this.tableData = this.attributes.sizeMeasurement;
+    this.supplierList = this.attributes.supplier;
     this.supplierList = this.attributes.supplier;
   },
   computed: {
@@ -78727,9 +78770,11 @@ __webpack_require__.r(__webpack_exports__);
     },
     addSizeMeasurement: function addSizeMeasurement() {
       this.fields = {
+        style_id: [],
         supplier_id: [],
         size: "",
-        measurement: ""
+        measurement: "",
+        additional_measurement: ''
       };
       this.dialog = true;
       this.modalType = 'Add';
@@ -78737,9 +78782,11 @@ __webpack_require__.r(__webpack_exports__);
     },
     deleteSizeMeasurement: function deleteSizeMeasurement(data, k) {
       this.fields = {
+        style_id: [],
         supplier_id: [],
         size: "",
-        measurement: ""
+        measurement: "",
+        additional_measurement: ''
       };
       this.dialogDelete = true;
       this.fields.id = data.id;
@@ -78766,10 +78813,12 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editSizeMeasurement: function editSizeMeasurement(data, k) {
+      this.fieldsEdit.style_id = parseInt(data.style_id);
       this.fieldsEdit.supplier_id = parseInt(data.supplier_id);
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.size = data.size;
       this.fieldsEdit.measurement = data.measurement;
+      this.fieldsEdit.additional_measurement = data.additional_measurement;
       this.fieldsEdit.index = k;
       this.dialog = true;
       this.modalType = 'Update';
@@ -78789,7 +78838,9 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].measurement = response.data.value.measurement;
             _this2.filteredData[k].supplier = response.data.value.supplier;
             _this2.filteredData[k].supplier_id = response.data.value.supplier_id;
+            _this2.filteredData[k].style_id = response.data.value.style_id;
             _this2.fieldsEdit = {
+              style_id: "",
               supplier_id: "",
               size: "",
               measurement: ""
@@ -78831,21 +78882,21 @@ __webpack_require__.r(__webpack_exports__);
       var _this4 = this;
 
       axios.post("/merch/setup/size_measurement", this.fields).then(function (response) {
-        console.log(_this4.filteredData);
-
         if (response.data.status === true) {
           for (var i = 0; i < Object.values(response.data.value).length; i++) {
             _this4.filteredData.unshift(response.data.value[i]);
           }
 
+          _this4.fields = {
+            style_id: [],
+            supplier_id: [],
+            size: "",
+            measurement: "",
+            additional_measurement: ""
+          };
           _this4.dialog = false;
         }
 
-        _this4.fields = {
-          supplier_id: [],
-          size: "",
-          measurement: ""
-        };
         $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
       });
     }
@@ -291278,10 +291329,8 @@ var render = function () {
                                           _vm._v(
                                             "\n                                                        " +
                                               _vm._s(
-                                                Math.round(
-                                                  orderDeta.orderBom
-                                                    .precost_req_qty
-                                                )
+                                                orderDeta.orderBom
+                                                  .precost_req_qty
                                               ) +
                                               "\n                                                    "
                                           ),
@@ -295863,20 +295912,20 @@ var render = function () {
                             {
                               name: "model",
                               rawName: "v-model",
-                              value: _vm.fields.remarks,
-                              expression: "fields.remarks",
+                              value: _vm.booking_master.remarks,
+                              expression: "booking_master.remarks",
                             },
                           ],
                           staticClass: "form-control",
                           attrs: { id: "remarks", rows: "2" },
-                          domProps: { value: _vm.fields.remarks },
+                          domProps: { value: _vm.booking_master.remarks },
                           on: {
                             input: function ($event) {
                               if ($event.target.composing) {
                                 return
                               }
                               _vm.$set(
-                                _vm.fields,
+                                _vm.booking_master,
                                 "remarks",
                                 $event.target.value
                               )
@@ -295942,8 +295991,8 @@ var render = function () {
                             {
                               name: "model",
                               rawName: "v-model",
-                              value: _vm.fields.shipment_date,
-                              expression: "fields.shipment_date",
+                              value: _vm.booking_master.delivery_date,
+                              expression: "booking_master.delivery_date",
                             },
                           ],
                           staticClass: "form-control",
@@ -295953,15 +296002,15 @@ var render = function () {
                             placeholder: " Ex-Mil Date",
                             required: "",
                           },
-                          domProps: { value: _vm.fields.shipment_date },
+                          domProps: { value: _vm.booking_master.delivery_date },
                           on: {
                             input: function ($event) {
                               if ($event.target.composing) {
                                 return
                               }
                               _vm.$set(
-                                _vm.fields,
-                                "shipment_date",
+                                _vm.booking_master,
+                                "delivery_date",
                                 $event.target.value
                               )
                             },
@@ -295996,7 +296045,7 @@ var render = function () {
                           },
                           [
                             _c("i", { staticClass: "fa fa-save" }),
-                            _vm._v(" Save"),
+                            _vm._v(" Update"),
                           ]
                         ),
                       ]
@@ -299337,6 +299386,7 @@ var render = function () {
                 getdata: _vm.getdata,
                 summary: _vm.summary,
                 fields: _vm.fields,
+                booking_master: _vm.attributes.booking_master,
               },
             }),
           ],
@@ -312478,7 +312528,7 @@ var render = function () {
                                     _vm._v(" "),
                                     _c("td", [
                                       _vm._v(
-                                        " " + _vm._s(item.precost_unit_price)
+                                        " " + _vm._s(item.booking_unit_price)
                                       ),
                                     ]),
                                     _vm._v(" "),
@@ -312497,7 +312547,7 @@ var render = function () {
                                           },
                                         ],
                                         staticClass: "form-control",
-                                        attrs: { type: "number", min: "0" },
+                                        attrs: { type: "number" },
                                         domProps: { value: item.pi_price },
                                         on: {
                                           input: [
@@ -348187,7 +348237,51 @@ var render = function () {
                                         "div",
                                         {
                                           staticClass:
-                                            "form-group has-float-label has-required",
+                                            "form-group has-float-label",
+                                          staticStyle: {
+                                            "margin-bottom": "0px",
+                                          },
+                                        },
+                                        [
+                                          _c("v-select", {
+                                            attrs: {
+                                              multiple: "",
+                                              options: _vm.attributes.style,
+                                              label: "stl_no",
+                                              reduce: function (style) {
+                                                return style.stl_id
+                                              },
+                                              id: "style",
+                                            },
+                                            model: {
+                                              value: _vm.fields.style_id,
+                                              callback: function ($$v) {
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "style_id",
+                                                  $$v
+                                                )
+                                              },
+                                              expression: "fields.style_id",
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "style" } },
+                                            [_vm._v("Style")]
+                                          ),
+                                        ],
+                                        1
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("div", { staticClass: "col-12 " }, [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group has-float-label",
                                           staticStyle: {
                                             "margin-bottom": "0px",
                                           },
@@ -348328,6 +348422,69 @@ var render = function () {
                                             "label",
                                             { attrs: { for: "measurement" } },
                                             [_vm._v("Measurement")]
+                                          ),
+                                        ]
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("div", { staticClass: "col-12" }, [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group has-float-label",
+                                          staticStyle: {
+                                            "margin-bottom": "0px",
+                                          },
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value:
+                                                  _vm.fields
+                                                    .additional_measurement,
+                                                expression:
+                                                  "fields.additional_measurement",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "additional_measurement",
+                                              placeholder:
+                                                "additional_measurement",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value:
+                                                _vm.fields
+                                                  .additional_measurement,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fields,
+                                                  "additional_measurement",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            {
+                                              attrs: {
+                                                for: "additional_measurement",
+                                              },
+                                            },
+                                            [_vm._v("Additional Measurement")]
                                           ),
                                         ]
                                       ),

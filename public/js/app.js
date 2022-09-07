@@ -29182,6 +29182,9 @@ __webpack_require__.r(__webpack_exports__);
               _this.fields.buyer_id = _this.getdata.booking.mr_buyer_b_id;
               _this.fields.supplier_id = _this.getdata.booking.mr_supplier_sup_id;
               _this.getdata.details = response.data.details;
+              setTimeout(function () {
+                _this.totoalCalculate();
+              }, 500);
             }
           }
 
@@ -29236,6 +29239,9 @@ __webpack_require__.r(__webpack_exports__);
         setTimeout(function () {
           return _this2.itemLoading = false;
         }, 500);
+        setTimeout(function () {
+          _this2.totoalCalculate();
+        }, 500);
       })["catch"](function (error) {
         console.log(error);
         _this2.errors = true;
@@ -29256,6 +29262,10 @@ __webpack_require__.r(__webpack_exports__);
           } else {
             $.notify(response.data.message, response.data.type);
           }
+
+          setTimeout(function () {
+            _this3.totoalCalculate();
+          }, 500);
         })["catch"](function (error) {
           $('.app-loader').hide();
           $.notify("Something wrong, please try again!", 'error');
@@ -29295,6 +29305,7 @@ __webpack_require__.r(__webpack_exports__);
       });
       this.inputs.total_pi_qty = parseFloat(totalQty);
       this.inputs.total_pi_value = parseFloat(totalValue).toFixed(4);
+      console.log(this.inputs.total_pi_qty);
     },
     pivalue: function pivalue(qty, price) {
       return parseFloat(qty * price).toFixed(4);
@@ -111847,7 +111858,7 @@ var render = function render() {
     }, [_vm._v(_vm._s(category))])])]), _vm._v(" "), _vm._l(itemBoms, function (item, f) {
       return _c("tr", {
         key: f
-      }, [_c("td", [_vm._v(" " + _vm._s(item.mr_booking_id) + " ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(item.item_name) + "\n                                        "), _c("br"), _vm._v("\n                                        " + _vm._s(item.item_description) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.supplier_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.color_name))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.uom))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(item.tex_count) + " - "), _c("br"), _vm._v("\n                                        " + _vm._s(item.size) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.currency))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.precost_unit_price))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.pi_qty))]), _vm._v(" "), _c("td", [_c("input", {
+      }, [_c("td", [_vm._v(" " + _vm._s(item.mr_booking_id) + " ")]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(item.item_name) + "\n                                        "), _c("br"), _vm._v("\n                                        " + _vm._s(item.item_description) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.supplier_name) + " ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.article_name))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.color_name))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.unit_consumption))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.uom))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(item.tex_count) + " - "), _c("br"), _vm._v("\n                                        " + _vm._s(item.size) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.currency))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.booking_unit_price))]), _vm._v(" "), _c("td", [_vm._v(" " + _vm._s(item.pi_qty))]), _vm._v(" "), _c("td", [_c("input", {
         directives: [{
           name: "model",
           rawName: "v-model",
@@ -111856,8 +111867,7 @@ var render = function render() {
         }],
         staticClass: "form-control",
         attrs: {
-          type: "number",
-          min: "0"
+          type: "number"
         },
         domProps: {
           value: item.pi_price

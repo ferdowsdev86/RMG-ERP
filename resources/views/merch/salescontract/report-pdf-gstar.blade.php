@@ -1,192 +1,291 @@
 <!DOCTYPE html>
 <html lang="en">
-   <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta http-equiv="X-UA-Compatible" content="ie=edge">
-      <title>Sales Contract Report</title>
-  <style>
-    @page { margin: 120px 40px; }
-    #header { position: fixed; left: 0px; top: -150px; right: 0px; height: 120px;  text-align: center; }
-    #footer { position: fixed; left: 0px; bottom: -150px; right: 0px; height: 120px;  }
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Sales Contract Report</title>
+
+    <style>
+    @page { margin: 60px 40px; }
+    #header { position: fixed; left: 0px; top: -60px; right: 0px; height: 60px;  text-align: center; border:1px solid black; }
+    #footer { position: fixed; left: 0px; bottom: -60px; right: 0px; height: 60px; background-color: lightblue; }
     #footer .page:after { content: counter(page, upper-roman); }
-    body{
-         font-family: Poppins, sans-serif;
-         }
-         td p{
-            padding: 0px;
-            margin: 0px;
-            font-size: 10px;
-         }
-         .table-heading th,.table-heading td{
-         font-size: 10px;
-         padding: 0 !important;
-         }
-         .table-heading p{
-         font-size: 10px;
-         padding: 0 !important;
-         margin: 0 !important;
-         }
-         .table-authorize{
-         font-size: 10px;
-         padding: 0 !important;
-         }
-         .text-center{text-align: center;}
-         .text-left{text-align: left;}
-         .text-right{text-align: right;}
-         .text-justify{text-align: justify;}
-         .terms_conditions{
-         font-size: 10px;
-         }
-         .terms_conditions table {
-         font-size: 10px;
-         }
-         .finish-goods th,.finish-goods td{
-         font-size: 10px;
-         vertical-align: middle;
-         }
-         .table-bordered {
-         border: 1px solid #dee2e6;
-         }
-         table {
-            height: auto !important;
-         border-collapse: collapse;
-         }
-         .table-bordered thead th, .table-bordered thead td {
-         border-bottom-width: 2px;
-         }
-         .table-bordered thead th {
-         border-bottom: 2px solid #dee2e6;
-         }
-         .table-bordered th, .table-bordered td {
-         border: 1px solid #dee2e6;
-         }
-         .table-bordered td {
-         padding: 3px 10px;
-         }
-         .terms_conditions table td{
-         vertical-align: top;
-         padding: 3px 10px;
-         }
-        
-       
   </style>
 <body>
   <div id="header">
-  <div  style="width: 100px;  height: 100px; padding-left:590px; padding-top:50px;" >
+  <div  style="width: 50px;  height: 50px; " >
             <img 
-               src="{{'assets/hm.png'}}" width="100" height="100" alt="No Image">
-         </div>
+               src="{{'assets/gstar.png'}}" width="50" height="50" alt="No Image">
+   </div>
+    <h5>G-Star Raw CV</h5>
   </div>
   <div id="footer">
-         <hr style="line-height: 1.0px;">
-         <h5 style="line-height: 0.8px; font-size: 14px; padding:0px; margin: 20px 0px 15px 0px;">Puls Trading Far East Ltd (Bangladesh Liaison Office) .</h5>
-         <p style="line-height: 0.8px; font-size: 12px;">House # NW(K) 8/A, Road # 50, Gulshan - 2, Dhaka - 1212, Bangladesh.</p>
-         <p style="line-height: 0.8px; font-size: 12px;">Tel  : Int: +880-2-8826091, +880-2-8829416, +880-2-8810871, +880-2-8817771</p>
-         <p style="line-height: 0.8px; font-size: 12px;">Fax : Int: +880-2-8823623, +880-2-8816251</p>
+    <p class="page">Page </p>
   </div>
   <div id="content">
-  <h3 class="text-center" style="padding:0px; margin:0px;"> <u>CONTRACT</u></h3>
-  <table class="table table-borderless " style="line-height: 1.0px;width:100%;">
-               <tbody>
-                  <tr>
-                     <td class="text-left" font-size: 10px;>
-                        <p >Contract Ref: {{ $sales->lc_contract_no }}</p>
-                     </td>
-                     <td class="text-right">
-                        <p >Date: {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}</p>
-                     </td>
-                  </tr>
-               </tbody>
-            </table>
-           
-      
-         
-            <div class="terms_conditions" id="termone" style="width:100%;text-align:justify; line-height: 1.0 !important;">
-               {!! $sales->buyer_terms_conditions_one !!}
-            </div>
-   
-            <table class="table table-bordered finish-goods" style="width:100%;">
-               <thead>
-                  <tr>
-                  <th style="width:5%">SL</th>
-                     <th style="width:10%">Order No.</th>
-                     <th style="width:35%">Garments Description</th>
-                     <th style="width:10%">Qty (PCS)</th>
-                    
-                    
-                     <th style="width:10%">Unit Price (US$)</th>
-                    
-                     <th style="width:15%">Total Amount in (US$)</th>
-                     <th style="width:15%">Delivery Date</th>
-                  </tr>
-               </thead>
-               <tbody>
-                  @php
-                  $i=1;
-                  $total_qty = $total_amount =  0;
-                  $last_date = '';
-                  @endphp
-                  @if (!$sales_order->isEmpty())
-                  @foreach ($sales_order as $item)
-                  <tr>
-                  <td>{{ $i++}}</td>
-                     <td>{{ $item->stl_no }}</td>
-                     <td>{{ $item->stl_description }}</td>
-                   
-                     <td class="text-center">{{ number_format($item->order_qty,2,'.',',').' PCS' }} </td>
-                     
-                    
-                     <td class="text-right">${{ $item->contract_fob }}</td>
-                     
-                     <td class="text-right">${{ number_format($item->contract_value,2,'.',',') }}</td>
-                     <td class="text-center">{{ date('d-m-Y',strtotime($item->order_delivery_date)) }}</td>
-                  </tr>
-                  @endforeach
-                  @else
-                  <tr>
-                     <td colspan="13" class="text-center">No Data Found</td>
-                  </tr>
-                  @endif
-                  <tr>
-                     <td colspan="3" class="text-right"><b>Total Garments Qty =</b></td>
-                     <td class="text-center"><b>{{ number_format($sales->total_qty,2,'.',',') }} <span>PCS</span></b></td>
-                     <td colspan="2" class="text-right"><b>Total Amount = US$ {{ number_format($sales->total_value,2,'.',',') }}</b></td>
-                     
-                     <td class="text-right"></td>
-                  </tr>
-               </tbody>
-            </table>
-            <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
-               {!! $sales->buyer_terms_conditions_two !!}
-            </div>
-          
-            <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:20px;">
-               {!! $sales->buyer_terms_conditions_three !!}
-            </div>
-            <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
-               <tbody>
-                  <tr>
-                     <td  style=" width:60%">
-                       <hr style="border: 1px solid black; width:30%; padding:0px; margin:0px;">
-                        For and on behalf of :<br>
-                        <b>Puls Trading Far East Ltd,Bangladesh Liaison Office</b>
-                     </td>
+    <p>the first page</p>
+    <p style="page-break-before: always;">the second page</p>
+  </div>
+</body>
+</html>
 
-                     <td  style=" width:40%">
-                     <div  style="width: 130px;  height: 65px; " >
-            <img 
-               src="{{'assets/commercial/images/signature/mbm_zahead.png'}}" width="130" height="65" alt="No Image">
-         </div>
-              </div>
-                     <hr style="border: 1px solid black; width:50%; padding:0px; margin:0px;">
-                        For and on behalf of<br>
-                        <b>{{$sales->mr_unit->hr_unit_name }}</b>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        body{
+            font-family: Poppins, sans-serif;
+        }
+        td ,tr{
+         height: 20px !important;
+         font-size: 11px;
+         }
+        .table-heading th,.table-heading td{
+            font-size: 11px;
+            padding: 0 !important;
+        }
+        .table-heading p{
+            font-size: 11px;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .table-authorize{
+            font-size: 11px;
+            padding: 0 !important;
+        }
+        .text-center{text-align: center;}
+        .text-left{text-align: left;}
+        .text-right{text-align: right;}
+        .text-justify{text-align: justify;}
+        .terms_conditions{
+            font-size: 11px;
+        }
+        .terms_conditions table {
+            font-size: 11px;
+        }
+        .finish-goods th,.finish-goods td{
+            font-size: 11px;
+            vertical-align: middle;
+        }
+        .table-bordered {
+        border: 1px solid #dee2e6;
+        }
+        table {
+         height: auto !important;
+        border-collapse: collapse;
+        }
+        .table-bordered thead th, .table-bordered thead td {
+        border-bottom-width: 2px;
+        }
+        .table-bordered thead th {
+        border-bottom: 2px solid #dee2e6;
+        }
+        .table-bordered th, .table-bordered td {
+        border: 1px solid #dee2e6;
+        }
+
+
+      
+    </style>
+</head>
+<body>
+    <div style="width:100%;">
+
+        <h5 style="text-align: center;">SALES CONTRACT</h5>
+        <br>
+        <table class="table table-borderless table-heading" style="width:100%;">
+            <tbody>
+                
+                <tr>
+                    <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Contract No.</b></td>
+                    <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>#   {{ $sales->lc_contract_no }}</</b></td>
+                    <td rowspan="{{ $sales->last_amend_no != 0 ? '3' : '2' }}" style="text-align:right;">
+                        @if($sales->mr_unit->hr_unit_logo)<img src="{{ asset($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" style="max-height: 35px;">@endif
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Date</b></td>
+                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>{{ date('d-m-Y',strtotime($sales->contract_issue_date)) }} </b></td>
+                </tr>
+                @if($sales->last_amend_no != 0)
+                <tr>
+                    <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Amend No.</b></td>
+                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ $sales->last_amend_no }} </b></td>
+                </tr>
+                @endif
+            </tbody>
+        </table>
+        
+        <table class="table table-borderless table-heading" style="width:100%;margin-top:20px;">
+            <tbody>
+                <tr>
+                    <td width="50%" style="border-bottom:0 !important;padding-bottom:0 !important;">
+                        <p><b>BUYER</b></p>
+                    </td>
+                    <td width="50%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
+                        <p><b>BUYER'S BANK</b></p>
+                </tr>
+                <tr>
+                    <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
+                        <p><b>{{ $sales->mr_buyer->b_name }}</b></p>
+                        <p>
+                            @if ($sales->buyer_address)
+                            <p>{{ $sales->buyer_address->address.', '.$sales->buyer_address->city.' - '.$sales->buyer_address->zip }}<br>
+                                {{ $sales->buyer_address->country_name }}.</p>
+                            @else
+                            <p>{{ $sales->mr_buyer->b_address }}<br>
+                                {{ $sales->mr_buyer->b_country }}.</p>
+                            @endif
+                        </p>
+                    </td>
+                    <td width="50%" style="border-top:0 !important;text-align:right;padding-top:0 !important;">
+                        <p>
+                            
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td width="50%" style="border-bottom:0 !important;padding-top:30px !important;padding-bottom:0 !important;">
+                        <br>
+                        <p style="margin-top:11px;"><b>SELLER</b></p>
+                    </td>
+                    <td width="50%" style="border-bottom:0 !important;text-align:right;padding-top:30px !important;padding-bottom:0 !important;">
+                        <br><p style="margin-top:11px;"><b>SELLER'S BANK</b></p>
+                    </td>
+                </tr>
+                <tr>
+                    <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
+                        <p><b>{{ $sales->mr_unit->hr_unit_name }}</b></p>
+                        <p>{{ $sales->mr_unit->hr_unit_address }}<br>
+                            TEL: {{ $sales->mr_unit->hr_unit_telephone }} <br>
+                            </p>
+                    </td>
+                    <td width="50%" style="border-top:0 !important;text-align:right;padding-top:0 !important;">
+                        <p></p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:5px;margin-bottom:5px;padding:5px;">
+            {!! $sales->buyer_terms_conditions_one !!}
+        </div>
+
+      
+        <h6 style="text-align: center;">DETAILS OF FINISHED GOODS</h6>
+        <table class="table table-bordered finish-goods" style="width:100%;">
+            <thead>
+                <tr>
+                    <th>Product Code No.</th>
+                    <th>Full Garments Description</th>
+                    <th>FAB. Miller</th>
+                    <th>FAB. Art.</th>
+                    <th>Quantity in pcs</th>
+                    <th>Destination</th>
+                    <th>Ex-Factory Date</th>
+                    <th>FOB Price (US$)</th>
+                    <th>FOR RFID TAG</th>
+                    <th>FOB With RFID Price (US$)</th>
+                    <th>Total Amount in (US$)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @php
+                    $total_qty = $total_amount =  0;
+                    $last_date = '';
+                @endphp
+                @if (!$sales_order->isEmpty())
+                    @foreach ($sales_order as $item)
+                    <tr>
+                        <td>{{ $item->stl_no }}</td>
+                        <td>{{ $item->stl_description }}</td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-right">{{ number_format($item->order_qty,2,'.',',') }}</td>
+                        <td></td>
+                        <td class="text-center">{{ date('d-m-Y',strtotime($item->order_delivery_date)) }}</td>
+                        <td class="text-right">${{ $item->contract_fob }}</td>
+                        <td class="text-right"></td>
+                        <td class="text-right"></td>
+                        <td class="text-right">${{ number_format($item->contract_value,2,'.',',') }}</td>
+                    </tr>
+                    @endforeach
+                @else
+                <tr><td colspan="13" class="text-center">No Data Found</td></tr>
+                @endif
+                
+                <tr>
+                    <td colspan="4" class="text-right"><b>Total Quantity in PCS</b></td>
+                    <td class="text-right"><b>{{ number_format($sales->total_qty,2,'.',',') }}</b></td>
+                    <td colspan="5" class="text-right"><b>Total Amount in US$</b></td>
+                    <td class="text-right"><b>{{ number_format($sales->total_value,2,'.',',') }}</b></td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
+            {!! $sales->buyer_terms_conditions_two !!}
+        </div>
+
+   
+        <h6 style="text-align: center;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HERE UNDER</h6>
+        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:5px;">
+            {!! $sales->buyer_terms_conditions_three !!}
+        </div>
+
+        <table class="table table-borderless table-authorize" style="margin-top:60px;width:100%;">
+               <tbody>
+                  <tr>
+                     <td  style="width:80%">
+                     <b><u>Seller</u>:</b><br>
+                     For and on behalf of :<br>
+                     <b>{{ $sales->mr_unit->hr_unit_name }}</b>
+                     </td>
+                
+                     <td  style="width:20%";>
+                     <b><u>Buyer</u>:</b><br>
+                     For and on behalf of :<br>
+                     <b>{{ $sales->mr_buyer->b_name }}</b>
                      </td>
                   </tr>
                  
                </tbody>
             </table>
-  </div>
+            <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
+               <tbody>
+                  <tr>
+                     <td style="width:80%">
+                     <div  style="width: 100px;  height: 50px; " >
+            <img 
+               src="{{ asset('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
+         </div>
+              </div>
+               <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                  </td>
+
+               <td style="width:20%   text-align: center; ";>
+               <div  style="width: 100px;  height: 50px; " >
+           
+              </div>
+              </div>
+               <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+               </td>
+                  </tr>
+                 
+               </tbody>
+            </table>
+    </div>
 </body>
 </html>
+

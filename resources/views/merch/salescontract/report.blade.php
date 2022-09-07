@@ -4,6 +4,9 @@
 <style>
 .condition-table td{
     vertical-align: top !important;
+},
+#terms_conditions_three table{
+    max-height:0px !important;
 }
 </style>
 @endpush
@@ -194,56 +197,51 @@
                                     text-decoration-thickness: 2px;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HERE UNDER</h5></td></tr>
                             </tbody>
                         </table>
-                        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
+                        <div class="terms_conditions" id="terms_conditions_three" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
                             {!! $sales->buyer_terms_conditions_three !!}
                         </div>
 
                         <table class="table table-borderless table-authorize" style="margin-top:60px;width:100%;">
-                            <tbody>
-                                <tr>
-                                    <td class="text-left">
-                                        <b style="text-decoration-line: underline;
-                                        text-decoration-thickness: 2px;">Seller:</b><br>
-                                        For and on behalf of<br>
-                                        <b>{{ $sales->mr_unit->hr_unit_name }}</b>
-                                    </td>
-                                    <td class="text-right" style="text-align:right;">
-                                        <b style="text-decoration-line: underline;
-                                        text-decoration-thickness: 2px;">Buyer:</b><br>
-                                        For and on behalf of<br>
-                                        <b>{{ $sales->mr_buyer->b_name }}</b>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">
-                                       <div style="width: 200px;text-align: center;">
-                                        <p style="border-bottom: 1px solid black; margin-top: 70px;width: 200px;">
-                                            <b>{{ optional($sales->approver)->name }}</b>
-                                            @if($sales->contract_issue_date)
-                                            <br>
-                                            {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
-                                            @endif
-                                        </p>
-                                        <p style="width: 200px;">Authorized Signature</p>
-                                       </div>
-                                    </td>
-                                    <td class="text-right">
-                                        <div style="width: 200px;text-align: center;float:right;">
-                                            <p style="border-bottom: 1px solid black;
-                                            text-align: center;
-                                            margin-top: 70px;width: 200px;">
-                                                <b>{{ optional($sales->buyer_contact)->bcontact_person }}</b>
-                                            @if($sales->contract_issue_date)
-                                            <br>
-                                            {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
-                                            @endif
-                                            </p>
-                                            <p style="width: 200px;">Authorized Signature</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+               <tbody>
+                  <tr>
+                     <td  style="width:80%">
+                     <b><u>Seller</u>:</b><br>
+                     For and on behalf of :<br>
+                     <b>{{ $sales->mr_unit->hr_unit_name }}</b>
+                     </td>
+                
+                     <td  style="width:20%";>
+                     <b><u>Buyer</u>:</b><br>
+                     For and on behalf of :<br>
+                     <b>{{ $sales->mr_buyer->b_name }}</b>
+                     </td>
+                  </tr>
+                 
+               </tbody>
+            </table>
+            <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
+               <tbody>
+                  <tr>
+                     <td style="width:80%">
+                     <div  style="width: 120px;  height: 60px; " >
+            <img 
+               src="{{ asset('assets/commercial/images/signature/mbm_zahead.png')}}" width="120" height="60" alt="No Image">
+         </div>
+              </div>
+               <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                  </td>
+
+               <td style="width:20%   text-align: center; ";>
+               <div  style="width: 100px;  height: 50px; " >
+           
+              </div>
+              </div>
+               <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+               </td>
+                  </tr>
+                 
+               </tbody>
+            </table>
                                
                     </div>
 

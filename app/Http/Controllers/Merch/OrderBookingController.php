@@ -127,7 +127,7 @@ class OrderBookingController extends Controller
                             'art_id' => $bookingdetail['mr_article_id'],
                             'created_by' => auth()->user()->id,
                             'booking_type' => $bookingdetail['booking_type'],
-                            'description' => $item_description,
+                            'description' => $request->description,
                             'created_at' => date('Y-m-d H:i:s')
                         ]);
                         
@@ -172,7 +172,7 @@ class OrderBookingController extends Controller
                                                     'qty' => $value['req_qty'],
                                                     'garment_qty' => $po['qty'],
                                                     'price' => $value['price'],
-                                                    'description' => $item_description
+                                                    'description' => $request->description
                                                 ]);
                                             }
                                             
@@ -191,7 +191,7 @@ class OrderBookingController extends Controller
                                         'crl_id' => $po['clr_id'],
                                         'qty' => $po['req_qty'],
                                         'garment_qty' => $po['qty'],
-                                        'description' => $item_description
+                                        'description' => $request->description
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '2'){
@@ -203,7 +203,7 @@ class OrderBookingController extends Controller
                                         'size_id' => $po['mr_product_size_id'],
                                         'qty' => $po['req_qty'],
                                         'garment_qty' => $po['qty'],
-                                        'description' => $item_description
+                                        'description' => $request->description
                                     ]);
                             }
                         }else if($bookingdetail['depends_on'] == '3'){
@@ -228,10 +228,9 @@ class OrderBookingController extends Controller
                                                     'qty' => $value['booking_qty'],
                                                     'garment_qty' => $value['qty'],
                                                     'price' => $value['booking_price'],
-                                                    'description' => $item_description,
+                                                    'description' => $request->description,
                                                     'teeth_color' => $value['teeth_color'],
                                                     'puller_color' => $value['puller_color'],
-                                                    'description' => $item_description
                                                 ]);
                                             }
                                         }
@@ -252,7 +251,7 @@ class OrderBookingController extends Controller
                                                 'qty' => $value['booking_qty'],
                                                 'garment_qty' => $value['qty'],
                                                 'price' => $value['booking_price'],
-                                                'description' => $item_description
+                                                'description' => $request->description
                                             ]);
                                         }
                                     }

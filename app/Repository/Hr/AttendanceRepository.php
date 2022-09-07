@@ -574,7 +574,7 @@ class AttendanceRepository
 			});
 	}
 
-	protected function getEmployeeCustomizeAttendanceStatus($untraced = [])
+	public function getEmployeeCustomizeAttendanceStatus($untraced = [])
 	{
 		$this->associate = collect($this->employees)->pluck('associate_id', 'as_id')->toArray();
 

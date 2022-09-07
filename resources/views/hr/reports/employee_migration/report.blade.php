@@ -16,13 +16,22 @@
 				.text-center{text-align:center;}
 			</style>
 			<style>
-				@media print {
+					@media print {
 		                      
 		        @page {
-		              size: landscape;
-		          }
+		            size: landscape;
+		        }
+		        .single-panel{
+			      	border: 1px solid #ccc;
+					    margin: 10px;
+					    border-radius: 10px;
+			      }
 		          
-		          
+		      }
+		      .single-panel{
+		      	border: 1px solid #ccc;
+				    margin: 10px;
+				    border-radius: 10px;
 		      }
           .table{
             width: 100%;
@@ -51,15 +60,16 @@
 					.modal-h3{
 						line-height: 1;
 					}
+					.type-active {
+				    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
+				    color: #000;
+				}
 			</style>
 			
-			<div class="top_summery_section">
+			{{-- <div class="top_summery_section">
 				<div class="page-header">
-					<div>
-						<h4 style="margin:4px 10px; font-weight: bold; text-align: center;">Employee Migration Report </h4>
-					</div>
-		         
-          <div class="row w-100" style="">
+					
+          <div class=" w-100" style="">
           	<div style="width:26%; padding-left:15px; padding-right:15px; float:left;">
           		<p class="subhead-left-text"> <b>	Unit : </b>
           				@php
@@ -177,51 +187,72 @@
           	</div>
           </div>
         </div>
-	    </div>
-	    <hr>
+	    </div> --}}
 			<div class="content_list_section">
-				<div class="row">
+				<div class="">
+					@foreach($getData as $unitKey => $unitWise)
 					<div class="panel">
-						<div class="panel-body">
-							@foreach($getData as $unitKey => $unitWise)
-								{{-- unit name --}}
-								<h4 class="text-center">{{ $unit[$unitKey]['hr_unit_name'] }}</h4>
-								<table class="table table-bordered table-hover table-head" style="width:100%;border:0 !important;margin-bottom:0;font-size:14px;text-align:left" border="1" cellpadding="5">
+						<div class="panel-body table-responsive single-panel">
+							
+								<h4 class="text-center" style="margin-top:15px;">{{ $unit[$unitKey]['hr_unit_name'] }}</h4>
+								<h5 class="text-center" style="margin-top:4px;">Month : {{ date('M-Y', strtotime($input['month_from'])) }} To {{ date('M-Y', strtotime($input['month_to'])) }} </h5>
+								<br>
+								<table class="table table-bordered table-hover table-head w-100" border="1" cellpadding="5">
 									<thead>
-			                <tr>
-			                    <th>Month, Year</th>
-			                    <th>Employee Type</th>
-			                    <th>Employee No.</th>
-			                    <th>Migration (%)</th>
+			                <tr class="type-active">
+			                    <th class="bg-primary text-white">Month, Year</th>
+			                    <th class="bg-primary text-white">Employee Type</th>
+			                    <th class="bg-primary text-white">Employee No.</th>
+			                    <th class="bg-primary text-white">Leftly No.</th>
+			                    <th class="bg-primary text-white">Migration (%)</th>
 			                    @foreach($department as $dep)
-			                    	<th>{{ $dep['hr_department_name'] }}</th>
+			                    	<th class="bg-primary text-white">{{ $dep['sort_name'] }}</th>
 			                    @endforeach
-			                    <th>Total Left</th>
-			                    <th>Total Join</th>
+			                    <th class="bg-primary text-white">Total Left</th>
+			                    <th class="bg-primary text-white">Total Join</th>
 			                </tr>
 			            </thead>
 			            <tbody>
 									@foreach($unitWise as $monthKey => $monthWise)
-										@foreach($monthWise as $otKey => $data)
-											<tr>
-												<td>{{ $monthKey }}</td>
+
+										<tr>
+											<td rowspan="@if(count($monthWise) > 1) 2 @else 1 @endif">{{ date('M, Y', strtotime($monthKey)) }}</td>
+											@foreach($monthWise as $otKey => $data)
+											
 												<td>{{ $otKey == 1?'OT':'Non-OT' }}</td>
-												<td>{{ $data->active_emp }}</td>
-												<td>{{ $data->active_emp }}</td>
+												<td class="text-right"><b>{{ $data->active_emp }}</b></td>
+												<td class="text-right">
+													<b> {{ $data->left_emp }} </b>
+												</td>
+												<td class="text-right">
+													@if($data->left_emp > 0)
+													<b>
+														{{ number_format((float)($data->left_emp / $data->active_emp)*100, 2, '.', '') }} %
+													</b>
+													@else
+													<b>0</b>
+													@endif
+												</td>
 												@foreach($department as $dKey => $dep)
-		                    	<td>{{ $data->department_wise[$dKey]??0 }}</td>
+		                    	<td class="text-right">
+		                    		{{ $data->department_wise[$dKey]??0 }}
+		                    	</td>
 		                    @endforeach
-												<td>{{ $data->left_emp }}</td>
-												<td>{{ $data->join_emp }}</td>
+												<td class="text-right">
+													<b> {{ $data->left_emp }} </b>
+												</td>
+												<td class="text-right">
+													<b> {{ $data->join_emp }} </b>
+												</td>
 											</tr>
 										@endforeach
 									@endforeach
 									</tbody>
 								</table>
 								
-							@endforeach
 						</div>
 					</div>
+					@endforeach
 				</div>
 			</div>
 		</div>
@@ -229,149 +260,4 @@
 </div>
 {{--  --}}
 
-
-<script type="text/javascript">
-    var mainurl = '/hr/reports/employee-cross-analysis-filter-report?';
-
-    function selectedGroup(e, body, month, type){
-    	var part = e+'&selec_type='+type+'&selec_month='+month;
-    	var input = $("#filterForm").serialize() + '&' + $("#formReport").serialize();
-    	var pareUrl = input+part;
-    	console.log(pareUrl);
-    	$("#modal-title-common").html(' '+body+' Cross Analysis Details');
-    	$('#right_modal_common').modal('show');
-    	$("#content-result-common").html(loaderContent);
-    	$.ajax({
-          url: mainurl+pareUrl,
-          data: {
-              body: body
-          },
-          type: "GET",
-         //  headers: {
-	        //   'X-CSRF-TOKEN': '{{ csrf_token() }}',
-	        // },
-          success: function(response){
-          	// console.log(response);
-              if(response !== 'error'){
-              	setTimeout(function(){
-              		$("#content-result-common").html(response);
-              	}, 1000);
-              }else{
-              	console.log(response);
-              }
-          }
-      });
-
-    }
-
-    @if($input['report_format'] == 0)
-    var j = 0;
-    @foreach($getSalaryGroup as $group1 => $groupSalary)
-	    @if($group1 != '')
-		    @php 
-		    	$month = array_column($groupSalary->toArray(),'yearmonth');
-		    	$salary = array_column($groupSalary->toArray(),'totalSalary');
-		    	$joinSalary = array_column($groupSalary->toArray(),'totalJoinSalary');
-		    	$leftSalary = array_column($groupSalary->toArray(),'totalLeftResignSalary');
-		    @endphp
-		    setTimeout(function(){
-			    if (jQuery("#chart-{{ $group1 }}").length) {
-				    var options = {
-				        chart: {
-				            height: 300,
-				            type: 'line',
-				            stacked: false,
-				        },
-				        stroke: {
-				            width: [0, 2, 5],
-				            curve: 'smooth'
-				        },
-				        plotOptions: {
-				            bar: {
-				                columnWidth: '50%'
-				            }
-				        },
-				        colors: ['#089bab','#e64141' ,'#FC9F5B'],
-				        series: [{
-				            name: 'Salary',
-				            type: 'column',
-				            data: @php echo json_encode($salary); @endphp
-				        }, {
-				            name: 'Left Salary',
-				            type: 'area',
-				            data: @php echo json_encode($leftSalary); @endphp
-				        }, {
-				            name: 'Join Salary',
-				            type: 'line',
-				            data: @php echo json_encode($joinSalary); @endphp
-				        }],
-				        fill: {
-				            opacity: [0.85, 0.25, 1],
-				            gradient: {
-				                inverseColors: false,
-				                shade: 'light',
-				                type: "vertical",
-				                opacityFrom: 0.85,
-				                opacityTo: 0.55,
-				                stops: [0, 100, 100, 100]
-				            }
-				        },
-				        labels: @php echo json_encode($month); @endphp,
-				        markers: {
-				            size: 0
-				        },
-				        xaxis: {
-				            type: 'datetime'
-				        },
-				        yaxis: {
-				            min: 0
-				        },
-				        tooltip: {
-				            shared: true,
-				            intersect: false,
-				            y: {
-				                formatter: function(y) {
-				                    if (typeof y !== "undefined") {
-				                        return y.toFixed(0) + " Tk.";
-				                    }
-				                    return y;
-
-				                }
-				            }
-				        },
-				        legend: {
-				            labels: {
-				                useSeriesColors: true
-				            },
-				            markers: {
-				                customHTML: [
-				                    function() {
-				                        return ''
-				                    },
-				                    function() {
-				                        return ''
-				                    },
-				                    function() {
-				                        return ''
-				                    }
-				                ]
-				            }
-				        }
-				    }
-
-				    var chart = new ApexCharts(
-				        document.querySelector("#chart-{{ $group1 }}"),
-				        options
-				    );
-
-				    chart.render();
-					}
-					
-					++j;
-					
-				}, 1000);
-	    @endif
-    @endforeach
-    @endif
-</script>
 

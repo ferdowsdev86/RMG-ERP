@@ -110,8 +110,8 @@
                <thead>
                   <tr>
                   <th style="width:5%">SL</th>
-                     <th style="width:10%">Order No.</th>
-                     <th style="width:35%">Garments Description</th>
+                     <th style="width:15%">Order No.</th>
+                     <th style="width:30%">Garments Description</th>
                      <th style="width:10%">Qty (PCS)</th>
                     
                     
@@ -161,10 +161,10 @@
                {!! $sales->buyer_terms_conditions_two !!}
             </div>
           
-            <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:20px;">
+            <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:5px;">
                {!! $sales->buyer_terms_conditions_three !!}
             </div>
-            <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
+            <table class="table table-borderless table-authorize" style="margin-top:5px;width:100%;">
                <tbody>
                   <tr>
                      <td  style=" width:60%">

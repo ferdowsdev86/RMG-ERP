@@ -1173,7 +1173,13 @@ class OrderBookingController extends Controller
                                     if($booking_buyer_id == 68)
                                     {
                                         $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
-                                        $ps->size_length = $measurement ? $measurement->measurement : '';
+                                        if($bd->item_name == 'Hidden Zipper')
+                                        {
+                                            $ps->size_length = $measurement ? $measurement->additional_measurement : '';
+                                        }else{
+                                            $ps->size_length = $measurement ? $measurement->measurement : '';
+                                        }
+                                        
                                     }else{
                                         $ps->size_length = '';
                                     }
@@ -1242,7 +1248,7 @@ class OrderBookingController extends Controller
                                     $cs->texCount = $getTexCount[$supplier_id];
                                     $cs->totalTexCount = count($getTexCount[$supplier_id]);
                                 }
-                                if($bd->item_name == 'Zipper'){
+                                if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
                                     $cs->tape_id = '';
                                     $cs->poSize = $bd_data->poSize;
                                 }

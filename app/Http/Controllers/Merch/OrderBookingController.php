@@ -75,6 +75,8 @@ class OrderBookingController extends Controller
                     $total_booking_value += $details['orderBom']['total_booking_value']??0;
                 }
             }
+
+            
            
             $booking_master = DB::table('mr_booking_masters')
             ->insert([
@@ -91,6 +93,8 @@ class OrderBookingController extends Controller
                 'created_by' => auth()->user()->id,
                 'created_at' => date('Y-m-d H:i:s')
             ]);
+
+
             foreach ($request->data as $bookingdetails) {
                 $item_description = $bookingdetails['item_description'];
            
@@ -210,10 +214,11 @@ class OrderBookingController extends Controller
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
 
                                 if($bookingdetail['item_name'] == 'Zipper'){
-
+                                   
                                     // if(!empty($po['tape_id']))
                                     // {
                                         foreach ($po['poSize'] as $key => $value) {
+
                                             if(!empty($value['size_length']) && !empty($value['unit_consumption']) && !empty($value['booking_price']) && !empty($value['booking_qty']))
                                             {
                                                 DB::table('mr_booking_details')
@@ -485,7 +490,7 @@ class OrderBookingController extends Controller
                     $bd->total_booking_req_value = number_format((float)$bd->booking_quantity * $bd->booking_unit_price, 4, '.', '');
                     $bd->total_booking_value = number_format((float)$bd->total_booking_qty * $bd->booking_unit_price, 4, '.', '');
                     $bd->total_booking_consumption = number_format((float)$bd->booking_consumption, 4, '.', '');
-// dd($bd);
+
                     $bd_data->orderBom = $bd;
                     if($booking_master->category == 'Assort' && $bd->depends_on != '0' && $bd->depends_on != ''){
                         $getPo = $purchaseOrder[$bd->order_id]??[];
@@ -1234,7 +1239,17 @@ class OrderBookingController extends Controller
                                         }
                                         
                                     }else{
-                                        $ps->size_length = '';
+                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
+                                        if(!$measurement)
+                                        {
+                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
+                                        }
+                                        if($bd->item_name == 'Hidden Zipper')
+                                        {
+                                            $ps->size_length = $measurement ? $measurement->additional_measurement : '';
+                                        }else{
+                                            $ps->size_length = $measurement ? $measurement->measurement : '';
+                                        }
                                     }
                                     
                                 }else{

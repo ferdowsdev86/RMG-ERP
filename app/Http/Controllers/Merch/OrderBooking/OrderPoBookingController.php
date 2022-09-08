@@ -2293,6 +2293,7 @@ class OrderPoBookingController extends Controller
         $article = article_by_id();
         
         $styleWash = $data['styleWash'];
+        $garment_exfactory_date = $data['garment_exfactory_date'];
         $bookingTerms = $data['bookingTerms'];
         $userName = $data['userName'];
         // $totalBooking = $data['totalBooking'];
@@ -2319,7 +2320,7 @@ class OrderPoBookingController extends Controller
         // }
         switch ($reportType) {
             case 'Fabric':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','greige_date'))->render();
+                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date'))->render();
                 // $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id'))->render();
                 $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
                 break;
@@ -2433,6 +2434,7 @@ class OrderPoBookingController extends Controller
             'b.order_code',
             'b.order_qty as greige_order_qty',
             'b.mr_season_se_id',
+            'b.order_delivery_date',
             'c.stl_id',
             'c.stl_no',
             'c.stl_year',
@@ -2463,7 +2465,10 @@ class OrderPoBookingController extends Controller
 
         $bookingDetails = $query->get();
 
-// dd($bookingDetails->first()->booking_qty);
+        
+         $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
+
+        // $garment_exfactory_date = $bookingDetails->first()->order_delivery_date;
 
         $styleId = $bookingDetails[0]->stl_id;
 
@@ -2534,6 +2539,7 @@ class OrderPoBookingController extends Controller
         $data['bookingTerms'] = $bookingTerms;
 
         $data['userName'] = $userName;
+        $data['garment_exfactory_date'] = $garment_exfactory_date;
         // $data['totalBooking'] = $totalBooking;
         // $data['totalPrice'] = $totalPrice;
         $data['booking_info'] = $booking_info;

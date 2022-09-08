@@ -397,12 +397,14 @@ class OrderController extends Controller
      */
     public function update(Request $request, $id)
     {
+        
         $input = $request->all();
         $data['type'] = 'error';
         $yearMonth = explode('-', $input['ord_year_month']);
         $input['order_month'] = $yearMonth[1];
         $input['order_year'] = $yearMonth[0];
         // return $input;
+        
         DB::beginTransaction();
         try {
             // get order
@@ -421,7 +423,7 @@ class OrderController extends Controller
                 'res_year' => $input['order_year'],
                 'prd_type_id' => $ordId->style->prd_type_id,
             ])->first();
-
+            // dd($input['hr_unit_id'],$ordId->style->mr_buyer_b_id,date("m", strtotime($input['order_year'] . '-' . $input['order_month'])),$input['order_year'],$ordId->style->prd_type_id);
             $ordId->update([
                 'order_month' => $input['order_month'],
                 'res_id' => $reservation->id,
@@ -434,6 +436,7 @@ class OrderController extends Controller
                 'changed_unit_id' => $input['hr_unit_id'],
                 'updated_by' => auth()->user()->id,
             ]);
+            dd($id);
             $this->logFileWrite("Order Data Updated", $ordId->order_id);
 
             if ($ordId->unit_change_status == 1) {

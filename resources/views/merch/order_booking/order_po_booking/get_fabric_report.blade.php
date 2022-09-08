@@ -9,7 +9,9 @@
                 <th width="10">Item</th>
                 <th width="10">Article</th>
                 <th width="10">Description</th>
+               
                 <th width="10">Construction</th>
+               
                 <th width="10">UOM</th>
                 <th width="10">Consumption</th>
                 {{-- <th width="5">Price</th> --}}
@@ -39,7 +41,14 @@
                                 <td>{{ $booking->item_name??''}}</td>
                                 <td>{{ $article[$booking->art_id]->art_name??''}}</td>
                                 <td>{{ $details->description??'' }}</td>
-                                <td>{{ $booking->construction??'' }}</td>
+                                
+                                <td>
+                                    @if ($buyer_id != 68)
+                                    {{ $booking->construction??'' }}
+                                    @endif
+                                </td>
+                                
+                                
                                 <td>{{ $booking->uom??'' }}</td>
                                 <td>{{ $details->unit_consumption??0 }}</td>
                                 {{-- <td>{{ $details->price??0 }}</td> --}}
@@ -75,7 +84,11 @@
                         <td>{{ $booking->item_name??''}}</td>
                         <td>{{ $article[$booking->art_id]->art_name??''}}</td>
                         <td>{{ $booking->description??'' }}</td>
-                        <td>{{ $booking->construction??'' }}</td>
+                        <td>
+                            @if ($buyer_id != 68)
+                            {{ $booking->construction??'' }}
+                            @endif
+                        </td>
                         <td>{{ $booking->uom??'' }}</td>
                         <td>{{ $booking->booking_consumption??0 }}</td>
                         {{-- <td>{{ number_format(((($booking->greige_consumption ?? 0) * ($booking->extra_percent ?? 0))/100) + $booking->greige_consumption,4,'.','') }}</td> --}}
@@ -96,7 +109,7 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="12" class="text-right">Total</td>
+                <td  colspan="12"  class="text-right">Total</td>
                 @if(count($getDetails) > 0)
                     <td>{{$totalBookingDetails}}</td>
                 @else

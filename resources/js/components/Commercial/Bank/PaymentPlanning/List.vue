@@ -1,0 +1,309 @@
+<template>
+    <div class="panel panel-info">
+        <div class="panel-body">
+            <div class="col-md-12 text-right py-0">
+                <a class="btn btn-primary btn-sm" @click="create">
+                    <i class="las la-plus-circle"></i> Add New
+                </a>
+            </div>
+            <v-app>
+                <v-main>
+                    <v-row>
+                        <v-col>
+                            <div class="panel-heading">
+                                <v-card-title class="custom-header">
+                                    Payment Planning List
+                                    <v-spacer></v-spacer>
+                                    <v-text-field
+                                        class="search-modify"
+                                        v-model="search"
+                                        append-icon="mdi-magnify"
+                                        label="Search"
+                                        single-line
+                                        hide-details
+                                    ></v-text-field>
+                                </v-card-title>
+                            </div>
+
+                            <div class="panel-body">
+                                <!-- <v-data-table
+                                    :headers="headers"
+                                    :items="filteredData"
+                                    :items-per-page="5"
+                                    :search="search"
+                                    class="elevation-2"
+                                >
+                                    <template #item.index="{ item }">
+                                        {{ tableData.indexOf(item) + 1 }}
+                                    </template>
+                                    <template
+                                        v-slot:header.lc_number="{ header }"
+                                    >
+                                        {{ header.text }}
+                                        <v-menu
+                                            offset-y
+                                            :close-on-content-click="false"
+                                        >
+                                            <template
+                                                v-slot:activator="{ on, attrs }"
+                                            >
+                                                <v-btn
+                                                    icon
+                                                    v-bind="attrs"
+                                                    v-on="on"
+                                                >
+                                                    <v-icon
+                                                        small
+                                                        :color="
+                                                            filterIlcNbrInput
+                                                                ? '#089bab'
+                                                                : ''
+                                                        "
+                                                    >
+                                                        mdi-filter
+                                                    </v-icon>
+                                                </v-btn>
+                                            </template>
+                                            <div
+                                                style="
+                                                    background-color: white;
+                                                    width: 280px;
+                                                "
+                                            >
+                                                <v-text-field
+                                                    v-model="filterIlcNbrInput"
+                                                    autofocus
+                                                    class="pa-4"
+                                                    type="text"
+                                                    label="Enter the search term"
+                                                ></v-text-field>
+                                                <v-btn
+                                                    @click="
+                                                        filterIlcNbrInput = ''
+                                                    "
+                                                    small
+                                                    text
+                                                    color="primary"
+                                                    class="ml-2 mb-2"
+                                                    >Clean</v-btn
+                                                >
+                                            </div>
+                                        </v-menu>
+                                    </template>
+
+                                    <template v-slot:item.actions="{ item }">
+                                        <div class="btn-group">
+                                            <a
+                                                type="button"
+                                                class="action-btn dropdown-toggle"
+                                                data-toggle="dropdown"
+                                                aria-haspopup="true"
+                                                aria-expanded="false"
+                                                title="Action"
+                                            >
+                                                <i
+                                                    class="las la-cog action-icon-group"
+                                                ></i>
+                                            </a>
+                                            <div class="dropdown-menu">
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Consignment View"
+                                                    :href="`view/${item.id}`"
+                                                    ><i
+                                                        class="ace-icon fa fa-eye bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >View</span
+                                                    >
+                                                </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Consignment Edit"
+                                                    :href="`edit/${item.id}`"
+                                                    ><i
+                                                        class="ace-icon fa fa-pencil bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Edit</span
+                                                    >
+                                                </a>
+
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Shipping Guarantee Latter"
+                                                    @click="
+                                                        viewShippingGuarantee(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Shipping
+                                                        Guarantee</span
+                                                    >
+                                                </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Original Document Latter"
+                                                    @click="
+                                                        viewOriginalDocument(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Original Document</span
+                                                    >
+                                                </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Assessment
+                                                        Purpose Latter"
+                                                    @click="
+                                                        viewAssessmentPurpose(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Assessment
+                                                        Purpose</span
+                                                    >
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </v-data-table> -->
+                            </div>
+                        </v-col>
+                    </v-row>
+                </v-main>
+                <CreateModal
+                    v-if="createModal"
+                    :data="createData"
+                    @hideModal="createModal = false"
+                />
+            </v-app>
+        </div>
+    </div>
+</template>
+
+<script>
+import CreateModal from "./Create";
+export default {
+    name: "Payment_planning_List",
+    components: {
+        CreateModal,
+    },
+    data() {
+        return {
+            // filterIlcNbrInput: "",
+            search: "",
+            headers: [
+                {
+                    text: "SL",
+                    align: "center",
+                    sortable: false,
+                    value: "index",
+                    // width: "7px",
+                    divider: true,
+                    class: "custom-header",
+                },
+                {
+                    text: "pkg",
+                    value: "package",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Actions",
+                    value: "actions",
+                    // width: "100px",
+                    align: "center",
+                    sortable: false,
+                    divider: true,
+                },
+            ],
+            tableData: [],
+            createModal: false,
+            createData: {},
+        };
+    },
+
+    props: ["data"],
+
+    mounted() {},
+    created() {
+        this.tableData = this.data;
+    },
+    computed: {
+        // filteredData() {
+        //     let conditions = [];
+        //     if (this.filterIlcNbrInput) {
+        //         conditions.push(this.filterIlcNbr);
+        //     }
+        //     if (this.filterItemNameInput) {
+        //         conditions.push(this.filterItemName);
+        //     }
+        //     if (this.filterItemCodeInput) {
+        //         conditions.push(this.filterItemCode);
+        //     }
+        //     if (this.filterDescriptionInput) {
+        //         conditions.push(this.filterDescription);
+        //     }
+        //     if (conditions.length > 0) {
+        //         return this.tableData.filter((data) => {
+        //             return conditions.every((condition) => {
+        //                 return condition(data);
+        //             });
+        //         });
+        //     }
+        //     return this.tableData;
+        // },
+    },
+    methods: {
+        // filterIlcNbr(item) {
+        //     return item.lc_number
+        //         ?.toLowerCase()
+        //         .includes(this.filterIlcNbrInput.toLowerCase());
+        // },
+        create() {
+            axios
+                .get("/commercial/bank/payment_planning/create")
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.createData = response.data.value;
+                    } else {
+                        this.createData = [];
+                    }
+                    this.createModal = true;
+                });
+        },
+    },
+};
+</script>
+<style></style>

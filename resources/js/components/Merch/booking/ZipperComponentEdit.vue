@@ -320,19 +320,19 @@ export default {
                 let color_booking_qty = 0;
                 let color_booking_max_qty = 0;
                 Object.values(result).forEach((size_length) => {
-                    if(parseInt(size_length.qty) <= 50)
+                    if(parseInt(size_length.qty) <= 30)
                     {
                         size_length.qty += 3;
-                    }else if(parseInt(size_length.qty) > 50 && parseInt(size_length.qty) <= 100)
+                    }else if(parseInt(size_length.qty) > 30 && parseInt(size_length.qty) <= 100)
                     {
                         size_length.qty += 5;
                     }else{
                          size_length.qty += 0;
                     }
-                    if(parseInt(size_length.max_qty) <= 50)
+                    if(parseInt(size_length.max_qty) <= 30)
                     {
                         size_length.max_qty += 3;
-                    }else if(parseInt(size_length.max_qty) > 50 && parseInt(size_length.max_qty) <= 100)
+                    }else if(parseInt(size_length.max_qty) > 30 && parseInt(size_length.max_qty) <= 100)
                     {
                         size_length.max_qty += 5;
                     }else{
@@ -521,10 +521,10 @@ export default {
                 let color_booking_qty = 0;
 
                 Object.values(result).forEach((size_length) => {
-                    if(size_length.qty <= 50)
+                    if(size_length.qty <= 30)
                     {
                         size_length.qty += 3;
-                    }else if(size_length.qty > 50 && size_length.qty <= 100)
+                    }else if(size_length.qty > 30 && size_length.qty <= 100)
                     {
                         size_length.qty += 5;
                     }else{
@@ -624,19 +624,19 @@ export default {
                 let color_booking_qty = 0;
                 let color_booking_max_qty = 0;
                 Object.values(result).forEach((size_length) => {
-                    if(size_length.qty <= 50)
+                    if(size_length.qty <= 30)
                     {
                         size_length.qty += 3;
-                    }else if(size_length.qty > 50 && size_length.qty <= 100)
+                    }else if(size_length.qty > 30 && size_length.qty <= 100)
                     {
                         size_length.qty += 5;
                     }else{
                         size_length.qty += 0;
                     }
-                    if(size_length.max_qty <= 50)
+                    if(size_length.max_qty <= 30)
                     {
                         size_length.max_qty += 3;
-                    }else if(size_length.max_qty > 50 && size_length.max_qty <= 100)
+                    }else if(size_length.max_qty > 30 && size_length.max_qty <= 100)
                     {
                         size_length.max_qty += 5;
                     }else{

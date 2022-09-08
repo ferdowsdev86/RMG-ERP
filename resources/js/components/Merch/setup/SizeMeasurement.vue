@@ -178,41 +178,57 @@
                                         </div>
 									</div>
                                        <div class="row" v-if="modalType === 'Update'" >
-									  <div class="col-12 " >
-                                        <div class="form-group has-float-label has-required"
-                                            style="margin-bottom: 0px">
-                                                <v-select v-model="fieldsEdit.supplier_id"  :options="supplierList" label="sup_name" :reduce="supplier=>supplier.sup_id" id="supplier">
-                                                    </v-select>
-                                                        <label for="supplier">Supplier</label>
-                                                </div>
-                                                  </div>
 
-                                                  <div class="col-12">
-                                                        <div class="form-group has-float-label has-required"
-                                                            style="margin-bottom: 0px">
-                                                            <input type="text" class="form-control"
-                                                                id="size" v-model="fieldsEdit.size"
-                                                                placeholder="size" autocomplete="off" />
-                                                            <label for="size">Size</label>
-                                                        </div>
-                                                  </div>
-                                                    <div class="col-12">
-                                                        <div class="form-group has-float-label has-required"
-                                                            style="margin-bottom: 0px">
-                                                            <input type="text" class="form-control"
-                                                                id="measurement" v-model="fieldsEdit.measurement"
-                                                                placeholder="Measurement" autocomplete="off" />
-                                                            <label for="measurement">Measurement</label>
-                                                        </div>
-                                                  </div>
-															 </div>
-															 </div> 
-                                                           </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="modal-footer">
-                                                   <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
-                                                    </div>
+                                        <div class="col-12 "  v-if="fieldsEdit.style_id" >
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                                <v-select v-model="fieldsEdit.style_id"  :options="attributes.style" label="stl_no" :reduce="style=>style.stl_id" id="style">
+                                                </v-select>
+                                                <label for="style">Style</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 " v-if="fieldsEdit.supplier_id" >
+                                            <div  class="form-group has-float-label" style="margin-bottom: 0px">
+                                                <v-select v-model="fieldsEdit.supplier_id"  :options="supplierList" label="sup_name" :reduce="supplier=>supplier.sup_id" id="supplier">
+                                                </v-select>
+                                                <label for="supplier">Supplier</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="size" v-model="fieldsEdit.size"
+                                                    placeholder="size" autocomplete="off" />
+                                                <label for="size">Size</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="measurement" v-model="fieldsEdit.measurement"
+                                                    placeholder="Measurement" autocomplete="off" />
+                                                <label for="measurement">Measurement</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group has-float-label"
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="additional_measurement" v-model="fieldsEdit.additional_measurement"
+                                                    placeholder="additional_measurement" autocomplete="off" />
+                                                <label for="additional_measurement">Additional Measurement</label>
+                                            </div>
+                                        </div>
+									</div>
+                                    </div> 
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                        <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                        </div>
                                        </form>
                                    </div>
                              </div>
@@ -238,14 +254,18 @@ export default {
             modalTitle:'',
             key:'',
             fields: {
+               style_id:[],
                supplier_id:[],
-                size:"",
-                measurement:""
+               size:"",
+               measurement:"",
+               additional_measurement:""
             },
              fieldsEdit:{
-               supplier_id:"",
+               style_id:[],
+               supplier_id:[],
                size:"",
-               measurement:""
+               measurement:"",
+               additional_measurement:""
             },
             search: "",
             headers: [
@@ -320,7 +340,6 @@ export default {
     created() {
         this.tableData = this.attributes.sizeMeasurement;
         this.supplierList= this.attributes.supplier;
-        this.supplierList= this.attributes.supplier;
     },
     computed: {
         filteredData() {
@@ -365,7 +384,6 @@ export default {
         excelDataUpload(){
             this.dialogExcel = true;
         },
-
         onExcelFile(e) {
             this.file_upload = e.target.files[0];
             console.log(this.file_upload);
@@ -415,8 +433,8 @@ export default {
             }
         },
         editSizeMeasurement(data, k){
-            this.fieldsEdit.style_id = parseInt(data.style_id);
-            this.fieldsEdit.supplier_id = parseInt(data.supplier_id);
+            this.fieldsEdit.style_id = data.style_id!=null ? parseInt(data.style_id):null;
+            this.fieldsEdit.supplier_id = data.supplier_id!=null ? parseInt(data.supplier_id):null;
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.size = data.size;
             this.fieldsEdit.measurement= data.measurement;
@@ -425,6 +443,8 @@ export default {
             this.dialog= true;
             this.modalType = 'Update';
             this.modalTitle = `Edit`;
+
+            console.log(this.fieldsEdit);
                             },
   
         update(){
@@ -438,15 +458,18 @@ export default {
                             this.filteredData[k].id = response.data.value.id;
                             this.filteredData[k].size = response.data.value.size;
                             this.filteredData[k].measurement = response.data.value.measurement;
+                            this.filteredData[k].additional_measurement = response.data.value.additional_measurement;
                             this.filteredData[k].supplier = response.data.value.supplier;
+                            this.filteredData[k].style = response.data.value.style;
                             this.filteredData[k].supplier_id = response.data.value.supplier_id;
                             this.filteredData[k].style_id = response.data.value.style_id;
                            
                             this.fieldsEdit= {
-                                style_id:"",
-                                supplier_id:"",
+                                style_id:[],
+                                supplier_id:[],
                                 size:"",
-                                measurement:""
+                                measurement:"",
+                                additional_measurement: ''
                                     };
                         }
                                 this.dialog= false;
@@ -468,7 +491,7 @@ export default {
 
             axios.post("/merch/setup/excel_data_upload",formData, config)
                    .then((response) => {
-                    console.log(response.data.id);
+                    console.log(response.data.value);
                     
                         if(response.data.status === true)
                         {
@@ -476,6 +499,13 @@ export default {
                            {
                               this.filteredData.unshift(response.data.value[i]);
                            }
+                           this.fields= {
+                                style_id:[],
+                                supplier_id:[],
+                                size:"",
+                                measurement:"",
+                                additional_measurement:""
+                            };
                             this.dialogExcel= false; 
                         }
                    

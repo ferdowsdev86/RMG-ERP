@@ -1691,9 +1691,16 @@ export default {
             }
         },
         branchList(){
-            this.bankBranchList = this.bankList.filter((bank) => {
+
+            let bankList = this.bankList.filter((bank) => {
                 return parseInt(bank.id) == parseInt(this.fields.buyer_bank_account.bank_id)
-            })[0].branches;
+            });
+            if(bankList.length)
+            {
+                this.bankBranchList = bankList[0].branches;
+            }else{
+                this.bankBranchList = [];
+            }
         },
 
         save()

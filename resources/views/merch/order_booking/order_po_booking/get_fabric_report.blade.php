@@ -54,11 +54,10 @@
                                 {{-- <td>{{ $details->price??0 }}</td> --}}
                                 <td>{{ $booking->assort_size??'' }}</td>
                                 <td>
-                                    @if ($buyer_id == 68)
-                                        {{$details->pc_nine}} <br>
-                                    @endif
+                                    
                                     @if ($color[$details->crl_id]->clr_addt_name != '')
-                                    {{$color[$details->crl_id]->clr_addt_name??''}}
+                                    {{$color[$details->crl_id]->clr_addt_name??''}} <br>
+                                    {{ $color[$details->crl_id]->clr_name??'' }}
                                     @else
                                     {{ $color[$details->crl_id]->clr_name??'' }}
                                     @endif 

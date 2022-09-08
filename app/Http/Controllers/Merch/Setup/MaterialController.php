@@ -707,9 +707,7 @@ class MaterialController extends Controller
        }
        //Log Entry
        $this->logFileWrite("Material Color Updated", $request->color_id);
-            if(Cache::has('material_color_by_id')){
-                Cache::forget('material_color_by_id');
-            }
+        Cache::forget('material_color_by_id');
         return back()
         ->with('success', "Material Color Successfully Updated!!");
      }
@@ -790,7 +788,7 @@ class MaterialController extends Controller
         
         $data['type'] = 'success';
         $data['msg'] = 'Color Successfully updated';
-         
+        Cache::forget('material_color_by_id'); 
         return $data;
       } catch (\Exception $e) {
         $data['msg'] = $e->getMessage();

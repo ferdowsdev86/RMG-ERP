@@ -21,7 +21,8 @@ class SizeMeasurementController extends Controller
      */
     public function index()
     {
-        $data['sizeMeasurement'] = MrSizeMeasurement::with(['supplier', 'style'])->orderBy('id', 'desc')->get();
+        $data['sizeMeasurement'] = MrSizeMeasurement::with(['supplier','style'])->orderBy('id', 'desc')->get();
+
         $data['supplier'] = Supplier::get();
         $data['style'] = Style::select('stl_id','stl_no')->get();
         return view('merch.setup.size_measurement',compact('data'));
@@ -169,10 +170,8 @@ class SizeMeasurementController extends Controller
         $data['status'] = false;
 
       $validator = Validator::make($request->all(), [
-        "supplier_id" => 'required',
         "size" => 'required',
         "measurement" => 'required'
-         
       ]);
 
       if ($validator->fails()) {
@@ -182,11 +181,21 @@ class SizeMeasurementController extends Controller
           return $data;
       }
       else{
-          if(DB::table('mr_size_measurements')->where([['supplier_id',$request->supplier_id],['size',$request->size],['id','<>',$id]])->exists())
+          if($request->supplier_id && DB::table('mr_size_measurements')->where([['supplier_id',$request->supplier_id],['size',$request->size],['id','<>',$id]])->exists())
           {
               $data["message"] = "This record already used!";
               return $data;
           }
+          if($request->style_id && DB::table('mr_size_measurements')->where([['style_id',$request->style_id],['size',$request->size],['id','<>',$id]])->exists())
+          {
+              $data["message"] = "This record already used!";
+              return $data;
+          }
+
+          if($request->supplier_id==null && $request->style_id==null){
+            $data["message"] = "Style or Supplier entry required!";
+            return $data;
+        }
       }
         DB::beginTransaction();
         try {
@@ -196,7 +205,7 @@ class SizeMeasurementController extends Controller
             ])->all());
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
-            $data["value"] = MrSizeMeasurement::with('supplier')->findOrFail($sizeMeasurement->id);
+            $data["value"] = MrSizeMeasurement::with(['supplier','style'])->findOrFail($sizeMeasurement->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -231,6 +240,7 @@ class SizeMeasurementController extends Controller
     {
 
         $data['status'] = false;
+        DB::beginTransaction();
         try {
             $getId = array();
             $getSupplier = array();
@@ -251,22 +261,37 @@ class SizeMeasurementController extends Controller
             $SM = Excel::toArray(new sizeMeasurementFileImport, request()->file('excelDataFile'));
 
             foreach ($SM[0] as $getData) {
-                if(DB::table('mr_size_measurements')->where('supplier_id',Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('sup_id'))->where('size',$getData[1])->exists())
+
+                if($getData[0]==null && $getData[1]==null)
                 {
-                    $data["message"] = "This record already used!";
-                    continue;
+                 continue;
+                }
+                elseif($getData[0] && $getData[1])
+                {
+                 continue;
+                }
+                elseif (DB::table('mr_size_measurements')->where('supplier_id',Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[1])?$getData[1]:null)))->value('sup_id'))->where('size',$getData[2])->exists()) 
+                {
+                continue;
+                }
+                elseif (DB::table('mr_size_measurements')->where('style_id',Style::where(DB::raw('lower(stl_no)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('stl_id'))->where('size',$getData[2])->exists()) 
+                {
+                continue;
                 }
                 else{
                     $sizeMeasurement= new MrSizeMeasurement();
-                    $sizeMeasurement->supplier_id = Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('sup_id');
-                    $sizeMeasurement->size = $getData[1];
-                    $sizeMeasurement->measurement = $getData[2];
+                    $sizeMeasurement->style_id = Style::where(DB::raw('lower(stl_no)'), strtolower((!empty($getData[0])?$getData[0]:null)))->value('stl_id');
+                    $sizeMeasurement->supplier_id = Supplier::where(DB::raw('lower(sup_name)'), strtolower((!empty($getData[1])?$getData[1]:null)))->value('sup_id');
+                    $sizeMeasurement->size = $getData[2];
+                    $sizeMeasurement->measurement = $getData[3];
+                    $sizeMeasurement->additional_measurement = $getData[4];
                     $sizeMeasurement->created_by = auth()->user()->id;
                     $sizeMeasurement->created_at = date('Y-m-d H:i:s');
                     $sizeMeasurement->save();
                     $getId[] = $sizeMeasurement->id;
 
                 }
+
                 } 
 			}
 			else
@@ -276,13 +301,15 @@ class SizeMeasurementController extends Controller
 			}
           
             $data["id"]= $getId;
-            $data["value"] = MrSizeMeasurement::with('supplier')
+            $data["value"] = MrSizeMeasurement::with(['supplier','style'])
             ->whereIn('id',$getId)
             ->get();
+           
             $data['status'] = true;
             $data["message"] = "Excel upload successfully.";
-        	
+            DB::commit();
         } catch (\Exception $e) {
+            DB::rollback();
         	$data["message"] = $e->getMessage();
             return response($data);
         }

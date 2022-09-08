@@ -59,7 +59,10 @@ Route::group(['prefix' => 'commercial'], function(){
 
 		Route::resource('import-bill-entry', 'ImportBillEntry\ImportBillEntryController');
 		Route::get('import-bill-entry-file','ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
-	});
+		Route::post('bill_payment_store','BankAcceptanceEntry\BankAcceptanceEntryController@bill_payment_store');
+        Route::get('get_bill_payment/{bnk_acpt_id}','BankAcceptanceEntry\BankAcceptanceEntryController@get_bill_payment');
+
+    });
 
 	/*----------- Local Chalan Data Entry Routes -------------------*/
 	Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function(){
@@ -77,7 +80,12 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	});
 
-
+    Route::get('commercial/bank/payment_planning_old', 'Commercial\Bank\PaymentPlanningController@paymentPlanningView');
+	Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function(){
+        Route::group(['prefix' => 'payment_planning', 'namespace' => 'PaymentPlanning'], function(){
+			Route::resource('/', 'PaymentPlanningController');
+        });
+    });
 	/*-------shipment status--------*/
 
 

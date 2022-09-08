@@ -9,6 +9,9 @@ use App\Models\Commercial\ImportMaster;
 use App\Models\Commercial\CmBankAcceptanceImp;
 use App\Http\Requests\Commercial\BankAcceptanceEntryRequest;
 use App\Http\Requests\Commercial\BankAcceptanceUpdateRequest;
+use App\Models\Currency;
+use App\User;
+use Illuminate\Support\Facades\Auth;
 
 class BankAcceptanceEntryController extends Controller
 {
@@ -24,6 +27,7 @@ class BankAcceptanceEntryController extends Controller
             ->join('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
             ->whereNull('acc.deleted_at')
             ->get();
+            $data['currencyList']= Currency::get();
 
             return view('commercial/import/bank-acceptance-entry/index', compact('data'));
         } catch (\Exception $e) {
@@ -65,7 +69,7 @@ class BankAcceptanceEntryController extends Controller
                 ->whereNull('acc.deleted_at')
                 ->whereIn('acc.id',$bank_acceptance_entry)
                 ->get();
-   
+
                 $data['status'] = true;
                 $data['message'] = 'Data Has Been Saved';
             }else{
@@ -139,7 +143,7 @@ class BankAcceptanceEntryController extends Controller
             {
                 $data = $btb_masters->map(function($q){
                     $import_masters = DB::table('mbmcomm.import_master AS a')
-                    ->select('a.id','a.imp_code','a.transp_doc_date',DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value'),'g.file_no', 
+                    ->select('a.id','a.imp_code','a.transp_doc_date',DB::raw('(IFNULL(a.fab_value,0) + IFNULL(a.acc_value,0)) AS value'),'g.file_no',
                      's.sup_name')
                     ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
                     ->join('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
@@ -153,7 +157,7 @@ class BankAcceptanceEntryController extends Controller
                     // ->whereNull('acc.id')
                     // ->whereNull('acc.deleted_at')
                     ->get();
-                    
+
                     if(!$import_masters->isEmpty())
                     {
                         $import_masters = collect($import_masters)->map(function($m){
@@ -174,7 +178,55 @@ class BankAcceptanceEntryController extends Controller
                 })->filter()->values();
             }
         }
-// dd($data);
+        // dd($data);
         return response()->json($data);
     }
+    public function get_bill_payment($bnk_acpt_id)
+    {
+        try{
+            $data['value'] = DB::table('mbmcomm.cm_dad')->where('bank_acceptance_id', $bnk_acpt_id)->first();
+            $data['dad_status'] = DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id',
+            $bnk_acpt_id)->first()->dad_status??null;
+            $data['authorize_user_for_edit'] = true;
+            if($data['value']){
+                $users_permission = User::permission('Bank Acceptance Bill Payment')->get();
+                $data['authorize_user_for_edit'] = $users_permission->contains('id', Auth::user()->id);
+            }
+            $data['type'] ='success';
+            $data['message'] = 'Sucessfully payment bill stored';
+            return $data;
+        }catch(\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return$data;
+        }
+    }
+    public function bill_payment_store(Request $request)
+    {
+        DB::beginTransaction();
+        try{
+
+            $amount = $request->amount <= 0 ? $request->amount : -$request->amount ;
+            DB::table('mbmcomm.cm_dad')
+            ->updateOrInsert( ['bank_acceptance_id' => $request->selected_imp_bank_acpt_id],
+            [
+                'payment_date' => $request->date,
+                'days_of_int' => $request->int_days,
+                'amount' => $amount,
+                'currency_id' => $request->currency_id,
+                'int_rate' => $request->int_rate,
+                'ex_rate' =>$request->ex_rate
+            ]);
+            DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->selected_imp_bank_acpt_id)->update(['dad_status'=>$request->dad]);
+            DB::commit(); $data['type'] = 'success';
+            $data['message'] = 'Sucessfully payment bill stored';
+            return $data;
+        }catch(\Exception $e) {
+            DB::rollback();
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return$data;
+        }
+    }
+
 }

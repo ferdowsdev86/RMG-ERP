@@ -186,9 +186,8 @@
                 </div>
             </div>
             <div class='col-xs-12 col-sm-2 pr0'>
-                
                 <div class="submit-invoice invoice-save-btn pull-right">
-                    <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Save</button> 
+                    <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Update</button> 
                 </div>
             </div>
         </div>
@@ -213,7 +212,9 @@ export default {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.singleBom.shipment_date = this.fields.shipment_date;
         this.singleBom.description = this.fields.description;
+        this.singleBom.remarks = this.fields.remarks;
         this.totalGarmentsQty();
+        this.onLoadTotalCalculation();
 
     },
     mounted(){
@@ -266,6 +267,7 @@ export default {
         removeShade(d,index)
         {
             d.shades.splice(index, 1);
+            this.onLoadTotalCalculation();
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         },
         showTexModal(s,color_name,sIndx,tIndx)
@@ -553,6 +555,50 @@ export default {
             }
             
 
+        },
+
+        onLoadTotalCalculation()
+        {
+            let total_booking_price = 0;
+            let total_booking_qty = 0;
+            let total_booking_value = 0;
+            Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                Object.values(po.shades).forEach((shade) => {
+                    Object.values(shade.tex).forEach((tex) => {
+                        if(parseFloat(tex.unit_consumption) > 0){
+                            if(parseFloat(tex.booking_price) > 0)
+                            {
+                                total_booking_price += parseFloat(tex.booking_price);
+                            }else{
+                                total_booking_price += 0;
+                            }
+                        }
+                        if(parseFloat(tex.req_qty) > 0)
+                        {
+                            total_booking_qty += parseFloat(tex.req_qty);
+                        }else{
+                            total_booking_qty += 0;
+                        }
+                    });
+                    if(parseFloat(shade.total_value) > 0)
+                    {
+                        total_booking_value += parseFloat(shade.total_value);
+                    }else{
+                        total_booking_value += 0;
+                    }
+                });
+            });
+            this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_booking_price).toFixed(4);
+            this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
+            // this.singleBom.orderDetails[0].orderBom.total_booking_value = parseFloat(total_booking_value);
+            this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_price) * parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty)).toFixed(4);
+            if(parseFloat(total_booking_price) > parseFloat(total_order_price))
+            {
+                this.priceFlag = true;
+                $.notify("Order total booking price must be less than or equal to order total price!", 'error');
+            }else{
+                this.priceFlag = false;
+            }
         }
 
     }

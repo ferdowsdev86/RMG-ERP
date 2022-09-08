@@ -213,6 +213,7 @@ export default {
         setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
         this.singleBom.shipment_date = this.fields.shipment_date;
         this.singleBom.description = this.fields.description;
+        this.singleBom.remarks = this.fields.remarks;
         this.totalGarmentsQty();
 
     },

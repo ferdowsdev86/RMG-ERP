@@ -190,7 +190,7 @@
             <div class='col-xs-12 col-sm-2 pr0'>
                 
                 <div class="submit-invoice invoice-save-btn pull-right">
-                    <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Save</button> 
+                    <button type="button" class="btn btn-outline-success" @click="submitForm()"> <i class="fa fa-save"></i> Update</button> 
                 </div>
             </div>
         </div>
@@ -215,6 +215,7 @@ export default {
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             this.singleBom.shipment_date = this.fields.shipment_date;
             this.singleBom.description = this.fields.description;
+            this.singleBom.remarks = this.fields.remarks;
             this.zipperOnLoadComponentCalcultation();
     },
     methods: {

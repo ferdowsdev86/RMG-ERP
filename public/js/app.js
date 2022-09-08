@@ -75847,6 +75847,12 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 //
 //
 //
+//
+//
+//
+//
+//
+//
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -340528,6 +340534,8 @@ var render = function () {
                                               "div",
                                               { staticClass: "col-sm-12" },
                                               [
+                                                _vm._m(3),
+                                                _vm._v(" "),
                                                 _c(
                                                   "div",
                                                   {
@@ -341367,7 +341375,7 @@ var render = function () {
                                                       "col-md-12 p-0",
                                                   },
                                                   [
-                                                    _vm._m(3),
+                                                    _vm._m(4),
                                                     _vm._v(" "),
                                                     _c(
                                                       "div",
@@ -341677,7 +341685,7 @@ var render = function () {
                                                       "div",
                                                       { staticClass: "row" },
                                                       [
-                                                        _vm._m(4),
+                                                        _vm._m(5),
                                                         _vm._v(" "),
                                                         _c(
                                                           "div",
@@ -343075,7 +343083,7 @@ var render = function () {
                                                           " text-left",
                                                       },
                                                       [
-                                                        _vm._m(5),
+                                                        _vm._m(6),
                                                         _vm._v(" "),
                                                         _c(
                                                           "div",
@@ -343791,6 +343799,24 @@ var staticRenderFns = [
             "\n                                                                        Payment Terms:\n                                                                    "
           ),
         ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col-md-12 pb-4 font-weight-bold" }, [
+      _c("p", [
+        _vm._v(
+          "\n                                                            Keywords: {LC_CONTRACT_NO}, {CURRENCY_NAME}, {CURRENCY_CODE}, {CONTRACT_VALUE}, {CONTRACT_DATE}, {SHIPMENT_DATE}, {EXPIRY_DATE}, {UNIT_NAME}\n                                                        "
+        ),
+      ]),
+      _vm._v(" "),
+      _c("small", { staticClass: "text-danger" }, [
+        _vm._v(
+          "Use the above keywords by copying with curly braces according to necessary fields "
+        ),
       ]),
     ])
   },

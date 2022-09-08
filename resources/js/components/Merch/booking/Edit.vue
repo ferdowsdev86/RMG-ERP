@@ -2,7 +2,7 @@
     <div>
 
         <div v-if="bookingGreigeFlag">
-            <bookingGreigeEdit :getdata="getdata" :summary="summary" :fields="fields"></bookingGreigeEdit>
+            <bookingGreigeEdit :getdata="getdata" :summary="summary" :fields="fields" :booking_master="attributes.booking_master"></bookingGreigeEdit>
         </div>
         <div v-else>
             <!-- Booking details -->
@@ -123,68 +123,6 @@
         },
         methods:{
 
-            selectedOk(){
-                if(this.selectedItems.length > 0){
-                    $('.app-loader').show();
-                    let baseUrl = this.url+'/merch/selected-order-item-booking';
-                    if(this.fields.booking_category === 'Greige'){
-                        baseUrl = this.url+'/merch/selected-order-group-item-booking';
-                    }
-                    axios.post(baseUrl, {
-                        booking_supplier_id:this.fields.booking_supplier_id,
-                        po_status:this.fields.po_status,
-                        booking_category:this.fields.booking_category,
-                        items:this.selectedItems})
-                    .then(response => {
-                        $('.app-loader').hide();
-                        if(this.fields.booking_category == 'Greige'){
-                            this.bookingGreigeFlag = true;
-                        }else{
-                            this.bookingGreigeFlag = false;
-                        }
-
-                        // console.log(response.data)
-                        if(response.data.type === 'success'){
-                            this.dataLoading = false;
-                            this.getdata = response.data.value;
-                            this.singleBom = {};
-                            this.editIndex = '';
-                            this.fields.description = '';
-                            if(this.fields.booking_category == 'Greige'){
-                                this.summary = response.data.summary;
-                            }else{
-                                this.summary = response.data.summary.item;
-                                this.fields.shipment_date = this.attributes.date;
-                                if(response.data.summary.item.item_name === 'Thread'){
-                                    this.editIndex = response.data.summary.item_key;
-                                    this.fields.description = response.data.summary.item_description;
-                                    this.shades = response.data.shades;
-                                    this.singleBom = response.data.summary.item;
-                                }else if(response.data.summary.item.item_name === 'Zipper'){
-                                    this.editIndex = response.data.summary.item_key;
-                                    this.fields.description = response.data.summary.item_description;
-                                    this.tapes = response.data.tapes;
-                                    this.singleBom = response.data.summary.item;
-                                    this.zipperOnLoadComponentCalcultation();
-                                }else{
-                                    this.dataLoading = true;
-                                }
-                                
-                            }
-                            $('.close').click();
-                        }else{
-                            $.notify(response.data.message, response.data.type);
-                        }
-                    })
-                    .catch(error => {
-                        $('.app-loader').hide();
-                        $.notify("Something wrong, please try again!", 'error');
-                        console.log(error)
-                    })
-                }else{
-                    $.notify('No item choose!', 'error');
-                }
-            },
             checkAllGroup(val){
                 if($("#book-"+val).is(':checked')){
                     $('.pay-'+id).each(function() {
@@ -263,7 +201,8 @@
                 this.fields.shipment_date = data.shipment_date;
                 this.fields.remarks = data.remarks;
                 this.fields.description = data.description;
-                axios.post('/merch/order-booking', this.fields)
+                this.fields.booking_master =  this.attributes.booking_master;
+                axios.post('/merch/order-booking-global-update', this.fields)
                 .then(response => {
                     $('.app-loader').hide();
                     console.log(response.data)
@@ -308,6 +247,7 @@
             {
                 let total_booking_consumption = 0;
                 let total_booking_price = 0;
+                let total_unit_price = 0;
                 let total_order_price = this.singleBom.orderDetails[0].orderBom.total_price;
                 let total_item = 0;
                 let total_consumption_item = 0;
@@ -325,6 +265,7 @@
                                 if(parseFloat(size.booking_price) > 0)
                                 {
                                     total_booking_price += parseFloat(size.unit_consumption) * parseFloat(size.booking_price);
+                                    total_unit_price += parseFloat(size.booking_price);
                                     total_item++;
                                 }else{
                                     total_booking_price += 0;
@@ -338,11 +279,11 @@
                     po.poSize.reduce(function(res, value) {
                         if(value.size_length){
                             if (!res[value.size_length]) {
-                                res[value.size_length] = { size_length: value.size_length, qty: value.booking_qty, max_qty: value.booking_max_qty };
+                                res[value.size_length] = { size_length: value.size_length, qty: parseInt(value.booking_qty), max_qty: parseInt(value.booking_max_qty) };
                                 result.push(res[value.size_length]);
                             }else{
-                                res[value.size_length].qty += value.booking_qty;
-                                res[value.size_length].max_qty += value.booking_max_qty;
+                                res[value.size_length].qty += parseInt(value.booking_qty);
+                                res[value.size_length].max_qty += parseInt(value.booking_max_qty);
                             }
                         }
                         return res;
@@ -369,25 +310,27 @@
                         }else{
                             size_length.max_qty += 0;
                         }
-                        color_booking_qty +=  size_length.qty;
-                        color_booking_max_qty +=  size_length.max_qty;
+                        color_booking_qty += parseInt(size_length.qty);
+                        color_booking_max_qty +=  parseInt(size_length.max_qty);
                     });
-                    po.booking_qty = color_booking_qty;
-                    po.booking_max_qty = color_booking_max_qty;
+                    po.booking_qty = parseInt(color_booking_qty);
+                    po.booking_max_qty = parseInt(color_booking_max_qty);
 
-                    total_booking_qty += color_booking_qty;
-                    total_booking_max_qty += color_booking_max_qty;
+                    total_booking_qty += parseInt(color_booking_qty);
+                    total_booking_max_qty += parseInt(color_booking_max_qty);
                 });
 
                 const total_bk_price = total_item > 0 ? total_booking_price/total_item : 0;
+                const total_u_price = total_item > 0 ? total_unit_price/total_item : 0;
                 const total_bk_consumption = total_consumption_item > 0 ? total_booking_consumption/total_consumption_item : 0;
                 
                 this.singleBom.orderDetails[0].orderBom.total_booking_price = parseFloat(total_bk_price).toFixed(4);
+                this.singleBom.orderDetails[0].orderBom.booking_unit_price = parseFloat(total_u_price).toFixed(4);
                 this.singleBom.orderDetails[0].orderBom.total_price_variation = (parseFloat(total_order_price) - parseFloat(total_bk_price)).toFixed(4);
                 this.singleBom.orderDetails[0].orderBom.total_booking_require_qty = parseInt(Math.round(total_booking_max_qty));
                 this.singleBom.orderDetails[0].orderBom.total_booking_qty = parseInt(Math.round(total_booking_qty));
-                this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_bk_price)).toFixed(4);
-                this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_bk_price)).toFixed(4);
+                this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
+                this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
                 this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
             },

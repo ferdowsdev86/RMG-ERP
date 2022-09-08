@@ -91,7 +91,7 @@
                             <div class='row'>
                                 <div class='col-xs-12 col-sm-4 pr0'>
                                     <div class="form-group has-float-label mb-0">
-                                        <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
+                                        <textarea v-model="booking_master.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                         <label for="remarks">Remarks</label>
                                     </div>
                                 </div> 
@@ -103,14 +103,14 @@
                                 </div> 
                                 <div class='col-xs-12 col-sm-2'>
                                     <div class="form-group has-float-label has-required mb-0">
-                                        <input type="date" class="form-control" id="piDate" placeholder=" Ex-Mil Date" v-model="fields.shipment_date" required>
+                                        <input type="date" class="form-control" id="piDate" placeholder=" Ex-Mil Date" v-model="booking_master.delivery_date" required>
                                         <label for="piDate"> Ex-Mil Date</label>
                                     </div>
                                 </div>
                                 <div class='col-xs-12 col-sm-2 pr0'>
                                     
                                     <div class="submit-invoice invoice-save-btn pull-right">
-                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Save</button> 
+                                        <button type="button" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Update</button> 
                                     </div>
                                 </div>
                             </div>
@@ -130,7 +130,7 @@
                 url: window.location.origin,
             }
         },
-        props:['getdata', 'summary', 'fields'],
+        props:['getdata', 'summary', 'fields','booking_master'],
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             this.fields.description = this.summary.item_description;
@@ -164,13 +164,16 @@
                 this.changeSummary(item);
             },
             changeSummary(item){
-                item.booking_value = parseFloat(item.total_booking_price * item.booking_qty).toFixed(4)
+                item.booking_value = parseFloat(item.booking_unit_price * item.booking_qty).toFixed(4)
             },
             formSubmit(){
                 $('.app-loader').show();
                 this.fields.data = this.getdata;
                 this.fields.summary = this.summary;
-                axios.post(this.url+'/merch/order-greige-booking', this.fields)
+                this.fields.remarks = this.booking_master.remark;
+                this.fields.shipment_date = this.booking_master.delivery_date;
+                this.fields.booking_master = this.booking_master;
+                axios.post(this.url+'/merch/order-greige-booking-update', this.fields)
                 .then(response => {
                     $('.app-loader').hide();
                     console.log(response.data)

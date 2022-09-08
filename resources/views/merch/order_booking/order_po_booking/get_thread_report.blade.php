@@ -4,7 +4,7 @@
             @foreach ($bookingDetails as $key => $booking )
                 @if($key == 0)
                         <tr class="text-left">
-                            <td><b>Order No:</b></td>
+                            <td><b>Order Ref No:</b></td>
                             <td>{{ $booking->order_code??'' }}</td>
                             <td><b>Style:</b></td>
                             <td>{{ $booking->stl_no??'' }}</td>
@@ -24,6 +24,7 @@
             <tr class="text-center">
                 <th width="5">SL</th>
                 <th width="10">Item</th>
+                <th width="10">Article</th>
                 <th width="10">Description</th>
                 <th width="10">Construction</th>
                 <th width="10">UOM</th>
@@ -46,6 +47,7 @@
                             <tr class="text-center">
                                 <td>{{ $i++ }}</td>
                                 <td>{{ $booking->item_name??''}}</td>
+                                <td>{{ $article[$booking->art_id]->art_name??''}}</td>
                                 <td>{{ $details->description??'' }}</td>
                                 <td>{{ $booking->construction??'' }}</td>
                                 <td>{{ $booking->uom??'' }}</td>
@@ -83,7 +85,7 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="10" class="text-right">Total</td>
+                <td colspan="11" class="text-right">Total</td>
                 <td>{{ $totalBooking }}</td>
                 <td></td>
                 <td></td>

@@ -107,7 +107,7 @@
                                                     <td></td>
                                                     <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Requied Quantity"  class="number fwb">
-                                                            {{ Math.round(orderDeta.orderBom.precost_req_qty) }}
+                                                            {{ orderDeta.orderBom.precost_req_qty }}
                                                         </a>
                                                     </td>
                                                     <td></td>
@@ -318,7 +318,7 @@
                                     </div>
                                 </div>  -->
                                 <div class='col-sm-2 pr-0'>
-                                    <div class="form-group has-float-label mb-0">
+                                    <!-- <div class="form-group has-float-label mb-0">
                                         <v-select v-model="booking_supplier_id" :options="suppliers" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="booking-supplier">
                                             <template slot="option.sup_id" slot-scope="option">
                                               <div style="display: flex; align-items: baseline">
@@ -327,7 +327,7 @@
                                             </template>
                                         </v-select>
                                         <label for="booking-supplier">Booking Supplier </label>
-                                    </div>
+                                    </div> -->
                                 </div>
                                 <div class='col-xs-12 col-sm-2'>
                                     <div class="form-group has-float-label has-required mb-0">
@@ -408,7 +408,7 @@
                         val.booking_qty = Math.round(val.booking_max_qty);
                         val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                         val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
-                        val.booking_value = parseFloat(val.total_booking_price*val.booking_qty).toFixed(4);
+                        val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
                         total += parseFloat(parseFloat(val.booking_consumption).toFixed(4));
                         totalPrice += parseFloat(val.total_booking_price);
                         bookingMaxQty += parseFloat(val.booking_max_qty);
@@ -452,7 +452,7 @@
                     if(val.booking_unit_price !== ''){
                         val.total_booking_price = parseFloat(val.booking_unit_price*val.booking_consumption).toFixed(4);
                         val.variation_unit_price = parseFloat(itemSum.orderBom.precost_unit_price - val.booking_unit_price).toFixed(4);
-                        val.booking_value = parseFloat(val.total_booking_price*val.booking_qty).toFixed(4);
+                        val.booking_value = parseFloat(val.booking_unit_price*val.booking_qty).toFixed(4);
                         total += parseFloat(parseFloat(val.booking_unit_price).toFixed(4));
                         totalPrice += parseFloat(val.total_booking_price);
                         bookingValue += parseFloat(val.booking_value);
@@ -489,7 +489,7 @@
                     $.notify("The booking qty can't exceed the booking required qty!", 'error');
                     item.booking_qty = item.booking_max_qty;
                 }
-                item.booking_value = parseFloat(item.total_booking_price*item.booking_qty).toFixed(4);
+                item.booking_value = parseFloat(item.booking_unit_price*item.booking_qty).toFixed(4);
                 let bookingQty = 0;
                 $.each(items, function(index, val){
                     if(val.booking_qty !== ''){
@@ -499,10 +499,10 @@
 
                 itemSum.total_book_req_qty = Math.round(bookingQty);
                 itemSum.orderBom.booking_qty = itemSum.total_book_req_qty;
-                itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_price)).toFixed(4);
+                itemSum.total_book_value = parseFloat(parseFloat(bookingQty * itemSum.total_book_unit_price)).toFixed(4);
             },
             changeSummary(item){
-                item.total_booking_value = parseFloat(item.total_booking_price * item.booking_qty).toFixed(4)
+                item.total_booking_value = parseFloat(item.precost_unit_price * item.booking_qty).toFixed(4)
             },
             changeSinConsumption(item){
                 if(parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)){
@@ -552,7 +552,7 @@
                 if(flag === 0){
                     $('.app-loader').show();
                     this.fields.data = this.getdata;
-                    this.fields.booking_supplier_id = this.booking_supplier_id;
+                    // this.fields.booking_supplier_id = this.booking_supplier_id;
                     axios.post(this.url+'/merch/order-common-booking', this.fields)
                     .then(response => {
                         $('.app-loader').hide();
@@ -574,9 +574,9 @@
         mounted(){
             let self = this;
             // console.log(this.fields.supplier_id)
-            setTimeout(function(){
-                self.booking_supplier_id = self.fields.supplier_id;
-            }, 400);
+            // setTimeout(function(){
+            //     self.booking_supplier_id = self.fields.supplier_id;
+            // }, 400);
         }
     }
 </script>

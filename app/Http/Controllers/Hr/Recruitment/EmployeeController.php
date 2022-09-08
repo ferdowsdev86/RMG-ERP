@@ -1599,7 +1599,7 @@ class EmployeeController extends Controller
                 $user = auth()->user()->associate_id;
                 if($emp->as_designation_id != $request->as_designation_id){            
                     DesignationUpdateLog::insert([
-                        'associate_id' => $request->associate_id,
+                        'associate_id' => $emp->associate_id,
                         'previous_designation' => $emp->as_designation_id,
                         'updated_designation' => $request->as_designation_id,
                         'updated_by' =>$user

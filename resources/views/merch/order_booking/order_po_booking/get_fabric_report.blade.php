@@ -3,10 +3,11 @@
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
                 <th width="5">SL</th>
-                <th width="10">Order No</th>
+                <th width="10">Order Ref No</th>
                 <th width="100">Style</th>
                 <th width="10">Season</th>
                 <th width="10">Item</th>
+                <th width="10">Article</th>
                 <th width="10">Description</th>
                 <th width="10">Construction</th>
                 <th width="10">UOM</th>
@@ -36,6 +37,7 @@
                                 <td>{{ $booking->stl_no??'' }}</td>
                                 <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
                                 <td>{{ $booking->item_name??''}}</td>
+                                <td>{{ $article[$booking->art_id]->art_name??''}}</td>
                                 <td>{{ $details->description??'' }}</td>
                                 <td>{{ $booking->construction??'' }}</td>
                                 <td>{{ $booking->uom??'' }}</td>
@@ -71,6 +73,7 @@
                         <td>{{ $booking->stl_no??'' }}</td>
                         <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
                         <td>{{ $booking->item_name??''}}</td>
+                        <td>{{ $article[$booking->art_id]->art_name??''}}</td>
                         <td>{{ $booking->description??'' }}</td>
                         <td>{{ $booking->construction??'' }}</td>
                         <td>{{ $booking->uom??'' }}</td>
@@ -93,7 +96,7 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="11" class="text-right">Total</td>
+                <td colspan="12" class="text-right">Total</td>
                 @if(count($getDetails) > 0)
                     <td>{{$totalBookingDetails}}</td>
                 @else

@@ -1605,7 +1605,7 @@ class OrderPoBookingController extends Controller
             ->select('a.mr_booking_id', 'b.b_name', 'c.sup_name', 'a.delivery_date as order_delivery_date', 'a.total_booking_qty as booking_qty');
 
         $data = $data->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
-            ->leftJoin('mr_supplier as c', 'a.mr_supplier_sup_id', 'c.sup_id')
+            ->leftJoin('mr_supplier as c', 'a.booking_supplier_id', 'c.sup_id')
             ->orderBy('a.id', 'DESC')
             ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions());
         if (!login_user_team()->isEmpty()) {
@@ -1615,6 +1615,11 @@ class OrderPoBookingController extends Controller
             });
         }
         $data = $data->get();
+        // $booking_info = DB::table('mr_booking')->get();
+        // $orderIds = collect($booking_info)->pluck('order_id');
+        // $styleIds = DB::table('mr_order_entry')->whereIn('order_id',$orderIds)->pluck('mr_style_stl_id');
+        // $style  = DB::table('mr_style')->
+        // dd($styleIds);
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($data) {
@@ -2285,6 +2290,7 @@ class OrderPoBookingController extends Controller
         $brandList = brand_by_id();
         $getSeason = season_by_id();
         $tape_color = tape_color_by_id();
+        $article = article_by_id();
         
         $styleWash = $data['styleWash'];
         $bookingTerms = $data['bookingTerms'];
@@ -2315,23 +2321,23 @@ class OrderPoBookingController extends Controller
             case 'Fabric':
                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','greige_date'))->render();
                 // $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
                 break;
             case 'Zipper':
                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
                 // $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
                 break;
             case 'Thread':
                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
                 // $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
                 break;
             default:
                  //Others 
                  $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
                 //  $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id'))->render();  
-                 $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id'))->render();  
+                 $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article'))->render();  
         }
 
         
@@ -2376,7 +2382,7 @@ class OrderPoBookingController extends Controller
             case ($booking_cat_id==1):
                 $reportType = 'Fabric';
                 break;
-            case ($booking_cat_id== 2 && $booking_item_id == 26):
+            case ($booking_cat_id== 2 && ($booking_item_id == 26 || $booking_item_id == 586)):
                 //zipper 
                 $reportType = 'Zipper';
                 break;
@@ -2438,6 +2444,7 @@ class OrderPoBookingController extends Controller
             'h.size as assort_size',
             'h.clr_id as assort_clr_id',
             'h.bom_term',
+            'i.id as art_id',
             'i.construction',
 
         ]);
@@ -2456,7 +2463,7 @@ class OrderPoBookingController extends Controller
 
         $bookingDetails = $query->get();
 
-// dd($bookingDetails);
+// dd($bookingDetails->first()->booking_qty);
 
         $styleId = $bookingDetails[0]->stl_id;
 

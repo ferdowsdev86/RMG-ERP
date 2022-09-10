@@ -147,7 +147,11 @@
                     <button type="button" onclick="printReport()" class="inline btn btn-warning btn-sm"
                         title="Print">
                         <i class="fa fa-print"></i>
-                    </button>
+                    </button>                                       
+                    <a class="inline btn btn-danger btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'pdf'] ) }}" data-toggle="tooltip" data-placement="top" title="Click To Download PDF" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i></a>
+                    <a class="inline btn btn-success btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'excel'] )  }}" data-toggle="tooltip" data-placement="top" title="Click To Download Excel" target="_blank" href="#"><i class="fa fa-file-excel-o"></i></a>                    
+                   
+                    
                     {{-- <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                    </button> --}}
                 </li>

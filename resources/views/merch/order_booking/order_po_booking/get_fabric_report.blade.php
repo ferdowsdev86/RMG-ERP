@@ -2,24 +2,24 @@
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
-                <th width="5">SL</th>
-                <th width="10">Order Ref No</th>
-                <th width="100">Style</th>
-                <th width="10">Season</th>
-                <th width="10">Item</th>
-                <th width="10">Article</th>
-                <th width="10">Description</th>
+                <th width="3%">SL</th>
+                <th width="5%">Order Ref No</th>
+                <th width="15%">Style</th>
+                <th width="6%">Season</th>
+                <th width="4%">Item</th>
+                <th width="15%">Article</th>
+                <th width="6%">Description</th>
                
-                <th width="10">Construction</th>
+                <th width="6%">Construction</th>
                
-                <th width="10">UOM</th>
-                <th width="10">Consumption</th>
+                <th width="3%">UOM</th>
+                <th width="3%">Consumption</th>
                 {{-- <th width="5">Price</th> --}}
-                <th width="10">Width</th>
-                <th width="80">Color Code</th>
-                <th width="10">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
-                <th width="10">Garment qty</th>
-                <th width="10">Trade Term</th>
+                <th width="4%">Width</th>
+                <th width="4%">Color Code</th>
+                <th width="4%">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
+                <th width="4%">Garment qty</th>
+                <th width="4%">Trade Term</th>
             </tr>
             @php
             $i =1;

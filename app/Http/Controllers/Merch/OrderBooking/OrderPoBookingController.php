@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Merch\OrderBooking;
 
-use DB;
+use DB,Excel;
 use Barryvdh\DomPDF\Facade as PDF;
+use App\Exports\Merch\OrderPOBookingReportExcel;
 use File;
 use stdClass;
 use DataTables;
@@ -2347,9 +2348,8 @@ class OrderPoBookingController extends Controller
         return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName'));
     }
 
-    public function bookingPdfExcelReport($booking_id)
+    public function bookingPdfExcelReport($booking_id,$type)
     {  
-       
         $data = $this->bookingReportData($booking_id);
         
         $booking_info = $data['booking_info'];          
@@ -2480,10 +2480,17 @@ class OrderPoBookingController extends Controller
                 //  $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id'))->render();  
                  $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article'))->render();  
         }
+        if ($type == 'pdf') {
+            $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName'));
+            return $pdf->download('order-po-booking-'.$booking_id.'.pdf');
+        }
 
-
-    $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName'));
-    return $pdf->download('order-po-booking-'.$booking_id.'.pdf');
+        if ($type == 'excel') {
+            $filename = 'order-po-booking-Report.xlsx';
+            return Excel::download(new OrderPOBookingReportExcel($data), $filename);
+        }
+      
+   
       
     }
 

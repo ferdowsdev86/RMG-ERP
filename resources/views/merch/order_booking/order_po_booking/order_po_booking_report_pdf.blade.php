@@ -96,8 +96,6 @@
           {!! $reportDetails !!}
       </div>
 
-
-
       <div>
           @if ($bookingMaster[0]->remarks != '')
           <h5>{{$bookingMaster[0]->remarks}}</h5>

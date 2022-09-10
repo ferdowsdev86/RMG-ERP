@@ -79,7 +79,7 @@
   <div id="content">
       <div style="float: left; width: 15%;">
           <div style="width: 60px;  height: 60px;">
-          <img src="{{ asset($bookingMaster[0]->hr_unit_logo) }}" alt="{{ $bookingMaster[0]->hr_unit_name }}" width="60" height="60" />
+          <!-- <img src="{{ asset($bookingMaster[0]->hr_unit_logo) }}" alt="{{ $bookingMaster[0]->hr_unit_name }}" width="60" height="60" /> -->
           </div>
       </div>
       <div style="margin-left: 1%; margin-top:1%;  width: 80%; height: 6%;">
@@ -95,8 +95,6 @@
       <div style=" margin-bottom:1%;">
           {!! $reportDetails !!}
       </div>
-
-
 
       <div>
           @if ($bookingMaster[0]->remarks != '')

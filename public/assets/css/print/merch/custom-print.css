@@ -7,14 +7,14 @@
     .terms_conditions h6
     {font-weight: bold !important;}
     p,span{
-        font-size: 12pt !important;
+        font-size: 10px !important;
         padding: 0 !important;
     }
     th{
-        font-size: 9.5pt !important;
+        font-size: 7.5px !important;
     }
     td{
-        font-size: 10.4pt !important;
+        font-size: 9px !important;
     }
     .pagebreak{page-break-after: always;} 
 }

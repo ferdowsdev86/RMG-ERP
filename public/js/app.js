@@ -82076,6 +82076,22 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "supplierShade",
   data: function data() {
@@ -82093,14 +82109,18 @@ __webpack_require__.r(__webpack_exports__);
       modalTitle: '',
       key: '',
       fields: {
+        style_id: [],
         supplier_id: [],
         size: "",
-        measurement: ""
+        measurement: "",
+        additional_measurement: ""
       },
       fieldsEdit: {
-        supplier_id: "",
+        style_id: [],
+        supplier_id: [],
         size: "",
-        measurement: ""
+        measurement: "",
+        additional_measurement: ""
       },
       search: "",
       headers: [{
@@ -82162,7 +82182,6 @@ __webpack_require__.r(__webpack_exports__);
   props: ["attributes"],
   created: function created() {
     this.tableData = this.attributes.sizeMeasurement;
-    this.supplierList = this.attributes.supplier;
     this.supplierList = this.attributes.supplier;
   },
   computed: {
@@ -82268,8 +82287,8 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editSizeMeasurement: function editSizeMeasurement(data, k) {
-      this.fieldsEdit.style_id = parseInt(data.style_id);
-      this.fieldsEdit.supplier_id = parseInt(data.supplier_id);
+      this.fieldsEdit.style_id = data.style_id != null ? parseInt(data.style_id) : null;
+      this.fieldsEdit.supplier_id = data.supplier_id != null ? parseInt(data.supplier_id) : null;
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.size = data.size;
       this.fieldsEdit.measurement = data.measurement;
@@ -82278,6 +82297,7 @@ __webpack_require__.r(__webpack_exports__);
       this.dialog = true;
       this.modalType = 'Update';
       this.modalTitle = "Edit";
+      console.log(this.fieldsEdit);
     },
     update: function update() {
       var _this2 = this;
@@ -82291,14 +82311,17 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].id = response.data.value.id;
             _this2.filteredData[k].size = response.data.value.size;
             _this2.filteredData[k].measurement = response.data.value.measurement;
+            _this2.filteredData[k].additional_measurement = response.data.value.additional_measurement;
             _this2.filteredData[k].supplier = response.data.value.supplier;
+            _this2.filteredData[k].style = response.data.value.style;
             _this2.filteredData[k].supplier_id = response.data.value.supplier_id;
             _this2.filteredData[k].style_id = response.data.value.style_id;
             _this2.fieldsEdit = {
-              style_id: "",
-              supplier_id: "",
+              style_id: [],
+              supplier_id: [],
               size: "",
-              measurement: ""
+              measurement: "",
+              additional_measurement: ''
             };
           }
 
@@ -82320,13 +82343,20 @@ __webpack_require__.r(__webpack_exports__);
       var formData = new FormData();
       formData.append('excelDataFile', this.file_upload);
       axios.post("/merch/setup/excel_data_upload", formData, config).then(function (response) {
-        console.log(response.data.id);
+        console.log(response.data.value);
 
         if (response.data.status === true) {
           for (var i = 0; i < Object.values(response.data.value).length; i++) {
             _this3.filteredData.unshift(response.data.value[i]);
           }
 
+          _this3.fields = {
+            style_id: [],
+            supplier_id: [],
+            size: "",
+            measurement: "",
+            additional_measurement: ""
+          };
           _this3.dialogExcel = false;
         }
 
@@ -353382,49 +353412,99 @@ var render = function () {
                               _vm._v(" "),
                               _vm.modalType === "Update"
                                 ? _c("div", { staticClass: "row" }, [
-                                    _c("div", { staticClass: "col-12 " }, [
-                                      _c(
-                                        "div",
-                                        {
-                                          staticClass:
-                                            "form-group has-float-label has-required",
-                                          staticStyle: {
-                                            "margin-bottom": "0px",
-                                          },
-                                        },
-                                        [
-                                          _c("v-select", {
-                                            attrs: {
-                                              options: _vm.supplierList,
-                                              label: "sup_name",
-                                              reduce: function (supplier) {
-                                                return supplier.sup_id
-                                              },
-                                              id: "supplier",
-                                            },
-                                            model: {
-                                              value: _vm.fieldsEdit.supplier_id,
-                                              callback: function ($$v) {
-                                                _vm.$set(
-                                                  _vm.fieldsEdit,
-                                                  "supplier_id",
-                                                  $$v
-                                                )
-                                              },
-                                              expression:
-                                                "fieldsEdit.supplier_id",
-                                            },
-                                          }),
-                                          _vm._v(" "),
+                                    _vm.fieldsEdit.style_id
+                                      ? _c("div", { staticClass: "col-12 " }, [
                                           _c(
-                                            "label",
-                                            { attrs: { for: "supplier" } },
-                                            [_vm._v("Supplier")]
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group has-float-label",
+                                              staticStyle: {
+                                                "margin-bottom": "0px",
+                                              },
+                                            },
+                                            [
+                                              _c("v-select", {
+                                                attrs: {
+                                                  options: _vm.attributes.style,
+                                                  label: "stl_no",
+                                                  reduce: function (style) {
+                                                    return style.stl_id
+                                                  },
+                                                  id: "style",
+                                                },
+                                                model: {
+                                                  value:
+                                                    _vm.fieldsEdit.style_id,
+                                                  callback: function ($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "style_id",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fieldsEdit.style_id",
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "label",
+                                                { attrs: { for: "style" } },
+                                                [_vm._v("Style")]
+                                              ),
+                                            ],
+                                            1
                                           ),
-                                        ],
-                                        1
-                                      ),
-                                    ]),
+                                        ])
+                                      : _vm._e(),
+                                    _vm._v(" "),
+                                    _vm.fieldsEdit.supplier_id
+                                      ? _c("div", { staticClass: "col-12 " }, [
+                                          _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group has-float-label",
+                                              staticStyle: {
+                                                "margin-bottom": "0px",
+                                              },
+                                            },
+                                            [
+                                              _c("v-select", {
+                                                attrs: {
+                                                  options: _vm.supplierList,
+                                                  label: "sup_name",
+                                                  reduce: function (supplier) {
+                                                    return supplier.sup_id
+                                                  },
+                                                  id: "supplier",
+                                                },
+                                                model: {
+                                                  value:
+                                                    _vm.fieldsEdit.supplier_id,
+                                                  callback: function ($$v) {
+                                                    _vm.$set(
+                                                      _vm.fieldsEdit,
+                                                      "supplier_id",
+                                                      $$v
+                                                    )
+                                                  },
+                                                  expression:
+                                                    "fieldsEdit.supplier_id",
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "label",
+                                                { attrs: { for: "supplier" } },
+                                                [_vm._v("Supplier")]
+                                              ),
+                                            ],
+                                            1
+                                          ),
+                                        ])
+                                      : _vm._e(),
                                     _vm._v(" "),
                                     _c("div", { staticClass: "col-12" }, [
                                       _c(
@@ -353529,6 +353609,69 @@ var render = function () {
                                             "label",
                                             { attrs: { for: "measurement" } },
                                             [_vm._v("Measurement")]
+                                          ),
+                                        ]
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("div", { staticClass: "col-12" }, [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group has-float-label",
+                                          staticStyle: {
+                                            "margin-bottom": "0px",
+                                          },
+                                        },
+                                        [
+                                          _c("input", {
+                                            directives: [
+                                              {
+                                                name: "model",
+                                                rawName: "v-model",
+                                                value:
+                                                  _vm.fieldsEdit
+                                                    .additional_measurement,
+                                                expression:
+                                                  "fieldsEdit.additional_measurement",
+                                              },
+                                            ],
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "additional_measurement",
+                                              placeholder:
+                                                "additional_measurement",
+                                              autocomplete: "off",
+                                            },
+                                            domProps: {
+                                              value:
+                                                _vm.fieldsEdit
+                                                  .additional_measurement,
+                                            },
+                                            on: {
+                                              input: function ($event) {
+                                                if ($event.target.composing) {
+                                                  return
+                                                }
+                                                _vm.$set(
+                                                  _vm.fieldsEdit,
+                                                  "additional_measurement",
+                                                  $event.target.value
+                                                )
+                                              },
+                                            },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "label",
+                                            {
+                                              attrs: {
+                                                for: "additional_measurement",
+                                              },
+                                            },
+                                            [_vm._v("Additional Measurement")]
                                           ),
                                         ]
                                       ),

@@ -12,7 +12,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ThreadComponentEdit :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
+                                <ThreadComponentEdit :singleBom="singleBom" :shades="shades" :booking_master="attributes.booking_master" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>

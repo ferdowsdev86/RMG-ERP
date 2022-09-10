@@ -50,6 +50,8 @@ class BookingPiService
         })->map(function($q){
             return $q->first();
         });
+
+        
         
         if($booking != null && count($details) > 0){
             $booking->buyer_name = $buyer[$booking->mr_buyer_b_id]->b_name??'';

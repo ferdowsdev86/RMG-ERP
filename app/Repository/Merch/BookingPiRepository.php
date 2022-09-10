@@ -167,6 +167,7 @@ class BookingPiRepository
             ->where('o.mr_buyer_b_id', $input['buyer_id'])
             ->where('c.mr_supplier_sup_id', $input['supplier_id'])
             ->where('c.booking_status','<>', 1)
+            ->where('c.greige_booking_status','<>', 1)
             ->whereNotIn('c.depends_on', [2,3])
             ->orderBy('c.mr_material_category_mcat_id', 'asc')
             ->get();

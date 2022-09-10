@@ -350,7 +350,7 @@ class BookingPiService
             $q->currency = "USD";
             $q->pi_qty = $q->precost_req_qty;
             $q->total_price = number_format((float)$q->precost_unit_price * $q->unit_consumption, 4, '.', '');;
-            unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by);
+            unset($q->created_at, $q->updated_at, $q->created_by, $q->updated_by, $q->mr_composition_id, $q->mr_construction_id, $q->bom_term, $q->tex_count);
             return $q;
         })->filter();
 

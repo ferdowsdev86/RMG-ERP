@@ -59699,6 +59699,14 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "BookingGreige",
   data: function data() {
@@ -59712,6 +59720,7 @@ __webpack_require__.r(__webpack_exports__);
       return $('[data-toggle="tooltip"]').tooltip();
     }, 500);
     this.fields.description = this.summary.item_description;
+    this.fields.assort_date = this.fields.shipment_date;
   },
   methods: {
     changeConsumption: function changeConsumption(item) {
@@ -59720,7 +59729,7 @@ __webpack_require__.r(__webpack_exports__);
         item.booking_consumption = item.unit_consumption;
       }
 
-      item.booking_max_qty = parseFloat(item.booking_consumption * item.garments_qty).toFixed(4);
+      item.booking_max_qty = Math.round(item.booking_consumption * item.garments_qty);
       item.booking_qty = item.booking_max_qty;
       this.changeSummary(item);
     },
@@ -59736,9 +59745,9 @@ __webpack_require__.r(__webpack_exports__);
       this.changeSummary(item);
     },
     changeQty: function changeQty(item) {
-      if (parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)) {
+      if (Math.round(item.booking_qty) > Math.round(item.booking_max_qty)) {
         $.notify("The booking qty can't exceed the booking required qty!", 'error');
-        item.booking_qty = item.booking_max_qty;
+        item.booking_qty = Math.round(item.booking_max_qty);
       }
 
       this.changeSummary(item);
@@ -59764,6 +59773,8 @@ __webpack_require__.r(__webpack_exports__);
         console.log(error);
       });
     }
+  },
+  mounted: function mounted() {//
   }
 });
 
@@ -299953,11 +299964,26 @@ var render = function () {
                                 "data-toggle": "tooltip",
                                 "data-placement": "top",
                                 title: "",
-                                "data-original-title":
-                                  "Total Booking Required Qty",
+                                "data-original-title": "Total Required Qty",
                               },
                             },
-                            [_vm._v(_vm._s(item.booking_max_qty))]
+                            [_vm._v(_vm._s(item.precost_req_qty))]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("td", [
+                          _c(
+                            "a",
+                            {
+                              staticClass: "number fwb",
+                              attrs: {
+                                "data-toggle": "tooltip",
+                                "data-placement": "top",
+                                title: "",
+                                "data-original-title": "Total Required Value",
+                              },
+                            },
+                            [_vm._v(_vm._s(item.total_value))]
                           ),
                         ]),
                       ]),
@@ -300054,7 +300080,7 @@ var render = function () {
                         ]),
                         _vm._v(" "),
                         _c("td", [
-                          _c("a", [_vm._v(_vm._s(item.precost_req_qty))]),
+                          _c("a", [_vm._v(_vm._s(item.booking_max_qty))]),
                         ]),
                         _vm._v(" "),
                         _c("td", { staticClass: "table-warning" }, [
@@ -300090,8 +300116,6 @@ var render = function () {
                           }),
                         ]),
                         _vm._v(" "),
-                        _c("td", [_vm._v(" " + _vm._s(item.total_value))]),
-                        _vm._v(" "),
                         _c("td", [_vm._v(" " + _vm._s(item.booking_value))]),
                       ]),
                       _vm._v(" "),
@@ -300108,7 +300132,7 @@ var render = function () {
             _c("div", { staticClass: "panel panel-info border-panel" }, [
               _c("div", { staticClass: "panel-body" }, [
                 _c("div", { staticClass: "row" }, [
-                  _c("div", { staticClass: "col-xs-12 col-sm-4 pr0" }, [
+                  _c("div", { staticClass: "col-xs-12 col-sm-3 pr0" }, [
                     _c(
                       "div",
                       { staticClass: "form-group has-float-label mb-0" },
@@ -300146,7 +300170,7 @@ var render = function () {
                     ),
                   ]),
                   _vm._v(" "),
-                  _c("div", { staticClass: "col-xs-12 col-sm-4 pr0" }, [
+                  _c("div", { staticClass: "col-xs-12 col-sm-3 pr0" }, [
                     _c(
                       "div",
                       { staticClass: "form-group has-float-label mb-0" },
@@ -300230,6 +300254,52 @@ var render = function () {
                     ),
                   ]),
                   _vm._v(" "),
+                  _c("div", { staticClass: "col-xs-12 col-sm-2" }, [
+                    _c(
+                      "div",
+                      {
+                        staticClass:
+                          "form-group has-float-label has-required mb-0",
+                      },
+                      [
+                        _c("input", {
+                          directives: [
+                            {
+                              name: "model",
+                              rawName: "v-model",
+                              value: _vm.fields.assort_date,
+                              expression: "fields.assort_date",
+                            },
+                          ],
+                          staticClass: "form-control",
+                          attrs: {
+                            type: "date",
+                            id: "assort-date",
+                            placeholder: "Assort Date",
+                            required: "",
+                          },
+                          domProps: { value: _vm.fields.assort_date },
+                          on: {
+                            input: function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(
+                                _vm.fields,
+                                "assort_date",
+                                $event.target.value
+                              )
+                            },
+                          },
+                        }),
+                        _vm._v(" "),
+                        _c("label", { attrs: { for: "assort-date" } }, [
+                          _vm._v("Assort Date"),
+                        ]),
+                      ]
+                    ),
+                  ]),
+                  _vm._v(" "),
                   _c("div", { staticClass: "col-xs-12 col-sm-2 pr0" }, [
                     _c(
                       "div",
@@ -300277,11 +300347,15 @@ var staticRenderFns = [
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align" }, [_vm._v("Color")]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align" }, [_vm._v("UOM")]),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "80" } }, [
+          _vm._v("UOM"),
+        ]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align" }, [_vm._v("Garments Qty")]),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "120" } }, [
+          _vm._v("Garments Qty"),
+        ]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align", attrs: { width: "100" } }, [
+        _c("th", { staticClass: "vertical-align", attrs: { width: "150" } }, [
           _vm._v("Unit Consumption"),
         ]),
         _vm._v(" "),
@@ -300289,23 +300363,25 @@ var staticRenderFns = [
           _vm._v("Unit Price"),
         ]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align", attrs: { width: "80" } }, [
+        _c("th", { staticClass: "vertical-align", attrs: { width: "120" } }, [
           _vm._v("Total Price"),
         ]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align", attrs: { width: "80" } }, [
+        _c("th", { staticClass: "vertical-align", attrs: { width: "120" } }, [
           _vm._v("Total Variation"),
         ]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align" }, [_vm._v("Required Qty")]),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "120" } }, [
+          _vm._v("Required Qty"),
+        ]),
         _vm._v(" "),
         _c("th", { staticClass: "vertical-align", attrs: { width: "120" } }, [
           _vm._v("Booking Qty"),
         ]),
         _vm._v(" "),
-        _c("th", { staticClass: "vertical-align" }, [_vm._v("Total Value")]),
-        _vm._v(" "),
-        _c("th", { staticClass: "vertical-align" }, [_vm._v("Booking Value")]),
+        _c("th", { staticClass: "vertical-align", attrs: { width: "120" } }, [
+          _vm._v("Required Value"),
+        ]),
       ]),
     ])
   },
@@ -300313,7 +300389,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { attrs: { colspan: "13" } }, [
+    return _c("td", { attrs: { colspan: "11" } }, [
       _c("h4", { staticClass: "text-center" }, [_vm._v(" No item found! ")]),
     ])
   },

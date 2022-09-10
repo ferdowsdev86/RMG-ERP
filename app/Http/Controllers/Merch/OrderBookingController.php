@@ -850,8 +850,8 @@ class OrderBookingController extends Controller
                 $b->variation_unit_price = number_format((float)($b->precost_unit_price - $b->booking_unit_price), 4, '.', '');
                 $b->total_booking_price = $b->total_price;
                 $b->variation_total_price = number_format((float)($b->total_price - $b->total_booking_price), 4, '.', '');
-                $b->booking_max_qty = $b->precost_req_qty;
-                $b->booking_qty = $b->precost_req_qty;
+                $b->booking_max_qty = round($b->precost_req_qty);
+                $b->booking_qty = $b->booking_max_qty;
                 $b->booking_value = $b->total_value;
                 return $b;
             });
@@ -1365,8 +1365,11 @@ class OrderBookingController extends Controller
     public function greigeStore(Request $request)
     {
         $input = $request->all();
-
         $result['type'] = 'error';
+        if($input['assort_date'] == null || $input['assort_date'] == ''){
+            $result['message'] = "Assort Booking date can't be null";
+            return response()->json($result);
+        }
         DB::beginTransaction();
         try {
             $total_booking_qty = 0.00;
@@ -1388,6 +1391,7 @@ class OrderBookingController extends Controller
                 'mr_supplier_sup_id' => $request->supplier_id,
                 'booking_supplier_id' => $request->booking_supplier_id??$request->supplier_id,
                 'delivery_date' => $request->shipment_date,
+                'ref_date' => $request->assort_date,
                 'mr_team_id' => null,
                 'remarks' => $request->remarks,
                 'total_booking_qty' => $total_booking_qty,
@@ -1419,8 +1423,12 @@ class OrderBookingController extends Controller
                         'art_id' => $bookingdetail['mr_article_id'],
                         'created_by' => auth()->user()->id,
                     ]);
+
+                    DB::table('mr_order_bom_costing_booking')->where('id', $bookingdetail['id'])->update(['greige_booking_status' => 1, 'booking_id'=>$bookingId]);
                 }
             }
+
+
             $result['type'] = 'success';
             $result['url'] = url('merch/order_po_booking');
             $result['message'] = "Booking create successfully!";

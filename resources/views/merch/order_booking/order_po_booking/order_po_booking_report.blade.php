@@ -213,7 +213,7 @@
                         <br>
                         <div class="row fs-10">
                             <div class="col-sm-12">
-                                <h5> <span class="font-bold">Authorized Signature</span><br> {{ ucfirst($userName) }}</h5>
+                                <h6> <span class="font-bold">Authorized Signature</span><br> {{ ucfirst($userName) }}</h6>
                             </div>
                         </div>
                     </div>

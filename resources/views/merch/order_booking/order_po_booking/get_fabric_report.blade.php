@@ -2,22 +2,21 @@
     <div class="col-sm-12 table-responsive">
         <table class="table table-bordered" style="width: 100%;">
             <tr class="text-center">
-                <th width="5">SL</th>
-                <th width="10">Order Ref No</th>
-                <th width="100">Style</th>
-                <th width="10">Season</th>
-                <th width="10">Item</th>
-                <th width="10">Article</th>
-                <th width="10">Description</th>
-                <th width="10">Construction</th>
-                <th width="10">UOM</th>
-                <th width="10">Consumption</th>
-                {{-- <th width="5">Price</th> --}}
-                <th width="10">Width</th>
-                <th width="80">Color Code</th>
-                <th width="10">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
-                <th width="10">Garment qty</th>
-                <th width="10">Trade Term</th>
+            <th width="2%" style="vertical-align: baseline;">SL</th>
+                <th width="6%" style="vertical-align: baseline;">Order Ref No</th>
+                <th width="6%" style="vertical-align: baseline;">Style</th>
+                <th width="6%" style="vertical-align: baseline;">Season</th>
+                <th width="6%" style="vertical-align: baseline;">Item</th>
+                <th width="6%" style="vertical-align: baseline;">Article</th>
+                <th width="6%" style="vertical-align: baseline;">Description</th>
+                <th width="6%" style="vertical-align: baseline;">Construction</th>
+                <th width="6%" style="vertical-align: baseline;">UOM</th>
+                <th width="6%" style="vertical-align: baseline;">Consumption</th>
+                <th width="6%" style="vertical-align: baseline;">Width</th>
+                <th width="6%" style="vertical-align: baseline;">Color Code</th>
+                <th width="6%" style="vertical-align: baseline;">Booking qty<br> (in {{ $bookingDetails[0]->uom??'' }})</th>
+                <th width="6%" style="vertical-align: baseline;">Garment qty</th>
+                <th width="6%" style="vertical-align: baseline;">Trade Term</th>
             </tr>
             @php
             $i =1;

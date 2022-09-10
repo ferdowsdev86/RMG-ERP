@@ -147,7 +147,8 @@
                     <button type="button" onclick="printReport()" class="inline btn btn-warning btn-sm"
                         title="Print">
                         <i class="fa fa-print"></i>
-                    </button>
+                    </button>                                       
+                    <a class="inline btn btn-danger btn-sm" href="{{ url('merch/order_po_booking/booking_pdf_excel_report/'.$bookingMaster[0]->mr_booking_id) }}" data-toggle="tooltip" data-placement="top" title="Click To Download PDF" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i></a>                    
                     {{-- <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                    </button> --}}
                 </li>

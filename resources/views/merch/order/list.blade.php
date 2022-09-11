@@ -125,6 +125,33 @@
 </div>
 @include('merch.common.right-modal')
 
+
+<div class="modal fade apps-modal unlock-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+  <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content" style="height:auto;width: 45%;left: 15%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+          <div class="content-area p-4">
+            <form id="multi-file-upload-ajax" method="POST" action="javascript:void(0)"
+                accept-charset="utf-8" enctype="multipart/form-data">
+                @csrf
+              <div class="col-md-12 text-center">
+                <h5 class="font-weight-bold">Are you sure to unlock this (<span id="orderID"></span>) order</h5>
+                <input type="hidden" id="unlock_order_id" name="order_id">
+              </div>
+              <hr>
+              <div class="submit-invoice invoice-save-btn text-center">
+                <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button> 
+                <button type="button" onclick="unlockOrder()" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button> 
+              </div>
+
+            </form>
+          </div>
+
+      </div>
+  </div>
+</div>
+
+
 @endsection
 
 @push('js')
@@ -282,7 +309,7 @@ $(document).on('click', '#itemBtn', function(event) {
       $.notify("Some field are required", 'error');
   }
 });
-
+var dt;
 $(document).ready(function(){ 
     var searchable = [1,3,4,5,6,7,8,9];
     var selectable = [2];
@@ -295,7 +322,7 @@ $(document).ready(function(){
         
     };
     var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
-    var dt = $('#example').DataTable({
+    dt = $('#example').DataTable({
         order: [], //reset auto order
         lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],
         processing: true,
@@ -474,6 +501,38 @@ function showApprovalHistory(order_id,history_type) //
             $("#right_modal_navbar #content-result").empty().html(response);
         }
     });
+}
+
+function showUnlockOrderModal(order_id)
+{
+  $('#orderID').text(order_id);
+  $('#unlock_order_id').val(order_id);
+  $('.unlock-modal').modal({
+    keyboard: false,
+        backdrop: 'static',
+  });
+  
+}
+
+function unlockOrder()
+{
+  if($('#unlock_order_id').val())
+  {
+    $.ajax({
+        url: "{{ url('merch/orders/unlock-order') }}/"+$('#unlock_order_id').val(),
+        type: "GET",
+        success: function(response){
+            if(response.status == 'success')
+            {
+              $('#orderID').text('');
+              $('#unlock_order_id').val('');
+              $('.unlock-modal').modal('hide');
+              dt.ajax.reload(null, false);
+            }
+            $.notify(response.message,response.status);
+        }
+    });
+  }
 }
 
 @if(!empty(Request::get('view')))

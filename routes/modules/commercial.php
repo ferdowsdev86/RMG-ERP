@@ -85,6 +85,9 @@ Route::group(['prefix' => 'commercial'], function(){
         Route::group(['prefix' => 'payment_planning', 'namespace' => 'PaymentPlanning'], function(){
 			Route::resource('/', 'PaymentPlanningController');
         });
+		Route::resource('bank-advice','BankAdviceController');
+		Route::get('search-bank-advice-no/{search_text}','BankAdviceController@search_bank_advice_no');
+		Route::get('bank-advice-invoice-list/{bl_no}','BankAdviceController@bank_advice_invoice_list');
     });
 	/*-------shipment status--------*/
 

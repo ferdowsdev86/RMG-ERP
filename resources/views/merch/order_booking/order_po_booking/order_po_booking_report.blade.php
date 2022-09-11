@@ -149,8 +149,12 @@
                         <i class="fa fa-print"></i>
                     </button>                                       
                     <a class="inline btn btn-danger btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'pdf'] ) }}" data-toggle="tooltip" data-placement="top" title="Click To Download PDF" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i></a>
-                    <a class="inline btn btn-success btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'excel'] )  }}" data-toggle="tooltip" data-placement="top" title="Click To Download Excel" target="_blank" href="#"><i class="fa fa-file-excel-o"></i></a>                    
-                   
+                    {{--<a class="inline btn btn-success btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'excel'] )  }}" data-toggle="tooltip" data-placement="top" title="Click To Download Excel" target="_blank" href="#"><i class="fa fa-file-excel-o"></i></a> --}}    
+                 
+                    <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
+                        title="Print">
+                        <i class="fa fa-file-excel-o"></i>
+                    </button> 
                     
                     {{-- <button type="button"  id="excel"  class="showprint inline btn btn-success btn-sm" title="Excel"><i class="fa fa-file-excel-o" style="font-size:14px"></i>
                    </button> --}}
@@ -168,7 +172,7 @@
                                 <div style="position: absolute;top:25px;left:15px;">
                                     <img src="{{ asset($bookingMaster[0]->hr_unit_logo) }}" alt="{{ $bookingMaster[0]->hr_unit_name }}" style="max-height:70px;" />
                                 </div>
-                                <table class="table table-borderless">
+                                <table class="table table-borderless" >
                                     <tr>
                                         <td style="text-align:center;"><h3 style="margin:0;text-align:center;font-weight:600">{{ $bookingMaster[0]->hr_unit_name??'' }}</h3></td></tr>
                                     <tr><td style="text-align:center;"><h6 style="margin:0;text-align:center;font-weight:600">
@@ -180,13 +184,12 @@
 
                             </div>
                         </div>
-                        <br>
-                        <br>
-                        {!! $bookingMasterInformation !!}
-
-                        <br>
-                        {!! $reportDetails !!}
-                        <br>
+                      
+						 <div class="row" id="printArea">
+                        <div class="col-12">{!! $bookingMasterInformation !!}</div>
+                        <div class="col-12">{!! $reportDetails !!}</div>
+                        </div>
+                      
                         @if ($bookingMaster[0]->remarks != '')
                         <div class="row fs-10 ">
                             <h5 class="p-3">{{$bookingMaster[0]->remarks}}</h5>
@@ -250,5 +253,18 @@ function printReport() {
 
     print.render(document.getElementById("PrintArea"));
 }
+
+function excelDownload() {
+    var result =
+                "data:application/vnd.ms-excel," +
+                encodeURIComponent($("#printArea").html());
+            var link = document.createElement("a");
+            document.body.appendChild(link);
+            link.download = "download.xls"; //You need to change file_name here.
+            link.href = result;
+            link.click();
+          
+        }
+
 </script>
 @endpush

@@ -179,9 +179,9 @@
 
                      <td  style=" width:40%">
                      <div  style="width: 130px;  height: 65px; " >
-            <img 
-               src="{{ asset('assets/commercial/images/signature/mbm_zahead.png') }}" width="130" height="65" alt="No Image">
-         </div>
+                     <img 
+                        src="{{ asset('assets/commercial/images/signature/mbm_zahead.png') }}" width="130" height="65" alt="No Image">
+                  </div>
               
                      <hr style="border: 1px solid black; width:50%; padding:0px; margin:0px;">
                         For and on behalf of<br>

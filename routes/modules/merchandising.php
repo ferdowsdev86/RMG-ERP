@@ -228,6 +228,8 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('po-process-text', 'POController@process');
 	Route::get('po-size-breakdown', 'POController@sizeBreakdown');
 	Route::get('single-po-size-breakdown', 'POController@poSizeQty');
+	// all po delete
+	Route::post('po-all-delete', 'POController@allPoDelete');
 	// po manual update
 	Route::post('po-manual-update/{id}', 'POController@manualUpdate');
     //PO Profile
@@ -729,6 +731,10 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::post('order-common-booking', 'OrderBookingController@commonStore');
 	Route::post('order-common-booking-update', 'OrderBookingController@commonUpdate');
 	Route::post('order-booking-global-update', 'OrderBookingController@globalUpdate');
+
+	// greige to assort booking
+	Route::get('order-assort-booking/{id}', 'OrderBookingController@greigeToassort');
+	Route::post('order-assort-booking-report', 'OrderBookingController@greigeToassortReport');
 });
 
 

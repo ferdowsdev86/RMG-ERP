@@ -1544,116 +1544,79 @@ class OrderPoBookingController extends Controller
 
     public function getPoOrderListData()
     {
-        // $team = [];
-
-        // $queryD = PoBooking::with(['getSupplierInfo','getUnitInfo','buyer','orderBooking']);
-        // if(!empty($team)) {
-        //     $queryD->whereIn('created_by', $team);
-        // }
-        // $data = $queryD->orderBy('id','desc')->get();
-        // return DataTables::of($data)->addIndexColumn()
-        // ->addColumn('supplier', function($data){
-        //     return isset($data->getSupplierInfo->sup_name)?$data->getSupplierInfo->sup_name:'';
-        // })
-        // ->addColumn('unit', function($data){
-        //     return isset($data->getUnitInfo['hr_unit_name'])?$data->getUnitInfo['hr_unit_name']:'';
-        // })
-        // ->addColumn('buyer', function($data){
-        //     return isset($data->buyer->b_name)?$data->buyer->b_name:'';
-        // })
-        // ->addColumn('bookingQty', function($data){
-
-        //     $returnNumber = 0;
-        //     if(!$data->poDetails->isEmpty()){
-        //         if(is_numeric($data->poDetails->sum('booking_qty'))) {
-        //             $returnNumber = number_format((float)$data->poDetails->sum('booking_qty'), 2, '.', '');
-        //             if(fmod($returnNumber, 1) == 0.00){
-        //                 $returnNumber = round($data->poDetails->sum('booking_qty'), 0);
-        //             }
-        //         }
-        //     }else{
-        //               $returnNumber = $data->poDetails->sum('booking_qty');
-        //           }
-
-        //     return $returnNumber;
-        // })
-        // ->addColumn('deliveryDate', function($data){
-        //     return isset($data->delivery_date)?$data->delivery_date:'';
-        // })
-
-        // if($request->ajax())
-        //          {
-        // $data = DB::table('mr_booking as a')
-        //     ->select(
-        //         'a.mr_booking_id',
-        //         'f.b_name',
-        //         'd.sup_name',
-        //         'b.order_code',
-        //         'e.item_name',
-        //         'a.booking_unit_price',
-        //         'a.booking_value',
-        //         'b.order_delivery_date',
-        //         'a.req_qty',
-        //         'a.booking_qty')
-        //     ->leftJoin('mr_order_entry as b', 'b.order_id', 'a.order_id')
-        //     ->leftJoin('mr_order_bom_costing_booking as c', 'a.mr_order_bom_costing_booking_id', 'c.id')
-        //     ->leftJoin('mr_supplier as d', 'a.mr_supplier_sup_id', 'd.sup_id')
-        //     ->leftJoin('mr_cat_item as e', 'a.mr_cat_item_id', 'e.id')
-        //     ->leftJoin('mr_buyer as f', 'b.mr_buyer_b_id', 'f.b_id')
-        //     ->get();
         $team = login_user_team();
-        $data = DB::table('mr_booking_masters as a')
-            ->select('a.mr_booking_id', 'b.b_name', 'c.sup_name', 'a.delivery_date as order_delivery_date', 'a.total_booking_qty as booking_qty');
-
-        $data = $data->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
-            ->leftJoin('mr_supplier as c', 'a.booking_supplier_id', 'c.sup_id')
-            ->orderBy('a.id', 'DESC')
-            ->whereIn('a.mr_buyer_b_id', auth()->user()->buyer_permissions());
+        $supplier = supplier_by_id();
+        $buyer = buyer_by_id();
+        $item = item_by_id();
+        $bookingDetails = DB::table('mr_booking as b')
+            ->select('b.mr_booking_id', 'b.mr_cat_item_id', 'b.order_id', 'o.order_code')
+            ->leftJoin('mr_order_entry as o', 'o.order_id', 'b.order_id')
+            ->get()
+            ->groupBy('mr_booking_id', true);
+        $data = DB::table('mr_booking_masters')
+            ->select('mr_booking_id', 'delivery_date as order_delivery_date', 'total_booking_qty as booking_qty', 'ref_date', 'category', 'booking_ref_id', 'mr_buyer_b_id', 'booking_supplier_id', 'created_at')
+            ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
         if (!login_user_team()->isEmpty()) {
             $data->where(function ($q) {
-                $q->whereIn('a.mr_team_id', login_user_team())
-                    ->orWhere('a.mr_team_id', null);
+                $q->whereIn('mr_team_id', login_user_team())
+                    ->orWhere('mr_team_id', null);
             });
         }
-        $data = $data->get();
-        // $booking_info = DB::table('mr_booking')->get();
-        // $orderIds = collect($booking_info)->pluck('order_id');
-        // $styleIds = DB::table('mr_order_entry')->whereIn('order_id',$orderIds)->pluck('mr_style_stl_id');
-        // $style  = DB::table('mr_style')->
-        // dd($styleIds);
+        $data = $data->orderBy('id', 'DESC')->get();
+        $data = collect($data)->map(function($q)use($bookingDetails, $item){
+            $getItems = $bookingDetails[$q->mr_booking_id]??'';
+            $orderCode = [];
+            $items = '';
+            if($getItems != ''){
+                foreach ($getItems as $key => $value) {
+                    $getItem = $item[$value->mr_cat_item_id]->item_name??'';
+                    // $orderCode = $orderCode == ''?$value->order_code:$orderCode.'<br>'.$value->order_code;
+                    $orderCode[] = $value->order_code;
+                    $items = $items == ''?$getItem:$items.'<br>'.$getItem;
+                }
+                $q->item_name = $items;
+                $q->order_no = '';
+                if(count($orderCode) > 0){
+                    $orderCode = array_unique($orderCode);
+                    $q->order_no = implode("<br>",$orderCode);
+                }
+                return $q;
+            }
+        })->filter();
         return DataTables::of($data)
             ->addIndexColumn()
+            ->editColumn('b_name', function($data)use($buyer){
+                return $buyer[$data->mr_buyer_b_id]->b_shortname;
+            })
+            ->editColumn('sup_name', function($data)use($supplier){
+                return $supplier[$data->booking_supplier_id]->sup_name;
+            })
+            ->editColumn('ref_date', function($data){
+                if($data->category == 'Greige' && $data->booking_ref_id == null){
+                    return '<a type="button" data-toggle="tooltip" data-placement="top" title="" class="text-red" data-original-title="Assort Booking not complete!">'.$data->ref_date.'</a>';
+                }else{
+                    return date('Y-m-d', strtotime($data->created_at));
+                }
+            })
             ->addColumn('action', function ($data) {
-                $action_buttons = " <center><div class=\"btn-group \">
-
-                                <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
-                                <i class=\"las la-cog icon-action action-icon-group\"></i>
-                                </a>
-
-
-                            <div class=\"dropdown-menu \">
-                                <a href=" . url('merch/order-booking/' . $data->mr_booking_id.'/edit') ." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-                                <center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
-        
-                                </a>
-
-                                <a href=" . url('merch/order_po_booking/booking_report/' . $data->mr_booking_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
-                                <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center>
-
-                                </a>
-								
-
-                            </div>
-
-                        </div></center>";
-                        
-                // <a href=".url('merch/sample/sample_requisition_edit/'.$data->mr_booking_id)." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
-                // <center><i class=\"ace-icon fa fa-pencil icon-color-edit\"></i></center>
-
-                // </a>
+                $action_buttons = "<center><div class=\"btn-group \">
+                    <a type=\"button\"  data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"true\" title=\"Action\">
+                    <i class=\"las la-cog icon-action action-icon-group\"></i>
+                    </a>
+                <div class=\"dropdown-menu \">
+                    <a href=" . url('merch/order-booking/' . $data->mr_booking_id.'/edit') ." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Edit\">
+                    <center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
+                    </a>";
+                if($data->category == 'Greige' && $data->booking_ref_id == null){
+                $action_buttons .= "<a href=" . url('merch/order-assort-booking/' . $data->mr_booking_id) ." class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"Create Assort Booking\">
+                    <center><i class=\"las la-shopping-cart icon-color-orderTOpo\"></i></center>
+                    </a>";
+                }
+                $action_buttons .= "<a href=" . url('merch/order_po_booking/booking_report/' . $data->mr_booking_id) . " class=\"dropdown-item btn btn-xs btn-secondary add-new\" data-toggle=\"tooltip\" title=\"View\">
+                    <center><i class=\"ace-icon fa fa-eye icon-color-bom\"></i></center></a></div></div></center>";
                 return $action_buttons;
             })
-            ->rawColumns(['action', 'mr_booking_id', 'b_name', 'sup_name', 'order_delivery_date', 'booking_qty'])
+            ->rawColumns(['category', 'mr_booking_id', 'order_no', 'item_name', 'b_name', 'sup_name', 'booking_qty', 'ref_date', 'order_delivery_date', 'action'])
             ->make(true);
     }
 

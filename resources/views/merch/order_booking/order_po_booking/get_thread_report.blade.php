@@ -9,7 +9,7 @@
                             <td><b>Style:</b></td>
                             <td>{{ $booking->stl_no??'' }}</td>
                             <td><b>Season:</b></td>
-                            <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
+                            <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
                         </tr>
                        
                  @endif      
@@ -30,6 +30,7 @@
                 <th width="10">UOM</th>
                 <th width="5">Color</th>
                 <th width="5">Shade</th>
+                <th width="5">Remarks</th>
                 <th width="10">Thread Brand</th>
                 <th width="10">Tex</th>
                 <th width="10">Consumption</th>
@@ -47,7 +48,7 @@
                             <tr class="text-center">
                                 <td>{{ $i++ }}</td>
                                 <td>{{ $booking->item_name??''}}</td>
-                                <td>{{ $article[$booking->art_id]->art_name??''}}</td>
+                                <td>{{ isset($booking->art_id)? $article[$booking->art_id]->art_name: ''}}</td>
                                 <td>{{ $details->description??'' }}</td>
                                 <td>{{ $booking->construction??'' }}</td>
                                 <td>{{ $booking->uom??'' }}</td>
@@ -55,19 +56,23 @@
                                 <td rowspan="{{$colorWise->colorRowSpan}}">
                                     @if ($buyer_id == 68)
                                         {{$details->pc_nine}} <br>
+                                    @endif
+                                    @if (isset($details->crl_id))
+                                        @if ($color[$details->crl_id]->clr_addt_name != '')
+                                        {{$color[$details->crl_id]->clr_addt_name??''}}
+                                        @else
+                                        {{ $color[$details->crl_id]->clr_name??'' }}
+                                        @endif 
                                     @endif 
-                                    @if ($color[$details->crl_id]->clr_addt_name != '')
-                                    {{$color[$details->crl_id]->clr_addt_name??''}}
-                                    @else
-                                    {{ $color[$details->crl_id]->clr_name??'' }}
-                                    @endif 
+                                     
                                 </td> 
                                 @endif
                                 @if ($loop->index == 0)
                                 <td rowspan="{{$colors->shadeRowSpan}}">{{ $getShade[$details->shade_id]->shade_name??'' }}</td>
                                 @endif
+                                <td>{{ $details->remarks??'' }}</td>
                                 <td>{{ $details->brand??'' }}</td>
-                                <td>{{ $getTex[$details->tex_id]->tex_name??'' }}</td>
+                                <td>{{ isset($details->tex_id) ? $getTex[$details->tex_id]->tex_name : '' }}</td>
                                 <td>{{ $details->unit_consumption??0 }}</td>
                                 {{-- <td>{{ $details->price??0 }}</td>                   --}}
                                 <td>{{ $details->qty??0 }}</td>                                            
@@ -85,7 +90,7 @@
             @endforeach
 
             <tr class="font-bold text-center">
-                <td colspan="11" class="text-right">Total</td>
+                <td colspan="12" class="text-right">Total</td>
                 <td>{{ $totalBooking }}</td>
                 <td></td>
                 <td></td>

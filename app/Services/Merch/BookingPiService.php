@@ -50,6 +50,8 @@ class BookingPiService
         })->map(function($q){
             return $q->first();
         });
+
+        
         
         if($booking != null && count($details) > 0){
             $booking->buyer_name = $buyer[$booking->mr_buyer_b_id]->b_name??'';
@@ -161,8 +163,8 @@ class BookingPiService
                     
                     $b->pi_price = $b->booking_unit_price ? $b->booking_unit_price : 0;
                     
-                    $b->pi_qty = (int) $b->booking_qty;
-                    $b->pi_value = $b->booking_value ? $b->booking_value : 0;
+                    $b->pi_qty = (int) $s->sum('booking_qty');
+                    $b->pi_value = number_format((float)($b->pi_price * $b->pi_qty)??0, 4, '.', '');
                     unset($b->item_group);
                     $b->details = $s;
                     return $b;

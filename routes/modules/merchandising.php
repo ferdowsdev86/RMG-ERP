@@ -137,6 +137,7 @@ Route::group(['prefix' => 'merch','namespace' => 'Merch', 'middleware' => ['perm
 */
 Route::group(['prefix' => 'merch','namespace' => 'Merch'], function(){
 	Route::resource('orders', 'OrderController');
+	Route::get('orders/unlock-order/{order_id}', 'OrderController@unlockOrder');
 	Route::get('orders/costingView/{id}/{view_type}', 'OrderController@costingView');
 	Route::post('orders/sizeGroupAdd', 'OrderController@sizeGroupAdd');
 	Route::get('monthReservatiionCheck', 'OrderController@monthReservatiionCheck');
@@ -769,6 +770,7 @@ Route::get("merch/order_po_booking/edit/{poBookingId}", "Merch\OrderBooking\Orde
 Route::get("merch/order_po_booking/confirm/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirm");
 Route::post("merch/order_po_booking/confirm_store/{poBookingId}", "Merch\OrderBooking\OrderPoBookingController@confirmStore");
 Route::get("merch/order_po_booking/booking_report/{bookingId}", "Merch\OrderBooking\OrderPoBookingController@bookingReport");
+Route::get("merch/order_po_booking/booking_pdf_excel_report/{bookingId}/{type}", "Merch\OrderBooking\OrderPoBookingController@bookingPdfExcelReport")->name('order-po-booking-report');
 Route::get("merch/order_po_booking/test-pdf", "Merch\OrderBooking\OrderPoBookingController@testPdf");
 
 Route::get('merch/order_profile','Merch\OrderProfile\ProfileController@index');

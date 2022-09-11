@@ -412,9 +412,14 @@ class OrderController extends Controller
             if ($getOrder == null) {
                 $data['message'] = "Order Not Found!";
             }
-
+            $order_qty_changed = false;
             // update order
             $ordId = OrderEntry::where('order_id', $id)->first();
+
+            if($ordId->order_qty != $request->order_qty)
+            {
+                $order_qty_changed = true;
+            }
 
             $reservation = Reservation::where([
                 'hr_unit_id' => $input['hr_unit_id'],
@@ -438,6 +443,24 @@ class OrderController extends Controller
             ]);
             // dd($id);
             $this->logFileWrite("Order Data Updated", $ordId->order_id);
+
+            
+
+            if($order_qty_changed = true)
+            {
+                $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id'=>$request->order_id,'booking_status' => 0])->get();
+                if(!$order_bom_costings->isEmpty())
+                {
+                    foreach ($order_bom_costings as $key => $costing) {
+                        DB::table('mr_order_bom_costing_booking')->where('id',$costing->id)->update([
+                            'garments_qty' => $request->order_qty,
+                            'precost_req_qty' =>  number_format((float)$costing->consumption * $request->order_qty, 4, '.', ''),
+                            'precost_value' =>  number_format((float)$costing->precost_unit_price * ($costing->consumption * $request->order_qty), 4, '.', ''),
+                        ]);
+                    }
+                }
+                
+            }
 
             if ($ordId->unit_change_status == 1) {
                 $getProcess = OrderEntry::getProcess();

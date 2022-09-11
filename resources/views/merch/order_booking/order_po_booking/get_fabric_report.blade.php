@@ -26,7 +26,7 @@
             $totalBookingDetails = 0;
             $totalBooking = 0;
             @endphp
-            @foreach ($bookingDetails as $booking )
+            {{-- @foreach ($bookingDetails as $booking )
 
                 @if(count($getDetails) > 0)
                     @php $j =1; @endphp
@@ -51,7 +51,7 @@
                                 
                                 <td>{{ $booking->uom??'' }}</td>
                                 <td>{{ $details->unit_consumption??0 }}</td>
-                                {{-- <td>{{ $details->price??0 }}</td> --}}
+                  
                                 <td>{{ $booking->assort_size??'' }}</td>
                                 <td>
                                     
@@ -90,8 +90,7 @@
                         </td>
                         <td>{{ $booking->uom??'' }}</td>
                         <td>{{ $booking->booking_consumption??0 }}</td>
-                        {{-- <td>{{ number_format(((($booking->greige_consumption ?? 0) * ($booking->extra_percent ?? 0))/100) + $booking->greige_consumption,4,'.','') }}</td> --}}
-                        {{-- <td>{{ $booking->greige_unit_price??'' }}</td> --}}
+                        
                         <td>{{ $booking->greige_size??'' }}</td>
                         <td>{{ $color[$booking->mr_material_color_id]->clr_name??'' }}</td>
                         <td>{{ $booking->booking_qty??'' }}</td>
@@ -105,7 +104,111 @@
                 
                 
                 
-            @endforeach
+            @endforeach --}}
+
+            @foreach ($bookingDetails as $booking )
+
+            
+                
+                        <tr class="text-center">
+                            <td>{{ $i++ }}</td>
+                            <td>{{ $booking->order_code??'' }}</td>
+                            <td>{{ $booking->stl_no??'' }}</td>
+                            <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name :'' }}{{ '-'.$booking->stl_year??''}}</td>
+                            <td>{{ $booking->item_name??''}}</td>
+                            <td>{{ isset($booking->art_id) ? $article[$booking->art_id]->art_name : ''}}</td>
+                            <td>@if ($booking->description != '')
+                                {{$booking->description??'' }}
+                                    
+                                @else
+                                
+                                {{ $booking->details_description??'' }}
+                                @endif
+                            </td>
+                            
+                            <td>
+                                @if ($buyer_id != 68)
+                                {{ $booking->construction??'' }}
+                                @endif
+                            </td>
+                            
+                            
+                            <td>{{ $booking->uom??'' }}</td>
+                            <td>
+                                @if ($booking->details_consumption != '')
+                                {{$booking->details_consumption??0 }}
+                                    
+                                @else
+                                
+                                {{ $booking->booking_consumption??0 }}
+                                @endif
+                            </td>
+                            
+                            <td>@if ($booking->greige_size != '')
+                                {{$booking->greige_size}}
+                                @else
+                                    @if (isset($booking->size_id))
+                                        @if ($booking->size_id != null)
+                                        {{ $size[$booking->size_id]->mr_product_pallete_name??'' }}
+                                        @else
+                                            {{ $booking->assort_size??'' }}
+                                        @endif 
+                                    @endif
+                                @endif
+                            </td>
+                              
+                            <td>
+                                {{-- @if ($buyer_id == 68)
+                                    {{$details->pc_nine}} <br>
+                                @endif --}}
+                                @if (isset($booking->crl_id) && $booking->crl_id != '')
+                                    @if ($color[$booking->crl_id]->clr_addt_name != '')
+                                        {{$color[$booking->crl_id]->clr_addt_name??''}} <br>
+                                        {{ $color[$booking->crl_id]->clr_name??'' }}
+                                    @else
+                                        {{ $color[$booking->crl_id]->clr_name??'' }}
+                                    @endif 
+                                    
+                                @else
+                                    @if (isset($booking->mr_material_color_id) && $booking->mr_material_color_id != 0)
+                                        @if ($color[$booking->mr_material_color_id]->clr_addt_name != '')
+                                            {{$color[$booking->mr_material_color_id]->clr_addt_name??''}}
+                                        @else
+                                            {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
+                                        @endif    
+                                    @endif
+                                @endif
+                                
+                            </td>  
+                                                
+                            <td>
+                                @if ($booking->qty != '')
+                                    {{ $booking->qty??0 }}
+                                @else
+                                    {{ $booking->booking_qty??0 }}
+                                @endif
+                            </td>
+                            <td>
+                                @if ($booking->details_gmt_qty != '')
+                                {{$booking->details_gmt_qty??0 }}
+                                    
+                                @else
+                                
+                                {{ $booking->mr_booking_garment_qty??0 }}
+                                @endif
+                            </td>                                            
+                            <td>{{ $booking->bom_term??'' }}</td>
+                        </tr>
+                        @php
+                        if($booking->qty != ''){
+                            $totalBookingDetails += $booking->qty;
+                        }else{
+                            $totalBookingDetails += $booking->booking_qty;
+                        }
+                        
+                        @endphp
+            
+        @endforeach
 
             <tr class="font-bold text-center">
                 <td  colspan="12"  class="text-right">Total</td>

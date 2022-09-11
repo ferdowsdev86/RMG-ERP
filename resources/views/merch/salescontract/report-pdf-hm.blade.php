@@ -14,9 +14,9 @@
          font-family: Poppins, sans-serif;
          }
          td p{
-            padding: 0px;
-            margin: 0px;
-            font-size: 10px;
+            padding: 0px ;
+            margin: 0px ;
+            font-size: 10px ;
          }
          .table-heading th,.table-heading td{
          font-size: 10px;
@@ -90,11 +90,11 @@
   <table class="table table-borderless " style="line-height: 1.0px;width:100%;">
                <tbody>
                   <tr>
-                     <td class="text-left" font-size: 10px;>
-                        <p >Contract Ref: {{ $sales->lc_contract_no }}</p>
+                     <td class="text-left" font-size: 10px;> 
+                        <p style="font-size: 12px;">Contract Ref: <b>{{ $sales->lc_contract_no }}</b></p>
                      </td>
                      <td class="text-right">
-                        <p >Date: {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}</p>
+                        <p style="font-size: 12px;">Date: <b>{{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}</b></p>
                      </td>
                   </tr>
                </tbody>
@@ -111,16 +111,19 @@
                   <tr>
                   <th style="width:5%">SL</th>
                      <th style="width:15%">Order No.</th>
-                     <th style="width:30%">Garments Description</th>
-                     <th style="width:10%">Qty (PCS)</th>
+                     <th style="width:25%">Garments Description</th>
+                     <th style="width:15%">Qty</th>
                     
                     
-                     <th style="width:10%">Unit Price (US$)</th>
+                     <th style="width:8%">Unit Price</th>
                     
-                     <th style="width:15%">Total Amount in (US$)</th>
-                     <th style="width:15%">Delivery Date</th>
+                     <th style="width:20%">Total value</th>
+                     <th style="width:12%">Delivery Date</th>
                   </tr>
                </thead>
+
+              
+               
                <tbody>
                   @php
                   $i=1;
@@ -131,12 +134,10 @@
                   @foreach ($sales_order as $item)
                   <tr>
                   <td>{{ $i++}}</td>
-                     <td>{{ $item->stl_no }}</td>
+                     <td>{{ $item->order_code }}</td>
                      <td>{{ $item->stl_description }}</td>
                    
-                     <td class="text-center">{{ number_format($item->order_qty,2,'.',',').' PCS' }} </td>
-                     
-                    
+                     <td class="text-center">{{ number_format($item->order_qty,2,'.',',').' Pcs' }} </td>
                      <td class="text-right">${{ $item->contract_fob }}</td>
                      
                      <td class="text-right">${{ number_format($item->contract_value,2,'.',',') }}</td>
@@ -168,6 +169,9 @@
                <tbody>
                   <tr>
                      <td  style=" width:60%">
+                     <div  style="width: 130px;  height: 65px; " >
+           
+                     </div>
                        <hr style="border: 1px solid black; width:30%; padding:0px; margin:0px;">
                         For and on behalf of :<br>
                         <b>Puls Trading Far East Ltd,Bangladesh Liaison Office</b>
@@ -175,9 +179,9 @@
 
                      <td  style=" width:40%">
                      <div  style="width: 130px;  height: 65px; " >
-            <img 
-               src="{{ asset('assets/commercial/images/signature/mbm_zahead.png') }}" width="130" height="65" alt="No Image">
-         </div>
+                     <img 
+                        src="{{ asset('assets/commercial/images/signature/mbm_zahead.png') }}" width="130" height="65" alt="No Image">
+                  </div>
               
                      <hr style="border: 1px solid black; width:50%; padding:0px; margin:0px;">
                         For and on behalf of<br>
@@ -190,3 +194,5 @@
   </div>
 </body>
 </html>
+
+

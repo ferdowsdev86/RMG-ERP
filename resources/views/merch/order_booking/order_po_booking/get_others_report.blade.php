@@ -30,9 +30,9 @@
                 <td>{{ $i++ }}</td>
                 <td>{{ $booking->order_code??'' }}</td>
                 <td>{{ $booking->stl_no??'' }}</td>
-                <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
+                <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
                 <td>{{ $booking->item_name??''}}</td>
-                <td>{{ $article[$booking->art_id]->art_name??''}}</td>
+                <td>{{ isset($booking->art_id) ? $article[$booking->art_id]->art_name : ''}}</td>
                 <td>@if ($booking->description != '')
                     {{$booking->description??'' }}
                         
@@ -57,30 +57,35 @@
                 <td>@if ($booking->greige_size != '')
                     {{$booking->greige_size}}
                     @else
-                        @if ($booking->size_id != null)
+                        @if (isset($booking->size_id))
+                            @if ($booking->size_id != null)
                             {{ $size[$booking->size_id]->mr_product_pallete_name??'' }}
-                        @else
-                            {{ $booking->assort_size??'' }}
+                            @else
+                                {{ $booking->assort_size??'' }}
+                            @endif
                         @endif
+                        
                     @endif
                 </td>
                 <td>
                     {{-- @if ($buyer_id == 68)
                         {{$details->pc_nine}} <br>
                     @endif --}}
-                    @if ($booking->crl_id != '')
-                        @if (isset($color[$booking->crl_id]) && $color[$booking->crl_id]->clr_addt_name != '')
+                    @if (isset($booking->crl_id) && $booking->crl_id != '')
+                        @if ($color[$booking->crl_id]->clr_addt_name != '')
                             {{$color[$booking->crl_id]->clr_addt_name??''}}
                         @else
                             {{ $color[$booking->crl_id]->clr_name??'' }}
                         @endif 
                         
                     @else
-                        @if (isset($color[$booking->mr_material_color_id]) && $color[$booking->mr_material_color_id]->clr_addt_name != '')
-                            {{$color[$booking->mr_material_color_id]->clr_addt_name??''}}
-                        @else
-                            {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
-                        @endif 
+                        @if (isset($booking->mr_material_color_id) && $booking->mr_material_color_id != 0)
+                            @if ($color[$booking->mr_material_color_id]->clr_addt_name != '')
+                                {{$color[$booking->mr_material_color_id]->clr_addt_name??''}}
+                            @else
+                                {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
+                            @endif
+                        @endif
                     @endif
                     
                 </td>  

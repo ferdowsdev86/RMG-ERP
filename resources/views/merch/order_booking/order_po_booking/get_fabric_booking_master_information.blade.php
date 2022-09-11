@@ -30,7 +30,7 @@
                 </tr>
                 <tr>
                     <td><b>Wash:</b></td>
-                    <td colspan="3">{{ $styleWash }}</td> 
+                    <td>{{ $styleWash }}</td> 
                     <td><b>Garment Exfactory:</b></td>               
                     <td>{{ date('d-M-y',strtotime($garment_exfactory_date??'')) }}</td>              
                 </tr>

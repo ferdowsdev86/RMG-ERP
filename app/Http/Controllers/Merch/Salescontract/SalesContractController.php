@@ -998,7 +998,8 @@ class SalesContractController extends Controller
                 "co.*",
                 "m.po_no as order_code",
                 "m.mr_order_entry_order_id as order_id",
-                "m.po_qty as order_qty",
+                DB::raw("SUM(m.po_qty) as order_qty"),
+                DB::raw("SUM(co.contract_value) as contract_value"),
                 "m.po_ex_fty as order_delivery_date",
                 "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
             ])

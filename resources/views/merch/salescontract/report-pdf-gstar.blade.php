@@ -102,9 +102,9 @@
                </tbody>
   </table>
   <h5 style="text-align: center;  margin-bottom: 1px; ">SALES CONTRACT</h5>
-  <h6 style="text-align: center; margin-top:0px; padding:0px;  ">THIS IRREVOCABLE CONTRACT HAS BEEN MADE UNDER THE FOLLOWING TERMS & CONDITIONS</h6>
+  <h6 style="text-align: center; margin-top:0px; padding:0px; font-size:9px; ">THIS IRREVOCABLE CONTRACT HAS BEEN MADE UNDER THE FOLLOWING TERMS & CONDITIONS</h6>
   
-  <table class="table " style="width:100%;">
+  <table class="table " style="width:100%; margin-bottom:20px;">
                <tbody >
                   <tr>
                   <td width="50%" style="padding-top:0 !important; font-size:9px; vertical-align: baseline;">
@@ -113,7 +113,7 @@
                        <p>{{ $sales->mr_unit->hr_unit_address }}</p>
                         <p>{{ $sales->mr_unit->hr_unit_telephone }}</p>
                     </td>
-                     <td style="font-size:9px; text-align: right; vertical-align: baseline;">
+                     <td style="padding-top:0 !important; font-size:9px; text-align: right; vertical-align: baseline;">
                      <div class="terms_conditions" style="width:100%;text-align:justify;">
                         {!! $sales->buyer_terms_conditions_one !!}
                      </div>
@@ -122,20 +122,18 @@
                </tbody>
   </table>
 
-  <table class="table table-bordered finish-goods" style="width:100%;">
+  <table class="table table-bordered finish-goods  text-align: center;" style="width:100%;">
             <thead>
                 <tr>
-                    <th>Product Code No.</th>
-                    <th>Full Garments Description</th>
-                    <th>FAB. Miller</th>
-                    <th>FAB. Art.</th>
-                    <th>Quantity in pcs</th>
-                    <th>Destination</th>
-                    <th>Ex-Factory Date</th>
-                    <th>FOB Price (US$)</th>
-                    <th>FOR RFID TAG</th>
-                    <th>FOB With RFID Price (US$)</th>
-                    <th>Total Amount in (US$)</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9; ">PO-ORDER NUMBER.</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">SFC</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">ITEM DESCRIPTION</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">QTY IN PC</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">UNIT PRICE<br>(FOB)</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">TOTAL AMOUNT IN US$</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">DESTINATION</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">STORAGE LOCATION</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">SHIPMENT(ExF)DATE</th>
                 </tr>
             </thead>
             <tbody>
@@ -148,8 +146,7 @@
                     <tr>
                         <td>{{ $item->stl_no }}</td>
                         <td>{{ $item->stl_description }}</td>
-                        <td></td>
-                        <td></td>
+                       
                         <td class="text-right">{{ number_format($item->order_qty,2,'.',',') }}</td>
                         <td></td>
                         <td class="text-center">{{ date('d-m-Y',strtotime($item->order_delivery_date)) }}</td>
@@ -164,9 +161,9 @@
                 @endif
                 
                 <tr>
-                    <td colspan="4" class="text-right"><b>Total Quantity in PCS</b></td>
+                    <td colspan="3" class="text-right"><b>Total Quantity in PCS</b></td>
                     <td class="text-right"><b>{{ number_format($sales->total_qty,2,'.',',') }}</b></td>
-                    <td colspan="5" class="text-right"><b>Total Amount in US$</b></td>
+                    <td colspan="4" class="text-right"><b>Total Amount in US$</b></td>
                     <td class="text-right"><b>{{ number_format($sales->total_value,2,'.',',') }}</b></td>
                 </tr>
             </tbody>

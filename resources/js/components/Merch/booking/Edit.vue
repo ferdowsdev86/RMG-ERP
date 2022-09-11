@@ -12,7 +12,7 @@
                         <div class="panel panel-info border-panel">
                             <div class="panel-heading">Order Booking For</div>
                             <div class="panel-body">
-                                <ThreadComponentEdit :singleBom="singleBom" :shades="shades" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
+                                <ThreadComponentEdit :singleBom="singleBom" :shades="shades" :booking_master="attributes.booking_master" :threadBrands="getThreadBrand" :fields="fields" @submitForm="submitFormData" />
                             </div>
                         </div>
                     </div>
@@ -292,19 +292,19 @@
                     let color_booking_qty = 0;
                     let color_booking_max_qty = 0;
                     Object.values(result).forEach((size_length) => {
-                        if(size_length.qty <= 50)
+                        if(size_length.qty <= 30)
                         {
                             size_length.qty += 3;
-                        }else if(size_length.qty > 50 && size_length.qty <= 100)
+                        }else if(size_length.qty > 30 && size_length.qty <= 100)
                         {
                             size_length.qty += 5;
                         }else{
                             size_length.qty += 0;
                         }
-                        if(size_length.max_qty <= 50)
+                        if(size_length.max_qty <= 30)
                         {
                             size_length.max_qty += 3;
-                        }else if(size_length.max_qty > 50 && size_length.max_qty <= 100)
+                        }else if(size_length.max_qty > 30 && size_length.max_qty <= 100)
                         {
                             size_length.max_qty += 5;
                         }else{

@@ -210,10 +210,10 @@ class PoService
 
             $summery['style_no'] = $getStyleColor[0];
             $summery['color_code'] = $getStyleColor[1];
-
-            $colorId = $getColor[$getStyleColor[1]] ?? '';
+            $colorCode = $styleColor[1]??$getStyleColor[1];
+            $colorId = $getColor[$colorCode] ?? '';
             if ($colorId == '') {
-                $colorId = $this->po->insertColor($getStyleColor[1]);
+                $colorId = $this->po->insertColor($colorCode);
                 $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
             }
             $summery['clr_id'] = $colorId;

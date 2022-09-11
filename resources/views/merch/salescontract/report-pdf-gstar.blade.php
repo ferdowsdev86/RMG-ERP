@@ -7,51 +7,22 @@
     <title>Sales Contract Report</title>
 
     <style>
-    @page { margin: 60px 40px; }
-    #header { position: fixed; left: 0px; top: -60px; right: 0px; height: 60px;  text-align: center; border:1px solid black; }
-    #footer { position: fixed; left: 0px; bottom: -60px; right: 0px; height: 60px; background-color: lightblue; }
+    @page { margin: 60px 40px; border:1px solid black;}
+    #header { position: fixed; left: 0px; top: -60px; right: 0px; height: 60px;  text-align: center;  padding-top:2px; }
+    #footer { position: fixed; left: 0px; bottom: -60px; right: 0px; height: 60px;}
     #footer .page:after { content: counter(page, upper-roman); }
-  </style>
-<body>
-  <div id="header">
-  <div  style="width: 50px;  height: 50px; " >
-            <img 
-               src="{{'assets/gstar.png'}}" width="50" height="50" alt="No Image">
-   </div>
-    <h5>G-Star Raw CV</h5>
-  </div>
-  <div id="footer">
-    <p class="page">Page </p>
-  </div>
-  <div id="content">
-    <p>the first page</p>
-    <p style="page-break-before: always;">the second page</p>
-  </div>
-</body>
-</html>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        body{
+    body{
             font-family: Poppins, sans-serif;
         }
         td ,tr{
          height: 20px !important;
          font-size: 11px;
+         }
+         td p{
+            padding: 0px;
+            margin: 0px;
+            font-size: 10px;
          }
         .table-heading th,.table-heading td{
             font-size: 11px;
@@ -96,109 +67,73 @@
         .table-bordered th, .table-bordered td {
         border: 1px solid #dee2e6;
         }
-
-
-      
-    </style>
-</head>
+  </style>
 <body>
-    <div style="width:100%;">
+  <div id="header">
+  <div >
+  <div style="float: left; width: 15%; height: 90%; ">
+  <div  style="width: 60px;  height: 60px;" >
+            <img 
+               src="{{'assets/gstar.png'}}" width="60" height="60" alt="No Image">
+         </div>
+</div>
+  <div style="margin-left: 15%; margin-top: 3%; width: 65%; height: 30%; ">
+<span style="margin-top: 15%; font-weight: bold; ">G-Star Raw CV</span>   
+</div>
+  
+</div>
+ 
+  </div>
+  <div id="footer">
+   
+  </div>
+  <div id="content">
+  <h6 style="text-align: center; margin-top:5px; ">Joan Muyskenweg 39, 1114 AN Amsterdam, Netherlands</h6>
+  <table class="table " style="line-height: 1.0px; width:100%;">
+               <tbody >
+                  <tr>
+                     <td class="text-left" style="font-size:12px; " >
+                        Contract No: {{ $sales->lc_contract_no }}
+                     </td>
+                     <td style="font-size:12px; text-align: right;">
+                        Date: {{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}
+                     </td>
+                  </tr>
+               </tbody>
+  </table>
+  <h5 style="text-align: center;  margin-bottom: 1px; ">SALES CONTRACT</h5>
+  <h6 style="text-align: center; margin-top:0px; padding:0px; font-size:9px; ">THIS IRREVOCABLE CONTRACT HAS BEEN MADE UNDER THE FOLLOWING TERMS & CONDITIONS</h6>
+  
+  <table class="table " style="width:100%; margin-bottom:20px;">
+               <tbody >
+                  <tr>
+                  <td width="50%" style="padding-top:0 !important; font-size:9px; vertical-align: baseline;">
+                       <p><b><u>BENEFICIARY</u></b></p>
+                       <p><b>{{ $sales->mr_unit->hr_unit_name }}</b></p>
+                       <p>{{ $sales->mr_unit->hr_unit_address }}</p>
+                        <p>{{ $sales->mr_unit->hr_unit_telephone }}</p>
+                    </td>
+                     <td style="padding-top:0 !important; font-size:9px; text-align: right; vertical-align: baseline;">
+                     <div class="terms_conditions" style="width:100%;text-align:justify;">
+                        {!! $sales->buyer_terms_conditions_one !!}
+                     </div>
+                     </td>
+                  </tr>
+               </tbody>
+  </table>
 
-        <h5 style="text-align: center;">SALES CONTRACT</h5>
-        <br>
-        <table class="table table-borderless table-heading" style="width:100%;">
-            <tbody>
-                
-                <tr>
-                    <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Contract No.</b></td>
-                    <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>#   {{ $sales->lc_contract_no }}</</b></td>
-                    <td rowspan="{{ $sales->last_amend_no != 0 ? '3' : '2' }}" style="text-align:right;">
-                        @if($sales->mr_unit->hr_unit_logo)<img src="{{ asset($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" style="max-height: 35px;">@endif
-                    </td>
-                </tr>
-                <tr>
-                    <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Date</b></td>
-                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>{{ date('d-m-Y',strtotime($sales->contract_issue_date)) }} </b></td>
-                </tr>
-                @if($sales->last_amend_no != 0)
-                <tr>
-                    <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Amend No.</b></td>
-                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b> {{ $sales->last_amend_no }} </b></td>
-                </tr>
-                @endif
-            </tbody>
-        </table>
-        
-        <table class="table table-borderless table-heading" style="width:100%;margin-top:20px;">
-            <tbody>
-                <tr>
-                    <td width="50%" style="border-bottom:0 !important;padding-bottom:0 !important;">
-                        <p><b>BUYER</b></p>
-                    </td>
-                    <td width="50%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
-                        <p><b>BUYER'S BANK</b></p>
-                </tr>
-                <tr>
-                    <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
-                        <p><b>{{ $sales->mr_buyer->b_name }}</b></p>
-                        <p>
-                            @if ($sales->buyer_address)
-                            <p>{{ $sales->buyer_address->address.', '.$sales->buyer_address->city.' - '.$sales->buyer_address->zip }}<br>
-                                {{ $sales->buyer_address->country_name }}.</p>
-                            @else
-                            <p>{{ $sales->mr_buyer->b_address }}<br>
-                                {{ $sales->mr_buyer->b_country }}.</p>
-                            @endif
-                        </p>
-                    </td>
-                    <td width="50%" style="border-top:0 !important;text-align:right;padding-top:0 !important;">
-                        <p>
-                            
-                        </p>
-                    </td>
-                </tr>
-                <tr>
-                    <td width="50%" style="border-bottom:0 !important;padding-top:30px !important;padding-bottom:0 !important;">
-                        <br>
-                        <p style="margin-top:11px;"><b>SELLER</b></p>
-                    </td>
-                    <td width="50%" style="border-bottom:0 !important;text-align:right;padding-top:30px !important;padding-bottom:0 !important;">
-                        <br><p style="margin-top:11px;"><b>SELLER'S BANK</b></p>
-                    </td>
-                </tr>
-                <tr>
-                    <td width="50%" style="border-top:0 !important;padding-top:0 !important;">
-                        <p><b>{{ $sales->mr_unit->hr_unit_name }}</b></p>
-                        <p>{{ $sales->mr_unit->hr_unit_address }}<br>
-                            TEL: {{ $sales->mr_unit->hr_unit_telephone }} <br>
-                            </p>
-                    </td>
-                    <td width="50%" style="border-top:0 !important;text-align:right;padding-top:0 !important;">
-                        <p></p>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:5px;margin-bottom:5px;padding:5px;">
-            {!! $sales->buyer_terms_conditions_one !!}
-        </div>
-
-      
-        <h6 style="text-align: center;">DETAILS OF FINISHED GOODS</h6>
-        <table class="table table-bordered finish-goods" style="width:100%;">
+  <table class="table table-bordered finish-goods  text-align: center;" style="width:100%;">
             <thead>
                 <tr>
-                    <th>Product Code No.</th>
-                    <th>Full Garments Description</th>
-                    <th>FAB. Miller</th>
-                    <th>FAB. Art.</th>
-                    <th>Quantity in pcs</th>
-                    <th>Destination</th>
-                    <th>Ex-Factory Date</th>
-                    <th>FOB Price (US$)</th>
-                    <th>FOR RFID TAG</th>
-                    <th>FOB With RFID Price (US$)</th>
-                    <th>Total Amount in (US$)</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9; ">PO-ORDER NUMBER.</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">SFC</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">ITEM DESCRIPTION</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">QTY IN PC</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">UNIT PRICE<br>(FOB)</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">TOTAL AMOUNT IN US$</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">DESTINATION</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">STORAGE LOCATION</th>
+                    <th style="font-size:7px; text-align: center;  width:10%; background-color:#c7e5f9">SHIPMENT(ExF)DATE</th>
                 </tr>
             </thead>
             <tbody>
@@ -211,8 +146,7 @@
                     <tr>
                         <td>{{ $item->stl_no }}</td>
                         <td>{{ $item->stl_description }}</td>
-                        <td></td>
-                        <td></td>
+                       
                         <td class="text-right">{{ number_format($item->order_qty,2,'.',',') }}</td>
                         <td></td>
                         <td class="text-center">{{ date('d-m-Y',strtotime($item->order_delivery_date)) }}</td>
@@ -227,36 +161,27 @@
                 @endif
                 
                 <tr>
-                    <td colspan="4" class="text-right"><b>Total Quantity in PCS</b></td>
+                    <td colspan="3" class="text-right"><b>Total Quantity in PCS</b></td>
                     <td class="text-right"><b>{{ number_format($sales->total_qty,2,'.',',') }}</b></td>
-                    <td colspan="5" class="text-right"><b>Total Amount in US$</b></td>
+                    <td colspan="4" class="text-right"><b>Total Amount in US$</b></td>
                     <td class="text-right"><b>{{ number_format($sales->total_value,2,'.',',') }}</b></td>
                 </tr>
             </tbody>
         </table>
-        <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:20px;margin-bottom:20px;">
-            {!! $sales->buyer_terms_conditions_two !!}
-        </div>
 
-   
-        <h6 style="text-align: center;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HERE UNDER</h6>
         <div class="terms_conditions" style="width:100%;text-align:justify;margin-top:0;margin-bottom:5px;">
-            {!! $sales->buyer_terms_conditions_three !!}
+            {!! $sales->buyer_terms_conditions_two!!}
         </div>
 
         <table class="table table-borderless table-authorize" style="margin-top:60px;width:100%;">
                <tbody>
                   <tr>
                      <td  style="width:80%">
-                     <b><u>Seller</u>:</b><br>
-                     For and on behalf of :<br>
-                     <b>{{ $sales->mr_unit->hr_unit_name }}</b>
+                     <b >For and on behalf of</b>
                      </td>
                 
                      <td  style="width:20%";>
-                     <b><u>Buyer</u>:</b><br>
-                     For and on behalf of :<br>
-                     <b>{{ $sales->mr_buyer->b_name }}</b>
+                     <b >For and on behalf of</b>
                      </td>
                   </tr>
                  
@@ -265,27 +190,21 @@
             <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
                <tbody>
                   <tr>
-                     <td style="width:80%">
-                     <div  style="width: 100px;  height: 50px; " >
-            <img 
-               src="{{ asset('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
-         </div>
-              </div>
-               <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+                     <td style="width:70%">
+       
+               <div  >
+                  <b>G-Star Raw CV</b> </div>
                   </td>
 
-               <td style="width:20%   text-align: center; ";>
-               <div  style="width: 100px;  height: 50px; " >
-           
-              </div>
-              </div>
-               <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
+               <td style="width:30%   text-align: right; ">
+               <div  style="text-align: right;" ><b >{{ $sales->mr_unit->hr_unit_name }}</b> </div>
                </td>
                   </tr>
                  
                </tbody>
             </table>
-    </div>
+  </div>
+
+
 </body>
 </html>
-

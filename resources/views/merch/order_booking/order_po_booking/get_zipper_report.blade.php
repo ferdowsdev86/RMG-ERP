@@ -9,7 +9,7 @@
                             <td><b>Style:</b></td>
                             <td>{{ $booking->stl_no??'' }}</td>
                             <td><b>Season:</b></td>
-                            <td>{{ $getSeason[$booking->mr_season_se_id]->se_name??'' }}{{ '-'.$booking->stl_year??''}}</td>
+                            <td>{{ isset($booking->mr_season_se_id) ? $getSeason[$booking->mr_season_se_id]->se_name : '' }}{{ '-'.$booking->stl_year??''}}</td>
                         </tr>
                        
                  @endif      
@@ -58,29 +58,25 @@
                                 @if ($buyer_id == 68)
                                         {{$details->pc_nine}} <br>
                                     @endif 
-                                    @if ($color[$details->crl_id]->clr_addt_name != '')
-                                        {{$color[$details->crl_id]->clr_addt_name??''}} <br>
-                                        {{$details->teeth_color??''}} <br>
-                                        {{$details->puller_color??''}} 
-                                    @else
-                                        {{ $color[$details->crl_id]->clr_name??'' }}<br>
-                                        {{$details->teeth_color??''}} <br>
-                                        {{$details->puller_color??''}} 
-                                    @endif 
+                                    @if (isset($details->crl_id))
+                                        @if ($color[$details->crl_id]->clr_addt_name != '')
+                                            {{$color[$details->crl_id]->clr_addt_name??''}} <br>
+                                            {{$details->teeth_color??''}} <br>
+                                            {{$details->puller_color??''}} 
+                                        @else
+                                            {{ $color[$details->crl_id]->clr_name??'' }}<br>
+                                            {{$details->teeth_color??''}} <br>
+                                            {{$details->puller_color??''}} 
+                                        @endif
+                                    @endif                                     
                             </td>
-                            <td>{{ $tape_color[$details->tape_id]->tape_color??'' }}</td>
-                            <td>{{ $size[$details->size_id]->mr_product_pallete_name??'' }}</td>
+                            <td>{{ isset($details->tape_id) ? $tape_color[$details->tape_id]->tape_color : '' }}</td>
+                            <td>{{ isset($details->size_id) ? $size[$details->size_id]->mr_product_pallete_name : '' }}</td>
                             <td>{{ $details->size_length??'' }}</td>
                             <td>{{ $details->qty??0 }}</td> 
                             <td>{{ $booking->construction??'' }}</td>
                             <td>{{ $booking->uom??'' }}</td>
                             <td>{{ $details->unit_consumption??0 }}</td>
-                            {{-- <td>{{ $details->price??0 }}</td> --}}
-                              
-                            
-                            
-                                                
-                               
                             <td>{{ $details->garment_qty??0 }}</td>                                          
                             <td>{{ $booking->bom_term??'' }}</td>
                         </tr>

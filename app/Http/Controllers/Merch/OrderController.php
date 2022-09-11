@@ -397,12 +397,14 @@ class OrderController extends Controller
      */
     public function update(Request $request, $id)
     {
+        
         $input = $request->all();
         $data['type'] = 'error';
         $yearMonth = explode('-', $input['ord_year_month']);
         $input['order_month'] = $yearMonth[1];
         $input['order_year'] = $yearMonth[0];
         // return $input;
+        
         DB::beginTransaction();
         try {
             // get order
@@ -410,9 +412,14 @@ class OrderController extends Controller
             if ($getOrder == null) {
                 $data['message'] = "Order Not Found!";
             }
-
+            $order_qty_changed = false;
             // update order
             $ordId = OrderEntry::where('order_id', $id)->first();
+
+            if($ordId->order_qty != $request->order_qty)
+            {
+                $order_qty_changed = true;
+            }
 
             $reservation = Reservation::where([
                 'hr_unit_id' => $input['hr_unit_id'],
@@ -421,7 +428,7 @@ class OrderController extends Controller
                 'res_year' => $input['order_year'],
                 'prd_type_id' => $ordId->style->prd_type_id,
             ])->first();
-
+            // dd($input['hr_unit_id'],$ordId->style->mr_buyer_b_id,date("m", strtotime($input['order_year'] . '-' . $input['order_month'])),$input['order_year'],$ordId->style->prd_type_id);
             $ordId->update([
                 'order_month' => $input['order_month'],
                 'res_id' => $reservation->id,
@@ -434,7 +441,26 @@ class OrderController extends Controller
                 'changed_unit_id' => $input['hr_unit_id'],
                 'updated_by' => auth()->user()->id,
             ]);
+            // dd($id);
             $this->logFileWrite("Order Data Updated", $ordId->order_id);
+
+            
+
+            if($order_qty_changed = true)
+            {
+                $order_bom_costings = DB::table('mr_order_bom_costing_booking')->where(['order_id'=>$request->order_id,'booking_status' => 0])->get();
+                if(!$order_bom_costings->isEmpty())
+                {
+                    foreach ($order_bom_costings as $key => $costing) {
+                        DB::table('mr_order_bom_costing_booking')->where('id',$costing->id)->update([
+                            'garments_qty' => $request->order_qty,
+                            'precost_req_qty' =>  number_format((float)$costing->consumption * $request->order_qty, 4, '.', ''),
+                            'precost_value' =>  number_format((float)$costing->precost_unit_price * ($costing->consumption * $request->order_qty), 4, '.', ''),
+                        ]);
+                    }
+                }
+                
+            }
 
             if ($ordId->unit_change_status == 1) {
                 $getProcess = OrderEntry::getProcess();
@@ -540,6 +566,7 @@ class OrderController extends Controller
     }
 
     function list() {
+ 
         $team = [];
         $getBuyer = buyer_by_id();
         $getUnit = unit_by_id();
@@ -661,8 +688,8 @@ class OrderController extends Controller
 
             })
 
-            ->addColumn('action', function ($data) {
-
+            ->addColumn('action', function ($data) use ($orderPoQty) {
+                $totalPoQty = $orderPoQty[$data->order_id]??0;
                 $return = "<center>
                              <div class=\"btn-group\">
                             <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\">
@@ -742,6 +769,13 @@ class OrderController extends Controller
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Order Copy\" href='order_copy_search?order_no=$data->order_id'>
                     <center>
                     <i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i>
+                    </center>
+                      </a>";
+                }
+                if($totalPoQty == 0 && $data->costing_status == 1){
+                    $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Unlock Order\" onClick='showUnlockOrderModal($data->order_id)'>
+                    <center>
+                    <i class=\"ace-icon fa fa-unlock bigger-120 icon-color-edit\"></i>
                     </center>
                       </a>";
                 }
@@ -1170,6 +1204,26 @@ class OrderController extends Controller
             $data['message'] = $e->getMessage();
             return 'error';
         }
+    }
+
+    public function unlockOrder(int $order_id)
+    {
+        $order = OrderEntry::findOrFail($order_id)->update([
+            "costing_status" => '0',
+            "updated_by" => auth()->user()->id,
+            "updated_at" => date('Y-m-d H:i:s')
+        ]);
+
+        if($order)
+        {
+            $this->logFileWrite("Order Unlocked", $order_id);
+            $data['status'] = 'success';
+            $data['message'] = 'Order Unlocked Successfully';
+        }else{
+            $data['status'] = 'error';
+            $data['message'] = 'Failed To Unlock Order!';
+        }
+        return response()->json($data);
     }
 
 }

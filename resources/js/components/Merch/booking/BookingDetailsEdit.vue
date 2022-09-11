@@ -7,7 +7,7 @@
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
                             <div class="panel border-1">
-                                <div class="panel-body fixed_making pb-0">
+                                <div class="panel-body pb-0" :class="(details.depends_on === '2' || details.depends_on === '3')?'fixed_making':''">
                                     <div class='row'>
                                         <div class="col-sm-9">
                                             <div class="row" v-for="detailSingle in details.orderDetails">

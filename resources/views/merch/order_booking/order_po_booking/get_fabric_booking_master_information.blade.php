@@ -30,15 +30,15 @@
                 </tr>
                 <tr>
                     <td><b>Wash:</b></td>
-                    <td colspan="3">{{ $styleWash }}</td> 
-                    <td><b>Garment Exfactory:</b></td>               
+                    <td >{{ $styleWash }}</td> 
+                    <td><b>Garment Ex-factory:</b></td>               
                     <td>{{ date('d-M-y',strtotime($garment_exfactory_date??'')) }}</td>              
                 </tr>
             @elseif ($booking_category == 'Assort' && $greige_date != '') 
                 <tr>
                     <td><b>To:</b></td>
                     <td>{{ $bookingMaster[0]->sup_name??'' }}</td>
-                    <td><b>Greaige Booking Date:</b></td>
+                    <td><b>Greige Booking Date:</b></td>
                     <td>{{ $greige_date }}</td>
                 </tr>
                 <tr>
@@ -70,7 +70,7 @@
                     
                     <td><b>Buyer:</b></td>
                     <td>{{ $bookingMaster[0]->b_name??'' }}</td>
-                    <td><b>Garment Exfactory:</b></td>               
+                    <td><b>Garment Ex-factory:</b></td>               
                     <td>{{ date('d-M-y',strtotime($garment_exfactory_date??'')) }}</td>     
                 </tr>
                 <tr>
@@ -109,7 +109,7 @@
                 <tr>
                     <td><b>Wash:</b></td>
                     <td >{{ $styleWash }}</td>
-                    <td><b>Garment Exfactory:</b></td>               
+                    <td><b>Garment Ex-factory:</b></td>               
                     <td>{{ date('d-M-y',strtotime($garment_exfactory_date??'')) }}</td>                 
                 </tr>
                 

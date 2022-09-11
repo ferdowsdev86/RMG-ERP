@@ -58366,6 +58366,80 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=script&lang=js&":
+/*!*************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=script&lang=js& ***!
+  \*************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _BookingDetails_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./BookingDetails.vue */ "./resources/js/components/Merch/booking/BookingDetails.vue");
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "Assort-Booking-Create",
+  components: {
+    bookingDetails: _BookingDetails_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
+  },
+  props: ['attributes'],
+  data: function data() {
+    return {
+      url: window.location.origin,
+      dataLoading: true,
+      getdata: [],
+      summary: {},
+      fields: {},
+      suppliers: []
+    };
+  },
+  computed: {},
+  created: function created() {},
+  methods: {
+    loadPreview: function loadPreview() {
+      var _this = this;
+
+      axios.post(this.url + '/merch/order-assort-booking-report', this.fields).then(function (response) {
+        if (response.data.type === 'success') {
+          _this.getdata = response.data.value;
+          _this.summary = response.data.summary.item;
+          _this.dataLoading = false;
+        } else {
+          $.notify(response.data.message, response.data.type);
+        }
+      })["catch"](function (error) {
+        $('.app-loader').hide();
+        $.notify("Something wrong, please try again!", 'error');
+        console.log(error);
+      });
+    }
+  },
+  mounted: function mounted() {
+    this.fields = this.attributes.fields;
+    this.loadPreview();
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/BookingDetails.vue?vue&type=script&lang=js&":
 /*!***************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/booking/BookingDetails.vue?vue&type=script&lang=js& ***!
@@ -60941,7 +61015,7 @@ __webpack_require__.r(__webpack_exports__);
     },
     changeSupplier: function changeSupplier() {
       var supItem = this.attributes.supplier_items[this.fields.supplier_id];
-      this.fields.booking_supplier_id = this.fields.supplier_id;
+      this.fields.booking_supplier_id = this.fields.supplier_id[0];
 
       if (supItem !== undefined && supItem.includes('1')) {
         this.bookingCatFlag = true;
@@ -125334,6 +125408,25 @@ exports.push([module.i, "\n.custom-control-label[data-v-48ceabee]{\n    min-widt
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css&":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css& ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.form-control[data-v-7e5e19fd] { line-height: 20px;}\n.fixed_making[data-v-7e5e19fd]{\n    height: calc(45vh);\n    overflow: auto;\n}\n.icon-input[data-v-7e5e19fd] {\n  position: relative;\n}\n.icon-input i[data-v-7e5e19fd] {\n  position: absolute;\n  top: 0;\n  right: 0px;\n  width: 30px;\n  height: 35px;\n  background: #0796a5;\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  border-radius: 0 6px 6px 0;\n  color: white;\n}\n.modal-content[data-v-7e5e19fd]{\n    position:relative;\n}\n.modal-header[data-v-7e5e19fd]{\n    position: fixed;\n    top: 0;\n    right: 0;\n    width: 100%;\n    z-index: 999999;\n    background: white;\n}\n.modal-body[data-v-7e5e19fd]{\n    padding-top: 0px;\n    margin-top: 60px;\n    height: 100%;\n    overflow: scroll;\n}\n.modal-footer[data-v-7e5e19fd]{\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    z-index: 999999;\n    background: white;\n}\n.sticky-heading[data-v-7e5e19fd]{\n    position: -webkit-sticky;\n    position: sticky;\n    top:62px;\n    z-index: 999;\n    background: #f0f0f0;\n    box-shadow: 0 0.5px 1px 0px rgba(0,0,0,0.2);\n}\n.has-float-label label[data-v-7e5e19fd], .has-float-label > span[data-v-7e5e19fd]\n{\n    z-index: 0 !important;\n}\n.disable-color[data-v-7e5e19fd]::after{\n    background-color: #c8c8c8;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/BookingDetails.vue?vue&type=style&index=0&id=47f2cafa&scoped=true&lang=css&":
 /*!**********************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/booking/BookingDetails.vue?vue&type=style&index=0&id=47f2cafa&scoped=true&lang=css& ***!
@@ -185057,6 +185150,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./Report.vue?vue&type=style&index=0&id=48ceabee&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Hr/reports/Report.vue?vue&type=style&index=0&id=48ceabee&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css&":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css&");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -295534,6 +295657,68 @@ render._withStripped = true
 
 /***/ }),
 
+/***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=template&id=7e5e19fd&scoped=true&":
+/*!*****************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=template&id=7e5e19fd&scoped=true& ***!
+  \*****************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function () {
+  var _vm = this
+  var _h = _vm.$createElement
+  var _c = _vm._self._c || _h
+  return _c("div", [
+    _c("div", { staticClass: "section-content" }, [
+      _c("div", { staticClass: "panel" }, [
+        _c(
+          "div",
+          { staticClass: "panel-body" },
+          [
+            _vm.dataLoading
+              ? _c("div", { staticClass: "animationLoading" }, [
+                  _vm._m(0),
+                  _c("div", { attrs: { id: "four" } }),
+                  _c("div", { attrs: { id: "five" } }),
+                  _c("div", { attrs: { id: "six" } }),
+                ])
+              : _c("bookingDetails", {
+                  attrs: {
+                    getdata: _vm.getdata,
+                    summary: _vm.summary,
+                    fields: _vm.fields,
+                    suppliers: _vm.suppliers,
+                  },
+                }),
+          ],
+          1
+        ),
+      ]),
+    ]),
+  ])
+}
+var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { attrs: { id: "container-loader" } }, [
+      _c("div", { attrs: { id: "one" } }),
+      _c("div", { attrs: { id: "two" } }),
+      _c("div", { attrs: { id: "three" } }),
+    ])
+  },
+]
+render._withStripped = true
+
+
+
+/***/ }),
+
 /***/ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/BookingDetails.vue?vue&type=template&id=47f2cafa&scoped=true&":
 /*!*******************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Merch/booking/BookingDetails.vue?vue&type=template&id=47f2cafa&scoped=true& ***!
@@ -295570,147 +295755,30 @@ var render = function () {
               _vm._l(_vm.getdata, function (details, f) {
                 return _c("div", { key: f }, [
                   _c("div", { staticClass: "panel border-1" }, [
-                    _c("div", { staticClass: "panel-body fixed_making pb-0" }, [
-                      _c("div", { staticClass: "row" }, [
-                        _c(
-                          "div",
-                          { staticClass: "col-sm-9" },
-                          _vm._l(details.orderDetails, function (detailSingle) {
-                            return _c("div", { staticClass: "row" }, [
-                              _c(
-                                "div",
-                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                                [
+                    _c(
+                      "div",
+                      {
+                        staticClass: "panel-body pb-0",
+                        class:
+                          details.depends_on === "2" ||
+                          details.depends_on === "3"
+                            ? "fixed_making"
+                            : "",
+                      },
+                      [
+                        _c("div", { staticClass: "row" }, [
+                          _c(
+                            "div",
+                            { staticClass: "col-sm-9" },
+                            _vm._l(
+                              details.orderDetails,
+                              function (detailSingle) {
+                                return _c("div", { staticClass: "row" }, [
                                   _c(
                                     "div",
-                                    {
-                                      staticClass: "form-group has-float-label",
-                                    },
+                                    { staticClass: "col-xs-12 col-sm-2 pr-0" },
                                     [
-                                      _c("input", {
-                                        staticClass: "form-control",
-                                        attrs: {
-                                          type: "text",
-                                          id: "order-no",
-                                          placeholder: "Order No",
-                                          autocomplete: "off",
-                                          readonly: "",
-                                        },
-                                        domProps: {
-                                          value:
-                                            detailSingle.orderBom.order_code,
-                                        },
-                                      }),
-                                      _vm._v(" "),
                                       _c(
-                                        "label",
-                                        { attrs: { for: "order-no" } },
-                                        [_vm._v("Order No")]
-                                      ),
-                                    ]
-                                  ),
-                                ]
-                              ),
-                              _vm._v(" "),
-                              _c(
-                                "div",
-                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                                [
-                                  _c(
-                                    "div",
-                                    {
-                                      staticClass: "form-group has-float-label",
-                                    },
-                                    [
-                                      _c("input", {
-                                        staticClass: "form-control",
-                                        attrs: {
-                                          type: "text",
-                                          id: "item-name",
-                                          placeholder: "Item Name",
-                                          readonly: "",
-                                        },
-                                        domProps: {
-                                          value:
-                                            detailSingle.orderBom.item_name,
-                                        },
-                                      }),
-                                      _vm._v(" "),
-                                      _c(
-                                        "label",
-                                        { attrs: { for: "item-name" } },
-                                        [_vm._v("Item Name")]
-                                      ),
-                                    ]
-                                  ),
-                                ]
-                              ),
-                              _vm._v(" "),
-                              _c("div", { staticClass: "col-sm-4 pr-0" }, [
-                                _c(
-                                  "div",
-                                  { staticClass: "form-group has-float-label" },
-                                  [
-                                    _c("input", {
-                                      staticClass: "form-control",
-                                      attrs: {
-                                        type: "text",
-                                        id: "article",
-                                        placeholder: "Article",
-                                        readonly: "",
-                                      },
-                                      domProps: {
-                                        value:
-                                          detailSingle.orderBom.article_name,
-                                      },
-                                    }),
-                                    _vm._v(" "),
-                                    _c("label", { attrs: { for: "article" } }, [
-                                      _vm._v("Article "),
-                                    ]),
-                                  ]
-                                ),
-                              ]),
-                              _vm._v(" "),
-                              _c(
-                                "div",
-                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                                [
-                                  _c(
-                                    "div",
-                                    {
-                                      staticClass: "form-group has-float-label",
-                                    },
-                                    [
-                                      _c("input", {
-                                        staticClass: "form-control",
-                                        attrs: {
-                                          type: "text",
-                                          id: "uom",
-                                          placeholder: "UOM",
-                                          autocomplete: "off",
-                                          readonly: "",
-                                        },
-                                        domProps: {
-                                          value: detailSingle.orderBom.uom,
-                                        },
-                                      }),
-                                      _vm._v(" "),
-                                      _c("label", { attrs: { for: "uom" } }, [
-                                        _vm._v("UOM"),
-                                      ]),
-                                    ]
-                                  ),
-                                ]
-                              ),
-                              _vm._v(" "),
-                              _c(
-                                "div",
-                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                                [
-                                  detailSingle.orderBom
-                                    .mr_material_category_mcat_id === "1"
-                                    ? _c(
                                         "div",
                                         {
                                           staticClass:
@@ -295721,997 +295789,799 @@ var render = function () {
                                             staticClass: "form-control",
                                             attrs: {
                                               type: "text",
-                                              id: "width",
-                                              placeholder: "Width",
+                                              id: "order-no",
+                                              placeholder: "Order No",
                                               autocomplete: "off",
                                               readonly: "",
                                             },
                                             domProps: {
-                                              value: detailSingle.orderBom.size,
+                                              value:
+                                                detailSingle.orderBom
+                                                  .order_code,
                                             },
                                           }),
                                           _vm._v(" "),
                                           _c(
                                             "label",
-                                            { attrs: { for: "width" } },
-                                            [_vm._v("Width")]
+                                            { attrs: { for: "order-no" } },
+                                            [_vm._v("Order No")]
                                           ),
                                         ]
-                                      )
-                                    : _vm._e(),
-                                ]
-                              ),
-                            ])
-                          }),
-                          0
-                        ),
-                        _vm._v(" "),
-                        _c("div", { staticClass: "col-sm-3" }, [
-                          _c("div", { staticClass: "pr0" }, [
-                            _c(
-                              "div",
-                              { staticClass: "form-group has-float-label" },
-                              [
-                                _c("textarea", {
-                                  directives: [
-                                    {
-                                      name: "model",
-                                      rawName: "v-model",
-                                      value: details.item_description,
-                                      expression: "details.item_description",
-                                    },
-                                  ],
-                                  staticClass: "form-control",
-                                  attrs: { id: "description", rows: "3" },
-                                  domProps: { value: details.item_description },
-                                  on: {
-                                    input: function ($event) {
-                                      if ($event.target.composing) {
-                                        return
-                                      }
-                                      _vm.$set(
-                                        details,
-                                        "item_description",
-                                        $event.target.value
-                                      )
-                                    },
-                                  },
-                                }),
-                                _vm._v(" "),
-                                _c("label", { attrs: { for: "description" } }, [
-                                  _vm._v("Item Description"),
-                                ]),
-                              ]
-                            ),
-                          ]),
-                        ]),
-                      ]),
-                      _vm._v(" "),
-                      _c("div", { staticClass: "row " }, [
-                        _c(
-                          "table",
-                          {
-                            staticClass:
-                              "table table-bordered table-hover table-fixed table-head table-fiexed-section ",
-                            attrs: { id: "itemList" },
-                          },
-                          [
-                            _c("thead", { staticClass: "top_fixed_area" }, [
-                              _c(
-                                "tr",
-                                { staticClass: "text-center active " },
-                                [
-                                  details.depends_on !== "0" &&
-                                  details.depends_on !== ""
-                                    ? _c(
-                                        "th",
-                                        { staticClass: "vertical-align" },
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    { staticClass: "col-xs-12 col-sm-2 pr-0" },
+                                    [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group has-float-label",
+                                        },
                                         [
-                                          details.depends_on === "1" ||
-                                          details.depends_on === "3"
-                                            ? _c("p", [_vm._v("Color")])
-                                            : _vm._e(),
+                                          _c("input", {
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "item-name",
+                                              placeholder: "Item Name",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value:
+                                                detailSingle.orderBom.item_name,
+                                            },
+                                          }),
                                           _vm._v(" "),
-                                          details.depends_on === "2" ||
-                                          details.depends_on === "3"
-                                            ? _c("p", [_vm._v("Size")])
-                                            : _vm._e(),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "item-name" } },
+                                            [_vm._v("Item Name")]
+                                          ),
                                         ]
-                                      )
-                                    : [
-                                        _c(
-                                          "th",
-                                          { staticClass: "vertical-align" },
-                                          [_vm._v("Color")]
-                                        ),
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c("div", { staticClass: "col-sm-4 pr-0" }, [
+                                    _c(
+                                      "div",
+                                      {
+                                        staticClass:
+                                          "form-group has-float-label",
+                                      },
+                                      [
+                                        _c("input", {
+                                          staticClass: "form-control",
+                                          attrs: {
+                                            type: "text",
+                                            id: "article",
+                                            placeholder: "Article",
+                                            readonly: "",
+                                          },
+                                          domProps: {
+                                            value:
+                                              detailSingle.orderBom
+                                                .article_name,
+                                          },
+                                        }),
                                         _vm._v(" "),
                                         _c(
-                                          "th",
-                                          { staticClass: "vertical-align" },
-                                          [_vm._v("Size")]
+                                          "label",
+                                          { attrs: { for: "article" } },
+                                          [_vm._v("Article ")]
                                         ),
-                                      ],
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "120" },
-                                    },
-                                    [_vm._v("Garments Qty")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "120" },
-                                    },
-                                    [_vm._v("Unit Consumption")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "120" },
-                                    },
-                                    [_vm._v("Unit Price")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "120" },
-                                    },
-                                    [_vm._v("Total Price")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "80" },
-                                    },
-                                    [_vm._v("Price Variation")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "100" },
-                                    },
-                                    [_vm._v("Required Qty")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "140" },
-                                    },
-                                    [_vm._v("Booking Qty")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "120" },
-                                    },
-                                    [_vm._v("Required Value")]
-                                  ),
-                                ],
-                                2
-                              ),
-                            ]),
-                            _vm._v(" "),
-                            _vm._l(details.orderDetails, function (orderDeta) {
-                              return _c(
-                                "tbody",
-                                { staticClass: "xyz-body " },
-                                [
-                                  _c("tr", { staticClass: "type-active" }, [
-                                    orderDeta.orderBom.depends_on === "" ||
-                                    orderDeta.orderBom.depends_on === "0"
-                                      ? _c("td", { attrs: { colspan: "2" } })
-                                      : _c("td"),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title":
-                                              "Garments Qty",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom.garments_qty
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title":
-                                              "Unit Consumption",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom
-                                                  .unit_consumption
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title": "Unit Price",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom
-                                                  .precost_unit_price
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title":
-                                              "Total Price",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom.total_price
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td"),
-                                    _vm._v(" "),
-                                    _c("td", { staticClass: "text-right" }, [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title":
-                                              "Requied Quantity",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom
-                                                  .precost_req_qty
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td"),
-                                    _vm._v(" "),
-                                    _c("td", { staticClass: "text-right" }, [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title":
-                                              "Requied Value",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom.precost_value
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
+                                      ]
+                                    ),
                                   ]),
                                   _vm._v(" "),
-                                  orderDeta.orderBom.depends_on === "" ||
-                                  orderDeta.orderBom.depends_on === "0"
-                                    ? [
-                                        _c("tr", [
-                                          _c(
-                                            "td",
-                                            { staticClass: "text-right" },
-                                            [
-                                              _vm._v(
-                                                " " + _vm._s(details.color_name)
-                                              ),
-                                            ]
-                                          ),
+                                  _c(
+                                    "div",
+                                    { staticClass: "col-xs-12 col-sm-2 pr-0" },
+                                    [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "uom",
+                                              placeholder: "UOM",
+                                              autocomplete: "off",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value: detailSingle.orderBom.uom,
+                                            },
+                                          }),
                                           _vm._v(" "),
                                           _c(
-                                            "td",
-                                            { staticClass: "text-right" },
-                                            [_vm._v(" " + _vm._s(details.size))]
+                                            "label",
+                                            { attrs: { for: "uom" } },
+                                            [_vm._v("UOM")]
                                           ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "td",
-                                            { staticClass: "text-right" },
-                                            [
-                                              _vm._v(
-                                                " " +
-                                                  _vm._s(
-                                                    orderDeta.orderBom
-                                                      .garments_qty
-                                                  )
-                                              ),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "td",
+                                        ]
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    { staticClass: "col-xs-12 col-sm-2 pr-0" },
+                                    [
+                                      detailSingle.orderBom
+                                        .mr_material_category_mcat_id === "1"
+                                        ? _c(
+                                            "div",
                                             {
-                                              staticClass: "table-warning",
-                                              class:
-                                                orderDeta.orderBom
-                                                  .consumption_status,
+                                              staticClass:
+                                                "form-group has-float-label",
                                             },
                                             [
                                               _c("input", {
-                                                directives: [
-                                                  {
-                                                    name: "model",
-                                                    rawName: "v-model",
-                                                    value:
-                                                      orderDeta.orderBom
-                                                        .total_booking_consumption,
-                                                    expression:
-                                                      "orderDeta.orderBom.total_booking_consumption",
-                                                  },
-                                                ],
-                                                staticClass:
-                                                  "form-control cursor-pointer",
+                                                staticClass: "form-control",
                                                 attrs: {
-                                                  type: "number",
-                                                  step: "any",
+                                                  type: "text",
+                                                  id: "width",
+                                                  placeholder: "Width",
+                                                  autocomplete: "off",
+                                                  readonly: "",
                                                 },
                                                 domProps: {
                                                   value:
-                                                    orderDeta.orderBom
-                                                      .total_booking_consumption,
-                                                },
-                                                on: {
-                                                  input: [
-                                                    function ($event) {
-                                                      if (
-                                                        $event.target.composing
-                                                      ) {
-                                                        return
-                                                      }
-                                                      _vm.$set(
-                                                        orderDeta.orderBom,
-                                                        "total_booking_consumption",
-                                                        $event.target.value
-                                                      )
-                                                    },
-                                                    function ($event) {
-                                                      return _vm.changeSinConsumption(
-                                                        orderDeta.orderBom
-                                                      )
-                                                    },
-                                                  ],
+                                                    detailSingle.orderBom.size,
                                                 },
                                               }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "label",
+                                                { attrs: { for: "width" } },
+                                                [_vm._v("Width")]
+                                              ),
                                             ]
+                                          )
+                                        : _vm._e(),
+                                    ]
+                                  ),
+                                ])
+                              }
+                            ),
+                            0
+                          ),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col-sm-3" }, [
+                            _c("div", { staticClass: "pr0" }, [
+                              _c(
+                                "div",
+                                { staticClass: "form-group has-float-label" },
+                                [
+                                  _c("textarea", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: details.item_description,
+                                        expression: "details.item_description",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: { id: "description", rows: "3" },
+                                    domProps: {
+                                      value: details.item_description,
+                                    },
+                                    on: {
+                                      input: function ($event) {
+                                        if ($event.target.composing) {
+                                          return
+                                        }
+                                        _vm.$set(
+                                          details,
+                                          "item_description",
+                                          $event.target.value
+                                        )
+                                      },
+                                    },
+                                  }),
+                                  _vm._v(" "),
+                                  _c(
+                                    "label",
+                                    { attrs: { for: "description" } },
+                                    [_vm._v("Item Description")]
+                                  ),
+                                ]
+                              ),
+                            ]),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "row " }, [
+                          _c(
+                            "table",
+                            {
+                              staticClass:
+                                "table table-bordered table-hover table-fixed table-head table-fiexed-section ",
+                              attrs: { id: "itemList" },
+                            },
+                            [
+                              _c("thead", { staticClass: "top_fixed_area" }, [
+                                _c(
+                                  "tr",
+                                  { staticClass: "text-center active " },
+                                  [
+                                    details.depends_on !== "0" &&
+                                    details.depends_on !== ""
+                                      ? _c(
+                                          "th",
+                                          { staticClass: "vertical-align" },
+                                          [
+                                            details.depends_on === "1" ||
+                                            details.depends_on === "3"
+                                              ? _c("p", [_vm._v("Color")])
+                                              : _vm._e(),
+                                            _vm._v(" "),
+                                            details.depends_on === "2" ||
+                                            details.depends_on === "3"
+                                              ? _c("p", [_vm._v("Size")])
+                                              : _vm._e(),
+                                          ]
+                                        )
+                                      : [
+                                          _c(
+                                            "th",
+                                            { staticClass: "vertical-align" },
+                                            [_vm._v("Color")]
                                           ),
                                           _vm._v(" "),
                                           _c(
-                                            "td",
-                                            {
-                                              staticClass: "table-warning",
-                                              class:
-                                                orderDeta.orderBom.price_status,
-                                            },
-                                            [
-                                              _c("input", {
-                                                directives: [
-                                                  {
-                                                    name: "model",
-                                                    rawName: "v-model",
-                                                    value:
-                                                      orderDeta.orderBom
-                                                        .booking_unit_price,
-                                                    expression:
-                                                      "orderDeta.orderBom.booking_unit_price",
-                                                  },
-                                                ],
-                                                staticClass:
-                                                  "form-control cursor-pointer",
-                                                attrs: {
-                                                  type: "number",
-                                                  step: "any",
-                                                },
-                                                domProps: {
-                                                  value:
-                                                    orderDeta.orderBom
-                                                      .booking_unit_price,
-                                                },
-                                                on: {
-                                                  input: [
-                                                    function ($event) {
-                                                      if (
-                                                        $event.target.composing
-                                                      ) {
-                                                        return
-                                                      }
-                                                      _vm.$set(
-                                                        orderDeta.orderBom,
-                                                        "booking_unit_price",
-                                                        $event.target.value
-                                                      )
-                                                    },
-                                                    function ($event) {
-                                                      return _vm.changeSinPrice(
-                                                        orderDeta.orderBom
-                                                      )
-                                                    },
-                                                  ],
-                                                },
-                                              }),
-                                            ]
+                                            "th",
+                                            { staticClass: "vertical-align" },
+                                            [_vm._v("Size")]
                                           ),
-                                          _vm._v(" "),
-                                          _c("td", [
-                                            _vm._v(
-                                              _vm._s(
-                                                orderDeta.orderBom
-                                                  .total_booking_price
-                                              )
+                                        ],
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "120" },
+                                      },
+                                      [_vm._v("Garments Qty")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "120" },
+                                      },
+                                      [_vm._v("Unit Consumption")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "120" },
+                                      },
+                                      [_vm._v("Unit Price")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "120" },
+                                      },
+                                      [_vm._v("Total Price")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "80" },
+                                      },
+                                      [_vm._v("Price Variation")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "100" },
+                                      },
+                                      [_vm._v("Required Qty")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "140" },
+                                      },
+                                      [_vm._v("Booking Qty")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "120" },
+                                      },
+                                      [_vm._v("Required Value")]
+                                    ),
+                                  ],
+                                  2
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _vm._l(
+                                details.orderDetails,
+                                function (orderDeta) {
+                                  return _c(
+                                    "tbody",
+                                    { staticClass: "xyz-body " },
+                                    [
+                                      _c("tr", { staticClass: "type-active" }, [
+                                        orderDeta.orderBom.depends_on === "" ||
+                                        orderDeta.orderBom.depends_on === "0"
+                                          ? _c("td", {
+                                              attrs: { colspan: "2" },
+                                            })
+                                          : _c("td"),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          { staticClass: "text-right" },
+                                          [
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass: "number fwb",
+                                                attrs: {
+                                                  "data-toggle": "tooltip",
+                                                  "data-placement": "top",
+                                                  title: "",
+                                                  "data-original-title":
+                                                    "Garments Qty",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                                        " +
+                                                    _vm._s(
+                                                      orderDeta.orderBom
+                                                        .garments_qty
+                                                    ) +
+                                                    "\n                                                    "
+                                                ),
+                                              ]
                                             ),
-                                          ]),
-                                          _vm._v(" "),
-                                          _c("td", [
-                                            _vm._v(
-                                              _vm._s(
-                                                orderDeta.orderBom
-                                                  .total_price_variation
-                                              )
-                                            ),
-                                          ]),
-                                          _vm._v(" "),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c("td", [
                                           _c(
-                                            "td",
-                                            { staticClass: "text-right" },
-                                            [
-                                              _vm._v(
-                                                " " +
-                                                  _vm._s(
-                                                    orderDeta.orderBom
-                                                      .total_booking_require_qty
-                                                  )
-                                              ),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "td",
+                                            "a",
                                             {
-                                              staticClass: "table-warning",
-                                              class:
-                                                orderDeta.orderBom.qty_status,
+                                              staticClass: "number fwb",
+                                              attrs: {
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title: "",
+                                                "data-original-title":
+                                                  "Unit Consumption",
+                                              },
                                             },
                                             [
-                                              _c("input", {
-                                                directives: [
-                                                  {
-                                                    name: "model",
-                                                    rawName: "v-model",
-                                                    value:
-                                                      orderDeta.orderBom
-                                                        .booking_qty,
-                                                    expression:
-                                                      "orderDeta.orderBom.booking_qty",
-                                                  },
-                                                ],
-                                                staticClass:
-                                                  "form-control cursor-pointer",
-                                                attrs: {
-                                                  type: "number",
-                                                  step: "any",
-                                                },
-                                                domProps: {
-                                                  value:
-                                                    orderDeta.orderBom
-                                                      .booking_qty,
-                                                },
-                                                on: {
-                                                  input: [
-                                                    function ($event) {
-                                                      if (
-                                                        $event.target.composing
-                                                      ) {
-                                                        return
-                                                      }
-                                                      _vm.$set(
-                                                        orderDeta.orderBom,
-                                                        "booking_qty",
-                                                        $event.target.value
-                                                      )
-                                                    },
-                                                    function ($event) {
-                                                      return _vm.changeSinQty(
-                                                        orderDeta.orderBom
-                                                      )
-                                                    },
-                                                  ],
-                                                },
-                                              }),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "td",
-                                            { staticClass: "text-right" },
-                                            [
                                               _vm._v(
-                                                " " +
+                                                "\n                                                        " +
                                                   _vm._s(
                                                     orderDeta.orderBom
-                                                      .total_booking_value
-                                                  )
+                                                      .unit_consumption
+                                                  ) +
+                                                  "\n                                                    "
                                               ),
                                             ]
                                           ),
                                         ]),
-                                      ]
-                                    : _vm._e(),
-                                  _vm._v(" "),
-                                  _vm._l(orderDeta.orderPo, function (item, k) {
-                                    return orderDeta.orderBom.depends_on === "1"
-                                      ? [
-                                          _c("tr", [
-                                            _c("td", [
-                                              _c("p", [
-                                                _c(
-                                                  "a",
-                                                  {
-                                                    staticClass: "number fwb",
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _c(
+                                            "a",
+                                            {
+                                              staticClass: "number fwb",
+                                              attrs: {
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title: "",
+                                                "data-original-title":
+                                                  "Unit Price",
+                                              },
+                                            },
+                                            [
+                                              _vm._v(
+                                                "\n                                                        " +
+                                                  _vm._s(
+                                                    orderDeta.orderBom
+                                                      .precost_unit_price
+                                                  ) +
+                                                  "\n                                                    "
+                                              ),
+                                            ]
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _c(
+                                            "a",
+                                            {
+                                              staticClass: "number fwb",
+                                              attrs: {
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title: "",
+                                                "data-original-title":
+                                                  "Total Price",
+                                              },
+                                            },
+                                            [
+                                              _vm._v(
+                                                "\n                                                        " +
+                                                  _vm._s(
+                                                    orderDeta.orderBom
+                                                      .total_price
+                                                  ) +
+                                                  "\n                                                    "
+                                              ),
+                                            ]
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td"),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          { staticClass: "text-right" },
+                                          [
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass: "number fwb",
+                                                attrs: {
+                                                  "data-toggle": "tooltip",
+                                                  "data-placement": "top",
+                                                  title: "",
+                                                  "data-original-title":
+                                                    "Requied Quantity",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                                        " +
+                                                    _vm._s(
+                                                      orderDeta.orderBom
+                                                        .precost_req_qty
+                                                    ) +
+                                                    "\n                                                    "
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c("td"),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          { staticClass: "text-right" },
+                                          [
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass: "number fwb",
+                                                attrs: {
+                                                  "data-toggle": "tooltip",
+                                                  "data-placement": "top",
+                                                  title: "",
+                                                  "data-original-title":
+                                                    "Requied Value",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                                        " +
+                                                    _vm._s(
+                                                      orderDeta.orderBom
+                                                        .precost_value
+                                                    ) +
+                                                    "\n                                                    "
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      orderDeta.orderBom.depends_on === "" ||
+                                      orderDeta.orderBom.depends_on === "0"
+                                        ? [
+                                            _c("tr", [
+                                              _c(
+                                                "td",
+                                                { staticClass: "text-right" },
+                                                [
+                                                  _vm._v(
+                                                    " " +
+                                                      _vm._s(details.color_name)
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                { staticClass: "text-right" },
+                                                [
+                                                  _vm._v(
+                                                    " " + _vm._s(details.size)
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                { staticClass: "text-right" },
+                                                [
+                                                  _vm._v(
+                                                    " " +
+                                                      _vm._s(
+                                                        orderDeta.orderBom
+                                                          .garments_qty
+                                                      )
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                {
+                                                  staticClass: "table-warning",
+                                                  class:
+                                                    orderDeta.orderBom
+                                                      .consumption_status,
+                                                },
+                                                [
+                                                  _c("input", {
+                                                    directives: [
+                                                      {
+                                                        name: "model",
+                                                        rawName: "v-model",
+                                                        value:
+                                                          orderDeta.orderBom
+                                                            .total_booking_consumption,
+                                                        expression:
+                                                          "orderDeta.orderBom.total_booking_consumption",
+                                                      },
+                                                    ],
+                                                    staticClass:
+                                                      "form-control cursor-pointer",
                                                     attrs: {
-                                                      "data-toggle": "tooltip",
-                                                      "data-placement": "top",
-                                                      title: "",
-                                                      "data-original-title":
-                                                        "Garments Color",
+                                                      type: "number",
+                                                      step: "any",
                                                     },
-                                                  },
-                                                  [
-                                                    _vm._v(
-                                                      "\n                                                            " +
-                                                        _vm._s(
-                                                          item.color_name
-                                                        ) +
-                                                        "\n                                                            "
-                                                    ),
-                                                  ]
+                                                    domProps: {
+                                                      value:
+                                                        orderDeta.orderBom
+                                                          .total_booking_consumption,
+                                                    },
+                                                    on: {
+                                                      input: [
+                                                        function ($event) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            orderDeta.orderBom,
+                                                            "total_booking_consumption",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                        function ($event) {
+                                                          return _vm.changeSinConsumption(
+                                                            orderDeta.orderBom
+                                                          )
+                                                        },
+                                                      ],
+                                                    },
+                                                  }),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                {
+                                                  staticClass: "table-warning",
+                                                  class:
+                                                    orderDeta.orderBom
+                                                      .price_status,
+                                                },
+                                                [
+                                                  _c("input", {
+                                                    directives: [
+                                                      {
+                                                        name: "model",
+                                                        rawName: "v-model",
+                                                        value:
+                                                          orderDeta.orderBom
+                                                            .booking_unit_price,
+                                                        expression:
+                                                          "orderDeta.orderBom.booking_unit_price",
+                                                      },
+                                                    ],
+                                                    staticClass:
+                                                      "form-control cursor-pointer",
+                                                    attrs: {
+                                                      type: "number",
+                                                      step: "any",
+                                                    },
+                                                    domProps: {
+                                                      value:
+                                                        orderDeta.orderBom
+                                                          .booking_unit_price,
+                                                    },
+                                                    on: {
+                                                      input: [
+                                                        function ($event) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            orderDeta.orderBom,
+                                                            "booking_unit_price",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                        function ($event) {
+                                                          return _vm.changeSinPrice(
+                                                            orderDeta.orderBom
+                                                          )
+                                                        },
+                                                      ],
+                                                    },
+                                                  }),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c("td", [
+                                                _vm._v(
+                                                  _vm._s(
+                                                    orderDeta.orderBom
+                                                      .total_booking_price
+                                                  )
                                                 ),
                                               ]),
                                               _vm._v(" "),
-                                              _c("p", [
-                                                item.remarks !== null &&
-                                                _vm.fields.buyer_id === "68"
-                                                  ? _c(
-                                                      "a",
-                                                      {
-                                                        staticClass:
-                                                          "number fwb",
-                                                        attrs: {
-                                                          "data-toggle":
-                                                            "tooltip",
-                                                          "data-placement":
-                                                            "top",
-                                                          title: "",
-                                                          "data-original-title":
-                                                            "PC9",
-                                                        },
-                                                      },
-                                                      [
-                                                        _vm._v(
-                                                          "\n                                                            " +
-                                                            _vm._s(
-                                                              item.remarks
-                                                            ) +
-                                                            "    |  \n                                                            "
-                                                        ),
-                                                      ]
-                                                    )
-                                                  : _vm._e(),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "a",
-                                                  {
-                                                    staticClass: "number fwb",
-                                                    attrs: {
-                                                      "data-toggle": "tooltip",
-                                                      "data-placement": "top",
-                                                      title: "",
-                                                      "data-original-title":
-                                                        "Color Name",
-                                                    },
-                                                  },
-                                                  [
-                                                    _vm._v(
-                                                      "\n                                                            " +
-                                                        _vm._s(
-                                                          item.additional_color
-                                                        ) +
-                                                        " \n                                                            "
-                                                    ),
-                                                  ]
+                                              _c("td", [
+                                                _vm._v(
+                                                  _vm._s(
+                                                    orderDeta.orderBom
+                                                      .total_price_variation
+                                                  )
                                                 ),
                                               ]),
-                                            ]),
-                                            _vm._v(" "),
-                                            orderDeta.po_status === "yes"
-                                              ? _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [
-                                                    _vm._v(
-                                                      " " + _vm._s(item.qty)
-                                                    ),
-                                                  ]
-                                                )
-                                              : _c(
-                                                  "td",
-                                                  {
-                                                    staticClass:
-                                                      "table-warning",
-                                                    class:
-                                                      item.garment_qty_status,
-                                                  },
-                                                  [
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
-                                                          value: item.qty,
-                                                          expression:
-                                                            "item.qty",
-                                                        },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control cursor-pointer",
-                                                      attrs: {
-                                                        type: "number",
-                                                        step: "any",
-                                                      },
-                                                      domProps: {
-                                                        value: item.qty,
-                                                      },
-                                                      on: {
-                                                        input: [
-                                                          function ($event) {
-                                                            if (
-                                                              $event.target
-                                                                .composing
-                                                            ) {
-                                                              return
-                                                            }
-                                                            _vm.$set(
-                                                              item,
-                                                              "qty",
-                                                              $event.target
-                                                                .value
-                                                            )
-                                                          },
-                                                          function ($event) {
-                                                            return _vm.changeGarmentQty(
-                                                              k,
-                                                              orderDeta.orderPo,
-                                                              orderDeta.orderBom
-                                                                .garments_qty,
-                                                              orderDeta
-                                                            )
-                                                          },
-                                                        ],
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticClass: "table-warning",
-                                                class: item.consumption_status,
-                                              },
-                                              [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value:
-                                                        item.booking_consumption,
-                                                      expression:
-                                                        "item.booking_consumption",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value:
-                                                      item.booking_consumption,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_consumption",
-                                                          $event.target.value
-                                                        )
-                                                      },
-                                                      function ($event) {
-                                                        return _vm.changeConsumption(
-                                                          k,
-                                                          orderDeta.orderPo,
-                                                          orderDeta.orderBom
-                                                            .unit_consumption,
-                                                          orderDeta
-                                                        )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticClass: "table-warning",
-                                                class: item.price_status,
-                                              },
-                                              [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value:
-                                                        item.booking_unit_price,
-                                                      expression:
-                                                        "item.booking_unit_price",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value:
-                                                      item.booking_unit_price,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_unit_price",
-                                                          $event.target.value
-                                                        )
-                                                      },
-                                                      function ($event) {
-                                                        return _vm.changePrice(
-                                                          k,
-                                                          orderDeta.orderPo,
-                                                          _vm.summary
-                                                            .total_price,
-                                                          orderDeta
-                                                        )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                _vm._s(item.total_booking_price)
-                                              ),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                _vm._s(
-                                                  item.variation_unit_price
-                                                )
-                                              ),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              { staticClass: "text-right" },
-                                              [
-                                                _vm._v(
-                                                  " " +
-                                                    _vm._s(item.booking_max_qty)
-                                                ),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticClass: "table-warning",
-                                                class: item.qty_status,
-                                              },
-                                              [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value: item.booking_qty,
-                                                      expression:
-                                                        "item.booking_qty",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value: item.booking_qty,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_qty",
-                                                          $event.target.value
-                                                        )
-                                                      },
-                                                      function ($event) {
-                                                        return _vm.changeQty(
-                                                          k,
-                                                          orderDeta.orderPo,
-                                                          orderDeta.orderBom
-                                                            .total_booking_price,
-                                                          orderDeta
-                                                        )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              { staticClass: "text-right" },
-                                              [
-                                                _vm._v(
-                                                  " " +
-                                                    _vm._s(item.booking_value)
-                                                ),
-                                              ]
-                                            ),
-                                          ]),
-                                        ]
-                                      : _vm._e()
-                                  }),
-                                  _vm._v(" "),
-                                  _vm._l(orderDeta.orderPo, function (po, c) {
-                                    return orderDeta.orderBom.depends_on === "3"
-                                      ? [
-                                          _c(
-                                            "tr",
-                                            {
-                                              staticClass:
-                                                "type-active top_fixed_area",
-                                            },
-                                            [
+                                              _vm._v(" "),
                                               _c(
                                                 "td",
-                                                { attrs: { colspan: "9" } },
+                                                { staticClass: "text-right" },
                                                 [
-                                                  _c(
-                                                    "h4",
-                                                    { staticClass: "capilize" },
-                                                    [
+                                                  _vm._v(
+                                                    " " +
+                                                      _vm._s(
+                                                        orderDeta.orderBom
+                                                          .total_booking_require_qty
+                                                      )
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                {
+                                                  staticClass: "table-warning",
+                                                  class:
+                                                    orderDeta.orderBom
+                                                      .qty_status,
+                                                },
+                                                [
+                                                  _c("input", {
+                                                    directives: [
+                                                      {
+                                                        name: "model",
+                                                        rawName: "v-model",
+                                                        value:
+                                                          orderDeta.orderBom
+                                                            .booking_qty,
+                                                        expression:
+                                                          "orderDeta.orderBom.booking_qty",
+                                                      },
+                                                    ],
+                                                    staticClass:
+                                                      "form-control cursor-pointer",
+                                                    attrs: {
+                                                      type: "number",
+                                                      step: "any",
+                                                    },
+                                                    domProps: {
+                                                      value:
+                                                        orderDeta.orderBom
+                                                          .booking_qty,
+                                                    },
+                                                    on: {
+                                                      input: [
+                                                        function ($event) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            orderDeta.orderBom,
+                                                            "booking_qty",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                        function ($event) {
+                                                          return _vm.changeSinQty(
+                                                            orderDeta.orderBom
+                                                          )
+                                                        },
+                                                      ],
+                                                    },
+                                                  }),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                { staticClass: "text-right" },
+                                                [
+                                                  _vm._v(
+                                                    " " +
+                                                      _vm._s(
+                                                        orderDeta.orderBom
+                                                          .total_booking_value
+                                                      )
+                                                  ),
+                                                ]
+                                              ),
+                                            ]),
+                                          ]
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._l(
+                                        orderDeta.orderPo,
+                                        function (item, k) {
+                                          return orderDeta.orderBom
+                                            .depends_on === "1"
+                                            ? [
+                                                _c("tr", [
+                                                  _c("td", [
+                                                    _c("p", [
                                                       _c(
                                                         "a",
                                                         {
@@ -296729,16 +296599,18 @@ var render = function () {
                                                         },
                                                         [
                                                           _vm._v(
-                                                            "\n                                                                " +
+                                                            "\n                                                            " +
                                                               _vm._s(
-                                                                po.color_name
+                                                                item.color_name
                                                               ) +
                                                               "\n                                                            "
                                                           ),
                                                         ]
                                                       ),
-                                                      _vm._v(" "),
-                                                      po.remarks !== null &&
+                                                    ]),
+                                                    _vm._v(" "),
+                                                    _c("p", [
+                                                      item.remarks !== null &&
                                                       _vm.fields.buyer_id ===
                                                         "68"
                                                         ? _c(
@@ -296758,496 +296630,1155 @@ var render = function () {
                                                             },
                                                             [
                                                               _vm._v(
-                                                                "\n                                                                |     " +
+                                                                "\n                                                            " +
                                                                   _vm._s(
-                                                                    po.remarks
+                                                                    item.remarks
                                                                   ) +
-                                                                  "\n                                                            "
+                                                                  "    |  \n                                                            "
                                                               ),
                                                             ]
                                                           )
                                                         : _vm._e(),
                                                       _vm._v(" "),
-                                                      po.additional_color !==
-                                                        null &&
-                                                      _vm.fields.buyer_id ===
-                                                        "68"
-                                                        ? _c(
-                                                            "a",
-                                                            {
-                                                              staticClass:
-                                                                "number fwb",
-                                                              attrs: {
-                                                                "data-toggle":
-                                                                  "tooltip",
-                                                                "data-placement":
-                                                                  "top",
-                                                                title: "",
-                                                                "data-original-title":
-                                                                  "Color Name",
+                                                      _c(
+                                                        "a",
+                                                        {
+                                                          staticClass:
+                                                            "number fwb",
+                                                          attrs: {
+                                                            "data-toggle":
+                                                              "tooltip",
+                                                            "data-placement":
+                                                              "top",
+                                                            title: "",
+                                                            "data-original-title":
+                                                              "Color Name",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            "\n                                                            " +
+                                                              _vm._s(
+                                                                item.additional_color
+                                                              ) +
+                                                              " \n                                                            "
+                                                          ),
+                                                        ]
+                                                      ),
+                                                    ]),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  orderDeta.po_status === "yes"
+                                                    ? _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "text-right",
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            " " +
+                                                              _vm._s(item.qty)
+                                                          ),
+                                                        ]
+                                                      )
+                                                    : _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "table-warning",
+                                                          class:
+                                                            item.garment_qty_status,
+                                                        },
+                                                        [
+                                                          _c("input", {
+                                                            directives: [
+                                                              {
+                                                                name: "model",
+                                                                rawName:
+                                                                  "v-model",
+                                                                value: item.qty,
+                                                                expression:
+                                                                  "item.qty",
                                                               },
+                                                            ],
+                                                            staticClass:
+                                                              "form-control cursor-pointer",
+                                                            attrs: {
+                                                              type: "number",
+                                                              step: "any",
                                                             },
-                                                            [
-                                                              _vm._v(
-                                                                "\n                                                                |     " +
-                                                                  _vm._s(
-                                                                    po.additional_color
-                                                                  ) +
-                                                                  " \n                                                            "
-                                                              ),
-                                                            ]
-                                                          )
-                                                        : _vm._e(),
+                                                            domProps: {
+                                                              value: item.qty,
+                                                            },
+                                                            on: {
+                                                              input: [
+                                                                function (
+                                                                  $event
+                                                                ) {
+                                                                  if (
+                                                                    $event
+                                                                      .target
+                                                                      .composing
+                                                                  ) {
+                                                                    return
+                                                                  }
+                                                                  _vm.$set(
+                                                                    item,
+                                                                    "qty",
+                                                                    $event
+                                                                      .target
+                                                                      .value
+                                                                  )
+                                                                },
+                                                                function (
+                                                                  $event
+                                                                ) {
+                                                                  return _vm.changeGarmentQty(
+                                                                    k,
+                                                                    orderDeta.orderPo,
+                                                                    orderDeta
+                                                                      .orderBom
+                                                                      .garments_qty,
+                                                                    orderDeta
+                                                                  )
+                                                                },
+                                                              ],
+                                                            },
+                                                          }),
+                                                        ]
+                                                      ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "table-warning",
+                                                      class:
+                                                        item.consumption_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_consumption,
+                                                            expression:
+                                                              "item.booking_consumption",
+                                                          },
+                                                        ],
+                                                        staticClass:
+                                                          "form-control cursor-pointer",
+                                                        attrs: {
+                                                          type: "number",
+                                                          step: "any",
+                                                        },
+                                                        domProps: {
+                                                          value:
+                                                            item.booking_consumption,
+                                                        },
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_consumption",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changeConsumption(
+                                                                k,
+                                                                orderDeta.orderPo,
+                                                                orderDeta
+                                                                  .orderBom
+                                                                  .unit_consumption,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
                                                     ]
                                                   ),
-                                                ]
-                                              ),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _vm._l(po.poSize, function (item, k) {
-                                            return [
-                                              _c("tr", [
-                                                _c("td", [
-                                                  _c("p", [
-                                                    _c(
-                                                      "a",
-                                                      {
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "table-warning",
+                                                      class: item.price_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_unit_price,
+                                                            expression:
+                                                              "item.booking_unit_price",
+                                                          },
+                                                        ],
                                                         staticClass:
-                                                          "number fwb",
+                                                          "form-control cursor-pointer",
                                                         attrs: {
-                                                          "data-toggle":
-                                                            "tooltip",
-                                                          "data-placement":
-                                                            "top",
-                                                          title: "",
-                                                          "data-original-title":
-                                                            "Garments Size",
+                                                          type: "number",
+                                                          step: "any",
                                                         },
+                                                        domProps: {
+                                                          value:
+                                                            item.booking_unit_price,
+                                                        },
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_unit_price",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changePrice(
+                                                                k,
+                                                                orderDeta.orderPo,
+                                                                _vm.summary
+                                                                  .total_price,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        item.total_booking_price
+                                                      )
+                                                    ),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        item.variation_unit_price
+                                                      )
+                                                    ),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.booking_max_qty
+                                                          )
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "table-warning",
+                                                      class: item.qty_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_qty,
+                                                            expression:
+                                                              "item.booking_qty",
+                                                          },
+                                                        ],
+                                                        staticClass:
+                                                          "form-control cursor-pointer",
+                                                        attrs: {
+                                                          type: "number",
+                                                          step: "any",
+                                                        },
+                                                        domProps: {
+                                                          value:
+                                                            item.booking_qty,
+                                                        },
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_qty",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changeQty(
+                                                                k,
+                                                                orderDeta.orderPo,
+                                                                orderDeta
+                                                                  .orderBom
+                                                                  .total_booking_price,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.booking_value
+                                                          )
+                                                      ),
+                                                    ]
+                                                  ),
+                                                ]),
+                                              ]
+                                            : _vm._e()
+                                        }
+                                      ),
+                                      _vm._v(" "),
+                                      _vm._l(
+                                        orderDeta.orderPo,
+                                        function (po, c) {
+                                          return orderDeta.orderBom
+                                            .depends_on === "3"
+                                            ? [
+                                                _c(
+                                                  "tr",
+                                                  {
+                                                    staticClass:
+                                                      "type-active top_fixed_area",
+                                                  },
+                                                  [
+                                                    _c(
+                                                      "td",
+                                                      {
+                                                        attrs: { colspan: "9" },
                                                       },
                                                       [
-                                                        _vm._v(
-                                                          "\n                                                                    " +
-                                                            _vm._s(
-                                                              item.size_name
-                                                            ) +
-                                                            "\n                                                                "
+                                                        _c(
+                                                          "h4",
+                                                          {
+                                                            staticClass:
+                                                              "capilize",
+                                                          },
+                                                          [
+                                                            _c(
+                                                              "a",
+                                                              {
+                                                                staticClass:
+                                                                  "number fwb",
+                                                                attrs: {
+                                                                  "data-toggle":
+                                                                    "tooltip",
+                                                                  "data-placement":
+                                                                    "top",
+                                                                  title: "",
+                                                                  "data-original-title":
+                                                                    "Garments Color",
+                                                                },
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  "\n                                                                " +
+                                                                    _vm._s(
+                                                                      po.color_name
+                                                                    ) +
+                                                                    "\n                                                            "
+                                                                ),
+                                                              ]
+                                                            ),
+                                                            _vm._v(" "),
+                                                            po.remarks !==
+                                                              null &&
+                                                            _vm.fields
+                                                              .buyer_id === "68"
+                                                              ? _c(
+                                                                  "a",
+                                                                  {
+                                                                    staticClass:
+                                                                      "number fwb",
+                                                                    attrs: {
+                                                                      "data-toggle":
+                                                                        "tooltip",
+                                                                      "data-placement":
+                                                                        "top",
+                                                                      title: "",
+                                                                      "data-original-title":
+                                                                        "PC9",
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                                |     " +
+                                                                        _vm._s(
+                                                                          po.remarks
+                                                                        ) +
+                                                                        "\n                                                            "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            po.additional_color !==
+                                                              null &&
+                                                            _vm.fields
+                                                              .buyer_id === "68"
+                                                              ? _c(
+                                                                  "a",
+                                                                  {
+                                                                    staticClass:
+                                                                      "number fwb",
+                                                                    attrs: {
+                                                                      "data-toggle":
+                                                                        "tooltip",
+                                                                      "data-placement":
+                                                                        "top",
+                                                                      title: "",
+                                                                      "data-original-title":
+                                                                        "Color Name",
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                                |     " +
+                                                                        _vm._s(
+                                                                          po.additional_color
+                                                                        ) +
+                                                                        " \n                                                            "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                          ]
                                                         ),
                                                       ]
                                                     ),
-                                                  ]),
-                                                ]),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [
-                                                    _vm._v(
-                                                      " " + _vm._s(item.qty)
-                                                    ),
                                                   ]
                                                 ),
                                                 _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  {
-                                                    staticClass:
-                                                      "table-warning",
-                                                    class:
-                                                      item.consumption_status,
-                                                  },
-                                                  [
-                                                    _c("input", {
-                                                      directives: [
+                                                _vm._l(
+                                                  po.poSize,
+                                                  function (item, k) {
+                                                    return [
+                                                      _c("tr", [
+                                                        _c("td", [
+                                                          _c("p", [
+                                                            _c(
+                                                              "a",
+                                                              {
+                                                                staticClass:
+                                                                  "number fwb",
+                                                                attrs: {
+                                                                  "data-toggle":
+                                                                    "tooltip",
+                                                                  "data-placement":
+                                                                    "top",
+                                                                  title: "",
+                                                                  "data-original-title":
+                                                                    "Garments Size",
+                                                                },
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  "\n                                                                    " +
+                                                                    _vm._s(
+                                                                      item.size_name
+                                                                    ) +
+                                                                    "\n                                                                "
+                                                                ),
+                                                              ]
+                                                            ),
+                                                          ]),
+                                                        ]),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "text-right",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              " " +
+                                                                _vm._s(item.qty)
+                                                            ),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "table-warning",
+                                                            class:
+                                                              item.consumption_status,
+                                                          },
+                                                          [
+                                                            _c("input", {
+                                                              directives: [
+                                                                {
+                                                                  name: "model",
+                                                                  rawName:
+                                                                    "v-model",
+                                                                  value:
+                                                                    item.booking_consumption,
+                                                                  expression:
+                                                                    "item.booking_consumption",
+                                                                },
+                                                              ],
+                                                              staticClass:
+                                                                "form-control cursor-pointer",
+                                                              attrs: {
+                                                                type: "number",
+                                                                step: "any",
+                                                              },
+                                                              domProps: {
+                                                                value:
+                                                                  item.booking_consumption,
+                                                              },
+                                                              on: {
+                                                                input: [
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    if (
+                                                                      $event
+                                                                        .target
+                                                                        .composing
+                                                                    ) {
+                                                                      return
+                                                                    }
+                                                                    _vm.$set(
+                                                                      item,
+                                                                      "booking_consumption",
+                                                                      $event
+                                                                        .target
+                                                                        .value
+                                                                    )
+                                                                  },
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    return _vm.changeConsumption(
+                                                                      k,
+                                                                      po.poSize,
+                                                                      orderDeta
+                                                                        .orderBom
+                                                                        .unit_consumption,
+                                                                      orderDeta
+                                                                    )
+                                                                  },
+                                                                ],
+                                                              },
+                                                            }),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "table-warning",
+                                                            class:
+                                                              item.price_status,
+                                                          },
+                                                          [
+                                                            _c("input", {
+                                                              directives: [
+                                                                {
+                                                                  name: "model",
+                                                                  rawName:
+                                                                    "v-model",
+                                                                  value:
+                                                                    item.booking_unit_price,
+                                                                  expression:
+                                                                    "item.booking_unit_price",
+                                                                },
+                                                              ],
+                                                              staticClass:
+                                                                "form-control cursor-pointer",
+                                                              attrs: {
+                                                                type: "number",
+                                                                step: "any",
+                                                              },
+                                                              domProps: {
+                                                                value:
+                                                                  item.booking_unit_price,
+                                                              },
+                                                              on: {
+                                                                input: [
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    if (
+                                                                      $event
+                                                                        .target
+                                                                        .composing
+                                                                    ) {
+                                                                      return
+                                                                    }
+                                                                    _vm.$set(
+                                                                      item,
+                                                                      "booking_unit_price",
+                                                                      $event
+                                                                        .target
+                                                                        .value
+                                                                    )
+                                                                  },
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    return _vm.changePrice(
+                                                                      k,
+                                                                      po.poSize,
+                                                                      _vm
+                                                                        .summary
+                                                                        .total_price,
+                                                                      orderDeta
+                                                                    )
+                                                                  },
+                                                                ],
+                                                              },
+                                                            }),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c("td", [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              item.total_booking_price
+                                                            )
+                                                          ),
+                                                        ]),
+                                                        _vm._v(" "),
+                                                        _c("td", [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              item.variation_unit_price
+                                                            )
+                                                          ),
+                                                        ]),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "text-right",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              " " +
+                                                                _vm._s(
+                                                                  item.booking_max_qty
+                                                                )
+                                                            ),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "table-warning",
+                                                            class:
+                                                              item.qty_status,
+                                                          },
+                                                          [
+                                                            _c("input", {
+                                                              directives: [
+                                                                {
+                                                                  name: "model",
+                                                                  rawName:
+                                                                    "v-model",
+                                                                  value:
+                                                                    item.booking_qty,
+                                                                  expression:
+                                                                    "item.booking_qty",
+                                                                },
+                                                              ],
+                                                              staticClass:
+                                                                "form-control cursor-pointer",
+                                                              attrs: {
+                                                                type: "number",
+                                                                step: "any",
+                                                              },
+                                                              domProps: {
+                                                                value:
+                                                                  item.booking_qty,
+                                                              },
+                                                              on: {
+                                                                input: [
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    if (
+                                                                      $event
+                                                                        .target
+                                                                        .composing
+                                                                    ) {
+                                                                      return
+                                                                    }
+                                                                    _vm.$set(
+                                                                      item,
+                                                                      "booking_qty",
+                                                                      $event
+                                                                        .target
+                                                                        .value
+                                                                    )
+                                                                  },
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    return _vm.changeQty(
+                                                                      k,
+                                                                      po.poSize,
+                                                                      orderDeta
+                                                                        .orderBom
+                                                                        .total_booking_price,
+                                                                      orderDeta
+                                                                    )
+                                                                  },
+                                                                ],
+                                                              },
+                                                            }),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "text-right",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              " " +
+                                                                _vm._s(
+                                                                  item.booking_value
+                                                                )
+                                                            ),
+                                                          ]
+                                                        ),
+                                                      ]),
+                                                    ]
+                                                  }
+                                                ),
+                                              ]
+                                            : _vm._e()
+                                        }
+                                      ),
+                                      _vm._v(" "),
+                                      _vm._l(
+                                        orderDeta.poSize,
+                                        function (item, k) {
+                                          return orderDeta.orderBom
+                                            .depends_on === "2"
+                                            ? [
+                                                _c("tr", [
+                                                  _c("td", [
+                                                    _c("p", [
+                                                      _c(
+                                                        "a",
                                                         {
-                                                          name: "model",
-                                                          rawName: "v-model",
+                                                          staticClass:
+                                                            "number fwb",
+                                                          attrs: {
+                                                            "data-toggle":
+                                                              "tooltip",
+                                                            "data-placement":
+                                                              "top",
+                                                            title: "",
+                                                            "data-original-title":
+                                                              "Garments Color",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            "\n                                                                " +
+                                                              _vm._s(
+                                                                item.size_name
+                                                              ) +
+                                                              "\n                                                            "
+                                                          ),
+                                                        ]
+                                                      ),
+                                                    ]),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " + _vm._s(item.qty)
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "table-warning",
+                                                      class:
+                                                        item.consumption_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_consumption,
+                                                            expression:
+                                                              "item.booking_consumption",
+                                                          },
+                                                        ],
+                                                        staticClass:
+                                                          "form-control cursor-pointer",
+                                                        attrs: {
+                                                          type: "number",
+                                                          step: "any",
+                                                        },
+                                                        domProps: {
                                                           value:
                                                             item.booking_consumption,
-                                                          expression:
-                                                            "item.booking_consumption",
                                                         },
-                                                      ],
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_consumption",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changeConsumption(
+                                                                k,
+                                                                orderDeta.poSize,
+                                                                orderDeta
+                                                                  .orderBom
+                                                                  .unit_consumption,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
                                                       staticClass:
-                                                        "form-control cursor-pointer",
-                                                      attrs: {
-                                                        type: "number",
-                                                        step: "any",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          item.booking_consumption,
-                                                      },
-                                                      on: {
-                                                        input: [
-                                                          function ($event) {
-                                                            if (
-                                                              $event.target
-                                                                .composing
-                                                            ) {
-                                                              return
-                                                            }
-                                                            _vm.$set(
-                                                              item,
-                                                              "booking_consumption",
-                                                              $event.target
-                                                                .value
-                                                            )
-                                                          },
-                                                          function ($event) {
-                                                            return _vm.changeConsumption(
-                                                              k,
-                                                              po.poSize,
-                                                              orderDeta.orderBom
-                                                                .unit_consumption,
-                                                              orderDeta
-                                                            )
+                                                        "table-warning",
+                                                      class: item.price_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_unit_price,
+                                                            expression:
+                                                              "item.booking_unit_price",
                                                           },
                                                         ],
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  {
-                                                    staticClass:
-                                                      "table-warning",
-                                                    class: item.price_status,
-                                                  },
-                                                  [
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
+                                                        staticClass:
+                                                          "form-control cursor-pointer",
+                                                        attrs: {
+                                                          type: "number",
+                                                          step: "any",
+                                                        },
+                                                        domProps: {
                                                           value:
                                                             item.booking_unit_price,
-                                                          expression:
-                                                            "item.booking_unit_price",
                                                         },
-                                                      ],
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_unit_price",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changePrice(
+                                                                k,
+                                                                orderDeta.poSize,
+                                                                _vm.summary
+                                                                  .total_price,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        item.total_booking_price
+                                                      )
+                                                    ),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        item.variation_unit_price
+                                                      )
+                                                    ),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.booking_max_qty
+                                                          )
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
                                                       staticClass:
-                                                        "form-control cursor-pointer",
-                                                      attrs: {
-                                                        type: "number",
-                                                        step: "any",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          item.booking_unit_price,
-                                                      },
-                                                      on: {
-                                                        input: [
-                                                          function ($event) {
-                                                            if (
-                                                              $event.target
-                                                                .composing
-                                                            ) {
-                                                              return
-                                                            }
-                                                            _vm.$set(
-                                                              item,
-                                                              "booking_unit_price",
-                                                              $event.target
-                                                                .value
-                                                            )
-                                                          },
-                                                          function ($event) {
-                                                            return _vm.changePrice(
-                                                              k,
-                                                              po.poSize,
-                                                              _vm.summary
-                                                                .total_price,
-                                                              orderDeta
-                                                            )
+                                                        "table-warning",
+                                                      class: item.qty_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_qty,
+                                                            expression:
+                                                              "item.booking_qty",
                                                           },
                                                         ],
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c("td", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      item.total_booking_price
-                                                    )
-                                                  ),
-                                                ]),
-                                                _vm._v(" "),
-                                                _c("td", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      item.variation_unit_price
-                                                    )
-                                                  ),
-                                                ]),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [
-                                                    _vm._v(
-                                                      " " +
-                                                        _vm._s(
-                                                          item.booking_max_qty
-                                                        )
-                                                    ),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  {
-                                                    staticClass:
-                                                      "table-warning",
-                                                    class: item.qty_status,
-                                                  },
-                                                  [
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
+                                                        staticClass:
+                                                          "form-control cursor-pointer",
+                                                        attrs: {
+                                                          type: "number",
+                                                          step: "any",
+                                                        },
+                                                        domProps: {
                                                           value:
                                                             item.booking_qty,
-                                                          expression:
-                                                            "item.booking_qty",
                                                         },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control cursor-pointer",
-                                                      attrs: {
-                                                        type: "number",
-                                                        step: "any",
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_qty",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changeQty(
+                                                                k,
+                                                                orderDeta.poSize,
+                                                                orderDeta
+                                                                  .orderBom
+                                                                  .total_booking_price,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.booking_value
+                                                          )
+                                                      ),
+                                                    ]
+                                                  ),
+                                                ]),
+                                              ]
+                                            : _vm._e()
+                                        }
+                                      ),
+                                      _vm._v(" "),
+                                      orderDeta.orderBom.depends_on !== "" &&
+                                      orderDeta.orderBom.depends_on > 0
+                                        ? _c("tr", [
+                                            _vm._m(0, true),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticClass:
+                                                  "fwb tsticky-bottom text-right",
+                                              },
+                                              [
+                                                orderDeta.total_garments >
+                                                orderDeta.orderBom.garments_qty
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
                                                       },
-                                                      domProps: {
-                                                        value: item.booking_qty,
-                                                      },
-                                                      on: {
-                                                        input: [
-                                                          function ($event) {
-                                                            if (
-                                                              $event.target
-                                                                .composing
-                                                            ) {
-                                                              return
-                                                            }
-                                                            _vm.$set(
-                                                              item,
-                                                              "booking_qty",
-                                                              $event.target
-                                                                .value
-                                                            )
-                                                          },
-                                                          function ($event) {
-                                                            return _vm.changeQty(
-                                                              k,
-                                                              po.poSize,
-                                                              orderDeta.orderBom
-                                                                .total_booking_price,
-                                                              orderDeta
-                                                            )
-                                                          },
-                                                        ],
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [
-                                                    _vm._v(
-                                                      " " +
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_garments
+                                                          )
+                                                        ),
+                                                      ]
+                                                    )
+                                                  : _c("p", [
+                                                      _vm._v(
                                                         _vm._s(
-                                                          item.booking_value
+                                                          orderDeta.total_garments
                                                         )
-                                                    ),
-                                                  ]
-                                                ),
-                                              ]),
-                                            ]
-                                          }),
-                                        ]
-                                      : _vm._e()
-                                  }),
-                                  _vm._v(" "),
-                                  _vm._l(orderDeta.poSize, function (item, k) {
-                                    return orderDeta.orderBom.depends_on === "2"
-                                      ? [
-                                          _c("tr", [
-                                            _c("td", [
-                                              _c("p", [
-                                                _c(
-                                                  "a",
-                                                  {
-                                                    staticClass: "number fwb",
-                                                    attrs: {
-                                                      "data-toggle": "tooltip",
-                                                      "data-placement": "top",
-                                                      title: "",
-                                                      "data-original-title":
-                                                        "Garments Color",
-                                                    },
-                                                  },
-                                                  [
-                                                    _vm._v(
-                                                      "\n                                                                " +
-                                                        _vm._s(item.size_name) +
-                                                        "\n                                                            "
-                                                    ),
-                                                  ]
-                                                ),
-                                              ]),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              { staticClass: "text-right" },
-                                              [_vm._v(" " + _vm._s(item.qty))]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticClass: "table-warning",
-                                                class: item.consumption_status,
-                                              },
-                                              [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value:
-                                                        item.booking_consumption,
-                                                      expression:
-                                                        "item.booking_consumption",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value:
-                                                      item.booking_consumption,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_consumption",
-                                                          $event.target.value
-                                                        )
-                                                      },
-                                                      function ($event) {
-                                                        return _vm.changeConsumption(
-                                                          k,
-                                                          orderDeta.poSize,
-                                                          orderDeta.orderBom
-                                                            .unit_consumption,
-                                                          orderDeta
-                                                        )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
+                                                      ),
+                                                    ]),
                                               ]
                                             ),
                                             _vm._v(" "),
                                             _c(
                                               "td",
                                               {
-                                                staticClass: "table-warning",
-                                                class: item.price_status,
+                                                staticClass:
+                                                  "fwb tsticky-bottom",
                                               },
                                               [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value:
-                                                        item.booking_unit_price,
-                                                      expression:
-                                                        "item.booking_unit_price",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value:
-                                                      item.booking_unit_price,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_unit_price",
-                                                          $event.target.value
-                                                        )
+                                                orderDeta.total_book_consum >
+                                                orderDeta.orderBom
+                                                  .unit_consumption
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
                                                       },
-                                                      function ($event) {
-                                                        return _vm.changePrice(
-                                                          k,
-                                                          orderDeta.poSize,
-                                                          _vm.summary
-                                                            .total_price,
-                                                          orderDeta
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_book_consum
+                                                          )
+                                                        ),
+                                                      ]
+                                                    )
+                                                  : _c("p", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.total_book_consum
                                                         )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
+                                                      ),
+                                                    ]),
                                               ]
                                             ),
                                             _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                _vm._s(item.total_booking_price)
-                                              ),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                _vm._s(
-                                                  item.variation_unit_price
-                                                )
-                                              ),
-                                            ]),
-                                            _vm._v(" "),
                                             _c(
                                               "td",
-                                              { staticClass: "text-right" },
+                                              {
+                                                staticClass:
+                                                  "fwb tsticky-bottom",
+                                              },
                                               [
                                                 _vm._v(
-                                                  " " +
-                                                    _vm._s(item.booking_max_qty)
+                                                  _vm._s(
+                                                    orderDeta.total_book_unit_price
+                                                  )
                                                 ),
                                               ]
                                             ),
@@ -297255,290 +297786,166 @@ var render = function () {
                                             _c(
                                               "td",
                                               {
-                                                staticClass: "table-warning",
-                                                class: item.qty_status,
+                                                staticClass:
+                                                  "fwb tsticky-bottom",
                                               },
                                               [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value: item.booking_qty,
-                                                      expression:
-                                                        "item.booking_qty",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value: item.booking_qty,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_qty",
-                                                          $event.target.value
-                                                        )
+                                                orderDeta.total_book_price >
+                                                orderDeta.orderBom.total_price
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
                                                       },
-                                                      function ($event) {
-                                                        return _vm.changeQty(
-                                                          k,
-                                                          orderDeta.poSize,
-                                                          orderDeta.orderBom
-                                                            .total_booking_price,
-                                                          orderDeta
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_book_price
+                                                          )
+                                                        ),
+                                                      ]
+                                                    )
+                                                  : _c("p", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.total_book_price
                                                         )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
+                                                      ),
+                                                    ]),
                                               ]
                                             ),
                                             _vm._v(" "),
                                             _c(
                                               "td",
-                                              { staticClass: "text-right" },
+                                              {
+                                                staticClass:
+                                                  "fwb tsticky-bottom",
+                                              },
                                               [
                                                 _vm._v(
-                                                  " " +
-                                                    _vm._s(item.booking_value)
+                                                  _vm._s(
+                                                    orderDeta.total_price_varia
+                                                  )
                                                 ),
                                               ]
                                             ),
-                                          ]),
-                                        ]
-                                      : _vm._e()
-                                  }),
-                                  _vm._v(" "),
-                                  orderDeta.orderBom.depends_on !== "" &&
-                                  orderDeta.orderBom.depends_on > 0
-                                    ? _c("tr", [
-                                        _vm._m(0, true),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          {
-                                            staticClass:
-                                              "fwb tsticky-bottom text-right",
-                                          },
-                                          [
-                                            orderDeta.total_garments >
-                                            orderDeta.orderBom.garments_qty
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_garments
-                                                      )
-                                                    ),
-                                                  ]
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticClass:
+                                                  "text-right fwb tsticky-bottom",
+                                              },
+                                              [
+                                                orderDeta.total_book_max_req_qty >
+                                                Math.round(
+                                                  orderDeta.orderBom
+                                                    .precost_req_qty
                                                 )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_garments
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_book_max_req_qty
+                                                          )
+                                                        ),
+                                                      ]
                                                     )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "fwb tsticky-bottom" },
-                                          [
-                                            orderDeta.total_book_consum >
-                                            orderDeta.orderBom.unit_consumption
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_book_consum
-                                                      )
-                                                    ),
-                                                  ]
-                                                )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_book_consum
-                                                    )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "fwb tsticky-bottom" },
-                                          [
-                                            _vm._v(
-                                              _vm._s(
-                                                orderDeta.total_book_unit_price
-                                              )
+                                                  : _c("p", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.total_book_max_req_qty
+                                                        )
+                                                      ),
+                                                    ]),
+                                              ]
                                             ),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "fwb tsticky-bottom" },
-                                          [
-                                            orderDeta.total_book_price >
-                                            orderDeta.orderBom.total_price
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_book_price
-                                                      )
-                                                    ),
-                                                  ]
-                                                )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_book_price
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticClass:
+                                                  "fwb tsticky-bottom",
+                                              },
+                                              [
+                                                orderDeta.total_book_req_qty >
+                                                orderDeta.total_book_max_req_qty
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_book_req_qty
+                                                          )
+                                                        ),
+                                                      ]
                                                     )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "fwb tsticky-bottom" },
-                                          [
-                                            _vm._v(
-                                              _vm._s(
-                                                orderDeta.total_price_varia
-                                              )
+                                                  : _c("p", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.total_book_req_qty
+                                                        )
+                                                      ),
+                                                    ]),
+                                              ]
                                             ),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          {
-                                            staticClass:
-                                              "text-right fwb tsticky-bottom",
-                                          },
-                                          [
-                                            orderDeta.total_book_max_req_qty >
-                                            Math.round(
-                                              orderDeta.orderBom.precost_req_qty
-                                            )
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_book_max_req_qty
-                                                      )
-                                                    ),
-                                                  ]
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticClass:
+                                                  "text-right fwb tsticky-bottom",
+                                              },
+                                              [
+                                                parseFloat(
+                                                  orderDeta.total_book_value
+                                                ) >
+                                                parseFloat(
+                                                  orderDeta.orderBom
+                                                    .precost_value
                                                 )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_book_max_req_qty
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_book_value
+                                                          )
+                                                        ),
+                                                      ]
                                                     )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "fwb tsticky-bottom" },
-                                          [
-                                            orderDeta.total_book_req_qty >
-                                            orderDeta.total_book_max_req_qty
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_book_req_qty
-                                                      )
-                                                    ),
-                                                  ]
-                                                )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_book_req_qty
-                                                    )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          {
-                                            staticClass:
-                                              "text-right fwb tsticky-bottom",
-                                          },
-                                          [
-                                            parseFloat(
-                                              orderDeta.total_book_value
-                                            ) >
-                                            parseFloat(
-                                              orderDeta.orderBom.precost_value
-                                            )
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_book_value
-                                                      )
-                                                    ),
-                                                  ]
-                                                )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_book_value
-                                                    )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                      ])
-                                    : _vm._e(),
-                                ],
-                                2
-                              )
-                            }),
-                          ],
-                          2
-                        ),
-                      ]),
-                    ]),
+                                                  : _c("p", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.total_book_value
+                                                        )
+                                                      ),
+                                                    ]),
+                                              ]
+                                            ),
+                                          ])
+                                        : _vm._e(),
+                                    ],
+                                    2
+                                  )
+                                }
+                              ),
+                            ],
+                            2
+                          ),
+                        ]),
+                      ]
+                    ),
                   ]),
                   _vm._v(" "),
                   _c("br"),
@@ -297724,147 +298131,30 @@ var render = function () {
               _vm._l(_vm.getdata, function (details, f) {
                 return _c("div", { key: f }, [
                   _c("div", { staticClass: "panel border-1" }, [
-                    _c("div", { staticClass: "panel-body fixed_making pb-0" }, [
-                      _c("div", { staticClass: "row" }, [
-                        _c(
-                          "div",
-                          { staticClass: "col-sm-9" },
-                          _vm._l(details.orderDetails, function (detailSingle) {
-                            return _c("div", { staticClass: "row" }, [
-                              _c(
-                                "div",
-                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                                [
+                    _c(
+                      "div",
+                      {
+                        staticClass: "panel-body pb-0",
+                        class:
+                          details.depends_on === "2" ||
+                          details.depends_on === "3"
+                            ? "fixed_making"
+                            : "",
+                      },
+                      [
+                        _c("div", { staticClass: "row" }, [
+                          _c(
+                            "div",
+                            { staticClass: "col-sm-9" },
+                            _vm._l(
+                              details.orderDetails,
+                              function (detailSingle) {
+                                return _c("div", { staticClass: "row" }, [
                                   _c(
                                     "div",
-                                    {
-                                      staticClass: "form-group has-float-label",
-                                    },
+                                    { staticClass: "col-xs-12 col-sm-2 pr-0" },
                                     [
-                                      _c("input", {
-                                        staticClass: "form-control",
-                                        attrs: {
-                                          type: "text",
-                                          id: "order-no",
-                                          placeholder: "Order No",
-                                          autocomplete: "off",
-                                          readonly: "",
-                                        },
-                                        domProps: {
-                                          value:
-                                            detailSingle.orderBom.order_code,
-                                        },
-                                      }),
-                                      _vm._v(" "),
                                       _c(
-                                        "label",
-                                        { attrs: { for: "order-no" } },
-                                        [_vm._v("Order No")]
-                                      ),
-                                    ]
-                                  ),
-                                ]
-                              ),
-                              _vm._v(" "),
-                              _c(
-                                "div",
-                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                                [
-                                  _c(
-                                    "div",
-                                    {
-                                      staticClass: "form-group has-float-label",
-                                    },
-                                    [
-                                      _c("input", {
-                                        staticClass: "form-control",
-                                        attrs: {
-                                          type: "text",
-                                          id: "item-name",
-                                          placeholder: "Item Name",
-                                          readonly: "",
-                                        },
-                                        domProps: {
-                                          value:
-                                            detailSingle.orderBom.item_name,
-                                        },
-                                      }),
-                                      _vm._v(" "),
-                                      _c(
-                                        "label",
-                                        { attrs: { for: "item-name" } },
-                                        [_vm._v("Item Name")]
-                                      ),
-                                    ]
-                                  ),
-                                ]
-                              ),
-                              _vm._v(" "),
-                              _c("div", { staticClass: "col-sm-4 pr-0" }, [
-                                _c(
-                                  "div",
-                                  { staticClass: "form-group has-float-label" },
-                                  [
-                                    _c("input", {
-                                      staticClass: "form-control",
-                                      attrs: {
-                                        type: "text",
-                                        id: "article",
-                                        placeholder: "Article",
-                                        readonly: "",
-                                      },
-                                      domProps: {
-                                        value:
-                                          detailSingle.orderBom.article_name,
-                                      },
-                                    }),
-                                    _vm._v(" "),
-                                    _c("label", { attrs: { for: "article" } }, [
-                                      _vm._v("Article "),
-                                    ]),
-                                  ]
-                                ),
-                              ]),
-                              _vm._v(" "),
-                              _c(
-                                "div",
-                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                                [
-                                  _c(
-                                    "div",
-                                    {
-                                      staticClass: "form-group has-float-label",
-                                    },
-                                    [
-                                      _c("input", {
-                                        staticClass: "form-control",
-                                        attrs: {
-                                          type: "text",
-                                          id: "uom",
-                                          placeholder: "UOM",
-                                          autocomplete: "off",
-                                          readonly: "",
-                                        },
-                                        domProps: {
-                                          value: detailSingle.orderBom.uom,
-                                        },
-                                      }),
-                                      _vm._v(" "),
-                                      _c("label", { attrs: { for: "uom" } }, [
-                                        _vm._v("UOM"),
-                                      ]),
-                                    ]
-                                  ),
-                                ]
-                              ),
-                              _vm._v(" "),
-                              _c(
-                                "div",
-                                { staticClass: "col-xs-12 col-sm-2 pr-0" },
-                                [
-                                  detailSingle.orderBom
-                                    .mr_material_category_mcat_id === "1"
-                                    ? _c(
                                         "div",
                                         {
                                           staticClass:
@@ -297875,999 +298165,797 @@ var render = function () {
                                             staticClass: "form-control",
                                             attrs: {
                                               type: "text",
-                                              id: "width",
-                                              placeholder: "Width",
+                                              id: "order-no",
+                                              placeholder: "Order No",
                                               autocomplete: "off",
                                               readonly: "",
                                             },
                                             domProps: {
-                                              value: detailSingle.orderBom.size,
+                                              value:
+                                                detailSingle.orderBom
+                                                  .order_code,
                                             },
                                           }),
                                           _vm._v(" "),
                                           _c(
                                             "label",
-                                            { attrs: { for: "width" } },
-                                            [_vm._v("Width")]
+                                            { attrs: { for: "order-no" } },
+                                            [_vm._v("Order No")]
                                           ),
                                         ]
-                                      )
-                                    : _vm._e(),
-                                ]
-                              ),
-                            ])
-                          }),
-                          0
-                        ),
-                        _vm._v(" "),
-                        _c("div", { staticClass: "col-sm-3" }, [
-                          _c("div", { staticClass: "pr0" }, [
-                            _c(
-                              "div",
-                              { staticClass: "form-group has-float-label" },
-                              [
-                                _c("textarea", {
-                                  directives: [
-                                    {
-                                      name: "model",
-                                      rawName: "v-model",
-                                      value: details.item_description,
-                                      expression: "details.item_description",
-                                    },
-                                  ],
-                                  staticClass: "form-control",
-                                  attrs: { id: "description", rows: "3" },
-                                  domProps: { value: details.item_description },
-                                  on: {
-                                    input: function ($event) {
-                                      if ($event.target.composing) {
-                                        return
-                                      }
-                                      _vm.$set(
-                                        details,
-                                        "item_description",
-                                        $event.target.value
-                                      )
-                                    },
-                                  },
-                                }),
-                                _vm._v(" "),
-                                _c("label", { attrs: { for: "description" } }, [
-                                  _vm._v("Item Description"),
-                                ]),
-                              ]
-                            ),
-                          ]),
-                        ]),
-                      ]),
-                      _vm._v(" "),
-                      _c("div", { staticClass: "row " }, [
-                        _c(
-                          "table",
-                          {
-                            staticClass:
-                              "table table-bordered table-hover table-fixed table-head table-fiexed-section ",
-                            attrs: { id: "itemList" },
-                          },
-                          [
-                            _c("thead", { staticClass: "top_fixed_area" }, [
-                              _c(
-                                "tr",
-                                { staticClass: "text-center active " },
-                                [
-                                  details.depends_on !== "0" &&
-                                  details.depends_on !== ""
-                                    ? _c(
-                                        "th",
-                                        { staticClass: "vertical-align" },
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    { staticClass: "col-xs-12 col-sm-2 pr-0" },
+                                    [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group has-float-label",
+                                        },
                                         [
-                                          details.depends_on === "1" ||
-                                          details.depends_on === "3"
-                                            ? _c("p", [_vm._v("Color")])
-                                            : _vm._e(),
+                                          _c("input", {
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "item-name",
+                                              placeholder: "Item Name",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value:
+                                                detailSingle.orderBom.item_name,
+                                            },
+                                          }),
                                           _vm._v(" "),
-                                          details.depends_on === "2" ||
-                                          details.depends_on === "3"
-                                            ? _c("p", [_vm._v("Size")])
-                                            : _vm._e(),
+                                          _c(
+                                            "label",
+                                            { attrs: { for: "item-name" } },
+                                            [_vm._v("Item Name")]
+                                          ),
                                         ]
-                                      )
-                                    : [
-                                        _c(
-                                          "th",
-                                          { staticClass: "vertical-align" },
-                                          [_vm._v("Color")]
-                                        ),
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c("div", { staticClass: "col-sm-4 pr-0" }, [
+                                    _c(
+                                      "div",
+                                      {
+                                        staticClass:
+                                          "form-group has-float-label",
+                                      },
+                                      [
+                                        _c("input", {
+                                          staticClass: "form-control",
+                                          attrs: {
+                                            type: "text",
+                                            id: "article",
+                                            placeholder: "Article",
+                                            readonly: "",
+                                          },
+                                          domProps: {
+                                            value:
+                                              detailSingle.orderBom
+                                                .article_name,
+                                          },
+                                        }),
                                         _vm._v(" "),
                                         _c(
-                                          "th",
-                                          { staticClass: "vertical-align" },
-                                          [_vm._v("Size")]
+                                          "label",
+                                          { attrs: { for: "article" } },
+                                          [_vm._v("Article ")]
                                         ),
-                                      ],
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "120" },
-                                    },
-                                    [_vm._v("Garments Qty")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "120" },
-                                    },
-                                    [_vm._v("Unit Consumption")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "120" },
-                                    },
-                                    [_vm._v("Unit Price")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "120" },
-                                    },
-                                    [_vm._v("Total Price")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "80" },
-                                    },
-                                    [_vm._v("Price Variation")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "100" },
-                                    },
-                                    [_vm._v("Required Qty")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "140" },
-                                    },
-                                    [_vm._v("Booking Qty")]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "th",
-                                    {
-                                      staticClass: "vertical-align",
-                                      attrs: { width: "120" },
-                                    },
-                                    [_vm._v("Required Value")]
-                                  ),
-                                ],
-                                2
-                              ),
-                            ]),
-                            _vm._v(" "),
-                            _vm._l(details.orderDetails, function (orderDeta) {
-                              return _c(
-                                "tbody",
-                                { staticClass: "xyz-body " },
-                                [
-                                  _c("tr", { staticClass: "type-active" }, [
-                                    orderDeta.orderBom.depends_on === "" ||
-                                    orderDeta.orderBom.depends_on === "0"
-                                      ? _c("td", { attrs: { colspan: "2" } })
-                                      : _c("td"),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title":
-                                              "Garments Qty",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom.garments_qty
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title":
-                                              "Unit Consumption",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom
-                                                  .unit_consumption
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title": "Unit Price",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom
-                                                  .precost_unit_price
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td", [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title":
-                                              "Total Price",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom.total_price
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td"),
-                                    _vm._v(" "),
-                                    _c("td", { staticClass: "text-right" }, [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title":
-                                              "Requied Quantity",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                Math.round(
-                                                  orderDeta.orderBom
-                                                    .precost_req_qty
-                                                )
-                                              ) +
-                                              "\n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("td"),
-                                    _vm._v(" "),
-                                    _c("td", { staticClass: "text-right" }, [
-                                      _c(
-                                        "a",
-                                        {
-                                          staticClass: "number fwb",
-                                          attrs: {
-                                            "data-toggle": "tooltip",
-                                            "data-placement": "top",
-                                            title: "",
-                                            "data-original-title":
-                                              "Requied Value",
-                                          },
-                                        },
-                                        [
-                                          _vm._v(
-                                            "\n                                                        " +
-                                              _vm._s(
-                                                orderDeta.orderBom.precost_value
-                                              ) +
-                                              " \n                                                    "
-                                          ),
-                                        ]
-                                      ),
-                                    ]),
+                                      ]
+                                    ),
                                   ]),
                                   _vm._v(" "),
-                                  orderDeta.orderBom.depends_on === "" ||
-                                  orderDeta.orderBom.depends_on === "0"
-                                    ? [
-                                        _c("tr", [
+                                  _c(
+                                    "div",
+                                    { staticClass: "col-xs-12 col-sm-2 pr-0" },
+                                    [
+                                      _c(
+                                        "div",
+                                        {
+                                          staticClass:
+                                            "form-group has-float-label",
+                                        },
+                                        [
+                                          _c("input", {
+                                            staticClass: "form-control",
+                                            attrs: {
+                                              type: "text",
+                                              id: "uom",
+                                              placeholder: "UOM",
+                                              autocomplete: "off",
+                                              readonly: "",
+                                            },
+                                            domProps: {
+                                              value: detailSingle.orderBom.uom,
+                                            },
+                                          }),
+                                          _vm._v(" "),
                                           _c(
-                                            "td",
-                                            { staticClass: "text-right" },
+                                            "label",
+                                            { attrs: { for: "uom" } },
+                                            [_vm._v("UOM")]
+                                          ),
+                                        ]
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "div",
+                                    { staticClass: "col-xs-12 col-sm-2 pr-0" },
+                                    [
+                                      detailSingle.orderBom
+                                        .mr_material_category_mcat_id === "1"
+                                        ? _c(
+                                            "div",
+                                            {
+                                              staticClass:
+                                                "form-group has-float-label",
+                                            },
                                             [
-                                              _vm._v(
-                                                " " + _vm._s(details.color_name)
+                                              _c("input", {
+                                                staticClass: "form-control",
+                                                attrs: {
+                                                  type: "text",
+                                                  id: "width",
+                                                  placeholder: "Width",
+                                                  autocomplete: "off",
+                                                  readonly: "",
+                                                },
+                                                domProps: {
+                                                  value:
+                                                    detailSingle.orderBom.size,
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "label",
+                                                { attrs: { for: "width" } },
+                                                [_vm._v("Width")]
                                               ),
                                             ]
+                                          )
+                                        : _vm._e(),
+                                    ]
+                                  ),
+                                ])
+                              }
+                            ),
+                            0
+                          ),
+                          _vm._v(" "),
+                          _c("div", { staticClass: "col-sm-3" }, [
+                            _c("div", { staticClass: "pr0" }, [
+                              _c(
+                                "div",
+                                { staticClass: "form-group has-float-label" },
+                                [
+                                  _c("textarea", {
+                                    directives: [
+                                      {
+                                        name: "model",
+                                        rawName: "v-model",
+                                        value: details.item_description,
+                                        expression: "details.item_description",
+                                      },
+                                    ],
+                                    staticClass: "form-control",
+                                    attrs: { id: "description", rows: "3" },
+                                    domProps: {
+                                      value: details.item_description,
+                                    },
+                                    on: {
+                                      input: function ($event) {
+                                        if ($event.target.composing) {
+                                          return
+                                        }
+                                        _vm.$set(
+                                          details,
+                                          "item_description",
+                                          $event.target.value
+                                        )
+                                      },
+                                    },
+                                  }),
+                                  _vm._v(" "),
+                                  _c(
+                                    "label",
+                                    { attrs: { for: "description" } },
+                                    [_vm._v("Item Description")]
+                                  ),
+                                ]
+                              ),
+                            ]),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { staticClass: "row " }, [
+                          _c(
+                            "table",
+                            {
+                              staticClass:
+                                "table table-bordered table-hover table-fixed table-head table-fiexed-section ",
+                              attrs: { id: "itemList" },
+                            },
+                            [
+                              _c("thead", { staticClass: "top_fixed_area" }, [
+                                _c(
+                                  "tr",
+                                  { staticClass: "text-center active " },
+                                  [
+                                    details.depends_on !== "0" &&
+                                    details.depends_on !== ""
+                                      ? _c(
+                                          "th",
+                                          { staticClass: "vertical-align" },
+                                          [
+                                            details.depends_on === "1" ||
+                                            details.depends_on === "3"
+                                              ? _c("p", [_vm._v("Color")])
+                                              : _vm._e(),
+                                            _vm._v(" "),
+                                            details.depends_on === "2" ||
+                                            details.depends_on === "3"
+                                              ? _c("p", [_vm._v("Size")])
+                                              : _vm._e(),
+                                          ]
+                                        )
+                                      : [
+                                          _c(
+                                            "th",
+                                            { staticClass: "vertical-align" },
+                                            [_vm._v("Color")]
                                           ),
                                           _vm._v(" "),
                                           _c(
-                                            "td",
-                                            { staticClass: "text-right" },
-                                            [_vm._v(" " + _vm._s(details.size))]
+                                            "th",
+                                            { staticClass: "vertical-align" },
+                                            [_vm._v("Size")]
                                           ),
-                                          _vm._v(" "),
+                                        ],
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "120" },
+                                      },
+                                      [_vm._v("Garments Qty")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "120" },
+                                      },
+                                      [_vm._v("Unit Consumption")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "120" },
+                                      },
+                                      [_vm._v("Unit Price")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "120" },
+                                      },
+                                      [_vm._v("Total Price")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "80" },
+                                      },
+                                      [_vm._v("Price Variation")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "100" },
+                                      },
+                                      [_vm._v("Required Qty")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "140" },
+                                      },
+                                      [_vm._v("Booking Qty")]
+                                    ),
+                                    _vm._v(" "),
+                                    _c(
+                                      "th",
+                                      {
+                                        staticClass: "vertical-align",
+                                        attrs: { width: "120" },
+                                      },
+                                      [_vm._v("Required Value")]
+                                    ),
+                                  ],
+                                  2
+                                ),
+                              ]),
+                              _vm._v(" "),
+                              _vm._l(
+                                details.orderDetails,
+                                function (orderDeta) {
+                                  return _c(
+                                    "tbody",
+                                    { staticClass: "xyz-body " },
+                                    [
+                                      _c("tr", { staticClass: "type-active" }, [
+                                        orderDeta.orderBom.depends_on === "" ||
+                                        orderDeta.orderBom.depends_on === "0"
+                                          ? _c("td", {
+                                              attrs: { colspan: "2" },
+                                            })
+                                          : _c("td"),
+                                        _vm._v(" "),
+                                        _c("td", [
                                           _c(
-                                            "td",
-                                            { staticClass: "text-right" },
+                                            "a",
+                                            {
+                                              staticClass: "number fwb",
+                                              attrs: {
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title: "",
+                                                "data-original-title":
+                                                  "Garments Qty",
+                                              },
+                                            },
                                             [
                                               _vm._v(
-                                                " " +
+                                                "\n                                                        " +
                                                   _vm._s(
                                                     orderDeta.orderBom
                                                       .garments_qty
-                                                  )
-                                              ),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "td",
-                                            {
-                                              staticClass: "table-warning",
-                                              class:
-                                                orderDeta.orderBom
-                                                  .consumption_status,
-                                            },
-                                            [
-                                              _c("input", {
-                                                directives: [
-                                                  {
-                                                    name: "model",
-                                                    rawName: "v-model",
-                                                    value:
-                                                      orderDeta.orderBom
-                                                        .total_booking_consumption,
-                                                    expression:
-                                                      "orderDeta.orderBom.total_booking_consumption",
-                                                  },
-                                                ],
-                                                staticClass:
-                                                  "form-control cursor-pointer",
-                                                attrs: {
-                                                  type: "number",
-                                                  step: "any",
-                                                },
-                                                domProps: {
-                                                  value:
-                                                    orderDeta.orderBom
-                                                      .total_booking_consumption,
-                                                },
-                                                on: {
-                                                  input: [
-                                                    function ($event) {
-                                                      if (
-                                                        $event.target.composing
-                                                      ) {
-                                                        return
-                                                      }
-                                                      _vm.$set(
-                                                        orderDeta.orderBom,
-                                                        "total_booking_consumption",
-                                                        $event.target.value
-                                                      )
-                                                    },
-                                                    function ($event) {
-                                                      return _vm.changeSinConsumption(
-                                                        orderDeta.orderBom
-                                                      )
-                                                    },
-                                                  ],
-                                                },
-                                              }),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "td",
-                                            {
-                                              staticClass: "table-warning",
-                                              class:
-                                                orderDeta.orderBom.price_status,
-                                            },
-                                            [
-                                              _c("input", {
-                                                directives: [
-                                                  {
-                                                    name: "model",
-                                                    rawName: "v-model",
-                                                    value:
-                                                      orderDeta.orderBom
-                                                        .booking_unit_price,
-                                                    expression:
-                                                      "orderDeta.orderBom.booking_unit_price",
-                                                  },
-                                                ],
-                                                staticClass:
-                                                  "form-control cursor-pointer",
-                                                attrs: {
-                                                  type: "number",
-                                                  step: "any",
-                                                },
-                                                domProps: {
-                                                  value:
-                                                    orderDeta.orderBom
-                                                      .booking_unit_price,
-                                                },
-                                                on: {
-                                                  input: [
-                                                    function ($event) {
-                                                      if (
-                                                        $event.target.composing
-                                                      ) {
-                                                        return
-                                                      }
-                                                      _vm.$set(
-                                                        orderDeta.orderBom,
-                                                        "booking_unit_price",
-                                                        $event.target.value
-                                                      )
-                                                    },
-                                                    function ($event) {
-                                                      return _vm.changeSinPrice(
-                                                        orderDeta.orderBom
-                                                      )
-                                                    },
-                                                  ],
-                                                },
-                                              }),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _c("td", [
-                                            _vm._v(
-                                              _vm._s(
-                                                orderDeta.orderBom
-                                                  .total_booking_price
-                                              )
-                                            ),
-                                          ]),
-                                          _vm._v(" "),
-                                          _c("td", [
-                                            _vm._v(
-                                              _vm._s(
-                                                orderDeta.orderBom
-                                                  .total_price_variation
-                                              )
-                                            ),
-                                          ]),
-                                          _vm._v(" "),
-                                          _c(
-                                            "td",
-                                            { staticClass: "text-right" },
-                                            [
-                                              _vm._v(
-                                                " " +
-                                                  _vm._s(
-                                                    orderDeta.orderBom
-                                                      .total_booking_require_qty
-                                                  )
-                                              ),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "td",
-                                            {
-                                              staticClass: "table-warning",
-                                              class:
-                                                orderDeta.orderBom.qty_status,
-                                            },
-                                            [
-                                              _c("input", {
-                                                directives: [
-                                                  {
-                                                    name: "model",
-                                                    rawName: "v-model",
-                                                    value:
-                                                      orderDeta.orderBom
-                                                        .booking_qty,
-                                                    expression:
-                                                      "orderDeta.orderBom.booking_qty",
-                                                  },
-                                                ],
-                                                staticClass:
-                                                  "form-control cursor-pointer",
-                                                attrs: {
-                                                  type: "number",
-                                                  step: "any",
-                                                },
-                                                domProps: {
-                                                  value:
-                                                    orderDeta.orderBom
-                                                      .booking_qty,
-                                                },
-                                                on: {
-                                                  input: [
-                                                    function ($event) {
-                                                      if (
-                                                        $event.target.composing
-                                                      ) {
-                                                        return
-                                                      }
-                                                      _vm.$set(
-                                                        orderDeta.orderBom,
-                                                        "booking_qty",
-                                                        $event.target.value
-                                                      )
-                                                    },
-                                                    function ($event) {
-                                                      return _vm.changeSinQty(
-                                                        orderDeta.orderBom
-                                                      )
-                                                    },
-                                                  ],
-                                                },
-                                              }),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _c(
-                                            "td",
-                                            { staticClass: "text-right" },
-                                            [
-                                              _vm._v(
-                                                " " +
-                                                  _vm._s(
-                                                    orderDeta.orderBom
-                                                      .total_booking_value
-                                                  )
+                                                  ) +
+                                                  "\n                                                    "
                                               ),
                                             ]
                                           ),
                                         ]),
-                                      ]
-                                    : _vm._e(),
-                                  _vm._v(" "),
-                                  _vm._l(orderDeta.orderPo, function (item, k) {
-                                    return orderDeta.orderBom.depends_on === "1"
-                                      ? [
-                                          _c("tr", [
-                                            _c("td", [
-                                              _c("p", [
-                                                _c(
-                                                  "a",
-                                                  {
-                                                    staticClass: "number fwb",
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _c(
+                                            "a",
+                                            {
+                                              staticClass: "number fwb",
+                                              attrs: {
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title: "",
+                                                "data-original-title":
+                                                  "Unit Consumption",
+                                              },
+                                            },
+                                            [
+                                              _vm._v(
+                                                "\n                                                        " +
+                                                  _vm._s(
+                                                    orderDeta.orderBom
+                                                      .unit_consumption
+                                                  ) +
+                                                  "\n                                                    "
+                                              ),
+                                            ]
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _c(
+                                            "a",
+                                            {
+                                              staticClass: "number fwb",
+                                              attrs: {
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title: "",
+                                                "data-original-title":
+                                                  "Unit Price",
+                                              },
+                                            },
+                                            [
+                                              _vm._v(
+                                                "\n                                                        " +
+                                                  _vm._s(
+                                                    orderDeta.orderBom
+                                                      .precost_unit_price
+                                                  ) +
+                                                  "\n                                                    "
+                                              ),
+                                            ]
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td", [
+                                          _c(
+                                            "a",
+                                            {
+                                              staticClass: "number fwb",
+                                              attrs: {
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title: "",
+                                                "data-original-title":
+                                                  "Total Price",
+                                              },
+                                            },
+                                            [
+                                              _vm._v(
+                                                "\n                                                        " +
+                                                  _vm._s(
+                                                    orderDeta.orderBom
+                                                      .total_price
+                                                  ) +
+                                                  "\n                                                    "
+                                              ),
+                                            ]
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("td"),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          { staticClass: "text-right" },
+                                          [
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass: "number fwb",
+                                                attrs: {
+                                                  "data-toggle": "tooltip",
+                                                  "data-placement": "top",
+                                                  title: "",
+                                                  "data-original-title":
+                                                    "Requied Quantity",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                                        " +
+                                                    _vm._s(
+                                                      Math.round(
+                                                        orderDeta.orderBom
+                                                          .precost_req_qty
+                                                      )
+                                                    ) +
+                                                    "\n                                                    "
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c("td"),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          { staticClass: "text-right" },
+                                          [
+                                            _c(
+                                              "a",
+                                              {
+                                                staticClass: "number fwb",
+                                                attrs: {
+                                                  "data-toggle": "tooltip",
+                                                  "data-placement": "top",
+                                                  title: "",
+                                                  "data-original-title":
+                                                    "Requied Value",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                                                        " +
+                                                    _vm._s(
+                                                      orderDeta.orderBom
+                                                        .precost_value
+                                                    ) +
+                                                    " \n                                                    "
+                                                ),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      orderDeta.orderBom.depends_on === "" ||
+                                      orderDeta.orderBom.depends_on === "0"
+                                        ? [
+                                            _c("tr", [
+                                              _c(
+                                                "td",
+                                                { staticClass: "text-right" },
+                                                [
+                                                  _vm._v(
+                                                    " " +
+                                                      _vm._s(details.color_name)
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                { staticClass: "text-right" },
+                                                [
+                                                  _vm._v(
+                                                    " " + _vm._s(details.size)
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                { staticClass: "text-right" },
+                                                [
+                                                  _vm._v(
+                                                    " " +
+                                                      _vm._s(
+                                                        orderDeta.orderBom
+                                                          .garments_qty
+                                                      )
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                {
+                                                  staticClass: "table-warning",
+                                                  class:
+                                                    orderDeta.orderBom
+                                                      .consumption_status,
+                                                },
+                                                [
+                                                  _c("input", {
+                                                    directives: [
+                                                      {
+                                                        name: "model",
+                                                        rawName: "v-model",
+                                                        value:
+                                                          orderDeta.orderBom
+                                                            .total_booking_consumption,
+                                                        expression:
+                                                          "orderDeta.orderBom.total_booking_consumption",
+                                                      },
+                                                    ],
+                                                    staticClass:
+                                                      "form-control cursor-pointer",
                                                     attrs: {
-                                                      "data-toggle": "tooltip",
-                                                      "data-placement": "top",
-                                                      title: "",
-                                                      "data-original-title":
-                                                        "Garments Color",
+                                                      type: "number",
+                                                      step: "any",
                                                     },
-                                                  },
-                                                  [
-                                                    _vm._v(
-                                                      "\n                                                            " +
-                                                        _vm._s(
-                                                          item.color_name
-                                                        ) +
-                                                        "\n                                                            "
-                                                    ),
-                                                  ]
+                                                    domProps: {
+                                                      value:
+                                                        orderDeta.orderBom
+                                                          .total_booking_consumption,
+                                                    },
+                                                    on: {
+                                                      input: [
+                                                        function ($event) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            orderDeta.orderBom,
+                                                            "total_booking_consumption",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                        function ($event) {
+                                                          return _vm.changeSinConsumption(
+                                                            orderDeta.orderBom
+                                                          )
+                                                        },
+                                                      ],
+                                                    },
+                                                  }),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                {
+                                                  staticClass: "table-warning",
+                                                  class:
+                                                    orderDeta.orderBom
+                                                      .price_status,
+                                                },
+                                                [
+                                                  _c("input", {
+                                                    directives: [
+                                                      {
+                                                        name: "model",
+                                                        rawName: "v-model",
+                                                        value:
+                                                          orderDeta.orderBom
+                                                            .booking_unit_price,
+                                                        expression:
+                                                          "orderDeta.orderBom.booking_unit_price",
+                                                      },
+                                                    ],
+                                                    staticClass:
+                                                      "form-control cursor-pointer",
+                                                    attrs: {
+                                                      type: "number",
+                                                      step: "any",
+                                                    },
+                                                    domProps: {
+                                                      value:
+                                                        orderDeta.orderBom
+                                                          .booking_unit_price,
+                                                    },
+                                                    on: {
+                                                      input: [
+                                                        function ($event) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            orderDeta.orderBom,
+                                                            "booking_unit_price",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                        function ($event) {
+                                                          return _vm.changeSinPrice(
+                                                            orderDeta.orderBom
+                                                          )
+                                                        },
+                                                      ],
+                                                    },
+                                                  }),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c("td", [
+                                                _vm._v(
+                                                  _vm._s(
+                                                    orderDeta.orderBom
+                                                      .total_booking_price
+                                                  )
                                                 ),
                                               ]),
                                               _vm._v(" "),
-                                              _c("p", [
-                                                item.remarks !== null &&
-                                                _vm.fields.buyer_id === "68"
-                                                  ? _c(
-                                                      "a",
-                                                      {
-                                                        staticClass:
-                                                          "number fwb",
-                                                        attrs: {
-                                                          "data-toggle":
-                                                            "tooltip",
-                                                          "data-placement":
-                                                            "top",
-                                                          title: "",
-                                                          "data-original-title":
-                                                            "PC9",
-                                                        },
-                                                      },
-                                                      [
-                                                        _vm._v(
-                                                          "\n                                                            " +
-                                                            _vm._s(
-                                                              item.remarks
-                                                            ) +
-                                                            "    |  \n                                                            "
-                                                        ),
-                                                      ]
-                                                    )
-                                                  : _vm._e(),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "a",
-                                                  {
-                                                    staticClass: "number fwb",
-                                                    attrs: {
-                                                      "data-toggle": "tooltip",
-                                                      "data-placement": "top",
-                                                      title: "",
-                                                      "data-original-title":
-                                                        "Color Name",
-                                                    },
-                                                  },
-                                                  [
-                                                    _vm._v(
-                                                      "\n                                                            " +
-                                                        _vm._s(
-                                                          item.additional_color
-                                                        ) +
-                                                        " \n                                                            "
-                                                    ),
-                                                  ]
+                                              _c("td", [
+                                                _vm._v(
+                                                  _vm._s(
+                                                    orderDeta.orderBom
+                                                      .total_price_variation
+                                                  )
                                                 ),
                                               ]),
-                                            ]),
-                                            _vm._v(" "),
-                                            orderDeta.po_status === "yes"
-                                              ? _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [
-                                                    _vm._v(
-                                                      " " + _vm._s(item.qty)
-                                                    ),
-                                                  ]
-                                                )
-                                              : _c(
-                                                  "td",
-                                                  {
-                                                    staticClass:
-                                                      "table-warning",
-                                                    class:
-                                                      item.garment_qty_status,
-                                                  },
-                                                  [
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
-                                                          value: item.qty,
-                                                          expression:
-                                                            "item.qty",
-                                                        },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control cursor-pointer",
-                                                      attrs: {
-                                                        type: "number",
-                                                        step: "any",
-                                                      },
-                                                      domProps: {
-                                                        value: item.qty,
-                                                      },
-                                                      on: {
-                                                        input: [
-                                                          function ($event) {
-                                                            if (
-                                                              $event.target
-                                                                .composing
-                                                            ) {
-                                                              return
-                                                            }
-                                                            _vm.$set(
-                                                              item,
-                                                              "qty",
-                                                              $event.target
-                                                                .value
-                                                            )
-                                                          },
-                                                          function ($event) {
-                                                            return _vm.changeGarmentQty(
-                                                              k,
-                                                              orderDeta.orderPo,
-                                                              orderDeta.orderBom
-                                                                .garments_qty,
-                                                              orderDeta
-                                                            )
-                                                          },
-                                                        ],
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticClass: "table-warning",
-                                                class: item.consumption_status,
-                                              },
-                                              [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value:
-                                                        item.booking_consumption,
-                                                      expression:
-                                                        "item.booking_consumption",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value:
-                                                      item.booking_consumption,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_consumption",
-                                                          $event.target.value
-                                                        )
-                                                      },
-                                                      function ($event) {
-                                                        return _vm.changeConsumption(
-                                                          k,
-                                                          orderDeta.orderPo,
-                                                          orderDeta.orderBom
-                                                            .unit_consumption,
-                                                          orderDeta
-                                                        )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticClass: "table-warning",
-                                                class: item.price_status,
-                                              },
-                                              [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value:
-                                                        item.booking_unit_price,
-                                                      expression:
-                                                        "item.booking_unit_price",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value:
-                                                      item.booking_unit_price,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_unit_price",
-                                                          $event.target.value
-                                                        )
-                                                      },
-                                                      function ($event) {
-                                                        return _vm.changePrice(
-                                                          k,
-                                                          orderDeta.orderPo,
-                                                          _vm.summary
-                                                            .total_price,
-                                                          orderDeta
-                                                        )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                _vm._s(item.total_booking_price)
-                                              ),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                _vm._s(
-                                                  item.variation_unit_price
-                                                )
-                                              ),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              { staticClass: "text-right" },
-                                              [
-                                                _vm._v(
-                                                  " " +
-                                                    _vm._s(item.booking_max_qty)
-                                                ),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticClass: "table-warning",
-                                                class: item.qty_status,
-                                              },
-                                              [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value: item.booking_qty,
-                                                      expression:
-                                                        "item.booking_qty",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value: item.booking_qty,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_qty",
-                                                          $event.target.value
-                                                        )
-                                                      },
-                                                      function ($event) {
-                                                        return _vm.changeQty(
-                                                          k,
-                                                          orderDeta.orderPo,
-                                                          orderDeta.orderBom
-                                                            .total_booking_price,
-                                                          orderDeta
-                                                        )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              { staticClass: "text-right" },
-                                              [
-                                                _vm._v(
-                                                  " " +
-                                                    _vm._s(item.booking_value)
-                                                ),
-                                              ]
-                                            ),
-                                          ]),
-                                        ]
-                                      : _vm._e()
-                                  }),
-                                  _vm._v(" "),
-                                  _vm._l(orderDeta.orderPo, function (po, c) {
-                                    return orderDeta.orderBom.depends_on === "3"
-                                      ? [
-                                          _c(
-                                            "tr",
-                                            {
-                                              staticClass:
-                                                "type-active top_fixed_area",
-                                            },
-                                            [
+                                              _vm._v(" "),
                                               _c(
                                                 "td",
-                                                { attrs: { colspan: "9" } },
+                                                { staticClass: "text-right" },
                                                 [
-                                                  _c(
-                                                    "h4",
-                                                    { staticClass: "capilize" },
-                                                    [
+                                                  _vm._v(
+                                                    " " +
+                                                      _vm._s(
+                                                        orderDeta.orderBom
+                                                          .total_booking_require_qty
+                                                      )
+                                                  ),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                {
+                                                  staticClass: "table-warning",
+                                                  class:
+                                                    orderDeta.orderBom
+                                                      .qty_status,
+                                                },
+                                                [
+                                                  _c("input", {
+                                                    directives: [
+                                                      {
+                                                        name: "model",
+                                                        rawName: "v-model",
+                                                        value:
+                                                          orderDeta.orderBom
+                                                            .booking_qty,
+                                                        expression:
+                                                          "orderDeta.orderBom.booking_qty",
+                                                      },
+                                                    ],
+                                                    staticClass:
+                                                      "form-control cursor-pointer",
+                                                    attrs: {
+                                                      type: "number",
+                                                      step: "any",
+                                                    },
+                                                    domProps: {
+                                                      value:
+                                                        orderDeta.orderBom
+                                                          .booking_qty,
+                                                    },
+                                                    on: {
+                                                      input: [
+                                                        function ($event) {
+                                                          if (
+                                                            $event.target
+                                                              .composing
+                                                          ) {
+                                                            return
+                                                          }
+                                                          _vm.$set(
+                                                            orderDeta.orderBom,
+                                                            "booking_qty",
+                                                            $event.target.value
+                                                          )
+                                                        },
+                                                        function ($event) {
+                                                          return _vm.changeSinQty(
+                                                            orderDeta.orderBom
+                                                          )
+                                                        },
+                                                      ],
+                                                    },
+                                                  }),
+                                                ]
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "td",
+                                                { staticClass: "text-right" },
+                                                [
+                                                  _vm._v(
+                                                    " " +
+                                                      _vm._s(
+                                                        orderDeta.orderBom
+                                                          .total_booking_value
+                                                      )
+                                                  ),
+                                                ]
+                                              ),
+                                            ]),
+                                          ]
+                                        : _vm._e(),
+                                      _vm._v(" "),
+                                      _vm._l(
+                                        orderDeta.orderPo,
+                                        function (item, k) {
+                                          return orderDeta.orderBom
+                                            .depends_on === "1"
+                                            ? [
+                                                _c("tr", [
+                                                  _c("td", [
+                                                    _c("p", [
                                                       _c(
                                                         "a",
                                                         {
@@ -298885,16 +298973,18 @@ var render = function () {
                                                         },
                                                         [
                                                           _vm._v(
-                                                            "\n                                                                " +
+                                                            "\n                                                            " +
                                                               _vm._s(
-                                                                po.color_name
+                                                                item.color_name
                                                               ) +
                                                               "\n                                                            "
                                                           ),
                                                         ]
                                                       ),
-                                                      _vm._v(" "),
-                                                      po.remarks !== null &&
+                                                    ]),
+                                                    _vm._v(" "),
+                                                    _c("p", [
+                                                      item.remarks !== null &&
                                                       _vm.fields.buyer_id ===
                                                         "68"
                                                         ? _c(
@@ -298914,496 +299004,1155 @@ var render = function () {
                                                             },
                                                             [
                                                               _vm._v(
-                                                                "\n                                                                |     " +
+                                                                "\n                                                            " +
                                                                   _vm._s(
-                                                                    po.remarks
+                                                                    item.remarks
                                                                   ) +
-                                                                  "\n                                                            "
+                                                                  "    |  \n                                                            "
                                                               ),
                                                             ]
                                                           )
                                                         : _vm._e(),
                                                       _vm._v(" "),
-                                                      po.additional_color !==
-                                                        null &&
-                                                      _vm.fields.buyer_id ===
-                                                        "68"
-                                                        ? _c(
-                                                            "a",
-                                                            {
-                                                              staticClass:
-                                                                "number fwb",
-                                                              attrs: {
-                                                                "data-toggle":
-                                                                  "tooltip",
-                                                                "data-placement":
-                                                                  "top",
-                                                                title: "",
-                                                                "data-original-title":
-                                                                  "Color Name",
+                                                      _c(
+                                                        "a",
+                                                        {
+                                                          staticClass:
+                                                            "number fwb",
+                                                          attrs: {
+                                                            "data-toggle":
+                                                              "tooltip",
+                                                            "data-placement":
+                                                              "top",
+                                                            title: "",
+                                                            "data-original-title":
+                                                              "Color Name",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            "\n                                                            " +
+                                                              _vm._s(
+                                                                item.additional_color
+                                                              ) +
+                                                              " \n                                                            "
+                                                          ),
+                                                        ]
+                                                      ),
+                                                    ]),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  orderDeta.po_status === "yes"
+                                                    ? _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "text-right",
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            " " +
+                                                              _vm._s(item.qty)
+                                                          ),
+                                                        ]
+                                                      )
+                                                    : _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "table-warning",
+                                                          class:
+                                                            item.garment_qty_status,
+                                                        },
+                                                        [
+                                                          _c("input", {
+                                                            directives: [
+                                                              {
+                                                                name: "model",
+                                                                rawName:
+                                                                  "v-model",
+                                                                value: item.qty,
+                                                                expression:
+                                                                  "item.qty",
                                                               },
+                                                            ],
+                                                            staticClass:
+                                                              "form-control cursor-pointer",
+                                                            attrs: {
+                                                              type: "number",
+                                                              step: "any",
                                                             },
-                                                            [
-                                                              _vm._v(
-                                                                "\n                                                                |     " +
-                                                                  _vm._s(
-                                                                    po.additional_color
-                                                                  ) +
-                                                                  " \n                                                            "
-                                                              ),
-                                                            ]
-                                                          )
-                                                        : _vm._e(),
+                                                            domProps: {
+                                                              value: item.qty,
+                                                            },
+                                                            on: {
+                                                              input: [
+                                                                function (
+                                                                  $event
+                                                                ) {
+                                                                  if (
+                                                                    $event
+                                                                      .target
+                                                                      .composing
+                                                                  ) {
+                                                                    return
+                                                                  }
+                                                                  _vm.$set(
+                                                                    item,
+                                                                    "qty",
+                                                                    $event
+                                                                      .target
+                                                                      .value
+                                                                  )
+                                                                },
+                                                                function (
+                                                                  $event
+                                                                ) {
+                                                                  return _vm.changeGarmentQty(
+                                                                    k,
+                                                                    orderDeta.orderPo,
+                                                                    orderDeta
+                                                                      .orderBom
+                                                                      .garments_qty,
+                                                                    orderDeta
+                                                                  )
+                                                                },
+                                                              ],
+                                                            },
+                                                          }),
+                                                        ]
+                                                      ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "table-warning",
+                                                      class:
+                                                        item.consumption_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_consumption,
+                                                            expression:
+                                                              "item.booking_consumption",
+                                                          },
+                                                        ],
+                                                        staticClass:
+                                                          "form-control cursor-pointer",
+                                                        attrs: {
+                                                          type: "number",
+                                                          step: "any",
+                                                        },
+                                                        domProps: {
+                                                          value:
+                                                            item.booking_consumption,
+                                                        },
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_consumption",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changeConsumption(
+                                                                k,
+                                                                orderDeta.orderPo,
+                                                                orderDeta
+                                                                  .orderBom
+                                                                  .unit_consumption,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
                                                     ]
                                                   ),
-                                                ]
-                                              ),
-                                            ]
-                                          ),
-                                          _vm._v(" "),
-                                          _vm._l(po.poSize, function (item, k) {
-                                            return [
-                                              _c("tr", [
-                                                _c("td", [
-                                                  _c("p", [
-                                                    _c(
-                                                      "a",
-                                                      {
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "table-warning",
+                                                      class: item.price_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_unit_price,
+                                                            expression:
+                                                              "item.booking_unit_price",
+                                                          },
+                                                        ],
                                                         staticClass:
-                                                          "number fwb",
+                                                          "form-control cursor-pointer",
                                                         attrs: {
-                                                          "data-toggle":
-                                                            "tooltip",
-                                                          "data-placement":
-                                                            "top",
-                                                          title: "",
-                                                          "data-original-title":
-                                                            "Garments Size",
+                                                          type: "number",
+                                                          step: "any",
                                                         },
+                                                        domProps: {
+                                                          value:
+                                                            item.booking_unit_price,
+                                                        },
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_unit_price",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changePrice(
+                                                                k,
+                                                                orderDeta.orderPo,
+                                                                _vm.summary
+                                                                  .total_price,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        item.total_booking_price
+                                                      )
+                                                    ),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        item.variation_unit_price
+                                                      )
+                                                    ),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.booking_max_qty
+                                                          )
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "table-warning",
+                                                      class: item.qty_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_qty,
+                                                            expression:
+                                                              "item.booking_qty",
+                                                          },
+                                                        ],
+                                                        staticClass:
+                                                          "form-control cursor-pointer",
+                                                        attrs: {
+                                                          type: "number",
+                                                          step: "any",
+                                                        },
+                                                        domProps: {
+                                                          value:
+                                                            item.booking_qty,
+                                                        },
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_qty",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changeQty(
+                                                                k,
+                                                                orderDeta.orderPo,
+                                                                orderDeta
+                                                                  .orderBom
+                                                                  .total_booking_price,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.booking_value
+                                                          )
+                                                      ),
+                                                    ]
+                                                  ),
+                                                ]),
+                                              ]
+                                            : _vm._e()
+                                        }
+                                      ),
+                                      _vm._v(" "),
+                                      _vm._l(
+                                        orderDeta.orderPo,
+                                        function (po, c) {
+                                          return orderDeta.orderBom
+                                            .depends_on === "3"
+                                            ? [
+                                                _c(
+                                                  "tr",
+                                                  {
+                                                    staticClass:
+                                                      "type-active top_fixed_area",
+                                                  },
+                                                  [
+                                                    _c(
+                                                      "td",
+                                                      {
+                                                        attrs: { colspan: "9" },
                                                       },
                                                       [
-                                                        _vm._v(
-                                                          "\n                                                                    " +
-                                                            _vm._s(
-                                                              item.size_name
-                                                            ) +
-                                                            "\n                                                                "
+                                                        _c(
+                                                          "h4",
+                                                          {
+                                                            staticClass:
+                                                              "capilize",
+                                                          },
+                                                          [
+                                                            _c(
+                                                              "a",
+                                                              {
+                                                                staticClass:
+                                                                  "number fwb",
+                                                                attrs: {
+                                                                  "data-toggle":
+                                                                    "tooltip",
+                                                                  "data-placement":
+                                                                    "top",
+                                                                  title: "",
+                                                                  "data-original-title":
+                                                                    "Garments Color",
+                                                                },
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  "\n                                                                " +
+                                                                    _vm._s(
+                                                                      po.color_name
+                                                                    ) +
+                                                                    "\n                                                            "
+                                                                ),
+                                                              ]
+                                                            ),
+                                                            _vm._v(" "),
+                                                            po.remarks !==
+                                                              null &&
+                                                            _vm.fields
+                                                              .buyer_id === "68"
+                                                              ? _c(
+                                                                  "a",
+                                                                  {
+                                                                    staticClass:
+                                                                      "number fwb",
+                                                                    attrs: {
+                                                                      "data-toggle":
+                                                                        "tooltip",
+                                                                      "data-placement":
+                                                                        "top",
+                                                                      title: "",
+                                                                      "data-original-title":
+                                                                        "PC9",
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                                |     " +
+                                                                        _vm._s(
+                                                                          po.remarks
+                                                                        ) +
+                                                                        "\n                                                            "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                            _vm._v(" "),
+                                                            po.additional_color !==
+                                                              null &&
+                                                            _vm.fields
+                                                              .buyer_id === "68"
+                                                              ? _c(
+                                                                  "a",
+                                                                  {
+                                                                    staticClass:
+                                                                      "number fwb",
+                                                                    attrs: {
+                                                                      "data-toggle":
+                                                                        "tooltip",
+                                                                      "data-placement":
+                                                                        "top",
+                                                                      title: "",
+                                                                      "data-original-title":
+                                                                        "Color Name",
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "\n                                                                |     " +
+                                                                        _vm._s(
+                                                                          po.additional_color
+                                                                        ) +
+                                                                        " \n                                                            "
+                                                                    ),
+                                                                  ]
+                                                                )
+                                                              : _vm._e(),
+                                                          ]
                                                         ),
                                                       ]
                                                     ),
-                                                  ]),
-                                                ]),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [
-                                                    _vm._v(
-                                                      " " + _vm._s(item.qty)
-                                                    ),
                                                   ]
                                                 ),
                                                 _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  {
-                                                    staticClass:
-                                                      "table-warning",
-                                                    class:
-                                                      item.consumption_status,
-                                                  },
-                                                  [
-                                                    _c("input", {
-                                                      directives: [
+                                                _vm._l(
+                                                  po.poSize,
+                                                  function (item, k) {
+                                                    return [
+                                                      _c("tr", [
+                                                        _c("td", [
+                                                          _c("p", [
+                                                            _c(
+                                                              "a",
+                                                              {
+                                                                staticClass:
+                                                                  "number fwb",
+                                                                attrs: {
+                                                                  "data-toggle":
+                                                                    "tooltip",
+                                                                  "data-placement":
+                                                                    "top",
+                                                                  title: "",
+                                                                  "data-original-title":
+                                                                    "Garments Size",
+                                                                },
+                                                              },
+                                                              [
+                                                                _vm._v(
+                                                                  "\n                                                                    " +
+                                                                    _vm._s(
+                                                                      item.size_name
+                                                                    ) +
+                                                                    "\n                                                                "
+                                                                ),
+                                                              ]
+                                                            ),
+                                                          ]),
+                                                        ]),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "text-right",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              " " +
+                                                                _vm._s(item.qty)
+                                                            ),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "table-warning",
+                                                            class:
+                                                              item.consumption_status,
+                                                          },
+                                                          [
+                                                            _c("input", {
+                                                              directives: [
+                                                                {
+                                                                  name: "model",
+                                                                  rawName:
+                                                                    "v-model",
+                                                                  value:
+                                                                    item.booking_consumption,
+                                                                  expression:
+                                                                    "item.booking_consumption",
+                                                                },
+                                                              ],
+                                                              staticClass:
+                                                                "form-control cursor-pointer",
+                                                              attrs: {
+                                                                type: "number",
+                                                                step: "any",
+                                                              },
+                                                              domProps: {
+                                                                value:
+                                                                  item.booking_consumption,
+                                                              },
+                                                              on: {
+                                                                input: [
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    if (
+                                                                      $event
+                                                                        .target
+                                                                        .composing
+                                                                    ) {
+                                                                      return
+                                                                    }
+                                                                    _vm.$set(
+                                                                      item,
+                                                                      "booking_consumption",
+                                                                      $event
+                                                                        .target
+                                                                        .value
+                                                                    )
+                                                                  },
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    return _vm.changeConsumption(
+                                                                      k,
+                                                                      po.poSize,
+                                                                      orderDeta
+                                                                        .orderBom
+                                                                        .unit_consumption,
+                                                                      orderDeta
+                                                                    )
+                                                                  },
+                                                                ],
+                                                              },
+                                                            }),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "table-warning",
+                                                            class:
+                                                              item.price_status,
+                                                          },
+                                                          [
+                                                            _c("input", {
+                                                              directives: [
+                                                                {
+                                                                  name: "model",
+                                                                  rawName:
+                                                                    "v-model",
+                                                                  value:
+                                                                    item.booking_unit_price,
+                                                                  expression:
+                                                                    "item.booking_unit_price",
+                                                                },
+                                                              ],
+                                                              staticClass:
+                                                                "form-control cursor-pointer",
+                                                              attrs: {
+                                                                type: "number",
+                                                                step: "any",
+                                                              },
+                                                              domProps: {
+                                                                value:
+                                                                  item.booking_unit_price,
+                                                              },
+                                                              on: {
+                                                                input: [
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    if (
+                                                                      $event
+                                                                        .target
+                                                                        .composing
+                                                                    ) {
+                                                                      return
+                                                                    }
+                                                                    _vm.$set(
+                                                                      item,
+                                                                      "booking_unit_price",
+                                                                      $event
+                                                                        .target
+                                                                        .value
+                                                                    )
+                                                                  },
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    return _vm.changePrice(
+                                                                      k,
+                                                                      po.poSize,
+                                                                      _vm
+                                                                        .summary
+                                                                        .total_price,
+                                                                      orderDeta
+                                                                    )
+                                                                  },
+                                                                ],
+                                                              },
+                                                            }),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c("td", [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              item.total_booking_price
+                                                            )
+                                                          ),
+                                                        ]),
+                                                        _vm._v(" "),
+                                                        _c("td", [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              item.variation_unit_price
+                                                            )
+                                                          ),
+                                                        ]),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "text-right",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              " " +
+                                                                _vm._s(
+                                                                  item.booking_max_qty
+                                                                )
+                                                            ),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "table-warning",
+                                                            class:
+                                                              item.qty_status,
+                                                          },
+                                                          [
+                                                            _c("input", {
+                                                              directives: [
+                                                                {
+                                                                  name: "model",
+                                                                  rawName:
+                                                                    "v-model",
+                                                                  value:
+                                                                    item.booking_qty,
+                                                                  expression:
+                                                                    "item.booking_qty",
+                                                                },
+                                                              ],
+                                                              staticClass:
+                                                                "form-control cursor-pointer",
+                                                              attrs: {
+                                                                type: "number",
+                                                                step: "any",
+                                                              },
+                                                              domProps: {
+                                                                value:
+                                                                  item.booking_qty,
+                                                              },
+                                                              on: {
+                                                                input: [
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    if (
+                                                                      $event
+                                                                        .target
+                                                                        .composing
+                                                                    ) {
+                                                                      return
+                                                                    }
+                                                                    _vm.$set(
+                                                                      item,
+                                                                      "booking_qty",
+                                                                      $event
+                                                                        .target
+                                                                        .value
+                                                                    )
+                                                                  },
+                                                                  function (
+                                                                    $event
+                                                                  ) {
+                                                                    return _vm.changeQty(
+                                                                      k,
+                                                                      po.poSize,
+                                                                      orderDeta
+                                                                        .orderBom
+                                                                        .total_booking_price,
+                                                                      orderDeta
+                                                                    )
+                                                                  },
+                                                                ],
+                                                              },
+                                                            }),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "td",
+                                                          {
+                                                            staticClass:
+                                                              "text-right",
+                                                          },
+                                                          [
+                                                            _vm._v(
+                                                              " " +
+                                                                _vm._s(
+                                                                  item.booking_value
+                                                                )
+                                                            ),
+                                                          ]
+                                                        ),
+                                                      ]),
+                                                    ]
+                                                  }
+                                                ),
+                                              ]
+                                            : _vm._e()
+                                        }
+                                      ),
+                                      _vm._v(" "),
+                                      _vm._l(
+                                        orderDeta.poSize,
+                                        function (item, k) {
+                                          return orderDeta.orderBom
+                                            .depends_on === "2"
+                                            ? [
+                                                _c("tr", [
+                                                  _c("td", [
+                                                    _c("p", [
+                                                      _c(
+                                                        "a",
                                                         {
-                                                          name: "model",
-                                                          rawName: "v-model",
+                                                          staticClass:
+                                                            "number fwb",
+                                                          attrs: {
+                                                            "data-toggle":
+                                                              "tooltip",
+                                                            "data-placement":
+                                                              "top",
+                                                            title: "",
+                                                            "data-original-title":
+                                                              "Garments Color",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            "\n                                                                " +
+                                                              _vm._s(
+                                                                item.size_name
+                                                              ) +
+                                                              "\n                                                            "
+                                                          ),
+                                                        ]
+                                                      ),
+                                                    ]),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " + _vm._s(item.qty)
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass:
+                                                        "table-warning",
+                                                      class:
+                                                        item.consumption_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_consumption,
+                                                            expression:
+                                                              "item.booking_consumption",
+                                                          },
+                                                        ],
+                                                        staticClass:
+                                                          "form-control cursor-pointer",
+                                                        attrs: {
+                                                          type: "number",
+                                                          step: "any",
+                                                        },
+                                                        domProps: {
                                                           value:
                                                             item.booking_consumption,
-                                                          expression:
-                                                            "item.booking_consumption",
                                                         },
-                                                      ],
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_consumption",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changeConsumption(
+                                                                k,
+                                                                orderDeta.poSize,
+                                                                orderDeta
+                                                                  .orderBom
+                                                                  .unit_consumption,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
                                                       staticClass:
-                                                        "form-control cursor-pointer",
-                                                      attrs: {
-                                                        type: "number",
-                                                        step: "any",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          item.booking_consumption,
-                                                      },
-                                                      on: {
-                                                        input: [
-                                                          function ($event) {
-                                                            if (
-                                                              $event.target
-                                                                .composing
-                                                            ) {
-                                                              return
-                                                            }
-                                                            _vm.$set(
-                                                              item,
-                                                              "booking_consumption",
-                                                              $event.target
-                                                                .value
-                                                            )
-                                                          },
-                                                          function ($event) {
-                                                            return _vm.changeConsumption(
-                                                              k,
-                                                              po.poSize,
-                                                              orderDeta.orderBom
-                                                                .unit_consumption,
-                                                              orderDeta
-                                                            )
+                                                        "table-warning",
+                                                      class: item.price_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_unit_price,
+                                                            expression:
+                                                              "item.booking_unit_price",
                                                           },
                                                         ],
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  {
-                                                    staticClass:
-                                                      "table-warning",
-                                                    class: item.price_status,
-                                                  },
-                                                  [
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
+                                                        staticClass:
+                                                          "form-control cursor-pointer",
+                                                        attrs: {
+                                                          type: "number",
+                                                          step: "any",
+                                                        },
+                                                        domProps: {
                                                           value:
                                                             item.booking_unit_price,
-                                                          expression:
-                                                            "item.booking_unit_price",
                                                         },
-                                                      ],
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_unit_price",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changePrice(
+                                                                k,
+                                                                orderDeta.poSize,
+                                                                _vm.summary
+                                                                  .total_price,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        item.total_booking_price
+                                                      )
+                                                    ),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c("td", [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        item.variation_unit_price
+                                                      )
+                                                    ),
+                                                  ]),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.booking_max_qty
+                                                          )
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
                                                       staticClass:
-                                                        "form-control cursor-pointer",
-                                                      attrs: {
-                                                        type: "number",
-                                                        step: "any",
-                                                      },
-                                                      domProps: {
-                                                        value:
-                                                          item.booking_unit_price,
-                                                      },
-                                                      on: {
-                                                        input: [
-                                                          function ($event) {
-                                                            if (
-                                                              $event.target
-                                                                .composing
-                                                            ) {
-                                                              return
-                                                            }
-                                                            _vm.$set(
-                                                              item,
-                                                              "booking_unit_price",
-                                                              $event.target
-                                                                .value
-                                                            )
-                                                          },
-                                                          function ($event) {
-                                                            return _vm.changePrice(
-                                                              k,
-                                                              po.poSize,
-                                                              _vm.summary
-                                                                .total_price,
-                                                              orderDeta
-                                                            )
+                                                        "table-warning",
+                                                      class: item.qty_status,
+                                                    },
+                                                    [
+                                                      _c("input", {
+                                                        directives: [
+                                                          {
+                                                            name: "model",
+                                                            rawName: "v-model",
+                                                            value:
+                                                              item.booking_qty,
+                                                            expression:
+                                                              "item.booking_qty",
                                                           },
                                                         ],
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c("td", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      item.total_booking_price
-                                                    )
-                                                  ),
-                                                ]),
-                                                _vm._v(" "),
-                                                _c("td", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      item.variation_unit_price
-                                                    )
-                                                  ),
-                                                ]),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [
-                                                    _vm._v(
-                                                      " " +
-                                                        _vm._s(
-                                                          item.booking_max_qty
-                                                        )
-                                                    ),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  {
-                                                    staticClass:
-                                                      "table-warning",
-                                                    class: item.qty_status,
-                                                  },
-                                                  [
-                                                    _c("input", {
-                                                      directives: [
-                                                        {
-                                                          name: "model",
-                                                          rawName: "v-model",
+                                                        staticClass:
+                                                          "form-control cursor-pointer",
+                                                        attrs: {
+                                                          type: "number",
+                                                          step: "any",
+                                                        },
+                                                        domProps: {
                                                           value:
                                                             item.booking_qty,
-                                                          expression:
-                                                            "item.booking_qty",
                                                         },
-                                                      ],
-                                                      staticClass:
-                                                        "form-control cursor-pointer",
-                                                      attrs: {
-                                                        type: "number",
-                                                        step: "any",
+                                                        on: {
+                                                          input: [
+                                                            function ($event) {
+                                                              if (
+                                                                $event.target
+                                                                  .composing
+                                                              ) {
+                                                                return
+                                                              }
+                                                              _vm.$set(
+                                                                item,
+                                                                "booking_qty",
+                                                                $event.target
+                                                                  .value
+                                                              )
+                                                            },
+                                                            function ($event) {
+                                                              return _vm.changeQty(
+                                                                k,
+                                                                orderDeta.poSize,
+                                                                orderDeta
+                                                                  .orderBom
+                                                                  .total_booking_price,
+                                                                orderDeta
+                                                              )
+                                                            },
+                                                          ],
+                                                        },
+                                                      }),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                    },
+                                                    [
+                                                      _vm._v(
+                                                        " " +
+                                                          _vm._s(
+                                                            item.booking_value
+                                                          )
+                                                      ),
+                                                    ]
+                                                  ),
+                                                ]),
+                                              ]
+                                            : _vm._e()
+                                        }
+                                      ),
+                                      _vm._v(" "),
+                                      orderDeta.orderBom.depends_on !== "" &&
+                                      orderDeta.orderBom.depends_on > 0
+                                        ? _c("tr", [
+                                            _vm._m(0, true),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticClass:
+                                                  "fwb tsticky-bottom text-right",
+                                              },
+                                              [
+                                                orderDeta.total_garments >
+                                                orderDeta.orderBom.garments_qty
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
                                                       },
-                                                      domProps: {
-                                                        value: item.booking_qty,
-                                                      },
-                                                      on: {
-                                                        input: [
-                                                          function ($event) {
-                                                            if (
-                                                              $event.target
-                                                                .composing
-                                                            ) {
-                                                              return
-                                                            }
-                                                            _vm.$set(
-                                                              item,
-                                                              "booking_qty",
-                                                              $event.target
-                                                                .value
-                                                            )
-                                                          },
-                                                          function ($event) {
-                                                            return _vm.changeQty(
-                                                              k,
-                                                              po.poSize,
-                                                              orderDeta.orderBom
-                                                                .total_booking_price,
-                                                              orderDeta
-                                                            )
-                                                          },
-                                                        ],
-                                                      },
-                                                    }),
-                                                  ]
-                                                ),
-                                                _vm._v(" "),
-                                                _c(
-                                                  "td",
-                                                  { staticClass: "text-right" },
-                                                  [
-                                                    _vm._v(
-                                                      " " +
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_garments
+                                                          )
+                                                        ),
+                                                      ]
+                                                    )
+                                                  : _c("p", [
+                                                      _vm._v(
                                                         _vm._s(
-                                                          item.booking_value
+                                                          orderDeta.total_garments
                                                         )
-                                                    ),
-                                                  ]
-                                                ),
-                                              ]),
-                                            ]
-                                          }),
-                                        ]
-                                      : _vm._e()
-                                  }),
-                                  _vm._v(" "),
-                                  _vm._l(orderDeta.poSize, function (item, k) {
-                                    return orderDeta.orderBom.depends_on === "2"
-                                      ? [
-                                          _c("tr", [
-                                            _c("td", [
-                                              _c("p", [
-                                                _c(
-                                                  "a",
-                                                  {
-                                                    staticClass: "number fwb",
-                                                    attrs: {
-                                                      "data-toggle": "tooltip",
-                                                      "data-placement": "top",
-                                                      title: "",
-                                                      "data-original-title":
-                                                        "Garments Color",
-                                                    },
-                                                  },
-                                                  [
-                                                    _vm._v(
-                                                      "\n                                                                " +
-                                                        _vm._s(item.size_name) +
-                                                        "\n                                                            "
-                                                    ),
-                                                  ]
-                                                ),
-                                              ]),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              { staticClass: "text-right" },
-                                              [_vm._v(" " + _vm._s(item.qty))]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticClass: "table-warning",
-                                                class: item.consumption_status,
-                                              },
-                                              [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value:
-                                                        item.booking_consumption,
-                                                      expression:
-                                                        "item.booking_consumption",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value:
-                                                      item.booking_consumption,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_consumption",
-                                                          $event.target.value
-                                                        )
-                                                      },
-                                                      function ($event) {
-                                                        return _vm.changeConsumption(
-                                                          k,
-                                                          orderDeta.poSize,
-                                                          orderDeta.orderBom
-                                                            .unit_consumption,
-                                                          orderDeta
-                                                        )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
+                                                      ),
+                                                    ]),
                                               ]
                                             ),
                                             _vm._v(" "),
                                             _c(
                                               "td",
                                               {
-                                                staticClass: "table-warning",
-                                                class: item.price_status,
+                                                staticClass:
+                                                  "fwb tsticky-bottom",
                                               },
                                               [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value:
-                                                        item.booking_unit_price,
-                                                      expression:
-                                                        "item.booking_unit_price",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value:
-                                                      item.booking_unit_price,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_unit_price",
-                                                          $event.target.value
-                                                        )
+                                                orderDeta.total_book_consum >
+                                                orderDeta.orderBom
+                                                  .unit_consumption
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
                                                       },
-                                                      function ($event) {
-                                                        return _vm.changePrice(
-                                                          k,
-                                                          orderDeta.poSize,
-                                                          _vm.summary
-                                                            .total_price,
-                                                          orderDeta
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_book_consum
+                                                          )
+                                                        ),
+                                                      ]
+                                                    )
+                                                  : _c("p", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.total_book_consum
                                                         )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
+                                                      ),
+                                                    ]),
                                               ]
                                             ),
                                             _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                _vm._s(item.total_booking_price)
-                                              ),
-                                            ]),
-                                            _vm._v(" "),
-                                            _c("td", [
-                                              _vm._v(
-                                                _vm._s(
-                                                  item.variation_unit_price
-                                                )
-                                              ),
-                                            ]),
-                                            _vm._v(" "),
                                             _c(
                                               "td",
-                                              { staticClass: "text-right" },
+                                              {
+                                                staticClass:
+                                                  "fwb tsticky-bottom",
+                                              },
                                               [
                                                 _vm._v(
-                                                  " " +
-                                                    _vm._s(item.booking_max_qty)
+                                                  _vm._s(
+                                                    orderDeta.total_book_unit_price
+                                                  )
                                                 ),
                                               ]
                                             ),
@@ -299411,290 +300160,166 @@ var render = function () {
                                             _c(
                                               "td",
                                               {
-                                                staticClass: "table-warning",
-                                                class: item.qty_status,
+                                                staticClass:
+                                                  "fwb tsticky-bottom",
                                               },
                                               [
-                                                _c("input", {
-                                                  directives: [
-                                                    {
-                                                      name: "model",
-                                                      rawName: "v-model",
-                                                      value: item.booking_qty,
-                                                      expression:
-                                                        "item.booking_qty",
-                                                    },
-                                                  ],
-                                                  staticClass:
-                                                    "form-control cursor-pointer",
-                                                  attrs: {
-                                                    type: "number",
-                                                    step: "any",
-                                                  },
-                                                  domProps: {
-                                                    value: item.booking_qty,
-                                                  },
-                                                  on: {
-                                                    input: [
-                                                      function ($event) {
-                                                        if (
-                                                          $event.target
-                                                            .composing
-                                                        ) {
-                                                          return
-                                                        }
-                                                        _vm.$set(
-                                                          item,
-                                                          "booking_qty",
-                                                          $event.target.value
-                                                        )
+                                                orderDeta.total_book_price >
+                                                orderDeta.orderBom.total_price
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
                                                       },
-                                                      function ($event) {
-                                                        return _vm.changeQty(
-                                                          k,
-                                                          orderDeta.poSize,
-                                                          orderDeta.orderBom
-                                                            .total_booking_price,
-                                                          orderDeta
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_book_price
+                                                          )
+                                                        ),
+                                                      ]
+                                                    )
+                                                  : _c("p", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.total_book_price
                                                         )
-                                                      },
-                                                    ],
-                                                  },
-                                                }),
+                                                      ),
+                                                    ]),
                                               ]
                                             ),
                                             _vm._v(" "),
                                             _c(
                                               "td",
-                                              { staticClass: "text-right" },
+                                              {
+                                                staticClass:
+                                                  "fwb tsticky-bottom",
+                                              },
                                               [
                                                 _vm._v(
-                                                  " " +
-                                                    _vm._s(item.booking_value)
+                                                  _vm._s(
+                                                    orderDeta.total_price_varia
+                                                  )
                                                 ),
                                               ]
                                             ),
-                                          ]),
-                                        ]
-                                      : _vm._e()
-                                  }),
-                                  _vm._v(" "),
-                                  orderDeta.orderBom.depends_on !== "" &&
-                                  orderDeta.orderBom.depends_on > 0
-                                    ? _c("tr", [
-                                        _vm._m(0, true),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          {
-                                            staticClass:
-                                              "fwb tsticky-bottom text-right",
-                                          },
-                                          [
-                                            orderDeta.total_garments >
-                                            orderDeta.orderBom.garments_qty
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_garments
-                                                      )
-                                                    ),
-                                                  ]
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticClass:
+                                                  "text-right fwb tsticky-bottom",
+                                              },
+                                              [
+                                                orderDeta.total_book_max_req_qty >
+                                                Math.round(
+                                                  orderDeta.orderBom
+                                                    .precost_req_qty
                                                 )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_garments
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_book_max_req_qty
+                                                          )
+                                                        ),
+                                                      ]
                                                     )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "fwb tsticky-bottom" },
-                                          [
-                                            orderDeta.total_book_consum >
-                                            orderDeta.orderBom.unit_consumption
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_book_consum
-                                                      )
-                                                    ),
-                                                  ]
-                                                )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_book_consum
-                                                    )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "fwb tsticky-bottom" },
-                                          [
-                                            _vm._v(
-                                              _vm._s(
-                                                orderDeta.total_book_unit_price
-                                              )
+                                                  : _c("p", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.total_book_max_req_qty
+                                                        )
+                                                      ),
+                                                    ]),
+                                              ]
                                             ),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "fwb tsticky-bottom" },
-                                          [
-                                            orderDeta.total_book_price >
-                                            orderDeta.orderBom.total_price
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_book_price
-                                                      )
-                                                    ),
-                                                  ]
-                                                )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_book_price
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticClass:
+                                                  "fwb tsticky-bottom",
+                                              },
+                                              [
+                                                orderDeta.total_book_req_qty >
+                                                orderDeta.total_book_max_req_qty
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_book_req_qty
+                                                          )
+                                                        ),
+                                                      ]
                                                     )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "fwb tsticky-bottom" },
-                                          [
-                                            _vm._v(
-                                              _vm._s(
-                                                orderDeta.total_price_varia
-                                              )
+                                                  : _c("p", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.total_book_req_qty
+                                                        )
+                                                      ),
+                                                    ]),
+                                              ]
                                             ),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          {
-                                            staticClass:
-                                              "text-right fwb tsticky-bottom",
-                                          },
-                                          [
-                                            orderDeta.total_book_max_req_qty >
-                                            Math.round(
-                                              orderDeta.orderBom.precost_req_qty
-                                            )
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_book_max_req_qty
-                                                      )
-                                                    ),
-                                                  ]
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticClass:
+                                                  "text-right fwb tsticky-bottom",
+                                              },
+                                              [
+                                                parseFloat(
+                                                  orderDeta.total_book_value
+                                                ) >
+                                                parseFloat(
+                                                  orderDeta.orderBom
+                                                    .precost_value
                                                 )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_book_max_req_qty
+                                                  ? _c(
+                                                      "p",
+                                                      {
+                                                        staticClass: "text-red",
+                                                      },
+                                                      [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            orderDeta.total_book_value
+                                                          )
+                                                        ),
+                                                      ]
                                                     )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          { staticClass: "fwb tsticky-bottom" },
-                                          [
-                                            orderDeta.total_book_req_qty >
-                                            orderDeta.total_book_max_req_qty
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_book_req_qty
-                                                      )
-                                                    ),
-                                                  ]
-                                                )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_book_req_qty
-                                                    )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                        _vm._v(" "),
-                                        _c(
-                                          "td",
-                                          {
-                                            staticClass:
-                                              "text-right fwb tsticky-bottom",
-                                          },
-                                          [
-                                            parseFloat(
-                                              orderDeta.total_book_value
-                                            ) >
-                                            parseFloat(
-                                              orderDeta.orderBom.precost_value
-                                            )
-                                              ? _c(
-                                                  "p",
-                                                  { staticClass: "text-red" },
-                                                  [
-                                                    _vm._v(
-                                                      _vm._s(
-                                                        orderDeta.total_book_value
-                                                      )
-                                                    ),
-                                                  ]
-                                                )
-                                              : _c("p", [
-                                                  _vm._v(
-                                                    _vm._s(
-                                                      orderDeta.total_book_value
-                                                    )
-                                                  ),
-                                                ]),
-                                          ]
-                                        ),
-                                      ])
-                                    : _vm._e(),
-                                ],
-                                2
-                              )
-                            }),
-                          ],
-                          2
-                        ),
-                      ]),
-                    ]),
+                                                  : _c("p", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          orderDeta.total_book_value
+                                                        )
+                                                      ),
+                                                    ]),
+                                              ]
+                                            ),
+                                          ])
+                                        : _vm._e(),
+                                    ],
+                                    2
+                                  )
+                                }
+                              ),
+                            ],
+                            2
+                          ),
+                        ]),
+                      ]
+                    ),
                   ]),
                   _vm._v(" "),
                   _c("br"),
@@ -301022,6 +301647,7 @@ var render = function () {
                 [
                   _c("v-select", {
                     attrs: {
+                      multiple: "",
                       options: _vm.attributes.supplier,
                       label: "sup_name",
                       reduce: function (sup_name) {
@@ -477267,6 +477893,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Merch/booking/AssortCreate.vue":
+/*!****************************************************************!*\
+  !*** ./resources/js/components/Merch/booking/AssortCreate.vue ***!
+  \****************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _AssortCreate_vue_vue_type_template_id_7e5e19fd_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./AssortCreate.vue?vue&type=template&id=7e5e19fd&scoped=true& */ "./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=template&id=7e5e19fd&scoped=true&");
+/* harmony import */ var _AssortCreate_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./AssortCreate.vue?vue&type=script&lang=js& */ "./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _AssortCreate_vue_vue_type_style_index_0_id_7e5e19fd_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css& */ "./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _AssortCreate_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _AssortCreate_vue_vue_type_template_id_7e5e19fd_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _AssortCreate_vue_vue_type_template_id_7e5e19fd_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "7e5e19fd",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Merch/booking/AssortCreate.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************!*\
+  !*** ./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_AssortCreate_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./AssortCreate.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_AssortCreate_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css&":
+/*!*************************************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css& ***!
+  \*************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_AssortCreate_vue_vue_type_style_index_0_id_7e5e19fd_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=style&index=0&id=7e5e19fd&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_AssortCreate_vue_vue_type_style_index_0_id_7e5e19fd_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_AssortCreate_vue_vue_type_style_index_0_id_7e5e19fd_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_AssortCreate_vue_vue_type_style_index_0_id_7e5e19fd_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_AssortCreate_vue_vue_type_style_index_0_id_7e5e19fd_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=template&id=7e5e19fd&scoped=true&":
+/*!***********************************************************************************************************!*\
+  !*** ./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=template&id=7e5e19fd&scoped=true& ***!
+  \***********************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_AssortCreate_vue_vue_type_template_id_7e5e19fd_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!../../../../../node_modules/vue-loader/lib??vue-loader-options!./AssortCreate.vue?vue&type=template&id=7e5e19fd&scoped=true& */ "./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Merch/booking/AssortCreate.vue?vue&type=template&id=7e5e19fd&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_AssortCreate_vue_vue_type_template_id_7e5e19fd_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_node_modules_vue_loader_lib_index_js_vue_loader_options_AssortCreate_vue_vue_type_template_id_7e5e19fd_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Merch/booking/BookingDetails.vue":
 /*!******************************************************************!*\
   !*** ./resources/js/components/Merch/booking/BookingDetails.vue ***!
@@ -484010,6 +484723,7 @@ Vue.component('transfer-shipment-schedule', __webpack_require__(/*! ./../compone
 Vue.component('buyer-notify-contact', __webpack_require__(/*! ./../components/Merch/setup/BuyerNotifyContacts.vue */ "./resources/js/components/Merch/setup/BuyerNotifyContacts.vue")["default"]); // booking
 
 Vue.component('ord-booking-create', __webpack_require__(/*! ./../components/Merch/booking/Create.vue */ "./resources/js/components/Merch/booking/Create.vue")["default"]);
+Vue.component('ord-assort-booking', __webpack_require__(/*! ./../components/Merch/booking/AssortCreate.vue */ "./resources/js/components/Merch/booking/AssortCreate.vue")["default"]);
 Vue.component('ord-booking-edit', __webpack_require__(/*! ./../components/Merch/booking/Edit.vue */ "./resources/js/components/Merch/booking/Edit.vue")["default"]);
 Vue.component('tex-count', __webpack_require__(/*! ./../components/Merch/setup/TexCount.vue */ "./resources/js/components/Merch/setup/TexCount.vue")["default"]);
 Vue.component('supplier-shade', __webpack_require__(/*! ./../components/Merch/setup/SupplierShade.vue */ "./resources/js/components/Merch/setup/SupplierShade.vue")["default"]);

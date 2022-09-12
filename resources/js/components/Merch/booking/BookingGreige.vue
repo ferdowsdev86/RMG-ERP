@@ -14,16 +14,16 @@
                                     <th class="vertical-align">Color</th>
                                     <!-- <th class="vertical-align" width="100">Unit Consumption</th> -->
                                     <!-- <th class="vertical-align">Unit Price</th> -->
-                                    <th class="vertical-align">UOM</th>
-                                    <th class="vertical-align">Garments Qty</th>
-                                    <th class="vertical-align" width="100">Unit Consumption</th>
+                                    <th class="vertical-align" width="80">UOM</th>
+                                    <th class="vertical-align" width="120">Garments Qty</th>
+                                    <th class="vertical-align" width="150">Unit Consumption</th>
                                     <th class="vertical-align" width="100">Unit Price</th>
-                                    <th class="vertical-align" width="80">Total Price</th>
-                                    <th class="vertical-align" width="80">Total Variation</th>
-                                    <th class="vertical-align">Required Qty</th>
+                                    <th class="vertical-align" width="120">Total Price</th>
+                                    <th class="vertical-align" width="120">Total Variation</th>
+                                    <th class="vertical-align" width="120">Required Qty</th>
                                     <th class="vertical-align" width="120">Booking Qty</th>
-                                    <th class="vertical-align">Total Value</th>
-                                    <th class="vertical-align">Booking Value</th>
+                                    <!-- <th class="vertical-align">Total Value</th> -->
+                                    <th class="vertical-align" width="120">Required Value</th>
                                 </tr>
                             </thead>
                             <tbody class="xyz-body" v-for="(item, f) in getdata" :key="f">
@@ -46,7 +46,10 @@
                                     </td>
                                     <td></td>
                                     <td> 
-                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Booking Required Qty"  class="number fwb">{{ item.booking_max_qty }}</a>
+                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Qty"  class="number fwb">{{ item.precost_req_qty }}</a>
+                                    </td>
+                                    <td> 
+                                        <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Value"  class="number fwb">{{ item.total_value }}</a>
                                     </td>
                                 </tr>
                                 <tr class="">
@@ -72,16 +75,15 @@
                                     <td>
                                         {{ item.variation_unit_price }}
                                     </td>
-                                    <td> <a >{{ item.precost_req_qty }}</a></td>
+                                    <td> <a >{{ item.booking_max_qty }}</a></td>
                                     <td class="table-warning"> 
                                         <input type="number" step="any" v-model="item.booking_qty" class="form-control cursor-pointer" @input="changeQty(item)">
                                     </td>
-                                    <td> {{ item.total_value }}</td>
                                     <td> {{ item.booking_value }}</td>
                                     
                                 </tr>
                                 <tr v-if="getdata.length === 0" >
-                                    <td colspan="13"> <h4 class="text-center"> No item found! </h4></td>
+                                    <td colspan="11"> <h4 class="text-center"> No item found! </h4></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -89,13 +91,13 @@
                     <div class="panel panel-info border-panel">
                         <div class="panel-body">
                             <div class='row'>
-                                <div class='col-xs-12 col-sm-4 pr0'>
+                                <div class='col-xs-12 col-sm-3 pr0'>
                                     <div class="form-group has-float-label mb-0">
                                         <textarea v-model="fields.remarks" id="remarks" class="form-control" rows="2"></textarea>
                                         <label for="remarks">Remarks</label>
                                     </div>
                                 </div> 
-                                <div class='col-xs-12 col-sm-4 pr0'>
+                                <div class='col-xs-12 col-sm-3 pr0'>
                                     <div class="form-group has-float-label mb-0">
                                         <textarea v-model="fields.description" id="description" class="form-control" rows="2"></textarea>
                                         <label for="description">Description</label>
@@ -105,6 +107,12 @@
                                     <div class="form-group has-float-label has-required mb-0">
                                         <input type="date" class="form-control" id="piDate" placeholder=" Ex-Mil Date" v-model="fields.shipment_date" required>
                                         <label for="piDate"> Ex-Mil Date</label>
+                                    </div>
+                                </div>
+                                <div class='col-xs-12 col-sm-2'>
+                                    <div class="form-group has-float-label has-required mb-0">
+                                        <input type="date" class="form-control" id="assort-date" placeholder="Assort Date" v-model="fields.assort_date" required>
+                                        <label for="assort-date">Assort Date</label>
                                     </div>
                                 </div>
                                 <div class='col-xs-12 col-sm-2 pr0'>
@@ -134,6 +142,7 @@
         created(){
             setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
             this.fields.description = this.summary.item_description;
+            this.fields.assort_date = this.fields.shipment_date
         },
         methods:{
             changeConsumption(item){
@@ -141,7 +150,7 @@
                     $.notify("The booking consumption can't exceed the unit consumption!", 'error');
                     item.booking_consumption = item.unit_consumption;
                 }
-                item.booking_max_qty = parseFloat(item.booking_consumption*item.garments_qty).toFixed(4);
+                item.booking_max_qty = Math.round(item.booking_consumption*item.garments_qty);
                 item.booking_qty = item.booking_max_qty;
                 this.changeSummary(item);
             },
@@ -157,9 +166,9 @@
                 this.changeSummary(item);
             },
             changeQty(item){
-                if(parseFloat(item.booking_qty) > parseFloat(item.booking_max_qty)){
+                if(Math.round(item.booking_qty) > Math.round(item.booking_max_qty)){
                     $.notify("The booking qty can't exceed the booking required qty!", 'error');
-                    item.booking_qty = item.booking_max_qty;
+                    item.booking_qty = Math.round(item.booking_max_qty);
                 }
                 this.changeSummary(item);
             },
@@ -186,7 +195,9 @@
                 })
             },
         },
-        
+        mounted(){
+            //
+        }
     }
 </script>
 <style scoped>

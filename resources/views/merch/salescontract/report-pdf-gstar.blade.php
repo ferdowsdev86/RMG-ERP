@@ -93,25 +93,25 @@
   <table class="table table-bordered " style="line-height: 1.0px; width:100%;">
                <tbody >
                   <tr>
-                     <td  style="font-size:9px; width:8%;  border:1px solid black;" >
+                     <td  style="font-size:9px; width:8%;  border:1px solid black; " >
                        <b>CONTRACT NO :</b>
                      </td>
-                     <td style="font-size:9px;  width:30%;  border:1px solid black;">
+                     <td style="font-size:9px;  width:30%;  border:1px solid black; ">
                      <b>{{$sales->lc_contract_no }}</b>
                      </td>
-                     <td  style="font-size:9px; width:5%; text-align: right; border:1px solid black;" >
+                     <td  style="font-size:9px; width:5%; text-align: right; border:1px solid black; " >
                        <b>DATE :</b>
                      </td>
-                     <td style="font-size:9px; text-align: center; width:20%; border:1px solid black;">
+                     <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
                      <b>{{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}</b>
                      </td>
                   </tr>
                  
                </tbody>
   </table>
-  <div style="border:1px solid black; padding:0px;">
+  <div style="border-right:1px solid black; border-left:1px solid black; padding:0px;">
   <h5 style="text-align: center;  margin-bottom: 1px; padding:0px; margin:0px;">SALES CONTRACT</h5>
-  <h6 style="text-align: center; margin-top:0px;  margin-bottom:2px; padding:0px; font-size:9px; padding:0px; ">THIS IRREVOCABLE CONTRACT HAS BEEN MADE UNDER THE FOLLOWING TERMS & CONDITIONS</h6>
+  <p style="text-align: center; margin-top:0px;  margin-bottom:2px; padding:0px; font-size:9px; padding:0px; ">THIS IRREVOCABLE CONTRACT HAS BEEN MADE UNDER THE FOLLOWING TERMS & CONDITIONS</p>
   </div>
  
   <div style="border:1px solid black; padding:3px; margin-bottom:5px;">
@@ -187,11 +187,10 @@
                <tbody>
                   <tr>
                      <th style=" text-align:left;width:30%;font-size:10px;">
-                   Total Amount
+                   TOTAL AMOUNT
                      </th>
-
                      <th style=" text-align:left;width:70%;font-size:10px;">
-                  {{convert_number_to_words($sales->total_value,'USD') }} Only
+                  {{convert_number_to_words($sales->total_value,'USD') }} Only 
                      </th>
                   </tr>
                  

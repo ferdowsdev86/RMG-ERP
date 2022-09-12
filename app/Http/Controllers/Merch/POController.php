@@ -43,46 +43,15 @@ class POController extends Controller
     }
 
     function list() {
-
-        if (auth()->user()->hasRole('merchandiser')) {
-            $lead_associateId[] = auth()->user()->associate_id;
-            $team_members = DB::table('hr_as_basic_info as b')
-                ->where('associate_id', auth()->user()->associate_id)
-                ->leftJoin('mr_excecutive_team', 'b.as_id', 'mr_excecutive_team.team_lead_id')
-                ->leftJoin('mr_excecutive_team_members', 'mr_excecutive_team.id', 'mr_excecutive_team_members.mr_excecutive_team_id')
-                ->pluck('member_id');
-            $team_members_associateId = DB::table('hr_as_basic_info as b')
-                ->whereIn('as_id', $team_members)
-                ->pluck('associate_id');
-            $team = array_merge($team_members_associateId->toArray(), $lead_associateId);
-
-        } elseif (auth()->user()->hasRole('merchandising_executive')) {
-            $executive_associateId[] = auth()->user()->associate_id;
-
-            $teamid = DB::table('hr_as_basic_info as b')
-                ->where('associate_id', auth()->user()->associate_id)
-                ->leftJoin('mr_excecutive_team_members', 'b.as_id', 'mr_excecutive_team_members.member_id')
-                ->pluck('mr_excecutive_team_id');
-            $team_lead = DB::table('mr_excecutive_team')
-                ->whereIn('id', $teamid)
-                ->leftJoin('hr_as_basic_info as b', 'mr_excecutive_team.team_lead_id', 'b.as_id')
-                ->pluck('associate_id');
-            $team_members_associateId = DB::table('mr_excecutive_team_members')
-                ->whereIn('mr_excecutive_team_id', $teamid)
-                ->leftJoin('hr_as_basic_info as b', 'mr_excecutive_team_members.member_id', 'b.as_id')
-                ->pluck('associate_id');
-            $team = array_merge($team_members_associateId->toArray(), $team_lead->toArray());
-
-        } else {
-            $team = [];
-        }
+        $team = [];
         $getBuyer = buyer_by_id();
         $getUnit = unit_by_id();
         $getSeason = season_by_id();
         $getCountry = country_by_id();
         $getColor = material_color_by_id();
         $buyer_team = login_user_team();
-        $orderData = DB::table('mr_order_entry');
+
+        /*$orderData = DB::table('mr_order_entry');
         $getOrderSql = $orderData->toSql();
 
         $styleData = DB::table('mr_style');
@@ -94,7 +63,6 @@ class POController extends Controller
                 'po.po_id', 'stl.stl_no', 'stl.mr_team_id', 'oc.agent_fob','po.sent_commercial'
             ])
             ->leftJoin('mr_po_bom_other_costing as oc', 'po.po_id', 'oc.po_id');
-        // ->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions());
         if (!empty($team)) {
             $queryData->whereIn('o.created_by', $team);
         }
@@ -110,9 +78,42 @@ class POController extends Controller
                 $queryData->whereIn('o.mr_buyer_b_id', auth()->user()->buyer_permissions());
             }
         }
-        $data = $queryData->get();
+        $data = $queryData->get();*/
+
+        $queryStyle = DB::table('mr_style');
+        if (!$buyer_team->isEmpty() && !auth()->user()->hasRole('Super Admin')) {
+            $queryStyle->whereIn('mr_team_id', $buyer_team);
+        }
+        $getStyle = $queryStyle->pluck('stl_no', 'stl_id');
+
+        $queryOrder = DB::table('mr_order_entry')
+            ->select("order_id", "mr_style_stl_id", "order_code", "mr_buyer_b_id", "unit_id", "created_by", "order_qty");
+        if (!auth()->user()->hasRole('Super Admin')) {
+            $queryOrder->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions());
+        }
+        $getOrder = $queryOrder->get()->keyBy('order_id');
+        $getPoOtherCosting = DB::table('mr_po_bom_other_costing')->pluck('agent_fob', 'po_id');
+
+        $purchaseOrder = DB::table('mr_purchase_order')
+            ->select('mr_order_entry_order_id', 'po_no', 'po_qty', 'remarks', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'clr_id', 'po_id', 'sent_commercial')
+            ->get();
+        $getPurchase = collect($purchaseOrder)->map(function($q)use($getOrder, $getStyle, $getPoOtherCosting){
+            $order = $getOrder[$q->mr_order_entry_order_id]??'';
+            if($order != ''){
+                $styleNo = $getStyle[$order->mr_style_stl_id]??'';
+                if($styleNo != ''){
+                    $p = (object)[];
+                    $p = (object) array_merge((array) $q, (array) $order);
+                    $p->stl_no = $styleNo;
+                    $p->agent_fob = $getPoOtherCosting[$q->po_id]??0;
+                    $p->order_sl = $p->order_id.$p->po_id;
+                    return $p;
+                }
+            }
+        })->sortByDesc('order_sl');
+        $data = array_filter($getPurchase->toArray());
+        
         $orderPoQty = PurchaseOrder::orderWisePoQty();
-        // dd($data);
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('b_name', function ($data) use ($getBuyer) {
@@ -506,6 +507,47 @@ class POController extends Controller
             DB::commit();
             $this->logFileWrite("Purchase Order Deleted - " . auth()->user()->id, $id);
             toastr()->success("Purchase Order  Deleted Successfully!!");
+            return back();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $bug = $e->getMessage();
+            toastr()->error($bug);
+            return back();
+        }
+    }
+
+    public function allPoDelete(Request $request)
+    {
+
+        DB::beginTransaction();
+        try {
+            $getPurchase = DB::table('mr_purchase_order')
+                ->select('po_id')
+                ->where('mr_order_entry_order_id', $request->order_id)
+                ->where('sent_commercial', '!=' , 1)
+                ->get();
+            if(count($getPurchase) > 0){
+                foreach ($getPurchase as $key => $po) {
+                    $purchaseOrder = PurchaseOrder::findOrFail($po->po_id);
+                    // delete mr_po_size_qty in po_id
+                    PoSizeQty::deletePoSizeQtyByPoId($purchaseOrder->po_id);
+                    // delete mr_po_bom_costing_booking in po_id
+                    PoBOM::deletePoBomCostingBookingByPoId($purchaseOrder->po_id);
+                    // delete mr_po_operation_n_cost in po_id
+                    MrPoOperationNCost::deleteRowPOWise($purchaseOrder->po_id);
+                    // delete mr_po_bom_other_costing in po_id
+                    MrPoBomOtherCosting::deleteRowPOWise($purchaseOrder->po_id);
+                    // delete po
+                    $purchaseOrder->delete();
+                }
+                
+                DB::commit();
+                $poIds = implode(',', array_column($getPurchase->toArray(), 'po_id'));
+                $this->logFileWrite("Purchase Order Deleted order id - ".$poIds. auth()->user()->id, $request->order_id);
+                toastr()->success("Purchase Order Deleted Successfully!!");
+            }else{
+                toastr()->warning("No Purchase Order Found!!");
+            }
             return back();
         } catch (\Exception $e) {
             DB::rollback();

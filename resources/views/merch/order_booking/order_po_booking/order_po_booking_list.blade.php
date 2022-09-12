@@ -108,11 +108,16 @@
                         style="display: table; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>
                             <tr class="warning">
-                                <th>Sl</th>
+                                <th>SL</th>
+                                <th>Category</th>
                                 <th>Booking Reference</th>
+                                {{-- <th>Style</th> --}}
+                                <th>Order</th>
+                                <th>Items</th>
                                 <th>Buyer</th>
                                 <th>Supplier</th>
-                                <th>Booking <br>Quantity</th>
+                                <th>Quantity</th>
+                                <th>Assort Date</th>
                                 <th>Delivery Date</th>
                                 <th>Action</th>
                             </tr>
@@ -133,7 +138,7 @@
         $(function () {
             $('[data-toggle="tooltip"]').tooltip()
         })
-        var searchable = [1,2,3];
+        var searchable = [1,2,3,4,5,6,8];
         // var selectable = [2];
 
         $('#dataTables').DataTable({
@@ -203,16 +208,16 @@
             ],
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex' },
+                { data: 'category', name: 'category' },
                 { data: 'mr_booking_id', name: 'mr_booking_id' },
+                // { data: 'style_no', name: 'style_no' },
+                { data: 'order_no', name: 'order_no' },
+                { data: 'item_name', name: 'item_name' },
                 { data: 'b_name', name: 'b_name' },
                 { data: 'sup_name', name: 'sup_name' },
-                // { data: 'order_code', name: 'order_code' },
-                // { data: 'unit', name: 'unit' },
-                // { data: 'item_name', name: 'item_name' },
-                // { data: 'req_qty', name: 'req_qty' },
                 { data: 'booking_qty', name: 'booking_qty' },
-                // { data: 'booking_unit_price', name: 'booking_unit_price' },
-                // { data: 'booking_value', name: 'booking_value' },
+                // { data: 'booking_date', name: 'booking_date' },
+                { data: 'ref_date', name: 'ref_date' },
                 { data: 'order_delivery_date', name: 'order_delivery_date' },
                 {
                     data: 'action',

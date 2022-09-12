@@ -194,6 +194,7 @@ class MaterialController extends Controller
                 if (Cache::has('item_category_by_id')){
                     Cache::forget('item_category_by_id');
                 }
+                Cache::forget('item_by_id');
 
                 $this->logFileWrite("Material Category Item Saved", $id);
             }
@@ -288,7 +289,7 @@ class MaterialController extends Controller
           if (Cache::has('item_category_by_id')){
               Cache::forget('item_category_by_id');
           }
-
+          Cache::forget('item_by_id');
           return response()->json($data);
       } catch (\Exception $e) {
         DB::rollback();
@@ -368,7 +369,7 @@ class MaterialController extends Controller
         if (Cache::has('item_category_by_id')){
             Cache::forget('item_category_by_id');
         }
-
+        Cache::forget('item_by_id');
         return view('merch/setup/item_edit_drawer', compact('uomThis','uom','maincategory', 'item','cat_list','mitem', 'buyerList'));
     }
 
@@ -488,7 +489,7 @@ class MaterialController extends Controller
             if (Cache::has('item_category_by_id')){
                 Cache::forget('item_category_by_id');
             }
-
+            Cache::forget('item_by_id');
           return back();
         } catch (\Exception $e) {
           DB::rollback();
@@ -513,7 +514,7 @@ class MaterialController extends Controller
                 Cache::forget('item_category_by_id');
             }
 
-
+            Cache::forget('item_by_id');
           return back();
         } catch (\Exception $e) {
           DB::rollback();

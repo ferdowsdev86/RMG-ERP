@@ -12,7 +12,18 @@
                 <th>Quantity</th>
                 <th>Ex-factory Date</th>
                 <th>Files</th>
-                <th>Action</th>
+                <th>
+                    <p class="text-center">Action</p>
+                    <a href="{{ url('merch/po-all-delete/').'/'.$order->order_id }}" class="btn btn-sm btn-outline-danger" data-toggle="tooltip" data-placement="top" title="Delete All PO"onclick="event.preventDefault();
+                   if(confirm('Are you really want to delete All PO?')){
+                   document.getElementById('form-all-po-delete')
+                   .submit()
+                   }"><i class="fa fa-trash" ></i> Delete All PO</a>
+                   <form style="display:none" id="form-all-po-delete" method="post" action="{{ url('merch/po-all-delete') }}">
+                    @csrf
+                    <input type="hidden" name="order_id" value="{{ $order->order_id }}">
+                </form>
+                </th>
             </tr>
             </thead>
 

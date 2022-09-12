@@ -42,8 +42,11 @@
                     <tbody>
                         @php $i = 0; @endphp
                         @if(count($data->report) > 0)
-                            @foreach($data->report as $d)
-                                <?php //dd($d); ?>
+                            @foreach($data->group_report as $key => $resData)
+                                <tr>
+                                    <td style="border:1px solid #ccc !important;" colspan="{{ count($data->input['columns']) }}"><h4>{{ $key }}</h4></td>
+                                </tr>
+                                @foreach($resData->data as $d)
                                 <tr>
                                     <td style="border:1px solid #ccc !important;"> {{ ++$i }} </td>
                                     @foreach($data->input['columns'] as $col)
@@ -63,6 +66,22 @@
                                             {{ $d->wash_type_data[$value] }}
                                         @endif
                                         </td>
+                                    @endforeach
+                                </tr>
+                                @endforeach
+                                <tr>
+                                    <td>
+                                        <b style="font-weight:bold" class="fwb">Total:</b>
+                                    </td>
+                                    @foreach($data->input['columns'] as $col)
+                                    @if($col['name'] != 'wash_type')
+                                    <td style="border:1px solid #ccc !important;">
+                                        
+                                        <b style="font-weight:bold" class="fwb">
+                                            {{ $resData->summary[$col['name']]??'' }}
+                                        </b>
+                                    </td>
+                                    @endif
                                     @endforeach
                                 </tr>
                             @endforeach

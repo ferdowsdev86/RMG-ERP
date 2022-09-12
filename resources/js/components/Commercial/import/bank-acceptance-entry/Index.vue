@@ -1421,8 +1421,8 @@ export default {
                     if (res.data.type === "success") {
                         if (res.data.value) {
                             this.inputPaymentBillField = {
-                                date: res.data.value.payment_date
-                                    ? res.data.value.payment_date
+                                date: res.data.value.transaction_date
+                                    ? res.data.value.transaction_date
                                     : null,
                                 int_days: res.data.value.days_of_int ?? null,
                                 amount: res.data.value.amount ?? null,

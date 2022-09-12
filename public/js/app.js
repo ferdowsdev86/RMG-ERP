@@ -64255,7 +64255,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
-    staticClass: "col"
+    staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -64280,7 +64280,7 @@ var render = function render() {
       "for": "file"
     }
   }, [_vm._v("File")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col"
+    staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -64311,7 +64311,7 @@ var render = function render() {
       "for": "buyer_bank"
     }
   }, [_vm._v(" Buyer Bank ")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col"
+    staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -64336,7 +64336,7 @@ var render = function render() {
       "for": "buyer_bank_branch_id"
     }
   }, [_vm._v("Buyer Bank Branch")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col"
+    staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
   }, [_c("v-select", {
@@ -64367,7 +64367,7 @@ var render = function render() {
       "for": "supplier_bank"
     }
   }, [_vm._v("Lean Bank")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col"
+    staticClass: "col-4"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
@@ -64392,7 +64392,7 @@ var render = function render() {
       "for": "lc_bank_branch_id"
     }
   }, [_vm._v("Lean Bank Branch")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col"
+    staticClass: "col-4"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {

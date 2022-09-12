@@ -226952,7 +226952,7 @@ var render = function () {
       _vm._v(" "),
       _c("div", { staticClass: "panel-body" }, [
         _c("div", { staticClass: "row" }, [
-          _c("div", { staticClass: "col" }, [
+          _c("div", { staticClass: "col-4" }, [
             _c(
               "div",
               { staticClass: "form-group has-required has-float-label" },
@@ -226982,7 +226982,7 @@ var render = function () {
             ),
           ]),
           _vm._v(" "),
-          _c("div", { staticClass: "col" }, [
+          _c("div", { staticClass: "col-4" }, [
             _c(
               "div",
               { staticClass: "form-group has-required has-float-label" },
@@ -227020,7 +227020,7 @@ var render = function () {
             ),
           ]),
           _vm._v(" "),
-          _c("div", { staticClass: "col" }, [
+          _c("div", { staticClass: "col-4" }, [
             _c(
               "div",
               { staticClass: "form-group has-float-label" },
@@ -227052,7 +227052,7 @@ var render = function () {
             ),
           ]),
           _vm._v(" "),
-          _c("div", { staticClass: "col" }, [
+          _c("div", { staticClass: "col-4" }, [
             _c(
               "div",
               { staticClass: "form-group has-required has-float-label" },
@@ -227090,7 +227090,7 @@ var render = function () {
             ),
           ]),
           _vm._v(" "),
-          _c("div", { staticClass: "col" }, [
+          _c("div", { staticClass: "col-4" }, [
             _c(
               "div",
               { staticClass: "form-group has-float-label" },
@@ -227122,7 +227122,7 @@ var render = function () {
             ),
           ]),
           _vm._v(" "),
-          _c("div", { staticClass: "col" }, [
+          _c("div", { staticClass: "col-4" }, [
             _c("div", { staticClass: "row" }, [
               _c("div", { staticClass: "col-5" }, [
                 _c("div", { staticClass: "form-group  has-float-label" }, [

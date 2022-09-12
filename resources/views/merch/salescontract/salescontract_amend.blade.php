@@ -108,7 +108,7 @@
                                       </div>
     
                                       <div class="form-group has-float-label has-required">
-                                          <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control" value="{{$sales->contract_issue_date}}" readonly=/>
+                                          <input type="text" name="elc_date" id="elc_date" placeholder="Enter" class=" form-control" value="{{date('d-m-Y',strtotime($sales->contract_issue_date))}}" readonly=/>
                                           <label for="elc_date" > Contract Issue Date: </label>
                                       </div>
                                       

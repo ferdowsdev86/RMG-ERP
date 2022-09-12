@@ -359,9 +359,9 @@ export default {
             { sl: 14, name: "sah" },
             { sl: 15, name: "cm" },
             { sl: 16, name: "cm_smv" },
-            { sl: 17, name: "wash_cm" },
-            { sl: 18, name: "wash_type" },
-            { sl: 19, name: "total_fob" },
+            { sl: 17, name: "total_fob" },
+            { sl: 18, name: "wash_cm" },
+            { sl: 19, name: "wash_type" },
             { sl: 20, name: "pcd_date" }]
     };
   },

@@ -103,18 +103,18 @@
                        <b>DATE :</b>
                      </td>
                      <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
-                     <b>{{ $sales->contract_issue_date !=null ? date('d-m-Y',strtotime($sales->contract_issue_date)):''  }}</b>
+                     <b>{{ $sales->contract_issue_date !=null ? date('F j, Y',strtotime($sales->contract_issue_date)):''  }}</b>
                      </td>
                   </tr>
-                  @if($sales->last_amend_no != 0)
+                  @if($sales->elc_amend_date != 0)
                   <tr>
                      <td colspan="2" style="font-size:9px;  width:30%;  border:1px solid black; ">
                      </td>
                      <td  style="font-size:9px; width:5%; text-align: right; border:1px solid black; " >
-                       <b> Amend No :</b>
+                       <b> Amend {{$sales->last_amend_no}}:</b>
                      </td>
                      <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
-                     <b>{{ $sales->last_amend_no }}</b>
+                     <b>{{ $sales->elc_amend_date !=null ? date('F j, Y',strtotime($sales->elc_amend_date)):''}}</b>
                      </td>
                   </tr>
                   @endif
@@ -176,7 +176,7 @@
                         <td style="border:1px solid black;text-align:center">${{number_format($item->contract_value,2,'.',',') }}</td>
                         <td style="border:1px solid black;text-align:center">{{$item->country_address?explode(", ", $item->country_address)[0]:''}}</td>
                         <td style="border:1px solid black;text-align:center">{{$item->country_address?explode(", ", $item->country_address)[1]:''}}</td>
-                        <td style="border:1px solid black;">{{date('d-m-Y',strtotime($item->order_delivery_date))}}</td>
+                        <td style="border:1px solid black;">{{date('F j, Y',strtotime($item->order_delivery_date))}}</td>
                     </tr>
                     @endforeach
                 @else
@@ -239,7 +239,5 @@
                </tbody>
             </table>
   </div>
-
-
 </body>
 </html>

@@ -94,7 +94,7 @@
                         <p style="font-size: 12px;">Contract Ref: <b>{{ $sales->lc_contract_no }}</b></p>
                      </td>
                      <td class="text-right">
-                        <p style="font-size: 12px;">Date: <b>{{$sales->contract_issue_date !=null ? date('d-m-Y',strtotime($sales->contract_issue_date)):'' }}</b></p>
+                        <p style="font-size: 12px;">Date: <b>{{$sales->contract_issue_date !=null ? date('d-M-Y',strtotime($sales->contract_issue_date)):'' }}</b></p>
                      </td>
                   </tr>
                </tbody>
@@ -141,7 +141,7 @@
                      <td class="text-right">${{ $item->contract_fob }}</td>
                      
                      <td class="text-right">${{ number_format($item->contract_value,2,'.',',') }}</td>
-                     <td class="text-center">{{ date('d-m-Y',strtotime($item->order_delivery_date)) }}</td>
+                     <td class="text-center">{{ date('d-M-Y',strtotime($item->order_delivery_date)) }}</td>
                   </tr>
                   @endforeach
                   @else

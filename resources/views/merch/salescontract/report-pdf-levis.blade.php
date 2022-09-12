@@ -79,7 +79,7 @@
                 </tr>
                 <tr>
                     <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Date</b></td>
-                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>{{ $sales->contract_issue_date !=null ? date('d-m-Y',strtotime($sales->contract_issue_date)):''  }} </b></td>
+                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>{{ $sales->contract_issue_date !=null ? date('F j, Y',strtotime($sales->contract_issue_date)):''  }} </b></td>
                 </tr>
                 @if($sales->last_amend_no != 0)
                 <tr>
@@ -176,7 +176,7 @@
                         <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ number_format($item->order_qty,2,'.',',') }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-m-Y',strtotime($item->order_delivery_date)) }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-M-Y',strtotime($item->order_delivery_date)) }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item->contract_fob }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
@@ -184,7 +184,7 @@
                     </tr>
                     @endforeach
                 @else
-                <tr><td colspan="13" style="font-size:8px; text-align: center; border:1px solid black;"">No Data Found</td></tr>
+                <tr><td colspan="13" style="font-size:8px; text-align: center; border:1px solid black;">No Data Found</td></tr>
                 @endif
                 
                 <tr>

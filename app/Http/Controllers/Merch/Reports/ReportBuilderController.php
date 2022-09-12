@@ -1716,6 +1716,18 @@ class ReportBuilderController extends Controller
         $data['to_month_year'] = date('M-Y', strtotime($toMonYear.'-01'));
 
         $data['mornthbyr'] = $mornthbyr;
+        // $data['mornthbyr'] = $mornthbyr;
+        $data['report_main_unit'] = collect($mornthbyr)->map(function($q, $k){
+            if(in_array($k, ['MBM', 'CEIL', 'AQL'])){
+                return $q;
+            }
+        })->filter();
+        $data['report_other_unit'] = collect($mornthbyr)->map(function($q, $k){
+            if(!in_array($k, ['MBM', 'CEIL', 'AQL'])){
+                return $q;
+            }
+        })->filter();
+        // dd($data);
         $data['months'] = $months;
         $data['byrTotal'] = $byrTotal;
         $data['byrmnthtot'] = $byrmnthtot;
@@ -2703,8 +2715,15 @@ class ReportBuilderController extends Controller
                 $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
                 $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
                 $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
-                $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 'N/A';
+                if(isset($washCost[$q->stl_id]->unit_price)){
+                    $q->wash_cm = (float)$washCost[$q->stl_id]->unit_price;
+                }else{
+                    $q->wash_cm = 'Non Wash';
+                }
+                
                 $q->wash = $washCost[$q->stl_id]->unit_price ?? 0;
+                $q->cm_smv = number_format((float)($q->cm !=null && $q->smv != null)?$q->cm/$q->smv:0, 2, '.', '');
+                $q->sah = $q->sah != null?(float)$q->sah:0;
                 $q->wash_type = '';
                 $q->wash_type_data = '';
                 if(isset($q->stl_id))
@@ -2753,10 +2772,25 @@ class ReportBuilderController extends Controller
             }
 
             $data->report = $report_data->all();
+            $data->group_report = collect($report_data->all())->groupBy('buyer', true)->map(function($q){
+                $p = (object)[];
+                $p->data = $q;
+                $p->summary = [
+                    'order_qty' => $q->sum('order_qty')??0,
+                    'cm' => number_format((float)$q->sum('cm')??0, 2, '.', ''),
+                    'cm_smv' => number_format((float)$q->sum('cm_smv')??0, 2, '.', ''),
+                    'wash_cm' => number_format((float)$q->where('wash_cm', '!=', 'Non Wash')->sum('wash_cm')??0, 2, '.', ''),
+                    'sah' => $q->sum('sah')??0,
+                    'total_fob' => number_format((float)$q->sum('total_fob')??0, 2, '.', ''),
+                ];
+                return $p;
+            });
+            
             $data->total_qty = $report_data->sum('order_qty');
             $data->unit = str_replace(', CEG','',rtrim(implode(', ',$unit),','));
-            $data->total_cm = $report_data->sum('cm');
-            $data->total_wash = $report_data->sum('wash');
+            $data->total_cm = $report_data->sum('cm') * $data->total_qty;
+            $data->total_wash = $report_data->sum('wash') * $data->total_qty;
+            $data->total_sah = $report_data->sum('sah');
             $data->total_fob = $report_data->sum('total_fob');
 
             if (count($erpMonYear) > 1) {
@@ -2764,11 +2798,14 @@ class ReportBuilderController extends Controller
             } else {
                 $data->month_year = date('M,Y',strtotime(collect($erpMonYear)->first()));
             }
+            
+            
             $data->input = $input;
             if ($request->excel == 'download') {
                 $filename = 'Order-Details-Report.xlsx';
                 return Excel::download(new OrderDetailsReportExport($data), $filename);
             }
+            // dd($data);
         } catch (\Exception $e) {
             $data->type = 'error';
             $data->message = $e->getMessage();

@@ -232,7 +232,7 @@ class BankAcceptanceEntryController extends Controller
             ]);
             DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->selected_imp_bank_acpt_id)->update(['dad_status'=>$request->dad]);
             DB::commit(); $data['type'] = 'success';
-            $data['message'] = 'Sucessfully payment bill stored';
+            $data['message'] = 'Sucessfully payment bill stored.';
             return $data;
         }catch(\Exception $e) {
             DB::rollback();

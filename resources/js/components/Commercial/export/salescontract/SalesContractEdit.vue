@@ -52,7 +52,7 @@
             </div>
             <div class="panel-body">
                 <div class="row">
-                    <div class="col">
+                    <div class="col-4">
                         <div class="form-group has-required has-float-label">
                             <v-select
                                 class="select-data"
@@ -66,7 +66,7 @@
                             <label for="file">File</label>
                         </div>
                     </div>
-                    <div class="col">
+                    <div class="col-4">
                         <div class="form-group has-required has-float-label">
                             <v-select
                                 class="select-data"
@@ -81,7 +81,7 @@
                             <label for="buyer_bank"> Buyer Bank </label>
                         </div>
                     </div>
-                       <div class="col">
+                       <div class="col-4">
                         <div class="form-group has-float-label">
                             <v-select
                                 class="select-data"
@@ -96,7 +96,7 @@
                             <label for="buyer_bank_branch_id">Buyer Bank Branch</label>
                         </div>
                     </div>
-                    <div class="col">
+                    <div class="col-4">
                         <div class="form-group has-required has-float-label">
                             <v-select
                                 class="select-data"
@@ -111,7 +111,7 @@
                             <label for="supplier_bank">Lean Bank</label>
                         </div>
                     </div>
-                    <div class="col">
+                    <div class="col-4">
                         <div class="form-group has-float-label">
                             <v-select
                                 class="select-data"
@@ -124,7 +124,7 @@
                             <label for="lc_bank_branch_id">Lean Bank Branch</label>
                         </div>
                     </div>
-                    <div class="col">
+                    <div class="col-4">
                         <div class="row">
                             <div class="col-5">
                                 <div

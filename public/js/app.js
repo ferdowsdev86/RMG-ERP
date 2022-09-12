@@ -6259,6 +6259,7 @@ __webpack_require__.r(__webpack_exports__);
   props: ["data"],
   data: function data() {
     return {
+      lc_bank_branch: [],
       resultData: null,
       loader: false,
       export_select_all: false,
@@ -6267,6 +6268,8 @@ __webpack_require__.r(__webpack_exports__);
         buyer_id: null,
         file_id: null,
         currency_id: null,
+        lc_open_bank_id: null,
+        lc_bank_branch_id: null,
         export_bills: [],
         total_export_value: null
       }
@@ -6276,8 +6279,20 @@ __webpack_require__.r(__webpack_exports__);
     this.resultData = this.data;
   },
   methods: {
-    generate: function generate() {
+    bankToBranch: function bankToBranch() {
       var _this = this;
+
+      console.log(this.inputField.lc_open_bank_id);
+      axios.get("/commercial/bank/payment_planning/get_bank_wise_branch/" + this.inputField.lc_open_bank_id).then(function (response) {
+        if (response.data.type === "success") {
+          _this.lc_bank_branch = response.data.value;
+        } else {
+          _this.lc_bank_branch = [];
+        }
+      });
+    },
+    generate: function generate() {
+      var _this2 = this;
 
       if (this.inputField.unit_id == null) {
         $.notify("Unit is required", "error");
@@ -6285,16 +6300,20 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Buyer is required", "error");
       } else if (this.inputField.file_id == null) {
         $.notify("File is required", "error");
+      } else if (this.inputField.lc_open_bank_id == null) {
+        $.notify("Bank is required", "error");
+      } else if (this.inputField.lc_bank_branch_id == null) {
+        $.notify("Branch is required", "error");
       } else {
         this.loader = true;
-        axios.get("/commercial/bank/payment_planning/get_export_info/" + this.inputField.unit_id + "/" + this.inputField.buyer_id + "/" + this.inputField.file_id).then(function (response) {
+        axios.get("/commercial/bank/payment_planning/get_export_info/" + this.inputField.unit_id + "/" + this.inputField.buyer_id + "/" + this.inputField.file_id + "/" + this.inputField.lc_open_bank_id + "/" + this.inputField.lc_bank_branch_id).then(function (response) {
           if (response.data.type === "success") {
-            _this.inputField.export_bills = response.data.export_bills;
+            _this2.inputField.export_bills = response.data.export_bills;
           } else {
-            _this.inputField.export_bills = [];
+            _this2.inputField.export_bills = [];
           }
 
-          _this.loader = false;
+          _this2.loader = false;
         });
       }
     },
@@ -6329,6 +6348,10 @@ __webpack_require__.r(__webpack_exports__);
         $.notify("Buyer is required", "error");
       } else if (this.inputField.file_id == null) {
         $.notify("File is required", "error");
+      } else if (this.inputField.lc_open_bank_id == null) {
+        $.notify("Bank is required", "error");
+      } else if (this.inputField.lc_bank_branch_id == null) {
+        $.notify("Branch is required", "error");
       } else {
         axios.post("/commercial/bank/payment_planning", this.inputField).then(function (response) {
           if (response.data.type === "success") {
@@ -6359,9 +6382,16 @@ __webpack_require__.r(__webpack_exports__);
   name: "Shipping_Guarantee",
   data: function data() {
     return {
+      realize_table: {
+        data: [],
+        total_fcc: null
+      },
       date: new Date(),
       image_src: "",
+      signature: "",
       shipping_guarantee_mode: "",
+      total_invoice_amount: null,
+      dad_amount: null,
       month: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
     };
   },
@@ -6375,8 +6405,35 @@ __webpack_require__.r(__webpack_exports__);
   props: ["item"],
   mounted: function mounted() {
     this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
+    this.signature = window.location.origin + this.item.unit.hr_unit_authorized_signature;
   },
-  created: function created() {},
+  created: function created() {
+    var _this = this;
+
+    var totalValue = 0;
+    Object.values(this.item.child_data).forEach(function (val) {
+      totalValue += val.total_invoice_value ? parseFloat(val.total_invoice_value) : 0;
+    });
+    this.total_invoice_amount = totalValue;
+    this.dad_amount = totalValue - totalValue * parseFloat(this.item.master_data.fc_percantage) / 100 + totalValue * parseFloat(this.item.master_data.cd_percantage) / 100;
+    var fcc_total = 0;
+    Object.values(this.item.child_data).forEach(function (val) {
+      if (val.realize_amount && val.fcc_amount != 0) {
+        var _parseFloat;
+
+        _this.realize_table.data.push({
+          invoice_no: val.invoice_no,
+          total_invoice_value: val.total_invoice_value,
+          realize_amount: val.realize_amount,
+          fcc: val.total_invoice_value - val.realize_amount,
+          currency_symbol: val.currency_symbol
+        });
+
+        fcc_total += (_parseFloat = parseFloat(val.total_invoice_value - val.realize_amount)) !== null && _parseFloat !== void 0 ? _parseFloat : 0;
+      }
+    });
+    this.realize_table.total_fcc = fcc_total.toFixed(2);
+  },
   computed: {},
   methods: {
     printFunction: function printFunction() {
@@ -6415,10 +6472,6 @@ __webpack_require__.r(__webpack_exports__);
       report_dialog: false,
       // filterIlcNbrInput: "",
       search: "",
-      inputReportParameter: {
-        cm_sales_contract_id: null,
-        currency_id: null
-      },
       headers: [{
         text: "SL",
         align: "center",
@@ -6435,22 +6488,29 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
-        text: "L/C No",
-        value: "lc_contract_no",
+        text: "Unit",
+        value: "hr_unit_short_name",
         align: "center",
         // width: "60px",
         filterable: true,
         divider: true
       }, {
-        text: "Value",
-        value: "value",
+        text: "Buyer",
+        value: "b_shortname",
         align: "center",
         // width: "60px",
         filterable: true,
         divider: true
       }, {
-        text: "Currency",
-        value: "currency",
+        text: "Ref No",
+        value: "ref_no",
+        align: "center",
+        // width: "60px",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Total Value",
+        value: "total_value",
         align: "center",
         // width: "60px",
         filterable: true,
@@ -6521,53 +6581,16 @@ __webpack_require__.r(__webpack_exports__);
         _this.createModal = true;
       });
     },
-    get_report_parameter: function get_report_parameter(cm_sales_contract_id) {
-      var _this2 = this;
-
-      this.inputReportParameter.cm_sales_contract_id = cm_sales_contract_id;
-      axios.get("/commercial/bank/payment_planning/get_report_parameter/" + cm_sales_contract_id).then(function (response) {
-        if (response.data.type === "success") {
-          _this2.currencyList = response.data.currencyList;
-
-          if (response.data.value) {
-            var _response$data$value$;
-
-            _this2.inputReportParameter.ref_no = (_response$data$value$ = response.data.value.ref_no) !== null && _response$data$value$ !== void 0 ? _response$data$value$ : null;
-            _this2.inputReportParameter.fc_percantage = response.data.value.fc_percantage;
-            _this2.inputReportParameter.cd_percantage = response.data.value.cd_percantage;
-            _this2.inputReportParameter.tax_at_source = response.data.value.tax_at_source;
-            _this2.inputReportParameter.rmg_fund = response.data.value.rmg_fund;
-            _this2.inputReportParameter.attn_name = response.data.value.attn_name;
-            _this2.inputReportParameter.fdd_amount = response.data.value.fdd_amount;
-            _this2.inputReportParameter.currency_id = response.data.value.currency_id ? parseInt(response.data.value.currency_id) : null;
-            _this2.inputReportParameter.short_note = response.data.value.short_note;
-            _this2.inputReportParameter.description = response.data.value.description;
-          }
-        }
-
-        _this2.report_dialog = true;
-      });
-    },
-    save_report_parameter: function save_report_parameter() {
-      var self = this;
-      axios.post("/commercial/bank/payment_planning/save_report_parameter", this.inputReportParameter).then(function (response) {
-        if (response.data.type === "success") {
-          self.report_dialog = false;
-        }
-
-        $.notify(response.data.message, response.data.type);
-      });
-    },
     viewLetterPrint: function viewLetterPrint(data) {
-      var _this3 = this;
+      var _this2 = this;
 
       this.viewLetterPrintData = [];
 
       try {
         axios.get("/commercial/bank/payment_planning/letter/" + data.id).then(function (response) {
           if (response.data.type === "success") {
-            _this3.viewLetterPrintData = response.data;
-            _this3.letterPrintModal = true;
+            _this2.viewLetterPrintData = response.data;
+            _this2.letterPrintModal = true;
           }
         });
       } catch (e) {
@@ -45166,7 +45189,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-content"
   }, [_c("div", {
-    staticClass: "modal-header py-1"
+    staticClass: "modal-header"
   }, [_c("a", {
     staticClass: "view prev_btn-job",
     attrs: {
@@ -45239,7 +45262,31 @@ var render = function render() {
     attrs: {
       "for": "unit"
     }
-  }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Unit")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "lc_bank_branch_id",
+      options: _vm.lc_bank_branch,
+      label: "branch_name",
+      reduce: function reduce(branch_name) {
+        return branch_name.id;
+      },
+      placeholder: "Select Branch..."
+    },
+    model: {
+      value: _vm.inputField.lc_bank_branch_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "lc_bank_branch_id", $$v);
+      },
+      expression: "inputField.lc_bank_branch_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "lc_bank_branch_id"
+    }
+  }, [_vm._v("Bank Branch")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-required has-float-label"
@@ -45294,7 +45341,34 @@ var render = function render() {
   }, [_vm._v("File No")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group text-center"
+    staticClass: "form-group has-required has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "supplier_bank",
+      options: _vm.resultData.bank,
+      label: "bank_name",
+      reduce: function reduce(bank_name) {
+        return bank_name.id;
+      },
+      placeholder: "Choose Bank..."
+    },
+    on: {
+      input: _vm.bankToBranch
+    },
+    model: {
+      value: _vm.inputField.lc_open_bank_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "lc_open_bank_id", $$v);
+      },
+      expression: "inputField.lc_open_bank_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "supplier_bank"
+    }
+  }, [_vm._v("Bank")])], 1), _vm._v(" "), _c("div", {
+    staticClass: "form-group text-center pull-right"
   }, [_c("button", {
     staticClass: "btn btn-success",
     attrs: {
@@ -45386,10 +45460,13 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("Bill Date")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "102px"
+    },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Value")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                        Value\n                                    ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -45455,7 +45532,33 @@ var render = function render() {
           }
         }, _vm.calculate_total_export_value]
       }
-    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.invoice_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bill_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bill_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.value))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.currency))]), _vm._v(" "), _c("td", {
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.lc_contract_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.invoice_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.invoice_date))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bill_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.bill_date))]), _vm._v(" "), _c("td", [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: exp_bill.value,
+        expression: "exp_bill.value"
+      }],
+      staticClass: "form-control",
+      staticStyle: {
+        "text-align": "center"
+      },
+      attrs: {
+        type: "number",
+        autocomplete: "off",
+        readonly: ""
+      },
+      domProps: {
+        value: exp_bill.value
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(exp_bill, "value", $event.target.value);
+        }
+      }
+    })]), _vm._v(" "), _c("td", [_vm._v(_vm._s(exp_bill.currency))]), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{
@@ -45827,7 +45930,7 @@ var render = function render() {
       "for": "currency_id"
     }
   }, [_vm._v("Currency")])], 1)])]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "modal-footer py-1"
+    staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
     attrs: {
@@ -45922,7 +46025,8 @@ var render = function render() {
   return _c("div", {
     staticClass: "modal right fade show",
     staticStyle: {
-      display: "block"
+      display: "block",
+      background: "rgba(0, 0, 0, 0.5)"
     },
     attrs: {
       id: "right_modal_item",
@@ -46012,7 +46116,7 @@ var render = function render() {
     staticClass: "col py-0"
   }, [_c("p", {
     staticClass: "mb-0"
-  }, [_vm._v("\n                                                " + _vm._s(_vm.item.cm_sales_contract.file_no) + "\n                                                /" + _vm._s(_vm.item.cm_payment_planning.ref_no) + "/" + _vm._s(_vm.item.cm_sales_contract.b_shortname) + "/" + _vm._s(_vm.item.cm_sales_contract.bank_short_code) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.master_data.file_no) + "\n                                                /" + _vm._s(_vm.item.master_data.ref_no) + "/" + _vm._s(_vm.item.buyer.b_shortname) + "/" + _vm._s(_vm.item.bank.short_code) + "\n                                            ")]), _vm._v(" "), _c("p", {
     staticClass: "mb-0"
   }, [_vm._v("\n                                                " + _vm._s(_vm.month[_vm.date.getMonth()]) + "\n                                                " + _vm._s(_vm.date.getDate()) + " ,\n                                                " + _vm._s(_vm.date.getFullYear()) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticClass: "mb-0"
@@ -46020,22 +46124,123 @@ var render = function render() {
     staticStyle: {
       "font-weight": "bold"
     }
-  }, [_vm._v("\n                                                " + _vm._s(_vm.item.cm_sales_contract.bank_name) + "\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.cm_sales_contract.bank_address) + "\n                                            ")]), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.bank.bank_name) + "\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.branch.address) + "\n                                            ")]), _vm._v(" "), _c("p", {
     staticStyle: {
-      "text-align": "end",
+      "text-align": "center",
       "font-weight": "bold"
     }
-  }, [_vm._v("\n                                                Attn:\n                                                " + _vm._s(_vm.item.cm_payment_planning.attn_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                                Attn:\n                                                " + _vm._s(_vm.item.master_data.attn_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
     staticStyle: {
       "font-weight": "600 !important"
     }
-  }, [_vm._v("\n                                                Subject: Settlement of\n                                                Bill(s) against Export L/C\n                                                No.\n                                                " + _vm._s(_vm.item.cm_sales_contract.lc_contract_no) + "\n\n                                                .\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We have learnt from\n                                                yourselves that payment\n                                                against export bill no.\n                                                "), _vm._l(_vm.item.export_master, function (exp_val, exp_key) {
+  }, [_vm._v("\n                                                Subject: Settlement of\n                                                Bill(s) against Export L/C\n                                                No.\n                                                "), _vm._l(_vm.item.lc_contract_no, function (con_val, con_key, con_order) {
+    return _c("span", {
+      key: con_key
+    }, [_vm._v("\n                                                    " + _vm._s(con_val) + "\n                                                    "), con_order != Object.keys(_vm.item.lc_contract_no).length - 1 ? _c("span", [_vm._v(",\n                                                    ")]) : _vm._e()]);
+  }), _vm._v(".\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                We have learnt from\n                                                yourselves that payment\n                                                against export bill no.\n                                                "), _vm._l(_vm.item.child_data, function (exp_val, exp_key) {
     return _c("span", {
       key: exp_key
-    }, [_vm._v("\n                                                    INV#" + _vm._s(exp_val.invoice_no) + "\n                                                    for\n                                                    " + _vm._s(_vm.item.cm_sales_contract.currency_name) + _vm._s(_vm.item.cm_sales_contract.currency_symbol) + "\n                                                    " + _vm._s(exp_val.total_invoice_value)), exp_key != Object.keys(_vm.item.export_master).length - 1 ? _c("span", [_vm._v(",\n                                                    ")]) : _vm._e()]);
-  }), _vm._v("\n                                                has been received by\n                                                yourselves. Further there is\n                                                a balance of --- --- ------\n                                                in our MARGIN account\n                                                against the subject export\n                                                L/C.\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We request you to settle as\n                                                follows:\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                1. Credit\n                                                " + _vm._s(_vm.item.cm_payment_planning.fc_percantage) + "% to our ERQ account.\n                                                "), _c("br"), _vm._v("\n                                                2. Transfer\n                                                " + _vm._s(_vm.item.cm_payment_planning.cd_percantage) + "% to our Current account.\n                                                "), _c("br"), _vm._v("\n                                                3. Retain the balance amount\n                                                in our MARGIN account.\n                                                "), _c("br"), _vm._v("\n                                                4. Transfer\n                                                " + _vm._s(_vm.item.cm_payment_planning.tax_at_source) + "% to our Tax At Source\n                                                account from our current\n                                                account. "), _c("br"), _vm._v("\n                                                5. Transfer\n                                                " + _vm._s(_vm.item.cm_payment_planning.rmg_fund) + "% to Central fund account\n                                                (RMG Sector) from our\n                                                current account.\n                                                "), _c("br")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    }, [_vm._v("\n                                                    INV#" + _vm._s(exp_val.invoice_no) + "\n                                                    for\n                                                    " + _vm._s(exp_val.currency_name) + _vm._s(exp_val.currency_symbol) + "\n                                                    " + _vm._s(exp_val.total_invoice_value)), exp_key != Object.keys(_vm.item.child_data).length - 1 ? _c("span", [_vm._v(",\n                                                    ")]) : _vm._e()]);
+  }), _vm._v("\n                                                has been received by\n                                                yourselves. Further there is\n                                                a balance of\n                                                " + _vm._s(_vm.item.child_data[0].currency_name) + _vm._s(_vm.item.child_data[0].currency_symbol) + "\n                                                " + _vm._s(_vm.dad_amount) + " in our\n                                                MARGIN account against the\n                                                subject export L/C.\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("\n                                                We request you to settle as\n                                                follows:\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                1. Credit\n                                                " + _vm._s(_vm.item.master_data.fc_percantage) + "% to our ERQ account.\n                                                "), _c("br"), _vm._v("\n                                                2. Transfer\n                                                " + _vm._s(_vm.item.master_data.cd_percantage) + "% to our Current account.\n                                                "), _c("br"), _vm._v("\n                                                3. Retain the balance amount\n                                                in our MARGIN account.\n                                                "), _c("br"), _vm._v("\n                                                4. Transfer\n                                                " + _vm._s(_vm.item.master_data.tax_at_source) + "% to our Tax At Source\n                                                account from our current\n                                                account. "), _c("br"), _vm._v("\n                                                5. Transfer\n                                                " + _vm._s(_vm.item.master_data.rmg_fund) + "% to Central fund account\n                                                (RMG Sector) from our\n                                                current account.\n                                            ")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Thanking you,")]), _vm._v(" "), _c("p", [_vm._v("Yours truly,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                For\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")]), _vm._v(" "), _c("img", {
+    staticStyle: {
+      "max-height": "70px"
+    },
+    attrs: {
+      src: _vm.signature,
+      alt: "Image Not Found"
+    }
+  }), _vm._v(" "), _c("p", {
     staticClass: "bt-1"
-  }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _vm._m(0)])]), _vm._v(" "), _vm._m(1)])])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                                                (Authorized Signature)\n                                            ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                Printed By:\n                                                "), _c("span", {
+    staticClass: "bb-1"
+  }, [_vm._v("\n                                                    " + _vm._s(_vm.item.user.name))])]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-align": "center",
+      "font-weight": "bold",
+      "font-size": "16px"
+    }
+  }, [_vm._v("\n                                                --- AMOUNT\n                                                " + _vm._s(_vm.item.master_data.currency_symbol) + _vm._s(_vm.item.master_data.amount) + "\n                                            ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-align": "center",
+      "font-weight": "bold",
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                Total Bill Amount:\n                                                " + _vm._s(_vm.total_invoice_amount) + "\n                                            ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-align": "center",
+      "font-weight": "bold",
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.master_data.short_note) + "\n                                            ")]), _vm._v(" "), Object.keys(_vm.realize_table.data).length != 0 ? _c("div", [_c("p", {
+    staticStyle: {
+      "text-align": "center",
+      "font-weight": "bold",
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                    Please show overseas\n                                                    Bank charge from\n                                                    Invoice#"), _vm._l(_vm.realize_table.data, function (rea_val, rea_key) {
+    return _c("span", {
+      key: rea_key
+    }, [_vm._v("\n                                                        " + _vm._s(rea_val.invoice_no) + "\n                                                        "), rea_key != Object.keys(_vm.realize_table.data).length - 1 ? _c("span", {
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v(",\n                                                        ")]) : _vm._e()]);
+  })], 2), _vm._v(" "), _c("div", {
+    staticStyle: {
+      "text-align": "-webkit-center"
+    }
+  }, [_c("table", {
+    staticClass: "table-bordered table-sm",
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._m(0), _vm._v(" "), _c("tbody", [_vm._l(_vm.realize_table.data, function (rea_val, rea_key) {
+    return _c("tr", {
+      key: rea_key
+    }, [_c("th", {
+      staticStyle: {
+        "font-size": "11px"
+      }
+    }, [_vm._v("\n                                                                    " + _vm._s(rea_key + 1) + "\n                                                                ")]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        "font-size": "11px"
+      }
+    }, [_vm._v("\n                                                                    " + _vm._s(rea_val.invoice_no) + "\n                                                                ")]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        "font-size": "11px"
+      }
+    }, [_vm._v("\n                                                                    " + _vm._s(rea_val.currency_symbol) + _vm._s(rea_val.total_invoice_value) + "\n                                                                ")]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        "font-size": "11px"
+      }
+    }, [_vm._v("\n                                                                    " + _vm._s(rea_val.currency_symbol) + _vm._s(rea_val.realize_amount) + "\n                                                                ")]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        "font-size": "11px"
+      }
+    }, [_vm._v("\n                                                                    " + _vm._s(rea_val.currency_symbol) + _vm._s(rea_val.fcc) + "\n                                                                ")])]);
+  }), _vm._v(" "), _c("tr", [_c("th", {
+    staticStyle: {
+      "font-size": "11px"
+    },
+    attrs: {
+      colspan: "4"
+    }
+  }), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "font-size": "11px"
+    }
+  }, [_vm._v("\n                                                                    " + _vm._s(_vm.realize_table.data[0].currency_symbol) + _vm._s(_vm.realize_table.total_fcc) + "\n                                                                ")])])], 2)])])]) : _vm._e(), _vm._v(" "), _c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.master_data.description) + "\n                                            ")])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "content-footer-part"
+  }, [_c("div", {
+    staticClass: "row bb-2",
+    staticStyle: {
+      "font-style": "italic"
+    }
+  }, [_c("p", [_vm._v("\n                                                " + _vm._s(_vm.item.unit.hr_unit_name) + "\n                                            ")])]), _vm._v(" "), _c("div", {
+    staticClass: "row footer-address-section"
+  }, [_c("div", {
+    staticClass: "col br-2"
+  }, [_c("p", [_vm._v("\n                                                    Factory:\n                                                    " + _vm._s(_vm.item.unit.hr_unit_address) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    " + _vm._s(_vm.item.unit.hr_unit_telephone) + "\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _vm._m(1)])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("a", {
     staticClass: "prev_btn btn btn-danger btn-sm",
@@ -46073,27 +46278,49 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("p", [_vm._v("\n                                                Printed By:\n                                                "), _c("span", {
-    staticClass: "bb-1"
-  }, [_vm._v("\n                                                    ----")])]);
+  return _c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "font-size": "11px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    SL NO.\n                                                                ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "font-size": "11px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Invoice\n                                                                    No\n                                                                ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "font-size": "11px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Invoice\n                                                                    Amount\n                                                                ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "font-size": "11px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    Realized\n                                                                    Amount\n                                                                ")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "font-size": "11px"
+    },
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("\n                                                                    FCC\n                                                                ")])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
   return _c("div", {
-    staticClass: "content-footer-part"
-  }, [_c("div", {
-    staticClass: "row bb-2",
-    staticStyle: {
-      "font-style": "italic"
-    }
-  }, [_c("p")]), _vm._v(" "), _c("div", {
-    staticClass: "row footer-address-section"
-  }, [_c("div", {
-    staticClass: "col br-2"
-  }, [_c("p", [_vm._v("\n                                                    Factory:\n                                                    ")]), _vm._v(" "), _c("p"), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:mbmcomm@mbmdhaka.com\n                                                ")])]), _vm._v(" "), _c("div", {
     staticClass: "col"
-  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])])])]);
+  }, [_c("p", [_vm._v("\n                                                    Corporate Office: Plot:\n                                                    # 1358, Road # 50\n                                                    (old),9 (new)\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Avenue # 11, Mirpur\n                                                    DOHS,Dhaka, PABX:\n                                                    +8809611 411 411\n                                                ")]), _vm._v(" "), _c("p", [_vm._v("\n                                                    Email:info@mbmdhaka.com\n                                                ")])]);
 }];
 render._withStripped = true;
 
@@ -46164,26 +46391,9 @@ var render = function render() {
         return [_vm._v("\n                                    " + _vm._s(_vm.tableData.indexOf(item) + 1) + "\n                                ")];
       }
     }, {
-      key: "item.lc_contract_no",
+      key: "item.actions",
       fn: function fn(_ref2) {
         var item = _ref2.item;
-        return [_c("td", {
-          staticClass: "border text-center",
-          staticStyle: {
-            color: "rgb(25, 118, 210)",
-            cursor: "pointer"
-          },
-          on: {
-            click: function click($event) {
-              return _vm.get_report_parameter(item.id);
-            }
-          }
-        }, [_vm._v("\n                                        " + _vm._s(item.lc_contract_no) + "\n                                    ")])];
-      }
-    }, {
-      key: "item.actions",
-      fn: function fn(_ref3) {
-        var item = _ref3.item;
         return [_c("div", {
           staticClass: "btn-group"
         }, [_c("a", {
@@ -46237,327 +46447,7 @@ var render = function render() {
     staticClass: "font-weight-bold modal-h4 text-center"
   }, [_vm._v("\n                            Report Parameter\n                        ")])]), _vm._v(" "), _c("v-card-text", {
     staticClass: "card-padding"
-  }, [_c("v-container", [_c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-6"
-  }, [_c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputReportParameter.ref_no,
-      expression: "\n                                                inputReportParameter.ref_no\n                                            "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "ref",
-      autocomplete: "off",
-      placeholder: "Enter Reference No."
-    },
-    domProps: {
-      value: _vm.inputReportParameter.ref_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputReportParameter, "ref_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "ref"
-    }
-  }, [_vm._v("Ref.#")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputReportParameter.fc_percantage,
-      expression: "\n                                                inputReportParameter.fc_percantage\n                                            "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "fc_percantage",
-      autocomplete: "off",
-      placeholder: "Enter FC %"
-    },
-    domProps: {
-      value: _vm.inputReportParameter.fc_percantage
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputReportParameter, "fc_percantage", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "fc_percantage"
-    }
-  }, [_vm._v("FC %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputReportParameter.cd_percantage,
-      expression: "\n                                                inputReportParameter.cd_percantage\n                                            "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "cd_percantage",
-      autocomplete: "off",
-      placeholder: "Enter CD %"
-    },
-    domProps: {
-      value: _vm.inputReportParameter.cd_percantage
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputReportParameter, "cd_percantage", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "cd_percantage"
-    }
-  }, [_vm._v("CD %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputReportParameter.tax_at_source,
-      expression: "\n                                                inputReportParameter.tax_at_source\n                                            "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "tax_at_source",
-      autocomplete: "off",
-      placeholder: "Enter Tax At Source %"
-    },
-    domProps: {
-      value: _vm.inputReportParameter.tax_at_source
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputReportParameter, "tax_at_source", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "tax_at_source"
-    }
-  }, [_vm._v("Tax At Source %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputReportParameter.rmg_fund,
-      expression: "\n                                                inputReportParameter.rmg_fund\n                                            "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "rmg_fund",
-      autocomplete: "off",
-      placeholder: "Enter RMG Fund %"
-    },
-    domProps: {
-      value: _vm.inputReportParameter.rmg_fund
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputReportParameter, "rmg_fund", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "rmg_fund"
-    }
-  }, [_vm._v("RMG Fund %")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label mb-1"
-  }, [_c("textarea", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputReportParameter.attn_name,
-      expression: "\n                                                inputReportParameter.attn_name\n                                            "
-    }],
-    staticStyle: {
-      "border-radius": "6px",
-      border: "1px solid #d7dbda",
-      height: "35px",
-      "border-color": "#d7dbda",
-      width: "100%",
-      padding: "5px 12px"
-    },
-    attrs: {
-      id: "attn_name",
-      placeholder: "Enter Attn Name",
-      autocomplete: "off",
-      rows: "1"
-    },
-    domProps: {
-      value: _vm.inputReportParameter.attn_name
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputReportParameter, "attn_name", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "attn_name"
-    }
-  }, [_vm._v("Attn Name")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-required has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputReportParameter.fdd_amount,
-      expression: "\n                                                inputReportParameter.fdd_amount\n                                            "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "number",
-      id: "fdd_amount",
-      autocomplete: "off",
-      placeholder: "Enter Fdd Amount."
-    },
-    domProps: {
-      value: _vm.inputReportParameter.fdd_amount
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputReportParameter, "fdd_amount", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "fdd_amount"
-    }
-  }, [_vm._v("Fdd Amount")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.currencyList,
-      label: "currency_name",
-      reduce: function reduce(currency_name) {
-        return currency_name.id;
-      },
-      placeholder: "Currency"
-    },
-    model: {
-      value: _vm.inputReportParameter.currency_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputReportParameter, "currency_id", $$v);
-      },
-      expression: "\n                                                inputReportParameter.currency_id\n                                            "
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "currency_id"
-    }
-  }, [_vm._v("Currency")])], 1), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label mb-1"
-  }, [_c("textarea", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputReportParameter.short_note,
-      expression: "\n                                                inputReportParameter.short_note\n                                            "
-    }],
-    staticStyle: {
-      "border-radius": "6px",
-      border: "1px solid #d7dbda",
-      height: "35px",
-      "border-color": "#d7dbda",
-      width: "100%",
-      padding: "5px 12px"
-    },
-    attrs: {
-      id: "short_note",
-      placeholder: "Enter Short Note",
-      autocomplete: "off",
-      rows: "1"
-    },
-    domProps: {
-      value: _vm.inputReportParameter.short_note
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputReportParameter, "short_note", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "short_note"
-    }
-  }, [_vm._v("Short Note")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label mb-1"
-  }, [_c("textarea", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputReportParameter.description,
-      expression: "\n                                                inputReportParameter.description\n                                            "
-    }],
-    staticStyle: {
-      "border-radius": "6px",
-      border: "1px solid #d7dbda",
-      height: "35px",
-      "border-color": "#d7dbda",
-      width: "100%",
-      padding: "5px 12px"
-    },
-    attrs: {
-      id: "description",
-      placeholder: "Enter Description",
-      autocomplete: "off",
-      rows: "1"
-    },
-    domProps: {
-      value: _vm.inputReportParameter.description
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputReportParameter, "description", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "description"
-    }
-  }, [_vm._v("Description")])])])])])], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+  }, [_c("v-container")], 1), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     attrs: {
       color: "blue darken-1",
       text: ""
@@ -46575,7 +46465,9 @@ var render = function render() {
       color: "blue darken-1"
     },
     on: {
-      click: _vm.save_report_parameter
+      click: function click($event) {
+        _vm.report_dialog = false;
+      }
     }
   }, [_vm._v("\n                            Save\n                        ")])], 1)], 1)], 1), _vm._v(" "), _vm.createModal ? _c("CreateModal", {
     attrs: {
@@ -174212,7 +174104,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.bt-1[data-v-ae69fa9c] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-ae69fa9c] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-ae69fa9c] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-ae69fa9c] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-ae69fa9c] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-ae69fa9c] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-ae69fa9c] {\n    height: 800px !important;\n    min-height: 800px !important;\n}\n.modal-footer[data-v-ae69fa9c] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-ae69fa9c] {\n    font-size: 12px;\n}\n", ""]);
+exports.push([module.i, "\np[data-v-ae69fa9c] {\n    margin: 0;\n}\n.bt-1[data-v-ae69fa9c] {\n    border-top: 1px solid #000;\n    width: 137px !important;\n}\n.fixed-a4-height table.table-bordered > tbody > tr > td[data-v-ae69fa9c] {\n    border: 1px solid #000;\n}\n.bb-2[data-v-ae69fa9c] {\n    border-bottom: 2px solid #000;\n}\n.bb-1[data-v-ae69fa9c] {\n    border-bottom: 1px solid #000;\n    font-size: 9pt !important;\n}\n.bb-2 p[data-v-ae69fa9c] {\n    margin-left: 10px !important;\n    font-family: \"Z003\";\n    font-size: 20px !important;\n}\n.br-2[data-v-ae69fa9c] {\n    border-right: 3px solid #000;\n    margin-top: 5px;\n}\n.fixed-a4-height[data-v-ae69fa9c] {\n    /* height: 800px !important;\n    min-height: 800px !important; */\n}\n.modal-footer[data-v-ae69fa9c] {\n    position: -webkit-sticky;\n    position: sticky;\n    bottom: 0;\n    background-color: inherit; /* [1] */\n    z-index: 1055; /* [2] */\n}\nspan[data-v-ae69fa9c] {\n    font-size: 12px;\n}\n", ""]);
 
 // exports
 

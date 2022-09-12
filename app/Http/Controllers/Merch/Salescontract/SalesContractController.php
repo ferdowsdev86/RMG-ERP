@@ -994,7 +994,8 @@ class SalesContractController extends Controller
                 "co.*",
                 "m.po_no as order_code",
                 "m.mr_order_entry_order_id as order_id",
-                "m.po_qty as order_qty",
+                DB::raw("SUM(m.po_qty) as order_qty"),
+                DB::raw("(SUM(m.po_qty) * co.contract_fob) as contract_value"),
                 "m.po_ex_fty as order_delivery_date",
                 "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
             ])
@@ -1029,6 +1030,8 @@ class SalesContractController extends Controller
             ->get();
         }
 
+    
+
         if($sales->mr_buyer_b_id == 47)
         {
             $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date)) : '';
@@ -1045,8 +1048,7 @@ class SalesContractController extends Controller
         $sales->buyer_terms_conditions_one = $sales->mr_buyer->terms_conditions_one ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_one) : '';
         $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
         $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
-       
-
+      
       if($sales->mr_buyer->b_id==47){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales','sales_order'));
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');

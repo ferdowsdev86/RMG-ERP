@@ -313,7 +313,7 @@ var dt;
 $(document).ready(function(){ 
     var searchable = [1,3,4,5,6,7,8,9];
     var selectable = [2];
-    var exportColName = ['Sl','Order No','PO status','Unit','Buyer', 'Brand', 'Season','Style No','Order Qty.', 'Delivery Date', 'FOB'];
+    var exportColName = ['Sl','Order No','Unit','Buyer', 'Brand', 'Season','Style No','Order Qty.', 'Delivery Date', 'FOB'];
     var dropdownList = {
         '2' :[@foreach($unitList as $e) <?php echo "'$e'," ?> @endforeach]
         // '4' :[@foreach($buyerList as $e) <?php echo "'$e'," ?> @endforeach],
@@ -321,7 +321,8 @@ $(document).ready(function(){
         // {{-- '5' :[@foreach($seasonList as $e) <?php echo "'$e'," ?> @endforeach], --}}
         
     };
-    var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
+
+    var exportCol = [0,1,2,3,4,5,6,7,8,9];
     dt = $('#example').DataTable({
         order: [], //reset auto order
         lengthMenu: [[15, 25, 50, 100, -1], [15, 25, 50, 100, "All"]],

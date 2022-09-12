@@ -76,14 +76,15 @@ class OrderBookingController extends Controller
                 }
             }
 
+            $bookingID = $randOrder.date('ymd').$request->booking_supplier_id;
+            $costingSupplier = is_array($request->supplier_id)?implode(",",$request->supplier_id):$request->supplier_id;
             
-           
             $booking_master = DB::table('mr_booking_masters')
             ->insert([
-                'mr_booking_id' => $randOrder . $request->supplier_id,
+                'mr_booking_id' => $bookingID,
                 'mr_buyer_b_id' => $request->buyer_id,
                 'unit_id' => $request->unit_id,
-                'mr_supplier_sup_id' => $request->supplier_id,
+                'mr_supplier_sup_id' => $costingSupplier,
                 'booking_supplier_id' => $request->booking_supplier_id,
                 'delivery_date' => $request->shipment_date,
                 'mr_team_id' => null,
@@ -102,7 +103,7 @@ class OrderBookingController extends Controller
                     
                     $bookingdetail = $bookItemdetails['orderBom'];
                     if($bookingdetail['booking_qty'] > 0){
-                        $bookingID = $randOrder . $request->supplier_id;
+                        // $bookingID = $randOrder . $request->supplier_id;
                         $order_booking_qty = 0;
                         if($bookingdetail['item_name'] == 'Thread' || $bookingdetail['item_name'] == 'Zipper'  || $bookingdetail['item_name'] == 'Hidden Zipper'){
                             $order_booking_qty += $bookingdetail['total_booking_qty']??0;
@@ -124,7 +125,7 @@ class OrderBookingController extends Controller
                             'booking_value' => $bookingdetail['total_booking_value'],
                             'booking_consumption' => $bookingdetail['item_name'] != 'Thread' ? $bookingdetail['unit_consumption'] : $bookingdetail['total_booking_consumption'],
                             'booking_unit_price' => $bookingdetail['item_name'] != 'Thread' ? $bookingdetail['precost_unit_price'] : $bookingdetail['total_booking_price'],
-                            'mr_supplier_sup_id' => $request->supplier_id,
+                            'mr_supplier_sup_id' => $request->booking_supplier_id,
                             'delivery_date' => $request->shipment_date,
                             'order_id' => $bookingdetail['order_id'],
                             'currency' => $bookingdetail['currency'],
@@ -955,8 +956,8 @@ class OrderBookingController extends Controller
                 $b->variation_unit_price = number_format((float)($b->precost_unit_price - $b->booking_unit_price), 4, '.', '');
                 $b->total_booking_price = $b->total_price;
                 $b->variation_total_price = number_format((float)($b->total_price - $b->total_booking_price), 4, '.', '');
-                $b->booking_max_qty = $b->precost_req_qty;
-                $b->booking_qty = $b->precost_req_qty;
+                $b->booking_max_qty = round($b->precost_req_qty);
+                $b->booking_qty = $b->booking_max_qty;
                 $b->booking_value = $b->total_value;
                 return $b;
             });
@@ -1240,7 +1241,6 @@ class OrderBookingController extends Controller
         $itemDetails = json_decode(json_encode($request->items), FALSE);
 
         $itemDetails = collect($itemDetails)->sortBy('category_name');
-        $poStatus = json_decode(json_encode($request->po_status), FALSE);
         $bookCategory = json_decode(json_encode($request->booking_category), FALSE);
         $getPoCosting = [];
         foreach ($itemDetails as $key => $value) {
@@ -1257,7 +1257,7 @@ class OrderBookingController extends Controller
             ->groupBy('stl_id', true);
         // dd(collect($itemDetails)->groupBy('item_group', true));
         $data = collect($itemDetails)->groupBy('item_group', true)
-            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id,$booking_buyer_id, $poStatus, $bookCategory, $styleColor){
+            ->map(function($s)use($purchaseOrder, $poSizes, $getSize, $getColor, $getTexCount,$size_measurements,$booking_supplier_id,$booking_buyer_id, $bookCategory, $styleColor){
                 $b = (object)[];
                 $x = array_values($s->toArray());
                 $b = clone $x[0];
@@ -1270,8 +1270,21 @@ class OrderBookingController extends Controller
                 
                 unset($b->item_group);
                 // $b->details = $s;
-                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id,$booking_buyer_id, $poStatus, $bookCategory, $styleColor){
-                    
+                $b->orderDetails = collect($s)->map(function($bd)use($poSizes, $purchaseOrder, $getSize, $getColor, $getTexCount,$size_measurements,$b,$booking_supplier_id,$booking_buyer_id, $bookCategory, $styleColor){
+                    if($bd->booking_ref_id != null && $bd->greige_booking_status == '1'){
+                        $greigeData = DB::table('mr_booking')
+                            ->select('booking_consumption', 'booking_unit_price')
+                            ->where('booking_type', $bd->booking_type)
+                            ->where('mr_booking_id', $bd->booking_ref_id)
+                            ->where('mr_cat_item_id', $bd->mr_cat_item_id)
+                            ->first();
+                        if($greigeData != null){
+                            $bd->unit_consumption = number_format((float)$greigeData->booking_consumption, 4, '.', '');
+                            $bd->precost_unit_price = $greigeData->booking_unit_price;
+                            $bd->precost_req_qty = round($bd->unit_consumption * $bd->garments_qty)??0;
+                            $bd->precost_value = number_format((float)$bd->precost_unit_price * $bd->precost_req_qty, 4, '.', '');
+                        }
+                    }
                     $bd_data = (object)[];
                     $rowspan = 1;
                     $bd->booking_qty = round($bd->precost_req_qty);
@@ -1286,7 +1299,7 @@ class OrderBookingController extends Controller
                     $bd->total_booking_req_value = number_format((float)$bd->booking_qty * $bd->precost_unit_price, 4, '.', '');
                     $bd->total_booking_value = $bd->item_name == 'Thread' ? 0 : $bd->total_req_value;
                     $bd->total_booking_consumption = $bd->item_name == 'Thread' ? 0 : number_format((float)$b->consumption + $b->extra_qty, 4, '.', '');
-
+                    
                     $bd_data->orderBom = $bd;
 
                     // dd($bd);
@@ -1471,8 +1484,11 @@ class OrderBookingController extends Controller
     public function greigeStore(Request $request)
     {
         $input = $request->all();
-
         $result['type'] = 'error';
+        if($input['assort_date'] == null || $input['assort_date'] == ''){
+            $result['message'] = "Assort Booking date can't be null";
+            return response()->json($result);
+        }
         DB::beginTransaction();
         try {
             $total_booking_qty = 0.00;
@@ -1485,15 +1501,17 @@ class OrderBookingController extends Controller
                 return response()->json($result);
             }
             $bookingId = $request->supplier_id.$request->booking_category.$request->supplier_id.rand(0, 10000);
+            $costingSupplier = is_array($request->supplier_id)?implode(",",$request->supplier_id):$request->supplier_id;
             $booking_master = DB::table('mr_booking_masters')
             ->insert([
                 'category' => $request->booking_category,
                 'mr_booking_id' => $bookingId,
                 'mr_buyer_b_id' => $request->buyer_id,
                 'unit_id' => $request->unit_id,
-                'mr_supplier_sup_id' => $request->supplier_id,
-                'booking_supplier_id' => $request->booking_supplier_id??$request->supplier_id,
+                'mr_supplier_sup_id' => $costingSupplier,
+                'booking_supplier_id' => $request->booking_supplier_id,
                 'delivery_date' => $request->shipment_date,
+                'ref_date' => $request->assort_date,
                 'mr_team_id' => null,
                 'remarks' => $request->remarks,
                 'total_booking_qty' => $total_booking_qty,
@@ -1517,7 +1535,7 @@ class OrderBookingController extends Controller
                         'booking_value' => $bookingdetail['booking_value'],
                         'booking_unit_price' => $bookingdetail['booking_unit_price'],
                         'booking_consumption' => $bookingdetail['booking_consumption'],
-                        'mr_supplier_sup_id' => $request->supplier_id,
+                        'mr_supplier_sup_id' => $request->booking_supplier_id,
                         'delivery_date' => $request->shipment_date,
                         'order_id' => $bookingdetail['order_id'],
                         'currency' => $bookingdetail['currency'],
@@ -1525,8 +1543,12 @@ class OrderBookingController extends Controller
                         'art_id' => $bookingdetail['mr_article_id'],
                         'created_by' => auth()->user()->id,
                     ]);
+
+                    DB::table('mr_order_bom_costing_booking')->where('id', $bookingdetail['id'])->update(['greige_booking_status' => 1, 'booking_ref_id'=>$bookingId]);
                 }
             }
+
+
             $result['type'] = 'success';
             $result['url'] = url('merch/order_po_booking');
             $result['message'] = "Booking create successfully!";
@@ -1601,7 +1623,7 @@ class OrderBookingController extends Controller
                                 'booking_value' => $bookingdetail['booking_value'],
                                 'booking_unit_price' => $bookingdetail['booking_unit_price'],
                                 'booking_consumption' => $bookingdetail['booking_consumption'],
-                                'mr_supplier_sup_id' => $request->supplier_id,
+                                // 'mr_supplier_sup_id' => $request->supplier_id,
                                 'delivery_date' => $request->shipment_date,
                                 'order_id' => $bookingdetail['order_id'],
                                 'currency' => $bookingdetail['currency'],
@@ -1640,29 +1662,18 @@ class OrderBookingController extends Controller
                     $total_booking_value += $details['orderBom']['total_booking_value']??0;
                 }
             }
-            $bookingId = $randOrder;
-            // dd($bookingId);
-
-            $booking_master = DB::table('mr_booking_masters')
-            ->insert([
-                'mr_booking_id' => $randOrder . $request->supplier_id,
-                'mr_buyer_b_id' => $request->buyer_id,
-                'unit_id' => $request->unit_id,
-                'mr_supplier_sup_id' => $request->supplier_id,
-                'booking_supplier_id' => $request->booking_supplier_id,
-                'delivery_date' => $request->shipment_date,
-                'mr_team_id' => null,
-                'remarks' => $request->remarks,
-                'total_booking_qty' => $total_booking_qty,
-                'total_booking_value' => $total_booking_value,
-                'created_by' => auth()->user()->id,
-            ]);
+            
+            $bookingID = $randOrder.date('ymd').$request->booking_supplier_id;
+            $costingSupplier = is_array($request->supplier_id)?implode(",",$request->supplier_id):$request->supplier_id;
+            
+            $bookingRefId = null;
+            $refDate = null;
             foreach ($request->data as $bookingdetails) {
                 $item_description = $bookingdetails['item_description'];
                 foreach($bookingdetails['orderDetails'] as $bookItemdetails){
                     $bookingdetail = $bookItemdetails['orderBom'];
                     if($bookingdetail['booking_qty'] > 0){
-                        $bookingID = $randOrder . $request->supplier_id;
+                        // $bookingID = $randOrder . $request->booking_supplier_id;
                         $id = DB::table('mr_booking')
                         ->insertGetId([
                             'mr_booking_id' => $bookingID,
@@ -1678,7 +1689,7 @@ class OrderBookingController extends Controller
                             'booking_value' => $bookingdetail['total_booking_value'],
                             'booking_consumption' => $bookingdetail['total_booking_consumption'],
                             'booking_unit_price' => $bookingdetail['booking_unit_price'],
-                            'mr_supplier_sup_id' => $request->supplier_id,
+                            'mr_supplier_sup_id' => $request->booking_supplier_id,
                             'delivery_date' => $request->shipment_date,
                             'order_id' => $bookingdetail['order_id'],
                             'currency' => $bookingdetail['currency'],
@@ -1690,9 +1701,22 @@ class OrderBookingController extends Controller
                         $booking_status = 1;
                         if($bookingdetail['booking_type'] == 'po_costing')
                             {
-                            DB::table('mr_po_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
+                            DB::table('mr_po_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status, 'booking_ref_id'=>$bookingID]);
                         }else{
-                            DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status]);
+                            DB::table('mr_order_bom_costing_booking')->where('id',$bookingdetail['id'])->update(['booking_status' => $booking_status, 'booking_ref_id'=>$bookingID]);
+                        }
+                        // if Greige have than Greige status change
+                        if($bookingdetail['greige_booking_status'] == '1' && $bookingdetail['booking_ref_id'] != null){
+                            $bookingRefId = $bookingdetail['booking_ref_id'];
+                            DB::table('mr_booking_masters')
+                                ->where('mr_booking_id', $bookingdetail['booking_ref_id'])
+                                ->update(['booking_ref_id'=> $bookingID]);
+
+                            $refDate = DB::table('mr_booking_masters')
+                                ->select('ref_date')
+                                ->where('mr_booking_id', '157Greige6575015')
+                                ->pluck('ref_date')
+                                ->first()??'';
                         }
                         if($bookingdetail['depends_on'] == '1'){
                             foreach ($bookItemdetails['orderPo'] as $key => $po) {
@@ -1757,6 +1781,24 @@ class OrderBookingController extends Controller
                     
                 }
             }
+
+            $booking_master = DB::table('mr_booking_masters')
+            ->insert([
+                'mr_booking_id' => $bookingID,
+                'mr_buyer_b_id' => $request->buyer_id,
+                'unit_id' => $request->unit_id,
+                'mr_supplier_sup_id' => $costingSupplier,
+                'booking_supplier_id' => $request->booking_supplier_id,
+                'delivery_date' => $request->shipment_date,
+                'mr_team_id' => null,
+                'remarks' => $request->remarks,
+                'total_booking_qty' => $total_booking_qty,
+                'total_booking_value' => $total_booking_value,
+                'created_by' => auth()->user()->id,
+                'ref_date' => $refDate,
+                'booking_ref_id' => $bookingRefId,
+            ]);
+
             $result['type'] = 'success';
             $result['url'] = url('merch/order_po_booking');
             $result['message'] = "Booking create successfully!";
@@ -1996,8 +2038,7 @@ class OrderBookingController extends Controller
                     'updated_by' => auth()->user()->id,
                 ]);
             }
-           
-
+            
             foreach ($request->data as $bookingdetails) {
                
                 $item_description = $request->description;
@@ -2007,7 +2048,8 @@ class OrderBookingController extends Controller
                     $bookingdetail = $bookItemdetails['orderBom'];
                     // dd($bookingdetail);
                     // if($bookingdetail['booking_qty'] > 0){
-                        $bookingID = $randOrder . $request->supplier_id;
+                        // $bookingID = $randOrder . $request->supplier_id;
+                        // $bookingID = $randOrder.date('ymd').$request->booking_supplier_id;
                         $order_booking_qty = 0;
                         if($bookingdetail['item_name'] == 'Thread' || $bookingdetail['item_name'] == 'Zipper'){
                             $order_booking_qty += $bookingdetail['total_booking_qty']??0;
@@ -2031,31 +2073,6 @@ class OrderBookingController extends Controller
                                 'description' => $item_description
                             ]);
                             $id = $mr_booking->id;
-                        }else{
-                            $id = DB::table('mr_booking')
-                            ->insertGetId([
-                                'mr_booking_id' => $bookingID,
-                                'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
-                                'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
-                                'mr_cat_item_mcat_id' => $bookingdetail['mr_material_category_mcat_id'],
-                                'mr_material_color_id' => $bookingdetail['clr_id'],
-                                'size' => $bookingdetail['size'],
-                                'qty' => $bookingdetail['garments_qty'],
-                                'req_qty' => $bookingdetail['total_booking_require_qty'],
-                                'booking_qty' => $order_booking_qty,
-                                'booking_value' => $bookingdetail['total_booking_value'],
-                                'booking_consumption' => $bookingdetail['total_booking_consumption'],
-                                'booking_unit_price' => $bookingdetail['item_name'] != 'Thread' ? $bookingdetail['booking_unit_price'] : $bookingdetail['total_booking_price'],
-                                'mr_supplier_sup_id' => $request->supplier_id,
-                                'delivery_date' => $request->shipment_date,
-                                'order_id' => $bookingdetail['order_id'],
-                                'currency' => $bookingdetail['currency'],
-                                'art_id' => $bookingdetail['mr_article_id'],
-                                'created_by' => auth()->user()->id,
-                                'booking_type' => $bookingdetail['booking_type'],
-                                'description' => $item_description,
-                                'created_at' => date('Y-m-d H:i:s')
-                            ]);
                         }
                         
                         $booking_details = DB::table('mr_booking_details')->where('booking_id',$id)->get();
@@ -2341,6 +2358,46 @@ class OrderBookingController extends Controller
             DB::rollback();
             $result['message'] = $e->getMessage();
             return response()->json($result);
+        }
+    }
+
+    public function greigeToassort($bookingId)
+    {
+        $booking = DB::table('mr_booking_masters')
+                ->select('mr_booking_id as booking_ref_id', 'mr_buyer_b_id as buyer_id', 'mr_supplier_sup_id as supplier_id', 'booking_supplier_id', 'unit_id', 'delivery_date as shipment_date', 'remarks')
+                ->where('mr_booking_id', $bookingId)
+                ->first();
+        $booking->booking_category = 'Assort';
+        $booking->description = '';
+        $data['fields'] = $booking;
+        $data['date'] = date('Y-m-d');
+
+        return view('merch.order_booking.greige_to_assort', compact('data'));
+    }
+
+    public function greigeToassortReport(Request $request)
+    {
+        $data['type'] = 'success';
+        try {
+            $items = $this->bookingPiRepository->getOrderCostingByBookingId($request->booking_ref_id);
+            $getItems = $this->bookingPiService->bomItemData($items);
+            $getItems = collect($getItems)->where('precost_req_qty', '>', 0);
+            
+            $request->items = collect($getItems)->sortBy('mr_material_category_mcat_id');
+            
+            $bookItems = $this->selectedOrdItemBookOperation($request);
+            $data['value'] = $bookItems;
+            
+            $data['summary'] = [
+                'item' => collect($bookItems)->first(),
+                'item_key'=> array_key_first(collect($bookItems)->all()),
+                'item_description' => collect($bookItems)->first()->item_description
+            ];
+            return response()->json($data);
+        } catch (\Exception $e) {
+            $data['type'] = 'error';
+            $data['message'] = $e->getMessage();
+            return response()->json($data);
         }
     }
 }

@@ -152,6 +152,7 @@
                 @php
                     $total_qty = $total_amount =  0;
                     $last_date = '';
+                    $total_amount=number_format((float)$sales->total_value, 2, '.', '');    
                 @endphp
                 @if (!$sales_order->isEmpty())
                     @foreach ($sales_order as $item)
@@ -190,7 +191,7 @@
                    TOTAL AMOUNT
                      </th>
                      <th style=" text-align:left;width:70%;font-size:10px;">
-                  {{convert_number_to_words($sales->total_value,'USD') }} Only 
+                  {{convert_number_to_words((float)$total_amount,'USD') }} Only 
                      </th>
                   </tr>
                  

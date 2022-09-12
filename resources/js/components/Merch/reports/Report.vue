@@ -319,8 +319,7 @@
                                 </h6>
                             </div>
 
-                            <table
-                                class="table table-bordered table-hover table-head w-100"
+                            <table class="table table-bordered table-hover table-head w-100"
                                 style="
                                     width: 100%;
                                     border: 1px solid #fff !important;
@@ -328,13 +327,11 @@
                                     font-size: 14px;
                                     text-align: center !important;
                                 "
-                                cellpadding="5"
-                            >
+                                cellpadding="5">
                                 <template
                                     v-for="(
                                         unitData, u
-                                    ) in resultData.mornthbyr"
-                                >
+                                    ) in resultData.report_main_unit">
                                     <tr class="text-center">
                                         <th
                                             class="table-customization text-left"
@@ -397,11 +394,9 @@
                                         </template>
                                     </tr>
 
-                                    <tr
-                                        v-for="(d, b) in unitData"
+                                    <tr v-for="(d, b) in unitData"
                                         :key="b"
-                                        class="text-center"
-                                    >
+                                        class="text-center">
                                         <td class="text-left">{{ b }}</td>
                                         <td class="empty-cell"></td>
                                         <template v-for="(bm, bmkey) in d">
@@ -435,7 +430,519 @@
                                                     'SAH: ' + bm.o_sah
                                                 "
                                             >
-                                                <a class="min-width-td fwb text-black">{{
+                                                <a class="min-width-td text-black">{{
+                                                    bm.o_qty
+                                                }}</a>
+                                            </td>
+                                            <td class="cursor-pointer td-fields-text tr-right-border">
+                                                <p v-if="parseInt(bm.per_divi) > 5">
+                                                    <a
+                                                    v-if="bm.d_qty < 0"
+                                                    class="min-width-td"
+                                                    :class="
+                                                        !attributes.reqMonth.includes(
+                                                            bm.month
+                                                        )
+                                                            ? 'text-red'
+                                                            : 'text-blue5'
+                                                    ">
+                                                        ({{ Math.abs(bm.d_qty) }})
+                                                    </a>
+                                                    <a class="min-width-td text-blue5" v-else>
+                                                        {{ bm.d_qty }}
+                                                    </a>
+                                                </p>
+                                            </td>
+                                        </template>
+
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            class="cursor-pointer"
+                                            @click="
+                                                showOrderDetailsReportModal(u, [
+                                                    d[0].b_id,
+                                                ])
+                                            "
+                                        >
+                                            {{
+                                                resultData.byrTotal[u][b].bTotal
+                                            }}
+                                        </td>
+                                    </tr>
+
+                                    <tr class="table-success text-center">
+                                        <td class="text-left uppercase">
+                                            Total
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <template
+                                            v-for="m in resultData.months"
+                                        >
+                                            <td
+                                                class="cursor-pointer"
+                                                @click="
+                                                    showReservationReportModal(
+                                                        u,
+                                                        [],
+                                                        m
+                                                    )
+                                                "
+                                            >
+                                                <a
+                                                    class="cursor-pointer font-weight-bold  text-blue5"
+                                                >
+                                                    {{
+                                                        resultData.reserveNdevi[
+                                                            u
+                                                        ] !== null &&
+                                                        typeof resultData
+                                                            .reserveNdevi[u][
+                                                            m
+                                                        ] !== "undefined"
+                                                            ? resultData
+                                                                  .reserveNdevi[
+                                                                  u
+                                                              ][m].r_qty
+                                                            : 0
+                                                    }}
+                                                </a>
+                                            </td>
+                                            <td
+                                                class="cursor-pointer"
+                                                @click="
+                                                    showOrderDetailsReportData(
+                                                        u,
+                                                        unitData,
+                                                        m
+                                                    )
+                                                ">
+                                                <a class="fwb text-black">{{
+                                                    resultData.byrmnthtot[u][m]
+                                                        .o_qty
+                                                }}</a>
+                                                
+                                            </td>
+                                            <td
+                                                class="cursor-pointer tr-right-border"
+                                            >
+                                                <p
+                                                    v-if="
+                                                        parseInt(
+                                                            resultData
+                                                                .reserveNdevi[
+                                                                u
+                                                            ] != null &&
+                                                                typeof resultData
+                                                                    .reserveNdevi[
+                                                                    u
+                                                                ][m] !==
+                                                                    'undefined'
+                                                                ? resultData
+                                                                      .reserveNdevi[
+                                                                      u
+                                                                  ][m].d_qty
+                                                                : 0
+                                                        ) < 0
+                                                    "
+                                                    :class="
+                                                        !attributes.reqMonth.includes(
+                                                            m
+                                                        )
+                                                            ? 'text-red'
+                                                            : 'text-blue5'
+                                                    "
+                                                >
+                                                    ({{
+                                                        Math.abs(
+                                                            resultData
+                                                                .reserveNdevi[
+                                                                u
+                                                            ] != null &&
+                                                                typeof resultData
+                                                                    .reserveNdevi[
+                                                                    u
+                                                                ][m] !==
+                                                                    "undefined"
+                                                                ? resultData
+                                                                      .reserveNdevi[
+                                                                      u
+                                                                  ][m].d_qty
+                                                                : 0
+                                                        )
+                                                    }})
+                                                </p>
+                                                <p v-else class="text-blue5">
+                                                    {{
+                                                        resultData.reserveNdevi[
+                                                            u
+                                                        ] != null &&
+                                                        typeof resultData
+                                                            .reserveNdevi[u][
+                                                            m
+                                                        ] !== "undefined"
+                                                            ? resultData
+                                                                  .reserveNdevi[
+                                                                  u
+                                                              ][m].d_qty
+                                                            : 0
+                                                    }}
+                                                </p>
+                                            </td>
+                                        </template>
+                                        <td class="empty-cell"></td>
+                                        <td class="cursor-pointer">
+                                            <span
+                                                v-html="
+                                                    combainTotal(
+                                                        resultData.byrTotal[u]
+                                                    )
+                                                "
+                                                @click="
+                                                    showOrderDetailsReportData(
+                                                        u,
+                                                        unitData
+                                                    )
+                                                "
+                                            ></span>
+                                            
+                                        </td>
+                                    </tr>
+                                    <tr class="table-primary text-center">
+                                        <td class="text-left">Act. SAH</td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            colspan="3"
+                                            class="cursor-pointer tr-right-border"
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey"
+                                            @click="
+                                                showOrderDetailsReportData(
+                                                    u,
+                                                    unitData,
+                                                    m
+                                                )
+                                            ">
+                                            <a class="fwb text-black">{{
+                                                resultData.byrmnthtot[u][m]
+                                                    .o_sah
+                                            }}</a>
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td class="cursor-pointer">
+                                            <span
+                                                v-html="
+                                                    sahTotal(
+                                                        resultData.byrTotal[u]
+                                                    )
+                                                "
+                                                @click="
+                                                    showOrderDetailsReportData(
+                                                        u,
+                                                        unitData
+                                                    )
+                                                "
+                                            ></span>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="table-secondary text-center">
+                                        <td class="text-left ">
+                                            Cap.SAH
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            colspan="3"
+                                            class="cursor-pointer tr-right-border"
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey">
+                                            <a class="fwb text-black">{{
+                                                resultData.reserveNdevi[u] !=
+                                                    null &&
+                                                typeof resultData.reserveNdevi[
+                                                    u
+                                                ][m] !== "undefined"
+                                                    ? resultData.reserveNdevi[
+                                                          u
+                                                      ][m].c_qty
+                                                    : 0
+                                            }}</a>
+                                            
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td>
+                                            {{
+                                                resultData.reserveNdeviSum[u]
+                                                    ? resultData
+                                                          .reserveNdeviSum[u]
+                                                          .c_sum_qty
+                                                    : 0
+                                            }}
+                                        </td>
+                                    </tr>
+                                    <tr class="table-warning text-center">
+                                        <td class="text-left">CAPACITY(%)</td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            colspan="3"
+                                            class="cursor-pointer tr-right-border"
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey"
+                                        >
+                                            <span
+                                                v-if="
+                                                    resultData.reserveNdevi[
+                                                        u
+                                                    ] !== null &&
+                                                    typeof resultData
+                                                        .reserveNdevi[u][m] !==
+                                                        'undefined'
+                                                "
+                                                :title="
+                                                    resultData.reserveNdevi[u][
+                                                        m
+                                                    ].over_booked === true
+                                                        ? 'Over Booked'
+                                                        : ''
+                                                "
+                                                :class="
+                                                    resultData.reserveNdevi[u][
+                                                        m
+                                                    ].over_booked === true
+                                                        ? 'font-weight-bold text-danger'
+                                                        : 'text-black'
+                                                "
+                                            >
+                                                {{
+                                                    resultData.reserveNdevi[u][
+                                                        m
+                                                    ].booking_percentage
+                                                }}%</span
+                                            >
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td class="cursor-pointer">
+                                            <span
+                                                v-if="
+                                                    resultData.reserveNdeviSum[
+                                                        u
+                                                    ]
+                                                "
+                                                :title="
+                                                    resultData.reserveNdeviSum[
+                                                        u
+                                                    ].over_booked === true
+                                                        ? 'Over Booked'
+                                                        : ''
+                                                "
+                                                :class="
+                                                    resultData.reserveNdeviSum[
+                                                        u
+                                                    ].over_booked === true
+                                                        ? 'font-weight-bold text-danger'
+                                                        : 'text-black'
+                                                "
+                                            >
+                                                {{
+                                                    resultData.reserveNdeviSum[
+                                                        u
+                                                    ].booking_percentage
+                                                }}%</span
+                                            >
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="22" class="empty-cell">
+                                            <br />
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template>
+                                    <tr class="table-success text-center">
+                                        <td class="text-left uppercase">
+                                            G. Total
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <template v-for="m in resultData.months">
+                                            <td class="cursor-pointer">
+                                                <a class="cursor-pointer font-weight-bold  text-blue5" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'r_qty')">
+                                                    
+                                                </a>
+                                            </td>
+                                            <td class="cursor-pointer">
+                                                <a class="fwb text-black" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'o_qty')"></a>
+                                                
+                                            </td>
+                                            <td class="cursor-pointer tr-right-border">
+                                                <p v-html="unitWiseDivi(resultData.reserveNdevi, m, 'd_qty', attributes.reqMonth)"></p>
+                                            </td>
+                                        </template>
+                                        <td class="empty-cell"></td>
+                                        <td class="cursor-pointer">
+                                            <a class="fwb text-black" v-html="unitWiseSum(resultData.reserveNdevi,'o_qty')">
+                                                
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr class="table-primary text-center">
+                                        <td class="text-left">G. Act. SAH</td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            colspan="3"
+                                            class="cursor-pointer tr-right-border"
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey"
+                                            >
+                                            <a class="fwb text-black" v-html="unitBuyerWiseSum(resultData.byrmnthtot, m, 'o_sah')"></a>
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td class="cursor-pointer">
+                                            <a class="fwb text-black" v-html="unitWiseSum(resultData.byrmnthtot,'o_sah')">
+                                                
+                                            </a>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="table-secondary text-center">
+                                        <td class="text-left ">
+                                           G. Cap.SAH
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td colspan="3"
+                                            class="cursor-pointer tr-right-border"
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey">
+                                            <a class="fwb text-black" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'c_qty')">
+                                                
+                                            </a>
+                                            
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td>
+                                            <a class="fwb text-black" v-html="unitWiseSum(resultData.reserveNdevi,'c_qty')">
+                                                
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="22" class="empty-cell">
+                                            <br />
+                                        </td>
+                                    </tr>
+                                </template>
+                                
+                                <template
+                                    v-for="(
+                                        unitData, u
+                                    ) in resultData.report_other_unit">
+                                    <tr class="text-center">
+                                        <th
+                                            class="table-customization text-left"
+                                            width="15%"
+                                            rowspan="2"
+                                        >
+                                            {{ u }}
+                                        </th>
+                                        <th
+                                            class="empty-cell"
+                                            width="1%"
+                                            rowspan="2"
+                                        ></th>
+
+                                        <th
+                                            colspan="3"
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey"
+                                            class="table-customization cursor-pointer p-0 line-height-15 tr-right-border"
+                                        >
+                                            <p>{{ m }}</p>
+                                        </th>
+
+                                        <th
+                                            class="empty-cell"
+                                            rowspan="2"
+                                            width="1%"
+                                        ></th>
+                                        <th
+                                            class="table-customization cursor-pointer"
+                                            width="15%"
+                                            rowspan="2"
+                                        >
+                                            Total
+                                        </th>
+                                    </tr>
+                                    <tr class="text-center">
+                                        <template
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                        >
+                                            <th
+                                                class="table-customization cursor-pointer p-0 line-height-15"
+                                            >
+                                                Res.
+                                            </th>
+                                            <th
+                                                class="table-customization cursor-pointer p-0 line-height-15"
+                                            >
+                                                Act.
+                                            </th>
+                                            <th
+                                                class="table-customization cursor-pointer p-0 line-height-15 tr-right-border"
+                                            >
+                                                Var.
+                                            </th>
+                                        </template>
+                                    </tr>
+
+                                    <tr v-for="(d, b) in unitData"
+                                        :key="b"
+                                        class="text-center">
+                                        <td class="text-left">{{ b }}</td>
+                                        <td class="empty-cell"></td>
+                                        <template v-for="(bm, bmkey) in d">
+                                            <td
+                                                class="cursor-pointer td-fields-text"
+                                                @click="
+                                                    showReservationReportModal(
+                                                        u,
+                                                        [bm.b_id],
+                                                        bm.month
+                                                    )
+                                                "
+                                            >
+                                                <a class="min-width-td text-blue5">{{
+                                                    bm.r_qty
+                                                }}</a>
+                                            </td>
+                                            <td
+                                                class="cursor-pointer td-fields-text"
+                                                @click="
+                                                    showOrderDetailsReportModal(
+                                                        u,
+                                                        [bm.b_id],
+                                                        bm.month
+                                                    )
+                                                "
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                :data-original-title="
+                                                    'SAH: ' + bm.o_sah
+                                                "
+                                            >
+                                                <a class="min-width-td text-black">{{
                                                     bm.o_qty
                                                 }}</a>
                                             </td>
@@ -3885,6 +4392,44 @@ export default {
                 this.washTypeModal = true;
             }
         },
+        unitBuyerWiseSum(data, month, col){
+            let total = 0;
+            $.each(data, function(index, val){
+                if(['MBM', 'CEIL', 'AQL'].includes(index) && typeof val[month] !== 'undefined'){
+                    total += val[month][col]
+                }
+            });
+            return total;
+        },
+        unitWiseSum(data, col){
+            let total = 0;
+            $.each(data, function(index, val){
+                if(['MBM', 'CEIL', 'AQL'].includes(index)){
+                    $.each(val, function(a, v){
+                        total += v[col]
+                    }); 
+                }
+            });
+            return total;
+        },
+        unitWiseDivi(data, month, col, checkMonth){
+            let total = 0;
+            $.each(data, function(index, val){
+                if(['MBM', 'CEIL', 'AQL'].includes(index) && typeof val[month] !== 'undefined'){
+                    total += val[month][col]
+                }
+            });
+            if(total < 0){
+                total = '('+Math.abs(total)+')';
+            }
+            if(!checkMonth.includes(month)){
+
+                return '<p class="text-red">'+total+'</p>';
+                
+            }else{
+                return '<p class="text-blue5">'+total+'</p>';
+            }
+        }
     },
     mounted() {
         this.loader = true;

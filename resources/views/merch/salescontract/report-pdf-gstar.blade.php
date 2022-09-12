@@ -17,7 +17,7 @@
           
         }
         td ,tr{
-         height: 20px !important;
+         height: 15px !important;
          font-size: 9px;
          }
          td p{
@@ -103,10 +103,21 @@
                        <b>DATE :</b>
                      </td>
                      <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
-                     <b>{{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}</b>
+                     <b>{{ $sales->contract_issue_date !=null ? date('d-m-Y',strtotime($sales->contract_issue_date)):''  }}</b>
                      </td>
                   </tr>
-                 
+                  @if($sales->last_amend_no != 0)
+                  <tr>
+                     <td colspan="2" style="font-size:9px;  width:30%;  border:1px solid black; ">
+                     </td>
+                     <td  style="font-size:9px; width:5%; text-align: right; border:1px solid black; " >
+                       <b> Amend No :</b>
+                     </td>
+                     <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
+                     <b>{{ $sales->last_amend_no }}</b>
+                     </td>
+                  </tr>
+                  @endif
                </tbody>
   </table>
   <div style="border-right:1px solid black; border-left:1px solid black; padding:0px;">
@@ -201,8 +212,6 @@
         {!! $sales->buyer_terms_conditions_two!!}
         </div>
 
-           
-
             <table class="table table-borderless table-authorize" style="margin-top:5px;width:100%;">
                <tbody>
                   <tr>
@@ -217,7 +226,7 @@
 
                      <td  style=" width:25%;">
                      <div  style="width: 130px;  height: 65px; border: 1px; solid black !important;" >
-                     <img 
+                    <img 
                      src="{{ asset('assets/commercial/images/signature/ceil_zahead.png')}}" width="130" height="65" alt="No Image">
                   </div>
               

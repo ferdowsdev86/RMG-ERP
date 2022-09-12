@@ -74319,6 +74319,10 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
 
 
 
@@ -78491,6 +78495,23 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 
@@ -79203,6 +79224,60 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
       return total;
+    },
+    unitBuyerWisePercent: function unitBuyerWisePercent(firstData, firstCol, secData, secCol, month) {
+      var firstTotal = 0;
+      var secTotal = 0;
+      var percent = 0;
+      $.each(firstData, function (index, val) {
+        if (['MBM', 'CEIL', 'AQL'].includes(index) && typeof val[month] !== 'undefined') {
+          firstTotal += val[month][firstCol];
+        }
+      });
+      $.each(secData, function (index, val) {
+        if (['MBM', 'CEIL', 'AQL'].includes(index) && typeof val[month] !== 'undefined') {
+          secTotal += val[month][secCol];
+        }
+      });
+
+      if (firstTotal > 0 && secTotal > 0) {
+        percent = Math.round(firstTotal / secTotal * 100);
+      }
+
+      if (percent > 100) {
+        return '<p class="text-red">' + percent + '%</p>';
+      } else {
+        return '<p class="text-blue5">' + percent + '%</p>';
+      }
+    },
+    unitWisePercent: function unitWisePercent(firstData, firstCol, secData, secCol) {
+      var firstTotal = 0;
+      var secTotal = 0;
+      var percent = 0;
+      $.each(firstData, function (index, val) {
+        if (['MBM', 'CEIL', 'AQL'].includes(index)) {
+          $.each(val, function (a, v) {
+            firstTotal += v[firstCol];
+          });
+        }
+      });
+      $.each(secData, function (index, val) {
+        if (['MBM', 'CEIL', 'AQL'].includes(index)) {
+          $.each(val, function (a, v) {
+            secTotal += v[secCol];
+          });
+        }
+      });
+
+      if (firstTotal > 0 && secTotal > 0) {
+        percent = Math.round(firstTotal / secTotal * 100);
+      }
+
+      if (percent > 100) {
+        return '<p class="text-red">' + percent + '%</p>';
+      } else {
+        return '<p class="text-blue5">' + percent + '%</p>';
+      }
     },
     unitWiseDivi: function unitWiseDivi(data, month, col, checkMonth) {
       var total = 0;
@@ -335988,22 +336063,21 @@ var render = function () {
                                               "td",
                                               {
                                                 staticStyle: {
-                                                  "text-align": "center",
+                                                  "text-align": "left",
                                                 },
                                               },
                                               [
-                                                _c("b", [_vm._v("Total CM: ")]),
                                                 _vm._v(
-                                                  " " +
-                                                    _vm._s(
-                                                      _vm.getData.total_cm > 0
-                                                        ? parseFloat(
-                                                            _vm.getData.total_cm
-                                                          ).toFixed(2)
-                                                        : "0"
-                                                    ) +
-                                                    "\n                          "
+                                                  "\n                            Total Qty: "
                                                 ),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    " " +
+                                                      _vm._s(
+                                                        _vm.getData.total_qty
+                                                      )
+                                                  ),
+                                                ]),
                                               ]
                                             ),
                                             _vm._v(" "),
@@ -336015,63 +336089,11 @@ var render = function () {
                                                 },
                                               },
                                               [
-                                                _c("b", [
-                                                  _vm._v("Total Wash: "),
-                                                ]),
                                                 _vm._v(
-                                                  " " +
-                                                    _vm._s(
-                                                      _vm.getData.total_wash > 0
-                                                        ? parseFloat(
-                                                            _vm.getData
-                                                              .total_wash
-                                                          ).toFixed(2)
-                                                        : "0"
-                                                    ) +
-                                                    "\n                          "
+                                                  "\n                            Total SAH: "
                                                 ),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticStyle: {
-                                                  "text-align": "center",
-                                                },
-                                              },
-                                              [
                                                 _c("b", [
-                                                  _vm._v("Total Fob: "),
-                                                ]),
-                                                _vm._v(
-                                                  " " +
-                                                    _vm._s(
-                                                      _vm.getData.total_fob > 0
-                                                        ? parseFloat(
-                                                            _vm.getData
-                                                              .total_fob
-                                                          ).toFixed(2)
-                                                        : "0"
-                                                    ) +
-                                                    "\n                          "
-                                                ),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticStyle: {
-                                                  "text-align": "center",
-                                                },
-                                              },
-                                              [
-                                                _c("b", [
-                                                  _vm._v("Total SAH: "),
-                                                ]),
-                                                _vm._v(
-                                                  " " +
+                                                  _vm._v(
                                                     _vm._s(
                                                       _vm.getData.total_sah > 0
                                                         ? Math.round(
@@ -336079,9 +336101,86 @@ var render = function () {
                                                               .total_sah
                                                           )
                                                         : "0"
-                                                    ) +
-                                                    "\n                          "
+                                                    )
+                                                  ),
+                                                ]),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                            Total CM: "
                                                 ),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.getData.total_cm > 0
+                                                        ? parseFloat(
+                                                            _vm.getData.total_cm
+                                                          ).toFixed(2)
+                                                        : "0"
+                                                    )
+                                                  ),
+                                                ]),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                            Total Wash: "
+                                                ),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.getData.total_wash > 0
+                                                        ? parseFloat(
+                                                            _vm.getData
+                                                              .total_wash
+                                                          ).toFixed(2)
+                                                        : "0"
+                                                    )
+                                                  ),
+                                                ]),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "td",
+                                              {
+                                                staticStyle: {
+                                                  "text-align": "center",
+                                                },
+                                              },
+                                              [
+                                                _vm._v(
+                                                  "\n                            Total Fob: "
+                                                ),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.getData.total_fob > 0
+                                                        ? parseFloat(
+                                                            _vm.getData
+                                                              .total_fob
+                                                          ).toFixed(2)
+                                                        : "0"
+                                                    )
+                                                  ),
+                                                ]),
                                               ]
                                             ),
                                             _vm._v(" "),
@@ -339188,6 +339287,73 @@ var render = function () {
                                           },
                                         }),
                                       ]),
+                                    ],
+                                    2
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "tr",
+                                    {
+                                      staticClass: "table-warning text-center",
+                                    },
+                                    [
+                                      _c("td", { staticClass: "text-left" }, [
+                                        _vm._v("G.CAPACITY(%)"),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("td", { staticClass: "empty-cell" }),
+                                      _vm._v(" "),
+                                      _vm._l(
+                                        _vm.resultData.months,
+                                        function (m, mkey) {
+                                          return _c(
+                                            "td",
+                                            {
+                                              key: mkey,
+                                              staticClass:
+                                                "cursor-pointer tr-right-border",
+                                              attrs: { colspan: "3" },
+                                            },
+                                            [
+                                              _c("p", {
+                                                domProps: {
+                                                  innerHTML: _vm._s(
+                                                    _vm.unitBuyerWisePercent(
+                                                      _vm.resultData.byrmnthtot,
+                                                      "o_sah",
+                                                      _vm.resultData
+                                                        .reserveNdevi,
+                                                      "c_qty",
+                                                      m
+                                                    )
+                                                  ),
+                                                },
+                                              }),
+                                            ]
+                                          )
+                                        }
+                                      ),
+                                      _vm._v(" "),
+                                      _c("td", { staticClass: "empty-cell" }),
+                                      _vm._v(" "),
+                                      _c(
+                                        "td",
+                                        { staticClass: "cursor-pointer" },
+                                        [
+                                          _c("p", {
+                                            domProps: {
+                                              innerHTML: _vm._s(
+                                                _vm.unitWisePercent(
+                                                  _vm.resultData.byrmnthtot,
+                                                  "o_sah",
+                                                  _vm.resultData.reserveNdevi,
+                                                  "c_qty"
+                                                )
+                                              ),
+                                            },
+                                          }),
+                                        ]
+                                      ),
                                     ],
                                     2
                                   ),

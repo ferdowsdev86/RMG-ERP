@@ -833,6 +833,23 @@
                                             </a>
                                         </td>
                                     </tr>
+                                    <tr class="table-warning text-center">
+                                        <td class="text-left">G.CAPACITY(%)</td>
+                                        <td class="empty-cell"></td>
+                                        <td
+                                            colspan="3"
+                                            class="cursor-pointer tr-right-border"
+                                            v-for="(
+                                                m, mkey
+                                            ) in resultData.months"
+                                            :key="mkey">
+                                            <p v-html="unitBuyerWisePercent(resultData.byrmnthtot, 'o_sah',resultData.reserveNdevi, 'c_qty', m)"></p>
+                                        </td>
+                                        <td class="empty-cell"></td>
+                                        <td class="cursor-pointer">
+                                            <p v-html="unitWisePercent(resultData.byrmnthtot, 'o_sah',resultData.reserveNdevi, 'c_qty')"></p>
+                                        </td>
+                                    </tr>
                                     <tr>
                                         <td colspan="22" class="empty-cell">
                                             <br />
@@ -4412,6 +4429,61 @@ export default {
             });
             return total;
         },
+        unitBuyerWisePercent(firstData, firstCol, secData, secCol, month){
+            let firstTotal = 0;
+            let secTotal = 0;
+            let percent = 0;
+            $.each(firstData, function(index, val){
+                if(['MBM', 'CEIL', 'AQL'].includes(index) && typeof val[month] !== 'undefined'){
+                    firstTotal += val[month][firstCol]
+                }
+            });
+
+            $.each(secData, function(index, val){
+                if(['MBM', 'CEIL', 'AQL'].includes(index) && typeof val[month] !== 'undefined'){
+                    secTotal += val[month][secCol]
+                }
+            });
+            if(firstTotal > 0 && secTotal > 0){
+                percent = Math.round(((firstTotal/secTotal) * 100));
+            }
+            if(percent > 100){
+                return '<p class="text-red">'+percent+'%</p>';
+                
+            }else{
+                return '<p class="text-blue5">'+percent+'%</p>';
+            }
+        },
+        unitWisePercent(firstData, firstCol, secData, secCol){
+            let firstTotal = 0;
+            let secTotal = 0;
+            let percent = 0;
+            $.each(firstData, function(index, val){
+                if(['MBM', 'CEIL', 'AQL'].includes(index)){
+                    $.each(val, function(a, v){
+                        firstTotal += v[firstCol]
+                    });
+                    
+                }
+            });
+
+            $.each(secData, function(index, val){
+                if(['MBM', 'CEIL', 'AQL'].includes(index)){
+                    $.each(val, function(a, v){
+                        secTotal += v[secCol]
+                    });
+                }
+            });
+            if(firstTotal > 0 && secTotal > 0){
+                percent = Math.round(((firstTotal/secTotal) * 100));
+            }
+            if(percent > 100){
+                return '<p class="text-red">'+percent+'%</p>';
+                
+            }else{
+                return '<p class="text-blue5">'+percent+'%</p>';
+            }
+        },
         unitWiseDivi(data, month, col, checkMonth){
             let total = 0;
             $.each(data, function(index, val){
@@ -4423,7 +4495,6 @@ export default {
                 total = '('+Math.abs(total)+')';
             }
             if(!checkMonth.includes(month)){
-
                 return '<p class="text-red">'+total+'</p>';
                 
             }else{

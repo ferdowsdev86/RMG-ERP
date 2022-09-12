@@ -51,7 +51,16 @@ class StyleController extends Controller
 
     public function showForm()
     {
-        $data['color']= collect(MaterialColor::select(['clr_name', 'clr_id'])->get())->pluck('clr_name', 'clr_id')->toArray();
+
+        $data['color']= collect(material_color_by_id())->map(function($q){
+            if($q->clr_addt_name != ''){
+                $q->clr_name = $q->clr_name.'/'.$q->clr_addt_name;
+            }else{
+                $q->clr_name = $q->clr_name;
+            }
+            return $q;
+        })->pluck('clr_name', 'clr_id')->toArray();
+
         $data['buyer'] = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
         $data['productType'] = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
         $data['machine'] = collect(special_machine_by_id())->pluck('spmachine_name', 'spmachine_id');
@@ -78,7 +87,15 @@ class StyleController extends Controller
     {
 
        
-      $colors = collect(MaterialColor::select(['clr_name', 'clr_id'])->get())->pluck('clr_name', 'clr_id')->toArray();
+      
+      $colors= collect(material_color_by_id())->map(function($q){
+            if($q->clr_addt_name != ''){
+                $q->clr_name = $q->clr_name.'/'.$q->clr_addt_name;
+            }else{
+                $q->clr_name = $q->clr_name;
+            }
+            return $q;
+        })->pluck('clr_name', 'clr_id')->toArray();
       $buyerList = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
       $productType = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
 

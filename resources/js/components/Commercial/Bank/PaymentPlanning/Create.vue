@@ -5,7 +5,7 @@
         aria-labelledby="right_modal_item"
         class="modal right fade show"
         aria-modal="true"
-        style="display: block"
+        style="display: block; background: rgba(0, 0, 0, 0.5)"
     >
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
@@ -25,7 +25,7 @@
                         class="modal-title right-modal-title text-center capitalize"
                         id="modal-title-right"
                     >
-                        Challan Create
+                        Payment Planning
                     </h5>
                     <button
                         type="button"
@@ -39,195 +39,387 @@
                 </div>
                 <div class="modal-body py-2" style="padding-top: 20px">
                     <div class="container-fluid">
-                        <v-card elevation="2" class="px-3 py-1">
-                            <v-card-title
-                                class="custom-header"
-                                style="font-size: 16px"
-                            >
-                                Export Bills
-                            </v-card-title>
-                            <hr class="mt-0" />
-                            <div class="row">
-                                <div class="col-3">
-                                    <div
-                                        class="form-group has-required has-float-label"
+                        <div class="row">
+                            <div class="col-3">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <v-select
+                                        id="unit"
+                                        class="select-data"
+                                        v-model="inputField.unit_id"
+                                        :options="
+                                            Object.values(resultData.unit)
+                                        "
+                                        label="hr_unit_short_name"
+                                        :reduce="
+                                            (hr_unit_short_name) =>
+                                                hr_unit_short_name.hr_unit_id
+                                        "
+                                        placeholder="Select Unit..."
+                                    ></v-select>
+                                    <label for="unit">Unit</label>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <v-select
+                                        id="buyer"
+                                        class="select-data"
+                                        v-model="inputField.buyer_id"
+                                        :options="
+                                            Object.values(resultData.buyer)
+                                        "
+                                        label="b_shortname"
+                                        :reduce="
+                                            (b_shortname) => b_shortname.b_id
+                                        "
+                                        placeholder="Select Buyer..."
+                                    ></v-select>
+                                    <label for="buyer">Buyer</label>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <v-select
+                                        id="file"
+                                        class="select-data"
+                                        v-model="inputField.file_id"
+                                        :options="
+                                            Object.values(resultData.file_list)
+                                        "
+                                        label="file_no"
+                                        :reduce="(file_no) => file_no.id"
+                                        placeholder="Select File No..."
+                                    ></v-select>
+                                    <label for="file">File No</label>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="form-group text-center">
+                                    <button
+                                        type="button"
+                                        class="btn btn-success"
+                                        @click="generate"
                                     >
-                                        <v-select
-                                            id="file"
-                                            class="select-data"
-                                            v-model="inputField.file_id"
-                                            :options="
-                                                Object.values(
-                                                    resultData.file_list
-                                                )
-                                            "
-                                            label="file_no"
-                                            :reduce="(file_no) => file_no.id"
-                                            placeholder="Select File No..."
-                                        ></v-select>
-                                        <label for="file">File No</label>
+                                        <i class="fa fa-search"></i>
+                                        Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" v-if="loader">
+                            <div class="col">
+                                <div class="panel">
+                                    <div class="panel-body pt-5">
+                                        <div
+                                            class="pageload report-section-fixed"
+                                        >
+                                            <div class="animationLoading">
+                                                <div id="container-loader">
+                                                    <div id="one"></div>
+                                                    <div id="two"></div>
+                                                    <div id="three"></div>
+                                                </div>
+                                                <div id="four"></div>
+                                                <div id="five"></div>
+                                                <div id="six"></div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                            <div
-                                class="w-100 table-responsive"
-                                style="height: 160px; z-index: 0"
+                        </div>
+                        <div
+                            v-else
+                            class="w-100 table-responsive"
+                            style="max-height: 260px; z-index: 0"
+                        >
+                            <table
+                                class="table table-sm table-bordered table-hover table-striped"
+                                style="display: table"
                             >
-                                <table
-                                    class="table table-sm table-bordered table-hover"
-                                    style="display: table"
-                                >
-                                    <thead>
-                                        <tr
-                                            class="sticky-top"
-                                            style="background: aliceblue"
-                                        >
-                                            <th scope="col">Invoice Date</th>
-                                            <th scope="col">Bill No</th>
-                                            <th scope="col">Bill Date</th>
-                                            <th scope="col">Value</th>
-                                            <th scope="col">Currency</th>
-                                            <th scope="col">Doz.</th>
-                                            <th scope="col">
-                                                Payment Planning Code
-                                            </th>
-                                            <th style="text-align: center">
-                                                <a
-                                                    type="button"
-                                                    class="btn btn-xs btn-outline-success"
-                                                    @click="addExportBill"
-                                                >
-                                                    <i
-                                                        class="ace-icon fa fa-plus bigger-120"
-                                                    ></i>
-                                                </a>
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr
-                                            v-for="(
-                                                exp_bill, index
-                                            ) in inputField.export_bills"
-                                            :key="index"
-                                        >
-                                            <td>{{ exp_bill.invoice_date }}</td>
-                                            <td>{{ exp_bill.bill_no }}</td>
-                                            <td>{{ exp_bill.bill_date }}</td>
-                                            <td>{{ exp_bill.value }}</td>
-                                            <td>{{ exp_bill.currency }}</td>
-                                            <td>{{ exp_bill.doz }}</td>
-                                            <td>
-                                                {{
-                                                    exp_bill.payment_planning_code
-                                                }}
-                                            </td>
-                                            <td
-                                                class="p-1"
+                                <thead>
+                                    <tr
+                                        class="sticky-top"
+                                        style="background: aliceblue"
+                                    >
+                                        <th style="text-align: center">
+                                            <input
+                                                v-if="
+                                                    inputField.export_bills
+                                                        .length > 0
+                                                "
+                                                v-model="export_select_all"
+                                                id="export_select_all"
+                                                name="export_select_all"
+                                                @change="export_data_select_all"
+                                                type="checkbox"
+                                                style="vertical-align: middle"
+                                            />
+                                        </th>
+                                        <th scope="col">L/C No</th>
+                                        <th scope="col">Invoice No</th>
+                                        <th scope="col">Invoice Date</th>
+                                        <th scope="col">Bank Bill No</th>
+                                        <th scope="col">Bill Date</th>
+                                        <th scope="col">Value</th>
+                                        <th scope="col">Currency</th>
+                                        <th scope="col" style="width: 102px">
+                                            Realize Amount
+                                        </th>
+                                        <th scope="col">FCC</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        v-if="
+                                            inputField.export_bills.length == 0
+                                        "
+                                        style="text-align: center"
+                                    >
+                                        <td colspan="10">No data Found!</td>
+                                    </tr>
+                                    <tr
+                                        v-for="(
+                                            exp_bill, index
+                                        ) in inputField.export_bills"
+                                        :key="index"
+                                    >
+                                        <td style="text-align: center">
+                                            <input
+                                                type="checkbox"
+                                                v-model="exp_bill.check"
+                                                @change="
+                                                    calculate_total_export_value
+                                                "
+                                                style="vertical-align: middle"
+                                            />
+                                        </td>
+                                        <td>{{ exp_bill.lc_contract_no }}</td>
+                                        <td>{{ exp_bill.invoice_no }}</td>
+
+                                        <td>{{ exp_bill.invoice_date }}</td>
+                                        <td>{{ exp_bill.bill_no }}</td>
+                                        <td>{{ exp_bill.bill_date }}</td>
+                                        <td>{{ exp_bill.value }}</td>
+                                        <td>{{ exp_bill.currency }}</td>
+                                        <td class="p-1">
+                                            <input
+                                                type="number"
+                                                v-model="
+                                                    exp_bill.realize_amount
+                                                "
+                                                class="form-control"
+                                                autocomplete="off"
                                                 style="text-align: center"
+                                                :readonly="
+                                                    exp_bill.check
+                                                        ? false
+                                                        : true
+                                                "
+                                            />
+                                        </td>
+                                        <td>
+                                            <span
+                                                v-if="
+                                                    exp_bill.realize_amount !=
+                                                        null &&
+                                                    exp_bill.realize_amount !=
+                                                        ''
+                                                "
                                             >
-                                                <a
-                                                    type="button"
-                                                    class="btn btn-xs btn-outline-danger"
-                                                    @click="
-                                                        removeExportBill(index)
-                                                    "
-                                                >
-                                                    <i
-                                                        class="ace-icon fa fa-trash"
-                                                    >
-                                                    </i>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </v-card>
-                        <br />
-                        <v-card elevation="2" class="px-3 py-1">
-                            <v-card-title
-                                class="custom-header"
-                                style="font-size: 16px"
-                            >
-                                Import Bills
-                            </v-card-title>
-                            <hr class="mt-0" />
-                            <div
-                                class="w-100 table-responsive"
-                                style="height: 155px; z-index: 0"
-                            >
-                                <table
-                                    class="table table-sm table-bordered table-hover"
-                                    style="display: table"
-                                >
-                                    <thead>
-                                        <tr
-                                            class="sticky-top"
-                                            style="background: aliceblue"
-                                        >
-                                            <th scope="col">T Doc Number</th>
-                                            <th scope="col">Bill No</th>
-                                            <th scope="col">Arrival Date</th>
-                                            <th scope="col">Due Date</th>
-                                            <th scope="col">Value</th>
-                                            <th scope="col">Currency</th>
-                                            <th scope="col">
-                                                Payment Planning Code
-                                            </th>
-                                            <th style="text-align: center">
-                                                <a
-                                                    type="button"
-                                                    class="btn btn-xs btn-outline-success"
-                                                    @click="addImportBill"
-                                                >
-                                                    <i
-                                                        class="ace-icon fa fa-plus bigger-120"
-                                                    ></i>
-                                                </a>
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr
-                                            v-for="(
-                                                imp_bill, index
-                                            ) in inputField.import_bills"
-                                            :key="index"
-                                        >
-                                            <td>{{ imp_bill.t_doc_number }}</td>
-                                            <td>{{ imp_bill.bill_no }}</td>
-                                            <td>{{ imp_bill.arrival_date }}</td>
-                                            <td>{{ imp_bill.due_date }}</td>
-                                            <td>{{ imp_bill.value }}</td>
-                                            <td>{{ imp_bill.currency }}</td>
-                                            <td>
                                                 {{
-                                                    imp_bill.payment_planning_code
-                                                }}
-                                            </td>
-                                            <td
-                                                class="p-1"
-                                                style="text-align: center"
+                                                    exp_bill.value -
+                                                    exp_bill.realize_amount
+                                                }}</span
                                             >
-                                                <a
-                                                    type="button"
-                                                    class="btn btn-xs btn-outline-danger"
-                                                    @click="
-                                                        removeImportBill(index)
-                                                    "
-                                                >
-                                                    <i
-                                                        class="ace-icon fa fa-trash"
-                                                    >
-                                                    </i>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                        </td>
+                                    </tr>
+                                    <tr
+                                        v-if="
+                                            inputField.export_bills.length > 0
+                                        "
+                                        style="font-weight: bold !important"
+                                    >
+                                        <td
+                                            colspan="5"
+                                            class="sticky-footer"
+                                        ></td>
+                                        <td class="sticky-footer">Total</td>
+                                        <td class="sticky-footer">
+                                            {{ inputField.total_export_value }}
+                                        </td>
+                                        <td
+                                            colspan="4"
+                                            class="sticky-footer"
+                                        ></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div
+                            class="row"
+                            v-if="inputField.export_bills.length > 0"
+                        >
+                            <div class="col-3">
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="number"
+                                        id="fc_percantage"
+                                        v-model="inputField.fc_percantage"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter FC %"
+                                    />
+                                    <label for="fc_percantage">FC %</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="text"
+                                        id="ref"
+                                        v-model="inputField.ref_no"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter Reference No."
+                                    />
+                                    <label for="ref">Ref.#</label>
+                                </div>
+                                <div class="form-group has-float-label mb-1">
+                                    <textarea
+                                        id="short_note"
+                                        v-model="inputField.short_note"
+                                        placeholder="Enter Short Note"
+                                        style="
+                                            border-radius: 6px;
+                                            border: 1px solid #d7dbda;
+                                            height: 35px;
+                                            border-color: #d7dbda;
+                                            width: 100%;
+                                            padding: 5px 12px;
+                                        "
+                                        autocomplete="off"
+                                        rows="1"
+                                    ></textarea>
+                                    <label for="short_note">Short Note</label>
+                                </div>
                             </div>
-                        </v-card>
+                            <div class="col-3">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <input
+                                        type="number"
+                                        id="cd_percantage"
+                                        v-model="inputField.cd_percantage"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter CD %"
+                                    />
+                                    <label for="cd_percantage">CD %</label>
+                                </div>
+                                <div class="form-group has-float-label mb-1">
+                                    <textarea
+                                        id="attn_name"
+                                        v-model="inputField.attn_name"
+                                        placeholder="Enter Attn Name"
+                                        style="
+                                            border-radius: 6px;
+                                            border: 1px solid #d7dbda;
+                                            height: 35px;
+                                            border-color: #d7dbda;
+                                            width: 100%;
+                                            padding: 5px 12px;
+                                        "
+                                        autocomplete="off"
+                                        rows="1"
+                                    ></textarea>
+                                    <label for="attn_name">Attn Name</label>
+                                </div>
+                                <div class="form-group has-float-label mb-1">
+                                    <textarea
+                                        id="description"
+                                        v-model="inputField.description"
+                                        placeholder="Enter Description"
+                                        style="
+                                            border-radius: 6px;
+                                            border: 1px solid #d7dbda;
+                                            height: 35px;
+                                            border-color: #d7dbda;
+                                            width: 100%;
+                                            padding: 5px 12px;
+                                        "
+                                        autocomplete="off"
+                                        rows="1"
+                                    ></textarea>
+                                    <label for="description">Description</label>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <input
+                                        type="number"
+                                        id="tax_at_source"
+                                        v-model="inputField.tax_at_source"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter Tax At Source %"
+                                    />
+                                    <label for="tax_at_source"
+                                        >Tax At Source %</label
+                                    >
+                                </div>
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <input
+                                        type="number"
+                                        id="amount"
+                                        v-model="inputField.amount"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter Fdd Amount."
+                                    />
+                                    <label for="amount">Amount</label>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <input
+                                        type="number"
+                                        id="rmg_fund"
+                                        v-model="inputField.rmg_fund"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter RMG Fund %"
+                                    />
+                                    <label for="rmg_fund">RMG Fund %</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <v-select
+                                        class="select-data"
+                                        v-model="inputField.currency_id"
+                                        :options="resultData.currencyList"
+                                        label="currency_name"
+                                        :reduce="
+                                            (currency_name) => currency_name.id
+                                        "
+                                        placeholder="Currency"
+                                    ></v-select>
+
+                                    <label for="currency_id">Currency</label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="modal-footer py-1">
                         <button
@@ -242,6 +434,7 @@
                             type="button"
                             id="splTrackDone"
                             class="btn btn-primary btn-sm text-white"
+                            @click="store"
                         >
                             <i class="las la-check"></i> Save
                         </button>
@@ -259,30 +452,16 @@ export default {
     data() {
         return {
             resultData: null,
+            loader: false,
+            export_select_all: false,
             inputField: {
+                unit_id: null,
+                buyer_id: null,
                 file_id: null,
-                import_bills: [
-                    {
-                        t_doc_number: null,
-                        bill_no: null,
-                        arrival_date: null,
-                        due_date: null,
-                        value: null,
-                        currency: null,
-                        payment_planning_code: null,
-                    },
-                ],
-                export_bills: [
-                    {
-                        invoice_date: null,
-                        bill_no: null,
-                        bill_date: null,
-                        value: null,
-                        currency: null,
-                        doz: null,
-                        payment_planning_code: null,
-                    },
-                ],
+                currency_id: null,
+
+                export_bills: [],
+                total_export_value: null,
             },
         };
     },
@@ -291,37 +470,93 @@ export default {
     },
 
     methods: {
-        addImportBill() {
-            this.inputField.import_bills.push({
-                t_doc_number: null,
-                bill_no: null,
-                arrival_date: null,
-                due_date: null,
-                value: null,
-                currency: null,
-                payment_planning_code: null,
+        generate() {
+            if (this.inputField.unit_id == null) {
+                $.notify("Unit is required", "error");
+            } else if (this.inputField.buyer_id == null) {
+                $.notify("Buyer is required", "error");
+            } else if (this.inputField.file_id == null) {
+                $.notify("File is required", "error");
+            } else {
+                this.loader = true;
+                axios
+                    .get(
+                        "/commercial/bank/payment_planning/get_export_info/" +
+                            this.inputField.unit_id +
+                            "/" +
+                            this.inputField.buyer_id +
+                            "/" +
+                            this.inputField.file_id
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.inputField.export_bills =
+                                response.data.export_bills;
+                        } else {
+                            this.inputField.export_bills = [];
+                        }
+                        this.loader = false;
+                    });
+            }
+        },
+        export_data_select_all() {
+            if (this.export_select_all) {
+                let totalValue = 0;
+                this.inputField.export_bills.forEach((val) => {
+                    val.check = true;
+                    totalValue += val.value ? parseFloat(val.value) : 0;
+                });
+                this.inputField.total_export_value = totalValue;
+            } else {
+                this.inputField.export_bills.forEach((val) => {
+                    val.check = false;
+                });
+                this.inputField.total_export_value = null;
+            }
+        },
+        calculate_total_export_value() {
+            let totalValue = 0;
+            this.inputField.export_bills.forEach((val) => {
+                if (val.check == true) {
+                    totalValue += val.value ? parseFloat(val.value) : 0;
+                }
             });
+            this.inputField.total_export_value = totalValue;
         },
-        removeImportBill(index) {
-            this.inputField.import_bills.splice(index, 1);
-        },
-        addExportBill() {
-            this.inputField.export_bills.push({
-                invoice_date: null,
-                bill_no: null,
-                bill_date: null,
-                value: null,
-                currency: null,
-                doz: null,
-                payment_planning_code: null,
-            });
-        },
-        removeExportBill(index) {
-            this.inputField.export_bills.splice(index, 1);
+        store() {
+            if (this.inputField.unit_id == null) {
+                $.notify("Unit is required", "error");
+            } else if (this.inputField.buyer_id == null) {
+                $.notify("Buyer is required", "error");
+            } else if (this.inputField.file_id == null) {
+                $.notify("File is required", "error");
+            } else {
+                axios
+                    .post(
+                        "/commercial/bank/payment_planning",
+                        this.inputField
+                    )
+                    .then(function (response) {
+                        if (response.data.type === "success") {
+                            setTimeout(function () {
+                                window.location.href =
+                                    window.location.origin +
+                                    "/commercial/bank/payment_planning";
+                            }, 500);
+                        }
+
+                        $.notify(response.data.message, response.data.type);
+                    });
+            }
         },
     },
 };
 </script>
+<style>
+ul.vs__dropdown-menu {
+    z-index: 1111 !important;
+}
+</style>
 
 <style scoped>
 .modal-header {
@@ -368,5 +603,34 @@ export default {
 
 .vs__search {
     height: 20px !important;
+}
+/* .v-select.select-data.vs--single.vs--searchable {
+    width: 95px;
+} */
+
+.select-data .vs__selected-options {
+    white-space: nowrap;
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Firefox */
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+.sticky-footer {
+    background: aliceblue;
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);
+    color: #000;
+    z-index: 99;
 }
 </style>

@@ -7,7 +7,7 @@
                     <div class="item_section">
                         <div v-for="(details, f) in getdata" :key="f">
                             <div class="panel border-1">
-                                <div class="panel-body fixed_making pb-0">
+                                <div class="panel-body pb-0" :class="(details.depends_on === '2' || details.depends_on === '3')?'fixed_making':''">
                                     <div class='row'>
                                         <div class="col-sm-9">
                                             <div class="row" v-for="detailSingle in details.orderDetails">
@@ -84,7 +84,7 @@
                                                 <tr class="type-active">
                                                     <td v-if="orderDeta.orderBom.depends_on === '' || orderDeta.orderBom.depends_on === '0'" colspan="2"></td>
                                                     <td v-else ></td>
-                                                    <td>
+                                                    <td class="text-right">
                                                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Garments Qty"  class="number fwb">
                                                             {{ orderDeta.orderBom.garments_qty }}
                                                         </a>

@@ -205,10 +205,11 @@ class BankAcceptanceEntryController extends Controller
     {
         DB::beginTransaction();
         try{
+            $cm_imp_data_entry_id = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')->where('id', $request->selected_imp_bank_acpt_id)->first()->cm_imp_data_entry_id??null;
 
             $amount = $request->amount <= 0 ? $request->amount : -$request->amount ;
             DB::table('mbmcomm.cm_dad')
-            ->updateOrInsert( ['bank_acceptance_id' => $request->selected_imp_bank_acpt_id],
+            ->updateOrInsert( ['bank_acceptance_id' => $request->selected_imp_bank_acpt_id, 'import_master_id'=>$cm_imp_data_entry_id],
             [
                 'payment_date' => $request->date,
                 'days_of_int' => $request->int_days,

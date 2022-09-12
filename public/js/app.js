@@ -15834,7 +15834,7 @@ __webpack_require__.r(__webpack_exports__);
             var _res$data$value$days_, _res$data$value$amoun, _parseInt, _res$data$value$int_r, _res$data$value$ex_ra, _res$data$dad_status;
 
             _this5.inputPaymentBillField = {
-              date: res.data.value.payment_date ? res.data.value.payment_date : null,
+              date: res.data.value.transaction_date ? res.data.value.transaction_date : null,
               int_days: (_res$data$value$days_ = res.data.value.days_of_int) !== null && _res$data$value$days_ !== void 0 ? _res$data$value$days_ : null,
               amount: (_res$data$value$amoun = res.data.value.amount) !== null && _res$data$value$amoun !== void 0 ? _res$data$value$amoun : null,
               currency_id: (_parseInt = parseInt(res.data.value.currency_id)) !== null && _parseInt !== void 0 ? _parseInt : null,
@@ -16940,6 +16940,13 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "ILC Nbr",
         value: "lc_number",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Import Code",
+        value: "imp_code",
         align: "center",
         // width: "20%",
         filterable: true,

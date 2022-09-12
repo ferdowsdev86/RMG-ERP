@@ -1012,7 +1012,36 @@ class SalesContractController extends Controller
             $sales->total_qty = collect($sales_order)->sum('order_qty');
             $sales->total_value = collect($sales_order)->sum('contract_value');
             
-        }else{
+        }
+        elseif($sales->mr_buyer_b_id == 49)
+        {
+            $sales_order = DB::table('cm_sales_contract_order AS co')
+            ->select([
+                "co.*",
+                "m.po_no as order_code",
+                "m.country_address as country_address",
+                "m.mr_order_entry_order_id as order_id",
+                DB::raw("SUM(m.po_qty) as order_qty"),
+                DB::raw("(SUM(m.po_qty) * co.contract_fob) as contract_value"),
+                "m.po_ex_fty as order_delivery_date",
+                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
+            ])
+            ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
+            ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
+            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->where('cm_sales_contract_id',$id)
+            ->whereNotNull('m.po_no')
+            ->groupBy('m.po_no')
+            ->get();
+
+         
+            $sales->total_qty = collect($sales_order)->sum('order_qty');
+            $sales->total_value = collect($sales_order)->sum('contract_value');
+       
+        }
+        else{
             $sales_order = DB::table('cm_sales_contract_order AS co')
             ->select([
                 "co.*",
@@ -1049,12 +1078,19 @@ class SalesContractController extends Controller
         $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
         $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
       
+       
+        
+
       if($sales->mr_buyer->b_id==47){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales','sales_order'));
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
       }
-        elseif($sales->mr_buyer->b_id==68){
+      elseif($sales->mr_buyer->b_id==68){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales','sales_order'));
+        return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
+      }
+      elseif($sales->mr_buyer->b_id==49){
+        $pdf = PDF::loadView('merch.salescontract.report-pdf-gstar', compact('sales','sales_order'));
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
       }
       else{

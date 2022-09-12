@@ -261,6 +261,14 @@ export default {
                     divider: true,
                 },
                 {
+                    text: "Import Code",
+                    value: "imp_code",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
                     text: "Country",
                     value: "cnt_name",
                     align: "center",

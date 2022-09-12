@@ -9,7 +9,7 @@
     >
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
-                <div class="modal-header py-1">
+                <div class="modal-header">
                     <a
                         class="view prev_btn-job"
                         @click="$emit('hideModal')"
@@ -60,6 +60,24 @@
                                     ></v-select>
                                     <label for="unit">Unit</label>
                                 </div>
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <v-select
+                                        class="select-data"
+                                        id="lc_bank_branch_id"
+                                        v-model="inputField.lc_bank_branch_id"
+                                        :options="lc_bank_branch"
+                                        label="branch_name"
+                                        :reduce="
+                                            (branch_name) => branch_name.id
+                                        "
+                                        placeholder="Select Branch..."
+                                    ></v-select>
+                                    <label for="lc_bank_branch_id"
+                                        >Bank Branch</label
+                                    >
+                                </div>
                             </div>
                             <div class="col-3">
                                 <div
@@ -100,7 +118,22 @@
                                 </div>
                             </div>
                             <div class="col-3">
-                                <div class="form-group text-center">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
+                                    <v-select
+                                        class="select-data"
+                                        id="supplier_bank"
+                                        v-model="inputField.lc_open_bank_id"
+                                        :options="resultData.bank"
+                                        label="bank_name"
+                                        :reduce="(bank_name) => bank_name.id"
+                                        placeholder="Choose Bank..."
+                                        @input="bankToBranch"
+                                    ></v-select>
+                                    <label for="supplier_bank">Bank</label>
+                                </div>
+                                <div class="form-group text-center pull-right">
                                     <button
                                         type="button"
                                         class="btn btn-success"
@@ -167,7 +200,9 @@
                                         <th scope="col">Invoice Date</th>
                                         <th scope="col">Bank Bill No</th>
                                         <th scope="col">Bill Date</th>
-                                        <th scope="col">Value</th>
+                                        <th scope="col" style="width: 102px">
+                                            Value
+                                        </th>
                                         <th scope="col">Currency</th>
                                         <th scope="col" style="width: 102px">
                                             Realize Amount
@@ -206,7 +241,16 @@
                                         <td>{{ exp_bill.invoice_date }}</td>
                                         <td>{{ exp_bill.bill_no }}</td>
                                         <td>{{ exp_bill.bill_date }}</td>
-                                        <td>{{ exp_bill.value }}</td>
+                                        <td>
+                                            <input
+                                                type="number"
+                                                v-model="exp_bill.value"
+                                                class="form-control"
+                                                autocomplete="off"
+                                                style="text-align: center"
+                                                readonly
+                                            />
+                                        </td>
                                         <td>{{ exp_bill.currency }}</td>
                                         <td class="p-1">
                                             <input
@@ -421,7 +465,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer py-1">
+                    <div class="modal-footer">
                         <button
                             type="button"
                             data-dismiss="modal"
@@ -451,6 +495,7 @@ export default {
     props: ["data"],
     data() {
         return {
+            lc_bank_branch: [],
             resultData: null,
             loader: false,
             export_select_all: false,
@@ -459,7 +504,8 @@ export default {
                 buyer_id: null,
                 file_id: null,
                 currency_id: null,
-
+                lc_open_bank_id: null,
+                lc_bank_branch_id: null,
                 export_bills: [],
                 total_export_value: null,
             },
@@ -470,6 +516,21 @@ export default {
     },
 
     methods: {
+        bankToBranch() {
+            console.log(this.inputField.lc_open_bank_id);
+            axios
+                .get(
+                    "/commercial/bank/payment_planning/get_bank_wise_branch/" +
+                        this.inputField.lc_open_bank_id
+                )
+                .then((response) => {
+                    if (response.data.type === "success") {
+                        this.lc_bank_branch = response.data.value;
+                    } else {
+                        this.lc_bank_branch = [];
+                    }
+                });
+        },
         generate() {
             if (this.inputField.unit_id == null) {
                 $.notify("Unit is required", "error");
@@ -477,6 +538,10 @@ export default {
                 $.notify("Buyer is required", "error");
             } else if (this.inputField.file_id == null) {
                 $.notify("File is required", "error");
+            } else if (this.inputField.lc_open_bank_id == null) {
+                $.notify("Bank is required", "error");
+            } else if (this.inputField.lc_bank_branch_id == null) {
+                $.notify("Branch is required", "error");
             } else {
                 this.loader = true;
                 axios
@@ -486,7 +551,11 @@ export default {
                             "/" +
                             this.inputField.buyer_id +
                             "/" +
-                            this.inputField.file_id
+                            this.inputField.file_id +
+                            "/" +
+                            this.inputField.lc_open_bank_id +
+                            "/" +
+                            this.inputField.lc_bank_branch_id
                     )
                     .then((response) => {
                         if (response.data.type === "success") {
@@ -530,12 +599,13 @@ export default {
                 $.notify("Buyer is required", "error");
             } else if (this.inputField.file_id == null) {
                 $.notify("File is required", "error");
+            } else if (this.inputField.lc_open_bank_id == null) {
+                $.notify("Bank is required", "error");
+            } else if (this.inputField.lc_bank_branch_id == null) {
+                $.notify("Branch is required", "error");
             } else {
                 axios
-                    .post(
-                        "/commercial/bank/payment_planning",
-                        this.inputField
-                    )
+                    .post("/commercial/bank/payment_planning", this.inputField)
                     .then(function (response) {
                         if (response.data.type === "success") {
                             setTimeout(function () {

@@ -84,10 +84,9 @@ Route::group(['prefix' => 'commercial'], function(){
 	Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function(){
         Route::group(['prefix' => 'payment_planning', 'namespace' => 'PaymentPlanning'], function(){
 			Route::resource('/', 'PaymentPlanningController');
-			Route::get('get_export_info/{unit_id}/{buyer_id}/{file_id}', 'PaymentPlanningController@get_export_info');
-			Route::get('get_report_parameter/{cm_sales_contract_id}', 'PaymentPlanningController@get_report_parameter');
-			Route::post('save_report_parameter', 'PaymentPlanningController@save_report_parameter');
-            Route::get('letter/{cm_sales_contract_id}', 'PaymentPlanningController@letter');
+			Route::get('get_export_info/{unit_id}/{buyer_id}/{file_id}/{lc_open_bank_id}/{lc_bank_branch_id}', 'PaymentPlanningController@get_export_info');
+			Route::get('get_bank_wise_branch/{bank_id}', 'PaymentPlanningController@get_bank_wise_branch');
+            Route::get('letter/{payment_master_id}', 'PaymentPlanningController@letter');
 
         });
     });

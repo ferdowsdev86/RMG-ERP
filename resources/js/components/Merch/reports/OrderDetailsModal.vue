@@ -31,7 +31,7 @@
               </h5>
             </div>
             <div class="col-md-4">
-              <div class="icon-input">
+              <!-- <div class="icon-input">
                 <input
                   class="form-control float-right"
                   style="width: 250px"
@@ -40,12 +40,9 @@
                   @input="setSearchBoxTextToUrlParam"
                 />
                 <i class="fa fa-search"></i>
-              </div>
+              </div> -->
             </div>
           </div>
-
-          
-
         </div>
         <div class="modal-body">
           <div id="content-result" class="modal-content-result">
@@ -168,13 +165,16 @@
                               <b>Unit: </b> {{ getData.unit }}
                             </td>
                             <td style="text-align: center;">
-                              <b>Total CM: </b> {{ total_cm > 0 ? parseFloat(total_cm).toFixed(4) :'0' }}
+                              <b>Total CM: </b> {{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(2) :'0' }}
                             </td>
                             <td style="text-align: center;">
-                              <b>Total Wash: </b> {{ total_wash > 0 ? parseFloat(total_wash).toFixed(4) : '0' }}
+                              <b>Total Wash: </b> {{ getData.total_wash > 0 ? parseFloat(getData.total_wash).toFixed(2) : '0' }}
                             </td>
                             <td style="text-align: center;">
-                              <b>Total Fob: </b> {{ total_fob > 0 ? parseFloat(total_fob).toFixed(4) : '0' }}
+                              <b>Total Fob: </b> {{ getData.total_fob > 0 ? parseFloat(getData.total_fob).toFixed(2) : '0' }}
+                            </td>
+                            <td style="text-align: center;">
+                              <b>Total SAH: </b> {{ getData.total_sah > 0 ? Math.round(getData.total_sah) : '0' }}
                             </td>
                             <td style="text-align: right;">
                               <b>Year: </b> {{ getData.month_year }}
@@ -183,9 +183,10 @@
                         </table>
                       </div>
 
-
                       <div class="col-md-12" style="width:100%;">
                          <div class="report-section-fixed" style="width:100%;">
+
+                            <!-- <groupWiseDetails :serach_params="serach_params" :resultdata="resData" :keydata="k" ></groupWiseDetails> -->
                               <table  class="table table-bordered table-hover table-head"
                                   style=" width: 100%;border: 0 !important; margin-bottom: 0;font-size: 14px;text-align: left;" border="1" cellpadding="5">
                                   <thead>
@@ -195,13 +196,12 @@
                                                   col, key
                                               ) in columnSequence"
                                               :key="key"
-                                              class="capitalize cursor-pointer text-center"
-                                              @click="sortBy(col.name)"
-                                          >
+                                              class="capitalize cursor-pointer text-center bg-primary text-white"
+                                              @click="sortBy(col.name)">
                                               <span
                                                   v-html="columnName(col)"
                                               ></span>
-                                              <span class="dataTables_filter">
+                                              <!-- <span class="dataTables_filter">
                                                   <i
                                                       :class="
                                                           sort.field ===
@@ -211,12 +211,15 @@
                                                               : 'las la-sort-amount-up'
                                                       "
                                                   ></i>
-                                              </span>
+                                              </span> -->
                                           </th>
                                       </tr>
                                   </thead>
-                                  <tbody>
-                                      <tr v-for="(d, key) in sortedData" :key="key">
+                                  <tbody v-for="(resultda, keydata) in groupResultData">
+                                      <tr>
+                                        <td colspan="16"><h4>{{ keydata }}</h4></td>
+                                      </tr>
+                                      <tr v-for="(d, key) in resultda.data" :key="key">
                                           <td v-for="(col, key2) in columnSequence" :key="key2">
 
                                                 <p v-if="col.name === 'order_no'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" class="text-primary">
@@ -231,19 +234,20 @@
                                               
                                           </td>
                                       </tr>
-                                      <tr v-if="resultData.length === 0">
-                                          <td
-                                              :colspan="fields.columns.length"
-                                          >
-                                              <p class="text-center">
-                                                  No Data Found!
-                                              </p>
-                                          </td>
+                                      <tr>
+                                        <td v-for="(col, key3) in columnSequence" :key="key3">
+                                          <p v-if="col.name === 'order_no'" style="cursor:pointer;" class="fwb">
+                                              Total:
+                                          </p>
+                                          <p v-else class="fwb">
+                                              {{ resultda.summary[col.name] }}
+                                          </p>
+                                          
+                                        </td>
                                       </tr>
                                   </tbody>
                               </table>
                           </div>
-
                       </div>
                     </div>
                   </div>
@@ -288,8 +292,6 @@
             </div>
     </div>
 
-    
-
     <OrderPODetailsModal v-if="orderPoListModal"
             :order_data="order_data"
             @hideModal="orderPoListModal = false" />
@@ -299,10 +301,12 @@
 <script>
 import moment from "moment";
 import OrderPODetailsModal from "./OrderPODetailsModal";
+import groupWiseDetails from "./GroupWiseDetails";
 export default {
   name: "OrderDetailsModal",
   components: {
-    OrderPODetailsModal
+    OrderPODetailsModal,
+    groupWiseDetails
   },
   props: ["serach_params"],
   data() {
@@ -314,6 +318,7 @@ export default {
       washTypeModalTitle: false,
       orderPoListModal: false,
       resultData: [],
+      groupResultData: [],
       getData: [],
       sort: {
         field: "",
@@ -334,24 +339,26 @@ export default {
       total_cm:0,
       total_wash:0,
       total_fob:0,
+      total_sah:0,
       availcolumn:[{ sl: 1, name: "unit" },
             { sl: 2, name: "order_no" },
             { sl: 3, name: "file_no" },
-            { sl: 4, name: "month" },
-            { sl: 5, name: "year" },
-            { sl: 6, name: "buyer" },
+            // { sl: 4, name: "month" },
+            // { sl: 5, name: "year" },
+            // { sl: 6, name: "buyer" },
             { sl: 7, name: "brand" },
             { sl: 8, name: "style" },
             { sl: 9, name: "season" },
             { sl: 10, name: "order_qty" },
-            { sl: 11, name: "pcd_date" },
             { sl: 12, name: "ex_factory_date" },
             { sl: 13, name: "smv" },
-            { sl: 14, name: "cm" },
-            { sl: 15, name: "wash_cm" },
-            { sl: 16, name: "wash_type" },
-            { sl: 17, name: "total_fob" },
-            { sl: 18, name: "sah" }]
+            { sl: 14, name: "sah" },
+            { sl: 15, name: "cm" },
+            { sl: 16, name: "cm_smv" },
+            { sl: 17, name: "wash_cm" },
+            { sl: 18, name: "wash_type" },
+            { sl: 19, name: "total_fob" },
+            { sl: 20, name: "pcd_date" }]
     };
   },
   computed: {
@@ -371,7 +378,7 @@ export default {
           return [value];
         });
         if (this.searchValue != "" && this.searchValue) {
-          console.log(this.searchValue);
+          // console.log(this.searchValue);
           resultArray = resultArray.filter((item) => {
             return (
               item.order_no
@@ -394,16 +401,19 @@ export default {
         let total_order_qty = 0;
         let total_cm = 0;
         let total_wash = 0;
+        let total_sah = 0;
         let total_fob = 0;
         Object.values(resultArray).forEach((item) => {
             total_order_qty += item.order_qty ? parseFloat(item.order_qty) : 0;
-            total_cm += item.cm ? parseFloat(item.cm) : 0;
-            total_wash += item.wash ? parseFloat(item.wash) : 0;
+            total_cm += item.cm ? parseFloat(item.cm * item.order_qty) : 0;
+            total_wash += item.wash ? parseFloat(item.wash * item.order_qty) : 0;
+            total_sah += item.sah ? parseFloat(item.sah) : 0;
             total_fob += item.total_fob ? parseFloat(item.total_fob) : 0;
         });
         this.total_order_qty = total_order_qty;
         this.total_cm = total_cm;
         this.total_wash = total_wash;
+        this.total_sah = total_sah;
         this.total_fob = total_fob;
         return resultArray.sort((a, b) => {
           let modifier = 1;
@@ -427,36 +437,40 @@ export default {
   },
   methods: {
     sortBy: function (field) {
-            $(".app-loader").show();
+        $(".app-loader").show();
 
-              if (
-                  [
-                      "year",
-                      "order_qty",
-                      "pcd_date",
-                      "ex_factory_date",
-                      "smv",
-                      "cm",
-                      "wash_cm",
-                      "total_fob",
-                      "sah",
-                  ].includes(field)
-              ) {
-                  this.sort.format = "digit";
-              } else {
-                  this.sort.format = "text";
-              }
-            
-            if (field == this.sort.field) {
-                this.sort.desc = !this.sort.desc;
-            } else {
-                this.sort.field = field;
-                this.sort.desc = true;
-            }
-        },
+          if (
+              [
+                  "year",
+                  "order_qty",
+                  "pcd_date",
+                  "ex_factory_date",
+                  "smv",
+                  "cm",
+                  "wash_cm",
+                  "total_fob",
+                  "sah",
+              ].includes(field)
+          ) {
+              this.sort.format = "digit";
+          } else {
+              this.sort.format = "text";
+          }
+        
+        if (field == this.sort.field) {
+            this.sort.desc = !this.sort.desc;
+        } else {
+            this.sort.field = field;
+            this.sort.desc = true;
+        }
+    },
     columnName(text) {
-            return text.name.replace(/(?:_)/g, " ");
-        },
+      if(text.name === 'cm_smv'){
+        return 'CM/SMV';
+      }else{
+        return text.name.replace(/(?:_)/g, " ");
+      }
+    },
     report_preview() {
       let self = this;
       self.loader = true;
@@ -470,9 +484,12 @@ export default {
             setTimeout(function () {
               self.getData = response.data;
               self.resultData = response.data.report;
+              self.groupResultData = response.data.group_report;
+              console.log(self.groupResultData);
               self.loader = false;
               // self.dataCount = self.dataLimit;
               self.availableColumnChange();
+              // console.log(response.data.input)
               this.fields.columns = response.data.input.columns;
               $(".app-loader").hide();
             }, 1000);

@@ -8,7 +8,6 @@ use App\User;
 use Validator;
 use DataTables;
 use App\Models\Hr\Unit;
-use Barryvdh\DomPDF\Facade as PDF;
 use App\Models\Merch\Buyer;
 use App\Models\Merch\MrFile;
 use Illuminate\Http\Request;
@@ -16,7 +15,9 @@ use App\Models\Merch\Country;
 use App\Models\Commercial\Bank;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\BuyerAddress;
+use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
+use App\Models\Inventory\MrOrderEntry;
 use App\Models\Commercial\SalesContract;
 use App\Jobs\SendEmailToBuyerWithAttachment;
 use App\Models\Commercial\SalesContractAmend;
@@ -79,7 +80,7 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
                 ->where('m.unit_id', $request->unit_id)
-                ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')->pluck('mr_order_entry_order_id'))
+                ->where('m.sales_contract_status','!=',1)
                 ->where('m.order_qty', '>', 0)
                 ->get();
 
@@ -92,13 +93,14 @@ class SalesContractController extends Controller
     # Order list
     public function getOrderListForAmendment(Request $request)
     {
+        // dd($request->all());
         $list = "";
         $amendmentId = $request->amendment_id;
         $amendOderList = DB::table('cm_sales_contract_order')
         ->where('cm_sales_contract_amend_id',$amendmentId)
         ->pluck('mr_order_entry_order_id')
         ->toArray();
-
+// dd($amendOderList);
 
         if($request->is_amend != 1){
             $orderList = DB::table('mr_order_entry AS m')
@@ -120,7 +122,9 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
                 ->where('m.unit_id', $request->unit_id)
-                ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')->whereNotIn('cm_sales_contract_amend_id',[$amendmentId ])->pluck('mr_order_entry_order_id'))
+                ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')
+                ->whereNotIn('cm_sales_contract_amend_id',[$amendmentId ])->pluck('mr_order_entry_order_id'))
+                // ->where('m.sales_contract_status','!=',1)
                 ->where('m.order_qty', '>', 0)
                 ->get();
 
@@ -145,7 +149,7 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
                 ->where('m.unit_id', $request->unit_id)
-                ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')->pluck('mr_order_entry_order_id'))
+                ->where('m.sales_contract_status','!=',1)
                 ->where('m.order_qty', '>', 0)
                 ->get();
 
@@ -354,6 +358,11 @@ class SalesContractController extends Controller
                                     'contract_value' => ($request->new_order_value[$i] != null) ? $request->new_order_value[$i] : 0,
                                     'cm_sales_contract_amend_id' => $last_id,
                                 ]);
+                                MrOrderEntry::where([
+									'order_id'=>$request->order_id[$i]
+								])->update([
+									'sales_contract_status' => 1									
+								]);
 								MrTnaAction::where([
 									'tna_action_id'=>$request->order_id[$i],'tna_action_type'=>2,'mr_tna_library_id'=>11
 								])->update([
@@ -375,6 +384,11 @@ class SalesContractController extends Controller
                                     'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
                                     'cm_sales_contract_amend_id' => $last_id,
                                 ]);
+                                MrOrderEntry::where([
+									'order_id'=>$request->order_id[$i]
+								])->update([
+									'sales_contract_status' => 1									
+								]);
 								MrTnaAction::where([
 									'tna_action_id'=>$request->order_id[$i],'tna_action_type'=>2,'mr_tna_library_id'=>11
 								])->update([
@@ -845,6 +859,11 @@ class SalesContractController extends Controller
                                 'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
                                 'cm_sales_contract_amend_id' => $last_id,
                             ]);
+                            MrOrderEntry::where([
+                                'order_id'=>$request->order_id[$i]
+                            ])->update([
+                                'sales_contract_status' => 1									
+                            ]);
 
                         }
                     }
@@ -905,6 +924,12 @@ class SalesContractController extends Controller
                                 'cm_sales_contract_amend_id' => $request->amendment_id,
                             ]);
 
+                            MrOrderEntry::where([
+                                'order_id'=>$request->order_id[$i]
+                            ])->update([
+                                'sales_contract_status' => 1									
+                            ]);
+
                         }
                     }
 
@@ -918,10 +943,15 @@ class SalesContractController extends Controller
                 return redirect()->back();
 
             } catch (\Exception $e) {
+
                 DB::rollback();
-                $msg = $e->getMessage();
-                return back()
-                    ->with('error', $msg);
+                if($e->getCode() == 23000){
+                    $msg = 'Please check amendment checkbox before selecting orders';
+                }else{
+                    $msg = $e->getMessage();
+                }
+                toastr()->error($msg);
+                return back();
             }
 
         }
@@ -1039,6 +1069,8 @@ class SalesContractController extends Controller
          
             $sales->total_qty = collect($sales_order)->sum('order_qty');
             $sales->total_value = collect($sales_order)->sum('contract_value');
+
+      
        
         }
         else{
@@ -1079,7 +1111,6 @@ class SalesContractController extends Controller
         $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
       
        
-        
 
       if($sales->mr_buyer->b_id==47){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales','sales_order'));

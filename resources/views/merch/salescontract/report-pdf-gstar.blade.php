@@ -73,7 +73,7 @@
   <div id="header">
   <div >
   <div style="float: left; width: 15%; height: 90%; ">
-  <div  style="width: 50px;  height: 50px;" >
+  <div  style="width: 50px;  height: 50px;  margin: 2px;" >
             <img 
                src="{{'assets/gstar.png'}}" width="50" height="50" alt="No Image">
          </div>
@@ -211,7 +211,6 @@
         
         {!! $sales->buyer_terms_conditions_two!!}
         </div>
-
             <table class="table table-borderless table-authorize" style="margin-top:5px;width:100%;">
                <tbody>
                   <tr>

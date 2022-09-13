@@ -71,6 +71,9 @@
               </li>
               <li class="active">Order List</li>
               <li class="top-nav-btn">
+                @if(auth()->user()->hasRole('Super Admin'))
+                <a class="btn btn-sm btn-success text-white" href="{{ url('merch/orders-activity') }}"><i class="las la-eye"></i> Order Activity</a>
+                @endif
                 <a class="btn btn-sm btn-primary text-white" href="{{ url('merch/orders/create') }}"><i class="las la-plus"></i> Create Order</a>
               </li>
           </ul><!-- /.breadcrumb -->

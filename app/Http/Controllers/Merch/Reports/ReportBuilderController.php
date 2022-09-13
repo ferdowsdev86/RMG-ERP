@@ -2725,6 +2725,8 @@ class ReportBuilderController extends Controller
                 $q->cm_smv = number_format((float)($q->cm !=null && $q->smv != null)?$q->cm/$q->smv:0, 2, '.', '');
                 $q->sah = $q->sah != null?(float)$q->sah:0;
                 $q->wash_type = '';
+                // $q->ex_factory_date = $q->ex_factory_date != null?date('Y-m-d', strtotime($q->ex_factory_date)):'';
+                $q->ex_factory_sl = $q->ex_factory_date != null?strtotime($q->ex_factory_date):0;
                 $q->wash_type_data = '';
                 if(isset($q->stl_id))
                 {
@@ -2774,7 +2776,7 @@ class ReportBuilderController extends Controller
             $data->report = $report_data->all();
             $data->group_report = collect($report_data->all())->groupBy('buyer', true)->map(function($q){
                 $p = (object)[];
-                $p->data = $q;
+                $p->data = collect($q)->sortBy('ex_factory_sl');
                 $p->summary = [
                     'order_qty' => $q->sum('order_qty')??0,
                     'cm' => number_format((float)$q->sum('cm')??0, 2, '.', ''),

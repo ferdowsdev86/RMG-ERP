@@ -73,7 +73,7 @@
   <div id="header">
   <div >
   <div style="float: left; width: 15%; height: 90%; ">
-  <div  style="width: 50px;  height: 50px;" >
+  <div  style="width: 50px;  height: 50px;  margin: 2px;" >
             <img 
                src="{{'assets/gstar.png'}}" width="50" height="50" alt="No Image">
          </div>
@@ -103,18 +103,18 @@
                        <b>DATE :</b>
                      </td>
                      <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
-                     <b>{{ $sales->contract_issue_date !=null ? date('d-m-Y',strtotime($sales->contract_issue_date)):''  }}</b>
+                     <b>{{ $sales->contract_issue_date !=null ? date('F j, Y',strtotime($sales->contract_issue_date)):''  }}</b>
                      </td>
                   </tr>
-                  @if($sales->last_amend_no != 0)
+                  @if($sales->elc_amend_date != 0)
                   <tr>
                      <td colspan="2" style="font-size:9px;  width:30%;  border:1px solid black; ">
                      </td>
                      <td  style="font-size:9px; width:5%; text-align: right; border:1px solid black; " >
-                       <b> Amend No :</b>
+                       <b> Amend {{$sales->last_amend_no}}:</b>
                      </td>
                      <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
-                     <b>{{ $sales->last_amend_no }}</b>
+                     <b>{{ $sales->elc_amend_date !=null ? date('F j, Y',strtotime($sales->elc_amend_date)):''}}</b>
                      </td>
                   </tr>
                   @endif
@@ -176,7 +176,7 @@
                         <td style="border:1px solid black;text-align:center">${{number_format($item->contract_value,2,'.',',') }}</td>
                         <td style="border:1px solid black;text-align:center">{{$item->country_address?explode(", ", $item->country_address)[0]:''}}</td>
                         <td style="border:1px solid black;text-align:center">{{$item->country_address?explode(", ", $item->country_address)[1]:''}}</td>
-                        <td style="border:1px solid black;">{{date('d-m-Y',strtotime($item->order_delivery_date))}}</td>
+                        <td style="border:1px solid black;">{{date('F j, Y',strtotime($item->order_delivery_date))}}</td>
                     </tr>
                     @endforeach
                 @else
@@ -211,7 +211,6 @@
         
         {!! $sales->buyer_terms_conditions_two!!}
         </div>
-
             <table class="table table-borderless table-authorize" style="margin-top:5px;width:100%;">
                <tbody>
                   <tr>
@@ -239,7 +238,5 @@
                </tbody>
             </table>
   </div>
-
-
 </body>
 </html>

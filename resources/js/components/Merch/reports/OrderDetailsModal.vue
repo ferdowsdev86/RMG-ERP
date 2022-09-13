@@ -164,18 +164,22 @@
                             <td style="text-align: left;">
                               <b>Unit: </b> {{ getData.unit }}
                             </td>
-                            <td style="text-align: center;">
-                              <b>Total CM: </b> {{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(2) :'0' }}
+                            <td style="text-align: left;">
+                              Total Qty: <b> {{ getData.total_qty }}</b>
                             </td>
                             <td style="text-align: center;">
-                              <b>Total Wash: </b> {{ getData.total_wash > 0 ? parseFloat(getData.total_wash).toFixed(2) : '0' }}
+                              Total SAH: <b>{{ getData.total_sah > 0 ? Math.round(getData.total_sah) : '0' }}</b> 
                             </td>
                             <td style="text-align: center;">
-                              <b>Total Fob: </b> {{ getData.total_fob > 0 ? parseFloat(getData.total_fob).toFixed(2) : '0' }}
+                              Total CM: <b>{{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(2) :'0' }}</b> 
                             </td>
                             <td style="text-align: center;">
-                              <b>Total SAH: </b> {{ getData.total_sah > 0 ? Math.round(getData.total_sah) : '0' }}
+                              Total Wash: <b>{{ getData.total_wash > 0 ? parseFloat(getData.total_wash).toFixed(2) : '0' }}</b> 
                             </td>
+                            <td style="text-align: center;">
+                              Total Fob: <b>{{ getData.total_fob > 0 ? parseFloat(getData.total_fob).toFixed(2) : '0' }}</b> 
+                            </td>
+                            
                             <td style="text-align: right;">
                               <b>Year: </b> {{ getData.month_year }}
                             </td>
@@ -355,9 +359,9 @@ export default {
             { sl: 14, name: "sah" },
             { sl: 15, name: "cm" },
             { sl: 16, name: "cm_smv" },
-            { sl: 17, name: "wash_cm" },
-            { sl: 18, name: "wash_type" },
-            { sl: 19, name: "total_fob" },
+            { sl: 17, name: "total_fob" },
+            { sl: 18, name: "wash_cm" },
+            { sl: 19, name: "wash_type" },
             { sl: 20, name: "pcd_date" }]
     };
   },

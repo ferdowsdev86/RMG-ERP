@@ -42,7 +42,7 @@ class PIController extends Controller
         $data['unit'] = $unit->values();
         
         $data['buyer'] = collect(buyer_by_id())->values();
-        $data['supplier'] = collect(supplier_by_id())->values();
+        $data['supplier'] = collect(supplier_by_id())->where('status', 1)->values();
         $data['ship_mode'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['date'] = date('Y-m-d');
 

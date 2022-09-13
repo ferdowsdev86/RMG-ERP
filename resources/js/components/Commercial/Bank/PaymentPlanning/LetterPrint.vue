@@ -106,16 +106,16 @@
                                                     No.
                                                     <span
                                                         v-for="(
-                                                            con_val,
-                                                            con_key,
-                                                            con_order
-                                                        ) of item.lc_contract_no"
+                                                            con_val, con_key
+                                                        ) of Object.values(
+                                                            item.lc_contract_no
+                                                        )"
                                                         :key="con_key"
                                                     >
                                                         {{ con_val }}
                                                         <span
                                                             v-if="
-                                                                con_order !=
+                                                                con_key !=
                                                                 Object.keys(
                                                                     item.lc_contract_no
                                                                 ).length -

@@ -10,7 +10,7 @@
         body{
             font-family: Poppins, sans-serif;
         }
-        td ,tr{
+        td,tr{
          height: 20px !important;
          font-size: 11px;
          }

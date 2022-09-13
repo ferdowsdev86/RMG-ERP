@@ -5,7 +5,7 @@
         aria-labelledby="right_modal_item"
         class="modal right fade show"
         aria-modal="true"
-        style="display: block"
+        style="display: block; background: rgba(0, 0, 0, 0.5)"
     >
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
@@ -60,21 +60,16 @@
                                             <div class="col py-0">
                                                 <p class="mb-0">
                                                     {{
-                                                        item.cm_sales_contract
-                                                            .file_no
+                                                        item.master_data.file_no
                                                     }}
                                                     /{{
-                                                        item.cm_payment_planning
-                                                            .ref_no
+                                                        item.master_data.ref_no
                                                     }}/{{
-                                                        item.cm_sales_contract
-                                                            .b_shortname
+                                                        item.buyer.b_shortname
                                                     }}/{{
-                                                        item.cm_sales_contract
-                                                            .bank_short_code
+                                                        item.bank.short_code
                                                     }}
                                                 </p>
-                                                <br />
                                                 <p class="mb-0">
                                                     {{ month[date.getMonth()] }}
                                                     {{ date.getDate() }} ,
@@ -83,27 +78,20 @@
                                                 <br />
                                                 <p class="mb-0">The Manager,</p>
                                                 <p style="font-weight: bold">
-                                                    {{
-                                                        item.cm_sales_contract
-                                                            .bank_name
-                                                    }}
+                                                    {{ item.bank.bank_name }}
                                                 </p>
-
                                                 <p>
-                                                    {{
-                                                        item.cm_sales_contract
-                                                            .bank_address
-                                                    }}
+                                                    {{ item.branch.address }}
                                                 </p>
                                                 <p
                                                     style="
-                                                        text-align: end;
+                                                        text-align: center;
                                                         font-weight: bold;
                                                     "
                                                 >
                                                     Attn:
                                                     {{
-                                                        item.cm_payment_planning
+                                                        item.master_data
                                                             .attn_name
                                                     }}
                                                 </p>
@@ -116,18 +104,29 @@
                                                     Subject: Settlement of
                                                     Bill(s) against Export L/C
                                                     No.
-                                                    {{
-                                                        item.cm_sales_contract
-                                                            .lc_contract_no
-                                                    }}
-
-                                                    .
+                                                    <span
+                                                        v-for="(
+                                                            con_val,
+                                                            con_key,
+                                                            con_order
+                                                        ) of item.lc_contract_no"
+                                                        :key="con_key"
+                                                    >
+                                                        {{ con_val }}
+                                                        <span
+                                                            v-if="
+                                                                con_order !=
+                                                                Object.keys(
+                                                                    item.lc_contract_no
+                                                                ).length -
+                                                                    1
+                                                            "
+                                                            >,
+                                                        </span> </span
+                                                    >.
                                                 </p>
                                                 <br />
-                                                <br />
                                                 <p>Dear Sir,</p>
-                                                <br />
-                                                <br />
                                                 <p>
                                                     We have learnt from
                                                     yourselves that payment
@@ -135,7 +134,7 @@
                                                     <span
                                                         v-for="(
                                                             exp_val, exp_key
-                                                        ) of item.export_master"
+                                                        ) of item.child_data"
                                                         :key="exp_key"
                                                     >
                                                         INV#{{
@@ -143,13 +142,9 @@
                                                         }}
                                                         for
                                                         {{
-                                                            item
-                                                                .cm_sales_contract
-                                                                .currency_name
+                                                            exp_val.currency_name
                                                         }}{{
-                                                            item
-                                                                .cm_sales_contract
-                                                                .currency_symbol
+                                                            exp_val.currency_symbol
                                                         }}
                                                         {{
                                                             exp_val.total_invoice_value
@@ -157,7 +152,7 @@
                                                             v-if="
                                                                 exp_key !=
                                                                 Object.keys(
-                                                                    item.export_master
+                                                                    item.child_data
                                                                 ).length -
                                                                     1
                                                             "
@@ -166,27 +161,33 @@
                                                     </span>
                                                     has been received by
                                                     yourselves. Further there is
-                                                    a balance of --- --- ------
-                                                    in our MARGIN account
-                                                    against the subject export
-                                                    L/C.
+                                                    a balance of
+                                                    {{
+                                                        item.child_data[0]
+                                                            .currency_name
+                                                    }}{{
+                                                        item.child_data[0]
+                                                            .currency_symbol
+                                                    }}
+                                                    {{ dad_amount }} in our
+                                                    MARGIN account against the
+                                                    subject export L/C.
                                                 </p>
                                                 <br />
                                                 <p>
                                                     We request you to settle as
                                                     follows:
                                                 </p>
-                                                <br />
                                                 <p>
                                                     1. Credit
                                                     {{
-                                                        item.cm_payment_planning
+                                                        item.master_data
                                                             .fc_percantage
                                                     }}% to our ERQ account.
                                                     <br />
                                                     2. Transfer
                                                     {{
-                                                        item.cm_payment_planning
+                                                        item.master_data
                                                             .cd_percantage
                                                     }}% to our Current account.
                                                     <br />
@@ -195,33 +196,33 @@
                                                     <br />
                                                     4. Transfer
                                                     {{
-                                                        item.cm_payment_planning
+                                                        item.master_data
                                                             .tax_at_source
                                                     }}% to our Tax At Source
                                                     account from our current
                                                     account. <br />
                                                     5. Transfer
                                                     {{
-                                                        item.cm_payment_planning
+                                                        item.master_data
                                                             .rmg_fund
                                                     }}% to Central fund account
                                                     (RMG Sector) from our
                                                     current account.
-                                                    <br />
                                                 </p>
 
                                                 <br />
                                                 <p>Thanking you,</p>
-                                                <br />
                                                 <p>Yours truly,</p>
                                                 <p>
                                                     For
                                                     {{ item.unit.hr_unit_name }}
                                                 </p>
-                                                <br />
-                                                <br />
-                                                <br />
-                                                <br />
+                                                <img
+                                                    class=""
+                                                    :src="signature"
+                                                    alt="Image Not Found"
+                                                    style="max-height: 70px"
+                                                />
 
                                                 <p class="bt-1">
                                                     (Authorized Signature)
@@ -229,18 +230,252 @@
                                                 <p>
                                                     Printed By:
                                                     <span class="bb-1">
-                                                        ----</span
+                                                        {{
+                                                            item.user.name
+                                                        }}</span
                                                     >
+                                                </p>
+                                                <p
+                                                    style="
+                                                        text-align: center;
+                                                        font-weight: bold;
+                                                        font-size: 16px;
+                                                    "
+                                                >
+                                                    --- AMOUNT
+                                                    {{
+                                                        item.master_data
+                                                            .currency_symbol
+                                                    }}{{
+                                                        item.master_data.amount
+                                                    }}
+                                                </p>
+                                                <p
+                                                    style="
+                                                        text-align: center;
+                                                        font-weight: bold;
+                                                        font-size: 12px;
+                                                    "
+                                                >
+                                                    Total Bill Amount:
+                                                    {{ total_invoice_amount }}
+                                                </p>
+                                                <p
+                                                    style="
+                                                        text-align: center;
+                                                        font-weight: bold;
+                                                        font-size: 10px;
+                                                    "
+                                                >
+                                                    {{
+                                                        item.master_data
+                                                            .short_note
+                                                    }}
+                                                </p>
+                                                <div
+                                                    v-if="
+                                                        Object.keys(
+                                                            realize_table.data
+                                                        ).length != 0
+                                                    "
+                                                >
+                                                    <p
+                                                        style="
+                                                            text-align: center;
+                                                            font-weight: bold;
+                                                            font-size: 10px;
+                                                        "
+                                                    >
+                                                        Please show overseas
+                                                        Bank charge from
+                                                        Invoice#<span
+                                                            v-for="(
+                                                                rea_val, rea_key
+                                                            ) of realize_table.data"
+                                                            :key="rea_key"
+                                                        >
+                                                            {{
+                                                                rea_val.invoice_no
+                                                            }}
+                                                            <span
+                                                                style="
+                                                                    font-size: 10px;
+                                                                "
+                                                                v-if="
+                                                                    rea_key !=
+                                                                    Object.keys(
+                                                                        realize_table.data
+                                                                    ).length -
+                                                                        1
+                                                                "
+                                                                >,
+                                                            </span>
+                                                        </span>
+                                                    </p>
+                                                    <div
+                                                        style="
+                                                            text-align: -webkit-center;
+                                                        "
+                                                    >
+                                                        <table
+                                                            class="table-bordered table-sm"
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                        >
+                                                            <thead>
+                                                                <tr>
+                                                                    <th
+                                                                        scope="col"
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        SL NO.
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        Invoice
+                                                                        No
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        Invoice
+                                                                        Amount
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        Realized
+                                                                        Amount
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        FCC
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr
+                                                                    v-for="(
+                                                                        rea_val,
+                                                                        rea_key
+                                                                    ) of realize_table.data"
+                                                                    :key="
+                                                                        rea_key
+                                                                    "
+                                                                >
+                                                                    <th
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        {{
+                                                                            rea_key +
+                                                                            1
+                                                                        }}
+                                                                    </th>
+                                                                    <th
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        {{
+                                                                            rea_val.invoice_no
+                                                                        }}
+                                                                    </th>
+                                                                    <th
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        {{
+                                                                            rea_val.currency_symbol
+                                                                        }}{{
+                                                                            rea_val.total_invoice_value
+                                                                        }}
+                                                                    </th>
+                                                                    <th
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        {{
+                                                                            rea_val.currency_symbol
+                                                                        }}{{
+                                                                            rea_val.realize_amount
+                                                                        }}
+                                                                    </th>
+                                                                    <th
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        {{
+                                                                            rea_val.currency_symbol
+                                                                        }}{{
+                                                                            rea_val.fcc
+                                                                        }}
+                                                                    </th>
+                                                                </tr>
+
+                                                                <tr>
+                                                                    <th
+                                                                        colspan="4"
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    ></th>
+
+                                                                    <th
+                                                                        style="
+                                                                            font-size: 11px;
+                                                                        "
+                                                                    >
+                                                                        {{
+                                                                            realize_table
+                                                                                .data[0]
+                                                                                .currency_symbol
+                                                                        }}{{
+                                                                            realize_table.total_fcc
+                                                                        }}
+                                                                    </th>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <p>
+                                                    {{
+                                                        item.master_data
+                                                            .description
+                                                    }}
                                                 </p>
                                             </div>
                                         </div>
+                                        <br />
                                         <div class="content-footer-part">
                                             <div
                                                 class="row bb-2"
                                                 style="font-style: italic"
                                             >
                                                 <p>
-                                                    <!-- {{ item.unit.hr_unit_name }} -->
+                                                    {{ item.unit.hr_unit_name }}
                                                 </p>
                                             </div>
                                             <div
@@ -249,16 +484,16 @@
                                                 <div class="col br-2">
                                                     <p>
                                                         Factory:
-                                                        <!-- {{
+                                                        {{
                                                             item.unit
                                                                 .hr_unit_address
-                                                        }} -->
+                                                        }}
                                                     </p>
                                                     <p>
-                                                        <!-- {{
+                                                        {{
                                                             item.unit
                                                                 .hr_unit_telephone
-                                                        }} -->
+                                                        }}
                                                     </p>
                                                     <p>
                                                         Email:mbmcomm@mbmdhaka.com
@@ -315,9 +550,16 @@ export default {
     name: "Shipping_Guarantee",
     data() {
         return {
+            realize_table: {
+                data: [],
+                total_fcc: null,
+            },
             date: new Date(),
             image_src: "",
+            signature: "",
             shipping_guarantee_mode: "",
+            total_invoice_amount: null,
+            dad_amount: null,
             month: [
                 "January",
                 "February",
@@ -346,8 +588,42 @@ export default {
 
     mounted() {
         this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
+        this.signature =
+            window.location.origin +
+            this.item.unit.hr_unit_authorized_signature;
     },
-    created() {},
+    created() {
+        let totalValue = 0;
+        Object.values(this.item.child_data).forEach((val) => {
+            totalValue += val.total_invoice_value
+                ? parseFloat(val.total_invoice_value)
+                : 0;
+        });
+        this.total_invoice_amount = totalValue;
+        this.dad_amount =
+            totalValue -
+            (totalValue * parseFloat(this.item.master_data.fc_percantage)) /
+                100 +
+            (totalValue * parseFloat(this.item.master_data.cd_percantage)) /
+                100;
+
+        let fcc_total = 0;
+        Object.values(this.item.child_data).forEach((val) => {
+            if (val.realize_amount && val.fcc_amount != 0) {
+                this.realize_table.data.push({
+                    invoice_no: val.invoice_no,
+                    total_invoice_value: val.total_invoice_value,
+                    realize_amount: val.realize_amount,
+                    fcc: val.total_invoice_value - val.realize_amount,
+                    currency_symbol: val.currency_symbol,
+                });
+                fcc_total +=
+                    parseFloat(val.total_invoice_value - val.realize_amount) ??
+                    0;
+            }
+        });
+        this.realize_table.total_fcc = fcc_total.toFixed(2);
+    },
     computed: {},
     methods: {
         printFunction() {
@@ -366,6 +642,9 @@ export default {
 </script>
 
 <style scoped>
+p {
+    margin: 0;
+}
 .bt-1 {
     border-top: 1px solid #000;
     width: 137px !important;
@@ -395,8 +674,8 @@ export default {
 }
 
 .fixed-a4-height {
-    height: 800px !important;
-    min-height: 800px !important;
+    /* height: 800px !important;
+    min-height: 800px !important; */
 }
 
 .modal-footer {

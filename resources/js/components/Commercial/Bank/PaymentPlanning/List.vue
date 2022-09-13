@@ -36,20 +36,6 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
-                                    <template #item.lc_contract_no="{ item }">
-                                        <td
-                                            class="border text-center"
-                                            style="
-                                                color: rgb(25, 118, 210);
-                                                cursor: pointer;
-                                            "
-                                            @click="
-                                                get_report_parameter(item.id)
-                                            "
-                                        >
-                                            {{ item.lc_contract_no }}
-                                        </td>
-                                    </template>
                                     <!-- <template
                                         v-slot:header.lc_number="{ header }"
                                     >
@@ -223,205 +209,7 @@
 
                         <v-card-text class="card-padding">
                             <v-container>
-                                <div class="row">
-                                    <div class="col-6">
-                                        <div
-                                            class="form-group has-required has-float-label"
-                                        >
-                                            <input
-                                                type="text"
-                                                id="ref"
-                                                v-model="
-                                                    inputReportParameter.ref_no
-                                                "
-                                                class="form-control"
-                                                autocomplete="off"
-                                                placeholder="Enter Reference No."
-                                            />
-                                            <label for="ref">Ref.#</label>
-                                        </div>
-                                        <div
-                                            class="form-group has-required has-float-label"
-                                        >
-                                            <input
-                                                type="number"
-                                                id="fc_percantage"
-                                                v-model="
-                                                    inputReportParameter.fc_percantage
-                                                "
-                                                class="form-control"
-                                                autocomplete="off"
-                                                placeholder="Enter FC %"
-                                            />
-                                            <label for="fc_percantage"
-                                                >FC %</label
-                                            >
-                                        </div>
-                                        <div
-                                            class="form-group has-required has-float-label"
-                                        >
-                                            <input
-                                                type="number"
-                                                id="cd_percantage"
-                                                v-model="
-                                                    inputReportParameter.cd_percantage
-                                                "
-                                                class="form-control"
-                                                autocomplete="off"
-                                                placeholder="Enter CD %"
-                                            />
-                                            <label for="cd_percantage"
-                                                >CD %</label
-                                            >
-                                        </div>
-                                        <div
-                                            class="form-group has-required has-float-label"
-                                        >
-                                            <input
-                                                type="number"
-                                                id="tax_at_source"
-                                                v-model="
-                                                    inputReportParameter.tax_at_source
-                                                "
-                                                class="form-control"
-                                                autocomplete="off"
-                                                placeholder="Enter Tax At Source %"
-                                            />
-                                            <label for="tax_at_source"
-                                                >Tax At Source %</label
-                                            >
-                                        </div>
 
-                                        <div
-                                            class="form-group has-required has-float-label"
-                                        >
-                                            <input
-                                                type="number"
-                                                id="rmg_fund"
-                                                v-model="
-                                                    inputReportParameter.rmg_fund
-                                                "
-                                                class="form-control"
-                                                autocomplete="off"
-                                                placeholder="Enter RMG Fund %"
-                                            />
-                                            <label for="rmg_fund"
-                                                >RMG Fund %</label
-                                            >
-                                        </div>
-                                    </div>
-                                    <div class="col-6">
-                                        <div
-                                            class="form-group has-float-label mb-1"
-                                        >
-                                            <textarea
-                                                id="attn_name"
-                                                v-model="
-                                                    inputReportParameter.attn_name
-                                                "
-                                                placeholder="Enter Attn Name"
-                                                style="
-                                                    border-radius: 6px;
-                                                    border: 1px solid #d7dbda;
-                                                    height: 35px;
-                                                    border-color: #d7dbda;
-                                                    width: 100%;
-                                                    padding: 5px 12px;
-                                                "
-                                                autocomplete="off"
-                                                rows="1"
-                                            ></textarea>
-                                            <label for="attn_name"
-                                                >Attn Name</label
-                                            >
-                                        </div>
-                                        <div
-                                            class="form-group has-required has-float-label"
-                                        >
-                                            <input
-                                                type="number"
-                                                id="fdd_amount"
-                                                v-model="
-                                                    inputReportParameter.fdd_amount
-                                                "
-                                                class="form-control"
-                                                autocomplete="off"
-                                                placeholder="Enter Fdd Amount."
-                                            />
-                                            <label for="fdd_amount"
-                                                >Fdd Amount</label
-                                            >
-                                        </div>
-                                        <div class="form-group has-float-label">
-                                            <v-select
-                                                class="select-data"
-                                                v-model="
-                                                    inputReportParameter.currency_id
-                                                "
-                                                :options="currencyList"
-                                                label="currency_name"
-                                                :reduce="
-                                                    (currency_name) =>
-                                                        currency_name.id
-                                                "
-                                                placeholder="Currency"
-                                            ></v-select>
-
-                                            <label for="currency_id"
-                                                >Currency</label
-                                            >
-                                        </div>
-
-                                        <div
-                                            class="form-group has-float-label mb-1"
-                                        >
-                                            <textarea
-                                                id="short_note"
-                                                v-model="
-                                                    inputReportParameter.short_note
-                                                "
-                                                placeholder="Enter Short Note"
-                                                style="
-                                                    border-radius: 6px;
-                                                    border: 1px solid #d7dbda;
-                                                    height: 35px;
-                                                    border-color: #d7dbda;
-                                                    width: 100%;
-                                                    padding: 5px 12px;
-                                                "
-                                                autocomplete="off"
-                                                rows="1"
-                                            ></textarea>
-                                            <label for="short_note"
-                                                >Short Note</label
-                                            >
-                                        </div>
-                                        <div
-                                            class="form-group has-float-label mb-1"
-                                        >
-                                            <textarea
-                                                id="description"
-                                                v-model="
-                                                    inputReportParameter.description
-                                                "
-                                                placeholder="Enter Description"
-                                                style="
-                                                    border-radius: 6px;
-                                                    border: 1px solid #d7dbda;
-                                                    height: 35px;
-                                                    border-color: #d7dbda;
-                                                    width: 100%;
-                                                    padding: 5px 12px;
-                                                "
-                                                autocomplete="off"
-                                                rows="1"
-                                            ></textarea>
-                                            <label for="description"
-                                                >Description</label
-                                            >
-                                        </div>
-                                    </div>
-                                </div>
                             </v-container>
                         </v-card-text>
                         <v-card-actions>
@@ -435,7 +223,7 @@
                             </v-btn>
                             <v-btn
                                 color="blue darken-1"
-                                @click="save_report_parameter"
+                                @click="report_dialog = false"
                                 style="color: white"
                             >
                                 Save
@@ -475,10 +263,6 @@ export default {
 
             // filterIlcNbrInput: "",
             search: "",
-            inputReportParameter: {
-                cm_sales_contract_id: null,
-                currency_id: null,
-            },
             headers: [
                 {
                     text: "SL",
@@ -498,24 +282,32 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "L/C No",
-                    value: "lc_contract_no",
+                    text: "Unit",
+                    value: "hr_unit_short_name",
                     align: "center",
                     // width: "60px",
                     filterable: true,
                     divider: true,
                 },
                 {
-                    text: "Value",
-                    value: "value",
+                    text: "Buyer",
+                    value: "b_shortname",
                     align: "center",
                     // width: "60px",
                     filterable: true,
                     divider: true,
                 },
                 {
-                    text: "Currency",
-                    value: "currency",
+                    text: "Ref No",
+                    value: "ref_no",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Total Value",
+                    value: "total_value",
                     align: "center",
                     // width: "60px",
                     filterable: true,
@@ -589,60 +381,8 @@ export default {
                     this.createModal = true;
                 });
         },
-        get_report_parameter(cm_sales_contract_id) {
-            this.inputReportParameter.cm_sales_contract_id =
-                cm_sales_contract_id;
-            axios
-                .get(
-                    "/commercial/bank/payment_planning/get_report_parameter/" +
-                        cm_sales_contract_id
-                )
-                .then((response) => {
-                    if (response.data.type === "success") {
-                        this.currencyList = response.data.currencyList;
-                        if (response.data.value) {
-                            this.inputReportParameter.ref_no =
-                                response.data.value.ref_no ?? null;
-                            this.inputReportParameter.fc_percantage =
-                                response.data.value.fc_percantage;
-                            this.inputReportParameter.cd_percantage =
-                                response.data.value.cd_percantage;
-                            this.inputReportParameter.tax_at_source =
-                                response.data.value.tax_at_source;
-                            this.inputReportParameter.rmg_fund =
-                                response.data.value.rmg_fund;
-                            this.inputReportParameter.attn_name =
-                                response.data.value.attn_name;
-                            this.inputReportParameter.fdd_amount =
-                                response.data.value.fdd_amount;
-                            this.inputReportParameter.currency_id = response
-                                .data.value.currency_id
-                                ? parseInt(response.data.value.currency_id)
-                                : null;
-                            this.inputReportParameter.short_note =
-                                response.data.value.short_note;
-                            this.inputReportParameter.description =
-                                response.data.value.description;
-                        }
-                    }
-                    this.report_dialog = true;
-                });
-        },
-        save_report_parameter() {
-            let self = this;
-            axios
-                .post(
-                    "/commercial/bank/payment_planning/save_report_parameter",
-                    this.inputReportParameter
-                )
-                .then(function (response) {
-                    if (response.data.type === "success") {
-                        self.report_dialog = false;
-                    }
 
-                    $.notify(response.data.message, response.data.type);
-                });
-        },
+
         viewLetterPrint(data) {
             this.viewLetterPrintData = [];
             try {

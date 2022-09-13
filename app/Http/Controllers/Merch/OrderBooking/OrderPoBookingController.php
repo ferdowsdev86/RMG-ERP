@@ -1586,10 +1586,10 @@ class OrderPoBookingController extends Controller
         return DataTables::of($data)
             ->addIndexColumn()
             ->editColumn('b_name', function($data)use($buyer){
-                return $buyer[$data->mr_buyer_b_id]->b_shortname;
+                return $buyer[$data->mr_buyer_b_id]->b_shortname??'';
             })
             ->editColumn('sup_name', function($data)use($supplier){
-                return $supplier[$data->booking_supplier_id]->sup_name;
+                return $supplier[$data->booking_supplier_id]->sup_name??'';
             })
             ->editColumn('ref_date', function($data){
                 if($data->category == 'Greige' && $data->booking_ref_id == null){

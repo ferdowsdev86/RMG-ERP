@@ -47559,10 +47559,10 @@ var render = function render() {
     staticStyle: {
       "font-weight": "600 !important"
     }
-  }, [_vm._v("\n                                                Subject: Settlement of\n                                                Bill(s) against Export L/C\n                                                No.\n                                                "), _vm._l(_vm.item.lc_contract_no, function (con_val, con_key, con_order) {
+  }, [_vm._v("\n                                                Subject: Settlement of\n                                                Bill(s) against Export L/C\n                                                No.\n                                                "), _vm._l(Object.values(_vm.item.lc_contract_no), function (con_val, con_key) {
     return _c("span", {
       key: con_key
-    }, [_vm._v("\n                                                    " + _vm._s(con_val) + "\n                                                    "), con_order != Object.keys(_vm.item.lc_contract_no).length - 1 ? _c("span", [_vm._v(",\n                                                    ")]) : _vm._e()]);
+    }, [_vm._v("\n                                                    " + _vm._s(con_val) + "\n                                                    "), con_key != Object.keys(_vm.item.lc_contract_no).length - 1 ? _c("span", [_vm._v(",\n                                                    ")]) : _vm._e()]);
   }), _vm._v(".\n                                            ")], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("Dear Sir,")]), _vm._v(" "), _c("p", [_vm._v("\n                                                We have learnt from\n                                                yourselves that payment\n                                                against export bill no.\n                                                "), _vm._l(_vm.item.child_data, function (exp_val, exp_key) {
     return _c("span", {
       key: exp_key

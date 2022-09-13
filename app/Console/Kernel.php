@@ -2,6 +2,8 @@
 
 namespace App\Console;
 
+use App\Console\Commands\DailyStockReport;
+use App\Console\Commands\OrderChangeLog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -16,15 +18,16 @@ class Kernel extends ConsoleKernel
         // Commands\DailyAttCheck::class,
         // Commands\MySqlBackUp::class,
         // Commands\ImportDataBase::class
-        Commands\SampleRequestionExport::class,
-        Commands\Reservation::class,
-        Commands\pullMarchData::class,
-        Commands\pullstyle::class,
-        Commands\pullpo::class,
-        Commands\pullproduction::class,
-        Commands\EmailTnaReport::class,
+        // Commands\SampleRequestionExport::class,
+        // Commands\Reservation::class,
+        // Commands\pullMarchData::class,
+        // Commands\pullstyle::class,
+        // Commands\pullpo::class,
+        // Commands\pullproduction::class,
+        // Commands\EmailTnaReport::class,
         Commands\DailyStockReport::class,
-        Commands\InsertProductStatusReportData::class,
+        Commands\OrderChangeLog::class,
+        // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
  ];
 
@@ -46,29 +49,31 @@ class Kernel extends ConsoleKernel
 
         // // dispatch daily activity job
         // $schedule->job((new ProcessDailyActivity())->onQueue('default'))->dailyAt('19:13');
-        $schedule->command('oracle:import-production-infos')
-        ->everyThreeHours();
+        // $schedule->command('oracle:import-production-infos')
+        // ->everyThreeHours();
 
-        $schedule->command('samplerequestion:check')
-                 ->everyMinute();
+        // $schedule->command('samplerequestion:check')
+        //          ->everyMinute();
 
-        $schedule->command('order:import')
-                  ->everyMinute();
-                 // ->hourly();
+        // $schedule->command('order:import')
+        //           ->everyMinute();
+        //          // ->hourly();
 
-        $schedule->command('style:import')
-                 ->everyMinute();
+        // $schedule->command('style:import')
+        //          ->everyMinute();
 
-        $schedule->command('po:import')
-                 ->everyMinute();
+        // $schedule->command('po:import')
+        //          ->everyMinute();
 
-        $schedule->command('production:import')
-                  ->everyMinute();
+        // $schedule->command('production:import')
+        //           ->everyMinute();
 
         // $schedule->command('email:order-tna')
         // ->dailyAt('8:00');
-         $schedule->command('email:stock-report')
+        $schedule->command('email:stock-report')
         ->dailyAt('8:00');
+        $schedule->command('command:order-log')
+        ->dailyAt('7:55');
 
         //  $schedule->command('email:fund-position-report')
         // ->dailyAt('9:00');

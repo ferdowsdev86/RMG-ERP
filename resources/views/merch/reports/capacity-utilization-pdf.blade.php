@@ -109,7 +109,7 @@
                 @foreach ($d as $bmkey => $bm)
 
                     <td class="text-center text-blue5" style="text-align: center;">{{ $bm->r_qty }}</td>
-                    <td class="text-center" style="text-align: center;"><b>{{ $bm->o_qty }}</b></td>
+                    <td class="text-center" style="text-align: center;">{{ $bm->o_qty }}</td>
                     @if((int)($bm->per_divi) > 5)
                         @if ($bm->d_qty < 0)
                             @if (!in_array($bm->month, $data['reqMonth']))
@@ -334,6 +334,47 @@
             @endphp
             {{ $cTotal }}
         </td>
+    </tr>
+    <tr >
+        <td style="background: #fffacc; border:1px solid #e0d994; border-bottom:2px solid #e0d994;">G.CAPACITY(%)</td>
+        <td class="empt-cell" style="border-bottom: 1px solid white;"></td>
+        @foreach ($data['months'] as $mkey => $m)
+            @php
+                $mbm_o_sah = isset($data['byrmnthtot']['MBM'][$m])?$data['byrmnthtot']['MBM'][$m]->o_sah:0;
+                $ceil_o_sah = isset($data['byrmnthtot']['CEIL'][$m])?$data['byrmnthtot']['CEIL'][$m]->o_sah:0;
+                $aql_o_sah = isset($data['byrmnthtot']['AQL'][$m])?$data['byrmnthtot']['AQL'][$m]->o_sah:0;
+                $totalOrdSah = ($mbm_o_sah+$ceil_o_sah+$aql_o_sah);
+                
+                $mbm_c_qty = isset($data['reserveNdevi']['MBM'][$m])?$data['reserveNdevi']['MBM'][$m]->c_qty:0;
+                $ceil_c_qty = isset($data['reserveNdevi']['CEIL'][$m])?$data['reserveNdevi']['CEIL'][$m]->c_qty:0;
+                $aql_c_qty = isset($data['reserveNdevi']['AQL'][$m])?$data['reserveNdevi']['AQL'][$m]->c_qty:0;
+                $totalCapSah = ($mbm_c_qty+$ceil_c_qty+$aql_c_qty);
+                $capacityPer = 0;
+                if($totalCapSah > 0 && $totalOrdSah > 0){
+                    $capacityPer = round((($totalOrdSah/$totalCapSah) * 100));
+                }
+                
+            @endphp
+            @if($capacityPer > 100)
+                <td class="text-center tr-right-border" colspan="3" style="color: red;background: #fffacc; border:1px solid #e0d994;border-bottom:2px solid #e0d994;border-right: 2px solid #70ddf5;text-align: center;"><b>{{ $capacityPer }}%</b></td>
+            @else
+                <td class="text-center tr-right-border" colspan="3" style="background: #fffacc; border:1px solid #e0d994;border-bottom:2px solid #e0d994;border-right: 2px solid #70ddf5;text-align: center;">{{ $capacityPer }}%</td>
+            @endif
+        @endforeach
+
+
+        <td class="empt-cell" style="border-bottom: 1px solid white;"></td>
+        @php
+            $totalCapaPer = 0;
+            if($sahTotal > 0 && $cTotal > 0){
+                $totalCapaPer = round((($sahTotal/$cTotal) * 100));
+            }
+        @endphp
+        @if ($totalCapaPer > 100)
+            <td class="text-center" style="color: red;background: #fffacc; border:1px solid #e0d994;border-bottom:2px solid #e0d994;text-align: center;">{{ $totalCapaPer }}%</td>
+        @else
+            <td class="text-center" style="background: #fffacc; border:1px solid #e0d994;border-bottom:2px solid #e0d994;text-align: center;">{{  $totalCapaPer }}%</td>
+        @endif
     </tr>
     <tr>
         <td colspan="{{ (count($data['months']) * 3) + 4 }}" style="height:20px;border: 1px solid white;"></td>

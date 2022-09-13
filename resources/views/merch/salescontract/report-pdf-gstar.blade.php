@@ -17,7 +17,7 @@
           
         }
         td ,tr{
-         height: 20px !important;
+         height: 15px !important;
          font-size: 9px;
          }
          td p{
@@ -73,7 +73,7 @@
   <div id="header">
   <div >
   <div style="float: left; width: 15%; height: 90%; ">
-  <div  style="width: 50px;  height: 50px;" >
+  <div  style="width: 50px;  height: 50px;  margin: 2px;" >
             <img 
                src="{{'assets/gstar.png'}}" width="50" height="50" alt="No Image">
          </div>
@@ -103,10 +103,21 @@
                        <b>DATE :</b>
                      </td>
                      <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
-                     <b>{{ date('d-m-Y',strtotime($sales->contract_issue_date)) }}</b>
+                     <b>{{ $sales->contract_issue_date !=null ? date('F j, Y',strtotime($sales->contract_issue_date)):''  }}</b>
                      </td>
                   </tr>
-                 
+                  @if($sales->elc_amend_date != 0)
+                  <tr>
+                     <td colspan="2" style="font-size:9px;  width:30%;  border:1px solid black; ">
+                     </td>
+                     <td  style="font-size:9px; width:5%; text-align: right; border:1px solid black; " >
+                       <b> Amend {{$sales->last_amend_no}}:</b>
+                     </td>
+                     <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
+                     <b>{{ $sales->elc_amend_date !=null ? date('F j, Y',strtotime($sales->elc_amend_date)):''}}</b>
+                     </td>
+                  </tr>
+                  @endif
                </tbody>
   </table>
   <div style="border-right:1px solid black; border-left:1px solid black; padding:0px;">
@@ -152,6 +163,7 @@
                 @php
                     $total_qty = $total_amount =  0;
                     $last_date = '';
+                    $total_amount=number_format((float)$sales->total_value, 2, '.', '');    
                 @endphp
                 @if (!$sales_order->isEmpty())
                     @foreach ($sales_order as $item)
@@ -164,7 +176,7 @@
                         <td style="border:1px solid black;text-align:center">${{number_format($item->contract_value,2,'.',',') }}</td>
                         <td style="border:1px solid black;text-align:center">{{$item->country_address?explode(", ", $item->country_address)[0]:''}}</td>
                         <td style="border:1px solid black;text-align:center">{{$item->country_address?explode(", ", $item->country_address)[1]:''}}</td>
-                        <td style="border:1px solid black;">{{date('d-m-Y',strtotime($item->order_delivery_date))}}</td>
+                        <td style="border:1px solid black;">{{date('F j, Y',strtotime($item->order_delivery_date))}}</td>
                     </tr>
                     @endforeach
                 @else
@@ -190,7 +202,7 @@
                    TOTAL AMOUNT
                      </th>
                      <th style=" text-align:left;width:70%;font-size:10px;">
-                  {{convert_number_to_words($sales->total_value,'USD') }} Only 
+                  {{convert_number_to_words((float)$total_amount,'USD') }} Only 
                      </th>
                   </tr>
                  
@@ -199,9 +211,6 @@
         
         {!! $sales->buyer_terms_conditions_two!!}
         </div>
-
-           
-
             <table class="table table-borderless table-authorize" style="margin-top:5px;width:100%;">
                <tbody>
                   <tr>
@@ -216,7 +225,7 @@
 
                      <td  style=" width:25%;">
                      <div  style="width: 130px;  height: 65px; border: 1px; solid black !important;" >
-                     <img 
+                    <img 
                      src="{{ asset('assets/commercial/images/signature/ceil_zahead.png')}}" width="130" height="65" alt="No Image">
                   </div>
               
@@ -229,7 +238,5 @@
                </tbody>
             </table>
   </div>
-
-
 </body>
 </html>

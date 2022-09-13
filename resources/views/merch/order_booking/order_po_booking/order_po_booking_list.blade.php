@@ -138,7 +138,7 @@
         $(function () {
             $('[data-toggle="tooltip"]').tooltip()
         })
-        var searchable = [1,2,3,4,5,6];
+        var searchable = [1,2,3,4,5,6,8];
         // var selectable = [2];
 
         $('#dataTables').DataTable({

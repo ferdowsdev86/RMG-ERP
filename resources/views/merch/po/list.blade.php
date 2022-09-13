@@ -85,6 +85,9 @@
               </li>
               <li class="active">PO List</li>
               <li class="top-nav-btn">
+                @if(auth()->user()->hasRole('Super Admin'))
+                <a class="btn btn-sm btn-success text-white" href="{{ url('merch/po-activity') }}"><i class="las la-eye"></i> PO Activity</a>
+                @endif
                 <a class="btn btn-sm btn-primary text-white" href="{{ url('merch/po/create') }}"><i class="las la-plus"></i> Create PO</a>
               </li>
           </ul><!-- /.breadcrumb -->

@@ -6282,7 +6282,6 @@ __webpack_require__.r(__webpack_exports__);
     bankToBranch: function bankToBranch() {
       var _this = this;
 
-      console.log(this.inputField.lc_open_bank_id);
       axios.get("/commercial/bank/payment_planning/get_bank_wise_branch/" + this.inputField.lc_open_bank_id).then(function (response) {
         if (response.data.type === "success") {
           _this.lc_bank_branch = response.data.value;
@@ -6308,7 +6307,7 @@ __webpack_require__.r(__webpack_exports__);
         this.loader = true;
         axios.get("/commercial/bank/payment_planning/get_export_info/" + this.inputField.unit_id + "/" + this.inputField.buyer_id + "/" + this.inputField.file_id + "/" + this.inputField.lc_open_bank_id + "/" + this.inputField.lc_bank_branch_id).then(function (response) {
           if (response.data.type === "success") {
-            _this2.inputField.export_bills = response.data.export_bills;
+            _this2.inputField.export_bills = Object.values(response.data.export_bills);
           } else {
             _this2.inputField.export_bills = [];
           }
@@ -6563,6 +6562,13 @@ __webpack_require__.r(__webpack_exports__);
         // width: "7px",
         divider: true,
         "class": "custom-header"
+      }, {
+        text: "Payment No",
+        value: "payment_code",
+        align: "center",
+        // width: "60px",
+        filterable: true,
+        divider: true
       }, {
         text: "File No",
         value: "file_no",
@@ -46136,7 +46142,7 @@ var render = function render() {
           _vm.$set(exp_bill, "realize_amount", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("td", [exp_bill.realize_amount != null && exp_bill.realize_amount != "" ? _c("span", [_vm._v("\n                                            " + _vm._s(exp_bill.value - exp_bill.realize_amount))]) : _vm._e()])]);
+    })]), _vm._v(" "), _c("td", [exp_bill.realize_amount != null && exp_bill.realize_amount != "" ? _c("span", [_vm._v("\n                                            " + _vm._s((exp_bill.value - exp_bill.realize_amount).toFixed(2)))]) : _vm._e()])]);
   }), _vm._v(" "), _vm.inputField.export_bills.length > 0 ? _c("tr", {
     staticStyle: {
       "font-weight": "bold !important"

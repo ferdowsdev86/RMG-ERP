@@ -278,8 +278,10 @@
                                                 "
                                             >
                                                 {{
-                                                    exp_bill.value -
-                                                    exp_bill.realize_amount
+                                                    (
+                                                        exp_bill.value -
+                                                        exp_bill.realize_amount
+                                                    ).toFixed(2)
                                                 }}</span
                                             >
                                         </td>
@@ -354,9 +356,7 @@
                                 </div>
                             </div>
                             <div class="col-3">
-                                <div
-                                    class="form-group  has-float-label"
-                                >
+                                <div class="form-group has-float-label">
                                     <input
                                         type="number"
                                         id="cd_percantage"
@@ -405,9 +405,7 @@
                                 </div>
                             </div>
                             <div class="col-3">
-                                <div
-                                    class="form-group  has-float-label"
-                                >
+                                <div class="form-group has-float-label">
                                     <input
                                         type="number"
                                         id="tax_at_source"
@@ -420,9 +418,7 @@
                                         >Tax At Source %</label
                                     >
                                 </div>
-                                <div
-                                    class="form-group  has-float-label"
-                                >
+                                <div class="form-group has-float-label">
                                     <input
                                         type="number"
                                         id="amount"
@@ -435,9 +431,7 @@
                                 </div>
                             </div>
                             <div class="col-3">
-                                <div
-                                    class="form-group  has-float-label"
-                                >
+                                <div class="form-group has-float-label">
                                     <input
                                         type="number"
                                         id="rmg_fund"
@@ -517,7 +511,6 @@ export default {
 
     methods: {
         bankToBranch() {
-            console.log(this.inputField.lc_open_bank_id);
             axios
                 .get(
                     "/commercial/bank/payment_planning/get_bank_wise_branch/" +
@@ -559,8 +552,9 @@ export default {
                     )
                     .then((response) => {
                         if (response.data.type === "success") {
-                            this.inputField.export_bills =
-                                response.data.export_bills;
+                            this.inputField.export_bills = Object.values(
+                                response.data.export_bills
+                            );
                         } else {
                             this.inputField.export_bills = [];
                         }

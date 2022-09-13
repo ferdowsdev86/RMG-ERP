@@ -214,7 +214,6 @@ class BankAcceptanceEntryController extends Controller
             ->select('a.*','b.imp_code','c.file_id','c.bank_id','d.file_no')
             ->where('a.id', $request->selected_imp_bank_acpt_id)->first();
             $cm_imp_data_entry_id = $cm_bank_acpt->cm_imp_data_entry_id??null;
-
             DB::table('mbmcomm.cm_dad')
             ->updateOrInsert( ['bank_acceptance_id' => $request->selected_imp_bank_acpt_id, 'import_master_id'=>$cm_imp_data_entry_id],
             [
@@ -230,7 +229,10 @@ class BankAcceptanceEntryController extends Controller
                 'invoice_id' => $cm_bank_acpt->cm_imp_data_entry_id??null,
                 'invoice_type'=>1,
             ]);
-            DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->selected_imp_bank_acpt_id)->update(['dad_status'=>$request->dad]);
+            DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->selected_imp_bank_acpt_id)->update([
+                // 'dad_status'=>$request->dad
+                'dad_status'=>1
+            ]);
             DB::commit(); $data['type'] = 'success';
             $data['message'] = 'Sucessfully payment bill stored.';
             return $data;

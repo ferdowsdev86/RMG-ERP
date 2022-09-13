@@ -15617,6 +15617,7 @@ __webpack_require__.r(__webpack_exports__);
       billEntryList: [],
       errors: {},
       search: "",
+      selected_bill_payment_index: null,
       headers: [{
         text: "SL",
         align: "center",
@@ -15937,19 +15938,32 @@ __webpack_require__.r(__webpack_exports__);
         }
       }
     },
-    get_bill_payment: function get_bill_payment(imp_bank_acpt_id) {
+    get_bill_payment: function get_bill_payment(imp_bank_acpt_id, index) {
       var _this5 = this;
 
+      this.selected_bill_payment_index = index;
       this.inputPaymentBillField.selected_imp_bank_acpt_id = imp_bank_acpt_id;
       axios.get("/commercial/import/get_bill_payment/" + imp_bank_acpt_id).then(function (res) {
         if (res.data.type === "success") {
+          _this5.inputPaymentBillField = {
+            selected_imp_bank_acpt_id: imp_bank_acpt_id,
+            date: null,
+            int_days: null,
+            amount: null,
+            currency_id: null,
+            int_rate: null,
+            ex_rate: null,
+            dad: null
+          };
+
           if (res.data.value) {
-            var _res$data$value$days_, _res$data$value$amoun, _parseInt, _res$data$value$int_r, _res$data$value$ex_ra, _res$data$dad_status;
+            var _res$data$value$days_, _Math$abs, _parseInt, _res$data$value$int_r, _res$data$value$ex_ra, _res$data$dad_status;
 
             _this5.inputPaymentBillField = {
+              selected_imp_bank_acpt_id: imp_bank_acpt_id,
               date: res.data.value.transaction_date ? res.data.value.transaction_date : null,
               int_days: (_res$data$value$days_ = res.data.value.days_of_int) !== null && _res$data$value$days_ !== void 0 ? _res$data$value$days_ : null,
-              amount: (_res$data$value$amoun = res.data.value.amount) !== null && _res$data$value$amoun !== void 0 ? _res$data$value$amoun : null,
+              amount: (_Math$abs = Math.abs(res.data.value.amount)) !== null && _Math$abs !== void 0 ? _Math$abs : null,
               currency_id: (_parseInt = parseInt(res.data.value.currency_id)) !== null && _parseInt !== void 0 ? _parseInt : null,
               int_rate: (_res$data$value$int_r = res.data.value.int_rate) !== null && _res$data$value$int_r !== void 0 ? _res$data$value$int_r : null,
               ex_rate: (_res$data$value$ex_ra = res.data.value.ex_rate) !== null && _res$data$value$ex_ra !== void 0 ? _res$data$value$ex_ra : null,
@@ -15977,6 +15991,7 @@ __webpack_require__.r(__webpack_exports__);
         $.notify(res.data.message, res.data.type);
 
         if (res.data.type === "success") {
+          _this6.tableData[_this6.selected_bill_payment_index].dad_status = 1;
           _this6.bill_payment_dialog = false;
         }
       })["catch"](function (err) {
@@ -76033,7 +76048,7 @@ var render = function render() {
           style: item.dad_status == 1 ? "color: black" : "color: #1976d2",
           on: {
             click: function click($event) {
-              return _vm.get_bill_payment(item.id);
+              _vm.get_bill_payment(item.id, _vm.tableData.indexOf(item));
             }
           }
         }, [_vm._v(_vm._s(item.lc_number))])])];
@@ -76996,51 +77011,7 @@ var render = function render() {
     attrs: {
       "for": "amount"
     }
-  }, [_vm._v("Amount")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-check"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputPaymentBillField.dad,
-      expression: "inputPaymentBillField.dad"
-    }],
-    staticClass: "form-check-input",
-    attrs: {
-      type: "checkbox",
-      value: "",
-      id: "flexCheckDefault",
-      disabled: _vm.disable_payment_entry
-    },
-    domProps: {
-      checked: Array.isArray(_vm.inputPaymentBillField.dad) ? _vm._i(_vm.inputPaymentBillField.dad, "") > -1 : _vm.inputPaymentBillField.dad
-    },
-    on: {
-      change: function change($event) {
-        var $$a = _vm.inputPaymentBillField.dad,
-            $$el = $event.target,
-            $$c = $$el.checked ? true : false;
-
-        if (Array.isArray($$a)) {
-          var $$v = "",
-              $$i = _vm._i($$a, $$v);
-
-          if ($$el.checked) {
-            $$i < 0 && _vm.$set(_vm.inputPaymentBillField, "dad", $$a.concat([$$v]));
-          } else {
-            $$i > -1 && _vm.$set(_vm.inputPaymentBillField, "dad", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
-          }
-        } else {
-          _vm.$set(_vm.inputPaymentBillField, "dad", $$c);
-        }
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    staticClass: "form-check-label",
-    attrs: {
-      "for": "flexCheckDefault"
-    }
-  }, [_vm._v("\n                                    Dad\n                                ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label"

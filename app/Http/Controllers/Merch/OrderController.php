@@ -1226,4 +1226,68 @@ class OrderController extends Controller
         return response()->json($data);
     }
 
+    public function activityIndex()
+    {
+        $unitList = unit_by_id();
+        $unitList = collect($unitList)->pluck('hr_unit_short_name', 'hr_unit_id');
+        return view("merch.order.activity-list", compact('unitList'));
+    }
+
+    function activityList() 
+    {
+        $getBuyer = buyer_by_id();
+        
+        $data = DB::table('activity_log as a')
+            ->select('a.log_name', 'a.description as status', 'a.subject_id as order_id', 'a.causer_id', 'a.properties', 'a.created_at', 'o.order_code', 'o.mr_buyer_b_id', 'o.mr_style_stl_id')
+            ->where('a.log_name', 'order')
+            ->where('a.description', '!=', 'created')
+            ->where('a.properties', '!=', '{"attributes":[],"old":[]}')
+            ->join('mr_order_entry as o', 'o.order_id', 'a.subject_id')
+            ->orderBy('a.id', 'desc')
+            ->get();
+        $user = DB::table('users')->select('id', 'name')->get()->keyBy('id');
+        // $getOrder = DB::table('mr_order_entry')
+        //         ->select('order_id', 'order_code', 'mr_buyer_b_id', 'mr_style_stl_id')
+        //         ->get()
+        //         ->keyBy('order_id');
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('order_code', function ($data){
+                return '<a class="add-new" id="order-view-' . $data->order_id . '" data-orderid="' . $data->order_id . '" data-type="Order View" data-toggle="tooltip" data-placement="top" title="" data-original-title="Order View">' . $data->order_code . '</a>';
+            })
+            ->addColumn('b_name', function ($data) use ($getBuyer) {
+                return $getBuyer[$data->mr_buyer_b_id]->b_shortname ?? '';
+            })
+            ->addColumn('attr', function ($data) {
+                $attr = json_decode($data->properties);
+                $a = '';
+                if(isset($attr->old)){
+                    $a = '<table class="table"><tr><th></th>';
+                    foreach ($attr->old as $key => $value) {
+                        $a .= '<th>'.$key.'</th>';
+                    }
+
+                    $a .= '</tr><tr><td>Before</td>';
+                    foreach ($attr->old as $key => $value) {
+                        $a .= '<td>'.$value.'</td>';
+                    }
+
+                    $a .= '</tr><tr><td>After</td>';
+                    foreach ($attr->attributes as $key => $value) {
+                        $a .= '<td>'.$value.'</td>';
+                    }
+                    $a .= '</tr></table>';
+                }
+                
+                return $a;
+            })
+            ->addColumn('user', function ($data) use ($user) {
+                return $user[$data->causer_id]->name ?? '';
+            })
+            ->addColumn('action_date', function ($data) {
+                return date('Y-m-d', strtotime($data->created_at));
+            })
+            ->rawColumns(['order_code', 'b_name', 'attr', 'user', 'action_date'])
+            ->make(true);
+    }
 }

@@ -49,7 +49,7 @@
               </li>
               <li class="active">Order Activity</li>
               <li class="top-nav-btn">
-                <a class="btn btn-sm btn-success text-white" href="{{ url('merch/merch/orders') }}"><i class="las la-list"></i> Order List</a>
+                <a class="btn btn-sm btn-success text-white" href="{{ url('merch/orders') }}"><i class="las la-list"></i> Order List</a>
                 
                 <a class="btn btn-sm btn-primary text-white" href="{{ url('merch/orders/create') }}"><i class="las la-plus"></i> Create Order</a>
               </li>

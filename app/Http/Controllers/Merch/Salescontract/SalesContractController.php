@@ -1021,13 +1021,32 @@ class SalesContractController extends Controller
         $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
 
         if($sales->mr_buyer_b_id == 47){
+            // $sales_order = DB::table('cm_sales_contract_order AS co')
+            // ->select([
+            //     "co.*",
+            //     "m.po_no as order_code",
+            //     "m.mr_order_entry_order_id as order_id",
+            //     DB::raw("SUM(m.po_qty) as order_qty"),
+            //     DB::raw("(SUM(m.po_qty) * co.contract_fob) as contract_value"),
+            //     "m.po_ex_fty as order_delivery_date",
+            //     "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
+            // ])
+            // ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
+            // ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
+            // ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
+            // ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
+            // ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            // ->where('cm_sales_contract_id',$id)
+            // ->whereNotNull('m.po_no')
+            // ->groupBy('m.po_no')
+            // ->get();
+
             $sales_order = DB::table('cm_sales_contract_order AS co')
             ->select([
                 "co.*",
                 "m.po_no as order_code",
                 "m.mr_order_entry_order_id as order_id",
-                DB::raw("SUM(m.po_qty) as order_qty"),
-                DB::raw("(SUM(m.po_qty) * co.contract_fob) as contract_value"),
+                "m.po_qty",
                 "m.po_ex_fty as order_delivery_date",
                 "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
             ])
@@ -1035,11 +1054,25 @@ class SalesContractController extends Controller
             ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
             ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
             ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->orderBy('order_delivery_date', 'ASC')
             ->where('cm_sales_contract_id',$id)
             ->whereNotNull('m.po_no')
-            ->groupBy('m.po_no')
             ->get();
+
+            $order_delivery_date = collect($sales_order)->pluck('order_delivery_date')->values();
+            $latest_date_of_shipment =date('m-d-Y',strTotime($order_delivery_date->first())) ;
+            $expiry_date_of_shipment = date('m-d-Y',strTotime($order_delivery_date->last())) ;
+
+            $sales_order =collect($sales_order)->groupBy('order_code', true)
+            ->map(function($q){
+                $p = (object)[];
+                $p = $q->first();
+                $p->order_qty = $q->sum('po_qty');
+                $p->contract_value = $p->order_qty * $p->contract_fob;
+                return $p;
+            });
+            // dd($latest_date_of_shipment,$expiry_date_of_shipment,$sales_order);
+
 
             $sales->total_qty = collect($sales_order)->sum('order_qty');
             $sales->total_value = collect($sales_order)->sum('contract_value');
@@ -1075,6 +1108,42 @@ class SalesContractController extends Controller
       
        
         }
+        elseif($sales->mr_buyer_b_id == 68)
+        {
+            $sales_order = DB::table('cm_sales_contract_order AS co')
+            ->select([
+                "co.*",
+                "m.order_code",
+                "m.order_id",
+                "m.order_qty",
+                "m.order_delivery_date",
+                "b.agent_fob",'s.stl_no','s.stl_description'
+            ])
+            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->where('cm_sales_contract_id',$id)
+            ->get();
+
+            
+            $order_ids = collect($sales_order)->pluck('mr_order_entry_order_id')->unique();
+            $fabric_info = DB::table('mr_order_bom_costing_booking as a')
+            ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
+            ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
+            ->whereIn('order_id',$order_ids)
+            ->where('mr_cat_item_id',23)
+            ->select('a.order_id','b.sup_name','c.art_name')
+            ->get()->keyBy('order_id');
+
+            $sales_order = collect($sales_order)->map(function($q) use($fabric_info){
+                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name;
+                $q->fab_art = $fabric_info[$q->mr_order_entry_order_id]->art_name;
+                return $q;
+            });
+            
+
+        }
         else{
             $sales_order = DB::table('cm_sales_contract_order AS co')
             ->select([
@@ -1095,12 +1164,15 @@ class SalesContractController extends Controller
   
         if($sales->mr_buyer_b_id == 47)
         {
-            $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date)) : '';
+            $sales->shipment_date = $latest_date_of_shipment;
+            $sales->last_order_delivery_date = $expiry_date_of_shipment;
+            
             
         }else{
             $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
+            $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
         }
-        $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
+        
         $sales->last_amend_no = collect($sales_order)->count() > 0 ? collect($amend)->last()->amend_no : '';
         $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
         $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];

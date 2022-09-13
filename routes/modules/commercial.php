@@ -80,10 +80,12 @@ Route::group(['prefix' => 'commercial'], function(){
 
 	});
 
-    Route::get('commercial/bank/payment_planning_old', 'Commercial\Bank\PaymentPlanningController@paymentPlanningView');
 	Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function(){
         Route::group(['prefix' => 'payment_planning', 'namespace' => 'PaymentPlanning'], function(){
 			Route::resource('/', 'PaymentPlanningController');
+			Route::delete('{id}', 'PaymentPlanningController@destroy');
+			Route::get('{id}/edit', 'PaymentPlanningController@edit');
+			Route::put('{id}', 'PaymentPlanningController@update');
 			Route::get('get_export_info/{unit_id}/{buyer_id}/{file_id}/{lc_open_bank_id}/{lc_bank_branch_id}', 'PaymentPlanningController@get_export_info');
 			Route::get('get_bank_wise_branch/{bank_id}', 'PaymentPlanningController@get_bank_wise_branch');
             Route::get('letter/{payment_master_id}', 'PaymentPlanningController@letter');

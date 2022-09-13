@@ -7,7 +7,7 @@ This is to inform you that yesterday order quantity change log report.
 @endcomponent
 
 @component('mail::table')
-| Order Code | Buyer | Before Qty | After Qty | Updated By  |
+| Order Code | Buyer | Before Qty | Updated Qty | Updated By  |
 | :---------  | :----------------  | :-------------  | :---------------- | :------------------------ |
 @foreach ($data as $d)
 | {{ $d->order_code }} | {{ $d->b_name }} | {{ $d->old_order_qty }} | {{ $d->chanage_order_qty }} | {{ $d->name }} |

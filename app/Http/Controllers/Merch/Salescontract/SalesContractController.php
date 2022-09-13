@@ -1071,6 +1071,42 @@ class SalesContractController extends Controller
             $sales->total_value = collect($sales_order)->sum('contract_value');
        
         }
+        elseif($sales->mr_buyer_b_id == 68)
+        {
+            $sales_order = DB::table('cm_sales_contract_order AS co')
+            ->select([
+                "co.*",
+                "m.order_code",
+                "m.order_id",
+                "m.order_qty",
+                "m.order_delivery_date",
+                "b.agent_fob",'s.stl_no','s.stl_description'
+            ])
+            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->where('cm_sales_contract_id',$id)
+            ->get();
+
+            
+            $order_ids = collect($sales_order)->pluck('mr_order_entry_order_id')->unique();
+            $fabric_info = DB::table('mr_order_bom_costing_booking as a')
+            ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
+            ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
+            ->whereIn('order_id',$order_ids)
+            ->where('mr_cat_item_id',23)
+            ->select('a.order_id','b.sup_name','c.art_name')
+            ->get()->keyBy('order_id');
+
+            $sales_order = collect($sales_order)->map(function($q) use($fabric_info){
+                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name;
+                $q->fab_art = $fabric_info[$q->mr_order_entry_order_id]->art_name;
+                return $q;
+            });
+            
+
+        }
         else{
             $sales_order = DB::table('cm_sales_contract_order AS co')
             ->select([

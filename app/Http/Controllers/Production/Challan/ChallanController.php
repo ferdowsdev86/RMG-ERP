@@ -383,7 +383,7 @@ class ChallanController extends Controller
 
             DB::commit();
             $data['type'] = 'success';
-            $data['message'] = 'Packing Qty Has Been Inserted Successfully';
+            $data['message'] = 'Challan Deleted Successfully';
             return $data;
         }catch(\Exception $e) {
             DB::rollback();

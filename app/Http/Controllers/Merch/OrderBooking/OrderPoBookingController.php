@@ -51,27 +51,6 @@ class OrderPoBookingController extends Controller
     public function getSupOrderList(Request $request)
     {
 
-        /*        $supplier_order_list = DB::select (DB::raw("select b.order_code,
-        c.item_name,
-        ms.sup_name,
-        a.precost_req_qty,
-        b.order_delivery_date,
-        a.order_id,
-        a.mr_supplier_sup_id,
-        b.unit_id
-        From mr_order_bom_costing_booking  a ,
-        mr_order_entry  b,
-        mr_supplier ms ,
-        mr_cat_item  c
-        where b.order_id = a.order_id
-        and c.id = a.mr_cat_item_id
-        and ms.sup_id=a.mr_supplier_sup_id
-        and a.mr_supplier_sup_id = ". $request->sup_id));
-
-        return ['result' => view('merch.order_booking.order_po_booking.ajax_get_supplier_order', compact('supplier_order_list'))->render()];*/
-
-        // dd($request->all());
-
         $team = [];
 
         $unitId = $request->unit_id;
@@ -80,68 +59,6 @@ class OrderPoBookingController extends Controller
         $team_id = $request->team_id;
         $supId = $request->sup_id;
         $exOrderList = $request->ex_order_list;
-
-        // $buyerOrderList = DB::table('mr_order_entry as a')->select([
-        //     'a.order_id',
-        //     'a.order_code',
-        //     'a.unit_id',
-        //     'b.mr_supplier_sup_id',
-        //     'a.mr_buyer_b_id',
-        //     'a.mr_style_stl_id',
-        //     'a.order_qty',
-        //     'a.order_delivery_date',
-        //     'a.order_status',
-        //     'b.mr_style_stl_id',
-        //     'b.mr_material_category_mcat_id',
-        //     'b.id as cos_book_id',
-        //     'b.mr_cat_item_id',
-        //     'b.clr_id',
-        //     'b.delivery_date',
-        //     'b.po_no',
-        //     'u.hr_unit_name',
-        //     'bu.b_name',
-        //     'su.sup_name',
-        //     'it.item_name',
-        // ])
-        //     ->when($unitId, function ($query, $unitId) {
-        //         return $query->where('a.unit_id', $unitId);
-        //     })
-        //     ->when($buyerId, function ($query, $buyerId) {
-        //         return $query->where('a.mr_buyer_b_id', $buyerId);
-        //     })
-        //     ->when($orderId, function ($query, $orderId) {
-        //         return $query->where('a.order_id', $orderId);
-        //     })
-        //     ->whereNotIn('a.order_status', ['Completed', 'Inactive'])
-        //     ->join('mr_order_bom_costing_booking as b', function ($join) use ($supId) {
-        //         $join->on('a.order_id', '=', 'b.order_id');
-        //         if ($supId != null) {
-        //             $join->where('b.mr_supplier_sup_id', '=', $supId);
-        //         }
-        //     })
-        //     ->leftJoin('mr_cat_item as it', 'it.id', 'b.mr_cat_item_id')
-        //     ->leftJoin('mr_supplier as su', 'su.sup_id', 'b.mr_supplier_sup_id')
-        //     ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'a.unit_id')
-        //     ->leftJoin('mr_buyer as bu', 'bu.b_id', 'a.mr_buyer_b_id')
-        //     ->when(!empty($team), function ($query, $orderId) {
-        //         return $query->whereIn('a.order_id', $orderId);
-        //     })
-        //     ->groupBy('a.order_id')
-        //     ->orderBy('a.order_delivery_date', 'ASC')
-        //     ->get();
-
-        /*select  a.order_code,c.sup_name ,d.item_name,a.order_delivery_date, b.garments_qty as req_qty
-        from mr_order_entry a,
-        mr_order_bom_costing_booking b,
-        mr_supplier c,
-        mr_cat_item d
-        where a.order_id =b.order_id
-        and b.mr_supplier_sup_id =c.sup_id
-        and b.mr_cat_item_id=d.id
-        order by  a.order_code*/
-
-        // dd($unitId,$buyerId,$supId) ;
-        // return $buyerId;
 
         $bookrequired = DB::table('mr_order_entry as a')
             ->select('a.unit_id',
@@ -172,8 +89,6 @@ class OrderPoBookingController extends Controller
             ->when($unitId != null, function ($x) use ($unitId) {
                 return $x->where('a.unit_id', $unitId);
             })
-        // ->where('a.mr_buyer_b_id',$buyerId)
-        // ->where('b.mr_supplier_sup_id',$supId)
             ->when($buyerId != null, function ($y) use ($buyerId) {
                 return $y->where('a.mr_buyer_b_id', $buyerId);
             })
@@ -186,7 +101,6 @@ class OrderPoBookingController extends Controller
             ->where([['b.garments_qty', '>', 0], ['a.costing_status', 1]])
             ->get();
 
-        // dd($bookrequired);
 
         $booked = DB::table('mr_booking as a')
             ->select('b.unit_id', 'b.mr_buyer_b_id', 'a.mr_supplier_sup_id', 'a.order_id', 'a.mr_order_bom_costing_booking_id',
@@ -220,39 +134,9 @@ class OrderPoBookingController extends Controller
             }
         }
 
-        // dd($bookrequired);
-
-        // $orderListData = DB::table('mr_order_entry')->select([
-        //     'order_id',
-        //     'order_code',
-        // ])
-        //     ->when($unitId, function ($query, $unitId) {
-        //         return $query->where('unit_id', $unitId);
-        //     })
-        //     ->when($buyerId, function ($query, $buyerId) {
-        //         return $query->where('mr_buyer_b_id', $buyerId);
-        //     })
-        //     ->pluck('order_code', 'order_id')
-        //     ->toArray();
-        // $orderList = '<option value="">Select Order</option>';
-
-        // foreach ($orderListData as $oId => $oOrder) {
-        //     $orderList .= '<option value="' . $oId . '">';
-        //     $orderList .= $oOrder;
-        //     $orderList .= '</option>';
-        // }
-
-        // dd($buyerOrderList);
-
-        // return response()->json($bookrequired);
 
         return view('merch.order_booking.order_po_booking.required_booking',
             compact('bookrequired', 'orderId'))->render();
-
-        // return ['orderList' => $orderList, 'result' => view("merch.order_booking.order_po_booking.requrdbooking", compact('buyerOrderList','exOrderList','supId','orderId','bookrequired'))->render()];
-
-        // return ['orderList' => $orderList, 'result' => view("merch.order_booking.order_po_booking.ajax_get_supplier_order", compact('buyerOrderList','exOrderList','supId','orderId'))->render()];
-
     }
 
     private function getPoOrderItemData($unitId,$mr_order_bom_costing_booking_ids,$buyerId,$supId)
@@ -1948,38 +1832,6 @@ class OrderPoBookingController extends Controller
         }
     }
 
-    public function bookingReportCopy($booking_id)
-    {
-        $data = $this->bookingReportData($booking_id);
-        
-        $booking = DB::table('mr_booking')
-            ->where('mr_booking_id', $booking_id)
-            ->first();
-        $getDetails = DB::table('mr_booking_details')
-            ->where('booking_id', $booking->id)
-            ->get();
-        $getTex = DB::table('mr_tex_count')
-            ->get()
-            ->keyBy('id');
-        $color = material_color_by_id();
-        $size = size_by_id();
-        $bookingDetails = $data['bookingDetails'];
-        $styleWash = $data['styleWash'];
-        $bookingTerms = $data['bookingTerms'];
-
-        $userName = $data['userName'];
-        $amountInWords = $data['amountInWords'];
-        $totalBooking = $data['totalBooking'];
-        $totalPrice = $data['totalPrice'];
-        $currency = $data['currency'];
-        $cuSymbol = $data['cuSymbol'];
-        $uniqueBooking = $data['uniqueBooking'];
-        $orderQty = $data['orderQty'];
-        // dd($bookingDetails);
-        return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingDetails', 'styleWash', 'bookingTerms', 'userName', 'amountInWords', 'totalBooking', 'totalPrice', 'currency', 'cuSymbol', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex'));
-    }
-
-
     public function poBookingEdit($booking_id)
     {
         // dd($booking_id);
@@ -2159,7 +2011,33 @@ class OrderPoBookingController extends Controller
             $item_name = $items->first();
         }
         $booking_items_id = $items->keys();
-        // dd($booking_items_id,$booking_order_id);
+
+        $order_codes = collect($bookingDetails)->pluck('order_code','order_id')->unique();
+        if(sizeof($order_codes)>1){
+            $order_ref_no = implode(', ', $order_codes->all());
+        }else{
+            $order_ref_no = $order_codes->first();
+        }
+        $order_ids = $order_codes->keys();
+
+        $po_info = DB::table('mr_purchase_order')
+        ->whereIn('mr_order_entry_order_id',$order_ids)
+        ->select('po_no')->get()->unique();
+
+        if(!empty($po_info->isNotEmpty())){
+
+            if(sizeof($po_info)>1){
+                $po_no = implode(', ', $po_info->all()->po_no);
+            }else{
+                $po_no = $po_info->first()->po_no;
+            }
+
+        }else{
+            $po_no = '';
+        }
+        
+        
+        // dd($order_ref_no,$order_ids,$po_no);
 
         
         if($reportType == 'Fabric'){
@@ -2267,7 +2145,7 @@ class OrderPoBookingController extends Controller
         
         switch ($reportType) {
             case 'Fabric':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date'))->render();
+                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('order_ref_no','po_no','garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date','buyer_id'))->render();
                 $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
                 break;
             case 'Zipper':
@@ -2290,151 +2168,6 @@ class OrderPoBookingController extends Controller
         return view("merch.order_booking.order_po_booking.order_po_booking_report", compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName'));
     }
 
-    public function bookingPdfExcelReport($booking_id,$type)
-    {  
-        $data = $this->bookingReportData($booking_id);
-        
-        $booking_info = $data['booking_info'];          
-        // $booking_items_id = $booking_info->mr_cat_item_id;     
-        $booking_order_id = $booking_info->order_id;     
-        $bookingMaster = $data['bookingMaster'];
-        $bookingDetails = $data['bookingDetails'];
-        $buyer_id = $bookingMaster[0]->mr_buyer_b_id;
-        $booking_category = $data['booking_category'];
-        $reportType = $data['reportType'];
-        // dd($booking_item_id,$bookingDetails);
-        $mr_booking_ids = collect($bookingDetails)->pluck('id')->unique();
-        $items = collect($bookingDetails)->pluck('item_name','mr_cat_item_id')->unique();
-        if(sizeof($items)>1){
-            $item_name = implode(', ', $items->all());
-        }else{
-            $item_name = $items->first();
-        }
-        $booking_items_id = $items->keys();
-        // dd($booking_items_id,$booking_order_id);
-
-        
-        if($reportType == 'Fabric'){
-            if ($booking_category == 'Assort') {
-                $booking_data = DB::table('mr_booking')
-                ->where('order_id',$booking_order_id)
-                ->whereIn('mr_cat_item_id',$booking_items_id)
-                ->select('mr_booking_id')
-                ->get()->pluck('mr_booking_id');
-
-                $booking_master_data = DB::table('mr_booking_masters')
-                ->whereIn('mr_booking_id',$booking_data)
-                ->where('category','Greige')
-                ->select('created_at')
-                ->orderby('id','Desc')
-                ->first();
-                
-                if($booking_master_data != null){
-                    $greige_date = date('d-M-y',strtotime($booking_master_data->created_at));
-                }else{
-                    $greige_date = '';
-                }
-                
-            }else{
-                $greige_date = date('d-M-y',strtotime($bookingMaster[0]->created_at));
-            } 
-        }
-
-        
-        // dd($booking_ref);
-        if($reportType == 'Thread'){
-            $query = DB::table('mr_booking_details as mbd')
-            ->where('booking_id', $booking_info->id)
-            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id');
-            if ($booking_category == 'Assort') {
-                $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
-                ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
-            }
-            $query = $query->get();
-            $getDetails = $query->groupBy('crl_id')->map(function($q,$key){
-                $colorGroup = new stdClass;
-                $colorGroup->colors = collect($q)->groupBy('shade_id')->map(function ($i) {
-                    $shadeGroup = new stdClass;
-                    $shadeGroup->shades = collect($i);
-                    $shadeGroup->shadeRowSpan = collect($i)->count();
-                    return $shadeGroup;
-                })->values()->all();
-                $colorGroup->colorRowSpan = collect($q)->count();
-                return $colorGroup;
-            })->values();
-
-            // dd($getDetails);
-        }else if($reportType == 'Others'){
-            $getDetails = $bookingDetails;
-            // dd($getDetails);
-           
-        }else{
-            $query = DB::table('mr_booking_details as mbd')
-            ->where('booking_id', $booking_info->id)
-            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id','mbd.teeth_color','mbd.puller_color');
-            if ($booking_category == 'Assort') {
-                $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
-                ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
-            }
-            $getDetails = $query->get();
-            // dd($getDetails);
-            $getDetails = collect( $getDetails)->chunk(10);
-
-        }
-        
-      
-        $getTex = thread_tex_by_id();
-        $getShade =thread_shade_by_id();
-        $color = material_color_by_id();
-        $size = size_by_id();
-        $brandList = brand_by_id();
-        $getSeason = season_by_id();
-        $tape_color = tape_color_by_id();
-        $article = article_by_id();
-        
-        $styleWash = $data['styleWash'];
-        $bookingTerms = $data['bookingTerms'];
-        $userName = $data['userName'];
-        // $totalBooking = $data['totalBooking'];
-        // $totalPrice = $data['totalPrice'];                
-        $uniqueBooking = $data['uniqueBooking'];
-        $orderQty = $data['orderQty'];
-       
-        switch ($reportType) {
-            case 'Fabric':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','greige_date'))->render();
-                // $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
-                break;
-            case 'Zipper':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
-                // $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
-                break;
-            case 'Thread':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
-                // $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id'))->render();
-                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
-                break;
-            default:
-                 //Others 
-                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
-                //  $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id'))->render();  
-                 $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article'))->render();  
-        }
-        if ($type == 'pdf') {
-            $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName'));
-            return $pdf->download('order-po-booking-'.$booking_id.'.pdf');
-        }
-
-        if ($type == 'excel') {
-            $filename = 'order-po-booking-Report.xlsx';
-            return Excel::download(new OrderPOBookingReportExcel($data), $filename);
-        }
-      
-   
-      
-    }
 
     protected function bookingReportData($booking_id)
     {
@@ -2640,162 +2373,151 @@ class OrderPoBookingController extends Controller
 
     }
 
-    protected function bookingReportDataCopy($booking_id)
-    {
-        $data = [];
-        $bookingDetails = DB::table('mr_booking as a')
-            ->select([
-                'a.mr_booking_id',
-                'a.created_by',
-                'a.booking_qty',
-                'a.booking_unit_price',
-                'a.currency',
-                'a.size',
-                'a.booking_value',
-                'a.delivery_date',
-                'a.qty as mr_booking_garment_qty',
-                'k.hr_unit_name',
-                'k.hr_unit_address',
-                'k.hr_unit_telephone',
-                'k.hr_unit_logo',
-                'c.stl_no',
-                'c.stl_id',
-                'd.sup_id',
-                'd.sup_name',
-                'mscpi.scp_details',
-                'f.b_name',
-                'b.order_code',
-                'g.item_name',
-                'c.stl_description',
-                'i.construction',
-                'j.clr_name',
-                'h.bom_term',
-                'h.bom_term',
-                'h.uom',
-                'b.order_qty',
-                'h.tex_count',
 
-            ])
-            ->leftJoin('mr_order_entry as b', 'a.order_id', 'b.order_id')
-            ->leftJoin('mr_style as c', 'b.mr_style_stl_id', 'c.stl_id')
-            ->leftJoin('mr_supplier as d', 'a.mr_supplier_sup_id', 'd.sup_id')
-            ->leftJoin('mr_sup_contact_person_info as mscpi', 'd.sup_id', 'mscpi.sup_id')
-            ->leftJoin('mr_buyer as f', 'b.mr_buyer_b_id', 'f.b_id')
-            ->leftJoin('mr_cat_item as g', 'a.mr_cat_item_id', 'g.id')
-            ->leftJoin('mr_order_bom_costing_booking as h', 'a.mr_order_bom_costing_booking_id', 'h.id')
-            ->leftJoin('mr_article as i', 'h.mr_article_id', 'i.id')
-            ->leftJoin('mr_material_color as j', 'a.mr_material_color_id', 'j.clr_id')
-            ->leftJoin('hr_unit as k', 'b.unit_id', 'k.hr_unit_id')
+    public function bookingPdfExcelReport($booking_id,$type)
+    {  
+        $data = $this->bookingReportData($booking_id);
+        
+        $booking_info = $data['booking_info'];          
+        // $booking_items_id = $booking_info->mr_cat_item_id;     
+        $booking_order_id = $booking_info->order_id;     
+        $bookingMaster = $data['bookingMaster'];
+        $bookingDetails = $data['bookingDetails'];
+        $buyer_id = $bookingMaster[0]->mr_buyer_b_id;
+        $booking_category = $data['booking_category'];
+        $reportType = $data['reportType'];
+        // dd($booking_item_id,$bookingDetails);
+        $mr_booking_ids = collect($bookingDetails)->pluck('id')->unique();
+        $items = collect($bookingDetails)->pluck('item_name','mr_cat_item_id')->unique();
+        if(sizeof($items)>1){
+            $item_name = implode(', ', $items->all());
+        }else{
+            $item_name = $items->first();
+        }
+        $booking_items_id = $items->keys();
+        // dd($booking_items_id,$booking_order_id);
 
-            ->where('a.mr_booking_id', $booking_id)
+        
+        if($reportType == 'Fabric'){
+            if ($booking_category == 'Assort') {
+                $booking_data = DB::table('mr_booking')
+                ->where('order_id',$booking_order_id)
+                ->whereIn('mr_cat_item_id',$booking_items_id)
+                ->select('mr_booking_id')
+                ->get()->pluck('mr_booking_id');
 
-            ->get();
-        // dd($bookingDetails);
-        $styleId = $bookingDetails[0]->stl_id;
-
-        $styleWash = DB::table('mr_stl_wash_type as a')
-            ->select([
-                'b.wash_name',
-            ])
-            ->leftJoin('mr_wash_type as b', 'b.id', 'a.mr_wash_type_id')
-            ->where('a.mr_style_stl_id', $styleId)
-            ->get()->pluck('wash_name')->toArray();
-        $styleWash = implode(',', $styleWash);
-
-        $supplier_id = $bookingDetails[0]->sup_id;
-        // $bookingTerms = DB::table('mr_booking_terms')
-        //     ->select([
-        //         'term_title',
-        //         'term_details',
-        //         'status',
-        //     ])
-        //     ->where('supplier_id', $supplier_id)
-        //     ->get();
-        $delivery_date = $bookingDetails[0]->delivery_date ?? '';
-        $supplier_data = Supplier::findOrFail($supplier_id);
-        $supplier_bank = DB::table('supplier_bank_accounts as sb')
-        ->select('sb.*','b.bank_name','br.branch_name','br.address','br.swift_code')
-        ->join('bank as b','sb.bank_id','=','b.id')
-        ->join('bank_branch as br','sb.bank_branch_id','=','br.id')
-        ->where('sb.mr_supplier_id',$supplier_id)
-        ->first();
-
-        $bank_name = $bank_address = $bank_branch = $swift_code = '';
-        $bank_name = $supplier_bank ? $supplier_bank->bank_name : '';
-        $bank_address = $supplier_bank ? $supplier_bank->address : '';
-        $bank_branch = $supplier_bank ? $supplier_bank->branch_name : '';
-        $swift_code = $supplier_bank ? $supplier_bank->swift_code : '';
-        $replace_key_value = [$delivery_date,$bank_name,$bank_address,$bank_branch,$swift_code];
-
-        $bookingTerms = $supplier_data ? ($supplier_data->terms_conditions ? str_replace($this->replace_key,$replace_key_value,$supplier_data->terms_conditions) : '') : '';
-
-
-
-        $findUser = DB::table('users as a')
-            ->select([
-                'a.name',
-            ])
-            ->where('a.id', $bookingDetails[0]->created_by)
-            ->get();
-        $userName = $findUser[0]->name;
-
-        $totalBooking = 0;
-        $totalPrice = 0;
-
-        foreach ($bookingDetails as $booking) {
-
-            $totalBooking += $booking->booking_qty;
-            $totalPrice += $booking->booking_value;
+                $booking_master_data = DB::table('mr_booking_masters')
+                ->whereIn('mr_booking_id',$booking_data)
+                ->where('category','Greige')
+                ->select('created_at')
+                ->orderby('id','Desc')
+                ->first();
+                
+                if($booking_master_data != null){
+                    $greige_date = date('d-M-y',strtotime($booking_master_data->created_at));
+                }else{
+                    $greige_date = '';
+                }
+                
+            }else{
+                $greige_date = date('d-M-y',strtotime($bookingMaster[0]->created_at));
+            } 
         }
 
-        $currency = $bookingDetails[0]->currency;
+        
+        // dd($booking_ref);
+        if($reportType == 'Thread'){
+            $query = DB::table('mr_booking_details as mbd')
+            ->where('booking_id', $booking_info->id)
+            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id');
+            if ($booking_category == 'Assort') {
+                $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
+                ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
+            }
+            $query = $query->get();
+            $getDetails = $query->groupBy('crl_id')->map(function($q,$key){
+                $colorGroup = new stdClass;
+                $colorGroup->colors = collect($q)->groupBy('shade_id')->map(function ($i) {
+                    $shadeGroup = new stdClass;
+                    $shadeGroup->shades = collect($i);
+                    $shadeGroup->shadeRowSpan = collect($i)->count();
+                    return $shadeGroup;
+                })->values()->all();
+                $colorGroup->colorRowSpan = collect($q)->count();
+                return $colorGroup;
+            })->values();
 
-        switch ($currency) {
-            case "USD":
-                $currency_1 = ' dollar';
-                $cuSymbol = '$';
-                break;
-            case "GBP":
-                $currency_1 = ' pound';
-                $cuSymbol = '£';
-                       break;
-            case "EUR":
-                $currency_1 = ' euro';
-                $cuSymbol = '€';
-                break;
-            case "TK":
-                $currency_1 = ' taka';
-                $cuSymbol = '৳';
-                break;
+            // dd($getDetails);
+        }else if($reportType == 'Others'){
+            $getDetails = $bookingDetails;
+            // dd($getDetails);
+           
+        }else{
+            $query = DB::table('mr_booking_details as mbd')
+            ->where('booking_id', $booking_info->id)
+            ->select('mbd.crl_id','mbd.tape_id','mbd.size_id','mbd.size_length','mbd.shade_id','mbd.tex_id','mbd.qty','mbd.garment_qty','mbd.unit_consumption','mbd.price','mbd.description','mbd.brand','mbd.po_id','mbd.teeth_color','mbd.puller_color');
+            if ($booking_category == 'Assort') {
+                $query->leftJoin('mr_purchase_order as mpo', 'mbd.po_id', '=','mpo.po_id')
+                ->addSelect('mpo.remarks as pc_nine','mpo.clr_id as pcnine_color_id','mpo.po_qty as po_garment_qty');
+            }
+            $getDetails = $query->get();
+            // dd($getDetails);
+            $getDetails = collect( $getDetails)->chunk(10);
+
         }
-        $words = convert_number_to_words(round($totalPrice, 2), $currency);
-        if (strpos($words, ' and ')) {
-            $words = explode(" and", $words);
-            $amountInWords = $words[0] . ' ' . $currency_1 . ' and ' . $words[1];
-
-        } else {
-            $amountInWords = $words . ' ' . $currency_1;
+        
+      
+        $getTex = thread_tex_by_id();
+        $getShade =thread_shade_by_id();
+        $color = material_color_by_id();
+        $size = size_by_id();
+        $brandList = brand_by_id();
+        $getSeason = season_by_id();
+        $tape_color = tape_color_by_id();
+        $article = article_by_id();
+        
+        $styleWash = $data['styleWash'];
+        $bookingTerms = $data['bookingTerms'];
+        $userName = $data['userName'];
+        // $totalBooking = $data['totalBooking'];
+        // $totalPrice = $data['totalPrice'];                
+        $uniqueBooking = $data['uniqueBooking'];
+        $orderQty = $data['orderQty'];
+       
+        switch ($reportType) {
+            case 'Fabric':
+                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name','greige_date'))->render();
+                // $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
+                break;
+            case 'Zipper':
+                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
+                // $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_zipper_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'tape_color','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
+                break;
+            case 'Thread':
+                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
+                // $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id'))->render();
+                $reportDetails = view('merch.order_booking.order_po_booking.get_thread_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','getShade','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
+                break;
+            default:
+                 //Others 
+                 $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_other_booking_master_information", compact('bookingMaster','booking_category','styleWash','userName','item_name'))->render();
+                //  $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails','totalBooking', 'totalPrice', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id'))->render();  
+                 $reportDetails = view('merch.order_booking.order_po_booking.get_others_report', compact('bookingDetails', 'uniqueBooking', 'orderQty', 'getDetails', 'color', 'size', 'getTex','booking_category','brandList','getSeason','color','buyer_id','article'))->render();  
+        }
+        if ($type == 'pdf') {
+            $pdf = PDF::loadView('merch.order_booking.order_po_booking.order_po_booking_report_pdf', compact('bookingMaster','bookingMasterInformation','reportDetails','bookingTerms','styleWash', 'userName'));
+            return $pdf->download('order-po-booking-'.$booking_id.'.pdf');
         }
 
-        $amountInWords = ucfirst($amountInWords);
-        $uniqueBooking = array_unique(collect($bookingDetails)->sortBy('order_code')->pluck('order_code')->toArray());
-        $orderQty = collect($bookingDetails)->sortBy('order_code')->pluck('order_qty')->toArray();
-
-        $data['bookingDetails'] = $bookingDetails;
-        $data['styleWash'] = $styleWash;
-        $data['bookingTerms'] = $bookingTerms;
-
-        $data['userName'] = $userName;
-        $data['amountInWords'] = $amountInWords;
-        $data['totalBooking'] = $totalBooking;
-        $data['totalPrice'] = $totalPrice;
-        $data['currency'] = $currency;
-        $data['cuSymbol'] = $cuSymbol;
-        $data['uniqueBooking'] = $uniqueBooking;
-        $data['orderQty'] = $orderQty;
-
-        return $data;
-
+        if ($type == 'excel') {
+            $filename = 'order-po-booking-Report.xlsx';
+            return Excel::download(new OrderPOBookingReportExcel($data), $filename);
+        }
+      
+   
+      
     }
 
 }

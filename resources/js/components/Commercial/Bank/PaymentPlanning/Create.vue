@@ -17,7 +17,7 @@
                         data-dismiss="modal"
                         data-placement="top"
                         title=""
-                        data-original-title="Challan List"
+                        data-original-title="Payment Planning"
                     >
                         <i class="las la-chevron-right"></i>
                     </a>
@@ -25,7 +25,7 @@
                         class="modal-title right-modal-title text-center capitalize"
                         id="modal-title-right"
                     >
-                        Payment Planning
+                        Create
                     </h5>
                     <button
                         type="button"
@@ -355,7 +355,7 @@
                             </div>
                             <div class="col-3">
                                 <div
-                                    class="form-group has-required has-float-label"
+                                    class="form-group  has-float-label"
                                 >
                                     <input
                                         type="number"
@@ -406,7 +406,7 @@
                             </div>
                             <div class="col-3">
                                 <div
-                                    class="form-group has-required has-float-label"
+                                    class="form-group  has-float-label"
                                 >
                                     <input
                                         type="number"
@@ -421,7 +421,7 @@
                                     >
                                 </div>
                                 <div
-                                    class="form-group has-required has-float-label"
+                                    class="form-group  has-float-label"
                                 >
                                     <input
                                         type="number"
@@ -436,7 +436,7 @@
                             </div>
                             <div class="col-3">
                                 <div
-                                    class="form-group has-required has-float-label"
+                                    class="form-group  has-float-label"
                                 >
                                     <input
                                         type="number"
@@ -575,7 +575,7 @@ export default {
                     val.check = true;
                     totalValue += val.value ? parseFloat(val.value) : 0;
                 });
-                this.inputField.total_export_value = totalValue;
+                this.inputField.total_export_value = totalValue.toFixed(2);
             } else {
                 this.inputField.export_bills.forEach((val) => {
                     val.check = false;
@@ -590,7 +590,7 @@ export default {
                     totalValue += val.value ? parseFloat(val.value) : 0;
                 }
             });
-            this.inputField.total_export_value = totalValue;
+            this.inputField.total_export_value = totalValue.toFixed(2);
         },
         store() {
             if (this.inputField.unit_id == null) {

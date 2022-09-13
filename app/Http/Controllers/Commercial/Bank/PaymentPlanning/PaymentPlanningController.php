@@ -64,8 +64,10 @@ class PaymentPlanningController extends Controller
     {
         DB::beginTransaction();
         try {
-
+            $year = date("Y");
+            $payment_code = Bank::where('id', $request->lc_open_bank_id)->first()->short_code . substr($year, -2) . date("md") . str_pad(rand(0, pow(10, 3) - 1), 3, '0', STR_PAD_LEFT);
             $cm_export_payment_planning_master_id = DB::table('mbmcomm.cm_export_payment_planning_master')->insertGetId([
+                'payment_code' => $payment_code,
                 'unit_id' => $request->unit_id,
                 'buyer_id' => $request->buyer_id,
                 'file_id' => $request->file_id,

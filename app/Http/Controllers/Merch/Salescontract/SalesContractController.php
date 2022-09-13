@@ -1100,12 +1100,8 @@ class SalesContractController extends Controller
             ->whereNotNull('m.po_no')
             ->groupBy('m.po_no')
             ->get();
-
-         
             $sales->total_qty = collect($sales_order)->sum('order_qty');
             $sales->total_value = collect($sales_order)->sum('contract_value');
-
-      
        
         }
         elseif($sales->mr_buyer_b_id == 68)
@@ -1183,7 +1179,8 @@ class SalesContractController extends Controller
         $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
       
        
-
+       
+       
       if($sales->mr_buyer->b_id==47){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-hm', compact('sales','sales_order'));
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
@@ -1194,6 +1191,10 @@ class SalesContractController extends Controller
       }
       elseif($sales->mr_buyer->b_id==49){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-gstar', compact('sales','sales_order'));
+        return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
+      }
+      elseif($sales->mr_buyer->b_id==44){
+        $pdf = PDF::loadView('merch.salescontract.report-pdf-jcp', compact('sales','sales_order'));
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
       }
       else{

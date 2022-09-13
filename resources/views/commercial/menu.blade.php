@@ -399,7 +399,7 @@ $segment5 = request()->segment(5);
                             </a>
                         </li>
                     @endif
-                    <li>
+                    {{-- <li>
                         <ul>
                             <li>
                                 <a href="#paymentPlanning" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -413,7 +413,7 @@ $segment5 = request()->segment(5);
                                 </ul>
                             </li>
                         </ul>
-                    </li>
+                    </li> --}}
                 </ul>
             </li>
             {{-- <li class="menu-level @if ($segment2 == 'report') active @endif">

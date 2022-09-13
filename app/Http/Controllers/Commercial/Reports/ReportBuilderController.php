@@ -28,7 +28,7 @@ class ReportBuilderController extends Controller
         $data['export_files'] = DB::connection('oracle')->table("EXPORT")->select('fno')->distinct('fno')->get();
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
-
+        dd($data);
         return view('commercial.reports.index', compact('data'));
     }
 

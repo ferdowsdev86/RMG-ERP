@@ -30,7 +30,7 @@
                         </div>
                         <div class='col-sm-2 pr-0'>
                             <div class="form-group has-float-label has-required mb-0">
-                                <v-select v-model="fields.supplier_id" :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" @input="changeSupplier()">
+                                <v-select v-model="fields.supplier_id" multiple :options="attributes.supplier" label="sup_name" :reduce="sup_name=>sup_name.sup_id" placeholder="Choose Supplier..." id="supplier" @input="changeSupplier()">
                                     <template slot="option.sup_id" slot-scope="option">
                                       <div style="display: flex; align-items: baseline">
                                         <p>{{ option.sup_name }}</p>
@@ -960,7 +960,7 @@
 
             changeSupplier(){
                 let supItem = this.attributes.supplier_items[this.fields.supplier_id];
-                this.fields.booking_supplier_id = this.fields.supplier_id;
+                this.fields.booking_supplier_id = this.fields.supplier_id[0];
                 if(supItem !== undefined && supItem.includes('1')){
                     this.bookingCatFlag = true;
                 }else{

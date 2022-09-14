@@ -81,7 +81,7 @@ class BankAdviceController extends Controller
                                     'bank_id' => $value['bank_id'],
                                     'invoice_id' => $value['invoice_id'],
                                     'invoice_type' => $value['invoice_type'],
-                                    'particular' => "RIM-".$request->bill_no." INV# ".$value['invoice_no'],
+                                    'particular' => $value['file_no']." RIM-".$request->bill_no." INV# ".$value['invoice_no'],
                                     'transaction_date' => $value['rdt'],
                                     'amount' => $value['rim_value'],
                                     'created_by' => auth()->user()->id,
@@ -95,7 +95,7 @@ class BankAdviceController extends Controller
                                     'bank_id' => $value['bank_id'],
                                     'invoice_id' => $value['invoice_id'],
                                     'invoice_type' => $value['invoice_type'],
-                                    'particular' => "FC-".$request->bill_no." (".$request->fc_percentage." %) INV# ".$value['invoice_no'],
+                                    'particular' => $value['file_no']." FC-".$request->bill_no." (".$request->fc_percentage." %) INV# ".$value['invoice_no'],
                                     'transaction_date' => $value['rdt'],
                                     'amount' => -$value['fc_amount'],
                                     'created_by' => auth()->user()->id,
@@ -109,7 +109,7 @@ class BankAdviceController extends Controller
                                     'bank_id' => $value['bank_id'],
                                     'invoice_id' => $value['invoice_id'],
                                     'invoice_type' => $value['invoice_type'],
-                                    'particular' => "CD-".$request->bill_no." (".$request->cd_percentage." %) INV# ".$value['invoice_no'],
+                                    'particular' => $value['file_no']." CD-".$request->bill_no." (".$request->cd_percentage." %) INV# ".$value['invoice_no'],
                                     'transaction_date' => $value['rdt'],
                                     'amount' => -$value['cd_amount'],
                                     'created_by' => auth()->user()->id,
@@ -258,6 +258,7 @@ class BankAdviceController extends Controller
                             if($value['rim_value'] > 0)
                             {
                                 $dad_rm_data->update([
+                                    'particular' => $value['file_no']." RIM-".$request->bill_no." INV# ".$value['invoice_no'],
                                     'transaction_date' => $value['rdt'],
                                     'amount' => $value['rim_value'],
                                     'updated_by' => auth()->user()->id,
@@ -274,7 +275,7 @@ class BankAdviceController extends Controller
                                     'bank_id' => $value['bank_id'],
                                     'invoice_id' => $value['invoice_id'],
                                     'invoice_type' => $value['invoice_type'],
-                                    'particular' => "RIM-".$request->bill_no." INV# ".$value['invoice_no'],
+                                    'particular' => $value['file_no']." RIM-".$request->bill_no." INV# ".$value['invoice_no'],
                                     'transaction_date' => $value['rdt'],
                                     'amount' => $value['rim_value'],
                                     'created_by' => auth()->user()->id,
@@ -290,6 +291,7 @@ class BankAdviceController extends Controller
                             if($value['fc_amount'] > 0)
                             {
                                 $dad_fc_data->update([
+                                    'particular' => $value['file_no']." FC-".$request->bill_no." (".$request->fc_percentage." %) INV# ".$value['invoice_no'],
                                     'transaction_date' => $value['rdt'],
                                     'amount' => -$value['fc_amount'],
                                     'updated_by' => auth()->user()->id,
@@ -306,7 +308,7 @@ class BankAdviceController extends Controller
                                     'bank_id' => $value['bank_id'],
                                     'invoice_id' => $value['invoice_id'],
                                     'invoice_type' => $value['invoice_type'],
-                                    'particular' => "FC-".$request->bill_no." (".$request->fc_percentage." %) INV# ".$value['invoice_no'],
+                                    'particular' => $value['file_no']." FC-".$request->bill_no." (".$request->fc_percentage." %) INV# ".$value['invoice_no'],
                                     'transaction_date' => $value['rdt'],
                                     'amount' => -$value['fc_amount'],
                                     'created_by' => auth()->user()->id,
@@ -322,6 +324,7 @@ class BankAdviceController extends Controller
                             if($value['cd_amount'] > 0)
                             {
                                 $dad_cd_data->update([
+                                    'particular' => $value['file_no']." CD-".$request->bill_no." (".$request->cd_percentage." %) INV# ".$value['invoice_no'],
                                     'transaction_date' => $value['rdt'],
                                     'amount' => -$value['cd_amount'],
                                     'updated_by' => auth()->user()->id,
@@ -338,7 +341,7 @@ class BankAdviceController extends Controller
                                     'bank_id' => $value['bank_id'],
                                     'invoice_id' => $value['invoice_id'],
                                     'invoice_type' => $value['invoice_type'],
-                                    'particular' => "CD-".$request->bill_no." (".$request->cd_percentage." %) INV# ".$value['invoice_no'],
+                                    'particular' => $value['file_no']." CD-".$request->bill_no." (".$request->cd_percentage." %) INV# ".$value['invoice_no'],
                                     'transaction_date' => $value['rdt'],
                                     'amount' => -$value['cd_amount'],
                                     'created_by' => auth()->user()->id,

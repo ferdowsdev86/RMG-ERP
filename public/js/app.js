@@ -48215,6 +48215,26 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 var router = new vue_router__WEBPACK_IMPORTED_MODULE_0__["default"]({
@@ -48258,6 +48278,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         }
       },
       files: [],
+      suppliers: [],
       fields: {
         report_type: "import_bill_due_monitoring",
         file_no: [],
@@ -48381,6 +48402,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "Certificate Of Origin",
         value: "certificate_of_origin"
+      }, {
+        key: "DAD Transaction",
+        value: "dad_transaction"
       } // { key: "Fund Position Details", value: "fund_position_details" },
       ]
     };
@@ -48430,7 +48454,19 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     },
     filter: function filter() {
       var data = $.param(this.fields);
-      var flag = true; // if (this.fields.report_type === "export_bill_receive")
+      var flag = true;
+
+      if (this.fields.report_type === "dad_transaction") {
+        if (!this.fields.unit) {
+          flag = false;
+          $.notify('Unit Field Is Required!', 'error');
+        } else if (!this.fields.bank) {
+          flag = false;
+          $.notify('Bank Field Is Required!', 'error');
+        } else {
+          flag = true;
+        }
+      } // if (this.fields.report_type === "export_bill_receive")
       // {
       //   let fromDate = new Date(this.formatDate(this.fields.from_date));
       //   let toDate = new Date(this.formatDate(this.fields.to_date));
@@ -48444,6 +48480,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       //     flag = true;
       //   }
       // }
+
 
       if (flag) {
         this.reportShow = true;
@@ -48483,7 +48520,6 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         // this.yearSection          = true;
         // this.styles = styles;
         // this.orders = orders;
-        this.files = this.attributes.import_files;
         this.supplierSection = true;
         this.fields.columns = [{
           sl: 1,
@@ -48806,21 +48842,21 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           name: "remrks"
         }];
       } else if (this.fields.report_type === "import_bill_due_summary") {
-        this.files = this.attributes.import_files;
         this.columnSection = false;
         this.supplierSection = true;
       } else if (this.fields.report_type === "export_bill_receive_summary") {
         this.files = this.attributes.export_files;
         this.columnSection = false;
       } else if (this.fields.report_type === "bank_advise_monitoring") {
-        this.files = this.attributes.import_files;
         this.columnSection = false;
         this.supplierSection = true;
       } else if (this.fields.report_type === "fund_position_summary") {
-        this.files = this.attributes.import_files;
         this.columnSection = false;
       } else if (this.fields.report_type === "certificate_of_origin") {
         this.columnSection = false;
+      } else if (this.fields.report_type === "dad_transaction") {
+        this.columnSection = false;
+        this.supplierSection = false;
       }
 
       if (this.fields.report_type !== "export_bill_receive") {
@@ -48871,16 +48907,50 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           day = datePart[2];
       console.log(month + '/' + day + '/' + year);
       return month + '/' + day + '/' + year;
+    },
+    onSearchSupplier: function onSearchSupplier(search, loading) {
+      var _this = this;
+
+      loading(true);
+      axios.get("/commercial/reports/supplier-list/oracle?search_text=".concat(search)).then(function (response) {
+        _this.suppliers = response.data;
+      })["catch"](function (error) {
+        console.log(error);
+        _this.errors = true;
+      })["finally"](function () {
+        loading(false);
+      });
+    },
+    onSearchFile: function onSearchFile(search, loading) {
+      var _this2 = this;
+
+      loading(true);
+      var type = 'eoracle';
+
+      if (this.fields.report_type === "import_bill_due_monitoring" || this.fields.report_type === "import_bill_due_summary" || this.fields.report_type === "bank_advise_monitoring" || this.fields.report_type === "fund_position_summary") {
+        type = 'ioracle';
+      } else if (this.fields.report_type === 'dad_transaction') {
+        type = 'erp';
+      }
+
+      axios.get("/commercial/reports/file-list/".concat(type, "?search_text=").concat(search)).then(function (response) {
+        _this2.files = response.data;
+      })["catch"](function (error) {
+        console.log(error);
+        _this2.errors = true;
+      })["finally"](function () {
+        loading(false);
+      });
     }
   },
   mounted: function mounted() {
     // this.fields.year = this.attributes.year;
     // this.fields.year_month    = this.attributes.yearMonth;
     // this.brands               = this.attributes.brands;
-    this.files = this.attributes.import_files; // this.styles               = this.attributes.styles;
+    // this.files = this.attributes.import_files;
+    // this.styles               = this.attributes.styles;
     // this.orders               = this.attributes.orders;
     // this.fields.ex_factory_date = this.attributes.date;
-
     if (this.attributes.input.report_type !== undefined && this.attributes.input.report_type !== "") {
       this.fields.report_type = this.attributes.input.report_type;
       this.reportChange(); // this.filter();
@@ -48888,7 +48958,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     } else {
       this.fields.report_type = this.getType[0]['value'];
       this.reportChange();
-    }
+    } // this.supplier_list();
+    // this.import_file_list();
+
   }
 });
 
@@ -48905,6 +48977,140 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -50013,7 +50219,12 @@ __webpack_require__.r(__webpack_exports__);
       dataLimit: 100,
       clientHeight: 0,
       urldata: "",
-      staticReports: ["import_bill_due_summary", "export_bill_receive_summary", "bank_advise_monitoring", "fund_position_summary", "certificate_of_origin"]
+      staticReports: ["import_bill_due_summary", "export_bill_receive_summary", "bank_advise_monitoring", "fund_position_summary", "certificate_of_origin", "dad_transaction"],
+      previous_balance: 0,
+      current_balance: 0,
+      deposit_balance: 0,
+      withdrawl_balance: 0,
+      count: 0
     };
   },
   props: ["attributes", "fields", "availcolumn"],
@@ -50079,6 +50290,10 @@ __webpack_require__.r(__webpack_exports__);
       self.fields["export"] = "";
       self.reportShow = true;
       self.loader = true;
+      this.previous_balance = 0;
+      this.current_balance = 0;
+      this.deposit_balance = 0;
+      this.withdrawl_balance = 0;
       axios.get("/commercial/reports/builder/data", {
         params: self.fields
       }).then(function (response) {
@@ -50102,6 +50317,10 @@ __webpack_require__.r(__webpack_exports__);
             if (self.getData.input.report_type === 'certificate_of_origin') {
               console.log(self.resultData);
               self.calculateTotalCartons(self.resultData);
+            }
+
+            if (self.getData.input.report_type === 'dad_transaction') {
+              this.previous_balance = parseFloat(self.resultData.previous_balance).toFixed(2);
             }
           }, 1000);
         } else {
@@ -128243,7 +128462,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.empty-cell[data-v-05b00ea4] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-05b00ea4] {\r\n    background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-05b00ea4] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-05b00ea4] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-05b00ea4] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n#printArea table thead tr th[data-v-05b00ea4] {\r\n\r\n    border-bottom: none !important;\n}\n.custom-control[data-v-05b00ea4] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-05b00ea4] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-05b00ea4] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-05b00ea4] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-05b00ea4] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-05b00ea4] {\r\n        background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-05b00ea4] {\r\n        border: none;\n}\n}\n.text-block[data-v-05b00ea4] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-05b00ea4] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-05b00ea4] {\r\n    background: yellow;\n}\n.modal[data-v-05b00ea4] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-05b00ea4] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-05b00ea4] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n\r\n\r\n", ""]);
+exports.push([module.i, "\n.empty-cell[data-v-05b00ea4] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-05b00ea4] {\r\n    background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-05b00ea4] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-05b00ea4] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-05b00ea4] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-05b00ea4]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background:white;\n}\n#printArea table thead tr th[data-v-05b00ea4] {\r\n\r\n    border-bottom: none !important;\n}\n.custom-control[data-v-05b00ea4] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-05b00ea4] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-05b00ea4] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-05b00ea4] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-05b00ea4] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-05b00ea4] {\r\n        background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-05b00ea4] {\r\n        border: none;\n}\n}\n.text-block[data-v-05b00ea4] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-05b00ea4] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-05b00ea4] {\r\n    background: yellow;\n}\n.modal[data-v-05b00ea4] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-05b00ea4] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-05b00ea4] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n\r\n\r\n", ""]);
 
 // exports
 
@@ -276255,7 +276474,8 @@ var render = function () {
       _c("div", { staticClass: "panel-body pb-0" }, [
         _c("div", { staticClass: "row" }, [
           _c("div", { staticClass: "col-sm-8 report-top-section" }, [
-            _vm.fields.report_type !== "certificate_of_origin"
+            _vm.fields.report_type !== "certificate_of_origin" &&
+            _vm.fields.report_type !== "dad_transaction"
               ? _c("div", { staticClass: "row" }, [
                   _c("div", { staticClass: "col-sm-3" }, [
                     _c(
@@ -276288,24 +276508,67 @@ var render = function () {
                           "div",
                           { staticClass: "form-group has-float-label" },
                           [
-                            _c("v-select", {
-                              attrs: {
-                                multiple: "",
-                                options: _vm.files,
-                                label: "fno",
-                                reduce: function (file) {
-                                  return file.fno
-                                },
-                                placeholder: "Choose Files...",
-                              },
-                              model: {
-                                value: _vm.fields.file_no,
-                                callback: function ($$v) {
-                                  _vm.$set(_vm.fields, "file_no", $$v)
-                                },
-                                expression: "fields.file_no",
-                              },
-                            }),
+                            _vm.fields.report_type === "dad_transaction"
+                              ? _c(
+                                  "v-select",
+                                  {
+                                    attrs: {
+                                      multiple: "",
+                                      options: _vm.files,
+                                      filterable: false,
+                                      label: "file_no",
+                                      reduce: function (file) {
+                                        return file.id
+                                      },
+                                      placeholder:
+                                        "Type To Search File No. ...",
+                                    },
+                                    on: { search: _vm.onSearchFile },
+                                    model: {
+                                      value: _vm.fields.file_no,
+                                      callback: function ($$v) {
+                                        _vm.$set(_vm.fields, "file_no", $$v)
+                                      },
+                                      expression: "fields.file_no",
+                                    },
+                                  },
+                                  [
+                                    _c("template", { slot: "no-options" }, [
+                                      _vm._v("Type To Search File No. ..."),
+                                    ]),
+                                  ],
+                                  2
+                                )
+                              : _c(
+                                  "v-select",
+                                  {
+                                    attrs: {
+                                      multiple: "",
+                                      options: _vm.files,
+                                      filterable: false,
+                                      label: "fno",
+                                      reduce: function (file) {
+                                        return file.fno
+                                      },
+                                      placeholder:
+                                        "Type To Search File No. ...",
+                                    },
+                                    on: { search: _vm.onSearchFile },
+                                    model: {
+                                      value: _vm.fields.file_no,
+                                      callback: function ($$v) {
+                                        _vm.$set(_vm.fields, "file_no", $$v)
+                                      },
+                                      expression: "fields.file_no",
+                                    },
+                                  },
+                                  [
+                                    _c("template", { slot: "no-options" }, [
+                                      _vm._v("Type To Search File No. ..."),
+                                    ]),
+                                  ],
+                                  2
+                                ),
                           ],
                           1
                         )
@@ -276347,24 +276610,42 @@ var render = function () {
                           "div",
                           { staticClass: "form-group has-float-label" },
                           [
-                            _c("v-select", {
-                              attrs: {
-                                multiple: "",
-                                options: _vm.attributes.banks,
-                                label: "bnk",
-                                reduce: function (bank) {
-                                  return bank.bnk
-                                },
-                                placeholder: "Choose Banks...",
-                              },
-                              model: {
-                                value: _vm.fields.bank,
-                                callback: function ($$v) {
-                                  _vm.$set(_vm.fields, "bank", $$v)
-                                },
-                                expression: "fields.bank",
-                              },
-                            }),
+                            _vm.fields.report_type === "dad_transaction"
+                              ? _c("v-select", {
+                                  attrs: {
+                                    options: _vm.attributes.erp_banks,
+                                    label: "bank_name",
+                                    reduce: function (bank) {
+                                      return bank.id
+                                    },
+                                    placeholder: "Choose Banks...",
+                                  },
+                                  model: {
+                                    value: _vm.fields.bank,
+                                    callback: function ($$v) {
+                                      _vm.$set(_vm.fields, "bank", $$v)
+                                    },
+                                    expression: "fields.bank",
+                                  },
+                                })
+                              : _c("v-select", {
+                                  attrs: {
+                                    multiple: "",
+                                    options: _vm.attributes.banks,
+                                    label: "bnk",
+                                    reduce: function (bank) {
+                                      return bank.bnk
+                                    },
+                                    placeholder: "Choose Banks...",
+                                  },
+                                  model: {
+                                    value: _vm.fields.bank,
+                                    callback: function ($$v) {
+                                      _vm.$set(_vm.fields, "bank", $$v)
+                                    },
+                                    expression: "fields.bank",
+                                  },
+                                }),
                           ],
                           1
                         )
@@ -276444,6 +276725,44 @@ var render = function () {
                   )
                 : _vm._e(),
               _vm._v(" "),
+              _vm.fields.report_type === "dad_transaction"
+                ? _c(
+                    "div",
+                    {
+                      staticClass:
+                        "form-group has-float-label select-search-group",
+                      class:
+                        this.fields.report_type === "dad_transaction"
+                          ? "has-required"
+                          : "",
+                    },
+                    [
+                      _c("v-select", {
+                        attrs: {
+                          options: _vm.attributes.units,
+                          label: "hr_unit_short_name",
+                          reduce: function (unit) {
+                            return unit.hr_unit_id
+                          },
+                          placeholder: "Choose Unit...",
+                        },
+                        model: {
+                          value: _vm.fields.unit,
+                          callback: function ($$v) {
+                            _vm.$set(_vm.fields, "unit", $$v)
+                          },
+                          expression: "fields.unit",
+                        },
+                      }),
+                      _vm._v(" "),
+                      _c("label", { attrs: { for: "unit" } }, [
+                        _vm._v(" Unit "),
+                      ]),
+                    ],
+                    1
+                  )
+                : _vm._e(),
+              _vm._v(" "),
               _vm.supplierSection
                 ? _c(
                     "div",
@@ -276452,24 +276771,35 @@ var render = function () {
                         "form-group has-float-label select-search-group",
                     },
                     [
-                      _c("v-select", {
-                        attrs: {
-                          multiple: "",
-                          options: _vm.attributes.suppliers,
-                          label: "name",
-                          reduce: function (supplier) {
-                            return supplier.cod
+                      _c(
+                        "v-select",
+                        {
+                          attrs: {
+                            multiple: "",
+                            filterable: false,
+                            options: _vm.suppliers,
+                            label: "cod",
+                            reduce: function (supplier) {
+                              return supplier.cod
+                            },
+                            placeholder: "Type To Search Supplier ...",
                           },
-                          placeholder: "Choose Supplier...",
-                        },
-                        model: {
-                          value: _vm.fields.supplier,
-                          callback: function ($$v) {
-                            _vm.$set(_vm.fields, "supplier", $$v)
+                          on: { search: _vm.onSearchSupplier },
+                          model: {
+                            value: _vm.fields.supplier,
+                            callback: function ($$v) {
+                              _vm.$set(_vm.fields, "supplier", $$v)
+                            },
+                            expression: "fields.supplier",
                           },
-                          expression: "fields.supplier",
                         },
-                      }),
+                        [
+                          _c("template", { slot: "no-options" }, [
+                            _vm._v("Type To Search Supplier ..."),
+                          ]),
+                        ],
+                        2
+                      ),
                       _vm._v(" "),
                       _c("label", { attrs: { for: "supplier" } }, [
                         _vm._v("Supplier"),
@@ -279501,9 +279831,395 @@ var render = function () {
                 ]),
               ]),
         ])
-      : _c("div", [
+      : _vm.fields.report_type === "dad_transaction"
+      ? _c("div", [
           _vm.loader
             ? _c("div", { staticClass: "row" }, [_vm._m(59)])
+            : _c("div", { staticClass: "row" }, [
+                _c("div", { staticClass: "col-sm-12" }, [
+                  _c("div", { staticClass: "panel" }, [
+                    _c(
+                      "div",
+                      { staticClass: "panel-body", attrs: { id: "printarea" } },
+                      [
+                        _c("div", { staticClass: "headline" }, [
+                          _c(
+                            "div",
+                            {
+                              staticClass: "row",
+                              staticStyle: { "padding-bottom": "20px" },
+                            },
+                            [
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-3",
+                                  staticStyle: { width: "25%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "button",
+                                    {
+                                      staticClass:
+                                        "btn btn-sm btn-primary hidden-print",
+                                      staticStyle: { "font-size": "14px" },
+                                      attrs: {
+                                        type: "button",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Print Report",
+                                      },
+                                      on: {
+                                        click: function ($event) {
+                                          return _vm.printFunction()
+                                        },
+                                      },
+                                    },
+                                    [_c("i", { staticClass: "las la-print" })]
+                                  ),
+                                  _vm._v(" "),
+                                  _c(
+                                    "a",
+                                    {
+                                      staticClass:
+                                        "btn btn-sm btn-info hidden-print",
+                                      staticStyle: { "font-size": "14px" },
+                                      attrs: {
+                                        href: _vm.urldata,
+                                        target: "_blank",
+                                        "data-toggle": "tooltip",
+                                        "data-placement": "top",
+                                        title: "",
+                                        "data-original-title": "Excel Download",
+                                      },
+                                    },
+                                    [
+                                      _c("i", {
+                                        staticClass: "fa fa-file-excel-o",
+                                      }),
+                                    ]
+                                  ),
+                                ]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "div",
+                                {
+                                  staticClass: "col-sm-6 text-center",
+                                  staticStyle: { width: "50%", float: "left" },
+                                },
+                                [
+                                  _c(
+                                    "h4",
+                                    {
+                                      staticStyle: {
+                                        margin: "0",
+                                        "font-weight": "bold",
+                                        "text-align": "center",
+                                        "text-transform": "uppercase",
+                                      },
+                                    },
+                                    [
+                                      _vm._v(
+                                        "\n                                        " +
+                                          _vm._s(_vm.reportName) +
+                                          "\n                                    "
+                                      ),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _vm.resultData.unit
+                                    ? _c("p", [
+                                        _c("b", [
+                                          _vm._v(_vm._s(_vm.resultData.unit)),
+                                        ]),
+                                      ])
+                                    : _vm._e(),
+                                  _vm._v(" "),
+                                  _vm.resultData.bank
+                                    ? _c("p", [
+                                        _vm._v(_vm._s(_vm.resultData.bank)),
+                                      ])
+                                    : _vm._e(),
+                                  _vm._v(" "),
+                                  _vm.resultData.date
+                                    ? _c("p", [
+                                        _vm._v(
+                                          "Date: " + _vm._s(_vm.resultData.date)
+                                        ),
+                                      ])
+                                    : _vm._e(),
+                                ]
+                              ),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("div", { on: { scroll: _vm.onScroll } }, [
+                          _c(
+                            "table",
+                            { staticClass: "table table-borderless" },
+                            [
+                              _vm._m(60),
+                              _vm._v(" "),
+                              _c(
+                                "tbody",
+                                [
+                                  Object.keys(_vm.resultData.transactions)
+                                    .length > 0
+                                    ? [
+                                        _vm._l(
+                                          _vm.resultData.transactions,
+                                          function (transaction, date) {
+                                            return [
+                                              _vm._l(
+                                                transaction.items,
+                                                function (item, key) {
+                                                  return _c(
+                                                    "tr",
+                                                    { key: date + "_" + key },
+                                                    [
+                                                      parseInt(key) === 0
+                                                        ? _c(
+                                                            "td",
+                                                            {
+                                                              staticClass:
+                                                                "text-center",
+                                                              staticStyle: {
+                                                                "vertical-align":
+                                                                  "top !important",
+                                                              },
+                                                              attrs: {
+                                                                rowspan:
+                                                                  transaction
+                                                                    .items
+                                                                    .length,
+                                                              },
+                                                            },
+                                                            [
+                                                              _vm._v(
+                                                                _vm._s(date)
+                                                              ),
+                                                            ]
+                                                          )
+                                                        : _vm._e(),
+                                                      _vm._v(" "),
+                                                      _c("td", [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            item.particular
+                                                          )
+                                                        ),
+                                                      ]),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "text-right",
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              parseFloat(
+                                                                item.amount
+                                                              ) > 0
+                                                                ? parseFloat(
+                                                                    item.amount
+                                                                  ).toFixed(2)
+                                                                : ""
+                                                            )
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c("td", {
+                                                        staticStyle: {
+                                                          width: "15px",
+                                                        },
+                                                      }),
+                                                      _vm._v(" "),
+                                                      _c(
+                                                        "td",
+                                                        {
+                                                          staticClass:
+                                                            "text-right",
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            _vm._s(
+                                                              parseFloat(
+                                                                item.amount
+                                                              ) < 0
+                                                                ? parseFloat(
+                                                                    Math.abs(
+                                                                      item.amount
+                                                                    )
+                                                                  ).toFixed(2)
+                                                                : ""
+                                                            )
+                                                          ),
+                                                        ]
+                                                      ),
+                                                      _vm._v(" "),
+                                                      _c("td", {
+                                                        staticStyle: {
+                                                          width: "15px",
+                                                        },
+                                                      }),
+                                                      _vm._v(" "),
+                                                      parseInt(key) === 0
+                                                        ? _c("td", {
+                                                            staticClass:
+                                                              "text-right",
+                                                            attrs: {
+                                                              rowspan:
+                                                                transaction.length,
+                                                            },
+                                                          })
+                                                        : _vm._e(),
+                                                    ]
+                                                  )
+                                                }
+                                              ),
+                                              _vm._v(" "),
+                                              _c(
+                                                "tr",
+                                                { key: date + "_balance" },
+                                                [
+                                                  _c("td", {
+                                                    attrs: { colspan: "6" },
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "td",
+                                                    {
+                                                      staticClass: "text-right",
+                                                      staticStyle: {
+                                                        "border-top":
+                                                          "2px solid black",
+                                                      },
+                                                    },
+                                                    [
+                                                      _c("b", [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            parseFloat(
+                                                              transaction.balance
+                                                            ).toFixed(2)
+                                                          )
+                                                        ),
+                                                      ]),
+                                                    ]
+                                                  ),
+                                                ]
+                                              ),
+                                            ]
+                                          }
+                                        ),
+                                        _vm._v(" "),
+                                        _c("tr", [
+                                          _vm._m(61),
+                                          _vm._v(" "),
+                                          _c("td"),
+                                          _vm._v(" "),
+                                          _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-right",
+                                              staticStyle: {
+                                                "border-top":
+                                                  "double black !important",
+                                              },
+                                            },
+                                            [
+                                              _c("b", [
+                                                _vm._v(
+                                                  _vm._s(
+                                                    parseFloat(
+                                                      _vm.resultData
+                                                        .total_deposit
+                                                    ).toFixed(2)
+                                                  )
+                                                ),
+                                              ]),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c("td", {
+                                            staticStyle: { width: "15px" },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-right",
+                                              staticStyle: {
+                                                "border-top":
+                                                  "double black !important",
+                                              },
+                                            },
+                                            [
+                                              _c("b", [
+                                                _vm._v(
+                                                  _vm._s(
+                                                    parseFloat(
+                                                      Math.abs(
+                                                        _vm.resultData
+                                                          .total_withdrawl
+                                                      )
+                                                    ).toFixed(2)
+                                                  )
+                                                ),
+                                              ]),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c("td", {
+                                            staticStyle: { width: "15px" },
+                                          }),
+                                          _vm._v(" "),
+                                          _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-right",
+                                              staticStyle: {
+                                                "border-top":
+                                                  "double black !important",
+                                              },
+                                            },
+                                            [
+                                              _c("b", [
+                                                _vm._v(
+                                                  _vm._s(
+                                                    parseFloat(
+                                                      _vm.resultData
+                                                        .current_balance
+                                                    ).toFixed(2)
+                                                  )
+                                                ),
+                                              ]),
+                                            ]
+                                          ),
+                                        ]),
+                                      ]
+                                    : [_vm._m(62)],
+                                ],
+                                2
+                              ),
+                            ]
+                          ),
+                        ]),
+                      ]
+                    ),
+                  ]),
+                ]),
+              ]),
+        ])
+      : _c("div", [
+          _vm.loader
+            ? _c("div", { staticClass: "row" }, [_vm._m(63)])
             : _c("div", { staticClass: "row" }, [
                 _vm.availableColumnSection
                   ? _c(
@@ -279529,7 +280245,7 @@ var render = function () {
                                     "form-group mb-2 report-section-fixed",
                                 },
                                 [
-                                  _vm._m(60),
+                                  _vm._m(64),
                                   _vm._v(" "),
                                   _c("hr", { staticClass: "mt-2" }),
                                   _vm._v(" "),
@@ -279685,7 +280401,7 @@ var render = function () {
                                     [_c("i", { staticClass: "las la-bars" })]
                                   ),
                                   _vm._v(" "),
-                                  _vm._m(61),
+                                  _vm._m(65),
                                   _vm._v(" "),
                                   _c(
                                     "a",
@@ -280639,6 +281355,92 @@ var staticRenderFns = [
         ]),
       ]
     )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "col" }, [
+      _c("div", { staticClass: "panel" }, [
+        _c("div", { staticClass: "panel-body pt-5" }, [
+          _c("div", { staticClass: "pageload report-section-fixed" }, [
+            _c("div", { staticClass: "animationLoading" }, [
+              _c("div", { attrs: { id: "container-loader" } }, [
+                _c("div", { attrs: { id: "one" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "two" } }),
+                _vm._v(" "),
+                _c("div", { attrs: { id: "three" } }),
+              ]),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "four" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "five" } }),
+              _vm._v(" "),
+              _c("div", { attrs: { id: "six" } }),
+            ]),
+          ]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("thead", [
+      _c("tr", [
+        _c("th", { staticClass: "text-center sticky-head" }, [
+          _c("b", [_vm._v("Date")]),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center sticky-head" }, [
+          _c("b", [_vm._v("Transaction Particulars")]),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center sticky-head" }, [
+          _c("b", [_vm._v("Deposit")]),
+        ]),
+        _vm._v(" "),
+        _c("th", {
+          staticClass: "sticky-head",
+          staticStyle: { width: "15px" },
+        }),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center sticky-head" }, [
+          _c("b", [_vm._v("Withdrawl")]),
+        ]),
+        _vm._v(" "),
+        _c("th", {
+          staticClass: "sticky-head",
+          staticStyle: { width: "15px" },
+        }),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center sticky-head" }, [
+          _c("b", [_vm._v("Balance")]),
+        ]),
+      ]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { staticClass: "text-center" }, [
+      _c("b", [_vm._v("Total")]),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("tr", [
+      _c(
+        "td",
+        { staticClass: "text-danger text-center", attrs: { colspan: "7" } },
+        [_vm._v("No Data Available")]
+      ),
+    ])
   },
   function () {
     var _vm = this

@@ -19,7 +19,8 @@ Route::group(['prefix' => 'commercial'], function(){
 		// 	return view('report');
 		//  });
 
-
+		Route::get('supplier-list/{type}', 'Commercial\Reports\ReportBuilderController@supplier_list');
+		Route::get('file-list/{type}', 'Commercial\Reports\ReportBuilderController@file_list');
 	});
 
 	#--------- Import ------------------ #

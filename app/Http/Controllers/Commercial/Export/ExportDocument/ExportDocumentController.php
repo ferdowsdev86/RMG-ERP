@@ -200,14 +200,14 @@ class ExportDocumentController extends Controller
         $data['type'] = 'error';
         try {
             $data['export'] = DB::table('mbmcomm.export_master as a')
-                ->join('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
-                ->join('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
-                ->join('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
-                ->join('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
-                ->join('buyer_addresses as f','a.buyer_address_id','=','f.id')
-                ->join('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
-                ->join('mr_country as h','f.country_id','=','h.cnt_id')
-                ->join('mr_port as j','a.mr_port_id','=','j.id')
+                ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+                ->leftJoin('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
+                ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
+                ->leftJoin('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
+                ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
+                ->leftJoin('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
+                ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
+                ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
                 ->select(
                     'a.cm_sales_contract_id',
                     'a.invoice_no',
@@ -237,6 +237,7 @@ class ExportDocumentController extends Controller
                     )
                 ->where('a.id', $id)
                 ->first();
+                    
             $notify_id = explode(",",$data['export']->notify_party_id);
 
             $notify_party = DB::table('mr_buyer_notify_parties as a')
@@ -259,7 +260,7 @@ class ExportDocumentController extends Controller
                 ->join('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
                 ->join('mbmcomm.garment_hs_code as e','a.hs_code_id','=','e.id')
                 ->select(
-                    'a.cartons',
+                    'a.carton_qty',
                     'a.po_qty',
                     'a.net_net_weight',
                     'a.cbm',
@@ -283,6 +284,8 @@ class ExportDocumentController extends Controller
             
             
             $data['export']->po_info = $export_po;
+
+
         
             $data['type'] = 'success';  
             return response()->json($data);

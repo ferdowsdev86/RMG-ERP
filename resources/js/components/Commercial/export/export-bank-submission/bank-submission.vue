@@ -57,7 +57,7 @@
                                         </div>
                                         </v-menu>
                                     </template>
-                                   
+
                                     <template v-slot:header.File_email="{ header }">
                                         {{ header.text }}
                                         <v-menu offset-y :close-on-content-click="false">
@@ -119,11 +119,11 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
-                                    <template v-slot:item.actions="{ item }">  
+                                    <template v-slot:item.actions="{ item }">
                                     <a class='btn btn-xs btn-info text-white' @click="editBankSubmission(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                     <a class='btn btn-xs btn-warning text-white' @click="viewBankSubmission(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-eye bigger-120"></i></a>
                                     </template>
-                                  
+
 
                                     </v-data-table>
                                 </div>
@@ -132,13 +132,13 @@
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
-					
+
             <!-- Start :: Veiw Modal -->
         <div id="splTrack-modal" v-if="dialogView" role="dialogView" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
         <div role="document" class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title text-primary">Bank Submission</h4>
+                    <h4 class="modal-title text-primary">Bank Document Submission</h4>
                       <!-- <button
                                             type="button"
                                             class="btn btn-sm btn-primary hidden-print"
@@ -163,7 +163,7 @@
                                                     <table
                                                         class="table table-sm table-bordered table-hover"
                                                     >
-                                                      
+
                                                         <tbody>
                                                               <tr>
                                                                 <th >Bank Submission Date</th>
@@ -176,7 +176,7 @@
                                                                 <td >{{fields.negotiation_date}}</td>
                                                                  <th >Courier No</th>
                                                                 <td >{{fields.courier_no}}</td>
-                                                                
+
                                                               </tr>
                                                               <tr>
                                                                 <th >Statement Date</th>
@@ -192,14 +192,14 @@
                                          </div>
                                       </div>
                                     <div class="modal-footer">
-                                   <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialogView = false">Close</button> 
+                                   <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="dialogView = false">Close</button>
                                    </div>
                                    </form>
                                    </div>
                              </div>
                         </div>
     <!-- End :: Veiw Modal -->
-                     
+
                    <!-- Start :: Edit Modal -->
         <div id="splTrack-modal" v-if="dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
         <div role="document" class="modal-dialog modal-lg">
@@ -228,62 +228,62 @@
                                                 <input type="date" class="form-control"
                                                     id="bank_sub_date" v-model="fields.bank_sub_date"
                                                     placeholder="B.S. Date" autocomplete="off" />
-                                                    <label for="bank_sub_date">Bank Submission Date</label>
-                                                  <small v-if="errors.bank_sub_date" class="text-danger">{{ errors.bank_sub_date[0] }}</small>                  
+                                                    <label for="bank_sub_date">Bank Doc Submission Date</label>
+                                                  <small v-if="errors.bank_sub_date" class="text-danger">{{ errors.bank_sub_date[0] }}</small>
                                                                     </div>
-                                                </div>   
-                                                 <div class="col-6"> 
+                                                </div>
+                                                 <div class="col-6">
                                                               <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
                                                     id="bank_bill_no" v-model="fields.bank_bill_no"
                                                     placeholder="Bank Bill No" autocomplete="off" />
                                                     <label for="bank_bill_no">Bank Bill No</label>
-                                                  <small v-if="errors.bank_bill_no" class="text-danger">{{ errors.bank_bill_no[0] }}</small>                  
-                                                                    </div> 
+                                                  <small v-if="errors.bank_bill_no" class="text-danger">{{ errors.bank_bill_no[0] }}</small>
+                                                                    </div>
                                                   </div>
 
-                                                         <div class="col-6"> 
+                                                         <div class="col-6">
                                                               <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
                                                 <input type="date" class="form-control"
                                                     id="negotiation_date" v-model="fields.negotiation_date"
                                                     placeholder="Negotiation Date" autocomplete="off" />
                                                     <label for="negotiation_date">Courier Date</label>
-                                                  <small v-if="errors.negotiation_date" class="text-danger">{{ errors.negotiation_date[0] }}</small>                  
-                                                                    </div> 
+                                                  <small v-if="errors.negotiation_date" class="text-danger">{{ errors.negotiation_date[0] }}</small>
+                                                                    </div>
                                                   </div>
 
-                                                                <div class="col-6"> 
+                                                                <div class="col-6">
                                                                     <div class="form-group has-float-label"
                                                         style="margin-bottom: 0px">
                                                         <input type="text" class="form-control"
                                                             id="courier_no" v-model="fields.courier_no"
                                                             placeholder="Courier No" autocomplete="off" />
                                                             <label for="courier_no">Courier No</label>
-                                                        <small v-if="errors.courier_no" class="text-danger">{{ errors.courier_no[0] }}</small>                  
-                                                                            </div> 
+                                                        <small v-if="errors.courier_no" class="text-danger">{{ errors.courier_no[0] }}</small>
+                                                                            </div>
                                                         </div>
-                                                                <div class="col-6"> 
+                                                                <div class="col-6">
                                                                     <div class="form-group has-float-label"
                                                         style="margin-bottom: 0px">
                                                         <input type="date" class="form-control"
-                                                            id="statement_date" v-model="fields.statement_date"
+                                                            id="statement_date" v-model="fields.statement_date" style="background: antiquewhite;"
                                                             placeholder="Statement Date" autocomplete="off" />
                                                             <label for="statement_date">Statement Date</label>
-                                                        <small v-if="errors.statement_date" class="text-danger">{{ errors.statement_date[0] }}</small>                  
-                                                                            </div> 
+                                                        <small v-if="errors.statement_date" class="text-danger">{{ errors.statement_date[0] }}</small>
+                                                                            </div>
                                                         </div>
-                                                        
-                                                            <div class="col-6"> 
+
+                                                            <div class="col-6">
                                                                     <div class="form-group has-float-label"
                                                         style="margin-bottom: 0px">
                                                         <input type="date" class="form-control"
                                                             id="description_date" v-model="fields.description_date"
                                                             placeholder="Descrivation Date" autocomplete="off" />
                                                             <label for="description_date">Descrivation Date</label>
-                                                        <small v-if="errors.description_date" class="text-danger">{{ errors.description_date[0] }}</small>                  
-                                                                            </div> 
+                                                        <small v-if="errors.description_date" class="text-danger">{{ errors.description_date[0] }}</small>
+                                                                            </div>
                                                         </div>
                                                </div>
                                            </div>
@@ -299,7 +299,7 @@
                 </v-app>
             </div>
         </div>
-   
+
     </div>
 </template>
 <script>
@@ -514,8 +514,8 @@ export default {
                             this.filteredData[k].courier_no  = response.data.value.courier_no;
                             this.filteredData[k].statement_date = response.data.value.statement_date;
                             this.filteredData[k].description_date = response.data.value.description_date;
-                           
-                            
+
+
                             this.fields={
                               bank_sub_date:"",
                               bank_bill_no:"",
@@ -531,11 +531,11 @@ export default {
            } catch (e){
              console.log(e)
            }
-       
+
         },
         save()
         {
-                  
+
         },
         //  printReport(){
         //      var base_url = window.location.origin;
@@ -548,7 +548,7 @@ export default {
         //     });
         //     print.render(document.getElementById("printArea"));
         // },
-       
+
     }
 
 };

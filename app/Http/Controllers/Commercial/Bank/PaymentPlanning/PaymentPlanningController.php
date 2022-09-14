@@ -19,7 +19,10 @@ class PaymentPlanningController extends Controller
      */
     public function index()
     {
-        $data = DB::table('mbmcomm.cm_export_payment_planning_master as a')->join('cm_file as b', 'a.file_id', 'b.id')->select('a.*', 'b.file_no')->orderBy('a.id', 'DESC')->get();
+        $data = DB::table('mbmcomm.cm_export_payment_planning_master as a')
+        ->join('cm_file as b', 'a.file_id', 'b.id')
+        ->select('a.*', 'b.file_no')
+        ->orderBy('a.id', 'DESC')->get();
         $unit = unit_by_id();
         $buyer = buyer_by_id();
         collect($data)->map(function ($q) use ($unit, $buyer) {
@@ -43,7 +46,7 @@ class PaymentPlanningController extends Controller
             $data['file_list'] = CMFile::get();
             $data['currencyList'] = Currency::get();
             $data['bank'] = Bank::get();
-
+            $data['export_bills'] = $child_all_data = $this->get_export_info()['export_bills'] ?? null;
             $data['value'] = $data;
             $data['type'] = 'success';
             return $data;
@@ -64,15 +67,21 @@ class PaymentPlanningController extends Controller
     {
         DB::beginTransaction();
         try {
+            $cm_sales_contact = DB::table('cm_sales_contract')->where('id', $request->export_bills[0]['id'] ?? null)->first();
             $year = date("Y");
-            $payment_code = Bank::where('id', $request->lc_open_bank_id)->first()->short_code . substr($year, -2) . date("md") . str_pad(rand(0, pow(10, 3) - 1), 3, '0', STR_PAD_LEFT);
+            $payment_code = (Bank::where('id', $cm_sales_contact->lc_open_bank_id ?? null)->first()->short_code ?? '----') . substr($year, -2) . date("md") . str_pad(rand(0, pow(10, 3) - 1), 3, '0', STR_PAD_LEFT);
             $cm_export_payment_planning_master_id = DB::table('mbmcomm.cm_export_payment_planning_master')->insertGetId([
                 'payment_code' => $payment_code,
-                'unit_id' => $request->unit_id,
-                'buyer_id' => $request->buyer_id,
-                'file_id' => $request->file_id,
-                'bank_id' => $request->lc_open_bank_id,
-                'branch_id' => $request->lc_bank_branch_id,
+                // 'unit_id' => $request->unit_id,
+                'unit_id' => $cm_sales_contact->hr_unit_id ?? null,
+                // 'buyer_id' => $request->buyer_id,
+                'buyer_id' => $cm_sales_contact->mr_buyer_b_id ?? null,
+                // 'file_id' => $request->file_id,
+                'file_id' => $cm_sales_contact->file_no_id ?? null,
+                // 'bank_id' => $request->lc_open_bank_id,
+                'bank_id' => $cm_sales_contact->lc_open_bank_id ?? null,
+                // 'branch_id' => $request->lc_bank_branch_id,
+                'branch_id' => $cm_sales_contact->lc_bank_branch_id ?? null,
                 'total_value' => $request->total_export_value,
                 'ref_no' => $request->ref_no,
                 'fc_percantage' => $request->fc_percantage,
@@ -274,19 +283,34 @@ class PaymentPlanningController extends Controller
             return $data;
         }
     }
-    public function get_export_info($unit_id, $buyer_id, $file_id, $lc_open_bank_id, $lc_bank_branch_id)
+    public function get_export_info($unit_id = null, $buyer_id = null, $file_id = null, $lc_open_bank_id = null, $lc_bank_branch_id = null)
     {
         try {
             $export_bills = DB::table('cm_sales_contract AS a')
                 ->join('mbmcomm.export_master AS b', 'a.id', 'b.cm_sales_contract_id')
                 ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
-                ->where('a.hr_unit_id', $unit_id)
-                ->where('a.mr_buyer_b_id', $buyer_id)
-                ->where('a.file_no_id', $file_id)
-                ->where('a.lc_open_bank_id', $lc_open_bank_id)
-                ->where('a.lc_bank_branch_id', $lc_bank_branch_id)
-                ->where('b.bank_sub_date', '!=', null)
-                ->where('b.bank_bill_no', '!=', null)
+                ->when(isset($unit_id), function ($q) use ($unit_id) {
+                    $q->where('a.hr_unit_id', $unit_id);
+                })
+                ->when(isset($buyer_id), function ($q) use ($buyer_id) {
+                    $q->where('a.mr_buyer_b_id', $buyer_id);
+                })
+                ->when(isset($file_id), function ($q) use ($file_id) {
+                    $q->where('a.file_no_id', $file_id);
+                })
+                ->when(isset($lc_open_bank_id), function ($q) use ($lc_open_bank_id) {
+                    $q->where('a.lc_open_bank_id', $lc_open_bank_id);
+                })
+                ->when(isset($lc_bank_branch_id), function ($q) use ($lc_bank_branch_id) {
+                    $q->where('a.lc_bank_branch_id', $lc_bank_branch_id);
+                })
+            // ->where('a.hr_unit_id', $unit_id)
+            // ->where('a.mr_buyer_b_id', $buyer_id)
+            // ->where('a.file_no_id', $file_id)
+            // ->where('a.lc_open_bank_id', $lc_open_bank_id)
+            // ->where('a.lc_bank_branch_id', $lc_bank_branch_id)
+                ->where('b.statement_date', '!=', null)
+            // ->where('b.bank_bill_no', '!=', null)
                 ->select('a.*', 'b.id as export_master_id', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no', 'b.bl_date as bill_date', 'b.total_invoice_value as value', 'c.currency_name as currency')
                 ->get();
 

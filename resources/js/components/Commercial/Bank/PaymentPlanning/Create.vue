@@ -39,7 +39,7 @@
                 </div>
                 <div class="modal-body py-2" style="padding-top: 20px">
                     <div class="container-fluid">
-                        <div class="row">
+                        <!-- <div class="row">
                             <div class="col-3">
                                 <div
                                     class="form-group has-required has-float-label"
@@ -107,6 +107,7 @@
                                         id="file"
                                         class="select-data"
                                         v-model="inputField.file_id"
+                                        @input="get_export_info"
                                         :options="
                                             Object.values(resultData.file_list)
                                         "
@@ -144,6 +145,23 @@
                                     </button>
                                 </div>
                             </div>
+                        </div> -->
+                        <div style="display: flex; justify-content: flex-end">
+                            <div>
+                                <input
+                                    v-model="filter_text"
+                                    type="text"
+                                    name="filter"
+                                    id="filter_text"
+                                    class="form-control mb-1"
+                                    autocomplete="off"
+                                    placeholder="Filter L/C or Inv or Bill"
+                                    style="width: auto !important"
+                                />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col pull-right"></div>
                         </div>
                         <div class="row" v-if="loader">
                             <div class="col">
@@ -170,7 +188,7 @@
                         <div
                             v-else
                             class="w-100 table-responsive"
-                            style="max-height: 260px; z-index: 0"
+                            style="max-height: 380px; z-index: 0"
                         >
                             <table
                                 class="table table-sm table-bordered table-hover table-striped"
@@ -185,7 +203,9 @@
                                             <input
                                                 v-if="
                                                     inputField.export_bills
-                                                        .length > 0
+                                                        .length > 0 &&
+                                                    filter_text.trim().length ==
+                                                        0
                                                 "
                                                 v-model="export_select_all"
                                                 id="export_select_all"
@@ -222,7 +242,7 @@
                                     <tr
                                         v-for="(
                                             exp_bill, index
-                                        ) in inputField.export_bills"
+                                        ) in filteredExportData"
                                         :key="index"
                                     >
                                         <td style="text-align: center">
@@ -489,6 +509,7 @@ export default {
     props: ["data"],
     data() {
         return {
+            filter_text: "",
             lc_bank_branch: [],
             resultData: null,
             loader: false,
@@ -507,6 +528,29 @@ export default {
     },
     created() {
         this.resultData = this.data;
+        this.inputField.export_bills = Object.values(
+            this.resultData.export_bills
+        );
+    },
+    computed: {
+        filteredExportData: function () {
+            let filteredExport = this.inputField.export_bills;
+            if (this.filter_text && this.filter_text.lenght != 0) {
+                filteredExport = filteredExport.filter((value) => {
+                    value.check = false;
+                    this.export_select_all = false;
+                    return (
+                        value.lc_contract_no.search(this.filter_text.trim()) !=
+                            -1 ||
+                        value.invoice_no.search(this.filter_text.trim()) !=
+                            -1 ||
+                        value.bill_no.search(this.filter_text.trim()) != -1
+                    );
+                });
+            }
+
+            return filteredExport;
+        },
     },
 
     methods: {
@@ -587,31 +631,31 @@ export default {
             this.inputField.total_export_value = totalValue.toFixed(2);
         },
         store() {
-            if (this.inputField.unit_id == null) {
-                $.notify("Unit is required", "error");
-            } else if (this.inputField.buyer_id == null) {
-                $.notify("Buyer is required", "error");
-            } else if (this.inputField.file_id == null) {
-                $.notify("File is required", "error");
-            } else if (this.inputField.lc_open_bank_id == null) {
-                $.notify("Bank is required", "error");
-            } else if (this.inputField.lc_bank_branch_id == null) {
-                $.notify("Branch is required", "error");
-            } else {
-                axios
-                    .post("/commercial/bank/payment_planning", this.inputField)
-                    .then(function (response) {
-                        if (response.data.type === "success") {
-                            setTimeout(function () {
-                                window.location.href =
-                                    window.location.origin +
-                                    "/commercial/bank/payment_planning";
-                            }, 500);
-                        }
+            // if (this.inputField.unit_id == null) {
+            //     $.notify("Unit is required", "error");
+            // } else if (this.inputField.buyer_id == null) {
+            //     $.notify("Buyer is required", "error");
+            // } else if (this.inputField.file_id == null) {
+            //     $.notify("File is required", "error");
+            // } else if (this.inputField.lc_open_bank_id == null) {
+            //     $.notify("Bank is required", "error");
+            // } else if (this.inputField.lc_bank_branch_id == null) {
+            //     $.notify("Branch is required", "error");
+            // } else {
+            axios
+                .post("/commercial/bank/payment_planning", this.inputField)
+                .then(function (response) {
+                    if (response.data.type === "success") {
+                        setTimeout(function () {
+                            window.location.href =
+                                window.location.origin +
+                                "/commercial/bank/payment_planning";
+                        }, 500);
+                    }
 
-                        $.notify(response.data.message, response.data.type);
-                    });
-            }
+                    $.notify(response.data.message, response.data.type);
+                });
+            // }
         },
     },
 };

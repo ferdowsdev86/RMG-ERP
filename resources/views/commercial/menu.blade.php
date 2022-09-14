@@ -259,7 +259,7 @@ $segment5 = request()->segment(5);
                     @if (auth()->user()->canany(['Commercial Bank Submission']) || $user->hasRole('Super Admin'))
                         <li class="@if ($segment2 == 'export' && $segment3 == 'bank_submission') active @endif"><a
                                 href="{{ url('commercial/export/bank_submission') }}"><i
-                                    class="fa fa-university"></i>Bank Submission</a></li>
+                                    class="fa fa-university"></i>Bank Document Submission</a></li>
                     @endif
                     @if (auth()->user()->canany(['Packing List']) || $user->hasRole('Super Admin'))
                         <li class="@if ($segment1 == 'commercial' && $segment2 == 'export' && $segment3 == 'packing') active @endif">
@@ -413,9 +413,18 @@ $segment5 = request()->segment(5);
                                 </ul>
                             </li>
                         </ul>
+                    </li>
+                   
                     </li> --}}
+                    @if (auth()->user()->canany(['Bank Advice']) || $user->hasRole('Super Admin'))
+                    <li class="{{ $segment3 == 'bank-advice' ? 'active' : '' }}">
+                        <a href="{{ url('commercial/bank/bank-advice') }}"><i
+                        class="las la-folder-plus"></i>Bank Advice</a>
+                    </li>
+                    @endif
                 </ul>
             </li>
+           
             {{-- <li class="menu-level @if ($segment2 == 'report') active @endif">
             <a href="#report" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                     class="las la-tshirt"></i><span>Report</span><i class="las la-angle-right iq-arrow-right"></i></a>

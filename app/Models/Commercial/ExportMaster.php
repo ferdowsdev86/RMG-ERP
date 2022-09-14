@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Merch\MrBuyerNotifyParty;
 use App\Models\Commercial\ExportChildPOInfo;
 
-class ExpportMaster extends Model
+class ExportMaster extends Model
 {
    protected $table= 'mbmcomm.export_master';
 

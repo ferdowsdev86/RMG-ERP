@@ -57210,7 +57210,7 @@ var render = function render() {
     staticClass: "modal-header"
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
-  }, [_vm._v("Bank Submission")])]), _vm._v(" "), _c("form", {
+  }, [_vm._v("Bank Document Submission")])]), _vm._v(" "), _c("form", {
     attrs: {
       id: "sampleModal"
     }
@@ -57337,7 +57337,7 @@ var render = function render() {
     attrs: {
       "for": "bank_sub_date"
     }
-  }, [_vm._v("Bank Submission Date")]), _vm._v(" "), _vm.errors.bank_sub_date ? _c("small", {
+  }, [_vm._v("Bank Doc Submission Date")]), _vm._v(" "), _vm.errors.bank_sub_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.bank_sub_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
@@ -57465,6 +57465,9 @@ var render = function render() {
       expression: "fields.statement_date"
     }],
     staticClass: "form-control",
+    staticStyle: {
+      background: "antiquewhite"
+    },
     attrs: {
       type: "date",
       id: "statement_date",
@@ -176295,7 +176298,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.vs__search,\r\n.vs__search:focus {\r\n -webkit-appearance:none;\r\n -moz-appearance:none;\r\n appearance:none;\r\n background:none;\r\n border:1px solid transparent;\r\n border-left:none;\r\n box-shadow:none;\r\n color:var(--vs-search-input-color);\r\n flex-grow:1;\r\n font-size:var(--vs-font-size);\r\n line-height:var(--vs-line-height);\r\n margin:4px 0 0;\r\n max-width:100%;\r\n outline:none;\r\n padding:0 7px;\r\n width:0;\r\n z-index:1;\r\n height: 20px;\n}\r\n", ""]);
+exports.push([module.i, "\n.vs__search,\n.vs__search:focus {\n -webkit-appearance:none;\n -moz-appearance:none;\n appearance:none;\n background:none;\n border:1px solid transparent;\n border-left:none;\n box-shadow:none;\n color:var(--vs-search-input-color);\n flex-grow:1;\n font-size:var(--vs-font-size);\n line-height:var(--vs-line-height);\n margin:4px 0 0;\n max-width:100%;\n outline:none;\n padding:0 7px;\n width:0;\n z-index:1;\n height: 20px;\n}\n", ""]);
 
 // exports
 

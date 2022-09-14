@@ -750,9 +750,9 @@ export default {
             this.viewData = {};
             try {
                 axios
-                    .get("/commercial/bank/bank-advice/show/" + item.id)
+                    .get("/commercial/bank/bank-advice/" + item.id)
                     .then((response) => {
-                        this.viewData = response.data;
+                        this.viewData = response.data.bill;
                         this.viewModal = true;
                     });
             } catch (e) {

@@ -19,7 +19,10 @@ class PaymentPlanningController extends Controller
      */
     public function index()
     {
-        $data = DB::table('mbmcomm.cm_export_payment_planning_master as a')->join('cm_file as b', 'a.file_id', 'b.id')->select('a.*', 'b.file_no')->orderBy('a.id', 'DESC')->get();
+        $data = DB::table('mbmcomm.cm_export_payment_planning_master as a')
+        ->join('cm_file as b', 'a.file_id', 'b.id')
+        ->select('a.*', 'b.file_no')
+        ->orderBy('a.id', 'DESC')->get();
         $unit = unit_by_id();
         $buyer = buyer_by_id();
         collect($data)->map(function ($q) use ($unit, $buyer) {

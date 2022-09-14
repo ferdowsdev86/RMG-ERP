@@ -11,7 +11,7 @@
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">{{item.tracking_code}} Bank Advice Details</h5>
                             </div>
                             <div class="col-md-4 text-right">
-                                 <button
+                                 <!-- <button
                                     type="button"
                                     class="btn btn-sm btn-primary hidden-print"
                                     @click="printReport()"
@@ -44,7 +44,7 @@
                                     style="font-size: 14px"
                                 >
                                     <i class="fa fa-file-pdf-o"></i>
-                                </a>
+                                </a> -->
                             </div>
                         </div>
                        
@@ -54,13 +54,81 @@
                             <table class="table table-borderless" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td style="text-transform:uppercase;text-align:center;">
+                                        <td style="text-transform:uppercase;text-align:center;padding-bottom:10px;">
                                             <h5 style="text-transform:uppercase;font-weight:bold;margin:0;color:black;">Bank Advice</h5>
+                                            <p><b>{{ item.invoice_list[0].bank }}</b> </p>
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
-
+                             <table class="table table-bordered" id="invoice_table">
+                                <tbody>
+                                    <tr>
+                                        <td colspan="3"><b>Bill No. : </b>{{ item.bill_no }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><b>Fc (%) : </b>{{ item.fc_percentage }}</td>
+                                        <td><b>Cd (%) : </b>{{ item.cd_percentage }}</td>
+                                        <td><b>Tax Rate (%) : </b>{{ item.tax_rate }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><b>Rmg (%) : </b>{{ item.rmg_percentage }}</td>
+                                        <td><b>Rate : </b>{{ item.dollar_rate }}</td>
+                                        <td><b>Date : </b>{{ item.bl_date }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                             <table class="table table-bordered" id="invoice_table">
+                                <tbody>
+                                   <tr>
+                                        <td class="text-center"><b>SL.</b></td>
+                                        <td class="text-center"><b>File No.</b></td>
+                                        <td class="text-center"><b>Invoice No.</b></td>
+                                        <td class="text-center"><b>Value</b></td>
+                                        <td class="text-center"><b>Rim Value</b></td>
+                                        <td class="text-center"><b>Fc Amount</b></td>
+                                        <td class="text-center"><b>Cd Amount</b></td>
+                                        <td class="text-center"><b>Tax At Source</b></td>
+                                        <td class="text-center"><b>Rmg Fund</b></td>
+                                        <td class="text-center"><b>Fcc Charge</b></td>
+                                        <td class="text-center"><b>Dad Amount</b></td>
+                                        <td class="text-center"><b>Rate</b></td>
+                                        <td class="text-center"><b>RDT</b></td>
+                                    </tr>
+                                    <tr v-show="item.invoice_list.length" v-for="(invoice,i) in item.invoice_list" :key="i">
+                                        <td class="text-center">{{ i+1 }}</td>
+                                        <td class="text-center">{{ invoice.file_no }}</td>
+                                        <td class="text-center">{{ invoice.invoice_no }}</td>
+                                        <td class="text-right">{{ invoice.invoice_value }}</td>
+                                        <td class="text-right">{{ invoice.rim_value }}</td>
+                                        <td class="text-right">{{ invoice.fc_amount }}</td>
+                                        <td class="text-right">{{ invoice.cd_amount }}</td>
+                                        <td class="text-right">{{ invoice.tax_at_source }}</td>
+                                        <td class="text-right">{{ invoice.rmg_fund }}</td>
+                                        <td class="text-right">{{ invoice.fcc_charge }}</td>
+                                        <td class="text-right">{{ invoice.dad_amount }}</td>
+                                        <td class="text-right">{{ invoice.rate }}</td>
+                                        <td class="text-center">{{ invoice.rdt }}</td>
+                                    </tr>
+                                    <tr v-show="!item.invoice_list.length">
+                                        <td colspan="13" class="text-center text-danger">No Data Available</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3"><b>Total</b></td>
+                                        <td class="text-right"><b>{{ item.total_invoice_value }}</b></td>
+                                        <td class="text-right"><b>{{ item.total_rim_value }}</b></td>
+                                        <td class="text-right"><b>{{ item.total_fc_amount }}</b></td>
+                                        <td class="text-right"><b>{{ item.total_cd_amount }}</b></td>
+                                        <td class="text-right"><b>{{ item.total_tax_at_source }}</b></td>
+                                        <td class="text-right"><b>{{ item.total_rmg_fund }}</b></td>
+                                        <td class="text-right"><b>{{ item.total_fcc_charge }}</b></td>
+                                        <td class="text-right"><b>{{ item.total_dad_amount }}</b></td>
+                                        <td colspan="2"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
                         </div>
 
                     </div>

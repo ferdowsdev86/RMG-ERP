@@ -7662,11 +7662,32 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Payment_Planning_Create",
   props: ["data"],
   data: function data() {
     return {
+      filter_text: "",
       lc_bank_branch: [],
       resultData: null,
       loader: false,
@@ -7685,21 +7706,39 @@ __webpack_require__.r(__webpack_exports__);
   },
   created: function created() {
     this.resultData = this.data;
+    this.inputField.export_bills = Object.values(this.resultData.export_bills);
+  },
+  computed: {
+    filteredExportData: function filteredExportData() {
+      var _this = this;
+
+      var filteredExport = this.inputField.export_bills;
+
+      if (this.filter_text && this.filter_text.lenght != 0) {
+        filteredExport = filteredExport.filter(function (value) {
+          value.check = false;
+          _this.export_select_all = false;
+          return value.lc_contract_no.search(_this.filter_text.trim()) != -1 || value.invoice_no.search(_this.filter_text.trim()) != -1 || value.bill_no.search(_this.filter_text.trim()) != -1;
+        });
+      }
+
+      return filteredExport;
+    }
   },
   methods: {
     bankToBranch: function bankToBranch() {
-      var _this = this;
+      var _this2 = this;
 
       axios.get("/commercial/bank/payment_planning/get_bank_wise_branch/" + this.inputField.lc_open_bank_id).then(function (response) {
         if (response.data.type === "success") {
-          _this.lc_bank_branch = response.data.value;
+          _this2.lc_bank_branch = response.data.value;
         } else {
-          _this.lc_bank_branch = [];
+          _this2.lc_bank_branch = [];
         }
       });
     },
     generate: function generate() {
-      var _this2 = this;
+      var _this3 = this;
 
       if (this.inputField.unit_id == null) {
         $.notify("Unit is required", "error");
@@ -7715,12 +7754,12 @@ __webpack_require__.r(__webpack_exports__);
         this.loader = true;
         axios.get("/commercial/bank/payment_planning/get_export_info/" + this.inputField.unit_id + "/" + this.inputField.buyer_id + "/" + this.inputField.file_id + "/" + this.inputField.lc_open_bank_id + "/" + this.inputField.lc_bank_branch_id).then(function (response) {
           if (response.data.type === "success") {
-            _this2.inputField.export_bills = Object.values(response.data.export_bills);
+            _this3.inputField.export_bills = Object.values(response.data.export_bills);
           } else {
-            _this2.inputField.export_bills = [];
+            _this3.inputField.export_bills = [];
           }
 
-          _this2.loader = false;
+          _this3.loader = false;
         });
       }
     },
@@ -7749,27 +7788,26 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.total_export_value = totalValue.toFixed(2);
     },
     store: function store() {
-      if (this.inputField.unit_id == null) {
-        $.notify("Unit is required", "error");
-      } else if (this.inputField.buyer_id == null) {
-        $.notify("Buyer is required", "error");
-      } else if (this.inputField.file_id == null) {
-        $.notify("File is required", "error");
-      } else if (this.inputField.lc_open_bank_id == null) {
-        $.notify("Bank is required", "error");
-      } else if (this.inputField.lc_bank_branch_id == null) {
-        $.notify("Branch is required", "error");
-      } else {
-        axios.post("/commercial/bank/payment_planning", this.inputField).then(function (response) {
-          if (response.data.type === "success") {
-            setTimeout(function () {
-              window.location.href = window.location.origin + "/commercial/bank/payment_planning";
-            }, 500);
-          }
+      // if (this.inputField.unit_id == null) {
+      //     $.notify("Unit is required", "error");
+      // } else if (this.inputField.buyer_id == null) {
+      //     $.notify("Buyer is required", "error");
+      // } else if (this.inputField.file_id == null) {
+      //     $.notify("File is required", "error");
+      // } else if (this.inputField.lc_open_bank_id == null) {
+      //     $.notify("Bank is required", "error");
+      // } else if (this.inputField.lc_bank_branch_id == null) {
+      //     $.notify("Branch is required", "error");
+      // } else {
+      axios.post("/commercial/bank/payment_planning", this.inputField).then(function (response) {
+        if (response.data.type === "success") {
+          setTimeout(function () {
+            window.location.href = window.location.origin + "/commercial/bank/payment_planning";
+          }, 500);
+        }
 
-          $.notify(response.data.message, response.data.type);
-        });
-      }
+        $.notify(response.data.message, response.data.type);
+      }); // }
     }
   }
 });
@@ -195256,220 +195294,58 @@ var render = function () {
               },
               [
                 _c("div", { staticClass: "container-fluid" }, [
-                  _c("div", { staticClass: "row" }, [
-                    _c("div", { staticClass: "col-3" }, [
-                      _c(
-                        "div",
-                        {
-                          staticClass:
-                            "form-group has-required has-float-label",
-                        },
-                        [
-                          _c("v-select", {
-                            staticClass: "select-data",
-                            attrs: {
-                              id: "unit",
-                              options: Object.values(_vm.resultData.unit),
-                              label: "hr_unit_short_name",
-                              reduce: function (hr_unit_short_name) {
-                                return hr_unit_short_name.hr_unit_id
-                              },
-                              placeholder: "Select Unit...",
-                            },
-                            model: {
-                              value: _vm.inputField.unit_id,
-                              callback: function ($$v) {
-                                _vm.$set(_vm.inputField, "unit_id", $$v)
-                              },
-                              expression: "inputField.unit_id",
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c("label", { attrs: { for: "unit" } }, [
-                            _vm._v("Unit"),
-                          ]),
-                        ],
-                        1
-                      ),
-                      _vm._v(" "),
-                      _c(
-                        "div",
-                        {
-                          staticClass:
-                            "form-group has-required has-float-label",
-                        },
-                        [
-                          _c("v-select", {
-                            staticClass: "select-data",
-                            attrs: {
-                              id: "lc_bank_branch_id",
-                              options: _vm.lc_bank_branch,
-                              label: "branch_name",
-                              reduce: function (branch_name) {
-                                return branch_name.id
-                              },
-                              placeholder: "Select Branch...",
-                            },
-                            model: {
-                              value: _vm.inputField.lc_bank_branch_id,
-                              callback: function ($$v) {
-                                _vm.$set(
-                                  _vm.inputField,
-                                  "lc_bank_branch_id",
-                                  $$v
-                                )
-                              },
-                              expression: "inputField.lc_bank_branch_id",
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c("label", { attrs: { for: "lc_bank_branch_id" } }, [
-                            _vm._v("Bank Branch"),
-                          ]),
-                        ],
-                        1
-                      ),
-                    ]),
-                    _vm._v(" "),
-                    _c("div", { staticClass: "col-3" }, [
-                      _c(
-                        "div",
-                        {
-                          staticClass:
-                            "form-group has-required has-float-label",
-                        },
-                        [
-                          _c("v-select", {
-                            staticClass: "select-data",
-                            attrs: {
-                              id: "buyer",
-                              options: Object.values(_vm.resultData.buyer),
-                              label: "b_shortname",
-                              reduce: function (b_shortname) {
-                                return b_shortname.b_id
-                              },
-                              placeholder: "Select Buyer...",
-                            },
-                            model: {
-                              value: _vm.inputField.buyer_id,
-                              callback: function ($$v) {
-                                _vm.$set(_vm.inputField, "buyer_id", $$v)
-                              },
-                              expression: "inputField.buyer_id",
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c("label", { attrs: { for: "buyer" } }, [
-                            _vm._v("Buyer"),
-                          ]),
-                        ],
-                        1
-                      ),
-                    ]),
-                    _vm._v(" "),
-                    _c("div", { staticClass: "col-3" }, [
-                      _c(
-                        "div",
-                        {
-                          staticClass:
-                            "form-group has-required has-float-label",
-                        },
-                        [
-                          _c("v-select", {
-                            staticClass: "select-data",
-                            attrs: {
-                              id: "file",
-                              options: Object.values(_vm.resultData.file_list),
-                              label: "file_no",
-                              reduce: function (file_no) {
-                                return file_no.id
-                              },
-                              placeholder: "Select File No...",
-                            },
-                            model: {
-                              value: _vm.inputField.file_id,
-                              callback: function ($$v) {
-                                _vm.$set(_vm.inputField, "file_id", $$v)
-                              },
-                              expression: "inputField.file_id",
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c("label", { attrs: { for: "file" } }, [
-                            _vm._v("File No"),
-                          ]),
-                        ],
-                        1
-                      ),
-                    ]),
-                    _vm._v(" "),
-                    _c("div", { staticClass: "col-3" }, [
-                      _c(
-                        "div",
-                        {
-                          staticClass:
-                            "form-group has-required has-float-label",
-                        },
-                        [
-                          _c("v-select", {
-                            staticClass: "select-data",
-                            attrs: {
-                              id: "supplier_bank",
-                              options: _vm.resultData.bank,
-                              label: "bank_name",
-                              reduce: function (bank_name) {
-                                return bank_name.id
-                              },
-                              placeholder: "Choose Bank...",
-                            },
-                            on: { input: _vm.bankToBranch },
-                            model: {
-                              value: _vm.inputField.lc_open_bank_id,
-                              callback: function ($$v) {
-                                _vm.$set(_vm.inputField, "lc_open_bank_id", $$v)
-                              },
-                              expression: "inputField.lc_open_bank_id",
-                            },
-                          }),
-                          _vm._v(" "),
-                          _c("label", { attrs: { for: "supplier_bank" } }, [
-                            _vm._v("Bank"),
-                          ]),
-                        ],
-                        1
-                      ),
-                      _vm._v(" "),
-                      _c(
-                        "div",
-                        { staticClass: "form-group text-center pull-right" },
-                        [
-                          _c(
-                            "button",
+                  _c(
+                    "div",
+                    {
+                      staticStyle: {
+                        display: "flex",
+                        "justify-content": "flex-end",
+                      },
+                    },
+                    [
+                      _c("div", [
+                        _c("input", {
+                          directives: [
                             {
-                              staticClass: "btn btn-success",
-                              attrs: { type: "button" },
-                              on: { click: _vm.generate },
+                              name: "model",
+                              rawName: "v-model",
+                              value: _vm.filter_text,
+                              expression: "filter_text",
                             },
-                            [
-                              _c("i", { staticClass: "fa fa-search" }),
-                              _vm._v(
-                                "\n                                    Generate\n                                "
-                              ),
-                            ]
-                          ),
-                        ]
-                      ),
-                    ]),
-                  ]),
+                          ],
+                          staticClass: "form-control mb-1",
+                          staticStyle: { width: "auto !important" },
+                          attrs: {
+                            type: "text",
+                            name: "filter",
+                            id: "filter_text",
+                            autocomplete: "off",
+                            placeholder: "Filter L/C or Inv or Bill",
+                          },
+                          domProps: { value: _vm.filter_text },
+                          on: {
+                            input: function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.filter_text = $event.target.value
+                            },
+                          },
+                        }),
+                      ]),
+                    ]
+                  ),
+                  _vm._v(" "),
+                  _vm._m(0),
                   _vm._v(" "),
                   _vm.loader
-                    ? _c("div", { staticClass: "row" }, [_vm._m(0)])
+                    ? _c("div", { staticClass: "row" }, [_vm._m(1)])
                     : _c(
                         "div",
                         {
                           staticClass: "w-100 table-responsive",
                           staticStyle: {
-                            "max-height": "260px",
+                            "max-height": "380px",
                             "z-index": "0",
                           },
                         },
@@ -195496,7 +195372,9 @@ var render = function () {
                                         staticStyle: { "text-align": "center" },
                                       },
                                       [
-                                        _vm.inputField.export_bills.length > 0
+                                        _vm.inputField.export_bills.length >
+                                          0 &&
+                                        _vm.filter_text.trim().length == 0
                                           ? _c("input", {
                                               directives: [
                                                 {
@@ -195644,7 +195522,7 @@ var render = function () {
                                     : _vm._e(),
                                   _vm._v(" "),
                                   _vm._l(
-                                    _vm.inputField.export_bills,
+                                    _vm.filteredExportData,
                                     function (exp_bill, index) {
                                       return _c("tr", { key: index }, [
                                         _c(
@@ -196375,6 +196253,14 @@ var render = function () {
   )
 }
 var staticRenderFns = [
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("div", { staticClass: "row" }, [
+      _c("div", { staticClass: "col pull-right" }),
+    ])
+  },
   function () {
     var _vm = this
     var _h = _vm.$createElement
@@ -216581,7 +216467,7 @@ var render = function () {
                               _c(
                                 "h4",
                                 { staticClass: "modal-title text-primary" },
-                                [_vm._v("Bank Submission")]
+                                [_vm._v("Bank Document Submission")]
                               ),
                             ]),
                             _vm._v(" "),
@@ -216864,7 +216750,11 @@ var render = function () {
                                               {
                                                 attrs: { for: "bank_sub_date" },
                                               },
-                                              [_vm._v("Bank Submission Date")]
+                                              [
+                                                _vm._v(
+                                                  "Bank Doc Submission Date"
+                                                ),
+                                              ]
                                             ),
                                             _vm._v(" "),
                                             _vm.errors.bank_sub_date
@@ -217131,6 +217021,9 @@ var render = function () {
                                                 },
                                               ],
                                               staticClass: "form-control",
+                                              staticStyle: {
+                                                background: "antiquewhite",
+                                              },
                                               attrs: {
                                                 type: "date",
                                                 id: "statement_date",

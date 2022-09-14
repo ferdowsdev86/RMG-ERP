@@ -283363,34 +283363,35 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("thead", [
-      _c("tr", [
-        _c("th", { staticClass: "text-center sticky-head" }, [
-          _c("b", [_vm._v("Date")]),
-        ]),
+      _c("tr", { staticStyle: { border: "1px solid black" } }, [
+        _c("th", { staticClass: "text-center" }, [_c("b", [_vm._v("Date")])]),
         _vm._v(" "),
-        _c("th", { staticClass: "text-center sticky-head" }, [
-          _c("b", [_vm._v("Transaction Particulars")]),
-        ]),
+        _c(
+          "th",
+          {
+            staticClass: "text-center",
+            staticStyle: { border: "1px solid black" },
+          },
+          [_c("b", [_vm._v("Transaction Particulars")])]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "text-center sticky-head" }, [
+        _c("th", { staticClass: "text-center" }, [
           _c("b", [_vm._v("Deposit")]),
         ]),
         _vm._v(" "),
         _c("th", {
-          staticClass: "sticky-head",
-          staticStyle: { width: "15px" },
+          staticStyle: { width: "15px", "border-right": "1px solid black" },
         }),
         _vm._v(" "),
-        _c("th", { staticClass: "text-center sticky-head" }, [
+        _c("th", { staticClass: "text-center" }, [
           _c("b", [_vm._v("Withdrawl")]),
         ]),
         _vm._v(" "),
         _c("th", {
-          staticClass: "sticky-head",
-          staticStyle: { width: "15px" },
+          staticStyle: { width: "15px", "border-right": "1px solid black" },
         }),
         _vm._v(" "),
-        _c("th", { staticClass: "text-center sticky-head" }, [
+        _c("th", { staticClass: "text-center" }, [
           _c("b", [_vm._v("Balance")]),
         ]),
       ]),

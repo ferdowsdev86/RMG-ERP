@@ -12916,6 +12916,11 @@ __webpack_require__.r(__webpack_exports__);
 
       this.selected_po_id = po_id;
       this.selected_po_index = index;
+      Object.values(this.po_data).find(function (value, index) {
+        if (value.po_id == po_id) {
+          _this3.selected_po_index = index;
+        }
+      });
       this.previous_packing_qty_column = true;
 
       if (total_packing_qty == 0) {
@@ -12926,6 +12931,10 @@ __webpack_require__.r(__webpack_exports__);
         axios.get("/production/packing/entry/" + po_id + "/edit").then(function (response) {
           if (response.data.type === "success") {
             _this3.inputField.po_size_qty[po_id] = response.data.value;
+            Object.values(_this3.inputField.po_size_qty[po_id]).forEach(function (val) {
+              val.packing_qty = val.qty;
+            }); // packing_qty
+
             _this3.inputField.po_carton_info[po_id] = {
               carton_size: _this3.po_data[index].carton_size,
               carton_qty: _this3.po_data[index].carton_qty,
@@ -12954,7 +12963,7 @@ __webpack_require__.r(__webpack_exports__);
           total_packing_qty += parseFloat((_val$packing_qty = val.packing_qty) !== null && _val$packing_qty !== void 0 ? _val$packing_qty : 0);
         }
       });
-      console.log(total_packing_qty);
+      console.log(total_packing_qty, this.selected_po_index, this.po_data[this.selected_po_index].total_packing_qty);
       this.po_data[this.selected_po_index].total_packing_qty = total_packing_qty;
       this.dialog = false;
     },

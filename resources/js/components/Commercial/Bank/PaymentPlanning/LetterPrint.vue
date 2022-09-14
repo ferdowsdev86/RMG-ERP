@@ -429,7 +429,9 @@
                                                                         {{
                                                                             rea_val.currency_symbol
                                                                         }}{{
-                                                                            rea_val.fcc
+                                                                            rea_val.fcc.toFixed(
+                                                                                2
+                                                                            )
                                                                         }}
                                                                     </th>
                                                                 </tr>

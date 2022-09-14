@@ -49391,7 +49391,7 @@ var render = function render() {
       staticStyle: {
         "font-size": "11px"
       }
-    }, [_vm._v("\n                                                                    " + _vm._s(rea_val.currency_symbol) + _vm._s(rea_val.fcc) + "\n                                                                ")])]);
+    }, [_vm._v("\n                                                                    " + _vm._s(rea_val.currency_symbol) + _vm._s(rea_val.fcc.toFixed(2)) + "\n                                                                ")])]);
   }), _vm._v(" "), _c("tr", [_c("th", {
     staticStyle: {
       "font-size": "11px"

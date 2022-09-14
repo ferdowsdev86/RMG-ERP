@@ -45,6 +45,7 @@ class OrderBookingController extends Controller
         
         $data['buyer'] = collect(buyer_by_id())->values();
         $data['supplier'] = collect(supplier_by_id())->values();
+        $data['booking_supplier'] = collect(supplier_by_id())->where('status', 1)->values();
         $supItems = DB::table('mr_supplier_item_type')->get();
         $data['supplier_items'] = collect($supItems)->groupBy('mr_supplier_sup_id', true)->map(function($q){
             return $q->pluck('mcat_id');

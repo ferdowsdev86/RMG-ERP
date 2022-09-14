@@ -829,14 +829,14 @@
                             <div  v-on:scroll="onScroll">
                                  <table class="table table-borderless">
                                     <thead>
-                                        <tr>
-                                            <th class="text-center sticky-head"><b>Date</b></th>
-                                            <th class="text-center sticky-head"><b>Transaction Particulars</b></th>
-                                            <th class="text-center sticky-head"><b>Deposit</b></th>
-                                            <th class="sticky-head" style="width:15px;"></th>
-                                            <th class="text-center sticky-head" style=""><b>Withdrawl</b></th>
-                                            <th class="sticky-head" style="width:15px;"></th>
-                                            <th class="text-center sticky-head"><b>Balance</b></th>
+                                        <tr style="border:1px solid black;">
+                                            <th class="text-center"><b>Date</b></th>
+                                            <th class="text-center" style="border:1px solid black;"><b>Transaction Particulars</b></th>
+                                            <th class="text-center" ><b>Deposit</b></th>
+                                            <th  style="width:15px;border-right:1px solid black;" ></th>
+                                            <th class="text-center" style=""><b>Withdrawl</b></th>
+                                            <th style="width:15px;border-right:1px solid black;"></th>
+                                            <th class="text-center"><b>Balance</b></th>
                                         </tr>
                                     </thead>
                                     <tbody>

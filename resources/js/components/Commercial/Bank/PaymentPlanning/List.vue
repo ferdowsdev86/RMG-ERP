@@ -7,6 +7,19 @@
                 </a>
             </div>
             <v-app>
+                <!-- <template v-if="tableData.length <= 2">
+                    <style>
+                        .dropdown-menu.show {
+                            position: absolute;
+                            will-change: transform;
+                            z-index: 11111;
+                            display: flex;
+                            top: 32px;
+                            left: -70px;
+                            transform: translate3d(-271px, -49px, 0px);
+                        }
+                    </style>
+                </template> -->
                 <v-main>
                     <v-row>
                         <v-col>
@@ -106,54 +119,34 @@
                                                 ></i>
                                             </a>
                                             <div class="dropdown-menu">
-                                                <!-- <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Consignment View"
-                                                    :href="`view/${item.id}`"
-                                                    ><i
-                                                        class="ace-icon fa fa-eye bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >View</span
-                                                    >
-                                                </a>
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Consignment Edit"
-                                                    :href="`edit/${item.id}`"
+                                                    @click="edit(item.id)"
                                                     ><i
                                                         class="ace-icon fa fa-pencil bigger-120"
                                                     ></i>
                                                     <span class="text-black"
                                                         >Edit</span
                                                     >
-                                                </a> -->
-
-                                                <!-- <a
-                                                    type="button"
+                                                </a>
+                                                <a
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Shipping Guarantee Latter"
                                                     @click="
-                                                        viewShippingGuarantee(
-                                                            item
+                                                        deletePlanning(
+                                                            item.id,
+                                                            tableData.indexOf(
+                                                                item
+                                                            )
                                                         )
                                                     "
                                                     ><i
-                                                        class="text-warning fa fa-file bigger-120"
+                                                        class="fa fa-trash text-danger"
                                                     ></i>
                                                     <span class="text-black"
-                                                        >Shipping
-                                                        Guarantee</span
+                                                        >Delete</span
                                                     >
-                                                </a> -->
+                                                </a>
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -170,26 +163,6 @@
                                                         >Letter Print</span
                                                     >
                                                 </a>
-                                                <!-- <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Assessment
-                                                        Purpose Latter"
-                                                    @click="
-                                                        viewAssessmentPurpose(
-                                                            item
-                                                        )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Assessment
-                                                        Purpose</span
-                                                    >
-                                                </a> -->
                                             </div>
                                         </div>
                                     </template>
@@ -198,45 +171,19 @@
                         </v-col>
                     </v-row>
                 </v-main>
-                <!-- Report Parameter modal -->
-                <v-dialog v-model="report_dialog" persistent max-width="500px">
-                    <v-card>
-                        <v-card-title class="modal-card-title">
-                            <h6 class="font-weight-bold modal-h4 text-center">
-                                Report Parameter
-                            </h6>
-                        </v-card-title>
 
-                        <v-card-text class="card-padding">
-                            <v-container>
-
-                            </v-container>
-                        </v-card-text>
-                        <v-card-actions>
-                            <v-spacer></v-spacer>
-                            <v-btn
-                                color="blue darken-1"
-                                text
-                                @click="report_dialog = false"
-                            >
-                                Close
-                            </v-btn>
-                            <v-btn
-                                color="blue darken-1"
-                                @click="report_dialog = false"
-                                style="color: white"
-                            >
-                                Save
-                            </v-btn>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-                <!-- Report Parameter modal -->
                 <CreateModal
                     v-if="createModal"
                     :data="createData"
                     @hideModal="createModal = false"
                 />
+                <!-- edit -->
+                <EditModal
+                    v-if="editModal"
+                    :data="editData"
+                    @hideModal="editModal = false"
+                />
+                <!-- end edit -->
                 <LetterPrintModal
                     v-if="letterPrintModal"
                     :item="viewLetterPrintData"
@@ -249,18 +196,18 @@
 
 <script>
 import CreateModal from "./Create";
+import EditModal from "./Edit";
 import LetterPrintModal from "./LetterPrint";
 
 export default {
     name: "Payment_planning_List",
     components: {
         CreateModal,
+        EditModal,
         LetterPrintModal,
     },
     data() {
         return {
-            report_dialog: false,
-
             // filterIlcNbrInput: "",
             search: "",
             headers: [
@@ -272,6 +219,14 @@ export default {
                     // width: "7px",
                     divider: true,
                     class: "custom-header",
+                },
+                {
+                    text: "Payment No",
+                    value: "payment_code",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
                 },
                 {
                     text: "File No",
@@ -322,10 +277,12 @@ export default {
                     divider: true,
                 },
             ],
+            currencyList: [],
             tableData: [],
             createModal: false,
             createData: {},
-            currencyList: [],
+            editModal: false,
+            editData: {},
             viewLetterPrintData: [],
             letterPrintModal: false,
         };
@@ -381,7 +338,44 @@ export default {
                     this.createModal = true;
                 });
         },
-
+        edit(planning_master_id) {
+            let self = this;
+            this.editData = [];
+            try {
+                axios
+                    .get(
+                        "/commercial/bank/payment_planning/" +
+                            planning_master_id +
+                            "/edit"
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.editData = response.data;
+                            self.editModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        deletePlanning(planning_master_id, index) {
+            if (confirm("are you sure?"))
+                axios
+                    .delete(
+                        "/commercial/bank/payment_planning/" +
+                            planning_master_id
+                    )
+                    .then((resp) => {
+                        $.notify(
+                            "SuccessFully Planning Data delete",
+                            "success"
+                        );
+                        this.tableData.splice(index, 1);
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                    });
+        },
 
         viewLetterPrint(data) {
             this.viewLetterPrintData = [];

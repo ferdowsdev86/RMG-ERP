@@ -58,10 +58,12 @@ class OrderCostingController extends Controller
                 ->pluck('mr_supplier_sup_id');
             $data['getFabricSupplier'] = DB::table('mr_supplier')
                 ->select('sup_id AS id', 'sup_name AS text')
+                ->where('status', 1)
                 ->whereIn('sup_id', $fabricSupplier)
                 ->get();
             $data['getTrimsSupplier'] = DB::table('mr_supplier')
                 ->select('sup_id AS id', 'sup_name AS text')
+                ->where('status', 1)
                 ->whereIn('sup_id', $trimsSupplier)
                 ->get();
             return view('merch.order_costing.create', compact('data'));

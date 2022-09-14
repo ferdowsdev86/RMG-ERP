@@ -10,7 +10,7 @@
         body{
             font-family: Poppins, sans-serif;
         }
-        td ,tr{
+        td,tr{
          height: 20px !important;
          font-size: 11px;
          }
@@ -72,14 +72,14 @@
                 
                 <tr>
                     <td style="border-bottom:0 !important;width:100px;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Contract No.</b></td>
-                    <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>#   {{ $sales->lc_contract_no }}</</b></td>
+                    <td style="border-bottom:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b># {{ $sales->lc_contract_no }}</</b></td>
                     <td rowspan="{{ $sales->last_amend_no != 0 ? '3' : '2' }}" style="text-align:right;">
-                        @if($sales->mr_unit->hr_unit_logo)<img src="{{ asset($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" style="max-height: 35px;">@endif
+                        @if($sales->mr_unit->hr_unit_logo)<img src="{{ public_path($sales->mr_unit->hr_unit_logo) }}" alt="{{ $sales->mr_unit->hr_unit_name }}" style="max-height: 35px;">@endif
                     </td>
                 </tr>
                 <tr>
                     <td style="border-top:0 !important;border-right:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>Date</b></td>
-                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>{{ $sales->contract_issue_date !=null ? date('d-m-Y',strtotime($sales->contract_issue_date)):''  }} </b></td>
+                    <td style="border-top:0 !important;border-left:0 !important;padding-top:0 !important;padding-bottom:0 !important;"><b>: </b><b>{{ $sales->contract_issue_date !=null ? date('F j, Y',strtotime($sales->contract_issue_date)):''  }} </b></td>
                 </tr>
                 @if($sales->last_amend_no != 0)
                 <tr>
@@ -172,19 +172,19 @@
                     <tr>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->stl_no }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ $item->stl_description }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->fab_miller}}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{$item->fab_art}}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">{{ number_format($item->order_qty,2,'.',',') }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-m-Y',strtotime($item->order_delivery_date)) }}</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">LSU/LSE/LSC</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">{{ date('d-M-Y',strtotime($item->order_delivery_date)) }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item->contract_fob }}</td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
-                        <td style="font-size:8px; text-align: center; border:1px solid black;"></td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">$0.6</td>
+                        <td style="font-size:8px; text-align: center; border:1px solid black;">${{ $item->contract_fob + 0.6 }}</td>
                         <td style="font-size:8px; text-align: center; border:1px solid black;">${{ number_format($item->contract_value,2,'.',',') }}</td>
                     </tr>
                     @endforeach
                 @else
-                <tr><td colspan="13" style="font-size:8px; text-align: center; border:1px solid black;"">No Data Found</td></tr>
+                <tr><td colspan="13" style="font-size:8px; text-align: center; border:1px solid black;">No Data Found</td></tr>
                 @endif
                 
                 <tr>
@@ -229,7 +229,7 @@
                      <td style="width:80%">
                      <div  style="width: 100px;  height: 50px; " >
             <img 
-               src="{{ asset('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
+               src="{{ public_path('assets/commercial/images/signature/mbm_zahead.png')}}" width="100" height="50" alt="No Image">
          </div>
               </div>
                <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>

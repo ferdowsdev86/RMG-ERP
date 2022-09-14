@@ -399,7 +399,7 @@ $segment5 = request()->segment(5);
                             </a>
                         </li>
                     @endif
-                    <li>
+                    {{-- <li>
                         <ul>
                             <li>
                                 <a href="#paymentPlanning" class="iq-waves-effect collapsed" data-toggle="collapse"
@@ -414,6 +414,8 @@ $segment5 = request()->segment(5);
                             </li>
                         </ul>
                     </li>
+                   
+                    </li> --}}
                     @if (auth()->user()->canany(['Bank Advice']) || $user->hasRole('Super Admin'))
                     <li class="{{ $segment3 == 'bank-advice' ? 'active' : '' }}">
                         <a href="{{ url('commercial/bank/bank-advice') }}"><i

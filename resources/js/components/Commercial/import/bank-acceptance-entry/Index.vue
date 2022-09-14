@@ -76,7 +76,10 @@
                                                     "
                                                     @click="
                                                         get_bill_payment(
-                                                            item.id
+                                                            item.id,
+                                                            tableData.indexOf(
+                                                                item
+                                                            )
                                                         )
                                                     "
                                                     >{{ item.lc_number }}</a
@@ -906,7 +909,7 @@
                                     />
                                     <label for="amount">Amount</label>
                                 </div>
-                                <div class="form-check">
+                                <!-- <div class="form-check">
                                     <input
                                         v-model="inputPaymentBillField.dad"
                                         class="form-check-input"
@@ -921,7 +924,7 @@
                                     >
                                         Dad
                                     </label>
-                                </div>
+                                </div> -->
                             </div>
 
                             <div class="col-6">
@@ -1038,6 +1041,7 @@ export default {
             billEntryList: [],
             errors: {},
             search: "",
+            selected_bill_payment_index: null,
             headers: [
                 {
                     text: "SL",
@@ -1412,20 +1416,34 @@ export default {
                 }
             }
         },
-        get_bill_payment(imp_bank_acpt_id) {
+        get_bill_payment(imp_bank_acpt_id, index) {
+            this.selected_bill_payment_index = index;
             this.inputPaymentBillField.selected_imp_bank_acpt_id =
                 imp_bank_acpt_id;
+
             axios
                 .get("/commercial/import/get_bill_payment/" + imp_bank_acpt_id)
                 .then((res) => {
                     if (res.data.type === "success") {
+                        this.inputPaymentBillField = {
+                            selected_imp_bank_acpt_id: imp_bank_acpt_id,
+                            date: null,
+                            int_days: null,
+                            amount: null,
+                            currency_id: null,
+                            int_rate: null,
+                            ex_rate: null,
+                            dad: null,
+                        };
                         if (res.data.value) {
                             this.inputPaymentBillField = {
+                                selected_imp_bank_acpt_id: imp_bank_acpt_id,
+
                                 date: res.data.value.transaction_date
                                     ? res.data.value.transaction_date
                                     : null,
                                 int_days: res.data.value.days_of_int ?? null,
-                                amount: res.data.value.amount ?? null,
+                                amount: Math.abs(res.data.value.amount) ?? null,
                                 currency_id:
                                     parseInt(res.data.value.currency_id) ??
                                     null,
@@ -1455,6 +1473,9 @@ export default {
                 .then((res) => {
                     $.notify(res.data.message, res.data.type);
                     if (res.data.type === "success") {
+                        this.tableData[
+                            this.selected_bill_payment_index
+                        ].dad_status = 1;
                         this.bill_payment_dialog = false;
                     }
                 })

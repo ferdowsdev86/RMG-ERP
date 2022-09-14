@@ -655,7 +655,7 @@ export default {
       let sum_cbm_value = 0;
       if (typeof this.item.po_info !== 'undefined') {
           Object.values(this.item.po_info).forEach((item) => {
-            sum_carton_value += item.cartons ? parseInt(item.cartons) : 0;
+            sum_carton_value += item.carton_qty ? parseInt(item.carton_qty) : 0;
 
           });
           Object.values(this.item.po_info).forEach((item) => {

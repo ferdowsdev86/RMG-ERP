@@ -90,7 +90,7 @@
         </div>
         @include('inc/message')
         <commercial-report :attributes="{{ json_encode($data) }}" />
-                
+
     </div>
 </div>
 

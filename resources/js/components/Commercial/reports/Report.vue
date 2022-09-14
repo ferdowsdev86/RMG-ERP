@@ -747,6 +747,140 @@
         </div>
         <!-- End :: Certificate Of Origin Report -->
 
+         <!-- Start :: DAD Transaction Report -->
+        <div v-else-if="fields.report_type === 'dad_transaction'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12" >
+                    <div class="panel">
+                        <div class="panel-body"  id="printarea">
+                            <div class="headline">
+                                <div class="row" style="padding-bottom:20px;">
+                                    <div
+                                        class="col-sm-3"
+                                        style="width: 25%; float: left"
+                                    >
+                                         <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printFunction()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+                                        <a :href="urldata" target="_blank"
+                                            
+                                            class="btn btn-sm btn-info hidden-print"
+                                            
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Excel Download"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="fa fa-file-excel-o"></i>
+                                        </a>
+                                        
+                                    </div>
+                                    <div
+                                        class="col-sm-6 text-center"
+                                        style="width: 50%; float: left"
+                                    >
+                                        <h4
+                                            style="
+                                                margin: 0;
+                                                
+                                                font-weight: bold;
+                                                text-align: center;
+                                                text-transform: uppercase;
+                                            "
+                                        >
+                                            {{ reportName }}
+                                        </h4>
+                                        <p v-if="resultData.unit"><b>{{ resultData.unit }}</b></p>
+                                        <p v-if="resultData.bank">{{ resultData.bank }}</p>
+                                        <p v-if="resultData.date">Date: {{ resultData.date }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div  v-on:scroll="onScroll">
+                                 <table class="table table-borderless">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center sticky-head"><b>Date</b></th>
+                                            <th class="text-center sticky-head"><b>Transaction Particulars</b></th>
+                                            <th class="text-center sticky-head"><b>Deposit</b></th>
+                                            <th class="sticky-head" style="width:15px;"></th>
+                                            <th class="text-center sticky-head" style=""><b>Withdrawl</b></th>
+                                            <th class="sticky-head" style="width:15px;"></th>
+                                            <th class="text-center sticky-head"><b>Balance</b></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="Object.keys(resultData.transactions).length > 0">
+                                            <template v-for="(transaction,date) in resultData.transactions">
+                                                <tr v-for="(item,key) in transaction.items" :key="date+'_'+key">
+                                                    <td :rowspan="transaction.items.length" v-if="parseInt(key) === 0" class="text-center" style="vertical-align: top !important;">{{ date }}</td>
+                                                    <td>{{ item.particular }}</td>
+                                                    <td class="text-right">{{ parseFloat(item.amount) > 0 ? parseFloat(item.amount).toFixed(2) : '' }}</td>
+                                                    <td style="width:15px;"></td>
+                                                    <td class="text-right">{{ parseFloat(item.amount) < 0 ? parseFloat(Math.abs(item.amount)).toFixed(2) : '' }}</td>
+                                                    <td style="width:15px;"></td>
+                                                    <td class="text-right" :rowspan="transaction.length" v-if="parseInt(key) === 0"></td>
+                                                </tr>
+                                                <tr :key="date+'_balance'">
+                                                    <td colspan="6"></td>
+                                                    <td class="text-right" style="border-top:2px solid black;"><b>{{ parseFloat(transaction.balance).toFixed(2) }}</b></td>
+                                                </tr>
+                                            </template>
+                                            <tr>
+                                                <td class="text-center"><b>Total</b></td>
+                                                <td></td>
+                                                <td class="text-right" style="border-top:double black !important;"><b>{{ parseFloat(resultData.total_deposit).toFixed(2) }}</b></td>
+                                                <td style="width:15px;"></td>
+                                                <td class="text-right" style="border-top:double black !important;"><b>{{ parseFloat(Math.abs(resultData.total_withdrawl)).toFixed(2) }}</b></td>
+                                                <td style="width:15px;"></td>
+                                                <td class="text-right" style="border-top:double black !important;"><b>{{ parseFloat(resultData.current_balance).toFixed(2) }}</b></td>
+                                            </tr>
+                                        </template>
+                                        <template v-else>
+                                            <tr><td colspan="7" class="text-danger text-center">No Data Available</td></tr>
+                                        </template>
+                                        
+                                    </tbody>
+                                 </table>                   
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Certificate Of Origin Report -->
+
+
         <!-- Start :: Dynamic Report Builder (Arman)-->
         <div v-else>
             <div class="row" v-if="loader">
@@ -1115,8 +1249,14 @@ export default {
                 "export_bill_receive_summary",
                 "bank_advise_monitoring",
                 "fund_position_summary",
-                "certificate_of_origin"
+                "certificate_of_origin",
+                "dad_transaction"
             ],
+            previous_balance:0,
+            current_balance:0,
+            deposit_balance:0,
+            withdrawl_balance:0,
+            count:0
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -1128,8 +1268,8 @@ export default {
         },
         slide1image() {
             var base_url = window.location.origin;
-      return base_url + "/assets/images/certificate-origin.jpg";
-    },
+            return base_url + "/assets/images/certificate-origin.jpg";
+        },
         sortedData: function () {
             let self = this;
             let field = self.sort.field;
@@ -1175,6 +1315,7 @@ export default {
         reportName() {
             return this.fields.report_type.replace(/(?:_)/g, " ");
         },
+        
     },
 
     methods: {
@@ -1190,7 +1331,10 @@ export default {
             self.fields.export = "";
             self.reportShow = true;
             self.loader = true;
-
+            this.previous_balance = 0;
+            this.current_balance = 0;
+            this.deposit_balance = 0;
+            this.withdrawl_balance = 0;
             axios
                 .get("/commercial/reports/builder/data", {
                     params: self.fields,
@@ -1214,6 +1358,9 @@ export default {
                             if(self.getData.input.report_type === 'certificate_of_origin'){
                                 console.log(self.resultData);
                                 self.calculateTotalCartons(self.resultData);
+                            }
+                            if(self.getData.input.report_type === 'dad_transaction'){
+                                this.previous_balance = parseFloat(self.resultData.previous_balance).toFixed(2);
                             }
                         }, 1000);
                     } else {
@@ -1340,17 +1487,17 @@ export default {
             return true;
         },
         printCo() {
-      var base_url = window.location.origin;
-      var print = new SimplePrint({
-        styles: [
-          base_url + "/assets/css/bootstrap-5-2-0.css",
-          base_url + "/assets/css/print/commercial/certificate-of-origin.css",
-        ],
-      });
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+            styles: [
+            base_url + "/assets/css/bootstrap-5-2-0.css",
+            base_url + "/assets/css/print/commercial/certificate-of-origin.css",
+            ],
+            });
 
-      print.render(document.getElementById("printArea"));
+            print.render(document.getElementById("printArea"));
 
-      // window.print(document.getElementById("printArea"));
+            // window.print(document.getElementById("printArea"));
         },
         excelDownload() {
             var url =
@@ -1384,7 +1531,8 @@ export default {
             this.total_value = sum_price_value;
 
             console.log(data)
-        }
+        },
+
     },
     mounted() {
         this.loader = true;
@@ -1418,6 +1566,11 @@ export default {
     position: sticky;
     top: 0;
     border-bottom: 1px solid #ccc;
+}
+.sticky-head{
+    position: sticky;
+    top: 0;
+    background:white;
 }
 
 #printArea table thead tr th {

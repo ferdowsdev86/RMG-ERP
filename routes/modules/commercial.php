@@ -19,7 +19,8 @@ Route::group(['prefix' => 'commercial'], function(){
 		// 	return view('report');
 		//  });
 
-
+		Route::get('supplier-list/{type}', 'Commercial\Reports\ReportBuilderController@supplier_list');
+		Route::get('file-list/{type}', 'Commercial\Reports\ReportBuilderController@file_list');
 	});
 
 	#--------- Import ------------------ #
@@ -91,6 +92,9 @@ Route::group(['prefix' => 'commercial'], function(){
             Route::get('letter/{payment_master_id}', 'PaymentPlanningController@letter');
 
         });
+		Route::resource('bank-advice','BankAdviceController');
+		Route::get('search-bank-advice-no/{search_text}','BankAdviceController@search_bank_advice_no');
+		Route::get('bank-advice-invoice-list/{bl_no}','BankAdviceController@bank_advice_invoice_list');
     });
 	/*-------shipment status--------*/
 

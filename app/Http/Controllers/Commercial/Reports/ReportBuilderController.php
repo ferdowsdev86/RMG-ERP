@@ -23,12 +23,11 @@ class ReportBuilderController extends Controller
         $data['input']          = $request->all();
         $data['export_report_from_date']   = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
         $data['export_report_to_date']     = date('Y-m-d');
-        $data['suppliers'] = DB::connection('oracle')->table("comp_lb")->distinct()->get();
-        $data['import_files'] = DB::connection('oracle')->table("IMPORT")->select('fno')->distinct('fno')->get();
-        $data['export_files'] = DB::connection('oracle')->table("EXPORT")->select('fno')->distinct('fno')->get();
+        
+        $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
+        $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
         $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
-
         return view('commercial.reports.index', compact('data'));
     }
 
@@ -123,6 +122,19 @@ class ReportBuilderController extends Controller
                 $data = $this->certificate_of_origin($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
+                return response()->json($result);
+            }  elseif ($input['report_type'] == 'dad_transaction') { 
+                $data = $this->dad_transaction_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
                 return response()->json($result);
             } 
 
@@ -928,6 +940,101 @@ class ReportBuilderController extends Controller
 
             $data->po_info = $export_po;
             return $data;
+    }
+
+
+    public function dad_transaction_report($input)
+    {
+        // dd($input);
+        $from_date = $to_date = '';
+        if(isset($input['from_date']) && !empty($input['from_date']))
+        {
+            $from_date = $input['from_date'];
+        }
+        if(isset($input['to_date']) && !empty($input['to_date']))
+        {
+            $to_date = $input['to_date'];
+        }
+        $dad_data = DB::table('mbmcomm.cm_dad as d')
+        ->select('f.file_no','b.bank_name','transaction_date','particular','amount')
+        ->leftJoin('cm_file as f','d.file_id','=','f.id')
+        ->leftJoin('bank as b','d.bank_id','=','b.id')
+        ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+            $q->where('f.hr_unit',$input['unit']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->where('d.bank_id',$input['bank']);
+        })
+        ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
+            $q->whereBetween('d.transaction_date',[$from_date,$to_date]);
+        })
+        ->get();
+
+        $dad_previous_balance = DB::table('mbmcomm.cm_dad as d')
+        ->select('f.file_no','b.bank_name','transaction_date','particular','amount')
+        ->leftJoin('cm_file as f','d.file_id','=','f.id')
+        ->leftJoin('bank as b','d.bank_id','=','b.id')
+        ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
+            $q->where('f.hr_unit',$input['unit']);
+        })
+        ->when(isset($input['bank']) && !empty($input['bank']),function($q) use ($input){
+            $q->where('d.bank_id',$input['bank']);
+        })
+        ->when(!empty($from_date),function($q) use ($from_date){
+            $q->where('d.transaction_date','<',$from_date);
+        })
+        ->sum('amount');
+
+
+        $data['unit'] = isset($input['unit']) && !empty($input['unit']) ? DB::table('hr_unit')->where('hr_unit_id',$input['unit'])->value('hr_unit_name') : '';
+        $data['bank'] = isset($input['bank']) && !empty($input['bank']) ? DB::table('bank')->where('id',$input['bank'])->value('bank_name') : '';
+        $transactions = collect($dad_data)->groupBy('transaction_date');
+        $previous_balance = !empty($from_date) ? number_format($dad_previous_balance,2,'.','') : 0;
+        $data['previous_balance'] = !empty($from_date) ? number_format($dad_previous_balance,2,'.','') : 0;
+        $data['current_balance'] = $data['previous_balance'];
+        $data['total_deposit'] = 0;
+        $data['total_withdrawl'] = 0;
+        $data['transactions'] = [];
+        foreach ($transactions as $key => $value) {
+            $data['transactions'][$key]['items'] = $value;
+            $previous_balance = $previous_balance + collect($value)->sum('amount');
+            $data['transactions'][$key]['balance'] = $previous_balance;
+            $data['total_deposit'] += collect($value)->where('amount','>',0)->sum('amount');
+            $data['total_withdrawl'] -= collect($value)->where('amount','<',0)->sum('amount');
+            $data['current_balance'] = $previous_balance;
+        }
+        if($from_date && $to_date)
+        {
+            $data['date'] = date('d-M-Y',strtotime($from_date)).' To '.date('d-M-Y',strtotime($to_date));
+        }else{
+            $data['date'] = '';
+        }
+        return $data;
+    }
+
+    public function supplier_list($type,Request $request)
+    {
+        if($type == 'oracle')
+        {
+            $suppliers = DB::connection('oracle')->table("comp_lb")->select('id','name','cod')->where(function($q) use ($request){
+                $q->where('name','LIKE',"%{$request->search_text}%")
+                ->orWhere('cod','LIKE',"%{$request->search_text}%");
+            })->distinct()->orderBy('cod','asc')->get();
+        }
+        return response()->json($suppliers);
+    }
+
+    public function file_list($type,Request $request)
+    {
+        if($type == 'ioracle')
+        {
+            $files = DB::connection('oracle')->table("IMPORT")->select('fno')->where('fno','LIKE',"%{$request->search_text}%")->distinct('fno')->orderby('fno','asc')->get();
+        }elseif ($type == 'eoracle') {
+            $files = DB::connection('oracle')->table("EXPORT")->select('fno')->where('fno','LIKE',"%{$request->search_text}%")->distinct('fno')->orderby('fno','asc')->get();
+        }else{
+            $files = DB::table('cm_file')->select('id','file_no')->where('file_no','LIKE',"%{$request->search_text}%")->get();
+        }
+        return response()->json($files);
     }
 
 

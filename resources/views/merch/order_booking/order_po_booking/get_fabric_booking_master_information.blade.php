@@ -13,7 +13,7 @@
                         <td><b>Attn:</b></td>
                         <td>{{ $bookingMaster->first()->scp_details??'' }}</td>
                         <td><b>Ex-Mil Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime($bookingMaster->first()->delivery_date??'')) }}</td> 
+                        <td><b>{{ date('d-M-y',strtotime($bookingMaster->first()->delivery_date??'')) }}</b></td> 
                     </tr>
                     <tr>
                         <td><b>From:</b></td>

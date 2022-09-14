@@ -409,7 +409,7 @@
                                         <td>{{ po.material }}</td>
                                         <td>{{ po.po_no }}</td>
                                         <td>{{ po.po_qty }} PCS</td>
-                                        <td>{{ po.cartons }} CTNS</td>
+                                        <td>{{ po.carton_qty }} CTNS</td>
                                       </tr>
                                     </tbody>
                                   </table>

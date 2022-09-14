@@ -2085,12 +2085,13 @@ class OrderPoBookingController extends Controller
             if($booking_category == 'Assort'){ 
                 $greige_date =  !empty($bookingMaster->first()->ref_date) ? $bookingMaster->first()->ref_date : '';
             }else{
+                $greige_date = $booking_date;
                 $assort_date =  !empty($bookingMaster->first()->ref_date) ? $bookingMaster->first()->ref_date : '';
             }
 
         }
 
-        
+        // dd($booking_date,$greige_date);
         // dd($booking_ref);
         if($reportType == 'Thread'){
             $query = DB::table('mr_booking_details as mbd')
@@ -2162,7 +2163,7 @@ class OrderPoBookingController extends Controller
         
         switch ($reportType) {
             case 'Fabric':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('stl_no','season','order_ref_no','po_no','garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date','buyer_id'))->render();
+                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('stl_no','season','order_ref_no','po_no','garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date','buyer_id','booking_date'))->render();
                 $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
                 break;
             case 'Zipper':

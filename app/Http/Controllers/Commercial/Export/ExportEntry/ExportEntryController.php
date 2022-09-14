@@ -242,8 +242,8 @@ class ExportEntryController extends Controller
                 $po->upx_uom = 'Pcs';
                 $po->po_qty = number_format($p->po_qty,2,'.','');
                 $po->order_uom='Pcs';
-                $po->total_export_qty = number_format($p->po_qty,2,'.','');
-                $po->invoice_qty = $export_po_details ? $export_po_details->inv_qty : number_format($p->po_qty,2,'.','');
+                $po->total_export_qty = $export_po_details ? number_format($export_po_details->inv_qty,'.','') : number_format($p->po_qty,2,'.','');
+                $po->invoice_qty = $export_po_details ? number_format($export_po_details->inv_qty,'.','') : number_format($p->po_qty,2,'.','');
                 $po->carton_qty = $export_po_details ? $export_po_details->carton_qty : $p->carton_qty;
                 $po->value = number_format($po->invoice_qty * $po->upx,2,'.','');
                 $po->gs_upx = '';
@@ -873,8 +873,8 @@ class ExportEntryController extends Controller
                     $po->upx_uom = 'Pcs';
                     $po->po_qty = number_format($p->po_qty,2,'.','');
                     $po->order_uom='Pcs';
-                    $po->total_export_qty = number_format($p->po_qty,2,'.','');
-                    $po->invoice_qty = $export_po_details ? $export_po_details->inv_qty : number_format($p->po_qty,2,'.','');
+                    $po->total_export_qty = $export_po_details ? number_format($export_po_details->inv_qty,2,'.','') : number_format($p->po_qty,2,'.','');
+                    $po->invoice_qty = $export_po_details ? number_format($export_po_details->inv_qty,2,'.','') : number_format($p->po_qty,2,'.','');
                     $po->carton_qty = $export_po_details ? $export_po_details->carton_qty : $p->carton_qty;
                     $po->value = number_format($po->invoice_qty * $po->upx,2,'.','');
                     $po->gs_upx = '';
@@ -980,8 +980,8 @@ class ExportEntryController extends Controller
                     $po->upx_uom = 'Pcs';
                     $po->po_qty = number_format($p->po_qty,2,'.','');
                     $po->order_uom='Pcs';
-                    $po->total_export_qty = number_format($p->po_qty,2,'.','');
-                    $po->invoice_qty = $export_po_details ? $export_po_details->inv_qty : number_format($p->po_qty,2,'.','');
+                    $po->total_export_qty = $export_po_details ? number_format($export_po_details->inv_qty,2,'.','') : number_format($p->po_qty,2,'.','');
+                    $po->invoice_qty = $export_po_details ? number_format($export_po_details->inv_qty,2,'.','') : number_format($p->po_qty,2,'.','');
                     $po->carton_qty = $export_po_details ? $export_po_details->carton_qty : $p->carton_qty;
                     $po->value = number_format($po->invoice_qty * $po->upx,2,'.','');
                     $po->gs_upx = '';

@@ -70,10 +70,12 @@ class StyleCostingController extends Controller
             $data['getFabricSupplier'] = DB::table('mr_supplier')
                 ->select('sup_id AS id', 'sup_name AS text')
                 ->whereIn('sup_id', $fabricSupplier)
+                ->where('status', 1)
                 ->get();
             $data['getTrimsSupplier'] = DB::table('mr_supplier')
                 ->select('sup_id AS id', 'sup_name AS text')
                 ->whereIn('sup_id', $trimsSupplier)
+                ->where('status', 1)
                 ->get();
 
             return view('merch.style_costing.create', compact('data', 'input'));

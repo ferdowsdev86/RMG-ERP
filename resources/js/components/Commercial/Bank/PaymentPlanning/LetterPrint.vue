@@ -106,16 +106,16 @@
                                                     No.
                                                     <span
                                                         v-for="(
-                                                            con_val,
-                                                            con_key,
-                                                            con_order
-                                                        ) of item.lc_contract_no"
+                                                            con_val, con_key
+                                                        ) of Object.values(
+                                                            item.lc_contract_no
+                                                        )"
                                                         :key="con_key"
                                                     >
                                                         {{ con_val }}
                                                         <span
                                                             v-if="
-                                                                con_order !=
+                                                                con_key !=
                                                                 Object.keys(
                                                                     item.lc_contract_no
                                                                 ).length -
@@ -429,7 +429,9 @@
                                                                         {{
                                                                             rea_val.currency_symbol
                                                                         }}{{
-                                                                            rea_val.fcc
+                                                                            rea_val.fcc.toFixed(
+                                                                                2
+                                                                            )
                                                                         }}
                                                                     </th>
                                                                 </tr>
@@ -588,10 +590,14 @@ export default {
 
     mounted() {
         this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
+        // this.signature =
+        //     window.location.origin +
+        //     this.item.unit.hr_unit_authorized_signature;
         this.signature =
             window.location.origin +
-            this.item.unit.hr_unit_authorized_signature;
+            "/assets/commercial/images/signature/ceil_zahead.png";
     },
+
     created() {
         let totalValue = 0;
         Object.values(this.item.child_data).forEach((val) => {

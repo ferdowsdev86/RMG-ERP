@@ -221,6 +221,15 @@ export default {
                     class: "custom-header",
                 },
                 {
+                    text: "Letter Code",
+                    value: "payment_code",
+                    align: "center",
+                    // width: "60px",
+                    filterable: true,
+                    divider: true,
+                },
+
+                {
                     text: "File No",
                     value: "file_no",
                     align: "center",

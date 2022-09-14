@@ -54,3 +54,4 @@ Vue.component('lc-charge-setup', require('./../components/Commercial/Setup/LCCha
 Vue.component('vessel-booking', require('./../components/Commercial/export/vessel-booking/index.vue').default);
 Vue.component('epz-setup', require('./../components/Commercial/Setup/EPZ.vue').default);
 Vue.component('payment-planning-list', require('./../components/Commercial/Bank/PaymentPlanning/List.vue').default);
+Vue.component('bank-advice', require('./../components/Commercial/Bank/BankAdvice/Index.vue').default);

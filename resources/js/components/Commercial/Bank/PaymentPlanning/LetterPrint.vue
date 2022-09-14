@@ -590,10 +590,14 @@ export default {
 
     mounted() {
         this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
+        // this.signature =
+        //     window.location.origin +
+        //     this.item.unit.hr_unit_authorized_signature;
         this.signature =
             window.location.origin +
-            this.item.unit.hr_unit_authorized_signature;
+            "/assets/commercial/images/signature/ceil_zahead.png";
     },
+
     created() {
         let totalValue = 0;
         Object.values(this.item.child_data).forEach((val) => {

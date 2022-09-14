@@ -6982,8 +6982,11 @@ __webpack_require__.r(__webpack_exports__);
   },
   props: ["item"],
   mounted: function mounted() {
-    this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
-    this.signature = window.location.origin + this.item.unit.hr_unit_authorized_signature;
+    this.image_src = window.location.origin + this.item.unit.hr_unit_logo; // this.signature =
+    //     window.location.origin +
+    //     this.item.unit.hr_unit_authorized_signature;
+
+    this.signature = window.location.origin + "/assets/commercial/images/signature/ceil_zahead.png";
   },
   created: function created() {
     var _this = this;

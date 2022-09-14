@@ -221,7 +221,7 @@ class ExportEntryController extends Controller
                                 'a.composition as fabric_description','c.clr_code')
                                 ->where([['po_id',$p->po_id],['mr_material_category_mcat_id',1]])
                                 ->first();
-                $export_po_details = DB::table('mbmcomm.export_child_po_info')->where('mr_purchase_order_id',$p->po_id)->whereNull('export_master_id')->orderByDesc('id')->first();
+                $export_po_details = DB::table('mbmcomm.export_child_po_info')->where('mr_purchase_order_id',$p->po_id)->where('export_master_id',0)->orderByDesc('id')->first();
                 $po = new stdClass;
                 $po->po_id = $p->po_id;
                 $po->po_no = $p->po_no;
@@ -852,7 +852,7 @@ class ExportEntryController extends Controller
                             'a.composition as fabric_description','c.clr_code')
                             ->where([['po_id',$p->po_id],['mr_material_category_mcat_id',1]])
                             ->first();
-                    $export_po_details = DB::table('mbmcomm.export_child_po_info')->where('mr_purchase_order_id',$p->po_id)->whereNull('export_master_id')->orderByDesc('id')->first();
+                    $export_po_details = DB::table('mbmcomm.export_child_po_info')->where('mr_purchase_order_id',$p->po_id)->where('export_master_id',0)->orderByDesc('id')->first();
                     $po = new stdClass;
                     $po->po_id = $p->po_id;
                     $po->po_no = $p->po_no;
@@ -959,7 +959,7 @@ class ExportEntryController extends Controller
                                 'a.composition as fabric_description','c.clr_code')
                                 ->where([['po_id',$p->po_id],['mr_material_category_mcat_id',1]])
                                 ->first();
-                    $export_po_details = DB::table('mbmcomm.export_child_po_info')->where('mr_purchase_order_id',$p->po_id)->whereNull('export_master_id')->orderByDesc('id')->first();
+                    $export_po_details = DB::table('mbmcomm.export_child_po_info')->where('mr_purchase_order_id',$p->po_id)->where('export_master_id',0)->orderByDesc('id')->first();
                     $po = new stdClass;
                     $po->po_id = $p->po_id;
                     $po->po_no = $p->po_no;

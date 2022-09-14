@@ -11397,7 +11397,7 @@ __webpack_require__.r(__webpack_exports__);
 
       if (typeof this.item.po_info !== 'undefined') {
         Object.values(this.item.po_info).forEach(function (item) {
-          sum_carton_value += item.cartons ? parseInt(item.cartons) : 0;
+          sum_carton_value += item.carton_qty ? parseInt(item.carton_qty) : 0;
         });
         Object.values(this.item.po_info).forEach(function (item) {
           sum_weight_value += item.net_net_weight ? parseFloat(item.net_net_weight) : 0;

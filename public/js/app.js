@@ -6982,8 +6982,8 @@ __webpack_require__.r(__webpack_exports__);
       this.viewData = {};
 
       try {
-        axios.get("/commercial/bank/bank-advice/show/" + item.id).then(function (response) {
-          _this13.viewData = response.data;
+        axios.get("/commercial/bank/bank-advice/" + item.id).then(function (response) {
+          _this13.viewData = response.data.bill;
           _this13.viewModal = true;
         });
       } catch (e) {
@@ -7004,6 +7004,74 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -194758,72 +194826,272 @@ var render = function () {
                   ),
                 ]),
                 _vm._v(" "),
-                _c("div", { staticClass: "col-md-4 text-right" }, [
-                  _c(
-                    "button",
-                    {
-                      staticClass: "btn btn-sm btn-primary hidden-print",
-                      staticStyle: { "font-size": "14px" },
-                      attrs: {
-                        type: "button",
-                        "data-toggle": "tooltip",
-                        "data-placement": "top",
-                        title: "",
-                        "data-original-title": "Print Report",
-                      },
-                      on: {
-                        click: function ($event) {
-                          return _vm.printReport()
-                        },
-                      },
-                    },
-                    [_c("i", { staticClass: "las la-print" })]
-                  ),
-                  _vm._v(" "),
-                  _c(
-                    "a",
-                    {
-                      staticClass: "btn btn-sm btn-info hidden-print",
-                      staticStyle: { "font-size": "14px" },
-                      attrs: {
-                        href:
-                          "/commercial/export/export-entry/download-invoice/" +
-                          _vm.item.id +
-                          "/excel",
-                        target: "_blank",
-                        "data-toggle": "tooltip",
-                        "data-placement": "top",
-                        title: "",
-                        "data-original-title": "Excel Download",
-                      },
-                    },
-                    [_c("i", { staticClass: "fa fa-file-excel-o" })]
-                  ),
-                  _vm._v(" "),
-                  _c(
-                    "a",
-                    {
-                      staticClass: "btn btn-sm btn-danger hidden-print",
-                      staticStyle: { "font-size": "14px" },
-                      attrs: {
-                        href:
-                          "/commercial/export/export-entry/download-invoice/" +
-                          _vm.item.id +
-                          "/pdf",
-                        target: "_blank",
-                        "data-toggle": "tooltip",
-                        "data-placement": "top",
-                        title: "",
-                        "data-original-title": "PDF Download",
-                      },
-                    },
-                    [_c("i", { staticClass: "fa fa-file-pdf-o" })]
-                  ),
-                ]),
+                _c("div", { staticClass: "col-md-4 text-right" }),
               ]),
             ]),
             _vm._v(" "),
-            _vm._m(0),
+            _c("div", { staticClass: "modal-body" }, [
+              _c(
+                "div",
+                { staticStyle: { width: "100%" }, attrs: { id: "printArea" } },
+                [
+                  _c(
+                    "table",
+                    {
+                      staticClass: "table table-borderless",
+                      attrs: { width: "100%" },
+                    },
+                    [
+                      _c("tbody", [
+                        _c("tr", [
+                          _c(
+                            "td",
+                            {
+                              staticStyle: {
+                                "text-transform": "uppercase",
+                                "text-align": "center",
+                                "padding-bottom": "10px",
+                              },
+                            },
+                            [
+                              _c(
+                                "h5",
+                                {
+                                  staticStyle: {
+                                    "text-transform": "uppercase",
+                                    "font-weight": "bold",
+                                    margin: "0",
+                                    color: "black",
+                                  },
+                                },
+                                [_vm._v("Bank Advice")]
+                              ),
+                              _vm._v(" "),
+                              _c("p", [
+                                _c("b", [
+                                  _vm._v(_vm._s(_vm.item.invoice_list[0].bank)),
+                                ]),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                      ]),
+                    ]
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "table",
+                    {
+                      staticClass: "table table-bordered",
+                      attrs: { id: "invoice_table" },
+                    },
+                    [
+                      _c("tbody", [
+                        _c("tr", [
+                          _c("td", { attrs: { colspan: "3" } }, [
+                            _c("b", [_vm._v("Bill No. : ")]),
+                            _vm._v(_vm._s(_vm.item.bill_no)),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _c("td", [
+                            _c("b", [_vm._v("Fc (%) : ")]),
+                            _vm._v(_vm._s(_vm.item.fc_percentage)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", [
+                            _c("b", [_vm._v("Cd (%) : ")]),
+                            _vm._v(_vm._s(_vm.item.cd_percentage)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", [
+                            _c("b", [_vm._v("Tax Rate (%) : ")]),
+                            _vm._v(_vm._s(_vm.item.tax_rate)),
+                          ]),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _c("td", [
+                            _c("b", [_vm._v("Rmg (%) : ")]),
+                            _vm._v(_vm._s(_vm.item.rmg_percentage)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", [
+                            _c("b", [_vm._v("Rate : ")]),
+                            _vm._v(_vm._s(_vm.item.dollar_rate)),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", [
+                            _c("b", [_vm._v("Date : ")]),
+                            _vm._v(_vm._s(_vm.item.bl_date)),
+                          ]),
+                        ]),
+                      ]),
+                    ]
+                  ),
+                  _vm._v(" "),
+                  _c(
+                    "table",
+                    {
+                      staticClass: "table table-bordered",
+                      attrs: { id: "invoice_table" },
+                    },
+                    [
+                      _c(
+                        "tbody",
+                        [
+                          _vm._m(0),
+                          _vm._v(" "),
+                          _vm._l(_vm.item.invoice_list, function (invoice, i) {
+                            return _c(
+                              "tr",
+                              {
+                                directives: [
+                                  {
+                                    name: "show",
+                                    rawName: "v-show",
+                                    value: _vm.item.invoice_list.length,
+                                    expression: "item.invoice_list.length",
+                                  },
+                                ],
+                                key: i,
+                              },
+                              [
+                                _c("td", { staticClass: "text-center" }, [
+                                  _vm._v(_vm._s(i + 1)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-center" }, [
+                                  _vm._v(_vm._s(invoice.file_no)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-center" }, [
+                                  _vm._v(_vm._s(invoice.invoice_no)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-right" }, [
+                                  _vm._v(_vm._s(invoice.invoice_value)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-right" }, [
+                                  _vm._v(_vm._s(invoice.rim_value)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-right" }, [
+                                  _vm._v(_vm._s(invoice.fc_amount)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-right" }, [
+                                  _vm._v(_vm._s(invoice.cd_amount)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-right" }, [
+                                  _vm._v(_vm._s(invoice.tax_at_source)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-right" }, [
+                                  _vm._v(_vm._s(invoice.rmg_fund)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-right" }, [
+                                  _vm._v(_vm._s(invoice.fcc_charge)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-right" }, [
+                                  _vm._v(_vm._s(invoice.dad_amount)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-right" }, [
+                                  _vm._v(_vm._s(invoice.rate)),
+                                ]),
+                                _vm._v(" "),
+                                _c("td", { staticClass: "text-center" }, [
+                                  _vm._v(_vm._s(invoice.rdt)),
+                                ]),
+                              ]
+                            )
+                          }),
+                          _vm._v(" "),
+                          _c(
+                            "tr",
+                            {
+                              directives: [
+                                {
+                                  name: "show",
+                                  rawName: "v-show",
+                                  value: !_vm.item.invoice_list.length,
+                                  expression: "!item.invoice_list.length",
+                                },
+                              ],
+                            },
+                            [
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "text-center text-danger",
+                                  attrs: { colspan: "13" },
+                                },
+                                [_vm._v("No Data Available")]
+                              ),
+                            ]
+                          ),
+                        ],
+                        2
+                      ),
+                      _vm._v(" "),
+                      _c("tfoot", [
+                        _c("tr", [
+                          _vm._m(1),
+                          _vm._v(" "),
+                          _c("td", { staticClass: "text-right" }, [
+                            _c("b", [
+                              _vm._v(_vm._s(_vm.item.total_invoice_value)),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { staticClass: "text-right" }, [
+                            _c("b", [_vm._v(_vm._s(_vm.item.total_rim_value))]),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { staticClass: "text-right" }, [
+                            _c("b", [_vm._v(_vm._s(_vm.item.total_fc_amount))]),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { staticClass: "text-right" }, [
+                            _c("b", [_vm._v(_vm._s(_vm.item.total_cd_amount))]),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { staticClass: "text-right" }, [
+                            _c("b", [
+                              _vm._v(_vm._s(_vm.item.total_tax_at_source)),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { staticClass: "text-right" }, [
+                            _c("b", [_vm._v(_vm._s(_vm.item.total_rmg_fund))]),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { staticClass: "text-right" }, [
+                            _c("b", [
+                              _vm._v(_vm._s(_vm.item.total_fcc_charge)),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { staticClass: "text-right" }, [
+                            _c("b", [
+                              _vm._v(_vm._s(_vm.item.total_dad_amount)),
+                            ]),
+                          ]),
+                          _vm._v(" "),
+                          _c("td", { attrs: { colspan: "2" } }),
+                        ]),
+                      ]),
+                    ]
+                  ),
+                ]
+              ),
+            ]),
           ]),
         ]
       ),
@@ -194835,47 +195103,53 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "modal-body" }, [
-      _c(
-        "div",
-        { staticStyle: { width: "100%" }, attrs: { id: "printArea" } },
-        [
-          _c(
-            "table",
-            { staticClass: "table table-borderless", attrs: { width: "100%" } },
-            [
-              _c("tbody", [
-                _c("tr", [
-                  _c(
-                    "td",
-                    {
-                      staticStyle: {
-                        "text-transform": "uppercase",
-                        "text-align": "center",
-                      },
-                    },
-                    [
-                      _c(
-                        "h5",
-                        {
-                          staticStyle: {
-                            "text-transform": "uppercase",
-                            "font-weight": "bold",
-                            margin: "0",
-                            color: "black",
-                          },
-                        },
-                        [_vm._v("Bank Advice")]
-                      ),
-                    ]
-                  ),
-                ]),
-              ]),
-            ]
-          ),
-        ]
-      ),
+    return _c("tr", [
+      _c("td", { staticClass: "text-center" }, [_c("b", [_vm._v("SL.")])]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [_c("b", [_vm._v("File No.")])]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [
+        _c("b", [_vm._v("Invoice No.")]),
+      ]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [_c("b", [_vm._v("Value")])]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [
+        _c("b", [_vm._v("Rim Value")]),
+      ]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [
+        _c("b", [_vm._v("Fc Amount")]),
+      ]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [
+        _c("b", [_vm._v("Cd Amount")]),
+      ]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [
+        _c("b", [_vm._v("Tax At Source")]),
+      ]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [_c("b", [_vm._v("Rmg Fund")])]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [
+        _c("b", [_vm._v("Fcc Charge")]),
+      ]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [
+        _c("b", [_vm._v("Dad Amount")]),
+      ]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [_c("b", [_vm._v("Rate")])]),
+      _vm._v(" "),
+      _c("td", { staticClass: "text-center" }, [_c("b", [_vm._v("RDT")])]),
     ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("td", { attrs: { colspan: "3" } }, [_c("b", [_vm._v("Total")])])
   },
 ]
 render._withStripped = true

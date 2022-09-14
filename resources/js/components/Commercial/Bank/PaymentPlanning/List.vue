@@ -228,6 +228,7 @@ export default {
                     filterable: true,
                     divider: true,
                 },
+
                 {
                     text: "File No",
                     value: "file_no",

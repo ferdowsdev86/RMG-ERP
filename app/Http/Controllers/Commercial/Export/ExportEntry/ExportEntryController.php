@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\File;
 use stdClass, Validator, Excel, PDF;
 use App\Models\Commercial\CmUploadFile;
 use Illuminate\Support\Facades\Storage;
-use App\Models\Commercial\ExpportMaster;
+use App\Models\Commercial\ExportMaster;
 use App\Models\Commercial\ExportChildPOInfo;
 use App\Exports\Commercial\ExportInvoiceExport;
 use App\Http\Requests\Commercial\ExportEntryRequest;
@@ -78,7 +78,7 @@ class ExportEntryController extends Controller
                     'created_by' => auth()->user()->id,
                     'created_at' => date('Y-m-d H:i:s')
                 ])->all();
-                $export = ExpportMaster::create($collection);
+                $export = ExportMaster::create($collection);
                 if($export)
                 {
                     if(count($request->po_list) > 0)
@@ -242,8 +242,8 @@ class ExportEntryController extends Controller
                 $po->upx_uom = 'Pcs';
                 $po->po_qty = number_format($p->po_qty,2,'.','');
                 $po->order_uom='Pcs';
-                $po->total_export_qty = number_format($p->po_qty,2,'.','');
-                $po->invoice_qty = $export_po_details ? $export_po_details->inv_qty : number_format($p->po_qty,2,'.','');
+                $po->total_export_qty = $export_po_details ? number_format($export_po_details->inv_qty,'.','') : number_format($p->po_qty,2,'.','');
+                $po->invoice_qty = $export_po_details ? number_format($export_po_details->inv_qty,'.','') : number_format($p->po_qty,2,'.','');
                 $po->carton_qty = $export_po_details ? $export_po_details->carton_qty : $p->carton_qty;
                 $po->value = number_format($po->invoice_qty * $po->upx,2,'.','');
                 $po->gs_upx = '';
@@ -288,7 +288,7 @@ class ExportEntryController extends Controller
                     'updated_by' => auth()->user()->id,
                     'updated_at' => date('Y-m-d H:i:s')
                 ])->all();
-                $export = ExpportMaster::with('export_po')->findOrFail($request->id);
+                $export = ExportMaster::with('export_po')->findOrFail($request->id);
                 $export_old_po    = collect($export->export_po)->pluck('mr_purchase_order_id')->all();
                 if($export->update($collection))
                 {
@@ -873,8 +873,8 @@ class ExportEntryController extends Controller
                     $po->upx_uom = 'Pcs';
                     $po->po_qty = number_format($p->po_qty,2,'.','');
                     $po->order_uom='Pcs';
-                    $po->total_export_qty = number_format($p->po_qty,2,'.','');
-                    $po->invoice_qty = $export_po_details ? $export_po_details->inv_qty : number_format($p->po_qty,2,'.','');
+                    $po->total_export_qty = $export_po_details ? number_format($export_po_details->inv_qty,2,'.','') : number_format($p->po_qty,2,'.','');
+                    $po->invoice_qty = $export_po_details ? number_format($export_po_details->inv_qty,2,'.','') : number_format($p->po_qty,2,'.','');
                     $po->carton_qty = $export_po_details ? $export_po_details->carton_qty : $p->carton_qty;
                     $po->value = number_format($po->invoice_qty * $po->upx,2,'.','');
                     $po->gs_upx = '';
@@ -980,8 +980,8 @@ class ExportEntryController extends Controller
                     $po->upx_uom = 'Pcs';
                     $po->po_qty = number_format($p->po_qty,2,'.','');
                     $po->order_uom='Pcs';
-                    $po->total_export_qty = number_format($p->po_qty,2,'.','');
-                    $po->invoice_qty = $export_po_details ? $export_po_details->inv_qty : number_format($p->po_qty,2,'.','');
+                    $po->total_export_qty = $export_po_details ? number_format($export_po_details->inv_qty,2,'.','') : number_format($p->po_qty,2,'.','');
+                    $po->invoice_qty = $export_po_details ? number_format($export_po_details->inv_qty,2,'.','') : number_format($p->po_qty,2,'.','');
                     $po->carton_qty = $export_po_details ? $export_po_details->carton_qty : $p->carton_qty;
                     $po->value = number_format($po->invoice_qty * $po->upx,2,'.','');
                     $po->gs_upx = '';
@@ -1216,7 +1216,7 @@ class ExportEntryController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $export_file = ExpportMaster::findOrFail($id)->update(['status'=>1,'updated_by'=>auth()->user()->id]);
+            $export_file = ExportMaster::findOrFail($id)->update(['status'=>1,'updated_by'=>auth()->user()->id]);
             if($export_file)
             { 
                 $data['type'] = 'success';

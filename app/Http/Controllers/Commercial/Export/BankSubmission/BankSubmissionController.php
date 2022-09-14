@@ -20,6 +20,7 @@ class BankSubmissionController extends Controller
         ->join('cm_file as f','s.file_no_id','=','f.id')
         ->join('mr_buyer as byr','s.mr_buyer_b_id','=','byr.b_id')
         ->leftJoin('bank as b','s.lc_open_bank_id','=','b.id')
+        ->orderBy('e.id', 'DESC')
         ->select('e.*','s.lc_contract_no as elc_no','s.contract_issue_date as elc_date','f.file_no','b.id as bank_id','b.bank_name'
         ,'byr.b_id','byr.b_name')
         ->get();
@@ -81,10 +82,10 @@ class BankSubmissionController extends Controller
        //
 
 
-     
+
        $data['status'] = false;
 
-   
+
        DB::beginTransaction();
        try {
            $bankSubmission = DB::table('mbmcomm.export_master')->where('id',$id)->update(collect($request->all())->except(['id','index'])->merge([

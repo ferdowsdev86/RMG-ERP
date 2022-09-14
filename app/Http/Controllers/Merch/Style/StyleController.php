@@ -1652,6 +1652,7 @@ class StyleController extends Controller
                 'stl_img_link' => $stlimg, //Image url
                 'mr_brand_br_id' => $request->mr_brand_br_id,
                 'mr_team_id' => $request->mr_team_id,
+                'stl_garment_description' => $request->garment_description,
                 'updated_by' => (!empty(Auth::id()) ? (Auth::id()) : null),
                 'updated_at' => null,
                 'techpack' => $techpackimage,

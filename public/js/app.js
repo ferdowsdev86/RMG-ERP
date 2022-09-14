@@ -8921,6 +8921,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "Shipping_Guarantee",
   data: function data() {
@@ -8947,8 +8949,11 @@ __webpack_require__.r(__webpack_exports__);
   },
   props: ["item"],
   mounted: function mounted() {
-    this.image_src = window.location.origin + this.item.unit.hr_unit_logo;
-    this.signature = window.location.origin + this.item.unit.hr_unit_authorized_signature;
+    this.image_src = window.location.origin + this.item.unit.hr_unit_logo; // this.signature =
+    //     window.location.origin +
+    //     this.item.unit.hr_unit_authorized_signature;
+
+    this.signature = window.location.origin + "/assets/commercial/images/signature/ceil_zahead.png";
   },
   created: function created() {
     var _this = this;
@@ -198171,7 +198176,9 @@ var render = function () {
                                                                       rea_val.currency_symbol
                                                                     ) +
                                                                     _vm._s(
-                                                                      rea_val.fcc
+                                                                      rea_val.fcc.toFixed(
+                                                                        2
+                                                                      )
                                                                     ) +
                                                                     "\n                                                                "
                                                                 ),

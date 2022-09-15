@@ -209,6 +209,7 @@ class ExportEntryController extends Controller
             return $po;
         });
 
+
         if(!$elc_po_list->isEmpty())
         {
             $data->po_list = collect($data->po_list)->merge(collect($elc_po_list)->map(function($p){
@@ -880,7 +881,7 @@ class ExportEntryController extends Controller
                     $po->gs_upx = '';
                     $po->gs_value = '';
                     $po->type = '';
-                    $po->clr_code = $po_details ? $po_details->clr_code : '';
+                    $po->clr_code = $export_po_details ? $export_po_details->clr_code : '';
                     $po->size = $export_po_details ? $export_po_details->size : $p->carton_size;
                     $po->hs_code_id = [];
                     $po->fabric_code = '';
@@ -987,7 +988,7 @@ class ExportEntryController extends Controller
                     $po->gs_upx = '';
                     $po->gs_value = '';
                     $po->type = '';
-                    $po->clr_code = $po_details ? $po_details->clr_code : '';
+                    $po->clr_code = $export_po_details ? $export_po_details->clr_code : '';
                     $po->size = $export_po_details ? $export_po_details->size : $p->carton_size;
                     $po->hs_code_id = [];
                     $po->fabric_code = '';

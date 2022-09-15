@@ -772,7 +772,7 @@
             <div v-else class="row">
                 <div class="col-sm-12" >
                     <div class="panel">
-                        <div class="panel-body"  id="printarea">
+                        <div class="panel-body"  id="printDad">
                             <div class="headline">
                                 <div class="row" style="padding-bottom:20px;">
                                     <div
@@ -782,7 +782,7 @@
                                          <button
                                             type="button"
                                             class="btn btn-sm btn-primary hidden-print"
-                                            @click="printFunction()"
+                                            @click="printDadReport()"
                                             data-toggle="tooltip"
                                             data-placement="top"
                                             title=""
@@ -827,43 +827,43 @@
                                 </div>
                             </div>
                             <div  v-on:scroll="onScroll">
-                                 <table class="table table-borderless">
+                                 <table class="table table-bordered" style="width:100%;">
                                     <thead>
-                                        <tr style="border:1px solid black;">
-                                            <th class="text-center"><b>Date</b></th>
-                                            <th class="text-center" style="border:1px solid black;"><b>Transaction Particulars</b></th>
-                                            <th class="text-center" ><b>Deposit</b></th>
-                                            <th  style="width:15px;border-right:1px solid black;" ></th>
-                                            <th class="text-center" style=""><b>Withdrawl</b></th>
-                                            <th style="width:15px;border-right:1px solid black;"></th>
-                                            <th class="text-center"><b>Balance</b></th>
+                                        <tr>
+                                            <th class="text-center" style="padding:2px;text-align:center;"><b>Date</b></th>
+                                            <th class="text-center" style="padding:2px;text-align:center;"><b>Transaction Particulars</b></th>
+                                            <th class="text-center" style="padding:2px;text-align:center;"><b>Deposit</b></th>
+                                            <!-- <th  style="width:15px;padding:2px;" ></th> -->
+                                            <th class="text-center" style="padding:2px;text-align:center;"><b>Withdrawl</b></th>
+                                            <!-- <th style="width:15px;padding:2px;"></th> -->
+                                            <th class="text-center" style="padding:2px;text-align:center;"><b>Balance</b></th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <template v-if="Object.keys(resultData.transactions).length > 0">
                                             <template v-for="(transaction,date) in resultData.transactions">
                                                 <tr v-for="(item,key) in transaction.items" :key="date+'_'+key">
-                                                    <td :rowspan="transaction.items.length" v-if="parseInt(key) === 0" class="text-center" style="vertical-align: top !important;">{{ date }}</td>
+                                                    <td :rowspan="transaction.items.length" v-if="parseInt(key) === 0" style="vertical-align: top !important;text-align:center;">{{ date }}</td>
                                                     <td>{{ item.particular }}</td>
-                                                    <td class="text-right">{{ parseFloat(item.amount) > 0 ? parseFloat(item.amount).toFixed(2) : '' }}</td>
-                                                    <td style="width:15px;"></td>
-                                                    <td class="text-right">{{ parseFloat(item.amount) < 0 ? parseFloat(Math.abs(item.amount)).toFixed(2) : '' }}</td>
-                                                    <td style="width:15px;"></td>
-                                                    <td class="text-right" :rowspan="transaction.length" v-if="parseInt(key) === 0"></td>
+                                                    <td style="text-align:right;">{{ parseFloat(item.amount) > 0 ? parseFloat(item.amount).toFixed(2) : '' }}</td>
+                                                    <!-- <td style="width:15px;"></td> -->
+                                                    <td style="text-align:right;">{{ parseFloat(item.amount) < 0 ? parseFloat(Math.abs(item.amount)).toFixed(2) : '' }}</td>
+                                                    <!-- <td style="width:15px;"></td> -->
+                                                    <td style="text-align:right;" :rowspan="transaction.items.length" v-if="parseInt(key) === 0"></td>
                                                 </tr>
                                                 <tr :key="date+'_balance'">
-                                                    <td colspan="6"></td>
-                                                    <td class="text-right" style="border-top:2px solid black;"><b>{{ parseFloat(transaction.balance).toFixed(2) }}</b></td>
+                                                    <!-- <td colspan="6"></td> -->
+                                                    <td style="text-align:right;" colspan="5"><b>{{ parseFloat(transaction.balance).toFixed(2) }}</b></td>
                                                 </tr>
                                             </template>
                                             <tr>
-                                                <td class="text-center"><b>Total</b></td>
+                                                <td style="text-align:center;"><b>Total</b></td>
                                                 <td></td>
-                                                <td class="text-right" style="border-top:double black !important;"><b>{{ parseFloat(resultData.total_deposit).toFixed(2) }}</b></td>
-                                                <td style="width:15px;"></td>
-                                                <td class="text-right" style="border-top:double black !important;"><b>{{ parseFloat(Math.abs(resultData.total_withdrawl)).toFixed(2) }}</b></td>
-                                                <td style="width:15px;"></td>
-                                                <td class="text-right" style="border-top:double black !important;"><b>{{ parseFloat(resultData.current_balance).toFixed(2) }}</b></td>
+                                                <td style="text-align:right;"><b>{{ parseFloat(resultData.total_deposit).toFixed(2) }}</b></td>
+                                                <!-- <td style="width:15px;"></td> -->
+                                                <td style="text-align:right;"><b>{{ parseFloat(Math.abs(resultData.total_withdrawl)).toFixed(2) }}</b></td>
+                                                <!-- <td style="width:15px;"></td> -->
+                                                <td style="text-align:right;"><b>{{ parseFloat(resultData.current_balance).toFixed(2) }}</b></td>
                                             </tr>
                                         </template>
                                         <template v-else>
@@ -1532,6 +1532,18 @@ export default {
 
             console.log(data)
         },
+
+        printDadReport()
+        {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+            styles: [
+                base_url + "/assets/css/print/commercial/dad-report.css",
+            ],
+            });
+
+            print.render(document.getElementById("printDad"));
+        }
 
     },
     mounted() {

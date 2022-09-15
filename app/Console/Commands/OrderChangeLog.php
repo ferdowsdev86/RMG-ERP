@@ -75,7 +75,7 @@ class OrderChangeLog extends Command
             }
         })->filter();
         if(count($data) > 0){
-            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com'])->get();
+            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'reyad@cuttingedgebd.com', 'sium@cuttingedgebd.com', 'noor.plan@aql-bd.com'])->get();
             if(!$users->isEmpty())
             {
                 foreach ($users as $user) {

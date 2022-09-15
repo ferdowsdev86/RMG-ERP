@@ -50392,44 +50392,7 @@ var render = function render() {
     attrs: {
       "for": "attn_name"
     }
-  }, [_vm._v("Attn Name")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label mb-1"
-  }, [_c("textarea", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.description,
-      expression: "inputField.description"
-    }],
-    staticStyle: {
-      "border-radius": "6px",
-      border: "1px solid #d7dbda",
-      height: "35px",
-      "border-color": "#d7dbda",
-      width: "100%",
-      padding: "5px 12px"
-    },
-    attrs: {
-      id: "description",
-      placeholder: "Enter Description",
-      autocomplete: "off",
-      rows: "1"
-    },
-    domProps: {
-      value: _vm.inputField.description
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "description", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "description"
-    }
-  }, [_vm._v("Description")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Attn Name")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -50463,19 +50426,26 @@ var render = function render() {
     }
   }, [_vm._v("Tax At Source %")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("input", {
+  }, [_c("textarea", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.amount,
       expression: "inputField.amount"
     }],
-    staticClass: "form-control",
+    staticStyle: {
+      "border-radius": "6px",
+      border: "1px solid #d7dbda",
+      height: "35px",
+      "border-color": "#d7dbda",
+      width: "100%",
+      padding: "5px 12px"
+    },
     attrs: {
-      type: "number",
       id: "amount",
+      placeholder: "Enter Amount",
       autocomplete: "off",
-      placeholder: "Enter Fdd Amount."
+      rows: "1"
     },
     domProps: {
       value: _vm.inputField.amount
@@ -50524,29 +50494,43 @@ var render = function render() {
       "for": "rmg_fund"
     }
   }, [_vm._v("RMG Fund %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.currencyList,
-      label: "currency_name",
-      reduce: function reduce(currency_name) {
-        return currency_name.id;
-      },
-      placeholder: "Currency"
+    staticClass: "form-group has-float-label mb-1"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.description,
+      expression: "inputField.description"
+    }],
+    staticStyle: {
+      "border-radius": "6px",
+      border: "1px solid #d7dbda",
+      height: "35px",
+      "border-color": "#d7dbda",
+      width: "100%",
+      padding: "5px 12px"
     },
-    model: {
-      value: _vm.inputField.currency_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "currency_id", $$v);
-      },
-      expression: "inputField.currency_id"
+    attrs: {
+      id: "description",
+      placeholder: "Enter Description",
+      autocomplete: "off",
+      rows: "1"
+    },
+    domProps: {
+      value: _vm.inputField.description
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "description", $event.target.value);
+      }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "currency_id"
+      "for": "description"
     }
-  }, [_vm._v("Currency")])], 1)])]) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Description")])])])]) : _vm._e()]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -51363,19 +51347,26 @@ var render = function render() {
     }
   }, [_vm._v("Tax At Source %")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("input", {
+  }, [_c("textarea", {
     directives: [{
       name: "model",
       rawName: "v-model",
       value: _vm.inputField.amount,
       expression: "inputField.amount"
     }],
-    staticClass: "form-control",
+    staticStyle: {
+      "border-radius": "6px",
+      border: "1px solid #d7dbda",
+      height: "35px",
+      "border-color": "#d7dbda",
+      width: "100%",
+      padding: "5px 12px"
+    },
     attrs: {
-      type: "number",
       id: "amount",
+      placeholder: "Enter Amount",
       autocomplete: "off",
-      placeholder: "Enter Fdd Amount."
+      rows: "1"
     },
     domProps: {
       value: _vm.inputField.amount
@@ -51423,30 +51414,7 @@ var render = function render() {
     attrs: {
       "for": "rmg_fund"
     }
-  }, [_vm._v("RMG Fund %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("v-select", {
-    staticClass: "select-data",
-    attrs: {
-      options: _vm.resultData.currencyList,
-      label: "currency_name",
-      reduce: function reduce(currency_name) {
-        return currency_name.id;
-      },
-      placeholder: "Currency"
-    },
-    model: {
-      value: _vm.inputField.currency_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.inputField, "currency_id", $$v);
-      },
-      expression: "inputField.currency_id"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "currency_id"
-    }
-  }, [_vm._v("Currency")])], 1)])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("RMG Fund %")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -51676,7 +51644,7 @@ var render = function render() {
       "font-weight": "bold",
       "font-size": "16px"
     }
-  }, [_vm._v("\n                                                --- AMOUNT\n                                                " + _vm._s(_vm.item.master_data.currency_symbol) + _vm._s(_vm.item.master_data.amount) + "\n                                            ")]), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                                " + _vm._s(_vm.item.master_data.amount) + "\n                                            ")]), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-align": "center",
       "font-weight": "bold",

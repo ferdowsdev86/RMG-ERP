@@ -807,6 +807,83 @@ class POController extends Controller
             return response()->json($data);
         }
     }
+    public function activityIndex()
+    {
+        $unitList = unit_by_id();
+        $unitList = collect($unitList)->pluck('hr_unit_short_name', 'hr_unit_id');
+        return view("merch.po.activity-list", compact('unitList'));
+    }
+
+    function activityList() 
+    {
+        $getBuyer = buyer_by_id();
+        
+        $data = DB::table('activity_log as a')
+            ->select('a.log_name', 'a.description as status', 'a.subject_id as po_id', 'a.causer_id', 'a.properties', 'a.created_at', 'p.mr_order_entry_order_id as order_id', 'p.po_no')
+            ->where('a.log_name', 'po')
+            ->where('a.description', '!=', 'created')
+            ->where('a.properties', '!=', '{"attributes":[],"old":[]}')
+            ->leftJoin('mr_purchase_order as p', 'p.po_id', 'a.subject_id')
+            ->orderBy('a.id', 'desc')
+            ->get();
+        
+        $user = DB::table('users')->select('id', 'name')->get()->keyBy('id');
+        $getOrder = DB::table('mr_order_entry')
+                ->select('order_id', 'order_code', 'mr_buyer_b_id', 'mr_style_stl_id')
+                ->get()
+                ->keyBy('order_id');
+        $data = collect($data)->map(function($q)use($getOrder){
+            if($q->status=='deleted'){
+                $attr = json_decode($q->properties);
+                $q->order_id = $attr->attributes->mr_order_entry_order_id;
+                $q->po_no = $attr->attributes->po_no;
+                $q->po_qty = $attr->attributes->po_qty;
+            }else{
+                $q->po_qty = 0;
+            }
+            $q->order_code = $getOrder[$q->order_id]->order_code??'';
+            $q->mr_buyer_b_id = $getOrder[$q->order_id]->mr_buyer_b_id??'';
+            return $q;
+        });
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('b_name', function ($data) use ($getBuyer) {
+                return $getBuyer[$data->mr_buyer_b_id]->b_shortname ?? '';
+            })
+            ->addColumn('attr', function ($data) {
+                $attr = json_decode($data->properties);
+                $a = '';
+                if(isset($attr->old) && $data->status != 'deleted'){
+                    $a = '<table class="table"><tr><th></th>';
+                    foreach ($attr->old as $key => $value) {
+                        $a .= '<th>'.$key.'</th>';
+                    }
+
+                    $a .= '</tr><tr><td>Before</td>';
+                    foreach ($attr->old as $key => $value) {
+                        $a .= '<td>'.$value.'</td>';
+                    }
+
+                    $a .= '</tr><tr><td>After</td>';
+                    foreach ($attr->attributes as $key => $value) {
+                        $a .= '<td>'.$value.'</td>';
+                    }
+                    $a .= '</tr></table>';
+                }else if($data->status == 'deleted'){
+                    $a = 'Deleted PO Qty: '.$data->po_qty;
+                }
+                
+                return $a;
+            })
+            ->addColumn('user', function ($data) use ($user) {
+                return $user[$data->causer_id]->name ?? '';
+            })
+            ->addColumn('action_date', function ($data) {
+                return date('Y-m-d', strtotime($data->created_at));
+            })
+            ->rawColumns(['order_code', 'b_name', 'attr', 'user', 'action_date'])
+            ->make(true);
+    }
 
     // public function transfer_to_commercial($id)
     // {

@@ -1,314 +1,291 @@
 <?php
 
-
 #--------- Dashboard ------------------ #
 // Route::group(['middleware' => ['role:Super Admin']], function () {
-Route::group(['prefix' => 'commercial'], function(){
+Route::group(['prefix' => 'commercial'], function () {
 
-	// Route::get('commercial/dashboard','Commercial\DashboardController@index');
-	Route::get('/','Commercial\DashboardController@index');
+    // Route::get('commercial/dashboard','Commercial\DashboardController@index');
+    Route::get('/', 'Commercial\DashboardController@index');
 
-	Route::group(['prefix' => 'reports'], function(){
-		Route::get('builder', 'Commercial\Reports\ReportBuilderController@index');
-		Route::group(['prefix' => 'builder'], function(){
-			Route::get('data', 'Commercial\Reports\ReportBuilderController@report_data');
-			Route::get('fund_position_details_pdf', 'Commercial\Reports\ReportBuilderController@fund_position_details_pdf');
-		});
+    Route::group(['prefix' => 'reports'], function () {
+        Route::get('builder', 'Commercial\Reports\ReportBuilderController@index');
+        Route::group(['prefix' => 'builder'], function () {
+            Route::get('data', 'Commercial\Reports\ReportBuilderController@report_data');
+            Route::get('fund_position_details_pdf', 'Commercial\Reports\ReportBuilderController@fund_position_details_pdf');
+        });
 
-		// Route::get('/task', function () {
-		// 	return view('report');
-		//  });
+        // Route::get('/task', function () {
+        //     return view('report');
+        //  });
 
+        Route::get('supplier-list/{type}', 'Commercial\Reports\ReportBuilderController@supplier_list');
+        Route::get('file-list/{type}', 'Commercial\Reports\ReportBuilderController@file_list');
+    });
 
-	});
-
-	#--------- Import ------------------ #
-	// PI Master_Fabric / Accessories file assign by commercial
-	Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
+    #--------- Import ------------------ #
+    // PI Master_Fabric / Accessories file assign by commercial
+    Route::get('import/pi/pi_forwarding_list', 'Commercial\Import\PI\PiForwardingController@pifowdinglist');
     Route::post('import/pi/return_to_merch/', 'Commercial\Import\PI\PiForwardingController@returnToMerch');
 
-	// BTB Entry
+    // BTB Entry
 
-	Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
+    Route::get('import/btb_list', 'Commercial\Import\BTB\BTBController@index');
 
-	Route::group(['prefix' => 'import/btb','namespace' => 'Commercial\Import\BTB'], function(){
-		Route::get('file_list/{search_text}', 'BTBController@file_list');
-		Route::get('file_information/{file_id}', 'BTBController@file_information');
-		Route::post('store', 'BTBController@store');
-		Route::post('update', 'BTBController@update');
-		Route::get('show/{id}', 'BTBController@show');
-		Route::get('odcfrom-bank/{id}', 'BTBController@original_doc_collection_from_bank');
-		Route::get('edit/{id}', 'BTBController@edit');
-		Route::delete('delete/{id}', 'BTBController@destroy');
-		Route::post('file-and-supplier-wise-pi-data', 'BTBController@file_and_supplier_wise_pi_data');
-		Route::get('update-supplier-code', 'BTBController@update_supplier_code');
-	});
+    Route::group(['prefix' => 'import/btb', 'namespace' => 'Commercial\Import\BTB'], function () {
+        Route::get('file_list/{search_text}', 'BTBController@file_list');
+        Route::get('file_information/{file_id}', 'BTBController@file_information');
+        Route::post('store', 'BTBController@store');
+        Route::post('update', 'BTBController@update');
+        Route::get('show/{id}', 'BTBController@show');
+        Route::get('odcfrom-bank/{id}', 'BTBController@original_doc_collection_from_bank');
+        Route::get('edit/{id}', 'BTBController@edit');
+        Route::delete('delete/{id}', 'BTBController@destroy');
+        Route::post('file-and-supplier-wise-pi-data', 'BTBController@file_and_supplier_wise_pi_data');
+        Route::get('update-supplier-code', 'BTBController@update_supplier_code');
+    });
 
-	Route::get('import/bill-of-entry', 'Commercial\Import\BillOfEntry\BillOfEntryController@index');
-	Route::post('import/bill-of-entry/store', 'Commercial\Import\BillOfEntry\BillOfEntryController@store');
-	Route::get('import/bill-of-entry/{import_id}/data', 'Commercial\Import\BillOfEntry\BillOfEntryController@import_bill_entry_data');
+    Route::get('import/bill-of-entry', 'Commercial\Import\BillOfEntry\BillOfEntryController@index');
+    Route::post('import/bill-of-entry/store', 'Commercial\Import\BillOfEntry\BillOfEntryController@store');
+    Route::get('import/bill-of-entry/{import_id}/data', 'Commercial\Import\BillOfEntry\BillOfEntryController@import_bill_entry_data');
 });
 
-	/*----------- Import Data Entry Routes -------------------*/
+/*----------- Import Data Entry Routes -------------------*/
 
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
+    Route::resource('bank-acceptance-entry', 'BankAcceptanceEntry\BankAcceptanceEntryController');
+    // Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');
+    Route::get('search-lc-number', 'BankAcceptanceEntry\BankAcceptanceEntryController@lc_number_list');
 
-	Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function(){
-		Route::resource('bank-acceptance-entry','BankAcceptanceEntry\BankAcceptanceEntryController');
-		// Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');
-		Route::get('search-lc-number','BankAcceptanceEntry\BankAcceptanceEntryController@lc_number_list');
+    Route::resource('import-bill-entry', 'ImportBillEntry\ImportBillEntryController');
+    Route::get('import-bill-entry-file', 'ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
+    Route::post('bill_payment_store', 'BankAcceptanceEntry\BankAcceptanceEntryController@bill_payment_store');
+    Route::get('get_bill_payment/{bnk_acpt_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@get_bill_payment');
 
-		Route::resource('import-bill-entry', 'ImportBillEntry\ImportBillEntryController');
-		Route::get('import-bill-entry-file','ImportBillEntry\ImportBillEntryController@file_wise_bill_list');
-		Route::post('bill_payment_store','BankAcceptanceEntry\BankAcceptanceEntryController@bill_payment_store');
-        Route::get('get_bill_payment/{bnk_acpt_id}','BankAcceptanceEntry\BankAcceptanceEntryController@get_bill_payment');
+});
+
+/*----------- Local Chalan Data Entry Routes -------------------*/
+Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function () {
+
+    Route::get('entry', 'ChalanController@showForm');
+    Route::post('store', 'ChalanController@storeForm');
+    Route::get('edit/{id}', 'ChalanController@editForm');
+    Route::get('view/{id}', 'ChalanController@viewForm');
+    Route::post('edit/{id}', 'ChalanController@updateData');
+    Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
+    Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
+    Route::get('getPiInformation', 'ChalanController@getPiInformation');
+    Route::get('list', 'ChalanController@showList');
+    Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
+
+});
+
+Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {
+    Route::group(['prefix' => 'payment_planning', 'namespace' => 'PaymentPlanning'], function () {
+        Route::resource('/', 'PaymentPlanningController');
+        Route::delete('{id}', 'PaymentPlanningController@destroy');
+        Route::get('{id}/edit', 'PaymentPlanningController@edit');
+        Route::put('{id}', 'PaymentPlanningController@update');
+        Route::get('get_export_info/{unit_id}/{buyer_id}/{file_id}/{lc_open_bank_id}/{lc_bank_branch_id}', 'PaymentPlanningController@get_export_info');
+        Route::get('get_file_wise_export_info/{file_id}', 'PaymentPlanningController@get_file_wise_export_info');
+        Route::get('get_bank_wise_branch/{bank_id}', 'PaymentPlanningController@get_bank_wise_branch');
+        Route::get('letter/{payment_master_id}', 'PaymentPlanningController@letter');
+
+    });
+    Route::resource('bank-advice', 'BankAdviceController');
+    Route::get('search-bank-advice-no/{search_text}', 'BankAdviceController@search_bank_advice_no');
+    Route::get('bank-advice-invoice-list/{bl_no}', 'BankAdviceController@bank_advice_invoice_list');
+});
+/*-------shipment status--------*/
+
+/*----------- Asset Data Entry Routes -------------------*/
+
+// Export bill
+Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
+Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
+Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
+
+Route::get('commercial/export/po-list', 'Commercial\Export\PO\POController@index');
+Route::post('commercial/export/po/return_to_merch/', 'Commercial\Export\PO\POController@returnToMerch');
+Route::post('commercial/export/po-list/data', 'Commercial\Export\PO\POController@report_data');
+Route::get('commercial/export/po-download/{id}', 'Commercial\Export\PO\POController@download_po');
+
+Route::get('commercial/export/shipment_schedule', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@index');
+Route::get('commercial/export/shipment_schedule_data', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@report_data');
+
+Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
+
+Route::get('commercial/export/sales_contract/sales_contract_entry', 'Commercial\Export\Salescontract\SalesContractController@entryForm');
+Route::get('commercial/export/sales_contract/getcontractlist', 'Commercial\Export\Salescontract\SalesContractController@getContractList');
+Route::post('commercial/export/sales_contract/sales_contract_store', 'Commercial\Export\Salescontract\SalesContractController@salesStore');
+Route::get('commercial/export/sales_contract/getorderlist', 'Commercial\Export\Salescontract\SalesContractController@getOrderList');
+Route::get('commercial/export/sales_contract/getorderlist_for_amend', 'Commercial\Export\Salescontract\SalesContractController@getOrderListForAmendment');
+
+Route::get('commercial/export/sales_contract/sales_contract_get_data', 'Commercial\Export\Salescontract\SalesContractController@getData');
+Route::get('commercial/export/sales_contract/sales_contract_edit/{id}', 'Commercial\Export\Salescontract\SalesContractController@edit');
+Route::get('commercial/export/sales_contract/sales_contract_download/{id}', 'Commercial\Export\Salescontract\SalesContractController@download');
+
+Route::post('commercial/export/sales_contract/insert_bank_and_file_data/', 'Commercial\Export\Salescontract\SalesContractController@insert_bank_and_file_data');
+Route::post('commercial/export/sales_contract/return_to_merch/', 'Commercial\Export\Salescontract\SalesContractController@returnToMerch');
+Route::post('commercial/export/sales_contract/sales_contract_update', 'Commercial\Export\Salescontract\SalesContractController@salesUpdate');
+
+Route::get('commercial/export/sales_contract/sales_contract_delete/{id}', 'Commercial\Export\Salescontract\SalesContractController@salesDelete');
+Route::get('commercial/export/sales_contract/sales_contract_view/{id}', 'Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
+
+Route::get('commercial/export/sales_contract/branch/{id}', 'Commercial\Export\Salescontract\SalesContractController@branch');
+
+Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubmission\BankSubmissionController');
+
+//--EXPORT-LC Entry
+
+//--EXPORT-Data Entry
+Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function () {
+    Route::get('export-entry', 'ExportEntry\ExportEntryController@index');
+    Route::group(['namespace' => 'Shipping'], function () {
+        Route::get('shipping_info/{id}/view', 'ShippingController@view');
+        Route::resource('shipping_info', ShippingController::class);
+    });
+    Route::group(['prefix' => 'export-entry'], function () {
+        Route::get('po_list/{search_text}', 'ExportEntry\ExportEntryController@po_list');
+        Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
+        Route::get('file_information/{file_id}', 'ExportEntry\ExportEntryController@file_information');
+        Route::get('po_information/{po_id}', 'ExportEntry\ExportEntryController@po_information');
+        Route::get('notify-party-list/{country_id}/{buyer_id}', 'ExportEntry\ExportEntryController@notify_party_list');
+        Route::post('store', 'ExportEntry\ExportEntryController@store');
+        Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');
+        Route::put('update/{id}', 'ExportEntry\ExportEntryController@update');
+        Route::get('show/{id}', 'ExportEntry\ExportEntryController@show');
+        Route::post('file-upload', 'ExportEntry\ExportEntryController@upload_file');
+        Route::get('packaging-files-download/{id}', 'ExportEntry\ExportEntryController@packaging_files_download');
+        Route::post('type-wise-file-show', 'ExportEntry\ExportEntryController@type_wise_file_show');
+        Route::get('export-file-delete/{id}', 'ExportEntry\ExportEntryController@export_file_delete');
+        Route::get('download-invoice/{id}/{type}', 'ExportEntry\ExportEntryController@download_invoice');
+        Route::get('export-file-lock/{id}', 'ExportEntry\ExportEntryController@export_file_lock');
 
     });
 
-	/*----------- Local Chalan Data Entry Routes -------------------*/
-	Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Commercial\Import\ChalanData'], function(){
-
-		Route::get('entry', 'ChalanController@showForm');
-		Route::post('store', 'ChalanController@storeForm');
-		Route::get('edit/{id}', 'ChalanController@editForm');
-		Route::get('view/{id}', 'ChalanController@viewForm');
-        Route::post('edit/{id}', 'ChalanController@updateData');
-		Route::get('getPiDataAtSuggestions', 'ChalanController@getPiData');
-		Route::get('getCountryWisePortData', 'ChalanController@getCountryWisePortData');
-		Route::get('getPiInformation', 'ChalanController@getPiInformation');
-		Route::get('list', 'ChalanController@showList');
-		Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
-
-	});
-
-    Route::get('commercial/bank/payment_planning_old', 'Commercial\Bank\PaymentPlanningController@paymentPlanningView');
-	Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function(){
-        Route::group(['prefix' => 'payment_planning', 'namespace' => 'PaymentPlanning'], function(){
-			Route::resource('/', 'PaymentPlanningController');
-			Route::get('get_export_info/{unit_id}/{buyer_id}/{file_id}/{lc_open_bank_id}/{lc_bank_branch_id}', 'PaymentPlanningController@get_export_info');
-			Route::get('get_bank_wise_branch/{bank_id}', 'PaymentPlanningController@get_bank_wise_branch');
-            Route::get('letter/{payment_master_id}', 'PaymentPlanningController@letter');
-
-        });
-    });
-	/*-------shipment status--------*/
-
-
-
-
-	/*----------- Asset Data Entry Routes -------------------*/
-
-
-
-	// Export bill
-	Route::get('commercial/import/pi/pi-forwarding-list', 'Commercial\Import\PI\PiForwardingController@showList');
-	Route::get('commercial/import/pi/view/{pi_id}', 'Commercial\Import\PI\PiForwardingController@view');
-	Route::get('commercial/import/pi/pi_download/{id}', 'Commercial\Import\PI\PiForwardingController@download');
-
-	Route::get('commercial/export/po-list', 'Commercial\Export\PO\POController@index');
-    Route::post('commercial/export/po/return_to_merch/', 'Commercial\Export\PO\POController@returnToMerch');
-	Route::post('commercial/export/po-list/data', 'Commercial\Export\PO\POController@report_data');
-	Route::get('commercial/export/po-download/{id}', 'Commercial\Export\PO\POController@download_po');
-
-	Route::get('commercial/export/shipment_schedule', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@index');
-	Route::get('commercial/export/shipment_schedule_data', 'Commercial\Export\ShipmentSchedule\ShipmentScheduleController@report_data');
-
-
-
-	Route::get('commercial/export/sales_contract/sales_contract_list', 'Commercial\Export\Salescontract\SalesContractController@salesContractList');
-
-	Route::get('commercial/export/sales_contract/sales_contract_entry', 'Commercial\Export\Salescontract\SalesContractController@entryForm');
-	Route::get('commercial/export/sales_contract/getcontractlist', 'Commercial\Export\Salescontract\SalesContractController@getContractList');
-	Route::post('commercial/export/sales_contract/sales_contract_store', 'Commercial\Export\Salescontract\SalesContractController@salesStore');
-	Route::get('commercial/export/sales_contract/getorderlist', 'Commercial\Export\Salescontract\SalesContractController@getOrderList');
-	Route::get('commercial/export/sales_contract/getorderlist_for_amend', 'Commercial\Export\Salescontract\SalesContractController@getOrderListForAmendment');
-
-	Route::get('commercial/export/sales_contract/sales_contract_get_data', 'Commercial\Export\Salescontract\SalesContractController@getData');
-	Route::get('commercial/export/sales_contract/sales_contract_edit/{id}', 'Commercial\Export\Salescontract\SalesContractController@edit');
-	Route::get('commercial/export/sales_contract/sales_contract_download/{id}', 'Commercial\Export\Salescontract\SalesContractController@download');
-
-    Route::post('commercial/export/sales_contract/insert_bank_and_file_data/', 'Commercial\Export\Salescontract\SalesContractController@insert_bank_and_file_data');
-    Route::post('commercial/export/sales_contract/return_to_merch/', 'Commercial\Export\Salescontract\SalesContractController@returnToMerch');
-    Route::post('commercial/export/sales_contract/sales_contract_update', 'Commercial\Export\Salescontract\SalesContractController@salesUpdate');
-
-	Route::get('commercial/export/sales_contract/sales_contract_delete/{id}','Commercial\Export\Salescontract\SalesContractController@salesDelete');
-	Route::get('commercial/export/sales_contract/sales_contract_view/{id}','Commercial\Export\Salescontract\SalesContractController@viewSalesContract');
-
-	Route::get('commercial/export/sales_contract/branch/{id}', 'Commercial\Export\Salescontract\SalesContractController@branch');
-
-	Route::resource('commercial/export/bank_submission', 'Commercial\Export\BankSubmission\BankSubmissionController');
-
-	//--EXPORT-LC Entry
-
-
-	//--EXPORT-Data Entry
-	Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export'], function(){
-		Route::get('export-entry','ExportEntry\ExportEntryController@index');
-        Route::group(['namespace' => 'Shipping'], function(){
-			Route::get('shipping_info/{id}/view', 'ShippingController@view');
-            Route::resource('shipping_info', ShippingController::class);
-        });
-		Route::group(['prefix' => 'export-entry'], function(){
-			Route::get('po_list/{search_text}', 'ExportEntry\ExportEntryController@po_list');
-			Route::get('file_list/{search_text}', 'ExportEntry\ExportEntryController@file_list');
-			Route::get('file_information/{file_id}', 'ExportEntry\ExportEntryController@file_information');
-			Route::get('po_information/{po_id}', 'ExportEntry\ExportEntryController@po_information');
-			Route::get('notify-party-list/{country_id}/{buyer_id}', 'ExportEntry\ExportEntryController@notify_party_list');
-			Route::post('store', 'ExportEntry\ExportEntryController@store');
-			Route::get('edit/{id}', 'ExportEntry\ExportEntryController@edit');
-			Route::put('update/{id}', 'ExportEntry\ExportEntryController@update');
-			Route::get('show/{id}', 'ExportEntry\ExportEntryController@show');
-			Route::post('file-upload', 'ExportEntry\ExportEntryController@upload_file');
-			Route::get('packaging-files-download/{id}', 'ExportEntry\ExportEntryController@packaging_files_download');
-			Route::post('type-wise-file-show', 'ExportEntry\ExportEntryController@type_wise_file_show');
-			Route::get('export-file-delete/{id}', 'ExportEntry\ExportEntryController@export_file_delete');
-			Route::get('download-invoice/{id}/{type}', 'ExportEntry\ExportEntryController@download_invoice');
-			Route::get('export-file-lock/{id}', 'ExportEntry\ExportEntryController@export_file_lock');
-
-
-		});
-
-		// Route::resource('export-document', 'ExportDocument\ExportDocumentController');
-		Route::group(['prefix' => 'export-document','namespace' => 'ExportDocument'], function(){
-			Route::resource('/', 'ExportDocumentController');
-			Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
-			Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
-
-
-
-        });
-		Route::post('export-document-update/{id}', 'ExportDocument\ExportDocumentController@update');
-        // Route::group(['namespace' => 'Packing'], function(){
-        //     Route::resource('packing', PackingController::class);
-        //   Route::get('getPackingPoData', 'PackingController@getPoData');
-        // });
-
-		Route::group(['namespace' => 'VesselBooking'], function(){
-            Route::resource('vessel_booking', VesselBookingController::class);
-			Route::get('get_po_data','VesselBookingController@getPoData');
-        });
-
-
-
-	});
-
-
-
-
-	// export lc entry update screen
-
-
-
-	/*-----------------------------------------------------------------------------------------
-
-	UD Routes
-	------------------------------------------------------------------------------------------*/
-	Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function(){
-		Route::resource('/', 'UDController');
-		// Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
-		Route::post('get_pi_info', 'UDController@piInfo');
-		Route::get('filter/{id}','UDController@filterLc');
-		Route::get('amendment/{id}','UDController@amendmentForm');
-		Route::get('amendment/amendment_view/{id}','UDController@amendmentView');
-		Route::post('amendment','UDController@amendmentStore');
-		// Route::post('amendment','UDController@amendmentStore');
-
-	});
-
-	//----------------------------------UD Routes End---------------------------------------------
-
-	//.........
-	///---IMPORT =>FOC Entry And Update
-	//.........
-
-	///---IMPORT =>FOC Entry And Update...end
-
-
-	/*--------------------Import data entry------------*/
-
-	/*--------------------Import data entry end------------*/
-
-
-	/*----------------------LOcal chalan entry screen-----------*/
-
-	/*----------------------LOcal chalan entry screen  end-----------*/
-
-
-	//----Asset and other data entry screen------------------*/
-
-
-	// ----------- Asset data and chalan data Routes END -------------------------------
-
-	/*------------------New Import Data Entry Route*/
-	/*---------------------New Import Data Entry Routes --------------------------*/
-
-
-	/*-------------------  Import Data Edit Routes by MATI -------------------------*/
-
-
-	/*---------------------New Chalan Data Entry Routes---------------------------*/
-
-
-	/*---------------------New Asset and Other Entry Routes-----------------------*/
-
-
-
-	/*-------------------------------------------
-	// Doc Receive From Bank
-	----------------------------------------------*/
-
-	Route::resource('commercial/import/doc_receive_from_bank', 'Commercial\Import\DocReceiveFromBank\DocRecvFromBankController');
-
-	// Doc Receive From Bank end----------------------------------------
-
-    // route file
-    Route::group(['prefix' => 'comm/import','namespace' => 'Commercial\SeasOrPort\Import'], function(){
-
-        //pass book and volume number entry section
-
-        // import data update section
-        Route::group(['prefix' => 'import-data-update'], function(){
-            Route::get('consignment/list', 'ImportDataUpdateController@list');
-            Route::get('consignment/seas/{id}', 'ImportDataUpdateController@index');
-            Route::post('consignment/seas/{id}', 'ImportDataUpdateController@saveData');
-            Route::get('consignment/port/{id}', 'ImportDataUpdateController@portInfo');
-            Route::post('consignment/port/{id}', 'ImportDataUpdateController@savePortData');
-			Route::get('consignment/view/{id}', 'ImportDataUpdateController@viewInfo');
-        });
-
-        //asset/others pi entry section
-    });
-
-    Route::group(['prefix' => 'commercial/import','namespace' => 'Commercial\Import'], function(){
-        //pass book and volume number entry section
-        Route::group(['namespace' => 'PassbookAndVolume'], function(){
-            Route::resource('passbook_and_volume', PassbookAndVolumeController::class);
-        });
+    // Route::resource('export-document', 'ExportDocument\ExportDocumentController');
+    Route::group(['prefix' => 'export-document', 'namespace' => 'ExportDocument'], function () {
+        Route::resource('/', 'ExportDocumentController');
+        Route::get('/bill-of-lading/{id}', 'ExportDocumentController@billOfLading');
+        Route::get('/vgm-download/{id}', 'ExportDocumentController@verifiedGrossMassDownload');
 
     });
+    Route::post('export-document-update/{id}', 'ExportDocument\ExportDocumentController@update');
+    // Route::group(['namespace' => 'Packing'], function(){
+    //     Route::resource('packing', PackingController::class);
+    //   Route::get('getPackingPoData', 'PackingController@getPoData');
+    // });
 
-	//-------------SETUP--------------------------//
+    Route::group(['namespace' => 'VesselBooking'], function () {
+        Route::resource('vessel_booking', VesselBookingController::class);
+        Route::get('get_po_data', 'VesselBookingController@getPoData');
+    });
 
-	Route::resource('commercial/setup/bank_account_type', 'Commercial\Setup\BankAccountTypeController');
-    Route::resource('commercial/setup/btb_from_date', 'Commercial\Setup\BtbFromDateController');
-    Route::resource('commercial/setup/buyer_address', 'Commercial\Setup\BuyerAddressController');
-    Route::resource('commercial/setup/cash_incentive_country', 'Commercial\Setup\CashIncentiveCountryController');
-    Route::resource('commercial/setup/cnf_agent', 'Commercial\Setup\CnfAgentController');
-    Route::resource('commercial/setup/cnf_agent_contact', 'Commercial\Setup\CnfAgentContactController');
-    Route::resource('commercial/setup/courier_service_name', 'Commercial\Setup\CourierServiceNameController');
-    Route::resource('commercial/setup/currency', 'Commercial\Setup\CurrencyController');
-    Route::resource('commercial/setup/export_hub_name', 'Commercial\Setup\ExportHubNameController');
-    Route::resource('commercial/setup/inco_term', 'Commercial\Setup\IncoTermController');
-    Route::resource('commercial/setup/insurance_company_name', 'Commercial\Setup\InsuranceCompanyNameController');
-    Route::resource('commercial/setup/lc_payment_type', 'Commercial\Setup\LcPaymentTypeController');
-    Route::resource('commercial/setup/lc_type', 'Commercial\Setup\LcTypeController');
-    Route::resource('commercial/setup/passbook_volume', 'Commercial\Setup\PassbookVolumeController');
-	Route::resource('commercial/setup/file', 'Commercial\Setup\CMFileController');
-	Route::get('commercial/setup/previous_file_check/{id}', 'Commercial\Setup\CMFileController@PreviousFileCheck');
-	Route::resource('commercial/setup/garment_hs_code', 'Commercial\Setup\GarmentHSCodeController');
-	Route::resource('commercial/setup/vessel', 'Commercial\Setup\VesselController');
-	Route::resource('commercial/setup/shipping_company', 'Commercial\Setup\ShppingCompanyController');
-	Route::resource('commercial/setup/lc_charge', 'Commercial\Setup\LCChargeController');
-	Route::resource('commercial/setup/epz', 'Commercial\Setup\EPZController');
+});
 
+// export lc entry update screen
+
+/*-----------------------------------------------------------------------------------------
+
+UD Routes
+------------------------------------------------------------------------------------------*/
+Route::group(['prefix' => 'commercial/import/ud', 'namespace' => 'Commercial\Import\UD'], function () {
+    Route::resource('/', 'UDController');
+    // Route::get('get_pi_info/{file_id}', 'UDController@piInfo');
+    Route::post('get_pi_info', 'UDController@piInfo');
+    Route::get('filter/{id}', 'UDController@filterLc');
+    Route::get('amendment/{id}', 'UDController@amendmentForm');
+    Route::get('amendment/amendment_view/{id}', 'UDController@amendmentView');
+    Route::post('amendment', 'UDController@amendmentStore');
+    // Route::post('amendment','UDController@amendmentStore');
+
+});
+
+//----------------------------------UD Routes End---------------------------------------------
+
+//.........
+///---IMPORT =>FOC Entry And Update
+//.........
+
+///---IMPORT =>FOC Entry And Update...end
+
+/*--------------------Import data entry------------*/
+
+/*--------------------Import data entry end------------*/
+
+/*----------------------LOcal chalan entry screen-----------*/
+
+/*----------------------LOcal chalan entry screen  end-----------*/
+
+//----Asset and other data entry screen------------------*/
+
+// ----------- Asset data and chalan data Routes END -------------------------------
+
+/*------------------New Import Data Entry Route*/
+/*---------------------New Import Data Entry Routes --------------------------*/
+
+/*-------------------  Import Data Edit Routes by MATI -------------------------*/
+
+/*---------------------New Chalan Data Entry Routes---------------------------*/
+
+/*---------------------New Asset and Other Entry Routes-----------------------*/
+
+/*-------------------------------------------
+// Doc Receive From Bank
+----------------------------------------------*/
+
+Route::resource('commercial/import/doc_receive_from_bank', 'Commercial\Import\DocReceiveFromBank\DocRecvFromBankController');
+
+// Doc Receive From Bank end----------------------------------------
+
+// route file
+Route::group(['prefix' => 'comm/import', 'namespace' => 'Commercial\SeasOrPort\Import'], function () {
+
+    //pass book and volume number entry section
+
+    // import data update section
+    Route::group(['prefix' => 'import-data-update'], function () {
+        Route::get('consignment/list', 'ImportDataUpdateController@list');
+        Route::get('consignment/seas/{id}', 'ImportDataUpdateController@index');
+        Route::post('consignment/seas/{id}', 'ImportDataUpdateController@saveData');
+        Route::get('consignment/port/{id}', 'ImportDataUpdateController@portInfo');
+        Route::post('consignment/port/{id}', 'ImportDataUpdateController@savePortData');
+        Route::get('consignment/view/{id}', 'ImportDataUpdateController@viewInfo');
+    });
+
+    //asset/others pi entry section
+});
+
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
+    //pass book and volume number entry section
+    Route::group(['namespace' => 'PassbookAndVolume'], function () {
+        Route::resource('passbook_and_volume', PassbookAndVolumeController::class);
+    });
+
+});
+
+//-------------SETUP--------------------------//
+
+Route::resource('commercial/setup/bank_account_type', 'Commercial\Setup\BankAccountTypeController');
+Route::resource('commercial/setup/btb_from_date', 'Commercial\Setup\BtbFromDateController');
+Route::resource('commercial/setup/buyer_address', 'Commercial\Setup\BuyerAddressController');
+Route::resource('commercial/setup/cash_incentive_country', 'Commercial\Setup\CashIncentiveCountryController');
+Route::resource('commercial/setup/cnf_agent', 'Commercial\Setup\CnfAgentController');
+Route::resource('commercial/setup/cnf_agent_contact', 'Commercial\Setup\CnfAgentContactController');
+Route::resource('commercial/setup/courier_service_name', 'Commercial\Setup\CourierServiceNameController');
+Route::resource('commercial/setup/currency', 'Commercial\Setup\CurrencyController');
+Route::resource('commercial/setup/export_hub_name', 'Commercial\Setup\ExportHubNameController');
+Route::resource('commercial/setup/inco_term', 'Commercial\Setup\IncoTermController');
+Route::resource('commercial/setup/insurance_company_name', 'Commercial\Setup\InsuranceCompanyNameController');
+Route::resource('commercial/setup/lc_payment_type', 'Commercial\Setup\LcPaymentTypeController');
+Route::resource('commercial/setup/lc_type', 'Commercial\Setup\LcTypeController');
+Route::resource('commercial/setup/passbook_volume', 'Commercial\Setup\PassbookVolumeController');
+Route::resource('commercial/setup/file', 'Commercial\Setup\CMFileController');
+Route::get('commercial/setup/previous_file_check/{id}', 'Commercial\Setup\CMFileController@PreviousFileCheck');
+Route::resource('commercial/setup/garment_hs_code', 'Commercial\Setup\GarmentHSCodeController');
+Route::resource('commercial/setup/vessel', 'Commercial\Setup\VesselController');
+Route::resource('commercial/setup/shipping_company', 'Commercial\Setup\ShppingCompanyController');
+Route::resource('commercial/setup/lc_charge', 'Commercial\Setup\LCChargeController');
+Route::resource('commercial/setup/epz', 'Commercial\Setup\EPZController');
 
 // });

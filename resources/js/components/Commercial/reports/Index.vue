@@ -6,7 +6,7 @@
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section">
                         <!-- Start :: File No. Select Box -->
-                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin'">
+                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !== 'dad_transaction'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('file_no', 'click')" @mouseover="openNav('file_no', 'mouseover')"
                                     @mouseleave="openNav('file_no', 'mouseleave')">
@@ -15,9 +15,16 @@
                             </div>
                             <div class="col-sm-9 input-col z-index-2">
                               <div class="form-group has-float-label"  v-if="showAttributes.file_no.show">
-                                  <v-select v-model="fields.file_no" multiple :options="files"
+                                  <v-select v-if="fields.report_type === 'dad_transaction'" v-model="fields.file_no" multiple :options="files" :filterable="false" @search="onSearchFile"
+                                                    label="file_no" :reduce="(file) => file.id"
+                                                    placeholder="Type To Search File No. ...">
+                                  <template slot="no-options">Type To Search File No. ...</template>
+                                  </v-select>
+                                  <v-select v-else v-model="fields.file_no" multiple :options="files" :filterable="false" @search="onSearchFile"
                                                     label="fno" :reduce="(file) => file.fno"
-                                                    placeholder="Choose Files..."></v-select>
+                                                    placeholder="Type To Search File No. ...">
+                                  <template slot="no-options">Type To Search File No. ...</template>
+                                  </v-select>
                               </div>
                             </div>
                         </div>
@@ -32,7 +39,12 @@
                             </div>
                             <div class="col-sm-9 input-col z-index-1">
                               <div class="form-group has-float-label"  v-if="showAttributes.bank.show">
-                                  <v-select v-model="fields.bank" multiple :options="attributes.banks"
+                                  
+                                  <v-select  v-if="fields.report_type === 'dad_transaction'" v-model="fields.bank" :options="attributes.erp_banks"
+                                                    label="bank_name" :reduce="(bank) => bank.id"
+                                                    placeholder="Choose Banks..."></v-select>
+
+                                  <v-select v-else v-model="fields.bank" multiple :options="attributes.banks"
                                                     label="bnk" :reduce="(bank) => bank.bnk"
                                                     placeholder="Choose Banks..."></v-select>
                               </div>
@@ -84,9 +96,17 @@
                                     placeholder="Choose Unit..."></v-select>
                                 <label for="unit"> Unit </label>
                             </div>
+                            <div class="form-group has-float-label select-search-group" :class="this.fields.report_type === 'dad_transaction' ? 'has-required' : ''"
+                                v-if="fields.report_type === 'dad_transaction'">
+                                <v-select v-model="fields.unit" :options="attributes.units" label="hr_unit_short_name" :reduce="unit => unit.hr_unit_id"
+                                    placeholder="Choose Unit..."></v-select>
+                                <label for="unit"> Unit </label>
+                            </div>
                             <div class="form-group has-float-label select-search-group" v-if="supplierSection">
-                                <v-select v-model="fields.supplier" multiple :options="attributes.suppliers" label="name"
-                                    :reduce="(supplier) => supplier.cod" placeholder="Choose Supplier..."></v-select>
+                                <v-select v-model="fields.supplier" multiple :filterable="false" @search="onSearchSupplier" :options="suppliers" label="cod"
+                                    :reduce="(supplier) => supplier.cod" placeholder="Type To Search Supplier ...">
+                                    <template slot="no-options">Type To Search Supplier ...</template>
+                                    </v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
                             <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'certificate_of_origin'">
@@ -249,6 +269,7 @@ export default {
         bank: { show: false },
       },
       files:[],
+      suppliers:[],
       fields: {
         report_type: "import_bill_due_monitoring",
         file_no:[],
@@ -305,6 +326,7 @@ export default {
         { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
         { key: "Fund Position Summary", value: "fund_position_summary" },
         { key: "Certificate Of Origin", value: "certificate_of_origin" },
+        { key: "DAD Transaction", value: "dad_transaction" },
         // { key: "Fund Position Details", value: "fund_position_details" },
       ],
     };
@@ -357,6 +379,20 @@ export default {
     filter() {
       let data = $.param(this.fields);
       let flag = true;
+      if(this.fields.report_type === "dad_transaction")
+      {
+        if(!this.fields.unit)
+        {
+          flag = false;
+          $.notify('Unit Field Is Required!','error');
+        }else if(!this.fields.bank)
+        {
+          flag = false;
+          $.notify('Bank Field Is Required!','error');
+        }else{
+          flag = true;
+        }
+      }
       // if (this.fields.report_type === "export_bill_receive")
       // {
       //   let fromDate = new Date(this.formatDate(this.fields.from_date));
@@ -409,7 +445,6 @@ export default {
         // this.yearSection          = true;
         // this.styles = styles;
         // this.orders = orders;
-        this.files = this.attributes.import_files;
         this.supplierSection = true;
         
         this.fields.columns = [
@@ -535,22 +570,22 @@ export default {
           { sl: 70, name: "remrks" },
         ]
       } else if (this.fields.report_type === "import_bill_due_summary") {
-        this.files = this.attributes.import_files;
         this.columnSection = false;
         this.supplierSection = true;
       }else if (this.fields.report_type === "export_bill_receive_summary") {
         this.files = this.attributes.export_files;
         this.columnSection = false;
       }else if (this.fields.report_type === "bank_advise_monitoring") {
-        this.files = this.attributes.import_files;
         this.columnSection = false;
         this.supplierSection = true;
       }else if(this.fields.report_type === "fund_position_summary")
       {
-        this.files = this.attributes.import_files;
         this.columnSection = false;
       }else if(this.fields.report_type === "certificate_of_origin"){
         this.columnSection = false;
+      }else if(this.fields.report_type === "dad_transaction"){
+        this.columnSection = false;
+        this.supplierSection = false;
       }
       if (this.fields.report_type !== "export_bill_receive"){
         this.availableColumn = this.fields.columns;
@@ -611,13 +646,51 @@ export default {
       month = datePart[1], day = datePart[2];
       console.log(month+'/'+day+'/'+year);
       return month+'/'+day+'/'+year;
+    },
+    onSearchSupplier(search, loading)
+    {
+      loading(true);
+      axios.get(`/commercial/reports/supplier-list/oracle?search_text=${search}`)
+          .then((response) => {
+              this.suppliers = response.data;
+          })
+          .catch((error) => {
+                console.log(error);
+                this.errors = true;
+            })
+            .finally(() => {
+                loading(false);
+            });
+    },
+    onSearchFile(search, loading)
+    {
+      loading(true);
+      let type = 'eoracle';
+      if (this.fields.report_type === "import_bill_due_monitoring" || this.fields.report_type === "import_bill_due_summary"
+      || this.fields.report_type === "bank_advise_monitoring" || this.fields.report_type === "fund_position_summary") {
+        type = 'ioracle';
+      }else if(this.fields.report_type === 'dad_transaction')
+      {
+        type = 'erp';
+      }
+      axios.get(`/commercial/reports/file-list/${type}?search_text=${search}`)
+          .then((response) => {
+                this.files = response.data;
+            })
+            .catch((error) => {
+                console.log(error);
+                this.errors = true;
+            })
+            .finally(() => {
+                loading(false);
+            });
     }
   },
   mounted() {
     // this.fields.year = this.attributes.year;
     // this.fields.year_month    = this.attributes.yearMonth;
     // this.brands               = this.attributes.brands;
-    this.files = this.attributes.import_files;
+    // this.files = this.attributes.import_files;
     // this.styles               = this.attributes.styles;
     // this.orders               = this.attributes.orders;
     // this.fields.ex_factory_date = this.attributes.date;
@@ -634,6 +707,8 @@ export default {
       this.fields.report_type = this.getType[0]['value'];
       this.reportChange();
     }
+    // this.supplier_list();
+    // this.import_file_list();
   },
 };
 </script>

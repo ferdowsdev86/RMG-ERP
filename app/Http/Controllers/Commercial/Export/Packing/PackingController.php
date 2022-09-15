@@ -88,6 +88,7 @@ class PackingController extends Controller
                         'old_inv_qty' => $export_po->inv_qty,
                         'carton_qty' => $value['carton_information']['carton_qty'],
                         'size' => $value['carton_information']['carton_size'],
+                        'po_qty' => $mr_purchase_order->po_qty??null,
                     ]);
                 }else{
                     $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
@@ -99,7 +100,8 @@ class PackingController extends Controller
                         'carton_qty' => $value['carton_information']['carton_qty'],
                         'size' => $value['carton_information']['carton_size'],
                         'mr_purchase_order_id' => $key,
-                        'mr_order_entry_order_id' =>$mr_order_entry_order_id
+                        'mr_order_entry_order_id' =>$mr_order_entry_order_id,
+                        'po_qty' => $mr_purchase_order->po_qty??null,
                     ]);
                 }
 
@@ -299,6 +301,7 @@ class PackingController extends Controller
                         'old_inv_qty' => $export_po->inv_qty,
                         'carton_qty' => $packing_info['carton_qty'],
                         'size' => $packing_info['carton_size'],
+                        'po_qty' => $mr_purchase_order->po_qty??null,
                     ]);
                 }else{
                     $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
@@ -310,7 +313,8 @@ class PackingController extends Controller
                         'carton_qty' => $packing_info['carton_qty'],
                         'size' => $packing_info['carton_size'],
                         'mr_purchase_order_id' => $packing_info['po_id'],
-                        'mr_order_entry_order_id' =>$mr_order_entry_order_id
+                        'mr_order_entry_order_id' =>$mr_order_entry_order_id,
+                        'po_qty' => $mr_purchase_order->po_qty??null,
                     ]);
                 }
 

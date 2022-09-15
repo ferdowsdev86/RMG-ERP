@@ -21,7 +21,13 @@ class ReportBuilderExport implements FromView, WithHeadingRow
     {
         $fields = $this->data;
         if($this->page_type == 'report_builder'){
-            return view('commercial.reports.builder-excel',$fields);
+            if($fields['input']['report_type'] == 'dad_transaction')
+            {
+                return view('commercial.reports.dad-transaction-excel',$fields);
+            }else{
+                return view('commercial.reports.builder-excel',$fields);
+            }
+            
         }
     }
     public function headingRow(): int

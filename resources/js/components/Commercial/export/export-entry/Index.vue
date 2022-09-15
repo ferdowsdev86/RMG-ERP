@@ -43,7 +43,7 @@
                                                     font-size: 16px;
                                                 "
                                             >
-                                                <b>BTB Entry List</b>
+                                                <b>Export Entry List</b>
                                             </h5>
                                         </div>
                                     </div>
@@ -369,7 +369,7 @@
                                                                 <label
                                                                     for="file_no"
                                                                     >File
-                                                                    No1.</label
+                                                                    No.</label
                                                                 >
                                                                 <small
                                                                     v-if="

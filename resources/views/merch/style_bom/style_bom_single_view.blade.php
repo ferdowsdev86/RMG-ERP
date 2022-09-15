@@ -617,7 +617,7 @@
                                                 <td>{{ (!empty($style->b_name)?$style->b_name:null) }}</td>
                                                 <th>SMV/PC</th>
                                                 <td>{{ (!empty($style->stl_smv)?$style->stl_smv:null) }}</td>
-                                                <th>Speacial Machine</th>
+                                                <th>Special Machine</th>
                                                 <td>{{ (!empty($machines->name)?$machines->name:null) }}</td>
                                             </tr>
                                             <tr>

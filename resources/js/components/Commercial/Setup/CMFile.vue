@@ -189,9 +189,9 @@
                             <div class="row">
                                 <div class="col-6">
 
-                                      <div class="form-group has-float-label has-required"
+                                      <div class="form-group has-float-label has-required" 
                                              style="margin-bottom: 0px">
-                                             <v-select v-model="fields.hr_unit" label="hr_unit_short_name" @input="file_check(fields.hr_unit)" :options="units" :reduce="unit=>unit.hr_unit_id"
+                                             <v-select v-model="fields.hr_unit" label="hr_unit_short_name" @input="file_check(fields.hr_unit)" :options="Object.values(units)" :reduce="unit=>unit.hr_unit_id"
                                              placeholder="Choose Unit..."></v-select>
                                              <label for="type">Unit</label>
                                              <small v-if="errors.hr_unit" class="text-danger">{{ errors.hr_unit[0] }}</small>

@@ -14,8 +14,7 @@ class PurchaseOrder extends Model
     protected $table= 'mr_purchase_order';
     protected $primaryKey = 'po_id';
     protected $fillable = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob',
-     'remarks', 'port_id', 'clr_id', 'status', 'country_address', 'others', 'created_by','sent_commercial','sent_date',
-     'sent_by','carton_qty','carton_size','export_qty','export_status'];
+     'remarks', 'port_id', 'clr_id', 'status', 'country_address', 'others', 'created_by','sent_commercial','sent_date','sent_by','carton_qty','carton_size','export_qty','export_status', 'po_unit_price'];
     public $timestamps= false;
 
     protected static $logAttributes = ['mr_order_entry_order_id', 'po_no', 'po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'country_address', 'others', 'remarks'];

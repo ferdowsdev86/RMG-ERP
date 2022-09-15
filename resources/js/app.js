@@ -47,6 +47,7 @@ require('./resources/merchandising');
 require('./resources/compliance');
 require('./resources/globalSetting');
 require('./resources/production');
+require('./resources/billBooking');
 
 const app = new Vue({
     el: '#app',

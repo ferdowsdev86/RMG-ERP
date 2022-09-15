@@ -652,7 +652,14 @@ export default {
         getPoSizeqty(po_id, index, total_packing_qty) {
             this.selected_po_id = po_id;
             this.selected_po_index = index;
+            Object.values(this.po_data).find((value, index) => {
+                if (value.po_id == po_id) {
+                    this.selected_po_index = index;
+                }
+            });
+
             this.previous_packing_qty_column = true;
+
             if (total_packing_qty == 0) {
                 this.previous_packing_qty_column = false;
             }
@@ -664,7 +671,13 @@ export default {
                         if (response.data.type === "success") {
                             this.inputField.po_size_qty[po_id] =
                                 response.data.value;
+                            Object.values(
+                                this.inputField.po_size_qty[po_id]
+                            ).forEach(function (val) {
+                                val.packing_qty = val.qty;
+                            });
 
+                            // packing_qty
                             this.inputField.po_carton_info[po_id] = {
                                 carton_size: this.po_data[index].carton_size,
                                 carton_qty: this.po_data[index].carton_qty,
@@ -698,7 +711,11 @@ export default {
                     total_packing_qty += parseFloat(val.packing_qty ?? 0);
                 }
             });
-            console.log(total_packing_qty);
+            console.log(
+                total_packing_qty,
+                this.selected_po_index,
+                this.po_data[this.selected_po_index].total_packing_qty
+            );
             this.po_data[this.selected_po_index].total_packing_qty =
                 total_packing_qty;
             this.dialog = false;

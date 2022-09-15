@@ -119,10 +119,15 @@ class PoService
                 return $sizeBreakdown;
             }
             $summery['value'] = array_merge($summery['value'], $sizeBreakdown['summery']);
+        } else if (strpos($pages[0]->getText(), 'PPK PO ') !== false) {
+            // size breakdown for details table
+            $sizeBreakdown = $this->levPPKsizeBreakdown($pages);
+            if ($sizeBreakdown['type'] == 'error') {
+                return $sizeBreakdown;
+            }
         } else {
             // size breakdown for details table
             $sizeBreakdown = $this->levOldSizeBreakdown($pages);
-
             if ($sizeBreakdown['type'] == 'error') {
                 return $sizeBreakdown;
             }
@@ -134,7 +139,7 @@ class PoService
         $dataFormat['summery'] = $summery['value'];
         $dataFormat['value'] = $sizeBreakdown['value'];
         $dataFormat['input'] = $input;
-
+        // dd($dataFormat);
         // order wise bom & costing info
         $otherInfo = $this->getOrderWiseBomNConstingInfo($input['order_id']);
         return $this->po->poAutoInsert($dataFormat, $otherInfo);
@@ -146,7 +151,7 @@ class PoService
         try {
             $summery = [];
             $getColor = collect(material_color_by_id())->pluck('clr_id', 'clr_name');
-
+            $summery['po_unit_price'] = 0;
             // basic info
             if (strpos($page->getText(), 'Purchase Order #') !== false) {
                 $getPoExplode = explode('Purchase Order # ', $page->getText());
@@ -157,6 +162,22 @@ class PoService
                 $getRegularEx = explode('Value VAS Line Item Text', $page->getText());
                 $getRegularInfo = $getRegularEx[1];
                 $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Item# Variant Material"));
+                // po price
+                $headExlopdePrice = explode('EA', $getRegularInfo);
+                
+                if(count($headExlopdePrice) > 0){
+                    $priceHeadIndex = array_filter(explode(' ', end($headExlopdePrice)));
+                    $priceSection = array_values($priceHeadIndex);
+                    $summery['po_unit_price'] = (float)$priceSection[0]??0;
+                }else{
+                    $removeExP = preg_replace('/([\r\n\t])/', ' ', $getRegularInfo);
+                    $removeVas = str_replace(' As per BOM ', ' ', $removeExP);
+                    $removeVas = str_replace(' RFID VRG ', ' ', $removeVas);
+                    $headExpl = array_filter(explode(' ', $removeVas));
+                    array_pop($headExpl);
+                    $summery['po_unit_price'] = (float)end($headExpl);
+                }
+                
             } else if (strpos($page->getText(), 'Empresa') !== false && strpos($page->getText(), 'Cópia de') !== false) {
 
                 $getPoExplode = explode('approval in advance.', $page->getText());
@@ -168,7 +189,6 @@ class PoService
                 // get address, country code
                 $getRegularEx = explode('LEVI STRAUSS DO ', $page->getText());
                 $getRegularInfo = $getRegularEx[1];
-
                 $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "PO NUMBER"));
                 $summery['country_address'] = 'LEVI STRAUSS DO ' . preg_replace('/([\r\n\t])/', ' ', $getRegularInfo);
                 $getCountryName = explode(' ', $getRegularInfo, 2);
@@ -177,7 +197,20 @@ class PoService
                 if ($countryId == '') {
                     $countryId = $this->po->insertCountry($countryName, null);
                 }
-
+                // po price 
+                if(isset($getRegularEx[1])){
+                    $priceSection = explode('DAYS AT DC', $getRegularEx[1]);
+                    if(isset($priceSection[1])){
+                        $priceRemoveEx = preg_replace('/([\r\n\t])/', ' ', $priceSection[1]);
+                        $priceExpSp = array_values(array_filter(explode(' ', $priceRemoveEx)));
+                        if(count($priceExpSp) > 1){
+                            if((float)$priceExpSp[0] != 0 && (float)$priceExpSp[1] != 0){
+                                $summery['po_unit_price'] = (float)$priceExpSp[1]/(float)$priceExpSp[0];
+                            }
+                        }
+                    }
+                }
+                
                 $summery['po_delivery_country'] = $countryId;
                 $dataFormat['value'] = $summery;
                 $dataFormat['type'] = 'success';
@@ -194,8 +227,13 @@ class PoService
                 $getRegularInfo = $getRegularEx[1];
 
                 $getRegularInfo = substr($getRegularInfo, 0, strpos($getRegularInfo, "Line Trans. Mode Hot"));
+                // po price
+                $poHead = array_filter(array_diff(explode(PHP_EOL, $getRegularInfo), array(' ')));
+                $poHeadLast = end($poHead);
+                $headExlopdePrice = explode(' ', $poHeadLast);
+                array_pop($headExlopdePrice);
+                $summery['po_unit_price'] = (float)end($headExlopdePrice);
             }
-
             if ($getRegularInfo == '') {
                 $getRegularInfo = $getRegularEx[1];
             }
@@ -256,12 +294,21 @@ class PoService
             $getCodeExplode = $plantAddLsp[1] ?? '';
             $getCodePregExp = preg_replace('/([\r\n\t])/', ' ', $getCodeExplode);
             // new format replace vas
-            $getCodePregExp = str_replace(' As per BOM ', ' ', $getCodePregExp);
+            
+            if (strpos($getCodePregExp, 'As per BOM') !== false) {
+                $getCodePregExp = substr($getCodePregExp, 0, strpos($getCodePregExp, "As per BOM"));
+            }
+            if (strpos($getCodePregExp, 'RFID VRG') !== false) {
+                $getCodePregExp = substr($getCodePregExp, 0, strpos($getCodePregExp, "RFID VRG"));
+            }
 
             $getCodeExp = array_filter(explode(' ', $getCodePregExp));
             $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp) - 5), 5);
+            if(is_numeric($getCodeSplic[0])){
+                $getCodeExp = array_filter(explode(' ', $getCodePregExp));
+                $getCodeSplic = array_splice($getCodeExp, (count($getCodeExp) - 6), 6);
+            }
             $countryAddress = implode(' ', $getCodeExp);
-
             $summery['country_address'] = $countryAddress . ' ' . $getCodeSplic[0];
 
             // get country id
@@ -311,18 +358,22 @@ class PoService
                         if ($flag == 0) {
                             $flag = 1;
                             $firstIndex = explode(' ', $dataFilter[0]);
-
                             $dataFilter[0] = end($firstIndex);
 
                             if (count($dataFilter) > 4) {
                                 $newArray = [];
                                 $firstReInd = $this->replaceVal(count($dataFilter), 5, 1);
                                 $dataChunk = array_chunk($dataFilter, $firstReInd);
-                                // dd($firstReInd);
+                                
                                 $otherReInd = $firstReInd * 2;
                                 for ($i = 0; $i < count($dataFilter); $i++) {
+                                    $daaExplod = explode(' ', $dataFilter[$i]);
+                                    if(count($daaExplod) > 0 && end($daaExplod) == 'X'){
+                                        $daaExplod = array_values(array_filter($daaExplod));
+                                    }
+
                                     if ($i == $firstReInd) {
-                                        $firstExlop = explode(' ', $dataFilter[$i]);
+                                        $firstExlop = $daaExplod;
                                         if (count($firstExlop) > 0) {
                                             if (count($firstExlop) > 3 || in_array("-", $firstExlop) || strlen($firstExlop[0]) > 3) {
                                                 $newArray[] = ($firstExlop[0]);
@@ -332,11 +383,10 @@ class PoService
                                         } else {
                                             $newArray[] = $dataFilter[$i];
                                         }
-                                        // dd($newArray);
 
                                     } elseif ($i == $otherReInd) {
                                         $otherReInd = $otherReInd + $firstReInd;
-                                        $otherExlop = explode(' ', $dataFilter[$i]);
+                                        $otherExlop = $daaExplod;
 
                                         if (count($otherExlop) > 0) {
                                             $lastIn = end($otherExlop);
@@ -352,17 +402,20 @@ class PoService
                                         $newArray[] = $dataFilter[$i];
                                     }
                                 }
+                                
                                 $dataFilter = array_filter($newArray);
                             }
                             $fidata = $dataFilter;
                         } else {
                             $fidata = $dataFilter;
                         }
+                        
                         $datasi = preg_replace('/-+/', '', $fidata);
                         // $datarspace = array_map('rtrim', $datasi);
                         $datarspace = array_map('trim', $datasi);
                         $datarspace = array_filter($datarspace);
                         $datarspace = preg_replace('/\s\s+/', ' ', $datarspace);
+                        $datarspace = str_replace(' X', 'X', $datarspace);
                         $data[] = str_replace(' ', 'x', $datarspace);
 
                     }
@@ -370,9 +423,7 @@ class PoService
             }
 
             $data = array_filter($data); // remove empty array
-
             $result = [];
-
             foreach ($data as $key => $value) {
                 $arrayDivision = count($value) / 4;
                 $arraySeperate = array_chunk($value, $arrayDivision);
@@ -405,7 +456,6 @@ class PoService
             $sizeQty = [];
             foreach ($pages as $page) {
                 if (strpos($page->getText(), 'Location Comp') !== false) {
-
                     $variable = $page->getText();
                     $b = explode('Location Comp', $variable);
 
@@ -421,6 +471,7 @@ class PoService
                     }
 
                     if ($l != ' ') {
+                        $l = str_replace(', - ', PHP_EOL.'W ', $l);
                         $nwExplode = array_diff(explode(PHP_EOL, $l), array(' '));
                         $reFirstS = array_filter(array_map('ltrim', $nwExplode)); // remove string first space;
 
@@ -429,6 +480,7 @@ class PoService
                         }
                         $sizeQtyInfo = array();
                         // check exists item description
+                        
                         // dd($reFirstS, $itemDes);
                         if (count($reFirstS) == 1 || isset($reFirstS[1]) && strpos($reFirstS[1], $itemDes) !== false) {
                             foreach ($reFirstS as $k => $value) {
@@ -464,7 +516,7 @@ class PoService
                     }
                 }
             }
-
+            
             $result = array_filter($sizeQty); // remove empty array
 
             if (count($result) == 0) {
@@ -559,6 +611,71 @@ class PoService
             $dataFormat['type'] = 'success';
             $dataFormat['value'] = $result;
             $dataFormat['summery'] = $summery;
+            return $dataFormat;
+        } catch (\Exception $e) {
+            $dataFormat['message'] = $e->getMessage();
+            return $dataFormat;
+        }
+    }
+
+    // PPK PO format
+
+    public function levPPKsizeBreakdown($pages)
+    {
+        $dataFormat['type'] = 'error';
+        try {
+            $sizeQty = [];
+            foreach ($pages as $page) {
+                if (strpos($page->getText(), 'Comp Sizes Comp Qty') !== false) {
+
+                    $variable = $page->getText();
+                    $b = explode('size level', $variable);
+
+                    if (!isset($b[1])) {
+                        continue;
+                    }
+                    $d = end($b);
+
+                    if (strpos($d, 'This Purchase Order') !== false) {
+                        $l = substr($d, 0, strpos($d, "This Purchase Order"));
+                    } else {
+                        $l = $d;
+                    }
+                    if ($l != ' ') {
+                        $dataReplace = preg_replace('~-{2,}~', '--', $l);
+                        $dataExlode = explode('--', $dataReplace);
+                        $dataFilter = array_filter(array_map('trim', $dataExlode));
+                        $lastIndex = end($dataFilter);
+                        $firstIndex = substr($lastIndex, 0, strpos($lastIndex, "Total:"));
+                        $trimData = array_diff(explode(PHP_EOL, $firstIndex), array(' '));
+                        $fidata = array_values(array_filter(array_map('ltrim', $trimData)));
+                        $fidata = preg_replace('/-+/', '', $fidata);
+                        for ($i = 0; $i < count($fidata); $i++) {
+                            $firstExlop = array_filter(explode(' ', $fidata[$i]));
+                            $firstExlop = array_values($firstExlop);
+                            if (count($firstExlop) > 0) {
+                                $qty = end($firstExlop);
+                                array_pop($firstExlop);
+                                if (count($firstExlop) > 1) {
+                                    $key = $firstExlop[0].'x'.end($firstExlop);
+                                }else{
+                                    $key = $firstExlop[0];
+                                }
+                                // dd($key, $qty);
+                                $sizeQty[$key] = $qty;
+                            }
+                        }
+                    }
+                }
+            }
+
+            $result = array_filter($sizeQty); // remove empty array
+            if (count($result) == 0) {
+                $dataFormat['message'] = 'Size not found!';
+                return $dataFormat;
+            }
+            $dataFormat['type'] = 'success';
+            $dataFormat['value'] = $result;
             return $dataFormat;
         } catch (\Exception $e) {
             $dataFormat['message'] = $e->getMessage();
@@ -662,37 +779,7 @@ class PoService
                     $pageSummery[] = $summery;
                 }
             }
-            // if (strpos($page->getText(), '* Sizes in brackets indicate general European sizes') !== false) {
-
-            //     $b = explode('* Sizes in brackets indicate general European sizes', $variable);
-            //     $d = $b[1];
-
-            //     if (strpos($d, 'Total') !== false) {
-            //         $l = substr($d, 0, strpos($d, "Total"));
-            //         $separatorQ = explode('Quantity:', $l);
-            //         $lastSizeGroup = end($separatorQ);
-            //         $nwSizeGroup = array_diff(explode(PHP_EOL, $lastSizeGroup), array(' '));
-            //         $sgFirstS = array_filter(array_map('ltrim', $nwSizeGroup)); // remove string first space;
-            //         // array_shift($sgFirstS);
-            //         $sgFirstS = array_slice($sgFirstS, $totalClrCode);
-
-            //         $totalQty = 0;
-            //         $multiCodesC = $totalClrCode + 1;
-            //         $contentSizeGroup = array_chunk($sgFirstS, $multiCodesC);
-
-            //         for ($i = 1; $i < $multiCodesC; $i++) {
-            //             foreach ($contentSizeGroup as $key => $value) {
-            //                 preg_match('#\((.*?)\)#', $value[0], $match);
-            //                 $key = $match[1];
-            //                 $sizeQtyG[$key] = $value[$i];
-            //                 $totalPoQty += $value[$i];
-            //             }
-
-            //             $pageSizeQtyG[] = $sizeQtyG;
-            //         }
-
-            //     }
-            // }
+            
             $d = $page->getText();
             if (strpos($d, 'Total') !== false) {
                 $l = substr($d, 0, strpos($d, "Total"));

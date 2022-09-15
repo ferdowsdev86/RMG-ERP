@@ -692,15 +692,14 @@ export default {
         },
         setSizeWiseStandardPrice()
         {
-            if(parseFloat(this.singleBom.standard_price) > 0)
-            {
-                Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
-                    Object.values(po.poSize).forEach((size) => {
-                        size.booking_price = parseFloat(this.singleBom.standard_price).toFixed(4);
-                    });
+            let price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
+            Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                Object.values(po.poSize).forEach((size) => {
+                    size.booking_price = parseFloat(price).toFixed(4);
+                    size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
                 });
-                this.zipperOnLoadComponentCalcultation();
-            }
+            });
+            this.zipperOnLoadComponentCalcultation();
         },
         setSizeWiseIncreasePrice()
         {
@@ -716,7 +715,7 @@ export default {
                                     {
                                         let size_difference = (parseFloat(size.size_length) - parseFloat(this.singleBom.standard_size)).toFixed(4);
                                         size.booking_price = (parseFloat(size.booking_price) + (parseFloat(size_difference) * parseFloat(increment_value))).toFixed(4);
-                                        console.log(`Size ${size.size_length} Price = ${size.booking_price}`);
+                                        size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
                                     }
                                 }
                             }

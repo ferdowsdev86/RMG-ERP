@@ -531,7 +531,7 @@ class OrderBookingController extends Controller
                                 return $pza;
                             });
                             $bd_data->poSize = collect($poSizeData)->groupBy('size_name', true)
-                            ->map(function ($q, $k) use($booking_details,$bd,$size_measurements,$b,$booking_supplier_id){
+                            ->map(function ($q, $k) use($booking_details,$bd,$size_measurements,$b,$booking_supplier_id,$booking_master){
                                 $ps = (object)[];
                                 $pzs = array_values($q->toArray());
                                 $ps->size_name = $k;

@@ -32,6 +32,24 @@
                         <label for="uom">Unit Price</label>
                     </div>
                 </div>
+                <div class='col-sm-2'>
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control text-right" id="standard_size" autocomplete="off" v-model="singleBom.standard_size" @input="setSizeWiseIncreasePrice()">
+                        <label for="standard_size">Standard Size</label>
+                    </div>
+                </div>
+                <div class='col-sm-2'>
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control text-right" id="standard_price" autocomplete="off" v-model="singleBom.standard_price" @input="setSizeWiseStandardPrice()">
+                        <label for="standard_price">Standard Price</label>
+                    </div>
+                </div>
+                <div class='col-sm-2'>
+                    <div class="form-group has-float-label">
+                        <input type="text" class="form-control text-right" id="increase_price" autocomplete="off" v-model="singleBom.increase_price" @input="setSizeWiseIncreasePrice()">
+                        <label for="increase_price">Increment Price (cm)</label>
+                    </div>
+                </div>
             </div>
         <div class='row' style="height:55vh;overflow:scroll;">
             <table class="table table-bordered table-fixed table-head table-quick" id="itemList">
@@ -665,6 +683,70 @@ export default {
             this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseInt(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
             this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
+        },
+        setSizeWiseStandardPrice()
+        {
+            let price = parseFloat(this.singleBom.standard_price) > 0 ? parseFloat(this.singleBom.standard_price) : 0;
+            Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                Object.values(po.poSize).forEach((size) => {
+                    size.booking_price = parseFloat(price).toFixed(4);
+                    size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
+                });
+            });
+            this.zipperOnLoadComponentCalcultation();
+        },
+        setSizeWiseIncreasePrice()
+        {
+            if(parseFloat(this.singleBom.standard_price) > 0 && this.singleBom.standard_size){
+                let increment_value = parseFloat(this.singleBom.increase_price) > 0 ? parseFloat(this.singleBom.increase_price).toFixed(4) : 0;
+                if(increment_value > 0)
+                {
+                    Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                        Object.values(po.poSize).forEach((size) => {
+                            if(size.size_length){
+                                if(parseFloat(size.unit_consumption) > 0){
+                                    if((parseFloat(size.size_length) !== parseFloat(this.singleBom.standard_size)) && (parseFloat(size.size_length) > parseFloat(this.singleBom.standard_size)))
+                                    {
+                                        let size_difference = (parseFloat(size.size_length) - parseFloat(this.singleBom.standard_size)).toFixed(4);
+                                        size.booking_price = (parseFloat(size.booking_price) + (parseFloat(size_difference) * parseFloat(increment_value))).toFixed(4);
+                                        size.total_booking_price = (parseFloat(size.unit_consumption) > 0 ? parseFloat(size.unit_consumption) : 0) * (parseFloat(size.booking_price) > 0 ? parseFloat(size.booking_price) : 0);
+                                    }
+                                }
+                            }
+                        });
+                        
+                    });
+                    this.zipperOnLoadComponentCalcultation();
+                }else{
+                    this.setSizeWiseStandardPrice();
+                }
+
+
+                
+            }
+            
+        },
+        setTeethColor()
+        {
+            if(this.singleBom.teeth_color)
+            {
+                Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                    Object.values(po.poSize).forEach((size) => {
+                        size.teeth_color = this.singleBom.teeth_color;
+                    });
+                });
+            }
+        },
+        setPullerColor()
+        {
+            if(this.singleBom.puller_color)
+            {
+                Object.values(this.singleBom.orderDetails[0].orderPo).forEach((po) => {
+                    Object.values(po.poSize).forEach((size) => {
+                        size.puller_color = this.singleBom.puller_color;
+                    });
+                });
+            }
         },
     }
 }

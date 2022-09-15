@@ -329,6 +329,12 @@
                                             <label for="stl_product_name"> Style Reference 2</label>
                                         </div>
 
+                                        <div class="form-group has-float-label ">
+                                            <input type="text" id="garment_description" name="garment_description"
+                                                placeholder="Garment Description" autocomplete="off" class=" form-control" value="{{ $style->stl_garment_description }}"/>
+                                            <label for="garment_description">Garment Description</label>
+                                        </div>
+
                                         {{-- <div class="form-group has-float-label">
                                         <input type="text" id="stl_smv" name="stl_smv" placeholder="Enter Value"
                                             class=" form-control" autocomplete="off" required="number"

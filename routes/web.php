@@ -82,6 +82,7 @@ Route::group(['middleware' => 'auth'], function(){
 	include('modules/store.php');
 	include('modules/compliance.php');
 	include('modules/production.php');
+	include('modules/bill_tracking.php');
 
 
 // Administrator

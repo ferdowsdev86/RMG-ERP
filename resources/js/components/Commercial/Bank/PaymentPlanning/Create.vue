@@ -405,6 +405,52 @@
                                     ></textarea>
                                     <label for="attn_name">Attn Name</label>
                                 </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="number"
+                                        id="tax_at_source"
+                                        v-model="inputField.tax_at_source"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter Tax At Source %"
+                                    />
+                                    <label for="tax_at_source"
+                                        >Tax At Source %</label
+                                    >
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <textarea
+                                        id="amount"
+                                        v-model="inputField.amount"
+                                        placeholder="Enter Amount"
+                                        style="
+                                            border-radius: 6px;
+                                            border: 1px solid #d7dbda;
+                                            height: 35px;
+                                            border-color: #d7dbda;
+                                            width: 100%;
+                                            padding: 5px 12px;
+                                        "
+                                        autocomplete="off"
+                                        rows="1"
+                                    ></textarea>
+                                    <label for="amount">Amount</label>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="form-group has-float-label">
+                                    <input
+                                        type="number"
+                                        id="rmg_fund"
+                                        v-model="inputField.rmg_fund"
+                                        class="form-control"
+                                        autocomplete="off"
+                                        placeholder="Enter RMG Fund %"
+                                    />
+                                    <label for="rmg_fund">RMG Fund %</label>
+                                </div>
                                 <div class="form-group has-float-label mb-1">
                                     <textarea
                                         id="description"
@@ -423,46 +469,7 @@
                                     ></textarea>
                                     <label for="description">Description</label>
                                 </div>
-                            </div>
-                            <div class="col-3">
-                                <div class="form-group has-float-label">
-                                    <input
-                                        type="number"
-                                        id="tax_at_source"
-                                        v-model="inputField.tax_at_source"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter Tax At Source %"
-                                    />
-                                    <label for="tax_at_source"
-                                        >Tax At Source %</label
-                                    >
-                                </div>
-                                <div class="form-group has-float-label">
-                                    <input
-                                        type="number"
-                                        id="amount"
-                                        v-model="inputField.amount"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter Fdd Amount."
-                                    />
-                                    <label for="amount">Amount</label>
-                                </div>
-                            </div>
-                            <div class="col-3">
-                                <div class="form-group has-float-label">
-                                    <input
-                                        type="number"
-                                        id="rmg_fund"
-                                        v-model="inputField.rmg_fund"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter RMG Fund %"
-                                    />
-                                    <label for="rmg_fund">RMG Fund %</label>
-                                </div>
-                                <div class="form-group has-float-label">
+                                <!-- <div class="form-group has-float-label">
                                     <v-select
                                         class="select-data"
                                         v-model="inputField.currency_id"
@@ -475,7 +482,7 @@
                                     ></v-select>
 
                                     <label for="currency_id">Currency</label>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                     </div>

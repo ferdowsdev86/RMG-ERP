@@ -956,7 +956,7 @@ class ReportBuilderController extends Controller
             $to_date = $input['to_date'];
         }
         $dad_data = DB::table('mbmcomm.cm_dad as d')
-        ->select('f.file_no','b.bank_name',DB::raw("DATE_FORMAT(transaction_date,'%d-%b-%Y') as transaction_date"),'particular','amount')
+        ->select('d.id','f.file_no','b.bank_name',DB::raw("DATE_FORMAT(d.transaction_date,'%d-%b-%Y') as transaction_date"),'particular','amount')
         ->leftJoin('cm_file as f','d.file_id','=','f.id')
         ->leftJoin('bank as b','d.bank_id','=','b.id')
         ->when(isset($input['unit']) && !empty($input['unit']),function($q) use ($input){
@@ -968,7 +968,8 @@ class ReportBuilderController extends Controller
         ->when(!empty($from_date) && !empty($to_date),function($q) use ($from_date,$to_date){
             $q->whereBetween('d.transaction_date',[$from_date,$to_date]);
         })
-        ->orderBy('transaction_date','asc')
+        ->orderBy('d.transaction_date','asc')
+        ->orderBy('d.id','asc')
         ->get();
 
         $dad_previous_balance = DB::table('mbmcomm.cm_dad as d')

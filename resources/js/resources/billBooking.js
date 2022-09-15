@@ -1,0 +1,4 @@
+
+Vue.component('tracking-booking', require('../components/Bill-Booking/TrackingBooking.vue').default);
+Vue.component('bill-recieve', require('../components/Bill-Booking/BillRecieve.vue').default);
+

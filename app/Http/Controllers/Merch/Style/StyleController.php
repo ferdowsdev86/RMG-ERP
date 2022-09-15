@@ -68,7 +68,7 @@ class StyleController extends Controller
         $data['country'] = collect(country_by_id())->pluck('cnt_name', 'cnt_name');
         $data['brand'] = collect(brand_by_id())->pluck('br_name', 'br_id');
         $data['sampleType'] = collect(sample_type_by_id())->pluck('sample_name', 'sample_id');
-        $data['operations'] = collect(operation_by_id())->pluck('opr_name', 'opr_id');
+        $data['operations'] = collect(operation_by_id())->where('opr_name', '!=', 'Heat Transfer');
         $data['operationWiseSmv'] = collect(operation_by_id())->where('opr_type', 2)->pluck('opr_id');
         // $data['local_agent']   = collect(sample_type_by_id())->pluck('local_agent','b_id');
         $data['agents'] = collect(agents_by_id())->pluck('agent_name', 'id')->toArray();
@@ -83,12 +83,17 @@ class StyleController extends Controller
         return json_encode($buyerAgent);
     }
 
-    public function editForm($id)
+    function multiexplode($delimiters, $string)
     {
 
-       
-      
-      $colors= collect(material_color_by_id())->map(function($q){
+        $ready = str_replace($delimiters, $delimiters[0], $string);
+        $launch = explode($delimiters[0], $ready);
+        return $launch;
+    }
+
+    public function editForm($id)
+    {
+        $colors= collect(material_color_by_id())->map(function($q){
             if($q->clr_addt_name != ''){
                 $q->clr_name = $q->clr_name.'/'.$q->clr_addt_name;
             }else{
@@ -96,10 +101,8 @@ class StyleController extends Controller
             }
             return $q;
         })->pluck('clr_name', 'clr_id')->toArray();
-      $buyerList = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
-      $productType = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
-
-
+        $buyerList = collect(buyer_by_id())->pluck('b_name', 'b_id')->toArray();
+        $productType = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
 
         $garmentsType = collect(garment_type_by_id())->pluck('gmt_name', 'gmt_id');
         $sampleType = collect(sample_type_by_id())->pluck('sample_name', 'sample_id');
@@ -120,16 +123,9 @@ class StyleController extends Controller
             ->leftJoin('mr_garment_type AS g', 'g.gmt_id', '=', 's.gmt_id')
             ->where('s.stl_id', $id)
             ->first();
-        function multiexplode($delimiters, $string)
-        {
-
-            $ready = str_replace($delimiters, $delimiters[0], $string);
-            $launch = explode($delimiters[0], $ready);
-            return $launch;
-        }
 
         $text = $style->techpack;
-        $exploded = multiexplode(array("/", ".", "¿"), $text);
+        $exploded = $this->multiexplode(array("/", ".", "¿"), $text);
         // dd (count($exploded));
         if (count($exploded) == 1) {
             $uploaded_techpack = null;
@@ -143,8 +139,6 @@ class StyleController extends Controller
          $color = DB::table("mr_style_color")
          ->where("stl_id",$id )
          ->pluck('clr_id')->toArray();
-
-        
 
         // get samples id
 
@@ -1077,40 +1071,19 @@ class StyleController extends Controller
 
             })
 
-        // ->editColumn('status_with_color', function ($data){
-        //     $styleStatus= 'pending';
-        //     $backgroundColor='';
-        //     if($data->bom_status == 1 && $data->costing_status ==1){
-        //         $styleStatus = 'Approval Process';
-        //         $backgroundColor = '#fc9e5b';
-        //     }else if($data->bom_status == 1 && $data->costing_status ==2){
-        //         $styleStatus = 'Costing Approved';
-        //         $backgroundColor = '#31c02c';
-        //     }else if($data->bom_status == 1 && $data->costing_status ==3){
-        //         $styleStatus = 'Costing Rejected';
-        //          $backgroundColor = '#d84a45';
-        //     }else{
-        //         $styleStatus = 'Incomplete';
-        //          $backgroundColor = '#089bab';
-        //     }
-        //     return $html = '<a href="javascript::void(0);" style="color:'.$backgroundColor.' !important" onClick="showCostingApprovalHistory('.$data->stl_id.')">'.$styleStatus.'</a>';
-
-        // })
-
             ->editColumn('action', function ($data) use ($styleOrder) {
                 $return = "<center><div class=\"btn-group \">
                 <a type=\"button\" class=\" dropdown-toggle\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\" title=\"Action\"><i class=\"las la-cog action-icon-group\"></i></a>";
                 $return .= "<div class=\"dropdown-menu text-center\">";
-                if (isset($styleOrder[$data->stl_id])) {
-                    if (auth()->user()->hasRole('Super Admin') || auth()->user()->can('Edit Style')) {
-                        $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
-                    }
-                    $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
-                    //View
-
-                } else {
+                
+                if (auth()->user()->hasRole('Super Admin') || (auth()->user()->can('Edit Style') || in_array($data->costing_status, [0,3]))) {
                     $return .= "<a href=" . url('merch/style/edit/' . $data->stl_id) . " class=\"dropdown-item btn btn-sm btn-dropdown-icon btn-secondary\" data-toggle=\"tooltip\" title=\"Edit Style\"><i class=\"ace-icon fa fa-pencil icon-color-edit bigger-120\"></i></a>";
                 }
+                if(isset($styleOrder[$data->stl_id])){
+                    $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
+                }
+                
+
                 if (!isset($styleOrder[$data->stl_id])) {
                     // BOM
                     // $bomStatus = ($data->bom_status == 1) ? 'Edit Style BOM' : 'Create Style BOM';

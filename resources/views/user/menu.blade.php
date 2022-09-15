@@ -62,6 +62,14 @@
                </ul>
         </li>
 
+        @if(auth()->user()->module_permission('Bill-Tracking'))
+         <li>
+            <a href="{{ url('/bill-tracking') }}" class="iq-waves-effect" data-toggle="tooltip"
+            data-placement="top" title="Bill Tracking"
+            data-original-title="Bill Tracking"><i class="fa fa-money"></i><span>Bill Tracking</span></a>
+         </li>
+         @endif
+
       {{--start administrator --}}
         @if(auth()->user()->canany(['Manage Role','Manage User','Add User','View User','Role Hierarchy','Assign Permission', 'Approval Process']))
       <li class="@if($segment2 == 'adminstrator') active @endif">

@@ -21,6 +21,7 @@ class ExportDocumentController extends Controller
         ->join('cm_file as f','s.file_no_id','=','f.id')
         ->join('mr_buyer as byr','s.mr_buyer_b_id','=','byr.b_id')
         ->leftJoin('bank as b','s.lc_open_bank_id','=','b.id')
+        ->orderBy('e.id', 'DESC')
         ->select(
             'e.*',
             's.lc_contract_no as elc_no',
@@ -117,22 +118,22 @@ class ExportDocumentController extends Controller
             ]);
             $updated_data = DB::table('mbmcomm.export_master')->where('id',$id)->first();
             if(
-                empty($updated_data->cus_noting) && 
-                empty($updated_data->assessment_date) && 
-                empty($updated_data->examine_date) && 
-                empty($updated_data->exp_release_date) && 
-                empty($updated_data->ex_factory_date) && 
-                empty($updated_data->feeder_mode) && 
-                empty($updated_data->shipping_bill_no) && 
-                empty($updated_data->shipping_bill_date) && 
-                empty($updated_data->shipping_discount) && 
-                empty($updated_data->passbook_vol_no) && 
-                empty($updated_data->passbook_page_no) && 
-                empty($updated_data->feeder_amount) && 
-                empty($updated_data->lc_receive_date) && 
-                empty($updated_data->bl_no) && 
-                empty($updated_data->bl_date) && 
-                empty($updated_data->bl_release_date) && 
+                empty($updated_data->cus_noting) &&
+                empty($updated_data->assessment_date) &&
+                empty($updated_data->examine_date) &&
+                empty($updated_data->exp_release_date) &&
+                empty($updated_data->ex_factory_date) &&
+                empty($updated_data->feeder_mode) &&
+                empty($updated_data->shipping_bill_no) &&
+                empty($updated_data->shipping_bill_date) &&
+                empty($updated_data->shipping_discount) &&
+                empty($updated_data->passbook_vol_no) &&
+                empty($updated_data->passbook_page_no) &&
+                empty($updated_data->feeder_amount) &&
+                empty($updated_data->lc_receive_date) &&
+                empty($updated_data->bl_no) &&
+                empty($updated_data->bl_date) &&
+                empty($updated_data->bl_release_date) &&
                 empty($updated_data->bl_surrender_date)
                 ){
                     DB::table('mbmcomm.export_master')
@@ -141,25 +142,25 @@ class ExportDocumentController extends Controller
                         'doc_info_status' => 0 // incomplete
                     ]);
             }else if(
-                !empty($updated_data->cus_noting) && 
-                !empty($updated_data->assessment_date) && 
-                !empty($updated_data->examine_date) && 
-                !empty($updated_data->exp_release_date) && 
-                !empty($updated_data->ex_factory_date) && 
-                !empty($updated_data->feeder_mode) && 
-                !empty($updated_data->shipping_bill_no) && 
-                !empty($updated_data->shipping_bill_date) && 
-                !empty($updated_data->shipping_discount) && 
-                !empty($updated_data->passbook_vol_no) && 
-                !empty($updated_data->passbook_page_no) && 
-                !empty($updated_data->feeder_amount) && 
-                !empty($updated_data->lc_receive_date) && 
-                !empty($updated_data->bl_no) && 
-                !empty($updated_data->bl_date) && 
-                !empty($updated_data->bl_release_date) && 
-                !empty($updated_data->bl_surrender_date) 
+                !empty($updated_data->cus_noting) &&
+                !empty($updated_data->assessment_date) &&
+                !empty($updated_data->examine_date) &&
+                !empty($updated_data->exp_release_date) &&
+                !empty($updated_data->ex_factory_date) &&
+                !empty($updated_data->feeder_mode) &&
+                !empty($updated_data->shipping_bill_no) &&
+                !empty($updated_data->shipping_bill_date) &&
+                !empty($updated_data->shipping_discount) &&
+                !empty($updated_data->passbook_vol_no) &&
+                !empty($updated_data->passbook_page_no) &&
+                !empty($updated_data->feeder_amount) &&
+                !empty($updated_data->lc_receive_date) &&
+                !empty($updated_data->bl_no) &&
+                !empty($updated_data->bl_date) &&
+                !empty($updated_data->bl_release_date) &&
+                !empty($updated_data->bl_surrender_date)
                 ){
-                    
+
                     DB::table('mbmcomm.export_master')
                     ->where('id', $id)
                     ->update([
@@ -196,7 +197,7 @@ class ExportDocumentController extends Controller
 
     public function billOfLading($id)
     {
-        
+
         $data['type'] = 'error';
         try {
             $data['export'] = DB::table('mbmcomm.export_master as a')
@@ -237,7 +238,7 @@ class ExportDocumentController extends Controller
                     )
                 ->where('a.id', $id)
                 ->first();
-                    
+
             $notify_id = explode(",",$data['export']->notify_party_id);
 
             $notify_party = DB::table('mr_buyer_notify_parties as a')
@@ -281,13 +282,13 @@ class ExportDocumentController extends Controller
             }else{
                 $data['export']->hs_code  = $hs_code = implode("",$hs_code);
             }
-            
-            
+
+
             $data['export']->po_info = $export_po;
 
 
-        
-            $data['type'] = 'success';  
+
+            $data['type'] = 'success';
             return response()->json($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -298,7 +299,7 @@ class ExportDocumentController extends Controller
     public function verifiedGrossMassDownload($id)
     {
 
-        
+
             $data = DB::table('mbmcomm.export_master as a')
                 ->join('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
                 ->join('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
@@ -321,7 +322,7 @@ class ExportDocumentController extends Controller
                     'c.hr_unit_logo',
                     'd.vessel_name',
                     'e.ship_company_name',
-                    
+
                     )
                 ->where('a.id', $id)
                 ->first();
@@ -335,9 +336,9 @@ class ExportDocumentController extends Controller
                 ->get();
                 $total_cartons = collect($export_po)->sum('carton_qty');
                 $gross_weight = collect($export_po)->sum('gross_weight');
-        
+
             // return view('commercial.export.export_document.verified_gross_mass', compact('data','total_cartons','gross_weight'));
             return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
-        
+
     }
 }

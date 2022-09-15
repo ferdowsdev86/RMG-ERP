@@ -18,73 +18,45 @@
                                     <v-card-title class="custom-header">
                                         Export Entry List
                                         <v-spacer></v-spacer>
-                                        <v-text-field
-                                            class="search-modify"
-                                            v-model="search"
-                                            append-icon="mdi-magnify"
-                                            label="Search"
-                                            single-line
-                                            hide-details
-                                        ></v-text-field>
+                                        <v-text-field class="search-modify" v-model="search" append-icon="mdi-magnify"
+                                            label="Search" single-line hide-details></v-text-field>
                                     </v-card-title>
                                 </div>
 
                                 <div class="panel-body">
                                     <div class="col-md-12 report-header">
-                                        <div
-                                            style="
+                                        <div style="
                                                 text-align: center;
                                                 width: 100%;
-                                            "
-                                        >
-                                            <h5
-                                                style="
+                                            ">
+                                            <h5 style="
                                                     margin: 0;
                                                     font-size: 16px;
-                                                "
-                                            >
+                                                ">
                                                 <b>Export Entry List</b>
                                             </h5>
                                         </div>
                                     </div>
-                                    <v-data-table
-                                        :headers="headers"
-                                        :items="filteredData"
-                                        :items-per-page="15"
-                                        :search="search"
-                                        :class="
+                                    <v-data-table :headers="headers" :items="filteredData" :items-per-page="15"
+                                        :search="search" :class="
                                             tableClass ? 'v-data-table' : ''
-                                        "
-                                        class="elevation-2 table table-bordered masterTable"
-                                    >
+                                        " class="elevation-2 table table-bordered masterTable">
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
-                                        <template
-                                            v-slot:item.actions="{ item }"
-                                            class="hidden-print"
-                                        >
+                                        <template v-slot:item.actions="{ item }" class="hidden-print">
                                             <div class="btn-group">
-                                                <a
-                                                    type="button"
-                                                    class="action-btn dropdown-toggle"
-                                                    data-toggle="dropdown"
-                                                    aria-haspopup="true"
-                                                    aria-expanded="false"
-                                                    title="Action"
-                                                >
-                                                    <i
-                                                        class="las la-cog action-icon-group"
-                                                    ></i>
+                                                <a type="button" class="action-btn dropdown-toggle"
+                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                                                    title="Action">
+                                                    <i class="las la-cog action-icon-group"></i>
                                                 </a>
                                                 <div class="dropdown-menu">
-                                                    <a
-                                                        v-if="
+                                                    <a v-if="
                                                             parseInt(
                                                                 item.status
                                                             ) === 0
-                                                        "
-                                                        type="button"
+                                                        " type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             editItem(
@@ -93,47 +65,29 @@
                                                                     item
                                                                 )
                                                             )
-                                                        "
-                                                        ><i
-                                                            class="ace-icon fa fa-pencil bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Edit</span
-                                                        >
+                                                        "><i class="ace-icon fa fa-pencil bigger-120"></i>
+                                                        <span class="text-black">Edit</span>
                                                     </a>
-                                                    <a
-                                                        type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                        @click="viewItem(item)"
-                                                        ><i
-                                                            class="text-success fa fa-file-text bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >View</span
-                                                        >
+                                                        @click="viewItem(item)"><i
+                                                            class="text-success fa fa-file-text bigger-120"></i>
+                                                        <span class="text-black">View</span>
                                                     </a>
-                                                    <a
-                                                        type="button"
+                                                    <a type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             showUploadFileModal(
                                                                 item
                                                             )
-                                                        "
-                                                        ><i
-                                                            class="text-warning fa fa-upload bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Upload File</span
-                                                        >
+                                                        "><i class="text-warning fa fa-upload bigger-120"></i>
+                                                        <span class="text-black">Upload File</span>
                                                     </a>
-                                                    <a
-                                                        v-if="
+                                                    <a v-if="
                                                             parseInt(
                                                                 item.status
                                                             ) === 0
-                                                        "
-                                                        type="button"
+                                                        " type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         @click="
                                                             showLockConfirmModal(
@@ -142,13 +96,8 @@
                                                                     item
                                                                 )
                                                             )
-                                                        "
-                                                        ><i
-                                                            class="text-red fa fa-lock bigger-120"
-                                                        ></i>
-                                                        <span class="text-black"
-                                                            >Lock</span
-                                                        >
+                                                        "><i class="text-red fa fa-lock bigger-120"></i>
+                                                        <span class="text-black">Lock</span>
                                                     </a>
                                                 </div>
                                             </div>
@@ -166,83 +115,39 @@
         </div>
         <!-- modal -->
 
-        <div
-            id="right_modal_item"
-            v-if="dialog"
-            role="dialog"
-            aria-labelledby="right_modal_item"
-            class="modal right fade show"
-            aria-modal="true"
-            style="display: block; background: rgba(0, 0, 0, 0.5)"
-        >
-            <div
-                class="modal-dialog modal-lg right-modal-width"
-                role="document"
-            >
+        <div id="right_modal_item" v-if="dialog" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <a
-                            class="view prev_btn-job"
-                            @click="dialog = false"
-                            data-toggle="tooltip"
-                            data-dismiss="modal"
-                            data-placement="top"
-                            title=""
-                            data-original-title="Back to BTB List"
-                        >
+                        <a class="view prev_btn-job" @click="dialog = false" data-toggle="tooltip" data-dismiss="modal"
+                            data-placement="top" title="" data-original-title="Back to BTB List">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5
-                            class="modal-title right-modal-title text-center capitalize"
-                            id="modal-title-right"
-                        >
+                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
                             {{ modalTitle }}
                         </h5>
-                        <button
-                            type="button"
-                            class="close"
-                            data-dismiss="modal"
-                            aria-label="Close"
-                        >
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
                     <div class="modal-body" style="padding-top: 0">
                         <form id="sampleModal">
                             <div class="modal-body" style="padding: 10px 0 0 0">
-                                <div
-                                    class="container-fluid pt-3"
-                                    style="position: relative"
-                                >
+                                <div class="container-fluid pt-3" style="position: relative">
                                     <div class="row" v-if="loader">
                                         <div class="col">
                                             <div class="panel">
                                                 <div class="panel-body pt-5">
-                                                    <div
-                                                        class="pageload report-section-fixed"
-                                                    >
-                                                        <div
-                                                            class="animationLoading"
-                                                        >
-                                                            <div
-                                                                id="container-loader"
-                                                            >
-                                                                <div
-                                                                    id="one"
-                                                                ></div>
-                                                                <div
-                                                                    id="two"
-                                                                ></div>
-                                                                <div
-                                                                    id="three"
-                                                                ></div>
+                                                    <div class="pageload report-section-fixed">
+                                                        <div class="animationLoading">
+                                                            <div id="container-loader">
+                                                                <div id="one"></div>
+                                                                <div id="two"></div>
+                                                                <div id="three"></div>
                                                             </div>
-                                                            <div
-                                                                id="four"
-                                                            ></div>
-                                                            <div
-                                                                id="five"
-                                                            ></div>
+                                                            <div id="four"></div>
+                                                            <div id="five"></div>
                                                             <div id="six"></div>
                                                         </div>
                                                     </div>
@@ -252,804 +157,431 @@
                                     </div>
                                     <div class="row" v-else>
                                         <div class="col-md-9 px-0">
-                                            <div
-                                                class="card"
-                                                style="z-index: 9 !important"
-                                            >
+                                            <div class="card" style="z-index: 9 !important">
                                                 <div class="card-body bordered">
                                                     <h5 class="floating-title">
                                                         ELC Information
                                                     </h5>
                                                     <div class="row py-3">
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                            v-if="
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-if="
                                                                 modalType ===
                                                                 'Add'
-                                                            "
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <v-select
-                                                                    v-model="
+                                                            ">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="
                                                                         po_id
-                                                                    "
-                                                                    :filterable="
+                                                                    " :filterable="
                                                                         false
-                                                                    "
-                                                                    @input="
+                                                                    " @input="
                                                                         getPOData
-                                                                    "
-                                                                    :options="
+                                                                    " :options="
                                                                         pos
-                                                                    "
-                                                                    label="po_no"
-                                                                    :reduce="
+                                                                    " label="po_no" :reduce="
                                                                         (po) =>
                                                                             po.po_id
-                                                                    "
-                                                                    @search="
+                                                                    " @search="
                                                                         onPOSearch
-                                                                    "
-                                                                    id="po_no"
-                                                                    placeholder="Search PO No. ..."
-                                                                >
-                                                                    <template
-                                                                        slot="no-options"
-                                                                    >
+                                                                    " id="po_no" placeholder="Search PO No. ...">
+                                                                    <template slot="no-options">
                                                                         Type to
                                                                         search
                                                                         PO No.
                                                                         ...
                                                                     </template>
                                                                 </v-select>
-                                                                <label
-                                                                    for="po_no"
-                                                                    >PO
-                                                                    No.</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                <label for="po_no">PO
+                                                                    No.</label>
+                                                                <small v-if="
                                                                         errors.po_id
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .po_id[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                            v-if="
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-if="
                                                                 modalType ===
                                                                 'Add'
-                                                            "
-                                                        >
-                                                            <div
-                                                                class="form-group has-required has-float-label"
-                                                            >
-                                                                <v-select
-                                                                    v-model="
+                                                            ">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="
                                                                         fields.file_id
-                                                                    "
-                                                                    :filterable="
+                                                                    " :filterable="
                                                                         false
-                                                                    "
-                                                                    @input="
+                                                                    " @input="
                                                                         getFileData
-                                                                    "
-                                                                    :options="
+                                                                    " :options="
                                                                         files
-                                                                    "
-                                                                    label="file_no"
-                                                                    :reduce="
+                                                                    " label="file_no" :reduce="
                                                                         (
                                                                             file
                                                                         ) =>
                                                                             file.id
-                                                                    "
-                                                                    @search="
+                                                                    " @search="
                                                                         onSearch
-                                                                    "
-                                                                    id="file_no"
-                                                                    placeholder="Search File No. ... ..."
-                                                                >
-                                                                    <template
-                                                                        slot="no-options"
-                                                                    >
+                                                                    " id="file_no"
+                                                                    placeholder="Search File No. ... ...">
+                                                                    <template slot="no-options">
                                                                         Type to
                                                                         search
                                                                         File No.
                                                                         ...
                                                                     </template>
                                                                 </v-select>
-                                                                <label
-                                                                    for="file_no"
-                                                                    >File
-                                                                    No.</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                <label for="file_no">File
+                                                                    No.</label>
+                                                                <small v-if="
                                                                         errors.file_id
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .file_id[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                            v-else
-                                                        >
-                                                            <div
-                                                                class="form-group has-required has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="hidden"
-                                                                    id="file_id"
-                                                                    class="form-control"
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3" v-else>
+                                                            <div class="form-group has-required has-float-label">
+                                                                <input type="hidden" id="file_id" class="form-control"
                                                                     v-model="
                                                                         fields.file_id
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <input
-                                                                    type="text"
-                                                                    id="file_no"
-                                                                    class="form-control"
+                                                                    " autocomplete="off" readonly />
+                                                                <input type="text" id="file_no" class="form-control"
                                                                     v-model="
                                                                         fields.file_no
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <label
-                                                                    for="file_no"
-                                                                    >File
-                                                                    No.</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" readonly />
+                                                                <label for="file_no">File
+                                                                    No.</label>
+                                                                <small v-if="
                                                                         errors.file_id
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .file_id[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-required has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="text"
-                                                                    id="invoice_no"
-                                                                    class="form-control"
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <input type="text" id="invoice_no" class="form-control"
                                                                     v-model="
                                                                         fields.invoice_no
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <label
-                                                                    for="invoice_no"
-                                                                    >Invoice
-                                                                    No.</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" readonly />
+                                                                <label for="invoice_no">Invoice
+                                                                    No.</label>
+                                                                <small v-if="
                                                                         errors.invoice_no
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .invoice_no[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-required has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="date"
-                                                                    id="invoice_date"
-                                                                    class="form-control"
-                                                                    v-model="
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <input type="date" id="invoice_date"
+                                                                    class="form-control" v-model="
                                                                         fields.invoice_date
-                                                                    "
-                                                                    autocomplete="off"
-                                                                />
-                                                                <label
-                                                                    for="invoice_date"
-                                                                    >Invoice
-                                                                    Date</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" />
+                                                                <label for="invoice_date">Invoice
+                                                                    Date</label>
+                                                                <small v-if="
                                                                         errors.invoice_date
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .invoice_date[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="text"
-                                                                    id="exp_no"
-                                                                    class="form-control"
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="exp_no" class="form-control"
                                                                     v-model="
                                                                         fields.exp_no
-                                                                    "
-                                                                    autocomplete="off"
-                                                                />
-                                                                <label
-                                                                    for="exp_no"
-                                                                    >Exp.
-                                                                    No.</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" />
+                                                                <label for="exp_no">Exp.
+                                                                    No.</label>
+                                                                <small v-if="
                                                                         errors.exp_no
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .exp_no[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="date"
-                                                                    id="exp_date"
-                                                                    class="form-control"
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="date" id="exp_date" class="form-control"
                                                                     v-model="
                                                                         fields.exp_date
-                                                                    "
-                                                                    autocomplete="off"
-                                                                />
-                                                                <label
-                                                                    for="exp_date"
-                                                                    >Exp.
-                                                                    Date</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" />
+                                                                <label for="exp_date">Exp.
+                                                                    Date</label>
+                                                                <small v-if="
                                                                         errors.exp_date
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .exp_date[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="text"
-                                                                    id="elc_no"
-                                                                    class="form-control"
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="elc_no" class="form-control"
                                                                     :style="
                                                                         lc_list.length &&
                                                                         modalType ===
                                                                             'Add'
                                                                             ? 'background: #0db3c5;color:white;cursor:pointer;'
                                                                             : ''
-                                                                    "
-                                                                    @click="
+                                                                    " @click="
                                                                         lcDataModal =
                                                                             modalType ===
                                                                             'Add'
                                                                                 ? true
                                                                                 : false
-                                                                    "
-                                                                    v-model="
+                                                                    " v-model="
                                                                         fields.elc_no
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <label
-                                                                    for="elc_no"
-                                                                    >ELC
-                                                                    No.</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" readonly />
+                                                                <label for="elc_no">ELC
+                                                                    No.</label>
+                                                                <small v-if="
                                                                         errors.elc_no
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .elc_no[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="text"
-                                                                    id="elc_date"
-                                                                    class="form-control"
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="elc_date" class="form-control"
                                                                     v-model="
                                                                         fields.elc_date
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <label
-                                                                    for="elc_date"
-                                                                    >ELC
-                                                                    Date</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" readonly />
+                                                                <label for="elc_date">ELC
+                                                                    Date</label>
+                                                                <small v-if="
                                                                         errors.elc_date
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .elc_date[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-3 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="text"
-                                                                    id="bank"
-                                                                    class="form-control"
+                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="bank" class="form-control"
                                                                     v-model="
                                                                         fields.bank
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <label
-                                                                    for="bank"
-                                                                    >ELC Open
-                                                                    Bank</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" readonly />
+                                                                <label for="bank">ELC Open
+                                                                    Bank</label>
+                                                                <small v-if="
                                                                         errors.bank
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .bank[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="hidden"
-                                                                    id="buyer_id"
-                                                                    class="form-control"
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="hidden" id="buyer_id" class="form-control"
                                                                     v-model="
                                                                         fields.buyer_id
-                                                                    "
-                                                                    autocomplete="off"
-                                                                />
-                                                                <input
-                                                                    type="text"
-                                                                    id="buyer"
-                                                                    class="form-control"
+                                                                    " autocomplete="off" />
+                                                                <input type="text" id="buyer" class="form-control"
                                                                     v-model="
                                                                         fields.buyer
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <label
-                                                                    for="buyer"
-                                                                    >Buyer</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" readonly />
+                                                                <label for="buyer">Buyer</label>
+                                                                <small v-if="
                                                                         errors.buyer
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .buyer[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-3 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="text"
-                                                                    id="buyer_bank"
-                                                                    class="form-control"
+                                                        <div class="col-md-3 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="buyer_bank" class="form-control"
                                                                     v-model="
                                                                         fields.buyer_bank
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <label
-                                                                    for="buyer_bank"
-                                                                    >Buyer
-                                                                    Bank</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" readonly />
+                                                                <label for="buyer_bank">Buyer
+                                                                    Bank</label>
+                                                                <small v-if="
                                                                         errors.buyer_bank
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .buyer_bank[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-required has-float-label"
-                                                            >
-                                                                <v-select
-                                                                    v-model="
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="
                                                                         fields.ship_mode_id
-                                                                    "
-                                                                    :options="
+                                                                    " :options="
                                                                         ship_mode
-                                                                    "
-                                                                    label="shipping_mode_name"
-                                                                    :reduce="
+                                                                    " label="shipping_mode_name" :reduce="
                                                                         (
                                                                             mode
                                                                         ) =>
                                                                             mode.id
-                                                                    "
-                                                                    id="ship_mode_id"
-                                                                    placeholder="Select Mode"
-                                                                >
+                                                                    " id="ship_mode_id" placeholder="Select Mode">
                                                                 </v-select>
-                                                                <label
-                                                                    for="ship_mode_id"
-                                                                    >Shipping
-                                                                    Mode</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                <label for="ship_mode_id">Shipping
+                                                                    Mode</label>
+                                                                <small v-if="
                                                                         errors.ship_mode_id
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .ship_mode_id[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="px-1 pt-0 pb-3"
-                                                            :class="
+                                                        <div class="px-1 pt-0 pb-3" :class="
                                                                 modalType ===
                                                                 'Add'
                                                                     ? 'col-md-2'
                                                                     : 'col-md-3'
-                                                            "
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="text"
-                                                                    id="port_of_loading"
-                                                                    class="form-control"
-                                                                    v-model="
+                                                            ">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="port_of_loading"
+                                                                    class="form-control" v-model="
                                                                         fields.port_of_loading
-                                                                    "
-                                                                    autocomplete="off"
-                                                                />
-                                                                <label
-                                                                    for="port_of_loading"
-                                                                    >Port Of
-                                                                    Loading</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" />
+                                                                <label for="port_of_loading">Port Of
+                                                                    Loading</label>
+                                                                <small v-if="
                                                                         errors.port_of_loading
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .port_of_loading[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-required has-float-label"
-                                                            >
-                                                                <v-select
-                                                                    v-model="
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="
                                                                         fields.inco_term_id
-                                                                    "
-                                                                    :options="
+                                                                    " :options="
                                                                         incoterms
-                                                                    "
-                                                                    label="name"
-                                                                    :reduce="
+                                                                    " label="name" :reduce="
                                                                         (
                                                                             incoterm
                                                                         ) =>
                                                                             incoterm.id
-                                                                    "
-                                                                    id="inco_term_id"
-                                                                    placeholder="Select Incoterms"
-                                                                >
+                                                                    " id="inco_term_id" placeholder="Select Incoterms">
                                                                 </v-select>
-                                                                <label
-                                                                    for="inco_term_id"
-                                                                    >Incoterms</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                <label for="inco_term_id">Incoterms</label>
+                                                                <small v-if="
                                                                         errors.inco_term_id
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .inco_term_id[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-2 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="text"
-                                                                    id="item"
-                                                                    class="form-control"
+                                                        <div class="col-md-2 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="item" class="form-control"
                                                                     v-model="
                                                                         fields.item
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <label
-                                                                    for="item"
-                                                                    >Item</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" readonly />
+                                                                <label for="item">Item</label>
+                                                                <small v-if="
                                                                         errors.item
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .item[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
 
-                                                        <div
-                                                            class="px-1 pt-0 pb-3"
-                                                            :class="
+                                                        <div class="px-1 pt-0 pb-3" :class="
                                                                 modalType ===
                                                                 'Add'
                                                                     ? 'col-md-4'
                                                                     : 'col-md-5'
-                                                            "
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="text"
-                                                                    id="fabric_description"
-                                                                    class="form-control"
-                                                                    v-model="
+                                                            ">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="fabric_description"
+                                                                    class="form-control" v-model="
                                                                         fields.fabric_description
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <label
-                                                                    for="fabric_description"
-                                                                    >Fabric
-                                                                    Description</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" readonly />
+                                                                <label for="fabric_description">Fabric
+                                                                    Description</label>
+                                                                <small v-if="
                                                                         errors.fabric_description
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .fabric_description[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-5 col-sm-6 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <input
-                                                                    type="text"
-                                                                    id="garment_description"
-                                                                    class="form-control"
-                                                                    v-model="
+                                                        <div class="col-md-5 col-sm-6 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="garment_description"
+                                                                    class="form-control" v-model="
                                                                         fields.garment_description
-                                                                    "
-                                                                    autocomplete="off"
-                                                                    readonly
-                                                                />
-                                                                <label
-                                                                    for="garment_description"
-                                                                    >Garment
-                                                                    Description</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off" readonly />
+                                                                <label for="garment_description">Garment
+                                                                    Description</label>
+                                                                <small v-if="
                                                                         errors.garment_description
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .garment_description[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-4 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-required has-float-label"
-                                                            >
-                                                                <v-select
-                                                                    v-model="
+                                                        <div class="col-md-4 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="
                                                                         fields.country_id
-                                                                    "
-                                                                    @input="
+                                                                    " @input="
                                                                         getBuyerNotifyParty
-                                                                    "
-                                                                    :options="
+                                                                    " :options="
                                                                         countries
-                                                                    "
-                                                                    id="country_id"
-                                                                    label="cnt_name"
-                                                                    :reduce="
+                                                                    " id="country_id" label="cnt_name" :reduce="
                                                                         (
                                                                             country
                                                                         ) =>
                                                                             country.cnt_id
-                                                                    "
-                                                                    placeholder="Select Country"
-                                                                >
+                                                                    " placeholder="Select Country">
                                                                 </v-select>
-                                                                <label
-                                                                    for="country_id"
-                                                                    >Destination</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                <label for="country_id">Destination</label>
+                                                                <small v-if="
                                                                         errors.country_id
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .country_id[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
 
-                                                        <div
-                                                            class="col-md-3 col-sm-12 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-required has-float-label"
-                                                            >
-                                                                <v-select
-                                                                    v-model="
+                                                        <div class="col-md-3 col-sm-12 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="
                                                                         fields.mr_port_id
-                                                                    "
-                                                                    :options="
+                                                                    " :options="
                                                                         ports
-                                                                    "
-                                                                    id="mr_port_id"
-                                                                    label="port_name"
-                                                                    :reduce="
+                                                                    " id="mr_port_id" label="port_name" :reduce="
                                                                         (
                                                                             port
                                                                         ) =>
                                                                             port.id
-                                                                    "
-                                                                    placeholder="Select Port"
-                                                                >
+                                                                    " placeholder="Select Port">
                                                                 </v-select>
-                                                                <label
-                                                                    for="mr_port_id"
-                                                                    >Port Of
-                                                                    Discharge</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                <label for="mr_port_id">Port Of
+                                                                    Discharge</label>
+                                                                <small v-if="
                                                                         errors.mr_port_id
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .mr_port_id[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1057,138 +589,78 @@
                                             </div>
                                         </div>
                                         <div class="col-md-3 pr-0">
-                                            <div
-                                                class="card"
-                                                style="z-index: 9 !important"
-                                            >
-                                                <div
-                                                    class="card-body bordered"
-                                                    style="min-height: 234px"
-                                                >
+                                            <div class="card" style="z-index: 9 !important">
+                                                <div class="card-body bordered" style="min-height: 234px">
                                                     <h5 class="floating-title">
                                                         Notify Party & Delivery
                                                         Address
                                                     </h5>
                                                     <div class="row py-3">
-                                                        <div
-                                                            class="col-md-12 col-sm-12 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-required has-float-label"
-                                                            >
-                                                                <v-select
-                                                                    v-model="
+                                                        <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-required has-float-label">
+                                                                <v-select v-model="
                                                                         fields.notify_party_id
-                                                                    "
-                                                                    :options="
+                                                                    " :options="
                                                                         parties
-                                                                    "
-                                                                    @input="
+                                                                    " @input="
                                                                         getNotifyPartyContacts()
-                                                                    "
-                                                                    id="notify_party_id"
-                                                                    label="name"
-                                                                    :reduce="
+                                                                    " id="notify_party_id" label="name" :reduce="
                                                                         (
                                                                             party
                                                                         ) =>
                                                                             party.id
-                                                                    "
-                                                                    placeholder="Select Notify Party"
-                                                                >
+                                                                    " placeholder="Select Notify Party">
                                                                 </v-select>
-                                                                <label
-                                                                    for="notify_party_id"
-                                                                    >Notify
-                                                                    Party</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                <label for="notify_party_id">Notify
+                                                                    Party</label>
+                                                                <small v-if="
                                                                         errors.notify_party_id
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .notify_party_id[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-12 col-sm-12 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <v-select
-                                                                    v-model="
+                                                        <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="
                                                                         fields.notify_party_contact_id
-                                                                    "
-                                                                    multiple
-                                                                    :options="
+                                                                    " multiple :options="
                                                                         contacts
-                                                                    "
-                                                                    id="notify_party_contact_id"
-                                                                    label="name"
+                                                                    " id="notify_party_contact_id" label="name"
                                                                     :reduce="
                                                                         (
                                                                             party
                                                                         ) =>
                                                                             party.id
-                                                                    "
-                                                                    placeholder="Select Notify Party"
-                                                                >
+                                                                    " placeholder="Select Notify Party">
                                                                 </v-select>
-                                                                <label
-                                                                    for="notify_party_contact_id"
-                                                                    >Also Notify
-                                                                    Party</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                <label for="notify_party_contact_id">Also Notify
+                                                                    Party</label>
+                                                                <small v-if="
                                                                         errors.notify_party_contact_id
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .notify_party_contact_id[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            class="col-md-12 col-sm-4 px-1 pt-0 pb-3"
-                                                        >
-                                                            <div
-                                                                class="form-group has-float-label"
-                                                            >
-                                                                <textarea
-                                                                    id="delivery_address"
-                                                                    style="
+                                                        <div class="col-md-12 col-sm-4 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <textarea id="delivery_address" style="
                                                                         height: 65px !important;
                                                                         line-height: 17px;
-                                                                    "
-                                                                    class="form-control"
-                                                                    v-model="
+                                                                    " class="form-control" v-model="
                                                                         fields.delivery_address
-                                                                    "
-                                                                    autocomplete="off"
-                                                                ></textarea>
-                                                                <label
-                                                                    for="delivery_address"
-                                                                    >Delivery
-                                                                    Address</label
-                                                                >
-                                                                <small
-                                                                    v-if="
+                                                                    " autocomplete="off"></textarea>
+                                                                <label for="delivery_address">Delivery
+                                                                    Address</label>
+                                                                <small v-if="
                                                                         errors.delivery_address
-                                                                    "
-                                                                    class="text-danger"
-                                                                    >{{
+                                                                    " class="text-danger">{{
                                                                         errors
                                                                             .delivery_address[0]
-                                                                    }}</small
-                                                                >
+                                                                    }}</small>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1202,224 +674,147 @@
                                                     <h5 class="floating-title">
                                                         PO Information
                                                     </h5>
-                                                    <div
-                                                        class="row py-3 px-2"
-                                                        style="
+                                                    <div class="row py-3 px-2" style="
                                                             overflow-x: scroll;
-                                                        "
-                                                    >
-                                                        <table
-                                                            class="table table-sm table-bordered"
-                                                            id="amendment_section"
-                                                        >
-                                                            <thead
-                                                                class="bg-primary"
-                                                            >
+                                                        ">
+                                                        <table class="table table-sm table-bordered"
+                                                            id="amendment_section">
+                                                            <thead class="bg-primary">
                                                                 <tr>
-                                                                    <th
-                                                                        class="text-center"
-                                                                    >
+                                                                    <th class="text-center">
                                                                         PO No.
                                                                     </th>
-                                                                    <th
-                                                                        class="text-center"
-                                                                    >
+                                                                    <th class="text-center">
                                                                         Order
                                                                         No.
                                                                     </th>
-                                                                    <th
-                                                                        class="text-center"
-                                                                    >
+                                                                    <th class="text-center">
                                                                         Fob Date
                                                                     </th>
-                                                                    <th
-                                                                        class="text-center"
-                                                                        style="
+                                                                    <th class="text-center" style="
                                                                             width: 80px;
-                                                                        "
-                                                                    >
+                                                                        ">
                                                                         UPX $
                                                                     </th>
                                                                     <th></th>
-                                                                    <th
-                                                                        class="text-center"
-                                                                        style="
+                                                                    <th class="text-center" style="
                                                                             width: 100px;
-                                                                        "
-                                                                    >
+                                                                        ">
                                                                         Order
                                                                         Qty
                                                                     </th>
                                                                     <th></th>
-                                                                    <th
-                                                                        class="text-center"
-                                                                        style="
+                                                                    <th class="text-center" style="
                                                                             width: 120px;
-                                                                        "
-                                                                    >
+                                                                        ">
                                                                         Total
                                                                         Export
                                                                         Qty
                                                                     </th>
-                                                                    <th
-                                                                        class="text-center"
-                                                                        style="
+                                                                    <th class="text-center" style="
                                                                             width: 100px;
-                                                                        "
-                                                                    >
+                                                                        ">
                                                                         Invoice
                                                                         Qty
                                                                     </th>
-                                                                    <th
-                                                                        class="text-center"
-                                                                    >
+                                                                    <th class="text-center">
                                                                         Cartons
                                                                     </th>
-                                                                    <th
-                                                                        class="text-center"
-                                                                    >
+                                                                    <th class="text-center">
                                                                         Value $
                                                                     </th>
-                                                                    <th
-                                                                        class="text-center"
-                                                                    >
+                                                                    <th class="text-center">
                                                                         Action
                                                                     </th>
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                <tr
-                                                                    v-for="(
+                                                                <tr v-for="(
                                                                         po_list,
                                                                         i
-                                                                    ) in fields.po_list"
-                                                                    :key="i"
-                                                                >
-                                                                    <td
-                                                                        class="text-center"
-                                                                    >
+                                                                    ) in fields.po_list" :key="i">
+                                                                    <td class="text-center">
                                                                         {{
                                                                             po_list.po_no
                                                                         }}
                                                                     </td>
-                                                                    <td
-                                                                        class="text-center"
-                                                                    >
+                                                                    <td class="text-center">
                                                                         {{
                                                                             po_list.order_no
                                                                         }}
                                                                     </td>
-                                                                    <td
-                                                                        class="text-center"
-                                                                    >
+                                                                    <td class="text-center">
                                                                         {{
                                                                             po_list.fob_date
                                                                         }}
                                                                     </td>
-                                                                    <td
-                                                                        class="text-right"
-                                                                    >
-                                                                        <input
-                                                                            type="text"
-                                                                            @keyup="
+                                                                    <td class="text-right">
+                                                                        <input type="text" @keyup="
                                                                                 calculateValue(
                                                                                     i,
                                                                                     1
                                                                                 )
-                                                                            "
-                                                                            class="form-control text-right"
-                                                                            style="
+                                                                            " class="form-control text-right" style="
                                                                                 width: 80px;
-                                                                            "
-                                                                            v-model="
+                                                                            " v-model="
                                                                                 po_list.upx
-                                                                            "
-                                                                        />
-                                                                        <small
-                                                                            v-if="
+                                                                            " />
+                                                                        <small v-if="
                                                                                 errors[
                                                                                     `po_list.${i}.upx`
                                                                                 ]
-                                                                            "
-                                                                            class="text-danger"
-                                                                            >{{
+                                                                            " class="text-danger">{{
                                                                                 errors[
                                                                                     `po_list.${i}.upx`
                                                                                 ][0]
-                                                                            }}</small
-                                                                        >
+                                                                            }}</small>
                                                                     </td>
-                                                                    <td
-                                                                        class="text-center"
-                                                                    >
+                                                                    <td class="text-center">
                                                                         {{
                                                                             po_list.upx
                                                                                 ? po_list.upx_uom
                                                                                 : ""
                                                                         }}
                                                                     </td>
-                                                                    <td
-                                                                        class="text-right"
-                                                                    >
-                                                                        <input
-                                                                            type="text"
-                                                                            class="form-control text-right"
-                                                                            style="
+                                                                    <td class="text-right">
+                                                                        <input type="text"
+                                                                            class="form-control text-right" style="
                                                                                 width: 100px;
-                                                                            "
-                                                                            v-model="
+                                                                            " v-model="
                                                                                 po_list.po_qty
-                                                                            "
-                                                                        />
-                                                                        <small
-                                                                            v-if="
+                                                                            " />
+                                                                        <small v-if="
                                                                                 errors[
                                                                                     `po_list.${i}.po_qty`
                                                                                 ]
-                                                                            "
-                                                                            class="text-danger"
-                                                                            >{{
+                                                                            " class="text-danger">{{
                                                                                 errors[
                                                                                     `po_list.${i}.po_qty`
                                                                                 ][0]
-                                                                            }}</small
-                                                                        >
+                                                                            }}</small>
                                                                     </td>
-                                                                    <td
-                                                                        class="text-center"
-                                                                    >
+                                                                    <td class="text-center">
                                                                         {{
                                                                             po_list.po_qty
                                                                                 ? po_list.order_uom
                                                                                 : ""
                                                                         }}
                                                                     </td>
-                                                                    <td
-                                                                        class="text-right"
-                                                                    >
-                                                                        <input
-                                                                            type="text"
-                                                                            class="form-control text-right"
-                                                                            style="
+                                                                    <td class="text-right">
+                                                                        <input type="text"
+                                                                            class="form-control text-right" style="
                                                                                 width: 120px;
-                                                                            "
-                                                                            v-model="
+                                                                            " v-model="
                                                                                 po_list.total_export_qty
-                                                                            "
-                                                                        />
+                                                                            " />
                                                                     </td>
-                                                                    <td
-                                                                        class="text-right"
-                                                                        :class="
+                                                                    <td class="text-right" :class="
                                                                             po_list.qty_changed ===
                                                                             true
                                                                                 ? 'tooltip-wrapper'
                                                                                 : ''
-                                                                        "
-                                                                    >
-                                                                        <div
-                                                                            class="toolTip"
-                                                                        >
+                                                                        ">
+                                                                        <div class="toolTip">
                                                                             {{
                                                                                 po_list.qty_changed ===
                                                                                 true
@@ -1427,192 +822,128 @@
                                                                                     : ""
                                                                             }}
                                                                         </div>
-                                                                        <input
-                                                                            type="text"
-                                                                            @keyup="
+                                                                        <input type="text" @keyup="
                                                                                 calculateValue(
                                                                                     i,
                                                                                     1
                                                                                 )
-                                                                            "
-                                                                            class="form-control text-right"
-                                                                            style="
+                                                                            " class="form-control text-right" style="
                                                                                 width: 100px;
-                                                                            "
-                                                                            :style="
+                                                                            " :style="
                                                                                 po_list.qty_changed ===
                                                                                 true
                                                                                     ? 'background:#ff6f00;color:white;'
                                                                                     : ''
-                                                                            "
-                                                                            v-model="
+                                                                            " v-model="
                                                                                 po_list.invoice_qty
-                                                                            "
-                                                                        />
-                                                                        <small
-                                                                            v-if="
+                                                                            " />
+                                                                        <small v-if="
                                                                                 errors[
                                                                                     `po_list.${i}.invoice_qty`
                                                                                 ]
-                                                                            "
-                                                                            class="text-danger"
-                                                                            >{{
+                                                                            " class="text-danger">{{
                                                                                 errors[
                                                                                     `po_list.${i}.invoice_qty`
                                                                                 ][0]
-                                                                            }}</small
-                                                                        >
+                                                                            }}</small>
                                                                     </td>
-                                                                    <td
-                                                                        class="text-right"
-                                                                    >
-                                                                        <input
-                                                                            type="text"
+                                                                    <td class="text-right">
+                                                                        <input type="text"
                                                                             class="form-control wd100 text-right"
                                                                             v-model="
                                                                                 po_list.carton_qty
-                                                                            "
-                                                                        />
+                                                                            " />
                                                                     </td>
-                                                                    <td
-                                                                        class="text-right"
-                                                                    >
-                                                                        <input
-                                                                            type="text"
+                                                                    <td class="text-right">
+                                                                        <input type="text"
                                                                             class="form-control wd100 text-right"
                                                                             v-model="
                                                                                 po_list.value
-                                                                            "
-                                                                            readonly
-                                                                        />
-                                                                        <small
-                                                                            v-if="
+                                                                            " readonly />
+                                                                        <small v-if="
                                                                                 errors[
                                                                                     `po_list.${i}.value`
                                                                                 ]
-                                                                            "
-                                                                            class="text-danger"
-                                                                            >{{
+                                                                            " class="text-danger">{{
                                                                                 errors[
                                                                                     `po_list.${i}.value`
                                                                                 ][0]
-                                                                            }}</small
-                                                                        >
+                                                                            }}</small>
                                                                     </td>
-                                                                    <td
-                                                                        class="text-center"
-                                                                    >
-                                                                        <button
-                                                                            v-if="
+                                                                    <td class="text-center">
+                                                                        <button v-if="
                                                                                 po_list.po_id
-                                                                            "
-                                                                            type="button"
+                                                                            " type="button"
                                                                             class="btn btn-xs btn-primary text-white mr-2"
-                                                                            data-toggle="tooltip"
-                                                                            data-placement="top"
-                                                                            title="Edit"
-                                                                            @click="
+                                                                            data-toggle="tooltip" data-placement="top"
+                                                                            title="Edit" @click="
                                                                                 editRow(
                                                                                     po_list,
                                                                                     i
                                                                                 )
-                                                                            "
-                                                                        >
+                                                                            ">
                                                                             <i
-                                                                                class="ace-icon fa fa-pencil bigger-120"
-                                                                            ></i>
+                                                                                class="ace-icon fa fa-pencil bigger-120"></i>
                                                                         </button>
-                                                                        <button
-                                                                            v-if="
+                                                                        <button v-if="
                                                                                 po_list.po_id
-                                                                            "
-                                                                            type="button"
-                                                                            data-toggle="tooltip"
-                                                                            data-placement="top"
-                                                                            title="Remove"
+                                                                            " type="button" data-toggle="tooltip"
+                                                                            data-placement="top" title="Remove"
                                                                             data-original-title="Remove"
-                                                                            class="btn btn-xs btn-danger"
-                                                                            @click="
+                                                                            class="btn btn-xs btn-danger" @click="
                                                                                 removeRow(
                                                                                     i
                                                                                 )
-                                                                            "
-                                                                        >
-                                                                            <i
-                                                                                class="ace-icon fa fa-trash"
-                                                                            >
+                                                                            ">
+                                                                            <i class="ace-icon fa fa-trash">
                                                                             </i>
                                                                         </button>
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
-                                                                    <td
-                                                                        colspan="5"
-                                                                    >
-                                                                        <button
-                                                                            v-show="
+                                                                    <td colspan="5">
+                                                                        <button v-show="
                                                                                 poList.length >
                                                                                 0
-                                                                            "
-                                                                            type="button"
+                                                                            " type="button"
                                                                             class="btn btn-sm btn-success"
-                                                                            title="Show PO List"
-                                                                            @click="
+                                                                            title="Show PO List" @click="
                                                                                 showSelectLCPOList
-                                                                            "
-                                                                        >
-                                                                            <i
-                                                                                class="fa fa-list"
-                                                                            ></i>
+                                                                            ">
+                                                                            <i class="fa fa-list"></i>
                                                                         </button>
                                                                     </td>
                                                                     <td>
-                                                                        <input
-                                                                            type="text"
-                                                                            class="form-control wd100 text-right"
-                                                                            style="
+                                                                        <input type="text"
+                                                                            class="form-control wd100 text-right" style="
                                                                                 width: 80px;
-                                                                            "
-                                                                            v-model="
+                                                                            " v-model="
                                                                                 fields.total_po_qty
-                                                                            "
-                                                                            readonly
-                                                                        />
+                                                                            " readonly />
                                                                     </td>
                                                                     <td></td>
                                                                     <td>
-                                                                        <input
-                                                                            type="text"
-                                                                            class="form-control text-right"
-                                                                            style="
+                                                                        <input type="text"
+                                                                            class="form-control text-right" style="
                                                                                 width: 120px;
-                                                                            "
-                                                                            v-model="
+                                                                            " v-model="
                                                                                 fields.total_export_qty
-                                                                            "
-                                                                            readonly
-                                                                        />
+                                                                            " readonly />
                                                                     </td>
                                                                     <td>
-                                                                        <input
-                                                                            type="text"
+                                                                        <input type="text"
                                                                             class="form-control wd100 text-right"
                                                                             v-model="
                                                                                 fields.total_invoice_qty
-                                                                            "
-                                                                            readonly
-                                                                        />
+                                                                            " readonly />
                                                                     </td>
                                                                     <td></td>
                                                                     <td>
-                                                                        <input
-                                                                            type="text"
+                                                                        <input type="text"
                                                                             class="form-control wd100 text-right"
                                                                             v-model="
                                                                                 fields.total_invoice_value
-                                                                            "
-                                                                            readonly
-                                                                        />
+                                                                            " readonly />
                                                                     </td>
                                                                     <td></td>
                                                                 </tr>
@@ -1626,22 +957,14 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button
-                                    type="button"
-                                    data-dismiss="modal"
-                                    class="btn btn-danger btn-sm text-white mr-2"
-                                    @click="dialog = false"
-                                >
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                    @click="dialog = false">
                                     <i class="las la-times"></i> Close
                                 </button>
-                                <button
-                                    type="button"
-                                    id="splTrackDone"
-                                    class="btn btn-primary btn-sm text-white"
+                                <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
                                     @click="
                                         modalType === 'Add' ? save() : update()
-                                    "
-                                >
+                                    ">
                                     <i class="las la-check"></i>
                                     {{
                                         modalType === "Add" ? "Save" : "Update"
@@ -1656,26 +979,18 @@
         <!-- edit-modal -->
 
         <!-- Edit PO Table Row Data Modal -->
-        <div
-            id="splTrack-modal"
-            v-if="editRowDataModal"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="sizeLabel"
-            class="modal fade show"
-            style="
+        <div id="splTrack-modal" v-if="editRowDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
                 display: block;
                 padding-left: 0px;
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
-            "
-            aria-modal="true"
-        >
+            " aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">
-                            Add PO No. {{ editRowData.po_no }} Information
+                            Edit PO No. {{ editRowData.po_no }} Information
                         </h4>
                     </div>
                     <form id="sampleModal">
@@ -1684,30 +999,16 @@
                                 <div class="row pt-3">
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="po_no"
-                                                class="form-control"
-                                                v-model="editRowData.po_no"
-                                                autocomplete="off"
-                                                readonly
-                                            />
+                                            <input type="text" id="po_no" class="form-control"
+                                                v-model="editRowData.po_no" autocomplete="off" readonly />
                                             <label for="po_no">PO No.</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="order_no"
-                                                class="form-control"
-                                                v-model="editRowData.order_no"
-                                                autocomplete="off"
-                                                readonly
-                                            />
-                                            <label for="order_no"
-                                                >Order No.</label
-                                            >
+                                            <input type="text" id="order_no" class="form-control"
+                                                v-model="editRowData.order_no" autocomplete="off" readonly />
+                                            <label for="order_no">Order No.</label>
                                         </div>
                                     </div>
                                     <!-- <div class="col-md-3 col-sm-4 pt-0 pb-3">
@@ -1718,13 +1019,8 @@
                                     </div>  -->
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="cbm"
-                                                class="form-control text-right custom-bg"
-                                                v-model="editRowData.cbm"
-                                                autocomplete="off"
-                                            />
+                                            <input type="text" id="cbm" class="form-control text-right custom-bg"
+                                                v-model="editRowData.cbm" autocomplete="off" />
                                             <label for="cbm">CBM</label>
                                         </div>
                                     </div>
@@ -1736,97 +1032,50 @@
                                     </div>  -->
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="gross_weight"
-                                                class="form-control text-right custom-bg"
-                                                v-model="
+                                            <input type="text" id="gross_weight"
+                                                class="form-control text-right" v-model="
                                                     editRowData.gross_weight
-                                                "
-                                                autocomplete="off"
-                                            />
-                                            <label for="gross_weight"
-                                                >Gross Weight</label
-                                            >
+                                                " autocomplete="off" />
+                                            <label for="gross_weight">Gross Weight</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="net_weight"
-                                                class="form-control text-right custom-bg"
-                                                v-model="editRowData.net_weight"
-                                                autocomplete="off"
-                                            />
-                                            <label for="net_weight"
-                                                >Net Weight</label
-                                            >
+                                            <input type="text" id="net_weight" class="form-control text-right custom-bg"
+                                                v-model="editRowData.net_weight" autocomplete="off" />
+                                            <label for="net_weight">Net Weight</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="n_n_weight"
-                                                class="form-control text-right custom-bg"
-                                                v-model="editRowData.n_n_weight"
-                                                autocomplete="off"
-                                            />
-                                            <label for="n_n_weight"
-                                                >N N Weight</label
-                                            >
+                                            <input type="text" id="n_n_weight" class="form-control text-right custom-bg"
+                                                v-model="editRowData.n_n_weight" autocomplete="off" />
+                                            <label for="n_n_weight">N N Weight</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="ffc_code"
-                                                class="form-control"
-                                                v-model="editRowData.ffc_code"
-                                                autocomplete="off"
-                                            />
-                                            <label for="ffc_code"
-                                                >FFC Code</label
-                                            >
+                                            <input type="text" id="ffc_code" class="form-control"
+                                                v-model="editRowData.ffc_code" autocomplete="off" />
+                                            <label for="ffc_code">FFC Code</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="fob_date"
-                                                class="form-control"
-                                                v-model="editRowData.fob_date"
-                                                autocomplete="off"
-                                                readonly
-                                            />
-                                            <label for="fob_date"
-                                                >Fob Date</label
-                                            >
+                                            <input type="text" id="fob_date" class="form-control"
+                                                v-model="editRowData.fob_date" autocomplete="off" readonly />
+                                            <label for="fob_date">Fob Date</label>
                                         </div>
                                     </div>
-                                    <div
-                                        class="col-md-3 col-sm-4 pt-0 pb-3"
-                                        style="position: relative"
-                                    >
-                                        <div
-                                            class="form-group has-float-label w-80px"
-                                        >
-                                            <input
-                                                type="text"
-                                                id="upx"
-                                                @keyup="
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3" style="position: relative">
+                                        <div class="form-group has-float-label w-80px">
+                                            <input type="text" id="upx" @keyup="
                                                     calculateValue(
                                                         editRowData.index,
                                                         1
                                                     )
-                                                "
-                                                class="form-control text-right custom-bg"
-                                                v-model="editRowData.upx"
-                                                autocomplete="off"
-                                            />
+                                                " class="form-control text-right custom-bg" v-model="editRowData.upx"
+                                                autocomplete="off" />
 
                                             <label for="upx">UPX $</label>
                                         </div>
@@ -1834,23 +1083,11 @@
                                             editRowData.upx_uom
                                         }}</span>
                                     </div>
-                                    <div
-                                        class="col-md-3 col-sm-4 pt-0 pb-3"
-                                        style="position: relative"
-                                    >
-                                        <div
-                                            class="form-group has-float-label w-80px"
-                                        >
-                                            <input
-                                                type="text"
-                                                id="order_qty"
-                                                class="form-control text-right custom-bg"
-                                                v-model="editRowData.po_qty"
-                                                autocomplete="off"
-                                            />
-                                            <label for="order_qty"
-                                                >Order Qty</label
-                                            >
+                                    <div class="col-md-3 col-sm-4 pt-0 pb-3" style="position: relative">
+                                        <div class="form-group has-float-label w-80px">
+                                            <input type="text" id="order_qty" class="form-control text-right custom-bg"
+                                                v-model="editRowData.po_qty" autocomplete="off" />
+                                            <label for="order_qty">Order Qty</label>
                                         </div>
                                         <span class="float-span">{{
                                             editRowData.order_uom
@@ -1858,29 +1095,19 @@
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="total_export_qty"
-                                                class="form-control text-right custom-bg"
-                                                v-model="
+                                            <input type="text" id="total_export_qty"
+                                                class="form-control text-right custom-bg" v-model="
                                                     editRowData.total_export_qty
-                                                "
-                                                autocomplete="off"
-                                            />
-                                            <label for="total_export_qty"
-                                                >Total Export Qty</label
-                                            >
+                                                " autocomplete="off" />
+                                            <label for="total_export_qty">Total Export Qty</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
-                                        <div
-                                            class="form-group has-float-label"
-                                            :class="
+                                        <div class="form-group has-float-label" :class="
                                                 editRowData.qty_changed === true
                                                     ? 'tooltip-wrapper'
                                                     : ''
-                                            "
-                                        >
+                                            ">
                                             <div class="toolTip">
                                                 {{
                                                     editRowData.qty_changed ===
@@ -1889,82 +1116,48 @@
                                                         : ""
                                                 }}
                                             </div>
-                                            <input
-                                                :style="
+                                            <input :style="
                                                     editRowData.qty_changed ===
                                                     true
                                                         ? 'background:#ff6f00;color:white;'
                                                         : ''
-                                                "
-                                                type="text"
-                                                id="invoice_qty"
-                                                @keyup="
+                                                " type="text" id="invoice_qty" @keyup="
                                                     calculateValue(
                                                         editRowData.index,
                                                         1
                                                     )
-                                                "
-                                                class="form-control text-right"
-                                                v-model="
+                                                " class="form-control text-right" v-model="
                                                     editRowData.invoice_qty
-                                                "
-                                                autocomplete="off"
-                                            />
-                                            <label for="invoice_qty"
-                                                >Invoice Qty</label
-                                            >
+                                                " autocomplete="off" />
+                                            <label for="invoice_qty">Invoice Qty</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="carton_qty"
-                                                class="form-control text-right custom-bg"
-                                                v-model="editRowData.carton_qty"
-                                                autocomplete="off"
-                                            />
-                                            <label for="carton_qty"
-                                                >Cartons</label
-                                            >
+                                            <input type="text" id="carton_qty" class="form-control text-right custom-bg"
+                                                v-model="editRowData.carton_qty" autocomplete="off" />
+                                            <label for="carton_qty">Cartons</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="value"
-                                                class="form-control text-right"
-                                                v-model="editRowData.value"
-                                                autocomplete="off"
-                                            />
+                                            <input type="text" id="value" class="form-control text-right"
+                                                v-model="editRowData.value" autocomplete="off" />
                                             <label for="value">Value $</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="gs_upx"
-                                                class="form-control text-right"
-                                                v-model="editRowData.gs_upx"
-                                                autocomplete="off"
-                                            />
+                                            <input type="text" id="gs_upx" class="form-control text-right"
+                                                v-model="editRowData.gs_upx" autocomplete="off" />
                                             <label for="gs_upx">GS UPX $</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="gs_value"
-                                                class="form-control text-right"
-                                                v-model="editRowData.gs_value"
-                                                autocomplete="off"
-                                            />
-                                            <label for="gs_value"
-                                                >GS Value $</label
-                                            >
+                                            <input type="text" id="gs_value" class="form-control text-right"
+                                                v-model="editRowData.gs_value" autocomplete="off" />
+                                            <label for="gs_value">GS Value $</label>
                                         </div>
                                     </div>
 
@@ -1978,73 +1171,36 @@
                                     </div>  -->
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="hidden"
-                                                id="clr_id"
-                                                class="form-control"
-                                                v-model="editRowData.clr_id"
-                                                autocomplete="off"
-                                                readonly
-                                            />
-                                            <input
-                                                type="text"
-                                                id="clr_code"
-                                                class="form-control"
-                                                v-model="editRowData.clr_code"
-                                                autocomplete="off"
-                                            />
-                                            <label for="clr_code"
-                                                >Color Code</label
-                                            >
+                                            <input type="hidden" id="clr_id" class="form-control"
+                                                v-model="editRowData.clr_id" autocomplete="off" readonly />
+                                            <input type="text" id="clr_code" class="form-control"
+                                                v-model="editRowData.clr_code" autocomplete="off" />
+                                            <label for="clr_code">Color Code</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="size"
-                                                class="form-control custom-bg"
-                                                v-model="editRowData.size"
-                                                autocomplete="off"
-                                            />
+                                            <input type="text" id="size" class="form-control custom-bg"
+                                                v-model="editRowData.size" autocomplete="off" />
                                             <label for="size">Size</label>
                                         </div>
                                     </div>
-                                    <div
-                                        class="col-md-6 col-sm-4 pt-0 pb-3 pr-3"
-                                    >
+                                    <div class="col-md-6 col-sm-4 pt-0 pb-3 pr-3">
                                         <div class="form-group has-float-label">
-                                            <v-select
-                                                v-model="editRowData.hs_code_id"
-                                                multiple
-                                                id="hs_code_id"
-                                                :options="hs_codes"
-                                                label="hs_code"
-                                                :reduce="
+                                            <v-select v-model="editRowData.hs_code_id" multiple id="hs_code_id"
+                                                :options="hs_codes" label="hs_code" :reduce="
                                                     (hs_code) => hs_code.id
-                                                "
-                                                placeholder="Type to search HS Code ..."
-                                            >
+                                                " placeholder="Type to search HS Code ...">
                                             </v-select>
-                                            <label for="hs_code_id"
-                                                >HS Code</label
-                                            >
+                                            <label for="hs_code_id">HS Code</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="fabric_code"
-                                                class="form-control"
-                                                v-model="
+                                            <input type="text" id="fabric_code" class="form-control" v-model="
                                                     editRowData.fabric_code
-                                                "
-                                                autocomplete="off"
-                                            />
-                                            <label for="fabric_code"
-                                                >Fabric Code</label
-                                            >
+                                                " autocomplete="off" />
+                                            <label for="fabric_code">Fabric Code</label>
                                         </div>
                                     </div>
                                     <!-- <div class="col-md-3 col-sm-4 pt-0 pb-3">
@@ -2055,70 +1211,42 @@
                                     </div>  -->
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="cat_no"
-                                                class="form-control"
-                                                v-model="editRowData.cat_no"
-                                                autocomplete="off"
-                                            />
+                                            <input type="text" id="cat_no" class="form-control"
+                                                v-model="editRowData.cat_no" autocomplete="off" />
                                             <label for="cat_no">Cat No.</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input
-                                                type="text"
-                                                id="ware_id"
-                                                class="form-control"
-                                                v-model="editRowData.ware_id"
-                                                autocomplete="off"
-                                            />
+                                            <input type="text" id="ware_id" class="form-control"
+                                                v-model="editRowData.ware_id" autocomplete="off" />
                                             <label for="ware_id">Ware ID</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <v-select
-                                                v-model="editRowData.unit_id"
-                                                id="unit_id"
-                                                :options="units"
-                                                label="hr_unit_short_name"
-                                                :reduce="
+                                            <v-select v-model="editRowData.unit_id" id="unit_id" :options="units"
+                                                label="hr_unit_short_name" :reduce="
                                                     (unit) => unit.hr_unit_id
-                                                "
-                                                placeholder="Select Unit"
-                                            >
+                                                " placeholder="Select Unit">
                                             </v-select>
-                                            <label for="unit_id"
-                                                >Production Unit</label
-                                            >
+                                            <label for="unit_id">Production Unit</label>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div
-                            style="
+                        <div style="
                                 border-top: 1px solid #d7dbda;
                                 padding: 10px 30px;
                                 text-align: right;
-                            "
-                        >
-                            <button
-                                type="button"
-                                data-dismiss="modal"
-                                class="btn btn-danger btn-sm text-white mr-2"
-                                @click="editRowDataModal = false"
-                            >
+                            ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="editRowDataModal = false">
                                 Close
                             </button>
-                            <button
-                                type="button"
-                                id="splTrackDone"
-                                class="btn btn-primary btn-sm text-white"
-                                @click="updateRowData()"
-                            >
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="updateRowData()">
                                 Save
                             </button>
                         </div>
@@ -2128,21 +1256,13 @@
         </div>
 
         <!-- LC List Modal -->
-        <div
-            id="splTrack-modal"
-            v-if="lcDataModal"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="sizeLabel"
-            class="modal fade show"
-            style="
+        <div id="splTrack-modal" v-if="lcDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
                 display: block;
                 padding-left: 0px;
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
-            "
-            aria-modal="true"
-        >
+            " aria-modal="true">
             <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -2154,10 +1274,7 @@
                                 <table class="table table-bordered m-0">
                                     <thead>
                                         <tr>
-                                            <th
-                                                class="text-center"
-                                                width="25px"
-                                            >
+                                            <th class="text-center" width="25px">
                                                 SL
                                             </th>
                                             <th>ELC No.</th>
@@ -2169,18 +1286,11 @@
                                     </thead>
                                     <tbody>
                                         <tr v-show="!lc_list.length">
-                                            <td
-                                                colspan="6"
-                                                class="text-center text-danger"
-                                            >
+                                            <td colspan="6" class="text-center text-danger">
                                                 No Records Found
                                             </td>
                                         </tr>
-                                        <tr
-                                            v-show="lc_list.length"
-                                            v-for="(lc, i) in lc_list"
-                                            :key="i"
-                                        >
+                                        <tr v-show="lc_list.length" v-for="(lc, i) in lc_list" :key="i">
                                             <td class="text-center">
                                                 {{ i + 1 }}
                                             </td>
@@ -2197,33 +1307,21 @@
                                                 {{ lc.bank_name }}
                                             </td>
                                             <td class="text-center">
-                                                <input
-                                                    type="radio"
-                                                    name="elc_no"
-                                                    v-model="checkedLC"
-                                                    :value="lc.elc_id"
-                                                    @click="showPOList(lc)"
-                                                    :id="`elc_no_${lc.elc_id}`"
-                                                />
+                                                <input type="radio" name="elc_no" v-model="checkedLC" :value="lc.elc_id"
+                                                    @click="showPOList(lc)" :id="`elc_no_${lc.elc_id}`" />
                                             </td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
-                        <div
-                            style="
+                        <div style="
                                 border-top: 1px solid #d7dbda;
                                 padding: 10px;
                                 text-align: right;
-                            "
-                        >
-                            <button
-                                type="button"
-                                data-dismiss="modal"
-                                class="btn btn-danger btn-sm text-white mr-2"
-                                @click="lcDataModal = false"
-                            >
+                            ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="lcDataModal = false">
                                 Close
                             </button>
                         </div>
@@ -2233,59 +1331,36 @@
         </div>
 
         <!-- PO List Modal -->
-        <div
-            id="splTrack-modal"
-            v-if="poListDataModal"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="sizeLabel"
-            class="modal fade show"
-            style="
+        <div id="splTrack-modal" v-if="poListDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
                 display: block;
                 padding-left: 0px;
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
-            "
-            aria-modal="true"
-        >
-            <div
-                role="document"
-                class="modal-dialog modal-xl"
-                style="width: 800px !important"
-            >
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl" style="width: 800px !important">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">
                             ELC {{ fields.elc_no }} PO List
                         </h4>
                         <div class="icon-input">
-                            <input
-                                class="form-control float-right"
-                                style="width: 250px"
-                                type="text"
-                                v-model="searchValue"
-                                placeholder="Search..."
-                            />
+                            <input class="form-control float-right" style="width: 250px" type="text"
+                                v-model="searchValue" placeholder="Search..." />
                             <i class="fa fa-search"></i>
                         </div>
                     </div>
                     <form id="sampleModal">
-                        <div
-                            class="modal-body"
-                            style="
+                        <div class="modal-body" style="
                                 padding: 0px;
                                 max-height: 450px;
                                 overflow: scroll;
-                            "
-                        >
+                            ">
                             <div class="container p-o">
                                 <table class="table table-bordered m-0">
                                     <thead>
                                         <tr>
-                                            <th
-                                                class="text-center"
-                                                width="25px"
-                                            >
+                                            <th class="text-center" width="25px">
                                                 SL
                                             </th>
                                             <th class="text-center">PO No.</th>
@@ -2309,18 +1384,11 @@
                                     </thead>
                                     <tbody>
                                         <tr v-show="!po_list.length">
-                                            <td
-                                                colspan="10"
-                                                class="text-center text-danger"
-                                            >
+                                            <td colspan="10" class="text-center text-danger">
                                                 No Records Found
                                             </td>
                                         </tr>
-                                        <tr
-                                            v-show="po_list.length"
-                                            v-for="(po, i) in poList"
-                                            :key="i"
-                                        >
+                                        <tr v-show="po_list.length" v-for="(po, i) in poList" :key="i">
                                             <td class="text-center">
                                                 {{ i + 1 }}
                                             </td>
@@ -2349,40 +1417,25 @@
                                                 {{ po.total_export_qty }}
                                             </td>
                                             <td class="text-center">
-                                                <input
-                                                    type="checkbox"
-                                                    v-model="checkedPO"
-                                                    :value="po.po_id"
-                                                    name="po_no"
-                                                    :id="`po_no_${po.po_id}`"
-                                                />
+                                                <input type="checkbox" v-model="checkedPO" :value="po.po_id"
+                                                    name="po_no" :id="`po_no_${po.po_id}`" />
                                             </td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
-                        <div
-                            style="
+                        <div style="
                                 border-top: 1px solid #d7dbda;
                                 padding: 10px;
                                 text-align: right;
-                            "
-                        >
-                            <button
-                                type="button"
-                                data-dismiss="modal"
-                                class="btn btn-danger btn-sm text-white mr-2"
-                                @click="poListDataModal = false"
-                            >
+                            ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="poListDataModal = false">
                                 Close
                             </button>
-                            <button
-                                type="button"
-                                id="splTrackDone"
-                                class="btn btn-primary btn-sm text-white"
-                                @click="confirmSelectedPo()"
-                            >
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="confirmSelectedPo()">
                                 Confirm
                             </button>
                         </div>
@@ -2392,26 +1445,14 @@
         </div>
 
         <!-- File Upload Modal -->
-        <div
-            id="splTrack-modal"
-            v-if="uploadFileModal"
-            tabindex="-1"
-            role="dialog"
-            aria-labelledby="sizeLabel"
-            class="modal fade show"
-            style="
+        <div id="splTrack-modal" v-if="uploadFileModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
                 display: block;
                 padding-left: 0px;
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
-            "
-            aria-modal="true"
-        >
-            <div
-                role="document"
-                class="modal-dialog modal-md"
-                style="width: 800px !important"
-            >
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-md" style="width: 800px !important">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">
@@ -2421,95 +1462,50 @@
                     <form id="sampleModal">
                         <div class="modal-body px-2" style="padding-top: 20px">
                             <div class="col-md-12 col-sm-12 pt-0 pb-3 px-1">
-                                <div
-                                    class="form-group has-required has-float-label"
-                                >
-                                    <v-select
-                                        v-model="upload_export_info.file_type"
-                                        @input="type_wise_file_show()"
-                                        id="file_type"
-                                        :options="export_file_types"
-                                        placeholder="Select File Type"
-                                    >
+                                <div class="form-group has-required has-float-label">
+                                    <v-select v-model="upload_export_info.file_type" @input="type_wise_file_show()"
+                                        id="file_type" :options="export_file_types" placeholder="Select File Type">
                                     </v-select>
                                     <label for="file_type">File Type</label>
-                                    <small
-                                        v-if="errors.file_type"
-                                        class="text-danger"
-                                        >{{ errors.file_type[0] }}</small
-                                    >
+                                    <small v-if="errors.file_type" class="text-danger">{{ errors.file_type[0] }}</small>
                                 </div>
                             </div>
                             <div class="col-md-12 col-sm-12 pt-0 pb-3 px-1">
-                                <div
-                                    class="form-group has-required has-float-label"
-                                >
-                                    <input
-                                        type="file"
-                                        class="form-control"
-                                        style="height: 45px !important"
-                                        @change="fileChange"
-                                        id="upload_file"
-                                    />
-                                    <label for="upload_file"
-                                        >{{
+                                <div class="form-group has-required has-float-label">
+                                    <input type="file" class="form-control" style="height: 45px !important"
+                                        @change="fileChange" id="upload_file" />
+                                    <label for="upload_file">{{
                                             upload_export_info.file_type
                                         }}
-                                        File</label
-                                    >
-                                    <small class="text-danger"
-                                        >You can only upload
-                                        <strong style="font-size: 10px"
-                                            >docx, doc, pdf, xlsx, csv, jpeg,
-                                            jpg or png</strong
-                                        >
-                                        type file and size must <= 5 MB.</small
-                                    >
-                                    <small
-                                        v-if="errors.file_type"
-                                        class="text-danger"
-                                        >{{ errors.file_type[0] }}</small
-                                    >
+                                        File</label>
+                                    <small class="text-danger">You can only upload
+                                        <strong style="font-size: 10px">docx, doc, pdf, xlsx, csv, jpeg,
+                                            jpg or png</strong>
+                                        type file and size must <= 5 MB.</small>
+                                            <small v-if="errors.file_type"
+                                                class="text-danger">{{ errors.file_type[0] }}</small>
                                 </div>
                             </div>
-                            <div
-                                v-if="fileShow"
-                                class="col-md-2 col-sm-2 pt-0 pb-3 px-1"
-                                style="padding-left: 5px"
-                            >
+                            <div v-if="fileShow" class="col-md-2 col-sm-2 pt-0 pb-3 px-1" style="padding-left: 5px">
                                 <div style="position: relative">
                                     <span v-html="file.icon"></span>
-                                    <i
-                                        @click="
+                                    <i @click="
                                             export_upload_file_delete(file.id)
-                                        "
-                                        class="fa fa-times-circle remove-icon"
-                                        aria-hidden="true"
-                                    ></i>
+                                        " class="fa fa-times-circle remove-icon" aria-hidden="true"></i>
                                 </div>
                             </div>
                         </div>
-                        <div
-                            style="
+                        <div style="
                                 border-top: 1px solid #d7dbda;
                                 padding: 10px;
                                 text-align: right;
-                            "
-                        >
-                            <button
-                                type="button"
-                                data-dismiss="modal"
-                                class="btn btn-danger btn-sm text-white mr-2"
-                                @click="uploadFileModal = false"
-                            >
+                            ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="uploadFileModal = false">
                                 Close
                             </button>
-                            <button
-                                type="button"
-                                id="splTrackDone"
-                                class="btn btn-primary btn-sm text-white"
-                                @click="uploadFile()"
-                            >
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="uploadFile()">
                                 Upload
                             </button>
                         </div>
@@ -2520,26 +1516,18 @@
 
         <v-dialog v-model="showLockConfirm" max-width="500px">
             <v-card>
-                <v-card-title class="font-weight-bold text-center"
-                    ><h6 class="delete_title">
+                <v-card-title class="font-weight-bold text-center">
+                    <h6 class="delete_title">
                         Are you sure you want to lock invoice no.
                         {{ deleteItem.invoice_no }}?
-                    </h6></v-card-title
-                >
+                    </h6>
+                </v-card-title>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <button
-                        text
-                        @click="showLockConfirm = false"
-                        class="btn btn-danger btn-sm text-white mr-5"
-                    >
+                    <button text @click="showLockConfirm = false" class="btn btn-danger btn-sm text-white mr-5">
                         <i class="fa fa-times-circle"></i> Cancel
                     </button>
-                    <button
-                        text
-                        @click="lockConfirm"
-                        class="btn btn-primary btn-sm text-white"
-                    >
+                    <button text @click="lockConfirm" class="btn btn-primary btn-sm text-white">
                         <i class="fa fa-check-circle"></i>Yes
                     </button>
                     <v-spacer></v-spacer>
@@ -2547,11 +1535,7 @@
             </v-card>
         </v-dialog>
 
-        <ViewModal
-            v-if="viewModal"
-            :item="viewData"
-            @hideModal="viewModal = false"
-        />
+        <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
     </div>
     <!-- /.page-content -->
 </template>
@@ -3185,6 +2169,7 @@ export default {
                     console.log(err);
                 });
         },
+
         viewItem(data) {
             this.viewData = {};
             try {

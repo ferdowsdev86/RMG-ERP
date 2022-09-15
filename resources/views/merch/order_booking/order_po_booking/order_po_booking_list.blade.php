@@ -103,7 +103,7 @@
             <!-- Widget Body -->
             <div class="panel-body">
 
-                <div class="worker-list">
+                <div class="worker-list table-responsive">
                     <table id="dataTables" class="table table-striped table-bordered table-responsive"
                         style="display: table; white-space: nowrap; overflow-x: auto; width: 100%;">
                         <thead>

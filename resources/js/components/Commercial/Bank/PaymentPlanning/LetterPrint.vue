@@ -242,11 +242,12 @@
                                                         font-size: 16px;
                                                     "
                                                 >
-                                                    --- AMOUNT
+                                                    <!-- --- AMOUNT
                                                     {{
                                                         item.master_data
                                                             .currency_symbol
-                                                    }}{{
+                                                    }} -->
+                                                    {{
                                                         item.master_data.amount
                                                     }}
                                                 </p>

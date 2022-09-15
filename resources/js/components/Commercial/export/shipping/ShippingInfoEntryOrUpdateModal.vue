@@ -37,7 +37,7 @@
                         <span aria-hidden="true">×</span>
                     </button>
                 </div>
-                <div class="modal-body" style="padding-top: 40px">
+                <div class="modal-body" style="padding-top: 15px">
                     <div class="row" v-if="loader">
                         <div class="col">
                             <div class="panel">
@@ -62,559 +62,44 @@
                         <div class="col-sm-12 py-0">
                             <div class="panel-body py-0" id="printArea">
                                 <ul
-                                    class="nav nav-tabs"
+                                    class="nav nav-tabs sticky-top"
                                     id="myTab"
                                     role="tablist"
+                                    style="padding-left: 0px"
                                 >
                                     <li class="nav-item" role="presentation">
                                         <button
                                             class="nav-link active"
-                                            id="feeder_vessel-tab"
-                                            data-toggle="tab"
-                                            data-target="#feeder_vessel"
-                                            type="button"
-                                            role="tab"
-                                            aria-controls="feeder_vessel"
-                                            aria-selected="true"
-                                        >
-                                           Vessel
-                                        </button>
-                                    </li>
-                                 
-                                    <li class="nav-item" role="presentation">
-                                        <button
-                                            class="nav-link"
                                             id="export_document-tab"
                                             data-toggle="tab"
                                             data-target="#export_document"
                                             type="button"
                                             role="tab"
                                             aria-controls="export_document"
-                                            aria-selected="false"
+                                            aria-selected="true"
                                         >
                                             Export Document
                                         </button>
                                     </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button
+                                            class="nav-link"
+                                            id="feeder_vessel-tab"
+                                            data-toggle="tab"
+                                            data-target="#feeder_vessel"
+                                            type="button"
+                                            role="tab"
+                                            aria-controls="feeder_vessel"
+                                            aria-selected="false"
+                                        >
+                                            Vessel
+                                        </button>
+                                    </li>
                                 </ul>
                                 <div class="tab-content" id="myTabContent">
-                                    <!-- start feeder vessel -->
-                                    <div
-                                        class="tab-pane fade show active"
-                                        id="feeder_vessel"
-                                        role="tabpanel"
-                                        aria-labelledby="feeder_vessel-tab"
-                                    >
-
-                                      <div class="row">
-											<div class="col-12">
-												<h3 class="border-left-heading">
-													Feeder Vessel:
-												</h3>
-											</div>
-									   </div>
-                                        <div class="row">
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <v-select
-                                                        class="select-data"
-                                                        v-model="
-                                                            inputField.shipping_co
-                                                        "
-                                                        :options="
-                                                            resultData.shipping_company
-                                                        "
-                                                        label="short_name"
-                                                        :reduce="
-                                                            (short_name) =>
-                                                                short_name.id
-                                                        "
-                                                        placeholder="Choose Shipping Co...."
-                                                    ></v-select>
-                                                    <label for="shipping_co"
-                                                        >Shipping Co.</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        v-model="
-                                                            inputField.vsl_berth
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="vsl_berth"
-                                                        >Vessel Berth</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        id="fcr_no"
-                                                        v-model="
-                                                            inputField.fcr_no
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                        placeholder="Enter FCR No."
-                                                    />
-                                                    <label for="fcr_no"
-                                                        >FCR No.</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        id="bl_surrender_date"
-                                                        placeholder="BL Surrender Date"
-                                                        class="form-control"
-                                                        v-model="
-                                                            inputField.bl_surrender_date
-                                                        "
-                                                        autocomplete="off"
-                                                        required
-                                                    />
-                                                    <label
-                                                        for="bl_surrender_date"
-                                                    >
-                                                        BL Surrender Date
-                                                    </label>
-                                                </div>
-                                            </div>
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        id="m_v_voyage"
-                                                        v-model="
-                                                            inputField.voyage
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                        placeholder="Enter Voyage"
-                                                    />
-                                                    <label for="voyage"
-                                                        >Voyage</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        id="vessel_sail"
-                                                        v-model="
-                                                            inputField.vessel_sail
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="vessel_sail"
-                                                        >Vessel Sail</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        v-model="
-                                                            inputField.fcr_date
-                                                        "
-                                                        class="datepicker form-control"
-                                                        id="fcr_date"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="fcr_date"
-                                                        >FCR date</label
-                                                    >
-                                                </div>
-                                                <!-- <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        id="ship_co_bl_no"
-                                                        v-model="
-                                                            inputField.ship_co_bl_no
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                        placeholder="Enter B.L. No. of
-                                                        Ship. co."
-                                                    />
-                                                    <label for="ship_co_bl_no"
-                                                        >B.L. No. of Ship.
-                                                        co.</label
-                                                    >
-                                                </div> -->
-                                            </div>
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        v-model="
-                                                            inputField.staffing_dt
-                                                        "
-                                                        class="datepicker form-control"
-                                                        id="staffing_dt"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="staffing_dt"
-                                                        >Staffing Dt.</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        id="forwarder_name"
-                                                        v-model="
-                                                            inputField.forwarder_name
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                        placeholder="Enter Forwarder Name"
-                                                    />
-                                                    <label for="forwarder_name"
-                                                        >Forwarder Name</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        v-model="
-                                                            inputField.forwarder_bl_dt
-                                                        "
-                                                        class="datepicker form-control"
-                                                        id="forwarder_bl_dt"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="forwarder_bl_dt"
-                                                        >B.L. date of
-                                                        Forwarder</label
-                                                    >
-                                                </div>
-                                                <!-- <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        v-model="
-                                                            inputField.ship_co_bl_dt
-                                                        "
-                                                        class="datepicker form-control"
-                                                        id="ship_co_bl_dt"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="ship_co_bl_dt"
-                                                        >B.L. date of Ship.
-                                                        co.</label
-                                                    >
-                                                </div> -->
-                                            </div>
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <v-select
-                                                        class="select-data"
-                                                        v-model="
-                                                            inputField.feeder_vessel
-                                                        "
-                                                        :options="
-                                                            resultData.vesselList
-                                                        "
-                                                        label="vessel_name"
-                                                        :reduce="
-                                                            (vessel_name) =>
-                                                                vessel_name.id
-                                                        "
-                                                        placeholder="Choose Feeder Vessel..."
-                                                    ></v-select>
-
-                                                    <label for="feeder_vessel"
-                                                        >Feeder Vessel</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        id="forwarder_bl_no"
-                                                        v-model="
-                                                            inputField.forwarder_bl_no
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                        placeholder="Enter B.L. No. of Forwarder"
-                                                    />
-                                                    <label for="forwarder_bl_no"
-                                                        >B.L. No. of
-                                                        Forwarder</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        id="bl_release_date"
-                                                        placeholder="BL Release Date"
-                                                        class="form-control"
-                                                        v-model="
-                                                            inputField.bl_release_date
-                                                        "
-                                                        autocomplete="off"
-                                                        required
-                                                    />
-                                                    <label
-                                                        for="bl_release_date"
-                                                    >
-                                                        BL Release Date
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div>
-
-									   <div class="row">
-											<div class="col-12">
-												<h3 class="border-left-heading">
-													Mother Vessel:
-												</h3>
-											</div>
-									   </div>
-											
-                                        <div class="row">
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <v-select
-                                                        class="select-data"
-                                                        v-model="inputField.hub"
-                                                        :options="
-                                                            resultData.hub
-                                                        "
-                                                        label="hub_name"
-                                                        :reduce="
-                                                            (hub_name) =>
-                                                                hub_name.id
-                                                        "
-                                                        placeholder="Choose Hub..."
-                                                    ></v-select>
-
-                                                    <label for="hub">Hub</label>
-                                                </div>
-                                            </div>
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <v-select
-                                                        class="select-data"
-                                                        v-model="
-                                                            inputField.mother_vessel
-                                                        "
-                                                        :options="
-                                                            resultData.vesselList
-                                                        "
-                                                        label="vessel_name"
-                                                        :reduce="
-                                                            (vessel_name) =>
-                                                                vessel_name.id
-                                                        "
-                                                        placeholder="Choose Mother Vessel..."
-                                                    ></v-select>
-
-                                                    <label for="mother_vessel"
-                                                        >Mother Vessel</label
-                                                    >
-                                                </div>
-                                            </div>
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        id="etd_hub"
-                                                        v-model="
-                                                            inputField.etd_hub
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="etd_hub"
-                                                        >Etd. Hub</label
-                                                    >
-                                                </div>
-                                            </div>
-                                            <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        id="eta_dest"
-                                                        v-model="
-                                                            inputField.eta_dest
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="eta_dest"
-                                                        >Eta. Dest.</label
-                                                    >
-                                                </div>
-                                            </div>
-                                        </div>
-
-									  <div class="row">
-											<div class="col-12">
-												<h3 class="border-left-heading">
-													Container :
-												</h3>
-											</div>
-									   </div>
-
-                                        <div
-                                            class="row table-responsive mt-1"
-                                            style="
-                                                max-height: 250px;
-                                                width: auto;
-                                                padding: 0px 15px;
-                                            "
-                                        >
-                                            <table
-                                                class="table table-hover table-sm table-bordered"
-                                                style="
-                                                    text-align: center;
-                                                    display: table;
-                                                "
-                                            >
-                                                <thead>
-                                                    <tr>
-                                                        <th
-                                                            scope="col"
-                                                            style="width: 50px"
-                                                        >
-                                                            <button
-                                                                class="btn btn-xs btn-outline-success"
-                                                                @click="
-                                                                    addContainerRow
-                                                                "
-                                                            >
-                                                                <i
-                                                                    class="ace-icon fa fa-plus"
-                                                                ></i>
-                                                            </button>
-                                                        </th>
-                                                        <th scope="col">
-                                                            Container Number
-                                                        </th>
-                                                        <th scope="col">
-                                                            Size
-                                                        </th>
-                                                        <th scope="col">
-                                                            Container SL.
-                                                        </th>
-                                                        <th scope="col">
-                                                            Quantity
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-
-                                                <tbody>
-                                                    <tr
-                                                        v-for="(
-                                                            container_data,
-                                                            index
-                                                        ) in inputField.container"
-                                                        :key="index"
-                                                    >
-                                                        <td>
-                                                            <button
-                                                                class="btn btn-xs btn-outline-danger"
-                                                                @click="
-                                                                    removeContainerRow(
-                                                                        index
-                                                                    )
-                                                                "
-                                                            >
-                                                                <i
-                                                                    class="ace-icon fa fa-trash"
-                                                                >
-                                                                </i>
-                                                            </button>
-                                                        </td>
-
-                                                        <td>
-                                                            <input
-                                                                type="text"
-                                                                v-model="
-                                                                    container_data.container_number
-                                                                "
-                                                                class="form-control"
-                                                                autocomplete="off"
-                                                            />
-                                                        </td>
-                                                        <td>
-                                                            <input
-                                                                type="text"
-                                                                v-model="
-                                                                    container_data.container_size
-                                                                "
-                                                                class="form-control"
-                                                                autocomplete="off"
-                                                            />
-                                                        </td>
-                                                        <td>
-                                                            <input
-                                                                type="text"
-                                                                v-model="
-                                                                    container_data.container_sl
-                                                                "
-                                                                class="form-control"
-                                                                autocomplete="off"
-                                                            />
-                                                        </td>
-                                                        <td>
-                                                            <input
-                                                                type="number"
-                                                                v-model="
-                                                                    container_data.container_qty
-                                                                "
-                                                                class="form-control"
-                                                                autocomplete="off"
-                                                            />
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <!-- end feeder vessel -->
-                               
                                     <!-- start export document vessel -->
                                     <div
-                                        class="tab-pane fade"
+                                        class="tab-pane fade show active"
                                         id="export_document"
                                         role="tabpanel"
                                         aria-labelledby="export_document-tab"
@@ -625,9 +110,8 @@
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
-                                                        type="text"
+                                                        type="date"
                                                         id="cus_noting"
-                                                        placeholder="Enter Cus Noting"
                                                         class="form-control"
                                                         v-model="
                                                             inputField.cus_noting
@@ -783,11 +267,14 @@
                                                         Shipping Discount
                                                     </label>
                                                 </div>
+                                            </div>
+
+                                            <div class="col-4">
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
-                                                        type="text"
+                                                        type="number"
                                                         id="passbook_vol_no"
                                                         placeholder="Enter Passbook Vol No"
                                                         class="form-control"
@@ -803,9 +290,46 @@
                                                         Passbook Vol NO
                                                     </label>
                                                 </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="number"
+                                                        id="passbook_page_no"
+                                                        placeholder="Enter Passbook Page NO"
+                                                        class="form-control"
+                                                        v-model="
+                                                            inputField.passbook_page_no
+                                                        "
+                                                        autocomplete="off"
+                                                        required
+                                                    />
+                                                    <label
+                                                        for="passbook_page_no"
+                                                    >
+                                                        Passbook Page NO
+                                                    </label>
+                                                </div>
                                             </div>
-
-                                            <div class="col-4">
+                                        </div>
+                                    </div>
+                                    <!-- end Export Document vessel -->
+                                    <!-- start feeder vessel -->
+                                    <div
+                                        class="tab-pane fade"
+                                        id="feeder_vessel"
+                                        role="tabpanel"
+                                        aria-labelledby="feeder_vessel-tab"
+                                    >
+                                        <div class="row">
+                                            <div class="col-12 py-1">
+                                                <h3 class="border-left-heading">
+                                                    Feeder Vessel:
+                                                </h3>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-3">
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
@@ -830,36 +354,141 @@
                                                     class="form-group has-float-label"
                                                 >
                                                     <v-select
+                                                        class="select-data"
                                                         v-model="
-                                                            inputField.feeder_mode
+                                                            inputField.shipping_co
                                                         "
-                                                        :options="feeder_modes"
-                                                        label="feeder_modes"
-                                                        placeholder="Select Feeder Mode"
+                                                        :options="
+                                                            resultData.shipping_company
+                                                        "
+                                                        label="short_name"
+                                                        :reduce="
+                                                            (short_name) =>
+                                                                short_name.id
+                                                        "
+                                                        placeholder="Choose Shipping Co...."
+                                                    ></v-select>
+                                                    <label for="shipping_co"
+                                                        >Shipping Co.</label
                                                     >
-                                                    </v-select>
-                                                    <label for="lc">
-                                                        Feeder Mode
-                                                    </label>
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        v-model="
+                                                            inputField.vsl_berth
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="vsl_berth"
+                                                        >Vessel Berth</label
+                                                    >
                                                 </div>
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
                                                         type="text"
-                                                        id="passbook_page_no"
-                                                        placeholder="Enter Passbook Page NO"
+                                                        id="fcr_no"
+                                                        v-model="
+                                                            inputField.fcr_no
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                        placeholder="Enter FCR No."
+                                                    />
+                                                    <label for="fcr_no"
+                                                        >FCR No.</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="bl_surrender_date"
+                                                        placeholder="BL Surrender Date"
                                                         class="form-control"
                                                         v-model="
-                                                            inputField.passbook_page_no
+                                                            inputField.bl_surrender_date
                                                         "
                                                         autocomplete="off"
                                                         required
                                                     />
                                                     <label
-                                                        for="passbook_page_no"
+                                                        for="bl_surrender_date"
                                                     >
-                                                        Passbook Page NO
+                                                        BL Surrender Date
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        id="m_v_voyage"
+                                                        v-model="
+                                                            inputField.voyage
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                        placeholder="Enter Voyage"
+                                                    />
+                                                    <label for="voyage"
+                                                        >Voyage</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="vessel_sail"
+                                                        v-model="
+                                                            inputField.vessel_sail
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="vessel_sail"
+                                                        >Vessel Sail</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        v-model="
+                                                            inputField.fcr_date
+                                                        "
+                                                        class="datepicker form-control"
+                                                        id="fcr_date"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="fcr_date"
+                                                        >FCR date</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <v-select
+                                                        v-model="
+                                                            inputField.feeder_mode
+                                                        "
+                                                        :options="feeder_modes"
+                                                        label="feeder_modes"
+                                                        placeholder="Select Freight Mode"
+                                                    >
+                                                    </v-select>
+                                                    <label for="lc">
+                                                        Freight Mode
                                                     </label>
                                                 </div>
                                                 <div
@@ -868,7 +497,7 @@
                                                     <input
                                                         type="text"
                                                         id="feeder_amount"
-                                                        placeholder="Feeder Amount"
+                                                        placeholder="Freight Amount"
                                                         class="form-control"
                                                         v-model="
                                                             inputField.feeder_amount
@@ -877,65 +506,390 @@
                                                         required
                                                     />
                                                     <label for="feeder_amount">
-                                                        Feeder Amount
+                                                        Freight Amount
                                                     </label>
                                                 </div>
-                                                <!-- <div
+                                            </div>
+                                            <div class="col-3">
+                                                <div
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
                                                         type="date"
-                                                        id="lc_receive_date"
-                                                        placeholder="LC Rec Date"
-                                                        class="form-control"
                                                         v-model="
-                                                            fields.lc_receive_date
+                                                            inputField.staffing_dt
+                                                        "
+                                                        class="datepicker form-control"
+                                                        id="staffing_dt"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="staffing_dt"
+                                                        >Staffing Dt.</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label mb-1"
+                                                >
+                                                    <textarea
+                                                        id="staffing_location"
+                                                        v-model="
+                                                            inputField.staffing_location
+                                                        "
+                                                        placeholder="Enter Staffing Location"
+                                                        style="
+                                                            border-radius: 6px;
+                                                            border: 1px solid
+                                                                #d7dbda;
+                                                            height: 35px;
+                                                            border-color: #d7dbda;
+                                                            width: 100%;
+                                                            padding: 5px 12px;
                                                         "
                                                         autocomplete="off"
-                                                        required
-                                                    />
+                                                        rows="1"
+                                                    ></textarea>
                                                     <label
-                                                        for="lc_receive_date"
+                                                        for="staffing_location"
+                                                        >Staffing
+                                                        Location</label
                                                     >
-                                                        LC Rec Date
-                                                    </label>
                                                 </div>
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
                                                         type="text"
-                                                        id="bl_no"
-                                                        placeholder="BL NO"
+                                                        id="forwarder_name"
+                                                        v-model="
+                                                            inputField.forwarder_name
+                                                        "
                                                         class="form-control"
-                                                        v-model="fields.bl_no"
                                                         autocomplete="off"
-                                                        required
+                                                        placeholder="Enter Forwarder Name"
                                                     />
-                                                    <label for="bl_no">
-                                                        BL NO
-                                                    </label>
+                                                    <label for="forwarder_name"
+                                                        >Forwarder Name</label
+                                                    >
                                                 </div>
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
                                                         type="date"
-                                                        id="bl_date"
-                                                        placeholder="BL Date"
+                                                        v-model="
+                                                            inputField.bl_date
+                                                        "
+                                                        class="datepicker form-control"
+                                                        id="forwarder_bl_dt"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="forwarder_bl_dt"
+                                                        >B.L. date of
+                                                        Forwarder</label
+                                                    >
+                                                </div>
+
+                                                <!-- <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        v-model="
+                                                            inputField.ship_co_bl_dt
+                                                        "
+                                                        class="datepicker form-control"
+                                                        id="ship_co_bl_dt"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="ship_co_bl_dt"
+                                                        >B.L. date of Ship.
+                                                        co.</label
+                                                    >
+                                                </div> -->
+                                            </div>
+                                            <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <v-select
+                                                        class="select-data"
+                                                        v-model="
+                                                            inputField.feeder_vessel
+                                                        "
+                                                        :options="
+                                                            resultData.vesselList
+                                                        "
+                                                        label="vessel_name"
+                                                        :reduce="
+                                                            (vessel_name) =>
+                                                                vessel_name.id
+                                                        "
+                                                        placeholder="Choose Feeder Vessel..."
+                                                    ></v-select>
+
+                                                    <label for="feeder_vessel"
+                                                        >Feeder Vessel</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        id="forwarder_bl_no"
+                                                        v-model="
+                                                            inputField.bl_no
+                                                        "
                                                         class="form-control"
-                                                        v-model="fields.bl_date"
+                                                        autocomplete="off"
+                                                        placeholder="Enter B.L. No. of Forwarder"
+                                                    />
+                                                    <label for="forwarder_bl_no"
+                                                        >B.L. No. of
+                                                        Forwarder</label
+                                                    >
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="bl_release_date"
+                                                        placeholder="BL Release Date"
+                                                        class="form-control"
+                                                        v-model="
+                                                            inputField.bl_release_date
+                                                        "
                                                         autocomplete="off"
                                                         required
                                                     />
-                                                    <label for="bl_date">
-                                                        BL Date
+                                                    <label
+                                                        for="bl_release_date"
+                                                    >
+                                                        BL Release Date
                                                     </label>
-                                                </div> -->
+                                                </div>
                                             </div>
                                         </div>
+
+                                        <div class="row">
+                                            <div class="col-12 pt-0 pb-1">
+                                                <h3 class="border-left-heading">
+                                                    Mother Vessel:
+                                                </h3>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <v-select
+                                                        class="select-data"
+                                                        v-model="inputField.hub"
+                                                        :options="
+                                                            resultData.hub
+                                                        "
+                                                        label="hub_name"
+                                                        :reduce="
+                                                            (hub_name) =>
+                                                                hub_name.id
+                                                        "
+                                                        placeholder="Choose Hub..."
+                                                    ></v-select>
+
+                                                    <label for="hub">Hub</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <v-select
+                                                        class="select-data"
+                                                        v-model="
+                                                            inputField.mother_vessel
+                                                        "
+                                                        :options="
+                                                            resultData.vesselList
+                                                        "
+                                                        label="vessel_name"
+                                                        :reduce="
+                                                            (vessel_name) =>
+                                                                vessel_name.id
+                                                        "
+                                                        placeholder="Choose Mother Vessel..."
+                                                    ></v-select>
+
+                                                    <label for="mother_vessel"
+                                                        >Mother Vessel</label
+                                                    >
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="etd_hub"
+                                                        v-model="
+                                                            inputField.etd_hub
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="etd_hub"
+                                                        >Etd. Hub</label
+                                                    >
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="eta_dest"
+                                                        v-model="
+                                                            inputField.eta_dest
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                    />
+                                                    <label for="eta_dest"
+                                                        >Eta. Dest.</label
+                                                    >
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-12 pt-0">
+                                                <h3 class="border-left-heading">
+                                                    Container :
+                                                </h3>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            class="row table-responsive mt-1"
+                                            style="
+                                                max-height: 250px;
+                                                width: auto;
+                                                padding: 0px 15px;
+                                            "
+                                        >
+                                            <table
+                                                class="table table-hover table-sm table-bordered"
+                                                style="
+                                                    text-align: center;
+                                                    display: table;
+                                                "
+                                            >
+                                                <thead>
+                                                    <tr>
+                                                        <th
+                                                            scope="col"
+                                                            style="width: 50px"
+                                                        >
+                                                            <button
+                                                                class="btn btn-xs btn-outline-success"
+                                                                @click="
+                                                                    addContainerRow
+                                                                "
+                                                            >
+                                                                <i
+                                                                    class="ace-icon fa fa-plus"
+                                                                ></i>
+                                                            </button>
+                                                        </th>
+                                                        <th scope="col">
+                                                            Container Number
+                                                        </th>
+                                                        <th scope="col">
+                                                            Size
+                                                        </th>
+                                                        <th scope="col">
+                                                            Container SL.
+                                                        </th>
+                                                        <!-- <th scope="col">
+                                                            Quantity
+                                                        </th> -->
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+                                                    <tr
+                                                        v-for="(
+                                                            container_data,
+                                                            index
+                                                        ) in inputField.container"
+                                                        :key="index"
+                                                    >
+                                                        <td>
+                                                            <button
+                                                                class="btn btn-xs btn-outline-danger"
+                                                                @click="
+                                                                    removeContainerRow(
+                                                                        index
+                                                                    )
+                                                                "
+                                                            >
+                                                                <i
+                                                                    class="ace-icon fa fa-trash"
+                                                                >
+                                                                </i>
+                                                            </button>
+                                                        </td>
+
+                                                        <td>
+                                                            <input
+                                                                type="text"
+                                                                v-model="
+                                                                    container_data.container_number
+                                                                "
+                                                                class="form-control"
+                                                                autocomplete="off"
+                                                            />
+                                                        </td>
+                                                        <td>
+                                                            <input
+                                                                type="text"
+                                                                v-model="
+                                                                    container_data.container_size
+                                                                "
+                                                                class="form-control"
+                                                                autocomplete="off"
+                                                            />
+                                                        </td>
+                                                        <td>
+                                                            <input
+                                                                type="text"
+                                                                v-model="
+                                                                    container_data.container_sl
+                                                                "
+                                                                class="form-control"
+                                                                autocomplete="off"
+                                                            />
+                                                        </td>
+                                                        <!-- <td>
+                                                            <input
+                                                                type="number"
+                                                                v-model="
+                                                                    container_data.container_qty
+                                                                "
+                                                                class="form-control"
+                                                                autocomplete="off"
+                                                            />
+                                                        </td> -->
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
-                                    <!-- end Export Document vessel -->
+                                    <!-- end feeder vessel -->
                                 </div>
                                 <!-- Fuad -->
                             </div>
@@ -1000,6 +954,10 @@ export default {
         this.inputField.voyage = this.resultData.value.voyage;
         this.inputField.staffing_dt = this.resultData.value.staffing_date;
         this.inputField.vsl_berth = this.resultData.value.vessel_berth;
+        this.inputField.staffing_location =
+            this.resultData.value.staffing_location;
+        this.inputField.bl_no = this.resultData.value.bl_no;
+        this.inputField.bl_date = this.resultData.value.bl_date;
         // this.inputField.ship_co_bl_no = this.resultData.value.shipping_bill_no;
         // this.inputField.ship_co_bl_dt =
         //     this.resultData.value.shipping_bill_date;

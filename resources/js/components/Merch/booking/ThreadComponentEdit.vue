@@ -707,9 +707,10 @@ export default {
         setSameTexValue(t,orderDeta)
         {
             let first_po_shade_tex = {};
-            if(orderDeta.orderPo[0].shades[0].tex.filter((tex) => parseInt(tex.id) === parseInt(t.id) ).length > 0)
+            let shade_tex = orderDeta.orderPo[0].shades[0].tex;
+            if(Object.values(shade_tex).filter((tex) => parseInt(tex.id) === parseInt(t.id) ).length > 0)
             {
-                first_po_shade_tex = orderDeta.orderPo[0].shades[0].tex.filter((tex) => {
+                first_po_shade_tex = Object.values(shade_tex).filter((tex) => {
                     return parseInt(tex.id) === parseInt(t.id);
                 })[0];
                 Object.values(orderDeta.orderPo).forEach((po) => {

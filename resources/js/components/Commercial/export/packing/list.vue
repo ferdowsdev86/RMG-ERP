@@ -147,6 +147,7 @@
                                                 </a>
 
                                                 <a
+                                                    v-if="data.user.super_admin"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                     @click="
                                                         deletePackingInfo(
@@ -233,6 +234,7 @@
                                                         class="fa fa-file fa-2x"
                                                     ></i>
                                                 </a>
+
                                                 <a
                                                     style="
                                                         vertical-align: 5px !important;
@@ -403,7 +405,7 @@ export default {
 
     mounted() {},
     created() {
-        this.tableData = this.data;
+        this.tableData = this.data.value;
     },
     computed: {
         filteredData() {

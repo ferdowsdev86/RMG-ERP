@@ -4,8 +4,8 @@ namespace App\Http\Controllers\BillTracking;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-
 use App\Models\BillTracking\BillReceive;
+use App\Models\BillTracking\BillTrackingTruck;
 use DB,Validator;
 
 class BillReceiveController extends Controller
@@ -43,6 +43,7 @@ class BillReceiveController extends Controller
     {
         //
         $input = json_decode($request->fields);
+         
         $data['status'] = false;
         $validator = Validator::make(collect($input)->all(), [
             "invoice" => 'required',
@@ -66,11 +67,12 @@ class BillReceiveController extends Controller
 
         DB::beginTransaction();
         try {
+            
             $billReceive = new BillReceive();
             $billReceive->invoice = $input->invoice;
             $billReceive->bill_recieve_type = $input->bill_recieve_type;
             $billReceive->amount = $input->amount;
-            $billReceive->remarks = $input->remarks;
+            $billReceive->remarks = $input->remarks; 
 
             if ($request->hasFile("file1")) {
                 $filename = pathinfo(
@@ -89,9 +91,22 @@ class BillReceiveController extends Controller
                 $billReceive->file_path = 'storage/BillTracking/BillReceive/'.$fileNameToStore;
             }
             $billReceive->bill_of_date = date('Y-m-d');
+            $billReceive->status = 2;
             $billReceive->created_by = auth()->user()->id;
             $billReceive->save();
-           
+            
+            if(count($input->truck_no) != 0)
+            {
+                foreach($input->truck_no as $x => $val) 
+                 {
+                $billTrackingTruck = new BillTrackingTruck();
+                $billTrackingTruck->bill_recieve_id = $billReceive->id;
+                $billTrackingTruck->truck_no = $val->text;
+                $billTrackingTruck->created_by = auth()->user()->id;
+                $billTrackingTruck->save();
+                 }
+            }
+
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
 
@@ -114,6 +129,23 @@ class BillReceiveController extends Controller
     public function show($id)
     {
         //
+    }
+
+    public function statusChange(Request $request, $id)
+    {
+            $billReceive = BillReceive::findOrFail($id);
+            if($billReceive->status==1){
+                $status=2;
+            }
+            else{
+                $status=1;
+            }
+            
+            $billReceive = BillReceive::findOrFail($id);
+            $billReceive->status = $status;
+            $billReceive->save();
+            $data["value"] = $billReceive->status;
+            return response()->json($data);
     }
 
     /**
@@ -143,7 +175,6 @@ class BillReceiveController extends Controller
             "invoice" => 'required',
             "bill_recieve_type" => 'required',
             "amount" => 'required',
-        
         ]);
 
         if ($validator->fails()) {

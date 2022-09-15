@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Commercial\Export\Shipping;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use DB;
+use Illuminate\Http\Request;
+
 class ShippingController extends Controller
 {
     /**
@@ -15,13 +16,14 @@ class ShippingController extends Controller
     public function index()
     {
         $data['export'] = DB::table('mbmcomm.export_master as e')
-        ->join('cm_sales_contract as s','e.cm_sales_contract_id','=','s.id')
-        ->join('cm_file as f','s.file_no_id','=','f.id')
-        ->join('mr_buyer as byr','s.mr_buyer_b_id','=','byr.b_id')
-        ->leftJoin('bank as b','s.lc_open_bank_id','=','b.id')
-        ->select('e.*','s.lc_contract_no as elc_no','s.contract_issue_date as elc_date','f.file_no','b.id as bank_id','b.bank_name'
-        ,'byr.b_id','byr.b_name')
-        ->get();
+            ->join('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+            ->join('cm_file as f', 's.file_no_id', '=', 'f.id')
+            ->join('mr_buyer as byr', 's.mr_buyer_b_id', '=', 'byr.b_id')
+            ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+            ->orderBy('e.id', 'DESC')
+            ->select('e.*', 's.lc_contract_no as elc_no', 's.contract_issue_date as elc_date', 'f.file_no', 'b.id as bank_id', 'b.bank_name'
+                , 'byr.b_id', 'byr.b_name')
+            ->get();
         return view('commercial.export.shipping.index', compact('data'));
     }
 
@@ -66,24 +68,24 @@ class ShippingController extends Controller
     public function edit($id)
     {
         try {
-            $data=[];
+            $data = [];
             $data['value'] = DB::table('mbmcomm.export_master')
-            ->where('id', $id)
-            ->first();
-            $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')->get();
-            $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')->get();
+                ->where('id', $id)
+                ->first();
+            $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')->get();
+            $data['shipping_company'] = DB::table('mbmcomm.setup_shipping_company_name')->get();
             $data['type'] = 'success';
-            $data['hub']= DB::table('mbmcomm.setup_export_hub_name')->get();
+            $data['hub'] = DB::table('mbmcomm.setup_export_hub_name')->get();
             $data['container'] = DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->select('container_no as container_number', 'size as container_size', 'container_sl', 'qty as container_qty')->get();
             return $data;
         } catch (\Exception $e) {
-            $data['message'][]= $e->getMessage();
+            $data['message'][] = $e->getMessage();
             $data['type'] = 'error';
             return $data;
         }
     }
 
-        /**
+    /**
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
@@ -92,34 +94,34 @@ class ShippingController extends Controller
     public function view($id)
     {
         try {
-            $data=[];
+            $data = [];
             $data['value'] = DB::table('mbmcomm.export_master')
-            ->where('id', $id)
-            ->first();
+                ->where('id', $id)
+                ->first();
 
-            $data['vesselList']= DB::table('mbmcomm.setup_vessel_name')
-            ->get();
+            $data['vesselList'] = DB::table('mbmcomm.setup_vessel_name')
+                ->get();
 
-            $data['feederVessel']= DB::table('mbmcomm.setup_vessel_name')
-            ->where('id',$data['value']->feeder_vessel_id)
-            ->first();
+            $data['feederVessel'] = DB::table('mbmcomm.setup_vessel_name')
+                ->where('id', $data['value']->feeder_vessel_id)
+                ->first();
 
-            $data['motherVessel']= DB::table('mbmcomm.setup_vessel_name')
-            ->where('id',$data['value']->mother_vessel_id)
-            ->first();
+            $data['motherVessel'] = DB::table('mbmcomm.setup_vessel_name')
+                ->where('id', $data['value']->mother_vessel_id)
+                ->first();
 
-            $data['shipping_company']=DB::table('mbmcomm.setup_shipping_company_name')
-            ->where('id',$data['value']->shipping_company_id)
-            ->first();
-           
+            $data['shipping_company'] = DB::table('mbmcomm.setup_shipping_company_name')
+                ->where('id', $data['value']->shipping_company_id)
+                ->first();
+
             $data['type'] = 'success';
-            $data['hub']= DB::table('mbmcomm.setup_export_hub_name')
-            ->where('id',$data['value']->hub_id)
-            ->first();
+            $data['hub'] = DB::table('mbmcomm.setup_export_hub_name')
+                ->where('id', $data['value']->hub_id)
+                ->first();
             $data['container'] = DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->select('container_no as container_number', 'size as container_size', 'container_sl', 'qty as container_qty')->get();
             return $data;
         } catch (\Exception $e) {
-            $data['message'][]= $e->getMessage();
+            $data['message'][] = $e->getMessage();
             $data['type'] = 'error';
             return $data;
         }
@@ -136,12 +138,15 @@ class ShippingController extends Controller
     {
 
         DB::beginTransaction();
-        try{
+        try {
             DB::table('mbmcomm.export_master')->where('id', $id)->update([
 
                 'shipping_company_id' => $request->shipping_co,
                 'voyage' => $request->voyage,
                 'staffing_date' => $request->staffing_dt,
+                'staffing_location' => $request->staffing_location,
+                'forwarder_bl_no' => $request->forwarder_bl_no,
+                'forwarder_bl_dt' => $request->forwarder_bl_dt,
                 'vessel_berth' => $request->vsl_berth,
                 'mother_vessel_id' => $request->mother_vessel,
                 'feeder_vessel_id' => $request->feeder_vessel,
@@ -170,25 +175,25 @@ class ShippingController extends Controller
                 'bl_release_date' => $request->bl_release_date,
                 'bl_surrender_date' => $request->bl_surrender_date,
                 'import_from_epz' => $request->import_from_epz,
-                'updated_by' => auth()->user()->id
+                'updated_by' => auth()->user()->id,
             ]);
 
             DB::table('mbmcomm.export_child_container')->where('export_master_id', $id)->delete();
-            $export_child_container=[];
-            foreach($request->container as $container){
-                $export_child_container[]=[
+            $export_child_container = [];
+            foreach ($request->container as $container) {
+                $export_child_container[] = [
                     'export_master_id' => $id,
-                    'container_no' => $container['container_number']??null,
-                    'size' => $container['container_size']??null,
-                    'container_sl' => $container['container_sl']??null,
-                    'qty' => $container['container_qty']??null,
+                    'container_no' => $container['container_number'] ?? null,
+                    'size' => $container['container_size'] ?? null,
+                    'container_sl' => $container['container_sl'] ?? null,
+                    // 'qty' => $container['container_qty']??null,
 
                 ];
             }
             DB::table('mbmcomm.export_child_container')->insert($export_child_container);
 
-            $updated_data = DB::table('mbmcomm.export_master')->where('id',$id)->first();
-            if(
+            $updated_data = DB::table('mbmcomm.export_master')->where('id', $id)->first();
+            if (
                 empty($updated_data->cus_noting) &&
                 empty($updated_data->assessment_date) &&
                 empty($updated_data->examine_date) &&
@@ -206,13 +211,13 @@ class ShippingController extends Controller
                 empty($updated_data->bl_date) &&
                 empty($updated_data->bl_release_date) &&
                 empty($updated_data->bl_surrender_date)
-                ){
-                    DB::table('mbmcomm.export_master')
+            ) {
+                DB::table('mbmcomm.export_master')
                     ->where('id', $id)
                     ->update([
-                        'doc_info_status' => 0 // incomplete
+                        'doc_info_status' => 0, // incomplete
                     ]);
-            }else if(
+            } else if (
                 !empty($updated_data->cus_noting) &&
                 !empty($updated_data->assessment_date) &&
                 !empty($updated_data->examine_date) &&
@@ -230,18 +235,18 @@ class ShippingController extends Controller
                 !empty($updated_data->bl_date) &&
                 !empty($updated_data->bl_release_date) &&
                 !empty($updated_data->bl_surrender_date)
-                ){
+            ) {
 
-                    DB::table('mbmcomm.export_master')
-                    ->where('id', $id)
-                    ->update([
-                        'doc_info_status' => 2 // complete
-                    ]);
-            }else{
                 DB::table('mbmcomm.export_master')
                     ->where('id', $id)
                     ->update([
-                        'doc_info_status' => 1 //partial complete
+                        'doc_info_status' => 2, // complete
+                    ]);
+            } else {
+                DB::table('mbmcomm.export_master')
+                    ->where('id', $id)
+                    ->update([
+                        'doc_info_status' => 1, //partial complete
                     ]);
             }
             $this->logFileWrite("Export Document Updated", $id);
@@ -250,7 +255,7 @@ class ShippingController extends Controller
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully Shipping info Saved';
             return $data;
-        }catch(\Exception $e) {
+        } catch (\Exception $e) {
             DB::rollback();
             $data['type'] = 'error';
             $data['message'] = $e->getMessage();

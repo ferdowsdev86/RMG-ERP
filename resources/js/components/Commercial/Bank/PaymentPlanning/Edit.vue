@@ -404,14 +404,21 @@
                                     >
                                 </div>
                                 <div class="form-group has-float-label">
-                                    <input
-                                        type="number"
+                                    <textarea
                                         id="amount"
                                         v-model="inputField.amount"
-                                        class="form-control"
+                                        placeholder="Enter Amount"
+                                        style="
+                                            border-radius: 6px;
+                                            border: 1px solid #d7dbda;
+                                            height: 35px;
+                                            border-color: #d7dbda;
+                                            width: 100%;
+                                            padding: 5px 12px;
+                                        "
                                         autocomplete="off"
-                                        placeholder="Enter Fdd Amount."
-                                    />
+                                        rows="1"
+                                    ></textarea>
                                     <label for="amount">Amount</label>
                                 </div>
                             </div>
@@ -427,7 +434,7 @@
                                     />
                                     <label for="rmg_fund">RMG Fund %</label>
                                 </div>
-                                <div class="form-group has-float-label">
+                                <!-- <div class="form-group has-float-label">
                                     <v-select
                                         class="select-data"
                                         v-model="inputField.currency_id"
@@ -440,7 +447,7 @@
                                     ></v-select>
 
                                     <label for="currency_id">Currency</label>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                     </div>

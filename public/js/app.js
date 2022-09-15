@@ -51127,6 +51127,13 @@ __webpack_require__.r(__webpack_exports__);
       this.total_po = sum_pcs_value;
       this.total_value = sum_price_value;
       console.log(data);
+    },
+    printDadReport: function printDadReport() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/print/commercial/dad-report.css"]
+      });
+      print.render(document.getElementById("printDad"));
     }
   },
   mounted: function mounted() {
@@ -65816,6 +65823,31 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ZipperComponent",
   props: ['singleBom', 'tapes', 'fields'],
@@ -66244,6 +66276,66 @@ __webpack_require__.r(__webpack_exports__);
       this.singleBom.orderDetails[0].orderBom.total_booking_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_qty) * parseFloat(total_u_price)).toFixed(4);
       this.singleBom.orderDetails[0].orderBom.total_booking_req_value = (parseFloat(this.singleBom.orderDetails[0].orderBom.total_booking_require_qty) * parseFloat(total_u_price)).toFixed(4);
       this.singleBom.orderDetails[0].orderBom.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
+    },
+    setSizeWiseStandardPrice: function setSizeWiseStandardPrice() {
+      var _this = this;
+
+      if (parseFloat(this.singleBom.standard_price) > 0) {
+        Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
+          Object.values(po.poSize).forEach(function (size) {
+            size.booking_price = parseFloat(_this.singleBom.standard_price).toFixed(4);
+          });
+        });
+        this.zipperOnLoadComponentCalcultation();
+      }
+    },
+    setSizeWiseIncreasePrice: function setSizeWiseIncreasePrice() {
+      var _this2 = this;
+
+      if (parseFloat(this.singleBom.standard_price) > 0 && this.singleBom.standard_size) {
+        var increment_value = parseFloat(this.singleBom.increase_price) > 0 ? parseFloat(this.singleBom.increase_price).toFixed(4) : 0;
+
+        if (increment_value > 0) {
+          Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
+            Object.values(po.poSize).forEach(function (size) {
+              if (size.size_length) {
+                if (parseFloat(size.unit_consumption) > 0) {
+                  if (parseFloat(size.size_length) !== parseFloat(_this2.singleBom.standard_size) && parseFloat(size.size_length) > parseFloat(_this2.singleBom.standard_size)) {
+                    var size_difference = (parseFloat(size.size_length) - parseFloat(_this2.singleBom.standard_size)).toFixed(4);
+                    size.booking_price = (parseFloat(size.booking_price) + parseFloat(size_difference) * parseFloat(increment_value)).toFixed(4);
+                    console.log("Size ".concat(size.size_length, " Price = ").concat(size.booking_price));
+                  }
+                }
+              }
+            });
+          });
+          this.zipperOnLoadComponentCalcultation();
+        } else {
+          this.setSizeWiseStandardPrice();
+        }
+      }
+    },
+    setTeethColor: function setTeethColor() {
+      var _this3 = this;
+
+      if (this.singleBom.teeth_color) {
+        Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
+          Object.values(po.poSize).forEach(function (size) {
+            size.teeth_color = _this3.singleBom.teeth_color;
+          });
+        });
+      }
+    },
+    setPullerColor: function setPullerColor() {
+      var _this4 = this;
+
+      if (this.singleBom.puller_color) {
+        Object.values(this.singleBom.orderDetails[0].orderPo).forEach(function (po) {
+          Object.values(po.poSize).forEach(function (size) {
+            size.puller_color = _this4.singleBom.puller_color;
+          });
+        });
+      }
     }
   }
 });
@@ -129686,7 +129778,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.sticky-heading[data-v-7df4a200]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:62px;\r\n    z-index: 9999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-7df4a200]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:92px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-7df4a200] {\r\n  background: white;\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  bottom: 0;\r\n  box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n  color: #000;\r\n  z-index: 9999;\n}\r\n", ""]);
+exports.push([module.i, "\n.sticky-heading[data-v-7df4a200]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:62px;\r\n    z-index: 9999;\r\n    background: #fff;\n}\n.sticky-heading-2[data-v-7df4a200]{\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top:104px;\r\n    z-index: 999;\r\n    background: #ceebee;\n}\n.tsticky-bottom[data-v-7df4a200] {\r\n  background: white;\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  bottom: 0;\r\n  box-shadow: 0 1px 2px 1px rgb(0 0 0 / 40%);\r\n  color: #000;\r\n  z-index: 9999;\n}\r\n", ""]);
 
 // exports
 
@@ -281821,7 +281913,7 @@ var render = function () {
                   _c("div", { staticClass: "panel" }, [
                     _c(
                       "div",
-                      { staticClass: "panel-body", attrs: { id: "printarea" } },
+                      { staticClass: "panel-body", attrs: { id: "printDad" } },
                       [
                         _c("div", { staticClass: "headline" }, [
                           _c(
@@ -281853,7 +281945,7 @@ var render = function () {
                                       },
                                       on: {
                                         click: function ($event) {
-                                          return _vm.printFunction()
+                                          return _vm.printDadReport()
                                         },
                                       },
                                     },
@@ -281940,7 +282032,10 @@ var render = function () {
                         _c("div", { on: { scroll: _vm.onScroll } }, [
                           _c(
                             "table",
-                            { staticClass: "table table-borderless" },
+                            {
+                              staticClass: "table table-bordered",
+                              staticStyle: { width: "100%" },
+                            },
                             [
                               _vm._m(60),
                               _vm._v(" "),
@@ -281965,11 +282060,11 @@ var render = function () {
                                                         ? _c(
                                                             "td",
                                                             {
-                                                              staticClass:
-                                                                "text-center",
                                                               staticStyle: {
                                                                 "vertical-align":
                                                                   "top !important",
+                                                                "text-align":
+                                                                  "center",
                                                               },
                                                               attrs: {
                                                                 rowspan:
@@ -281997,8 +282092,10 @@ var render = function () {
                                                       _c(
                                                         "td",
                                                         {
-                                                          staticClass:
-                                                            "text-right",
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "right",
+                                                          },
                                                         },
                                                         [
                                                           _vm._v(
@@ -282015,17 +282112,13 @@ var render = function () {
                                                         ]
                                                       ),
                                                       _vm._v(" "),
-                                                      _c("td", {
-                                                        staticStyle: {
-                                                          width: "15px",
-                                                        },
-                                                      }),
-                                                      _vm._v(" "),
                                                       _c(
                                                         "td",
                                                         {
-                                                          staticClass:
-                                                            "text-right",
+                                                          staticStyle: {
+                                                            "text-align":
+                                                              "right",
+                                                          },
                                                         },
                                                         [
                                                           _vm._v(
@@ -282044,19 +282137,16 @@ var render = function () {
                                                         ]
                                                       ),
                                                       _vm._v(" "),
-                                                      _c("td", {
-                                                        staticStyle: {
-                                                          width: "15px",
-                                                        },
-                                                      }),
-                                                      _vm._v(" "),
                                                       parseInt(key) === 0
                                                         ? _c("td", {
-                                                            staticClass:
-                                                              "text-right",
+                                                            staticStyle: {
+                                                              "text-align":
+                                                                "right",
+                                                            },
                                                             attrs: {
                                                               rowspan:
-                                                                transaction.length,
+                                                                transaction
+                                                                  .items.length,
                                                             },
                                                           })
                                                         : _vm._e(),
@@ -282069,18 +282159,13 @@ var render = function () {
                                                 "tr",
                                                 { key: date + "_balance" },
                                                 [
-                                                  _c("td", {
-                                                    attrs: { colspan: "6" },
-                                                  }),
-                                                  _vm._v(" "),
                                                   _c(
                                                     "td",
                                                     {
-                                                      staticClass: "text-right",
                                                       staticStyle: {
-                                                        "border-top":
-                                                          "2px solid black",
+                                                        "text-align": "right",
                                                       },
+                                                      attrs: { colspan: "5" },
                                                     },
                                                     [
                                                       _c("b", [
@@ -282108,10 +282193,8 @@ var render = function () {
                                           _c(
                                             "td",
                                             {
-                                              staticClass: "text-right",
                                               staticStyle: {
-                                                "border-top":
-                                                  "double black !important",
+                                                "text-align": "right",
                                               },
                                             },
                                             [
@@ -282128,17 +282211,11 @@ var render = function () {
                                             ]
                                           ),
                                           _vm._v(" "),
-                                          _c("td", {
-                                            staticStyle: { width: "15px" },
-                                          }),
-                                          _vm._v(" "),
                                           _c(
                                             "td",
                                             {
-                                              staticClass: "text-right",
                                               staticStyle: {
-                                                "border-top":
-                                                  "double black !important",
+                                                "text-align": "right",
                                               },
                                             },
                                             [
@@ -282157,17 +282234,11 @@ var render = function () {
                                             ]
                                           ),
                                           _vm._v(" "),
-                                          _c("td", {
-                                            staticStyle: { width: "15px" },
-                                          }),
-                                          _vm._v(" "),
                                           _c(
                                             "td",
                                             {
-                                              staticClass: "text-right",
                                               staticStyle: {
-                                                "border-top":
-                                                  "double black !important",
+                                                "text-align": "right",
                                               },
                                             },
                                             [
@@ -283370,37 +283441,51 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("thead", [
-      _c("tr", { staticStyle: { border: "1px solid black" } }, [
-        _c("th", { staticClass: "text-center" }, [_c("b", [_vm._v("Date")])]),
+      _c("tr", [
+        _c(
+          "th",
+          {
+            staticClass: "text-center",
+            staticStyle: { padding: "2px", "text-align": "center" },
+          },
+          [_c("b", [_vm._v("Date")])]
+        ),
         _vm._v(" "),
         _c(
           "th",
           {
             staticClass: "text-center",
-            staticStyle: { border: "1px solid black" },
+            staticStyle: { padding: "2px", "text-align": "center" },
           },
           [_c("b", [_vm._v("Transaction Particulars")])]
         ),
         _vm._v(" "),
-        _c("th", { staticClass: "text-center" }, [
-          _c("b", [_vm._v("Deposit")]),
-        ]),
+        _c(
+          "th",
+          {
+            staticClass: "text-center",
+            staticStyle: { padding: "2px", "text-align": "center" },
+          },
+          [_c("b", [_vm._v("Deposit")])]
+        ),
         _vm._v(" "),
-        _c("th", {
-          staticStyle: { width: "15px", "border-right": "1px solid black" },
-        }),
+        _c(
+          "th",
+          {
+            staticClass: "text-center",
+            staticStyle: { padding: "2px", "text-align": "center" },
+          },
+          [_c("b", [_vm._v("Withdrawl")])]
+        ),
         _vm._v(" "),
-        _c("th", { staticClass: "text-center" }, [
-          _c("b", [_vm._v("Withdrawl")]),
-        ]),
-        _vm._v(" "),
-        _c("th", {
-          staticStyle: { width: "15px", "border-right": "1px solid black" },
-        }),
-        _vm._v(" "),
-        _c("th", { staticClass: "text-center" }, [
-          _c("b", [_vm._v("Balance")]),
-        ]),
+        _c(
+          "th",
+          {
+            staticClass: "text-center",
+            staticStyle: { padding: "2px", "text-align": "center" },
+          },
+          [_c("b", [_vm._v("Balance")])]
+        ),
       ]),
     ])
   },
@@ -283408,7 +283493,7 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("td", { staticClass: "text-center" }, [
+    return _c("td", { staticStyle: { "text-align": "center" } }, [
       _c("b", [_vm._v("Total")]),
     ])
   },
@@ -318087,6 +318172,111 @@ var render = function () {
           _c("label", { attrs: { for: "uom" } }, [_vm._v("Unit Price")]),
         ]),
       ]),
+      _vm._v(" "),
+      _c("div", { staticClass: "col-sm-2" }, [
+        _c("div", { staticClass: "form-group has-float-label" }, [
+          _c("input", {
+            directives: [
+              {
+                name: "model",
+                rawName: "v-model",
+                value: _vm.singleBom.standard_size,
+                expression: "singleBom.standard_size",
+              },
+            ],
+            staticClass: "form-control text-right",
+            attrs: { type: "text", id: "standard_size", autocomplete: "off" },
+            domProps: { value: _vm.singleBom.standard_size },
+            on: {
+              input: [
+                function ($event) {
+                  if ($event.target.composing) {
+                    return
+                  }
+                  _vm.$set(_vm.singleBom, "standard_size", $event.target.value)
+                },
+                function ($event) {
+                  return _vm.setSizeWiseIncreasePrice()
+                },
+              ],
+            },
+          }),
+          _vm._v(" "),
+          _c("label", { attrs: { for: "standard_size" } }, [
+            _vm._v("Standard Size"),
+          ]),
+        ]),
+      ]),
+      _vm._v(" "),
+      _c("div", { staticClass: "col-sm-2" }, [
+        _c("div", { staticClass: "form-group has-float-label" }, [
+          _c("input", {
+            directives: [
+              {
+                name: "model",
+                rawName: "v-model",
+                value: _vm.singleBom.standard_price,
+                expression: "singleBom.standard_price",
+              },
+            ],
+            staticClass: "form-control text-right",
+            attrs: { type: "text", id: "standard_price", autocomplete: "off" },
+            domProps: { value: _vm.singleBom.standard_price },
+            on: {
+              input: [
+                function ($event) {
+                  if ($event.target.composing) {
+                    return
+                  }
+                  _vm.$set(_vm.singleBom, "standard_price", $event.target.value)
+                },
+                function ($event) {
+                  return _vm.setSizeWiseStandardPrice()
+                },
+              ],
+            },
+          }),
+          _vm._v(" "),
+          _c("label", { attrs: { for: "standard_price" } }, [
+            _vm._v("Standard Price"),
+          ]),
+        ]),
+      ]),
+      _vm._v(" "),
+      _c("div", { staticClass: "col-sm-2" }, [
+        _c("div", { staticClass: "form-group has-float-label" }, [
+          _c("input", {
+            directives: [
+              {
+                name: "model",
+                rawName: "v-model",
+                value: _vm.singleBom.increase_price,
+                expression: "singleBom.increase_price",
+              },
+            ],
+            staticClass: "form-control text-right",
+            attrs: { type: "text", id: "increase_price", autocomplete: "off" },
+            domProps: { value: _vm.singleBom.increase_price },
+            on: {
+              input: [
+                function ($event) {
+                  if ($event.target.composing) {
+                    return
+                  }
+                  _vm.$set(_vm.singleBom, "increase_price", $event.target.value)
+                },
+                function ($event) {
+                  return _vm.setSizeWiseIncreasePrice()
+                },
+              ],
+            },
+          }),
+          _vm._v(" "),
+          _c("label", { attrs: { for: "increase_price" } }, [
+            _vm._v("Increment Price (cm)"),
+          ]),
+        ]),
+      ]),
     ]),
     _vm._v(" "),
     _c(
@@ -318114,10 +318304,78 @@ var render = function () {
                   _c("tr", [
                     _c("td", {
                       staticClass: "sticky-heading",
-                      attrs: { colspan: "6" },
+                      attrs: { colspan: "3" },
                     }),
                     _vm._v(" "),
-                    _c("td", { staticClass: "text-center sticky-heading" }, [
+                    _c("td", { staticClass: "table-warning sticky-heading" }, [
+                      _c("input", {
+                        directives: [
+                          {
+                            name: "model",
+                            rawName: "v-model",
+                            value: _vm.singleBom.teeth_color,
+                            expression: "singleBom.teeth_color",
+                          },
+                        ],
+                        staticClass: "form-control bg-white",
+                        attrs: { type: "text" },
+                        domProps: { value: _vm.singleBom.teeth_color },
+                        on: {
+                          input: [
+                            function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(
+                                _vm.singleBom,
+                                "teeth_color",
+                                $event.target.value
+                              )
+                            },
+                            function ($event) {
+                              return _vm.setTeethColor()
+                            },
+                          ],
+                        },
+                      }),
+                    ]),
+                    _vm._v(" "),
+                    _c("td", { staticClass: "table-warning sticky-heading" }, [
+                      _c("input", {
+                        directives: [
+                          {
+                            name: "model",
+                            rawName: "v-model",
+                            value: _vm.singleBom.puller_color,
+                            expression: "singleBom.puller_color",
+                          },
+                        ],
+                        staticClass: "form-control bg-whtie",
+                        attrs: { type: "text" },
+                        domProps: { value: _vm.singleBom.puller_color },
+                        on: {
+                          input: [
+                            function ($event) {
+                              if ($event.target.composing) {
+                                return
+                              }
+                              _vm.$set(
+                                _vm.singleBom,
+                                "puller_color",
+                                $event.target.value
+                              )
+                            },
+                            function ($event) {
+                              return _vm.setPullerColor()
+                            },
+                          ],
+                        },
+                      }),
+                    ]),
+                    _vm._v(" "),
+                    _c("td", { staticClass: "sticky-heading" }),
+                    _vm._v(" "),
+                    _c("td", { staticClass: "text-right sticky-heading" }, [
                       _c(
                         "a",
                         {
@@ -318143,7 +318401,7 @@ var render = function () {
                       ),
                     ]),
                     _vm._v(" "),
-                    _c("td", { staticClass: "text-center sticky-heading" }, [
+                    _c("td", { staticClass: "text-right sticky-heading" }, [
                       _c(
                         "a",
                         {
@@ -318168,7 +318426,7 @@ var render = function () {
                       ),
                     ]),
                     _vm._v(" "),
-                    _c("td", { staticClass: "text-center sticky-heading" }, [
+                    _c("td", { staticClass: "text-right sticky-heading" }, [
                       _c(
                         "a",
                         {
@@ -318195,7 +318453,7 @@ var render = function () {
                     _vm._v(" "),
                     _c("td", { staticClass: "sticky-heading" }),
                     _vm._v(" "),
-                    _c("td", { staticClass: "sticky-heading" }, [
+                    _c("td", { staticClass: "sticky-heading text-center" }, [
                       _c(
                         "a",
                         {
@@ -318223,7 +318481,7 @@ var render = function () {
                     _vm._v(" "),
                     _c("td", { staticClass: "sticky-heading" }),
                     _vm._v(" "),
-                    _c("td", { staticClass: "text-center sticky-heading" }, [
+                    _c("td", { staticClass: "text-right sticky-heading" }, [
                       _c(
                         "a",
                         {
@@ -318439,7 +318697,10 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "td",
-                              { staticStyle: { "padding-top": "15px" } },
+                              {
+                                staticClass: "text-right",
+                                staticStyle: { "padding-top": "15px" },
+                              },
                               [
                                 _vm._v(
                                   " " +
@@ -318558,7 +318819,10 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "td",
-                              { staticStyle: { "padding-top": "15px" } },
+                              {
+                                staticClass: "text-right",
+                                staticStyle: { "padding-top": "15px" },
+                              },
                               [
                                 _vm._v(
                                   " " +
@@ -318574,7 +318838,10 @@ var render = function () {
                             _vm._v(" "),
                             _c(
                               "td",
-                              { staticStyle: { "padding-top": "15px" } },
+                              {
+                                staticClass: "text-right",
+                                staticStyle: { "padding-top": "15px" },
+                              },
                               [
                                 _vm._v(
                                   " " +
@@ -318681,7 +318948,7 @@ var render = function () {
                   _c("tr", [
                     _vm._m(1, true),
                     _vm._v(" "),
-                    _c("td", { staticClass: "text-center tsticky-bottom" }, [
+                    _c("td", { staticClass: "text-right tsticky-bottom" }, [
                       _c(
                         "a",
                         {
@@ -318706,7 +318973,7 @@ var render = function () {
                       ),
                     ]),
                     _vm._v(" "),
-                    _c("td", { staticClass: "text-center tsticky-bottom" }, [
+                    _c("td", { staticClass: "text-right tsticky-bottom" }, [
                       _c(
                         "a",
                         {
@@ -318739,7 +319006,7 @@ var render = function () {
                       ),
                     ]),
                     _vm._v(" "),
-                    _c("td", { staticClass: "text-center tsticky-bottom" }, [
+                    _c("td", { staticClass: "text-right tsticky-bottom" }, [
                       _c(
                         "a",
                         {
@@ -318764,7 +319031,7 @@ var render = function () {
                       ),
                     ]),
                     _vm._v(" "),
-                    _c("td", { staticClass: "text-center tsticky-bottom" }, [
+                    _c("td", { staticClass: "text-right tsticky-bottom" }, [
                       _c(
                         "a",
                         {
@@ -318794,7 +319061,7 @@ var render = function () {
                       ),
                     ]),
                     _vm._v(" "),
-                    _c("td", { staticClass: "text-center tsticky-bottom" }, [
+                    _c("td", { staticClass: "text-right tsticky-bottom" }, [
                       _c(
                         "a",
                         {
@@ -318879,7 +319146,7 @@ var render = function () {
                       ),
                     ]),
                     _vm._v(" "),
-                    _c("td", { staticClass: "text-center tsticky-bottom" }, [
+                    _c("td", { staticClass: "text-right tsticky-bottom" }, [
                       _c(
                         "a",
                         {

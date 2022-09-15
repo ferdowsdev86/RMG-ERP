@@ -543,7 +543,7 @@ class OrderBookingController extends Controller
 
                                     if($booking_master->mr_buyer_b_id == 68)
                                     {
-                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
+                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                                         if($bd->item_name == 'Hidden Zipper')
                                         {
                                             $ps->size_length = $measurement ? $measurement->additional_measurement : '';
@@ -553,10 +553,10 @@ class OrderBookingController extends Controller
                                         
                                     }else{
                                         $supplier_id = $booking_supplier_id;
-                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
+                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                                         if(!$measurement)
                                         {
-                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
+                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                                         }
                                         if($bd->item_name == 'Hidden Zipper')
                                         {
@@ -1349,7 +1349,7 @@ class OrderBookingController extends Controller
                                     
                                     if($booking_buyer_id == 68)
                                     {
-                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
+                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                                         if($bd->item_name == 'Hidden Zipper')
                                         {
                                             $ps->size_length = $measurement ? $measurement->additional_measurement : '';
@@ -1358,10 +1358,10 @@ class OrderBookingController extends Controller
                                         }
                                         
                                     }else{
-                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
+                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                                         if(!$measurement)
                                         {
-                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/| \?|=|X|x)/", $k)[0])->first() : '';
+                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                                         }
                                         if($bd->item_name == 'Hidden Zipper')
                                         {

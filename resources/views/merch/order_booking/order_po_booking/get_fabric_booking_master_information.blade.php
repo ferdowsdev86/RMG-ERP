@@ -229,7 +229,7 @@
                     </tr>
                     <tr>
                         <td><b>Subject:</b></td>
-                        <td>{{ $item_name.' ('.$booking_category.')'.' booking information'}}</td>
+                        <td>{{ $item_name.'  Fabric  ('.$booking_category.')'.' booking information'}}</td>
                         <td><b>Buyer:</b></td>
                         <td>{{ $bookingMaster->first()->b_name??'' }}</td>
                         

@@ -20,9 +20,9 @@ class CreateVesselBookingsTable extends Migration
             $table->unsignedBigInteger('unit_id');
             $table->unsignedBigInteger('buyer_id');
             $table->tinyInteger('date_type')->comment('1=week,2=range');
-            $table->date('to_date')->nullable();;
-            $table->date('from_date')->nullable();;
-            $table->string('week_no')->nullable();;
+            $table->date('to_date')->nullable();
+            $table->date('from_date')->nullable();
+            $table->string('week_no')->nullable();
             $table->string('booking_no');
             $table->date('booking_date');
             $table->date('good_handover_date');

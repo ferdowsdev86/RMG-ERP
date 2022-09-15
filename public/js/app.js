@@ -13717,7 +13717,7 @@ __webpack_require__.r(__webpack_exports__);
   props: ["data"],
   mounted: function mounted() {},
   created: function created() {
-    this.tableData = this.data;
+    this.tableData = this.data.value;
   },
   computed: {
     filteredData: function filteredData() {
@@ -67326,7 +67326,25 @@ var render = function render() {
   }, [_vm._v("\n                                        No Po Found\n                                    ")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.po_data, function (po, index) {
     return _c("tr", {
       key: index
-    }, [_c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.stl_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(po.po_delivery_country_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.color))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_ex_fty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.previous_packing_qty))]), _vm._v(" "), _c("td", {
+    }, [_c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.order_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.stl_no))]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(po.po_delivery_country_name) + "\n                                    ")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.color))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_ex_fty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.previous_packing_qty))]), _vm._v(" "), po.lock_status == "1" ? _c("td", {
+      staticStyle: {
+        "text-align": "center"
+      },
+      attrs: {
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "This PO ID has been locked by the commercial"
+      }
+    }, [_c("i", {
+      staticClass: "fa fa-lock",
+      attrs: {
+        "aria-hidden": "true"
+      }
+    }), _vm._v(" "), _c("a", {
+      attrs: {
+        href: "#"
+      }
+    }, [_vm._v("\n                                            " + _vm._s(po.total_packing_qty) + "\n                                        ")])]) : _c("td", {
       staticStyle: {
         "text-align": "center"
       },
@@ -67339,7 +67357,14 @@ var render = function render() {
       attrs: {
         href: "#"
       }
-    }, [_vm._v("\n                                            " + _vm._s(po.total_packing_qty) + "\n                                        ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(po.po_qty - (po.total_packing_qty + po.previous_packing_qty)) + "\n                                    ")]), _vm._v(" "), _c("td", {
+    }, [_vm._v("\n                                            " + _vm._s(po.total_packing_qty) + "\n                                        ")])]), _vm._v(" "), _c("td", [_vm._v("\n                                        " + _vm._s(po.po_qty - (po.total_packing_qty + po.previous_packing_qty)) + "\n                                    ")]), _vm._v(" "), po.lock_status == "1" ? _c("td", {
+      staticClass: "text-center",
+      attrs: {
+        "data-toggle": "tooltip",
+        "data-placement": "top",
+        title: "This PO ID has been locked by the commercial"
+      }
+    }, [_vm._m(2, true)]) : _c("td", {
       staticClass: "text-center"
     }, [_c("button", {
       staticClass: "btn btn-xs btn-outline-danger",
@@ -67745,6 +67770,18 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   })])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("button", {
+    staticClass: "btn btn-xs btn-outline-danger"
+  }, [_c("i", {
+    staticClass: "fa fa-lock",
+    attrs: {
+      "aria-hidden": "true"
+    }
+  })]);
 }];
 render._withStripped = true;
 
@@ -68706,7 +68743,7 @@ var render = function render() {
           staticClass: "ace-icon fa fa-upload bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Upload")])]), _vm._v(" "), _c("a", {
+        }, [_vm._v("Upload")])]), _vm._v(" "), _vm.data.user.super_admin ? _c("a", {
           staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
           on: {
             click: function click($event) {
@@ -68717,7 +68754,7 @@ var render = function render() {
           staticClass: "fa fa-trash text-danger"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Delete")])])])])];
+        }, [_vm._v("Delete")])]) : _vm._e()])])];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _c("v-dialog", {

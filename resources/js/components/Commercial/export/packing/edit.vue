@@ -154,6 +154,22 @@
                                         <td>{{ po.po_qty }}</td>
                                         <td>{{ po.previous_packing_qty }}</td>
                                         <td
+                                            v-if="po.lock_status == '1'"
+                                            style="text-align: center"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title="This PO ID has been locked by the commercial"
+                                        >
+                                            <i
+                                                class="fa fa-lock"
+                                                aria-hidden="true"
+                                            ></i>
+                                            <a href="#">
+                                                {{ po.total_packing_qty }}
+                                            </a>
+                                        </td>
+                                        <td
+                                            v-else
                                             @click="getPoSizeqty(index)"
                                             style="text-align: center"
                                         >
@@ -168,7 +184,23 @@
                                                     po.previous_packing_qty)
                                             }}
                                         </td>
-                                        <td class="text-center">
+                                        <td
+                                            class="text-center"
+                                            v-if="po.lock_status == '1'"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title="This PO ID has been locked by the commercial"
+                                        >
+                                            <button
+                                                class="btn btn-xs btn-outline-danger"
+                                            >
+                                                <i
+                                                    class="fa fa-lock"
+                                                    aria-hidden="true"
+                                                ></i>
+                                            </button>
+                                        </td>
+                                        <td class="text-center" v-else>
                                             <button
                                                 class="btn btn-xs btn-outline-danger"
                                                 @click="removePoRow(index)"

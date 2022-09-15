@@ -718,11 +718,12 @@
                                                                         {{ $poCatMcat['art_name'] }}
                                                                     </td>
 
-
-
-
+                                                                    @php 
+                                                                        $extra_qty = number_format((($poCatMcat['consumption']/100)*$poCatMcat['extra_percent']), 2);
+                                                                        $totalConsumption = number_format(($poCatMcat['consumption']+$extra_qty), 2);
+                                                                    @endphp
                                                                     <td>
-                                                                        {{$poCatMcat['consumption']}}
+                                                                        {{ $totalConsumption }}
                                                                     </td>
                                                                     <td width="80"> {{ $poCatMcat['uom'] }}</td>
 
@@ -766,11 +767,14 @@
                                                                     <td width="80">
                                                                         {{ $poCatMcat['art_name'] }}</td>
 
-
-
-
-                                                                    <td>{{ $poCatMcat['consumption']}}
+                                                                    @php 
+                                                                        $extra_qty = number_format((($poCatMcat['consumption']/100)*$poCatMcat['extra_percent']), 2);
+                                                                        $totalConsumption = number_format(($poCatMcat['consumption']+$extra_qty), 2);
+                                                                    @endphp
+                                                                    <td>
+                                                                        {{ $totalConsumption }}
                                                                     </td>
+
                                                                     <td width="80">
                                                                         {{ $poCatMcat['uom'] }}</td>
 
@@ -812,9 +816,12 @@
                                                                     </td>
                                                                     <td width="80">{{ $poCatMcat['art_name'] }}
                                                                     </td>
-
-
-                                                                    <td>{{ $poCatMcat['consumption']}}
+                                                                    @php 
+                                                                        $extra_qty = number_format((($poCatMcat['consumption']/100)*$poCatMcat['extra_percent']), 2);
+                                                                        $totalConsumption = number_format(($poCatMcat['consumption']+$extra_qty), 2);
+                                                                    @endphp
+                                                                    <td>
+                                                                        {{ $totalConsumption }}
                                                                     </td>
                                                                     <td width="80">{{ $poCatMcat['uom'] }}</td>
 

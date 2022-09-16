@@ -25839,6 +25839,38 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   components: {
@@ -26979,6 +27011,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -27085,7 +27119,7 @@ __webpack_require__.r(__webpack_exports__);
   props: ["data"],
   mounted: function mounted() {},
   created: function created() {
-    this.tableData = this.data;
+    this.tableData = this.data.value;
   },
   computed: {
     filteredData: function filteredData() {
@@ -233488,28 +233522,71 @@ var render = function () {
                                         _vm._v(_vm._s(po.previous_packing_qty)),
                                       ]),
                                       _vm._v(" "),
-                                      _c(
-                                        "td",
-                                        {
-                                          staticStyle: {
-                                            "text-align": "center",
-                                          },
-                                          on: {
-                                            click: function ($event) {
-                                              return _vm.getPoSizeqty(index)
+                                      po.lock_status == "1"
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticStyle: {
+                                                "text-align": "center",
+                                              },
+                                              attrs: {
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title:
+                                                  "This PO ID has been locked by the commercial",
+                                              },
                                             },
-                                          },
-                                        },
-                                        [
-                                          _c("a", { attrs: { href: "#" } }, [
-                                            _vm._v(
-                                              "\n                                            " +
-                                                _vm._s(po.total_packing_qty) +
-                                                "\n                                        "
-                                            ),
-                                          ]),
-                                        ]
-                                      ),
+                                            [
+                                              _c("i", {
+                                                staticClass: "fa fa-lock",
+                                                attrs: {
+                                                  "aria-hidden": "true",
+                                                },
+                                              }),
+                                              _vm._v(" "),
+                                              _c(
+                                                "a",
+                                                { attrs: { href: "#" } },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                            " +
+                                                      _vm._s(
+                                                        po.total_packing_qty
+                                                      ) +
+                                                      "\n                                        "
+                                                  ),
+                                                ]
+                                              ),
+                                            ]
+                                          )
+                                        : _c(
+                                            "td",
+                                            {
+                                              staticStyle: {
+                                                "text-align": "center",
+                                              },
+                                              on: {
+                                                click: function ($event) {
+                                                  return _vm.getPoSizeqty(index)
+                                                },
+                                              },
+                                            },
+                                            [
+                                              _c(
+                                                "a",
+                                                { attrs: { href: "#" } },
+                                                [
+                                                  _vm._v(
+                                                    "\n                                            " +
+                                                      _vm._s(
+                                                        po.total_packing_qty
+                                                      ) +
+                                                      "\n                                        "
+                                                  ),
+                                                ]
+                                              ),
+                                            ]
+                                          ),
                                       _vm._v(" "),
                                       _c("td", [
                                         _vm._v(
@@ -233523,26 +233600,46 @@ var render = function () {
                                         ),
                                       ]),
                                       _vm._v(" "),
-                                      _c("td", { staticClass: "text-center" }, [
-                                        _c(
-                                          "button",
-                                          {
-                                            staticClass:
-                                              "btn btn-xs btn-outline-danger",
-                                            on: {
-                                              click: function ($event) {
-                                                return _vm.removePoRow(index)
+                                      po.lock_status == "1"
+                                        ? _c(
+                                            "td",
+                                            {
+                                              staticClass: "text-center",
+                                              attrs: {
+                                                "data-toggle": "tooltip",
+                                                "data-placement": "top",
+                                                title:
+                                                  "This PO ID has been locked by the commercial",
                                               },
                                             },
-                                          },
-                                          [
-                                            _c("i", {
-                                              staticClass:
-                                                "ace-icon fa fa-trash",
-                                            }),
-                                          ]
-                                        ),
-                                      ]),
+                                            [_vm._m(2, true)]
+                                          )
+                                        : _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _c(
+                                                "button",
+                                                {
+                                                  staticClass:
+                                                    "btn btn-xs btn-outline-danger",
+                                                  on: {
+                                                    click: function ($event) {
+                                                      return _vm.removePoRow(
+                                                        index
+                                                      )
+                                                    },
+                                                  },
+                                                },
+                                                [
+                                                  _c("i", {
+                                                    staticClass:
+                                                      "ace-icon fa fa-trash",
+                                                  }),
+                                                ]
+                                              ),
+                                            ]
+                                          ),
                                     ])
                                   }),
                                 ],
@@ -234208,6 +234305,14 @@ var staticRenderFns = [
           _c("th", { attrs: { scope: "col" } }),
         ]
       ),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("button", { staticClass: "btn btn-xs btn-outline-danger" }, [
+      _c("i", { staticClass: "fa fa-lock", attrs: { "aria-hidden": "true" } }),
     ])
   },
 ]
@@ -235781,33 +235886,39 @@ var render = function () {
                                             ]
                                           ),
                                           _vm._v(" "),
-                                          _c(
-                                            "a",
-                                            {
-                                              staticClass:
-                                                "dropdown-item btn btn-sm btn-secondary hidden-print",
-                                              on: {
-                                                click: function ($event) {
-                                                  _vm.deletePackingInfo(
-                                                    item.packing_no,
-                                                    _vm.tableData.indexOf(item)
-                                                  )
+                                          _vm.data.user.super_admin
+                                            ? _c(
+                                                "a",
+                                                {
+                                                  staticClass:
+                                                    "dropdown-item btn btn-sm btn-secondary hidden-print",
+                                                  on: {
+                                                    click: function ($event) {
+                                                      _vm.deletePackingInfo(
+                                                        item.packing_no,
+                                                        _vm.tableData.indexOf(
+                                                          item
+                                                        )
+                                                      )
+                                                    },
+                                                  },
                                                 },
-                                              },
-                                            },
-                                            [
-                                              _c("i", {
-                                                staticClass:
-                                                  "fa fa-trash text-danger",
-                                              }),
-                                              _vm._v(" "),
-                                              _c(
-                                                "span",
-                                                { staticClass: "text-black" },
-                                                [_vm._v("Delete")]
-                                              ),
-                                            ]
-                                          ),
+                                                [
+                                                  _c("i", {
+                                                    staticClass:
+                                                      "fa fa-trash text-danger",
+                                                  }),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "span",
+                                                    {
+                                                      staticClass: "text-black",
+                                                    },
+                                                    [_vm._v("Delete")]
+                                                  ),
+                                                ]
+                                              )
+                                            : _vm._e(),
                                         ]
                                       ),
                                     ]),

@@ -106,17 +106,21 @@
                      <b>{{ $sales->contract_issue_date !=null ? date('F j, Y',strtotime($sales->contract_issue_date)):''  }}</b>
                      </td>
                   </tr>
-                  @if($sales->elc_amend_date != 0)
-                  <tr>
-                     <td colspan="2" style="font-size:9px;  width:30%;  border:1px solid black; ">
-                     </td>
-                     <td  style="font-size:9px; width:5%; text-align: right; border:1px solid black; " >
-                       <b> Amend {{$sales->last_amend_no}}:</b>
-                     </td>
-                     <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
-                     <b>{{ $sales->elc_amend_date !=null ? date('F j, Y',strtotime($sales->elc_amend_date)):''}}</b>
-                     </td>
-                  </tr>
+                  @if(!empty($sales->amend_info))
+                    @foreach ($sales->amend_info as $amend)
+                        <tr>
+                            @if ($loop->first)
+                            <td colspan="2" rowspan="{{$sales->amend_row_span}}"  style="font-size:9px;  width:30%;  border:1px solid black; ">
+                            @endif
+                            </td>
+                            <td  style="font-size:9px; width:5%; text-align: right; border:1px solid black; " >
+                            <b> Amend {{$amend['amend_no']}}:</b>
+                            </td>
+                            <td style="font-size:9px; text-align: center; width:20%; border:1px solid black; ">
+                            <b>{{ $amend['elc_amend_date'] !=null ? date('F j, Y',strtotime($amend['elc_amend_date'])):''}}</b>
+                            </td>
+                        </tr>   
+                    @endforeach
                   @endif
                </tbody>
   </table>
@@ -226,7 +230,7 @@
                      <td  style=" width:25%;">
                      <div  style="width: 130px;  height: 65px; border: 1px; solid black !important;" >
                     <img 
-                     src="{{ asset('assets/commercial/images/signature/ceil_zahead.png')}}" width="130" height="65" alt="No Image">
+                     src="{{ public_path('assets/commercial/images/signature/ceil_zahead.png')}}" width="130" height="65" alt="No Image">
                   </div>
               
                      <hr style="border: 1px solid black; width:70%; padding:0px; margin:0px;">

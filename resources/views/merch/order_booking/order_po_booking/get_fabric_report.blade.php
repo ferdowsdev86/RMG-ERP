@@ -229,7 +229,7 @@
                     @if ($buyer_id != 47)
                         colspan="12" 
                     @else 
-                        colspan="5"
+                        colspan="6"
                     @endif   
                     class="text-right">Total
                 </td>
@@ -238,8 +238,14 @@
                 @else
                     <td>{{ $totalBooking }}</td>
                 @endif
-                <td></td>
-                <td></td>
+                @if ($buyer_id == 47)
+                    <td></td>
+                @else 
+                    <td></td>
+                    <td></td>
+                @endif 
+
+
                 
             </tr>
 

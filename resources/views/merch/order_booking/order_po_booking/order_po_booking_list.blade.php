@@ -36,10 +36,21 @@
     /* .select2 {
         width: 130px !important;
     } */
-
-    .input-group .select2-container--default{
-        width: 135px !important;
+    #dataTables th:nth-child(2) input{
+      width: 70px !important;
     }
+    #dataTables th:nth-child(6) input{
+      width: 70px !important;
+    }
+    #dataTables th:nth-child(4) input{
+      width: 90px !important;
+    }
+    #dataTables th:nth-child(7) input{
+      width: 120px !important;
+    }
+    /*.input-group .select2-container--default{
+        width: 135px !important;
+    }*/
     .input-group span .selection .select2-selection {
         border-radius: 5px 0px 0px 5px !important;
 

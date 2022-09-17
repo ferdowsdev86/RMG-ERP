@@ -14,7 +14,9 @@
                         <tr>
                             <td colspan="5" style="margin:4px 10px; font-weight: bold; text-align: center; ">{{ $data['bank'] }}</td>
                         </tr>
+                        <tr><td  colspan="5" style="text-align: center;">(Amount in US Dollars)</td></tr>
                         @if($data['date'])<tr><td colspan="5" style="margin:4px 10px; font-weight: bold; text-align: center; ">Date: {{ $data['date'] }}</td></tr>@endif
+                       <tr> <td colspan="5" style="text-align: left;">Run Time: {{ $data['run_time'] }}</td></tr>
                     </table>
 
                 </div>
@@ -59,10 +61,10 @@
                                 <tr><td style="text-align:right;" colspan="5"><b>{{ $transaction['balance'] }}</b></td></tr>
                             @endforeach
                             <tr>
-                                <td class="text-center" colspan="2"><b>Total</b></td>
-                                <td class="text-right" style="border-top:2px #000000 !important;text-align:right;"><b>{{ number_format($data['total_deposit'],2,'.','') }}</b></td>
-                                <td class="text-right" style="border-top:2px #000000 !important;text-align:right;"><b>{{ number_format(abs($data['total_withdrawl']),2,'.','') }}</b></td>
-                                <td class="text-right" style="border-top:2px #000000 !important;text-align:right;"><b>{{ number_format($data['current_balance'],2,'.','') }}</b></td>
+                                <td class="text-center" colspan="2" style="border:1px solid #ccc !important;;"><b>Total</b></td>
+                                <td class="text-right" style="border:1px solid #ccc !important;text-align:right;"><b>{{ number_format($data['total_deposit'],2,'.','') }}</b></td>
+                                <td class="text-right" style="border:1px solid #ccc !important;text-align:right;"><b>{{ number_format(abs($data['total_withdrawl']),2,'.','') }}</b></td>
+                                <td class="text-right" style="border:1px solid #ccc !important;text-align:right;"><b>{{ number_format($data['current_balance'],2,'.','') }}</b></td>
                             </tr>
                         @endif
                     </tbody>

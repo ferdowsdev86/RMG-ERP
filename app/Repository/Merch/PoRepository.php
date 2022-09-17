@@ -212,4 +212,14 @@ class PoRepository implements PoInterface
             ->delete();
     }
 
+    public function orderIdWisePoExists($ordIds)
+    {
+        return DB::table('mr_purchase_order')
+            ->select('mr_order_entry_order_id')
+            ->whereIn('mr_order_entry_order_id', $ordIds)
+            ->groupBy('mr_order_entry_order_id')
+            ->pluck('mr_order_entry_order_id')
+            ->toArray();
+    }
+
 }

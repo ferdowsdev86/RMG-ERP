@@ -297,14 +297,16 @@ class PackingController extends Controller
 
                 $mr_purchase_order = DB::table('mr_purchase_order')->where('po_id', $packing_info['po_id'])->first();
                 $mr_order_entry_order_id = $mr_purchase_order->mr_order_entry_order_id ?? null;
+                $lock_status = 0;
                 if ($export_child_po_info_id) {
                     $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
 
                     if (isset($export_po->export_master_id) && $export_po->export_master_id != '0') {
+                        $lock_status = 1;
                         DB::table('mbm_production.pr_po_packing')
                             ->where('packing_no', $id)
                             ->where('po_id', $packing_info['po_id'])
-                            ->update(['lock_status' => 1]);
+                            ->update(['lock_status' => $lock_status]);
                     }
                     DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->update([
                         'cbm' => $packing_info['cbm'],
@@ -369,7 +371,7 @@ class PackingController extends Controller
                     DB::table('mbm_production.pr_po_packing')
                         ->updateOrInsert(
                             ['packing_no' => $id, 'po_id' => $packing['po_id'], 'mr_product_size_id' => $packing['mr_product_size_id']],
-                            ['packing_qty' => $packing['packing_qty'], 'export_child_po_info_id' => $export_child_po_info_id]
+                            ['packing_qty' => $packing['packing_qty'], 'export_child_po_info_id' => $export_child_po_info_id, 'lock_status' => $lock_status]
                         );
                 }
 

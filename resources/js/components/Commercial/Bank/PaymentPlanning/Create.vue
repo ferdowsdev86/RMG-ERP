@@ -329,12 +329,11 @@
                             </table>
                         </div>
 
-                        <div
-                            class="row"
-                            v-if="inputField.export_bills.length > 0"
-                        >
+                        <div class="row">
                             <div class="col-3">
-                                <div class="form-group has-float-label">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
                                     <input
                                         type="number"
                                         id="fc_percantage"
@@ -344,17 +343,6 @@
                                         placeholder="Enter FC %"
                                     />
                                     <label for="fc_percantage">FC %</label>
-                                </div>
-                                <div class="form-group has-float-label">
-                                    <input
-                                        type="text"
-                                        id="ref"
-                                        v-model="inputField.ref_no"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter Reference No."
-                                    />
-                                    <label for="ref">Ref.#</label>
                                 </div>
                                 <div class="form-group has-float-label mb-1">
                                     <textarea
@@ -376,7 +364,9 @@
                                 </div>
                             </div>
                             <div class="col-3">
-                                <div class="form-group has-float-label">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
                                     <input
                                         type="number"
                                         id="cd_percantage"
@@ -407,7 +397,9 @@
                                 </div>
                             </div>
                             <div class="col-3">
-                                <div class="form-group has-float-label">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
                                     <input
                                         type="number"
                                         id="tax_at_source"
@@ -440,7 +432,9 @@
                                 </div>
                             </div>
                             <div class="col-3">
-                                <div class="form-group has-float-label">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
                                     <input
                                         type="number"
                                         id="rmg_fund"
@@ -522,6 +516,10 @@ export default {
             loader: false,
             export_select_all: false,
             inputField: {
+                fc_percantage: "",
+                cd_percantage: "",
+                tax_at_source: "",
+                rmg_fund: "",
                 unit_id: null,
                 buyer_id: null,
                 file_id: null,
@@ -575,44 +573,44 @@ export default {
                     }
                 });
         },
-        generate() {
-            if (this.inputField.unit_id == null) {
-                $.notify("Unit is required", "error");
-            } else if (this.inputField.buyer_id == null) {
-                $.notify("Buyer is required", "error");
-            } else if (this.inputField.file_id == null) {
-                $.notify("File is required", "error");
-            } else if (this.inputField.lc_open_bank_id == null) {
-                $.notify("Bank is required", "error");
-            } else if (this.inputField.lc_bank_branch_id == null) {
-                $.notify("Branch is required", "error");
-            } else {
-                this.loader = true;
-                axios
-                    .get(
-                        "/commercial/bank/payment_planning/get_export_info/" +
-                            this.inputField.unit_id +
-                            "/" +
-                            this.inputField.buyer_id +
-                            "/" +
-                            this.inputField.file_id +
-                            "/" +
-                            this.inputField.lc_open_bank_id +
-                            "/" +
-                            this.inputField.lc_bank_branch_id
-                    )
-                    .then((response) => {
-                        if (response.data.type === "success") {
-                            this.inputField.export_bills = Object.values(
-                                response.data.export_bills
-                            );
-                        } else {
-                            this.inputField.export_bills = [];
-                        }
-                        this.loader = false;
-                    });
-            }
-        },
+        // generate() {
+        //     if (this.inputField.unit_id == null) {
+        //         $.notify("Unit is required", "error");
+        //     } else if (this.inputField.buyer_id == null) {
+        //         $.notify("Buyer is required", "error");
+        //     } else if (this.inputField.file_id == null) {
+        //         $.notify("File is required", "error");
+        //     } else if (this.inputField.lc_open_bank_id == null) {
+        //         $.notify("Bank is required", "error");
+        //     } else if (this.inputField.lc_bank_branch_id == null) {
+        //         $.notify("Branch is required", "error");
+        //     } else {
+        //         this.loader = true;
+        //         axios
+        //             .get(
+        //                 "/commercial/bank/payment_planning/get_export_info/" +
+        //                     this.inputField.unit_id +
+        //                     "/" +
+        //                     this.inputField.buyer_id +
+        //                     "/" +
+        //                     this.inputField.file_id +
+        //                     "/" +
+        //                     this.inputField.lc_open_bank_id +
+        //                     "/" +
+        //                     this.inputField.lc_bank_branch_id
+        //             )
+        //             .then((response) => {
+        //                 if (response.data.type === "success") {
+        //                     this.inputField.export_bills = Object.values(
+        //                         response.data.export_bills
+        //                     );
+        //                 } else {
+        //                     this.inputField.export_bills = [];
+        //                 }
+        //                 this.loader = false;
+        //             });
+        //     }
+        // },
         export_data_select_all() {
             if (this.export_select_all) {
                 let totalValue = 0;
@@ -638,31 +636,42 @@ export default {
             this.inputField.total_export_value = totalValue.toFixed(2);
         },
         store() {
-            // if (this.inputField.unit_id == null) {
-            //     $.notify("Unit is required", "error");
-            // } else if (this.inputField.buyer_id == null) {
-            //     $.notify("Buyer is required", "error");
-            // } else if (this.inputField.file_id == null) {
-            //     $.notify("File is required", "error");
-            // } else if (this.inputField.lc_open_bank_id == null) {
-            //     $.notify("Bank is required", "error");
-            // } else if (this.inputField.lc_bank_branch_id == null) {
-            //     $.notify("Branch is required", "error");
-            // } else {
-            axios
-                .post("/commercial/bank/payment_planning", this.inputField)
-                .then(function (response) {
-                    if (response.data.type === "success") {
-                        setTimeout(function () {
-                            window.location.href =
-                                window.location.origin +
-                                "/commercial/bank/payment_planning";
-                        }, 500);
+            if (this.inputField.fc_percantage == "") {
+                $.notify("FC % is required", "error");
+            } else if (this.inputField.cd_percantage == "") {
+                $.notify("CD % is required", "error");
+            } else if (this.inputField.tax_at_source == "") {
+                $.notify("Tax at Source is required", "error");
+            } else if (this.inputField.rmg_fund == "") {
+                $.notify("RMG Fund is required", "error");
+            } else {
+                let check = false;
+                Object.values(this.inputField.export_bills).forEach((val) => {
+                    if (val.check == true) {
+                        check = true;
                     }
-
-                    $.notify(response.data.message, response.data.type);
                 });
-            // }
+                if (check) {
+                    axios
+                        .post(
+                            "/commercial/bank/payment_planning",
+                            this.inputField
+                        )
+                        .then(function (response) {
+                            if (response.data.type === "success") {
+                                setTimeout(function () {
+                                    window.location.href =
+                                        window.location.origin +
+                                        "/commercial/bank/payment_planning";
+                                }, 500);
+                            }
+
+                            $.notify(response.data.message, response.data.type);
+                        });
+                } else {
+                    $.notify("Please Check at least one Invoice", "error");
+                }
+            }
         },
     },
 };

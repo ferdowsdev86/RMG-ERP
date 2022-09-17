@@ -515,7 +515,9 @@
 
                                     </div>
                                 </div>
+                                
                                 <div class="core-selecting-area">
+                                    @if($style->costing_status != 1)
                                     <div class="form-group">
                                         <button type="button" class="btn btn-primary btn-sm" id="operationModalId"
                                             data-toggle="modal" data-target="#operationModal"
@@ -559,7 +561,7 @@
                                             </div>
                                         </div>
                                     </div>
-
+                                    @endif
                                     <div class="form-group ">
                                         <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
                                             id="sizeGroupModalId" data-target="#sizeGroupModal"

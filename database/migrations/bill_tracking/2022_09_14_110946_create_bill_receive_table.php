@@ -19,6 +19,7 @@ class CreateBillReceiveTable extends Migration
             $table->string('bill_recieve_type')->nullable();
             $table->float('amount')->nullable();
             $table->string('file_path')->nullable();
+            $table->tinyInteger('status')->comment('1=approve,2=reject');
             $table->string('remarks')->nullable();
             $table->unsignedBigInteger('created_by');
             $table->unsignedBigInteger('updated_by')->nullable();

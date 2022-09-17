@@ -174,8 +174,22 @@
                                         class="btn btn-xs text-white article-update btn-secondary hidden-print"
                                         disabled><i class="ace-icon fa fa-download bigger-120"></i
                                     ></a>
+
+                                    <a v-if="item.status==1"
+                                        type="button"
+                                        class="btn btn-xs text-white article-update btn-success hidden-print"
+                                        @click="statusChange(item, tableData.indexOf(item))"
+                                        ><i class="fa fa-check bigger-120"></i
+                                    ></a>
+                                    <a v-else
+                                        type="button"
+                                        class="btn btn-xs text-white article-update btn-secondary hidden-print"
+                                        @click="statusChange(item, tableData.indexOf(item))"
+                                        ><i class="fa fa-times bigger-120"></i
+                                    ></a>
                                 
                                 </template>
+                              
                                  
                                     </v-data-table>
                                 </div>
@@ -220,20 +234,18 @@
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
                         <div class="container">
-                            <div class="row" v-if="modalType == 'Add'"  :key="i">
-							
+                            <div class="row" v-if="modalType == 'Add'"  >
 							<div class="col-3">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
-
+                                    
                         <v-select v-model="fields.bill_recieve_type"  :options="bill_recieve" label="value"
                         :reduce="(bill_type) => bill_type.value"  placeholder="Choose Bill Recieve..."></v-select>
                                     <label :for="'bill_recieve_type'">Bill Type</label>
                                </div>
                             </div>
-                            <div class="col-9" style="margin-bottom: 0px;">
-                               
-                            </div>
+
+
                             <div class="col-3">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
@@ -245,15 +257,6 @@
                             </div>
 
                             <div class="col-3" style="margin-bottom: 0px;">
-                                <div class="form-group has-float-label has-required " 
-                                   >
-                                    <input type="file" class="form-control"   style="line-height: 17px; margin-bottom: 0px;" @change="uploadFile" ref="file"
-                                    :id="'file_path'" autocomplete="off" required/>
-                                    <label :for="'file_path'">File</label>
-                               </div>
-                            </div>
-                         
-                            <div class="col-3" style="margin-bottom: 0px;">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     <input type="text" class="form-control"
@@ -261,6 +264,27 @@
                                         placeholder="Amount" autocomplete="off" required/>
                                     <label :for="'amount'">Amount</label>
                                </div>
+                            </div>
+
+                            <div class="col-3" style="margin-bottom: 0px;">
+                                <div class="form-group has-float-label has-required " 
+                                   >
+                                    <input type="file" class="form-control"   style="line-height: 17px; margin-bottom: 0px;" @change="uploadFile" ref="file"
+                                    :id="'file_path'" autocomplete="off" required/>
+                                    <label :for="'file_path'">File</label>
+                               </div>
+                            </div>
+
+                            <div class="col-3" v-if="fields.bill_recieve_type == 'Truck Invoice'">
+                            <div class="form-group has-float-label v-tag-custom-style">
+                                    <vue-tags-input
+                                    v-model="fields.truck"
+                                      :tags="tags"
+                                      @tags-changed="newTags => tags = newTags"
+                                      placeholder="Truck No"
+                                    />
+                                    <label for="Truck No">Truck No</label>
+                                </div>
                             </div>
                           
 
@@ -291,10 +315,7 @@
                                     <label :for="'bill_recieve_type'">Bill Type</label>
                                </div>
                             </div>
-
-                            <div class="col-9" style="margin-bottom: 0px;">
-                               
-                            </div>
+                           
                           
                             <div class="col-3">
                                 <div class="form-group has-float-label has-required"
@@ -303,6 +324,18 @@
                                     :id="'invoice'" v-model="fieldsEdit.invoice"
                                         placeholder="Invoice" autocomplete="off" required />
                                     <label :for="'invoice'">Invoice</label>
+                               </div>
+                            </div>
+
+                       
+                  
+                            <div class="col-3" style="margin-bottom: 0px;">
+                                <div class="form-group has-float-label has-required"
+                                    style="margin-bottom: 0px;">
+                                    <input type="text" class="form-control"
+                                    :id="'amount'" v-model="fieldsEdit.amount"
+                                        placeholder="Amount" autocomplete="off" required/>
+                                    <label :for="'amount'">Amount</label>
                                </div>
                             </div>
 
@@ -316,15 +349,14 @@
                                     <label :for="'file_path'">File</label>
                                </div>
                             </div>
-                  
-                            <div class="col-3" style="margin-bottom: 0px;">
-                                <div class="form-group has-float-label has-required"
-                                    style="margin-bottom: 0px;">
-                                    <input type="text" class="form-control"
-                                    :id="'amount'" v-model="fieldsEdit.amount"
-                                        placeholder="Amount" autocomplete="off" required/>
-                                    <label :for="'amount'">Amount</label>
-                               </div>
+
+                            <div class="col-3" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'">
+                            <div class="form-group has-float-label v-tag-custom-style">
+                                <input type="text" class="form-control"
+                                    :id="'truck_no'" v-model="fieldsEdit.truck_no"
+                                        placeholder="Truck No" autocomplete="off" required />
+                                    <label for="Truck No">Truck No</label>
+                                </div>
                             </div>
                            
 
@@ -360,6 +392,7 @@
 </template>
 <script>
 export default {
+    
     name: "billRecieve",
     data() {
         return {
@@ -371,6 +404,7 @@ export default {
             billRecieveDialog: false,
             dialogDelete: false,
             dialog: false,
+            tags:[],
             dialogBranch:false,
             permission:false,
             modalType:'Add',
@@ -380,21 +414,23 @@ export default {
                 bill_recieve_type:'',
                 amount:'',
                 remarks:'',
-                filePath:''
+                truck_no:[],
+                truck:''
             },
              fieldsEdit:{
                 invoice:'',
                 bill_recieve_type:'',
                 amount:'',
                 remarks:'',
-                filePath:''
+                truck_no:[],
+                truck:''
             },
             search_params:{
             unit:[],
             items:[]
             },
             bill_type:[{'key':1,'value':'Doc Collection'},{'key':2,'value':'Custom'},{'key':3,'value':'Transport'},{'key':4,'value':'Courier'}],
-            bill_recieve:[{'key':1,'value':'Ship bill'},{'key':2,'value':'Comercial Invoice'},{'key':3,'value':'Air Way Bill'},{'key':4,'value':'Sea Way Bill'}],
+            bill_recieve:[{'key':1,'value':'Ship bill'},{'key':2,'value':'Comercial Invoice'},{'key':3,'value':'Air Way Bill'},{'key':4,'value':'Truck Invoice'}],
             search: "",
             headers: [
                 {
@@ -466,7 +502,7 @@ export default {
     props: ["attributes"],
     created() {
         this.tableData = this.attributes.billReceive;
-        this.unitList = this.attributes.unitList;
+       
     },
     computed: {
         filteredData() {
@@ -519,7 +555,7 @@ export default {
                 bill_recieve_type:'',
                 amount:'',
                 remarks:'',
-                filePath:''
+                truck_no:''
             };
             this.billRecieveDialog = true;
             this.modalType = 'Add';
@@ -554,6 +590,7 @@ export default {
             this.fieldsEdit.invoice = data.invoice;
             this.fieldsEdit.bill_recieve_type = data.bill_recieve_type;
             this.fieldsEdit.amount = data.amount;
+            this.fieldsEdit.truck_no = data.truck_no;
             this.fieldsEdit.remarks = data.remarks;
         
             this.fieldsEdit.index = k;
@@ -564,9 +601,14 @@ export default {
            
         },
        
+        statusChange(data, k){
+                axios.patch('/bill-receive/statusChange/'+data.id, data)
+                     .then(response => {
+                       console.log(response.data);
+                       this.filteredData[k].status = response.data.value;
+                    })
+        },
         update(){
-
-
             console.log(this.fieldsEdit);
             try{
                 const config = {
@@ -590,14 +632,13 @@ export default {
                             this.filteredData[k].bill_recieve_type = response.data.value.bill_recieve_type;
                             this.filteredData[k].amount  = response.data.value.amount;
                             this.filteredData[k].remarks  = response.data.value.remarks;
-                            this.filteredData[k].remarks  = response.data.value.remarks;
                             this.filteredData[k].file_path = response.data.value.file_path;
                             this.fieldsEdit={
                                 invoice:'',
                                 bill_recieve_type:'',
                                 amount:'',
                                 remarks:'',
-                                filePath:''
+                                truck_no:[]
                                         };
                           }
                        this.billRecieveDialog= false;
@@ -609,6 +650,7 @@ export default {
         },
         save()
         {
+          this.fields.truck_no = this.tags;
           const config = {
           headers: {
             "content-type": "multipart/form-data",
@@ -625,13 +667,12 @@ export default {
                             this.filteredData.unshift(response.data.value);
                             this.billRecieveDialog = false;
                         }
-
                         this.fields= {
                             invoice:'',
                             bill_recieve_type:'',
                             amount:'',
                             remarks:'',
-                            filePath:''
+                            truck_no:[]
                         };   
                         $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                    })
@@ -643,6 +684,12 @@ export default {
 };
 </script>
 <style>
+
+.v-tag-custom-style .vue-tags-input .ti-input {
+    width: 102% !important;
+    border-radius: 6px !important;
+    height: auto !important;
+}
 .vs__search,
 .vs__search:focus {
  -webkit-appearance:none;

@@ -263,19 +263,16 @@
                                                 <?php $amend_qty=0; $amend_order_val=0;?>
                                                       @foreach($order->details as $key1 => $data)
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
-                                                          <td class="text-center" width="15%">{{$data->order_code}}</td>
+                                                          <td class="text-center" width="15%">{{$data->order_code??''}}</td>
                                                           @if ($sales['mr_buyer_b_id'] == 68)
-                                                          <td class="text-center" width="15%">{{$data->destinition}}</td>
-                                                          @endif
-
-                                                          @if ($sales['mr_buyer_b_id'] == 68)
-                                                          <td class="text-center" width="15%">{{$data->agent_fob}}</td>
-                                                          <td class="text-center" width="15%">{{$data->additional_cost}}</td>
-                                                          <td class="text-center" width="15%">{{$data->contract_fob}}</td>
+                                                          <td class="text-center" width="15%">{{$data->destinition??''}}</td>
+                                                          <td class="text-center" width="15%">{{$data->agent_fob??0}}</td>
+                                                          <td class="text-center" width="15%">{{$data->additional_cost??0}}</td>
+                                                          <td class="text-center" width="15%">{{$data->contract_fob??0}}</td>
                                                           @else
-                                                          <td class="text-center" width="15%">{{$data->contract_fob}}</td>
+                                                          <td class="text-center" width="15%">{{$data->contract_fob??0}}</td>
                                                           @endif
-                                                          <td class="text-center" width="15%">{{$data->order_qty}}</td>
+                                                          <td class="text-center" width="15%">{{$data->order_qty??0}}</td>
                                                           <td class="text-center" width="15%">{{$order_value=$data->contract_fob*$data->order_qty}}</td>
                                                         </tr>
                     

@@ -1475,7 +1475,7 @@ class OrderPoBookingController extends Controller
             })
             ->editColumn('sup_name', function($data)use($supplier){
                 $sup_name = $supplier[$data->booking_supplier_id]->sup_name??'';
-                return Str::of($sup_name)->limit(25);
+                return Str::of($sup_name)->limit(20);
 
             })
             ->editColumn('ref_date', function($data){

@@ -18,7 +18,7 @@ class BillReceiveController extends Controller
     public function index()
     {
         //
-       $data['billReceive'] = BillReceive::orderBy('id', 'desc')->get();
+       $data['billReceive'] = BillReceive::with('truck_no')->orderBy('id', 'desc')->get();
         return view('bill-tracking.bill_recieve',compact('data'));
     }
 
@@ -111,7 +111,7 @@ class BillReceiveController extends Controller
             $data['message'] = 'Data Saved Successfully';
 
           
-            $data["value"] = $billReceive;
+            $data["value"] = BillReceive::with('truck_no')->findOrFail($billReceive->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -133,12 +133,14 @@ class BillReceiveController extends Controller
 
     public function statusChange(Request $request, $id)
     {
+
+            dd($request);
             $billReceive = BillReceive::findOrFail($id);
-            if($billReceive->status==1){
-                $status=2;
+            if($billReceive->status==0){
+                $status=1;
             }
             else{
-                $status=1;
+                $status=0;
             }
             
             $billReceive = BillReceive::findOrFail($id);
@@ -218,12 +220,33 @@ class BillReceiveController extends Controller
             $billReceive->updated_by = auth()->user()->id;
            
             $billReceive->save();
+
+            if(count($input->truck_no) != 0)
+            {
+                foreach($input->truck_no as $x => $val) 
+                 {
+                    if(DB::table('bill_tracking_truck')->where([['truck_no',$val->text],['bill_recieve_id',$id]])->exists())
+                    {
+                     continue;
+                    }
+                    else
+                    {
+                        $billTrackingTruck = new BillTrackingTruck();
+                        $billTrackingTruck->bill_recieve_id = $billReceive->id;
+                        $billTrackingTruck->truck_no = $val->text;
+                        $billTrackingTruck->created_by = auth()->user()->id;
+                        $billTrackingTruck->save();
+                    }
+                }
+            }
+
+         
            
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
 
-          
-            $data["value"] = $billReceive;
+       
+            $data["value"] = BillReceive::with('truck_no')->findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

@@ -157,6 +157,18 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
+
+                                    <template #item.status="{ item }">
+                                       <a v-if="item.status==0"
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit & Finace process pending" ><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                      <a v-else-if="item.status==1"
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit Completed & Finace process pending"  ><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                      <a v-else-if="item.status==2"
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished"  ><i class="lar la-times-circle text-red f-25"></i></a>
+                                      <a  v-else
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed"  ><i class="las la-check-circle text-green f-25"></i></a>
+                                    </template>
+
                                     <template v-slot:item.actions="{ item }">  
                                     <a  class='btn btn-xs btn-info text-white' @click="editbillRecieve(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                     <a  class='btn btn-xs btn-danger text-white' @click="deletebillRecieve(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
@@ -175,18 +187,7 @@
                                         disabled><i class="ace-icon fa fa-download bigger-120"></i
                                     ></a>
 
-                                    <a v-if="item.status==1"
-                                        type="button"
-                                        class="btn btn-xs text-white article-update btn-success hidden-print"
-                                        @click="statusChange(item, tableData.indexOf(item))"
-                                        ><i class="fa fa-check bigger-120"></i
-                                    ></a>
-                                    <a v-else
-                                        type="button"
-                                        class="btn btn-xs text-white article-update btn-secondary hidden-print"
-                                        @click="statusChange(item, tableData.indexOf(item))"
-                                        ><i class="fa fa-times bigger-120"></i
-                                    ></a>
+                                  
                                 
                                 </template>
                               
@@ -352,9 +353,12 @@
 
                             <div class="col-3" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'">
                             <div class="form-group has-float-label v-tag-custom-style">
-                                <input type="text" class="form-control"
-                                    :id="'truck_no'" v-model="fieldsEdit.truck_no"
-                                        placeholder="Truck No" autocomplete="off" required />
+                                    <vue-tags-input
+                                    v-model="fields.truck"
+                                      :tags="tags"
+                                      @tags-changed="newTags => tags = newTags"
+                                      placeholder="Truck No"
+                                    />
                                     <label for="Truck No">Truck No</label>
                                 </div>
                             </div>
@@ -484,6 +488,15 @@ export default {
                     filterable: true,
                     divider: true,
                 },
+
+                {
+                    text: "Status",
+                    value: "status",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
                
                 {
                     text: "Actions",
@@ -586,11 +599,20 @@ export default {
         },
 
           editbillRecieve(data, k){
+            
+            const edit_truck_no=[];
+            for (let i = 0; i < Object.values(data.truck_no).length; i++) 
+                {
+                    edit_truck_no.push(data.truck_no[i].truck_no);
+                   
+                }
+
+
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.invoice = data.invoice;
             this.fieldsEdit.bill_recieve_type = data.bill_recieve_type;
             this.fieldsEdit.amount = data.amount;
-            this.fieldsEdit.truck_no = data.truck_no;
+            this.tags = edit_truck_no;
             this.fieldsEdit.remarks = data.remarks;
         
             this.fieldsEdit.index = k;
@@ -601,15 +623,9 @@ export default {
            
         },
        
-        statusChange(data, k){
-                axios.patch('/bill-receive/statusChange/'+data.id, data)
-                     .then(response => {
-                       console.log(response.data);
-                       this.filteredData[k].status = response.data.value;
-                    })
-        },
         update(){
-            console.log(this.fieldsEdit);
+
+            this.fieldsEdit.truck_no = this.tags;
             try{
                 const config = {
           headers: {
@@ -627,12 +643,15 @@ export default {
                           {
                             var k = this.fieldsEdit.index;
                             console.log(this.filteredData[k]);
+
+                            
                 
                             this.filteredData[k].invoice = response.data.value.invoice;
                             this.filteredData[k].bill_recieve_type = response.data.value.bill_recieve_type;
                             this.filteredData[k].amount  = response.data.value.amount;
                             this.filteredData[k].remarks  = response.data.value.remarks;
                             this.filteredData[k].file_path = response.data.value.file_path;
+                            this.filteredData[k].truck_no = response.data.value.truck_no;
                             this.fieldsEdit={
                                 invoice:'',
                                 bill_recieve_type:'',

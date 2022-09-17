@@ -45,6 +45,9 @@
     #dataTables th:nth-child(4) input{
       width: 90px !important;
     }
+    #dataTables th:nth-child(7) input{
+      width: 120px !important;
+    }
     /*.input-group .select2-container--default{
         width: 135px !important;
     }*/

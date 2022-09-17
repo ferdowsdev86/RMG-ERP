@@ -173,7 +173,7 @@ class ExportEntryController extends Controller
         epo.dept_no_isd as isd, epo.cbm, epo.qty_dzn, epo.gross_weight, epo.net_weight, epo.net_net_weight as n_n_weight, 
         epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
         epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,
-        epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty")
+        epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status")
         ->join('mr_purchase_order as po','epo.mr_purchase_order_id','=','po.po_id')
         ->join('mr_order_entry as o','po.mr_order_entry_order_id','=','o.order_id')
         ->where('epo.export_master_id',$id)
@@ -259,6 +259,7 @@ class ExportEntryController extends Controller
                 $po->ware_id = '';
                 $po->unit_id = '';
                 $po->qty_changed = false;
+                $po->lock_status = $export_po_details ? $export_po_details->lock_status : '0';
                 return $po;
             }))->sortBy('order_id')->values()->all();
         }
@@ -889,6 +890,7 @@ class ExportEntryController extends Controller
                     $po->cat_no = '';
                     $po->ware_id = '';
                     $po->unit_id = '';
+                    $po->lock_status = '0';
                     return $po;
                 })->values()->all();
                 return $lc;
@@ -996,6 +998,7 @@ class ExportEntryController extends Controller
                     $po->cat_no = '';
                     $po->ware_id = '';
                     $po->unit_id = '';
+                    $po->lock_status = '0';
                     return $po;
                 })->values()->all();
                 return $lc;
@@ -1229,6 +1232,30 @@ class ExportEntryController extends Controller
             $data['message'] = $th->getMessage();
         }
        
+        return response()->json($data);
+    }
+
+    public function exp_po_child_unlock(int $exp_po_child_id)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $exp_child_po_unlocked = ExportChildPOInfo::findOrFail($exp_po_child_id)->update([
+                'lock_status' => 0,
+                'updated_by' => auth()->user()->id
+            ]);
+            $pr_po_packing_unlocked = DB::table('mbm_production.pr_po_packing')->where('export_child_po_info_id',$exp_po_child_id)->update([
+                'lock_status' => 0
+            ]);
+
+            $data['type'] = 'success';
+            $data['message'] = 'PO Unlocked Successfully';
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
         return response()->json($data);
     }
 }

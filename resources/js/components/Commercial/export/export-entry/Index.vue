@@ -733,7 +733,7 @@
                                                                         po_list,
                                                                         i
                                                                     ) in fields.po_list" :key="i">
-                                                                    <td class="text-center">
+                                                                    <td class="text-center" :class="po_list.unit_id ? '' : 'table-danger'">
                                                                         {{
                                                                             po_list.po_no
                                                                         }}
@@ -886,7 +886,7 @@
                                                                                 class="ace-icon fa fa-pencil bigger-120"></i>
                                                                         </button>
                                                                         <button v-if="
-                                                                                po_list.po_id
+                                                                                po_list.po_id && parseInt(po_list.lock_status) === 0
                                                                             " type="button" data-toggle="tooltip"
                                                                             data-placement="top" title="Remove"
                                                                             data-original-title="Remove"
@@ -898,6 +898,18 @@
                                                                             <i class="ace-icon fa fa-trash">
                                                                             </i>
                                                                         </button>
+                                                                        <button v-if="
+                                                                                po_list.id && parseInt(po_list.lock_status) === 1
+                                                                            " type="button" data-toggle="tooltip"
+                                                                            data-placement="top" title="Unlock PO"
+                                                                            data-original-title="Unlock PO"
+                                                                            class="btn btn-xs btn-warning" @click="
+                                                                                unlockPo(i,po_list)
+                                                                            ">
+                                                                            <i class="ace-icon fa fa-lock">
+                                                                            </i>
+                                                                        </button>
+
                                                                     </td>
                                                                 </tr>
                                                                 <tr>
@@ -978,6 +990,27 @@
         </div>
         <!-- edit-modal -->
 
+        <v-dialog v-model="showUnlockPOConfirm" max-width="500px" :style="{'z-index':99999}">
+            <v-card>
+                <v-card-title class="font-weight-bold text-center">
+                    <h6 class="delete_title">
+                        Are you sure you want to unlock po no.
+                        {{ unlock_po_no }}?
+                    </h6>
+                </v-card-title>
+                <v-card-actions>
+                    <v-spacer></v-spacer>
+                    <button text @click="showUnlockPOConfirm = false" class="btn btn-danger btn-sm text-white mr-5">
+                        <i class="fa fa-times-circle"></i> Cancel
+                    </button>
+                    <button text @click="unlockConfirm" class="btn btn-primary btn-sm text-white">
+                        <i class="fa fa-check-circle"></i>Yes
+                    </button>
+                    <v-spacer></v-spacer>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+
         <!-- Edit PO Table Row Data Modal -->
         <div id="splTrack-modal" v-if="editRowDataModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="
@@ -1019,8 +1052,8 @@
                                     </div>  -->
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="cbm" class="form-control text-right custom-bg"
-                                                v-model="editRowData.cbm" autocomplete="off" />
+                                            <input type="text" id="cbm" class="form-control text-right"
+                                                v-model="editRowData.cbm" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
                                             <label for="cbm">CBM</label>
                                         </div>
                                     </div>
@@ -1035,21 +1068,21 @@
                                             <input type="text" id="gross_weight"
                                                 class="form-control text-right" v-model="
                                                     editRowData.gross_weight
-                                                " autocomplete="off" />
+                                                " autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
                                             <label for="gross_weight">Gross Weight</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="net_weight" class="form-control text-right custom-bg"
-                                                v-model="editRowData.net_weight" autocomplete="off" />
+                                            <input type="text" id="net_weight" class="form-control text-right"
+                                                v-model="editRowData.net_weight" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
                                             <label for="net_weight">Net Weight</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="n_n_weight" class="form-control text-right custom-bg"
-                                                v-model="editRowData.n_n_weight" autocomplete="off" />
+                                            <input type="text" id="n_n_weight" class="form-control text-right"
+                                                v-model="editRowData.n_n_weight" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
                                             <label for="n_n_weight">N N Weight</label>
                                         </div>
                                     </div>
@@ -1069,13 +1102,8 @@
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3" style="position: relative">
                                         <div class="form-group has-float-label w-80px">
-                                            <input type="text" id="upx" @keyup="
-                                                    calculateValue(
-                                                        editRowData.index,
-                                                        1
-                                                    )
-                                                " class="form-control text-right custom-bg" v-model="editRowData.upx"
-                                                autocomplete="off" />
+                                            <input type="text" id="upx"  class="form-control text-right" v-model="editRowData.upx"
+                                                autocomplete="off" readonly />
 
                                             <label for="upx">UPX $</label>
                                         </div>
@@ -1085,8 +1113,8 @@
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3" style="position: relative">
                                         <div class="form-group has-float-label w-80px">
-                                            <input type="text" id="order_qty" class="form-control text-right custom-bg"
-                                                v-model="editRowData.po_qty" autocomplete="off" />
+                                            <input type="text" id="order_qty" class="form-control text-right"
+                                                v-model="editRowData.po_qty" autocomplete="off"  :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
                                             <label for="order_qty">Order Qty</label>
                                         </div>
                                         <span class="float-span">{{
@@ -1096,9 +1124,9 @@
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="total_export_qty"
-                                                class="form-control text-right custom-bg" v-model="
+                                                class="form-control text-right" v-model="
                                                     editRowData.total_export_qty
-                                                " autocomplete="off" />
+                                                " autocomplete="off"  :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
                                             <label for="total_export_qty">Total Export Qty</label>
                                         </div>
                                     </div>
@@ -1128,21 +1156,21 @@
                                                     )
                                                 " class="form-control text-right" v-model="
                                                     editRowData.invoice_qty
-                                                " autocomplete="off" />
+                                                " autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
                                             <label for="invoice_qty">Invoice Qty</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="carton_qty" class="form-control text-right custom-bg"
-                                                v-model="editRowData.carton_qty" autocomplete="off" />
+                                            <input type="text" id="carton_qty" class="form-control text-right"
+                                                v-model="editRowData.carton_qty" autocomplete="off" :readonly="parseInt(editRowData.lock_status) === 0 ? false : true" />
                                             <label for="carton_qty">Cartons</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
                                             <input type="text" id="value" class="form-control text-right"
-                                                v-model="editRowData.value" autocomplete="off" />
+                                                v-model="editRowData.value" autocomplete="off" readonly />
                                             <label for="value">Value $</label>
                                         </div>
                                     </div>
@@ -1174,13 +1202,13 @@
                                             <input type="hidden" id="clr_id" class="form-control"
                                                 v-model="editRowData.clr_id" autocomplete="off" readonly />
                                             <input type="text" id="clr_code" class="form-control"
-                                                v-model="editRowData.clr_code" autocomplete="off" />
+                                                v-model="editRowData.clr_code" autocomplete="off" readonly />
                                             <label for="clr_code">Color Code</label>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
                                         <div class="form-group has-float-label">
-                                            <input type="text" id="size" class="form-control custom-bg"
+                                            <input type="text" id="size" class="form-control"
                                                 v-model="editRowData.size" autocomplete="off" />
                                             <label for="size">Size</label>
                                         </div>
@@ -1241,10 +1269,10 @@
                                 padding: 10px 30px;
                                 text-align: right;
                             ">
-                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                            <!-- <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                                 @click="editRowDataModal = false">
                                 Close
-                            </button>
+                            </button> -->
                             <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
                                 @click="updateRowData()">
                                 Save
@@ -1534,6 +1562,7 @@
                 </v-card-actions>
             </v-card>
         </v-dialog>
+        
 
         <ViewModal v-if="viewModal" :item="viewData" @hideModal="viewModal = false" />
     </div>
@@ -1562,6 +1591,7 @@ export default {
             poListDataModal: false,
             uploadFileModal: false,
             showLockConfirm: false,
+            showUnlockPOConfirm: false,
             searchValue: "",
             fields: {},
             files: [],
@@ -1713,6 +1743,9 @@ export default {
                 invoice_no: "",
                 index: "",
             },
+            unlock_po_index:'',
+            unlock_po_id:'',
+            unlock_po_no:'',
         };
     },
     props: ["attributes"],
@@ -2190,37 +2223,43 @@ export default {
             this.editRowDataModal = true;
         },
         updateRowData() {
-            const index = this.editRowData.index;
-            this.fields.po_list[index].isd = this.editRowData.isd;
-            this.fields.po_list[index].cbm = this.editRowData.cbm;
-            this.fields.po_list[index].qty_dzn = this.editRowData.qty_dzn;
-            this.fields.po_list[index].gross_weight =
+            if(this.editRowData.unit_id)
+            {
+                const index = this.editRowData.index;
+                this.fields.po_list[index].isd = this.editRowData.isd;
+                this.fields.po_list[index].cbm = this.editRowData.cbm;
+                this.fields.po_list[index].qty_dzn = this.editRowData.qty_dzn;
+                this.fields.po_list[index].gross_weight =
                 this.editRowData.gross_weight;
-            this.fields.po_list[index].net_weight = this.editRowData.net_weight;
-            this.fields.po_list[index].n_n_weight = this.editRowData.n_n_weight;
-            this.fields.po_list[index].ffc_code = this.editRowData.ffc_code;
-            this.fields.po_list[index].fob_date = this.editRowData.fob_date;
-            this.fields.po_list[index].po_qty = this.editRowData.po_qty;
-            this.fields.po_list[index].total_export_qty =
+                this.fields.po_list[index].net_weight = this.editRowData.net_weight;
+                this.fields.po_list[index].n_n_weight = this.editRowData.n_n_weight;
+                this.fields.po_list[index].ffc_code = this.editRowData.ffc_code;
+                this.fields.po_list[index].fob_date = this.editRowData.fob_date;
+                this.fields.po_list[index].po_qty = this.editRowData.po_qty;
+                this.fields.po_list[index].total_export_qty =
                 this.editRowData.total_export_qty;
-            this.fields.po_list[index].invoice_qty =
+                this.fields.po_list[index].invoice_qty =
                 this.editRowData.invoice_qty;
-            this.fields.po_list[index].carton_qty = this.editRowData.carton_qty;
-            this.fields.po_list[index].value = this.editRowData.value;
-            this.fields.po_list[index].gs_upx = this.editRowData.gs_upx;
-            this.fields.po_list[index].gs_value = this.editRowData.gs_value;
-            this.fields.po_list[index].type = this.editRowData.type;
-            this.fields.po_list[index].clr_code = this.editRowData.clr_code;
-            this.fields.po_list[index].size = this.editRowData.size;
-            this.fields.po_list[index].hs_code_id = this.editRowData.hs_code_id;
-            this.fields.po_list[index].fabric_code =
+                this.fields.po_list[index].carton_qty = this.editRowData.carton_qty;
+                this.fields.po_list[index].value = this.editRowData.value;
+                this.fields.po_list[index].gs_upx = this.editRowData.gs_upx;
+                this.fields.po_list[index].gs_value = this.editRowData.gs_value;
+                this.fields.po_list[index].type = this.editRowData.type;
+                this.fields.po_list[index].clr_code = this.editRowData.clr_code;
+                this.fields.po_list[index].size = this.editRowData.size;
+                this.fields.po_list[index].hs_code_id = this.editRowData.hs_code_id;
+                this.fields.po_list[index].fabric_code =
                 this.editRowData.fabric_code;
-            this.fields.po_list[index].mon = this.editRowData.mon;
-            this.fields.po_list[index].cat_no = this.editRowData.cat_no;
-            this.fields.po_list[index].ware_id = this.editRowData.ware_id;
-            this.fields.po_list[index].unit_id = this.editRowData.unit_id;
-            this.calculateTotalValue();
-            this.editRowDataModal = false;
+                this.fields.po_list[index].mon = this.editRowData.mon;
+                this.fields.po_list[index].cat_no = this.editRowData.cat_no;
+                this.fields.po_list[index].ware_id = this.editRowData.ware_id;
+                this.fields.po_list[index].unit_id = this.editRowData.unit_id;
+                this.calculateTotalValue();
+                this.editRowDataModal = false;
+            }else{
+                $.notify('Please select production unit!','error');
+            }
+            
         },
         removeRow(index) {
             const checked_po_array_index = this.checkedPO.indexOf(
@@ -2573,6 +2612,39 @@ export default {
                 console.log(e);
             }
         },
+        unlockPo(index,po)
+        {
+            this.unlock_po_index = index;
+            this.unlock_po_id = po.id;
+            this.unlock_po_no = po.po_no;
+            this.showUnlockPOConfirm = true;
+        },
+        unlockConfirm()
+        {
+             
+            if(this.unlock_po_id)
+            {
+                try {
+                    axios
+                    .get(
+                        `/commercial/export/export-entry/export-child-po-unlock/${this.unlock_po_id}`
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.fields.po_list[this.unlock_po_index].lock_status = '0';
+                            this.showUnlockPOConfirm = false;
+                            this.unlock_po_index = '';
+                            this.unlock_po_id = '';
+                            this.unlock_po_no = '';
+                        }
+                        $.notify(response.data.message, response.data.type);
+                    });
+                } catch (e) {
+                    console.log(e);
+                }
+            }
+                
+        }
     },
 };
 </script>

@@ -1428,13 +1428,13 @@ class OrderBookingController extends Controller
                                     $cs->shades[] = [
                                         'shade_id' => '',
                                         'remarks' => '',
-                                        'tex' => $getTexCount[$supplier_id],
+                                        'tex' => $getTexCount[$supplier_id]??'',
                                         'total_price' => 0,
                                         'total_booking_qty' => 0,
                                         'total_value' => 0,
                                     ];
-                                    $cs->texCount = $getTexCount[$supplier_id];
-                                    $cs->totalTexCount = count($getTexCount[$supplier_id]);
+                                    $cs->texCount = $getTexCount[$supplier_id]??'';
+                                    $cs->totalTexCount = isset($getTexCount[$supplier_id])?count($getTexCount[$supplier_id]):0;
                                 }
                                 if($bd->item_name == 'Zipper' || $bd->item_name == 'Hidden Zipper'){
                                     $cs->tape_id = '';

@@ -681,25 +681,60 @@ function check_all() {
             {
                 //count number of order
                 order_num++;
-
-                if($('#is_amend').prop('checked')){
-                  var common_destination= $("#common_destination").val();
-                  var common_additional_cost= $("#common_additional_cost").val();
-                }else{
-                  var common_destination = $(this).next().next().next('.destination').val(); 
-                  var common_additional_cost = $(this).next().next().next().next('.additional_cost').val(); 
-                }
                 var id= $(this).val();
-                var item_name= $(this).next().text();
-                var destination = common_destination;
-                var fob= $(this).next().next().next().next().next('.fob').val();
-                var rfid= common_additional_cost;
-                var final_fob= (parseFloat(fob) + parseFloat(rfid)).toFixed(4);
-                var qty= $(this).next().next('.qty').val();
-                var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
-                var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
-                var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+                if(b_id == 68){
+                    if($('#is_amend').prop('checked')){                  
+                    
+                    var item_name= $(this).next().text();
+                    var qty= $(this).next().next('.qty').val();
+                    var destination = $("#common_destination").val();
+                    var fob= $(this).next().next().next('.fob').val();
+                    var rfid= $("#common_additional_cost").val()
+                    var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
+                    var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+                  }else{
+                    var common_destination = $(this).next().next().next('.destination').val(); 
+                    var common_additional_cost = $(this).next().next().next().next('.additional_cost').val(); 
 
+                    
+                    var item_name= $(this).next().text();
+                    var destination = common_destination;
+                    var fob= $(this).next().next().next().next().next('.fob').val();
+                    var rfid= common_additional_cost;
+                    var qty= $(this).next().next('.qty').val();
+                    var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
+                    var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
+                    var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+                  }
+
+                }else{
+
+                  if($('#is_amend').prop('checked')){
+                    var rfid= 0;
+                    var item_name= $(this).next().text();
+                    var qty= $(this).next().next('.qty').val();
+                    var fob= $(this).next().next().next('.fob').val();
+                    var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
+                    var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+                    
+                  }else{
+
+                    var common_additional_cost = 0; 
+                    var item_name= $(this).next().text();
+                    var fob= $(this).next().next().next().next().next('.fob').val();
+                    var rfid= common_additional_cost;
+                    var qty= $(this).next().next('.qty').val();
+                    var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
+                    var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
+                    var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
+
+                  }
+                  
+
+                }
+                
+                
+                var final_fob= (parseFloat(fob) + parseFloat(rfid)).toFixed(4);
                 var cvalue=parseFloat(qty*final_fob).toFixed(4);
 
                 if(jQuery.inArray(id, existing_orders) !== -1){
@@ -708,20 +743,36 @@ function check_all() {
                 else{
                   if(b_id == 68){
 
-                    
-                      data+='<tr>\
-                            <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
-                            <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
-                            <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
-                            <td class="text-center" width="10%">'+fob+'</td>\
-                            <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
-                            <td width="10%"><input type="text" class="final_fob text-center" name="fob[]"  id="final_fob_'+id+'" value="'+final_fob+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
-                            <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
-                            <input style="" type="hidden" name="sales_order_id[]" class="sales_order_id text-center"  value="'+sales_order_id+'"  readonly/></td>\
-                            <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
-                            <td width="10%">\
-                            <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
-                            </tr>';
+                      if($('#is_amend').prop('checked')){
+                        data+='<tr>\
+                              <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
+                              <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                              <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
+                              <td class="text-center" width="10%">'+fob+'</td>\
+                              <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
+                              <td width="10%"><input type="text" class="final_fob text-center" name="fob[]"  id="final_fob_'+id+'" value="'+final_fob+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                              <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
+                              <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
+                              <td width="10%">\
+                              <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                              </tr>';
+
+                      }else{
+                        data+='<tr>\
+                              <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
+                              <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                              <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
+                              <td class="text-center" width="10%">'+fob+'</td>\
+                              <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
+                              <td width="10%"><input type="text" class="final_fob text-center" name="fob[]"  id="final_fob_'+id+'" value="'+final_fob+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                              <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
+                              <input style="" type="hidden" name="sales_order_id[]" class="sales_order_id text-center"  value="'+sales_order_id+'"  readonly/></td>\
+                              <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
+                              <td width="10%">\
+                              <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                              </tr>';
+
+                      }
 
                     }else{
                         data+='<tr>\
@@ -731,6 +782,7 @@ function check_all() {
                             <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
                             <td class="text-center" width="20%"><input type="hidden" name="qty[]" class="qty text-center" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
                             <td class="text-center" width="20%">\
+                              <input style="" type="hidden" name="sales_order_id[]" class="sales_order_id text-center"  value="'+sales_order_id+'"  readonly/></td>\
                             <input type="hidden" name="order_value[]" class="order_value text-center" value="'+cvalue+'"  readonly/>'+cvalue+'</td>\
                             </tr>';
 

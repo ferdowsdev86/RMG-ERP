@@ -991,13 +991,29 @@ class SalesContractController extends Controller
                     if (!empty($request->order_id)) {
 
                         for ($i = 0; $i < sizeof($request->order_id); $i++) {
-                            SalesContractOrder::insert([
-                                'cm_sales_contract_id' => $request->con_id,
-                                'mr_order_entry_order_id' => $request->order_id[$i],
-                                'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
-                                'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
-                                'cm_sales_contract_amend_id' => $last_id,
-                            ]);
+
+                            if($request->buyer == 68){
+                                SalesContractOrder::insert([
+                                    'cm_sales_contract_id' => $request->con_id,
+                                    'mr_order_entry_order_id' => $request->order_id[$i],
+                                    'destination' => ($request->destination[$i] != null) ? $request->destination[$i] : '',
+                                    'additional_cost' => ($request->rfid[$i] != null) ? $request->rfid[$i] : 0,
+                                    'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
+                                    'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
+                                    'cm_sales_contract_amend_id' => $last_id,
+                                ]);
+
+                            }else{
+                                SalesContractOrder::insert([
+                                    'cm_sales_contract_id' => $request->con_id,
+                                    'mr_order_entry_order_id' => $request->order_id[$i],
+                                    'contract_fob' => ($request->fob[$i] != null) ? $request->fob[$i] : 0,
+                                    'contract_value' => ($request->order_value[$i] != null) ? $request->order_value[$i] : 0,
+                                    'cm_sales_contract_amend_id' => $last_id,
+                                ]);
+
+                            }
+                            
                             MrOrderEntry::where([
                                 'order_id'=>$request->order_id[$i]
                             ])->update([

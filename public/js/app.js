@@ -77954,6 +77954,8 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
 
 
 
@@ -77986,7 +77988,46 @@ __webpack_require__.r(__webpack_exports__);
         unit: "",
         month_year: "",
         excel: "",
-        columns: []
+        columns: [{
+          sl: 1,
+          name: "unit"
+        }, {
+          sl: 2,
+          name: "order_no"
+        }, {
+          sl: 8,
+          name: "style"
+        }, {
+          sl: 10,
+          name: "order_qty"
+        }, {
+          sl: 12,
+          name: "ex_factory_date"
+        }, {
+          sl: 13,
+          name: "smv"
+        }, {
+          sl: 14,
+          name: "sah"
+        }, {
+          sl: 15,
+          name: "cm"
+        }, {
+          sl: 16,
+          name: "cm_smv"
+        }, {
+          sl: 17,
+          name: "total_fob"
+        }, {
+          sl: 18,
+          name: "wash_cm"
+        }, {
+          sl: 19,
+          name: "wash_type"
+        }, {
+          sl: 20,
+          name: "pcd_date"
+        }]
       },
       urldata: "",
       order_data: {},
@@ -78153,13 +78194,13 @@ __webpack_require__.r(__webpack_exports__);
           setTimeout(function () {
             self.getData = response.data;
             self.resultData = response.data.report;
-            self.groupResultData = response.data.group_report;
-            console.log(self.groupResultData);
+            self.groupResultData = response.data.group_report; // console.log(self.groupResultData);
+
             self.loader = false; // self.dataCount = self.dataLimit;
 
             self.availableColumnChange(); // console.log(response.data.input)
+            // this.fields.columns = response.data.input.columns;
 
-            this.fields.columns = response.data.input.columns;
             $(".app-loader").hide();
           }, 1000);
         } else {
@@ -78213,8 +78254,8 @@ __webpack_require__.r(__webpack_exports__);
   created: function created() {
     this.fields.buyer = this.serach_params.buyer;
     this.fields.unit = this.serach_params.unit;
-    this.fields.month_year = this.serach_params.month_year;
-    this.fields.columns = this.availcolumn;
+    this.fields.month_year = this.serach_params.month_year; // this.fields.columns = this.availcolumn;
+
     this.report_preview();
     this.fields.excel = "download";
     this.urldata = "/merch/reports/builder/capacity_utilization_order_details_report_data?" + $.param(this.fields);
@@ -349969,7 +350010,39 @@ var render = function () {
                                       ),
                                     ]),
                                     _vm._v(" "),
-                                    _vm._m(2),
+                                    _c(
+                                      "div",
+                                      { staticClass: "col-md-4 text-center" },
+                                      [
+                                        _c(
+                                          "h5",
+                                          { staticClass: "font-weight-bold" },
+                                          [_vm._v("Order Details Report")]
+                                        ),
+                                        _vm._v(" "),
+                                        _c("h5", [
+                                          _vm._v("Unit: "),
+                                          _c(
+                                            "span",
+                                            { staticClass: "font-weight-bold" },
+                                            [_vm._v(_vm._s(_vm.getData.unit))]
+                                          ),
+                                        ]),
+                                        _vm._v(" "),
+                                        _c("h5", [
+                                          _vm._v("Month-Year: "),
+                                          _c(
+                                            "span",
+                                            { staticClass: "font-weight-bold" },
+                                            [
+                                              _vm._v(
+                                                _vm._s(_vm.getData.month_year)
+                                              ),
+                                            ]
+                                          ),
+                                        ]),
+                                      ]
+                                    ),
                                     _vm._v(" "),
                                     _c("div", { staticClass: "col-md-4" }),
                                     _vm._v(" "),
@@ -349999,23 +350072,6 @@ var render = function () {
                                         },
                                         [
                                           _c("tr", [
-                                            _c(
-                                              "td",
-                                              {
-                                                staticStyle: {
-                                                  "text-align": "left",
-                                                },
-                                              },
-                                              [
-                                                _c("b", [_vm._v("Unit: ")]),
-                                                _vm._v(
-                                                  " " +
-                                                    _vm._s(_vm.getData.unit) +
-                                                    "\n                          "
-                                                ),
-                                              ]
-                                            ),
-                                            _vm._v(" "),
                                             _c(
                                               "td",
                                               {
@@ -350140,25 +350196,6 @@ var render = function () {
                                                 ]),
                                               ]
                                             ),
-                                            _vm._v(" "),
-                                            _c(
-                                              "td",
-                                              {
-                                                staticStyle: {
-                                                  "text-align": "right",
-                                                },
-                                              },
-                                              [
-                                                _c("b", [_vm._v("Year: ")]),
-                                                _vm._v(
-                                                  " " +
-                                                    _vm._s(
-                                                      _vm.getData.month_year
-                                                    ) +
-                                                    "\n                          "
-                                                ),
-                                              ]
-                                            ),
                                           ]),
                                         ]
                                       ),
@@ -350202,6 +350239,9 @@ var render = function () {
                                                     {
                                                       staticClass:
                                                         "sticky-heading",
+                                                      staticStyle: {
+                                                        top: "50px",
+                                                      },
                                                     },
                                                     _vm._l(
                                                       _vm.columnSequence,
@@ -350652,16 +350692,6 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("label", { staticClass: "m-0 fwb", attrs: { for: "" } }, [
       _c("h5", [_vm._v("Available Column")]),
-    ])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("div", { staticClass: "col-md-4 text-center" }, [
-      _c("h5", { staticClass: "font-weight-bold" }, [
-        _vm._v("Order Details Report"),
-      ]),
     ])
   },
 ]

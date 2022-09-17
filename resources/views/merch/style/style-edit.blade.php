@@ -537,14 +537,24 @@
                                                 data-original-title="Add Wash"><i class="fa fa-plus"></i></a>
                                         @endhasanyrole
                                     </div>
+                                    @endif
+                                     
+                                    @if($selectedWahsData != null && $selectedWahsData != '<table class="table"><tbody></tbody></table>')
+                                    <h4> List of Wash Type </h4>
+                                    @endif
                                     <div id="show_selected_wash_type">
                                         {!! $selectedWahsData !!}
                                     </div>
-
                                     <div class="form-group ">
+                                        @if($style->costing_status != 1)
                                         <button type="button" class="btn btn-primary btn-sm" id="specialMachineModalId"
                                             data-toggle="modal" data-target="#specialMachineModal"
                                             style="width:145px;border-radius: 5px;">Special Machine</button>
+                                        @endif
+                                        
+                                        @if(count($spSelectedMachine) > 0)
+                                        <h4> List of Special Machine </h4>
+                                        @endif
                                         <div id="show_selected_machines">
                                             <div class="row " style="padding-left: 15px;">
                                                 @foreach ($machineList as $k => $v)
@@ -561,7 +571,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                    @endif
                                     <div class="form-group ">
                                         <button type="button" class="btn btn-primary btn-sm" data-toggle="modal"
                                             id="sizeGroupModalId" data-target="#sizeGroupModal"
@@ -578,8 +587,6 @@
                                     </div>
                                 </div>
                             </div>
-
-
 
                         </div>
 

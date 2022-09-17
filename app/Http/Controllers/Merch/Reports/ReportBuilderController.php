@@ -2779,11 +2779,11 @@ class ReportBuilderController extends Controller
                 $p->data = collect($q)->sortBy('ex_factory_sl');
                 $p->summary = [
                     'order_qty' => $q->sum('order_qty')??0,
-                    'cm' => number_format((float)$q->sum('cm')??0, 2, '.', ''),
-                    'cm_smv' => number_format((float)$q->sum('cm_smv')??0, 2, '.', ''),
-                    'wash_cm' => number_format((float)$q->where('wash_cm', '!=', 'Non Wash')->sum('wash_cm')??0, 2, '.', ''),
+                    // 'cm' => number_format((float)$q->sum('cm')??0, 2, '.', ''),
+                    // 'cm_smv' => number_format((float)$q->sum('cm_smv')??0, 2, '.', ''),
+                    // 'wash_cm' => number_format((float)$q->where('wash_cm', '!=', 'Non Wash')->sum('wash_cm')??0, 2, '.', ''),
                     'sah' => $q->sum('sah')??0,
-                    'total_fob' => number_format((float)$q->sum('total_fob')??0, 2, '.', ''),
+                    // 'total_fob' => number_format((float)$q->sum('total_fob')??0, 2, '.', ''),
                 ];
                 return $p;
             });

@@ -2,24 +2,25 @@
 
 namespace App\Http\Controllers\Merch\OrderBooking;
 
-use DB,Excel;
-use Barryvdh\DomPDF\Facade as PDF;
-use App\Exports\Merch\OrderPOBookingReportExcel;
 use File;
+use DB,Excel;
 use stdClass;
 use DataTables;
 use App\Helpers\Custom;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Models\Merch\PoBooking;
 use App\Jobs\EmailBookingReport;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\ProductType;
+use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrOrderBooking;
 use App\Models\Merch\PoBookingDetail;
 use App\Repository\Merch\PoBomRepository;
 use App\Models\Merch\OrderBomCostingBooking;
+use App\Exports\Merch\OrderPOBookingReportExcel;
 
 class OrderPoBookingController extends Controller
 {
@@ -1473,7 +1474,9 @@ class OrderPoBookingController extends Controller
                 return $buyer[$data->mr_buyer_b_id]->b_shortname??'';
             })
             ->editColumn('sup_name', function($data)use($supplier){
-                return $supplier[$data->booking_supplier_id]->sup_name??'';
+                $sup_name = $supplier[$data->booking_supplier_id]->sup_name??'';
+                return Str::of($sup_name)->limit(25);
+
             })
             ->editColumn('ref_date', function($data){
                 if($data->category == 'Greige' && $data->booking_ref_id == null){

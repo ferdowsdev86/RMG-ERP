@@ -111,6 +111,26 @@
                                                 >
                                                     <input
                                                         type="date"
+                                                        id="ex_factory_date"
+                                                        placeholder="Ex-Factory"
+                                                        class="form-control"
+                                                        v-model="
+                                                            inputField.ex_factory_date
+                                                        "
+                                                        autocomplete="off"
+                                                        required
+                                                    />
+                                                    <label
+                                                        for="ex_factory_date"
+                                                    >
+                                                        Ex-Factory Date
+                                                    </label>
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
                                                         id="cus_noting"
                                                         class="form-control"
                                                         v-model="
@@ -333,26 +353,6 @@
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
-                                                    <input
-                                                        type="date"
-                                                        id="ex_factory_date"
-                                                        placeholder="Ex-Factory"
-                                                        class="form-control"
-                                                        v-model="
-                                                            inputField.ex_factory_date
-                                                        "
-                                                        autocomplete="off"
-                                                        required
-                                                    />
-                                                    <label
-                                                        for="ex_factory_date"
-                                                    >
-                                                        Ex-Factory Date
-                                                    </label>
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
                                                     <v-select
                                                         class="select-data"
                                                         v-model="
@@ -409,20 +409,16 @@
                                                 >
                                                     <input
                                                         type="date"
-                                                        id="bl_surrender_date"
-                                                        placeholder="BL Surrender Date"
-                                                        class="form-control"
                                                         v-model="
-                                                            inputField.bl_surrender_date
+                                                            inputField.fcr_date
                                                         "
+                                                        class="datepicker form-control"
+                                                        id="fcr_date"
                                                         autocomplete="off"
-                                                        required
                                                     />
-                                                    <label
-                                                        for="bl_surrender_date"
+                                                    <label for="fcr_date"
+                                                        >FCR date</label
                                                     >
-                                                        BL Surrender Date
-                                                    </label>
                                                 </div>
                                             </div>
                                             <div class="col-3">
@@ -459,22 +455,7 @@
                                                         >Vessel Sail</label
                                                     >
                                                 </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        v-model="
-                                                            inputField.fcr_date
-                                                        "
-                                                        class="datepicker form-control"
-                                                        id="fcr_date"
-                                                        autocomplete="off"
-                                                    />
-                                                    <label for="fcr_date"
-                                                        >FCR date</label
-                                                    >
-                                                </div>
+
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
@@ -667,6 +648,26 @@
                                                         for="bl_release_date"
                                                     >
                                                         BL Release Date
+                                                    </label>
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="bl_surrender_date"
+                                                        placeholder="BL Surrender Date"
+                                                        class="form-control"
+                                                        v-model="
+                                                            inputField.bl_surrender_date
+                                                        "
+                                                        autocomplete="off"
+                                                        required
+                                                    />
+                                                    <label
+                                                        for="bl_surrender_date"
+                                                    >
+                                                        BL Surrender Date
                                                     </label>
                                                 </div>
                                             </div>
@@ -1033,7 +1034,7 @@ export default {
                 self.inputField.bl_date == "" ||
                 self.inputField.bl_date == null
             ) {
-                $.notify('vessel -> B.L. date of Forwarder', 'error');
+                $.notify("vessel -> B.L. date of Forwarder", "error");
             } else {
                 try {
                     axios

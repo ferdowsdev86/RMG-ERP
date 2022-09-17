@@ -538,8 +538,8 @@
                                         @endhasanyrole
                                     </div>
                                     @endif
-                                    
-                                    @if ($selectedWahsData != null && $selectedWahsData != '<table class="table"><tbody></tbody></table>')
+                                     
+                                    @if($selectedWahsData != null && $selectedWahsData != '<table class="table"><tbody></tbody></table>')
                                     <h4> List of Wash Type </h4>
                                     @endif
                                     <div id="show_selected_wash_type">
@@ -587,8 +587,6 @@
                                     </div>
                                 </div>
                             </div>
-
-
 
                         </div>
 

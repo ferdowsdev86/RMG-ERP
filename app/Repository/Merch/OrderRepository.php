@@ -60,4 +60,14 @@ class OrderRepository
             ->delete();
     }
 
+    public function styleIdWisePendingOrderId($stlId)
+    {
+        return DB::table('mr_order_entry')
+            ->select('order_id')
+            ->where('mr_style_stl_id', $stlId)
+            ->where('costing_status', 0)
+            ->pluck('order_id')
+            ->toArray();
+    }
+
 }

@@ -1083,23 +1083,6 @@ class StyleController extends Controller
                     $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Style Copy\" href='style_copy_search?style_no=$data->stl_id'><i class=\"ace-icon fa fa-copy bigger-120 icon-color-edit\"></i></a>";
                 }
                 
-
-                if (!isset($styleOrder[$data->stl_id])) {
-                    // BOM
-                    // $bomStatus = ($data->bom_status == 1) ? 'Edit Style BOM' : 'Create Style BOM';
-                    // $bomClass = ($data->bom_status == 1) ? 'icon-color-edit' : 'icon-color-bom';
-                    // $return .= '<a href="' . url('merch/style/bom/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="' . $bomStatus . '"><i class="las la-clipboard-list ' . $bomClass . '"></i></a>';
-
-                    //View
-                    //   $return .= '<a href="'.url('merch/style/style_profile/'.$data->stl_id).'" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="View Style">
-                    //     <i class="las la-eye icon-action"></i>
-                    // </a>';
-
-                    // Costing
-                    // $costingStatus = ($data->costing_status == 1) ? 'Edit Style Costing' : 'Create Style Costing';
-                    // $costingClass = ($data->costing_status == 1) ? 'icon-color-edit' : 'icon-color-bom';
-                    // $return .= '<a href="' . url('merch/style/costing/' . $data->stl_id) . '" class="dropdown-item btn btn-sm text-white " data-toggle="tooltip" title="' . $costingStatus . '"><i class="las la-file-invoice-dollar ' . $costingClass . '"></i></a>';
-                }
                 // process to order
                 if ($data->bom_status == 1 && $data->costing_status == 1) {
                     $return .= '<a href="' . url('merch/orders/create?stl_id=' . $data->stl_id) . '" class="dropdown-item btn-dropdown-icon btn btn-sm" data-toggle="tooltip" title="Process To Order"><i class="ace-icon fa fa-cart-plus icon-color-orderTOpo"></i></a>';
@@ -1112,7 +1095,13 @@ class StyleController extends Controller
                 //Bom
                 $return .= '<a href="'.url('merch/style/bom-single-view/'.$data->stl_id).'" class="dropdown-item btn-dropdown-icon btn btn-sm text-white" data-toggle="tooltip" title="BOM Generate"><i class="las la-file-invoice icon-action"></i></a>';
                 $return .= '<a href="' . url('merch/style/style_profile/' . $data->stl_id) . '" class="dropdown-item btn-dropdown-icon btn btn-sm text-white " data-toggle="tooltip" title="View Style"><i class="las la-eye icon-action"></i></a>';
-        
+                if($data->costing_status == 1){
+                    $return .= "<a class=\"dropdown-item btn btn-sm btn-dropdown-icon text-white\" data-toggle=\"tooltip\" title=\"Unlock Style\" onClick='showUnlockStyleModal($data->stl_id)'>
+                    <center>
+                    <i class=\"ace-icon fa fa-unlock bigger-120 icon-color-edit\"></i>
+                    </center>
+                      </a>";
+                }
                 $return .= "</div></div></center>";
 
                 return $return;
@@ -3849,6 +3838,26 @@ class StyleController extends Controller
         } else {
             return view('merch/style/style_new_copy_form', compact('stylelist'));
         }
+    }
+
+    public function unlockStyle(int $stlId)
+    {
+        $order = Style::findOrFail($stlId)->update([
+            "costing_status" => '0',
+            "updated_by" => auth()->user()->id,
+            "updated_at" => date('Y-m-d H:i:s')
+        ]);
+
+        if($order)
+        {
+            $this->logFileWrite("Style Unlocked", $stlId);
+            $data['status'] = 'success';
+            $data['message'] = 'Style Unlocked Successfully';
+        }else{
+            $data['status'] = 'error';
+            $data['message'] = 'Failed To Unlock Order!';
+        }
+        return response()->json($data);
     }
 
     //new style controller methods

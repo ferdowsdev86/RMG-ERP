@@ -4,6 +4,8 @@
         color:black;
         
     }
+    .report-title{font-size:14pt;}
+    .font10pt{font-size:10pt;}
     .print-hide,.hidden-print{display: none;}
     .report-header{display:block;}
     .table-bordered {
@@ -32,13 +34,15 @@
     .v-btn__content i{
         display:none !important;
     }
+    table th,table td{font-size:8pt;padding: 3px 5px;}
+    #count-page {
+        content: counter(page) ' of ' counter(pages);
+      }
 
 }
+
 .report-header{display:block;}
-.masterTable tr td:nth-child(7),
-    .masterTable tr td:nth-child(8){
-        display: none;
-    }
+
 .v-data-footer,.v-btn__content,.v-data-table-header__icon{
     display:none !important;
 }
@@ -51,12 +55,7 @@
 table {
 border-collapse: collapse;
 }
-.table-bordered thead th, .table-bordered thead td {
-border-bottom-width: 2px;
-}
-.table-bordered thead th {
-border-bottom: 2px solid #000000;
-}
+
 .table-bordered th, .table-bordered td {
 border: 1px solid #000000;
 }
@@ -67,4 +66,9 @@ border: 1px solid #000000;
 @page{
     size: auto;
     margin: 5mm;
+    counter-increment: page;
+    counter-reset: page 1;
+    @top-right {
+        content: "Page " counter(page) " of " counter(pages);
+    }
 }

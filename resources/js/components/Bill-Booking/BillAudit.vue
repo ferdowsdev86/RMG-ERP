@@ -157,9 +157,21 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
+                                    <template #item.status="{ item }">
+                                       <a v-if="item.status==0"
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit process pending"  @click="confirmBillRecieve(item, tableData.indexOf(item))"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                      <a v-else-if="item.status==1"
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit Completed"  @click="confirmBillRecieve(item, tableData.indexOf(item))"><i class="las la-check-circle text-green f-25"></i></a>
+                                     
+                                    </template>
                                     <template v-slot:item.actions="{ item }">  
-                                    <a  class='btn btn-xs btn-info text-white' @click="editbillRecieve(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <a  class='btn btn-xs btn-danger text-white' @click="deletebillRecieve(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+
+                                      
+                                        <a 
+                                        @click="viewBillRecieve(item, tableData.indexOf(item))"
+                                        class="btn btn-xs text-white article-update btn-info "
+                                        ><i class="ace-icon fa fa-eye bigger-120"></i
+                                        ></a>
                                     <a v-if="item.file_path"
                                         type="button"
                                         class="btn btn-xs text-white article-update btn-success hidden-print"
@@ -186,6 +198,9 @@
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
+
+                  
+              
                     
            
 
@@ -202,6 +217,22 @@
                     </v-card>
                 </v-dialog>
                 <!-- delete modal -->
+
+                   <!-- confirm modal -->
+                   <v-dialog v-model="confirmModel" max-width="500px">
+                    <v-card class="text-center">
+                        
+                        <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn color="blue darken-1" text @click="statusChange(1)">Completed </v-btn>
+                        <v-btn color="blue darken-1" text @click="statusChange(0)">Bill Cancel</v-btn>
+                        <v-btn color="blue darken-1" text @click="confirmModel = false">Pending</v-btn>
+                     
+                        <v-spacer></v-spacer>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
+                <!-- confirm modal -->
                 </v-app>
             </div>
         </div>
@@ -390,7 +421,9 @@ export default {
             filterEmailInput: "",
             filterTypeInput: "",
             billRecieveDialog: false,
+            confirmModel: false,
             dialogDelete: false,
+            dialogView: true,
             dialog: false,
             tags:[],
             dialogBranch:false,
@@ -413,6 +446,12 @@ export default {
                 truck_no:[],
                 truck:''
             },
+
+            fieldsConfirm:{
+                id:'',
+                status:''
+            },
+
             search_params:{
             unit:[],
             items:[]
@@ -467,6 +506,15 @@ export default {
                 {
                     text: "Remarks",
                     value: "remarks",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+
+                {
+                    text: "Status",
+                    value: "status",
                     align: "center",
                 //   width: "25%",
                     filterable: true,
@@ -573,6 +621,11 @@ export default {
             }
         },
 
+        viewBillRecieve(data, k){
+
+            this.dialogView = false;
+
+        },
           editbillRecieve(data, k){
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.invoice = data.invoice;
@@ -588,13 +641,21 @@ export default {
             this.modalTitle = `Edit Tracking Booking`;
            
         },
+
+        confirmBillRecieve(data, k)
+        {
+            this.confirmModel=true;
+            this.fieldsConfirm.id = data.id;
+        },
        
-        statusChange(data, k){
-                axios.patch('/bill-receive/statusChange/'+data.id, data)
-                     .then(response => {
-                       console.log(response.data);
-                       this.filteredData[k].status = response.data.value;
-                    })
+        statusChange(data){
+            console.log(data);
+            this.confirmModel=false;
+            axios.patch('/bill-receive/statusChange/'+this.fieldsConfirm.id, data)
+                    .then(response => {
+                    console.log(response.data);
+                    this.filteredData[k].status = response.data.value;
+                })
         },
         update(){
             console.log(this.fieldsEdit);

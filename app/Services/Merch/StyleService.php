@@ -773,6 +773,7 @@ class StyleService
                 $orderBOMCosting[] = collect($bomNCosting)->toArray();
             }
         }
+
         // order BOM & Costing create
         if (count($orderBOMCosting) > 0) {
             $chunk = collect($orderBOMCosting)->chunk(40);
@@ -792,13 +793,14 @@ class StyleService
                 $orderSP[] = collect($specialOpr)->toArray();
             }
         }
+
         // order Special operation create
-        OrderOperationNCost::insert($orderSP->toArray());
+        OrderOperationNCost::insert($orderSP);
 
         // style other costing
         $styleOtherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting($stlId);
         // order other costing create
-        unset($styleOtherCosting['id']);
+        unset($styleOtherCosting->id);
         $ordOtherCosting = [];
         foreach ($orderIds as $key => $id) {
             $ordOthCost = clone $styleOtherCosting;

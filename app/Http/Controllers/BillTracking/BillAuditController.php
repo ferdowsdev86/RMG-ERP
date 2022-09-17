@@ -15,7 +15,7 @@ class BillAuditController extends Controller
      */
     public function index()
     {
-        $data['billReceive'] = BillReceive::where('status',1)->orderBy('id', 'desc')->get();
+        $data['billReceive'] = BillReceive::orderBy('id', 'desc')->get();
         return view('bill-tracking.bill_audit',compact('data'));
     }
 

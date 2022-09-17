@@ -7,60 +7,63 @@
                         <td><b>To:</b></td>
                         <td>{{ $bookingMaster->first()->sup_name??'' }}</td>
                         <td><b>Greige Booking Date:</b></td>
-                        <td>{{ $greige_date }}</td>
+                        <td>{{ date('d-M-y',strtotime($greige_date??'')) }}</td>
                     </tr>
                     <tr>
                         <td><b>Attn:</b></td>
                         <td>{{ $bookingMaster->first()->scp_details??'' }}</td>
-                        <td><b>Ex-Mil Date:</b></td>
-                        <td><b>{{ date('d-M-y',strtotime($bookingMaster->first()->delivery_date??'')) }}</b></td> 
+                        <td><b>Season:</b></td>
+                        <td>{{ $season??'' }}</td>  
                     </tr>
                     <tr>
                         <td><b>From:</b></td>
                         <td>{{ ucfirst($userName) }}</td>
-                        <td><b>Order No:</b></td>
-                        <td>{{ $po_no??'' }}</td>
+                        <td><b>Style:</b></td>
+                        <td>{{ $stl_no??'' }}</td>
+                        
                     </tr>
                     <tr>
                         <td><b>Buyer:</b></td>
                         <td>{{ $bookingMaster->first()->b_name??'' }}</td>
+                        <td><b>Order No:</b></td>
+                        <td>{{ $po_no??'' }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Booking Ref No:</b></td>               
+                        <td>{{ $bookingMaster->first()->mr_booking_id??'' }}</td>   
                         <td><b>Order Ref No:</b></td>
-                        <td>{{ $order_ref_no??'' }}</td>
-                        
+                        <td>{{ $order_ref_no??'' }}</td>        
                     </tr>
                     <tr>
                         <td><b>Wash:</b></td>
                         <td >{{ $styleWash }}</td> 
-                        <td><b>Booking Ref No:</b></td>               
-                        <td>{{ $bookingMaster->first()->mr_booking_id??'' }}</td>             
+                        <td><b>Ex-Mil Date:</b></td>
+                        <td><b>{{ date('d-M-y',strtotime($bookingMaster->first()->delivery_date??'')) }}</b></td>           
                     </tr>
                 @elseif ($booking_category == 'Assort' && $greige_date != '') 
                     <tr>
                         <td><b>To:</b></td>
                         <td>{{ $bookingMaster->first()->sup_name??'' }}</td>
                         <td><b>Greige Booking Date:</b></td>
-                        <td>{{ $greige_date }}</td>
+                        <td>{{ date('d-M-y',strtotime($greige_date??'')) }}</td>
                     </tr>
                     <tr>
                         <td><b>Attn:</b></td>
                         <td>{{ $bookingMaster->first()->scp_details??'' }}</td>
                         <td><b>Assort Booking Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime($bookingMaster->first()->created_at??'')) }}</td>
+                        <td>{{ date('d-M-y',strtotime($booking_date??'')) }}</td>
                     </tr>
                     <tr>
                         <td><b>From:</b></td>
                         <td>{{ ucfirst($userName) }}</td>
-                        <td><b>Ex-Mil Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime($bookingMaster[0]->delivery_date??'')) }}</td>
-                        
-                        
+                        <td><b>Season:</b></td>
+                        <td>{{ $season??'' }}</td> 
                     </tr>
                     <tr>
                         <td><b>Buyer:</b></td>
                         <td>{{ $bookingMaster->first()->b_name??'' }}</td>
-                        <td>{{ $item_name.'  Fabric  ('.$booking_category.')'.' booking information'}}</td>
-                        <td><b>Order No:</b></td>
-                        <td>{{ $po_no??'' }}</td>
+                        <td><b>Style:</b></td>
+                        <td>{{ $stl_no??'' }}</td>
                         
                         
                     </tr>
@@ -68,13 +71,19 @@
                         
                         <td><b>Booking Ref No:</b></td>
                         <td>{{ $bookingMaster->first()->b_name??'' }}</td>
-                        <td><b>Order Ref No:</b></td>               
-                        <td>{{ $order_ref_no??'' }}</td>     
+                        <td><b>Order No:</b></td>
+                        <td>{{ $po_no??'' }}</td>    
+                    </tr>
+                    <tr>
+                        <td><b>Ex-Mil Date:</b></td>
+                        <td><b>{{ date('d-M-y',strtotime($bookingMaster->first()->delivery_date??'')) }}</b></td> 
+                        <td><b>Order Ref No:</b></td>
+                        <td>{{ $order_ref_no??'' }}</td>
+                        
                     </tr>
                     <tr>
                         <td><b>Wash:</b></td>
-                        <td colspan="3">{{ $styleWash }}</td>
-                        
+                        <td colspan="3"><b>{{ $styleWash }}</b></td>   
                     </tr>
 
                 @elseif ($booking_category == 'Assort' && $greige_date == '') 
@@ -82,33 +91,39 @@
                         <td><b>To:</b></td>
                         <td>{{ $bookingMaster->first()->sup_name??'' }}</td>
                         <td><b>Booking Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime($bookingMaster[0]->created_at??'')) }}</td>
+                        <td>{{ date('d-M-y',strtotime($booking_date??'')) }}</td>
                     </tr>
                     <tr>
                         <td><b>Attn:</b></td>
                         <td>{{ $bookingMaster->first()->scp_details??'' }}</td>
-                        <td><b>Ex-Mil Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime($bookingMaster[0]->delivery_date??'')) }}</td> 
+                        <td><b>Season:</b></td>
+                        <td>{{ $season??'' }}</td>  
                     </tr>
                     <tr>
                         <td><b>From:</b></td>
                         <td>{{ ucfirst($userName) }}</td>
-                        <td><b>Order No:</b></td>
-                        <td>{{ $po_no??'' }}</td>
+                        <td><b>Style:</b></td>
+                        <td>{{ $stl_no??'' }}</td>
                         
                     </tr>
                     <tr>
                         <td><b>Buyer:</b></td>
                         <td>{{ $bookingMaster->first()->b_name??''}}</td>
+                        <td><b>Order No:</b></td>
+                        <td>{{ $po_no??'' }}</td>
+                    </tr>
+                    <tr>
+                        <td><b>Booking Ref No:</b></td>               
+                        <td>{{ $bookingMaster->first()->mr_booking_id??'' }}</td>   
                         <td><b>Order Ref No:</b></td>
                         <td>{{ $order_ref_no??'' }}</td>
-                        
+                                      
                     </tr>
                     <tr>
                         <td><b>Wash:</b></td>
-                        <td >{{ $styleWash }}</td>
-                        <td><b>Booking Ref No:</b></td>               
-                        <td>{{ $bookingMaster->first()->mr_booking_id??'' }}</td>                 
+                        <td><b>{{ $styleWash }}</b></td>
+                        <td><b>Ex-Mil Date:</b></td>
+                        <td><b>{{ date('d-M-y',strtotime($bookingMaster->first()->delivery_date??'')) }}</b></td>              
                     </tr>
             
                 @endif
@@ -119,7 +134,7 @@
                         <td><b>To:</b></td>
                         <td>{{ $bookingMaster->first()->sup_name??'' }}</td>
                         <td><b>Greige Booking Date:</b></td>
-                        <td>{{ $greige_date }}</td>
+                        <td>{{ date('d-M-y',strtotime($greige_date??'')) }}</td> 
                     </tr>
                     <tr>
                         <td><b>Attn:</b></td>
@@ -152,13 +167,13 @@
                         <td><b>To:</b></td>
                         <td>{{ $bookingMaster->first()->sup_name??'' }}</td>
                         <td><b>Greige Booking Date:</b></td>
-                        <td>{{ $greige_date }}</td>
+                        <td>{{ date('d-M-y',strtotime($greige_date??'')) }}</td>
                     </tr>
                     <tr>
                         <td><b>Attn:</b></td>
                         <td>{{ $bookingMaster->first()->scp_details??'' }}</td>
                         <td><b>Assort Booking Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime($bookingMaster->first()->created_at??'')) }}</td>
+                        <td>{{ date('d-M-y',strtotime($booking_date??'')) }}</td>
                         
                         
                         
@@ -197,7 +212,7 @@
                         <td><b>To:</b></td>
                         <td>{{ $bookingMaster->first()->sup_name??'' }}</td>
                         <td><b>Assort Booking Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime($bookingMaster->first()->created_at??'')) }}</td>
+                        <td>{{ date('d-M-y',strtotime($booking_date??'')) }}</td>
                     </tr>
                     <tr>
                         <td><b>Attn:</b></td>
@@ -214,7 +229,7 @@
                     </tr>
                     <tr>
                         <td><b>Subject:</b></td>
-                        <td>{{ $item_name.' ('.$booking_category.')'.' booking information'}}</td>
+                        <td>{{ $item_name.'  Fabric  ('.$booking_category.')'.' booking information'}}</td>
                         <td><b>Buyer:</b></td>
                         <td>{{ $bookingMaster->first()->b_name??'' }}</td>
                         

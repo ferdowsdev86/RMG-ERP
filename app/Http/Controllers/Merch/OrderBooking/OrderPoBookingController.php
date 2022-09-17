@@ -2,24 +2,25 @@
 
 namespace App\Http\Controllers\Merch\OrderBooking;
 
-use DB,Excel;
-use Barryvdh\DomPDF\Facade as PDF;
-use App\Exports\Merch\OrderPOBookingReportExcel;
 use File;
+use DB,Excel;
 use stdClass;
 use DataTables;
 use App\Helpers\Custom;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Models\Merch\PoBooking;
 use App\Jobs\EmailBookingReport;
 use App\Models\Merch\MrTnaAction;
 use App\Models\Merch\ProductType;
+use Barryvdh\DomPDF\Facade as PDF;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrOrderBooking;
 use App\Models\Merch\PoBookingDetail;
 use App\Repository\Merch\PoBomRepository;
 use App\Models\Merch\OrderBomCostingBooking;
+use App\Exports\Merch\OrderPOBookingReportExcel;
 
 class OrderPoBookingController extends Controller
 {
@@ -1473,7 +1474,9 @@ class OrderPoBookingController extends Controller
                 return $buyer[$data->mr_buyer_b_id]->b_shortname??'';
             })
             ->editColumn('sup_name', function($data)use($supplier){
-                return $supplier[$data->booking_supplier_id]->sup_name??'';
+                $sup_name = $supplier[$data->booking_supplier_id]->sup_name??'';
+                return Str::of($sup_name)->limit(20);
+
             })
             ->editColumn('ref_date', function($data){
                 if($data->category == 'Greige' && $data->booking_ref_id == null){
@@ -2085,12 +2088,13 @@ class OrderPoBookingController extends Controller
             if($booking_category == 'Assort'){ 
                 $greige_date =  !empty($bookingMaster->first()->ref_date) ? $bookingMaster->first()->ref_date : '';
             }else{
+                $greige_date = $booking_date;
                 $assort_date =  !empty($bookingMaster->first()->ref_date) ? $bookingMaster->first()->ref_date : '';
             }
 
         }
 
-        
+        // dd($booking_date,$greige_date);
         // dd($booking_ref);
         if($reportType == 'Thread'){
             $query = DB::table('mr_booking_details as mbd')
@@ -2162,7 +2166,7 @@ class OrderPoBookingController extends Controller
         
         switch ($reportType) {
             case 'Fabric':
-                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('stl_no','season','order_ref_no','po_no','garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date','buyer_id'))->render();
+                $bookingMasterInformation = view("merch.order_booking.order_po_booking.get_fabric_booking_master_information", compact('stl_no','season','order_ref_no','po_no','garment_exfactory_date','bookingMaster','booking_category','styleWash','userName','item_name','greige_date','buyer_id','booking_date'))->render();
                 $reportDetails = view('merch.order_booking.order_po_booking.get_fabric_report', compact('bookingDetails','uniqueBooking', 'orderQty', 'getDetails', 'color', 'size','booking_category','brandList','getSeason','color','buyer_id','article'))->render();
                 break;
             case 'Zipper':
@@ -2208,7 +2212,7 @@ class OrderPoBookingController extends Controller
         ->where('a.mr_booking_id', $booking_id)
         ->get();
 
-        $booking_category = $bookingMaster[0]->category;
+        $booking_category = $bookingMaster->first()->category;
         $booking_info = DB::table('mr_booking as a')
             ->where('a.mr_booking_id', $booking_id)
             ->first();

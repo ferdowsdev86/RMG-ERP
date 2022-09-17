@@ -246,20 +246,34 @@
                                           <table class="table table-bordered table-striped">
                                               <thead>
                                                       <tr>
-                                                        <th width="30%">Order Number</th>
-                                                        <th width="30%">FOB</th>
-                                                        <th width="30%">Qty</th>
-                                                        <th width="30%">Value</th>
+                                                        <th class="text-center" width="15%">Order Number</th>
+                                                        @if ($sales['mr_buyer_b_id'] == 68)
+                                                        <th class="text-center" width="15%">Destinition</th>
+                                                        @endif
+                                                        <th class="text-center" width="15%">FOB</th>
+                                                        @if ($sales['mr_buyer_b_id'] == 68)
+                                                        <th class="text-center" width="15%">RFID</th>
+                                                        <th class="text-center" width="15%">FOB with RFID</th>
+                                                        @endif
+                                                        <th class="text-center" width="15%">Qty</th>
+                                                        <th class="text-center" width="15%">Value</th>
                                                       <tr>
                                                   </thead>
                                               <tbody id="">
                                                 <?php $amend_qty=0; $amend_order_val=0;?>
                                                       @foreach($order->details as $key1 => $data)
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
-                                                          <td width="20%">{{$data->order_code}}</td>
-                                                          <td width="20%">{{$data->agent_fob}}</td>
-                                                          <td width="20%">{{$data->order_qty}}</td>
-                                                          <td width="20%">{{$order_value=$data->agent_fob*$data->order_qty}}</td>
+                                                          <td class="text-center" width="15%">{{$data->order_code??''}}</td>
+                                                          @if ($sales['mr_buyer_b_id'] == 68)
+                                                          <td class="text-center" width="15%">{{$data->destinition??''}}</td>
+                                                          <td class="text-center" width="15%">{{$data->agent_fob??0}}</td>
+                                                          <td class="text-center" width="15%">{{$data->additional_cost??0}}</td>
+                                                          <td class="text-center" width="15%">{{$data->contract_fob??0}}</td>
+                                                          @else
+                                                          <td class="text-center" width="15%">{{$data->contract_fob??0}}</td>
+                                                          @endif
+                                                          <td class="text-center" width="15%">{{$data->order_qty??0}}</td>
+                                                          <td class="text-center" width="15%">{{$order_value=$data->contract_fob*$data->order_qty}}</td>
                                                         </tr>
                     
                                                         <?php $amend_qty+=$data->order_qty;
@@ -269,10 +283,16 @@
                                               
               
                                                   <tfoot>
-                                                      <th width="20%" align="right" colspan="2" ><b>Total :</b></th>
-                                                      <th >{{$amend_qty}}</th>
-                  
-                                                      <th width="20%">{{$amend_order_val}}</th>
+                                                    @if ($sales['mr_buyer_b_id'] == 68)
+                                                      <th width="20%" class="text-right" colspan="5" ><b>Total :</b></th>
+                                                      <th class="text-center" >{{$amend_qty}}</th>
+                                                      <th class="text-center" width="20%">{{$amend_order_val}}</th>
+                                                    @else
+                                                      <th width="20%" class="text-right" colspan="2" ><b>Total :</b></th>
+                                                      <th class="text-center" >{{$amend_qty}}</th>
+                                                      <th class="text-center" width="20%">{{$amend_order_val}}</th>
+                                                    @endif
+                                                      
                                                   
                                                   </tfoot>
                                               

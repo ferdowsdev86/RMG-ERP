@@ -147,9 +147,33 @@
         </div>
     </div>
 </div>
+<div class="modal fade apps-modal unlock-modal" id="operationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
+  <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content" style="height:auto;width: 45%;left: 15%; background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
+          <div class="content-area p-4">
+            <form id="multi-file-upload-ajax" method="POST" action="javascript:void(0)"
+                accept-charset="utf-8" enctype="multipart/form-data">
+                @csrf
+              <div class="col-md-12 text-center">
+                <h5 class="font-weight-bold">Are you sure to unlock this (<span id="styleID"></span>) style</h5>
+                <input type="hidden" id="unlock_style_id" name="style_id">
+              </div>
+              <hr>
+              <div class="submit-invoice invoice-save-btn text-center">
+                <button type="button" onclick="$('.unlock-modal').modal('hide');" class="btn btn-outline-danger mr-3"> <i class="lar la-times-circle"></i> Cancel</button> 
+                <button type="button" onclick="unlockStyle()" class="btn btn-outline-success"> <i class="las la-check-circle"></i> Yes</button> 
+              </div>
+
+            </form>
+          </div>
+
+      </div>
+  </div>
+</div>
 @push('js')
 <script type="text/javascript">
-
+var dt;
 $(document).ready(function(){
     var searchable = [2,3,4,5,6,7,8];
     // var selectable = [5];
@@ -160,7 +184,7 @@ $(document).ready(function(){
     //     //'5' :[@foreach($seasonList as $e) <?php echo "\"$e\"," ?> @endforeach]
     // };
     var exportCol = [0,1,2,3,4,5,6,7,8,9,10];
-    var dt = $('#example').DataTable({
+    dt = $('#example').DataTable({
         responsive: true,
           order: [], //reset auto order
           processing: true,
@@ -337,6 +361,37 @@ function showCostingApprovalHistory(stl_id) //
             $("#content-result").empty().html(response);
         }
     });
+}
+function showUnlockStyleModal(style_id)
+{
+  $('#styleID').text(style_id);
+  $('#unlock_style_id').val(style_id);
+  $('.unlock-modal').modal({
+    keyboard: false,
+        backdrop: 'static',
+  });
+  
+}
+
+function unlockStyle()
+{
+  if($('#unlock_style_id').val())
+  {
+    $.ajax({
+        url: "{{ url('merch/style/unlock-style') }}/"+$('#unlock_style_id').val(),
+        type: "GET",
+        success: function(response){
+            if(response.status == 'success')
+            {
+              $('#styleID').text('');
+              $('#unlock_style_id').val('');
+              $('.unlock-modal').modal('hide');
+              dt.ajax.reload(null, false);
+            }
+            $.notify(response.message,response.status);
+        }
+    });
+  }
 }
 </script>
 @endpush

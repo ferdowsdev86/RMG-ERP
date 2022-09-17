@@ -20,9 +20,9 @@ class PaymentPlanningController extends Controller
     public function index()
     {
         $data = DB::table('mbmcomm.cm_export_payment_planning_master as a')
-        ->join('cm_file as b', 'a.file_id', 'b.id')
-        ->select('a.*', 'b.file_no')
-        ->orderBy('a.id', 'DESC')->get();
+            ->join('cm_file as b', 'a.file_id', 'b.id')
+            ->select('a.*', 'b.file_no')
+            ->orderBy('a.id', 'DESC')->get();
         $unit = unit_by_id();
         $buyer = buyer_by_id();
         collect($data)->map(function ($q) use ($unit, $buyer) {
@@ -83,7 +83,7 @@ class PaymentPlanningController extends Controller
                 // 'branch_id' => $request->lc_bank_branch_id,
                 'branch_id' => $cm_sales_contact->lc_bank_branch_id ?? null,
                 'total_value' => $request->total_export_value,
-                'ref_no' => $request->ref_no,
+                'ref_no' => substr(str_shuffle("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 6),
                 'fc_percantage' => $request->fc_percantage,
                 'cd_percantage' => $request->cd_percantage,
                 'tax_at_source' => $request->tax_at_source,
@@ -204,7 +204,6 @@ class PaymentPlanningController extends Controller
         try {
             DB::table('mbmcomm.cm_export_payment_planning_master')->where('id', $id)->update([
                 'total_value' => $request->total_export_value,
-                'ref_no' => $request->ref_no,
                 'fc_percantage' => $request->fc_percantage,
                 'cd_percantage' => $request->cd_percantage,
                 'tax_at_source' => $request->tax_at_source,

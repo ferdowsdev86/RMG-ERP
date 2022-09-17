@@ -2,13 +2,21 @@
 
 namespace App\Services\Merch;
 
+use App\Models\Merch\BomCosting;
+use App\Models\Merch\BomOtherCosting;
 use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\MrStyleColor;
 use App\Models\Merch\MrTnaAction;
+use App\Models\Merch\OperationCost;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\Merch\OrderBomOtherCosting;
+use App\Models\Merch\OrderOperationNCost;
 use App\Models\Merch\Style;
 use App\Notifications\Merch\StyleCostingApprovalNotification;
 use App\Packages\QueryExtra\QueryExtra;
+use App\Repository\Merch\OrderRepository;
+use App\Repository\Merch\PoRepository;
 use App\Repository\Merch\StyleRepository;
-use App\Models\Merch\MrStyleColor;
 use App\User;
 use DB;
 use Illuminate\Support\Facades\Cache;
@@ -17,10 +25,14 @@ use Image;
 class StyleService
 {
     protected $styleRepository;
-    public function __construct(StyleRepository $styleRepository)
+    protected $orderRepository;
+    protected $poRepository;
+    public function __construct(StyleRepository $styleRepository, OrderRepository $orderRepository, PoRepository $poRepository)
     {
         ini_set('zlib.output_compression', 1);
         $this->styleRepository = $styleRepository;
+        $this->orderRepository = $orderRepository;
+        $this->poRepository = $poRepository;
     }
 
     public function styleStore($request)
@@ -263,7 +275,7 @@ class StyleService
         }
     }
 
- // style color create
+    // style color create
     public function styleColor($color, $stlId)
     {
         if (is_array($color) && sizeof($color) > 0) {
@@ -679,6 +691,8 @@ class StyleService
             $data['type'] = 'success';
             $data['message'] = "Costing Approved.";
             $style->update(['costing_status' => 1]);
+            // this style all not approval order costing update
+            $this->styleWiseOrderCostingUpdate($style->stl_id);
         }
         $this->styleRepository->tnaCostingStore($style->stl_id);
 
@@ -693,8 +707,6 @@ class StyleService
 
     public function styleMultiTechpack($techpack, $stlId)
     {
-        
-    
         if (is_array($techpack) && sizeof($techpack) > 0) {
             $ins = [];
                 foreach ($techpack as $k => $file) {
@@ -716,9 +728,86 @@ class StyleService
                 }               
             // return $ins;
             
+        } 
+    }
+
+    public function styleWiseOrderCostingUpdate($stlId)
+    {
+        $orderIds = $this->orderRepository->styleIdWisePendingOrderId($stlId);
+        
+        if(count($orderIds) == 0){
+            return 'no order';
+        }
+        $poOrdIds = $this->poRepository->orderIdWisePoExists($orderIds);
+        if(count($poOrdIds) > 0){
+            $orderIds = array_diff($orderIds, $poOrdIds);
+        }
+        if(count($orderIds) == 0){
+            return 'no order';
+        }
+        
+        /*this order costing update*/
+        // delete mr_order_bom_costing_booking
+        DB::table('mr_order_bom_costing_booking')
+            ->whereIn('order_id', $orderIds)
+            ->delete();
+        // delete mr_order_operation_n_cost
+        DB::table('mr_order_operation_n_cost')
+            ->whereIn('mr_order_entry_order_id', $orderIds)
+            ->delete();
+        // delete mr_order_bom_other_costing
+        DB::table('mr_order_bom_other_costing')
+            ->whereIn('mr_order_entry_order_id', $orderIds)
+            ->delete();
+
+        // style BOM & Costing
+        $stlBomCosting = BomCosting::getStyleWiseItem($stlId, 'all');
+        $orderBOMCosting = [];
+        foreach ($stlBomCosting as $key => $q) {
+            $q->stl_bom_id = $q->id;
+            $q->created_by = auth()->user()->id;
+            unset($q->id);
+            foreach ($orderIds as $key => $id) {
+                $bomNCosting = clone $q;
+                $bomNCosting->order_id = $id;
+                $orderBOMCosting[] = collect($bomNCosting)->toArray();
+            }
+        }
+        // order BOM & Costing create
+        if (count($orderBOMCosting) > 0) {
+            $chunk = collect($orderBOMCosting)->chunk(40);
+            foreach ($chunk as $key => $n) {
+                OrderBomCostingBooking::insert(collect($n)->toArray());
+            }
         }
 
-        
-        
+        // style Special operation
+        $getStlSP = OperationCost::getStyleIdWiseSpOperationInfo($stlId, 2)->toArray();
+        $orderSP = [];
+        foreach ($getStlSP as $key => $sp) {
+            unset($sp->style_op_id);
+            foreach ($orderIds as $key => $id) {
+                $specialOpr = clone $sp;
+                $specialOpr->mr_order_entry_order_id = $id;
+                $orderSP[] = collect($specialOpr)->toArray();
+            }
+        }
+        // order Special operation create
+        OrderOperationNCost::insert($orderSP->toArray());
+
+        // style other costing
+        $styleOtherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting($stlId);
+        // order other costing create
+        unset($styleOtherCosting['id']);
+        $ordOtherCosting = [];
+        foreach ($orderIds as $key => $id) {
+            $ordOthCost = clone $styleOtherCosting;
+            $ordOthCost->mr_order_entry_order_id = $id;
+            $ordOtherCosting[] = collect($ordOthCost)->toArray();
+        }
+        OrderBomOtherCosting::insert($ordOtherCosting);
+
+        return 'success';
+
     }
 }

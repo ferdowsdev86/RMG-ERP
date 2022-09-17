@@ -260,13 +260,17 @@ class SizeMeasurementController extends Controller
 
             $SM = Excel::toArray(new sizeMeasurementFileImport, request()->file('excelDataFile'));
 
-            foreach ($SM[0] as $getData) {
+            foreach ($SM[0] as  $x =>$getData) {
 
                 if($getData[0]==null && $getData[1]==null)
                 {
                  continue;
                 }
                 elseif($getData[0] && $getData[1])
+                {
+                 continue;
+                }
+                elseif($x==0)
                 {
                  continue;
                 }

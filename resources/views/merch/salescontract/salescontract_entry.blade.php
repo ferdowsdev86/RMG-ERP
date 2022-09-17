@@ -298,16 +298,16 @@
                 e.stopPropagation();
             }
             if(b_id == 68){
-                var common_destinition= $("#common_destinition").val();
+                var common_destination= $("#common_destination").val();
                 var common_additional_cost= $("#common_additional_cost").val();
-                console.log(common_destinition,common_additional_cost);
-                if(common_destinition === "" || common_additional_cost === ""){
-                    alert("Destinition / Additional Cost Empyt!");
+                console.log(common_destination,common_additional_cost);
+                if(common_destination === "" || common_additional_cost === ""){
+                    alert("Destination / Additional Cost Empyt!");
                     e.stopPropagation();
                 }
                 
             }else{
-                var common_destinition = '';
+                var common_destination = '';
                 var common_cost = 0;
             }
 
@@ -320,8 +320,8 @@
             if(buyer == 68){
                 lev_info='<div class="col">\
                                         <div class="form-group has-float-label">\
-                                            <input type="text" name="common_destinition"  value="" placeholder="Enter Destinition" id="common_destinition" class="col-xs-12 form-control" autocomplete="off"/>\
-                                            <label for="common_destinition" > Destinition: </label>\
+                                            <input type="text" name="common_destination"  value="" placeholder="Enter Destination" id="common_destination" class="col-xs-12 form-control" autocomplete="off"/>\
+                                            <label for="common_destination" > Destination: </label>\
                                         </div>\
                                     </div>\
                                     <div class="col">\
@@ -405,11 +405,11 @@
             var b_id = $('#buyer').val();
             var unit  = $("#unit").val();
             if(b_id == 68){
-                var common_destinition = $("#common_destinition").val();
+                var common_destination = $("#common_destination").val();
                 var common_cost = $("#common_additional_cost").val();
-                console.log(common_destinition,common_cost)
+                console.log(common_destination,common_cost)
             }else{
-                var common_destinition = '';
+                var common_destination = '';
                 var common_cost = 0;
             }
             if(b_id != '' && unit!=''){
@@ -455,12 +455,12 @@
 
             if(buyer == 68){
 
-                var common_destinition= $("#common_destinition").val();
+                var common_destination= $("#common_destination").val();
                 var common_additional_cost= $("#common_additional_cost").val();
 
                 table_head='<tr>\
                       <th class="text-center" width="15%">Order Number</th>\
-                      <th class="text-center" width="15%">Destinition</th>\
+                      <th class="text-center" width="15%">Destination</th>\
                       <th class="text-center" width="15%">FOB</th>\
                       <th class="text-center" width="15%">RFID</th>\
                       <th class="text-center" width="10%">Fob with RFID</th>\
@@ -478,7 +478,7 @@
 
             }else{
 
-                var common_destinition= '';
+                var common_destination= '';
                 var common_additional_cost= 0;
 
                 table_head='<tr>\
@@ -512,7 +512,7 @@
                     // console.log($(this).parent().parent().find('tr').html());
                     var item_name= $(this).next().text();
                     var qty= $(this).next().next('.qty').val();
-                    var destinition = common_destinition;
+                    var destination = common_destination;
                     var fob= $(this).next().next().next('.fob').val();
                     var rfid= common_additional_cost;
                     var final_fob= (parseFloat(fob) + parseFloat(rfid)).toFixed(4);
@@ -526,7 +526,7 @@
                         data+='<tr>\
                             <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
                             <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
-                            <td width="10%"><input type="text" name="destinition[]" class="destinition text-center" placeholder="" value="'+destinition+'" style="padding:0 !important; width: 100% !important"/></td>\
+                            <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
                             <td class="text-center" width="10%">'+fob+'</td>\
                             <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
                             <td width="10%"><input type="text" class="final_fob text-center" name="fob[]"  id="final_fob_'+id+'" value="'+final_fob+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\

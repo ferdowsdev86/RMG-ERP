@@ -256,10 +256,10 @@ class ExportDocumentController extends Controller
             $data['export']->notify_party = $notify_party;
 
             $export_po = DB::table('mbmcomm.export_child_po_info as a')
-                ->join('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
-                ->join('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
-                ->join('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
-                ->join('mbmcomm.garment_hs_code as e','a.hs_code_id','=','e.id')
+                ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
+                ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
+                ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
+                ->leftJoin('mbmcomm.garment_hs_code as e','a.hs_code_id','=','e.id')
                 ->select(
                     'a.carton_qty',
                     'a.po_qty',
@@ -287,7 +287,6 @@ class ExportDocumentController extends Controller
             $data['export']->po_info = $export_po;
 
 
-
             $data['type'] = 'success';
             return response()->json($data);
         } catch (\Exception $e) {
@@ -301,10 +300,10 @@ class ExportDocumentController extends Controller
 
 
             $data = DB::table('mbmcomm.export_master as a')
-                ->join('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
-                ->join('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
-                ->join('mbmcomm.setup_vessel_name as d','a.mother_vessel_id','=','d.id')
-                ->join('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
+                ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+                ->leftJoin('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
+                ->leftJoin('mbmcomm.setup_vessel_name as d','a.mother_vessel_id','=','d.id')
+                ->leftJoin('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
                 ->select(
                     'a.cm_sales_contract_id',
                     'a.invoice_no',

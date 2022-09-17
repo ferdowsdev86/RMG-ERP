@@ -61,16 +61,12 @@
                                   <div class="col-md-4 ">
     
                                       <div class="form-group has-float-label select-search-group has-required">
-                                              {{ Form::select('buyer', $buyer, $sales->mr_buyer_b_id, ['placeholder'=>'Select Buyer','id'=> 'buyer','class'=> 'form-control col-xs-10', 'data-validation' => 'required', 'disabled' => true]) }}
+                                              {{ Form::select('buyer', $buyer, $sales->mr_buyer_b_id, ['placeholder'=>'Select Buyer','id'=> 'buyer','class'=> 'form-control col-xs-10', 'disabled' => true]) }}
                                             <label for="product" >Buyer </label>
+                                            <input type="hidden" name="buyer" value="{{$sales->mr_buyer_b_id}}">
                                       </div>
 
-                                      
-    
                                       <div class="form-group has-float-label select-search-group has-required">
-                                          
-    
-                                        
                                             {{ Form::select('unit', $unit, $sales->hr_unit_id, ['placeholder'=>'Select','id'=>'unit','class'=> 'form-control col-xs-10', 'data-validation' =>'required', 'disabled' => true]) }}
                                             <label for="unit" >Unit: </label>
                                       </div>
@@ -82,7 +78,9 @@
                                           <label for="contract_no" >Contract Source: </label>
     
                                       </div>
-    
+
+                                        <div class="row" id="lev_info"></div>
+
                                       <div class="form-group">
                                         <input type="hidden" name="con_id" value="{{$sales->id}}">
                                         <button type="button" class="btn btn-primary btn-sm" id="add_order_button" data-toggle="modal" data-target="#right_modal_lg-group" style="width:49%;border-radius: 5px;">Add Order</button>
@@ -211,7 +209,7 @@
                           <br>
                           <div class="row">
                             <div class="col-md-12 form-horizontal table-responsive">
-                              <table class="table table-bordered table-striped">
+                              <table class="table table-bordered">
                                 <thead id="table_head" ></thead>
                                 <tbody id="order_list_des"></tbody>
                                 <tfoot id="table_foot"></tfoot>
@@ -248,7 +246,7 @@
                                                       <tr>
                                                         <th class="text-center" width="15%">Order Number</th>
                                                         @if ($sales['mr_buyer_b_id'] == 68)
-                                                        <th class="text-center" width="15%">Destinition</th>
+                                                        <th class="text-center" width="15%">Destination</th>
                                                         @endif
                                                         <th class="text-center" width="15%">FOB</th>
                                                         @if ($sales['mr_buyer_b_id'] == 68)
@@ -265,7 +263,7 @@
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
                                                           <td class="text-center" width="15%">{{$data->order_code??''}}</td>
                                                           @if ($sales['mr_buyer_b_id'] == 68)
-                                                          <td class="text-center" width="15%">{{$data->destinition??''}}</td>
+                                                          <td class="text-center" width="15%">{{$data->destination??''}}</td>
                                                           <td class="text-center" width="15%">{{$data->agent_fob??0}}</td>
                                                           <td class="text-center" width="15%">{{$data->additional_cost??0}}</td>
                                                           <td class="text-center" width="15%">{{$data->contract_fob??0}}</td>
@@ -403,7 +401,7 @@
 @push('js')
 
 <script type="text/javascript">
-
+var b_id = $('#buyer').val();
 function deleteFile(id) {
 		if (confirm("Are you sure you want to delete?")) {
 			var id = id;
@@ -483,11 +481,29 @@ function check_all() {
     var is_amend = 0;
     $("#is_amend").on("click", function(e){
         if($('#is_amend').prop('checked')) {
+          console.log($('#is_amend').prop('checked'));
           is_amend = 1;
-          console.log('checked '+is_amend)
+          if(b_id == 68){
+            lev_info='<div class="col">\
+                                        <div class="form-group has-float-label">\
+                                            <input type="text" name="common_destination"  value="" placeholder="Enter Destination" id="common_destination" class="col-xs-12 form-control" autocomplete="off"/>\
+                                            <label for="common_destination" > Destination: </label>\
+                                        </div>\
+                                    </div>\
+                                    <div class="col">\
+                                        <div class="form-group has-float-label">\
+                                            <input type="number" step="any" name="common_additional_cost"  value="" placeholder="Enter Common Cost" id="common_additional_cost" class="col-xs-12 form-control" autocomplete="off"/>\
+                                            <label for="common_additional_cost" > Additional Cost: </label>\
+                                        </div>\
+                                    </div>';
+            
+            $("#lev_info").html(lev_info);
+          }
+          
       } else {
+        $("#lev_info").html('');
         is_amend = 0;
-        console.log('not checked '+is_amend)
+        console.log($('#is_amend').prop('checked'))
       }
     });
 
@@ -523,9 +539,23 @@ function check_all() {
 
         var selected_option= $("#c_number_by option:selected").text();
 
+        if($('#is_amend').prop('checked') && b_id == 68){
+                var common_destination= $("#common_destination").val();
+                var common_additional_cost= $("#common_additional_cost").val();
+                console.log(common_destination,common_additional_cost);
+                if(common_destination === "" || common_additional_cost === ""){
+                    alert("Destination / Additional Cost Empyt!");
+                    e.stopPropagation();
+                }
+                
+            }else{
+                var common_destination = '';
+                var common_cost = 0;
+            }
+
             $("#order_list_des").html("");
 
-            var b_id = $('#buyer').val();
+            
             var unit  = $("#unit").val();
 
             
@@ -544,7 +574,6 @@ function check_all() {
                     success: function(data)
                     {
                         if(data!=""){
-                            // $("#content-result").html(data);
                             $("#body_result_section").html(data);
                         }
 
@@ -579,20 +608,60 @@ function check_all() {
         var sum_value = 0;
         var contractText   = $("#c_number_by option:selected").html();
 
-        table_head='<tr>\
-                          <th width="20%">Order Number</th>\
-                          <th width="20%">Qty</th>\
-                          <th width="20%">FOB</th>\
-                          <th width="20%">Value</th>\
-                        <tr>';
+        if(b_id == 68){
+          
+                table_head='<tr>\
+                      <th class="text-center" width="15%">Order Number</th>\
+                      <th class="text-center" width="15%">Destination</th>\
+                      <th class="text-center" width="15%">FOB</th>\
+                      <th class="text-center" width="15%">RFID</th>\
+                      <th class="text-center" width="10%">Fob with RFID</th>\
+                      <th class="text-center" width="15%">Qty</th>\
+                      <th class="text-center" width="15%">Value</th>\
+                    <tr>';
 
-            table_foot='<th width="20%" align="right"><b>Total :</b></th>\
-                                <th colspan="2" >\
-                                  <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty">\
-                                </th>\
-                                <th width="20%">\
-                                  <input type="text" name="total_amend_value" readonly="readonly" id="total_value">\
-                                </th>';
+                table_foot='<th width="20%" class="text-right" colspan="5"><b>Total :</b></th>\
+                            <th >\
+                              <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty" style="padding:0 !important; width: 100% !important;">\
+                            </th>\
+                            <th width="20%">\
+                              <input type="text" name="total_amend_value" readonly="readonly" id="total_value" style="padding:0 !important; width: 100% !important;">\
+                            </th>';
+                
+            }else{
+              var common_destination= '';
+                var common_additional_cost= 0;
+
+                table_head='<tr>\
+                      <th class="text-center" width="10%">Order Number</th>\
+                      <th class="text-center" width="10%">FOB</th>\
+                      <th class="text-center" width="10%">Qty</th>\
+                      <th class="text-center" width="10%">Value</th>\
+                    <tr>';
+
+                table_foot='<th width="20%" class="text-right" colspan="2"><b>Total :</b></th>\
+                            <th >\
+                              <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty">\
+                            </th>\
+                            <th width="20%">\
+                              <input type="text" name="total_amend_value" readonly="readonly" id="total_value">\
+                            </th>';
+            }
+
+        // table_head='<tr>\
+        //                   <th width="20%">Order Number</th>\
+        //                   <th width="20%">Qty</th>\
+        //                   <th width="20%">FOB</th>\
+        //                   <th width="20%">Value</th>\
+        //                 <tr>';
+
+        //     table_foot='<th width="20%" align="right"><b>Total :</b></th>\
+        //                         <th colspan="2" >\
+        //                           <input type="text" name="total_amend_qty" readonly="readonly" id="total_qty">\
+        //                         </th>\
+        //                         <th width="20%">\
+        //                           <input type="text" name="total_amend_value" readonly="readonly" id="total_value">\
+        //                         </th>';
 
         var existing_orders= [];
 
@@ -612,29 +681,60 @@ function check_all() {
             {
                 //count number of order
                 order_num++;
+
+                if($('#is_amend').prop('checked')){
+                  var common_destination= $("#common_destination").val();
+                  var common_additional_cost= $("#common_additional_cost").val();
+                }else{
+                  var common_destination = $(this).next().next().next('.destination').val(); 
+                  var common_additional_cost = $(this).next().next().next().next('.additional_cost').val(); 
+                }
                 var id= $(this).val();
-               // console.log(id);
                 var item_name= $(this).next().text();
+                var destination = common_destination;
+                var fob= $(this).next().next().next().next().next('.fob').val();
+                var rfid= common_additional_cost;
+                var final_fob= (parseFloat(fob) + parseFloat(rfid)).toFixed(4);
                 var qty= $(this).next().next('.qty').val();
-                var fob= $(this).next().next().next('.fob').val();
                 var order_del_date= $(this).next().next().next().next('.ord_del_date').val();
+                var sales_order_id= $(this).next().next().next().next().next().next().next('.sales_order_id').val();
                 var po_del_date= $(this).next().next().next().next().next('.po_del_date').val();
 
-                var cvalue=(qty*fob).toFixed(2);
+                var cvalue=parseFloat(qty*final_fob).toFixed(4);
 
                 if(jQuery.inArray(id, existing_orders) !== -1){
                   data+= $("#order_list_des").find("#"+id)[0].outerHTML;
                 }
                 else{
-                  data+='<tr>\
-                   <td width="20%"><input type="hidden" name="order_id[]" class="text-center" value="'+id+'" readonly/>\
-                   <input type="hidden" name="order_no[]" id="items[]" placeholder="" class="text-center" value="'+item_name+'" readonly/>'+item_name+'</td>\
-                   <td width="20%"><input type="hidden" name="qty[]" class="qty text-center" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
-                   <td width="20%"><input type="hidden" class="text-center" name="fob[]"  placeholder="" value="'+fob+'"  readonly/>'+fob+'</td>\
-                   <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
-                   <td width="20%">\
-                   <input type="hidden" name="order_value[]" class="order_value text-center" value="'+cvalue+'"  readonly/>'+cvalue+'</td>\
-                  </tr>';
+                  if(b_id == 68){
+
+                    
+                      data+='<tr>\
+                            <td class="text-center" width="10%"><input type="hidden" name="order_id[]" value="'+id+'" readonly/>\
+                            <input type="hidden" name="order_no[]" id="items[]" placeholder="" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                            <td width="10%"><input type="text" name="destination[]" class="destination text-center" placeholder="" value="'+destination+'" style="padding:0 !important; width: 100% !important"/></td>\
+                            <td class="text-center" width="10%">'+fob+'</td>\
+                            <td width="10%"><input type="number" step="any" name="rfid[]" class="rfid text-center" id="rfid_'+id+'" data-rfid="'+id+'" data-fob="'+fob+'" data-qty="'+qty+'" value="'+rfid+'" style="padding:0 !important; width: 100% !important"/></td>\
+                            <td width="10%"><input type="text" class="final_fob text-center" name="fob[]"  id="final_fob_'+id+'" value="'+final_fob+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                            <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
+                            <input style="" type="hidden" name="sales_order_id[]" class="sales_order_id text-center"  value="'+sales_order_id+'"  readonly/></td>\
+                            <td class="text-center" width="10%"><input type="hidden" name="qty[]" class="qty" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
+                            <td width="10%">\
+                            <input type="text" name="order_value[]" class="order_value text-center" value="'+cvalue+'" id="final_value_'+id+'"  readonly style="padding:0 !important; width: 100% !important; border: none !important;"/></td>\
+                            </tr>';
+
+                    }else{
+                        data+='<tr>\
+                            <td class="text-center" width="20%"><input type="hidden" name="order_id[]" class="text-center" value="'+id+'" readonly/>\
+                            <input type="hidden" name="order_no[]" id="items[]" placeholder="" class="text-center" value="'+item_name+'" readonly/>'+item_name+'</td>\
+                            <td class="text-center" width="20%"><input type="hidden" class="text-center" name="fob[]"  placeholder="" value="'+fob+'"  readonly/>'+fob+'</td>\
+                            <input style="" type="hidden" name="order_delivery_date[]" class="order_delivery_date datepicker text-center" placeholder="yyyy-mm-dd" value="'+order_del_date+'"  readonly/></td>\
+                            <td class="text-center" width="20%"><input type="hidden" name="qty[]" class="qty text-center" placeholder="" value="'+qty+'"  readonly/>'+qty+'</td>\
+                            <td class="text-center" width="20%">\
+                            <input type="hidden" name="order_value[]" class="order_value text-center" value="'+cvalue+'"  readonly/>'+cvalue+'</td>\
+                            </tr>';
+
+                    }
                 }
 
               // Calculate Total Quantity & Value
@@ -644,9 +744,11 @@ function check_all() {
             }
           });
 
+          
         // Set Values
         $("#order_list_des").html(data);
         $("#total_qty").val(sum_qty);
+        sum_value = parseFloat(sum_value).toFixed(4);
         $("#total_value").val(sum_value);
 
 
@@ -684,6 +786,28 @@ function check_all() {
         checkQuantity(contract_qty,sum_qty);
         checkValue(contract_value,sum_value);
     });
+
+    if( b_id == 68){
+            $(document).on("keyup blur", ".rfid", function(e) {
+            var sum_value = 0;
+            var current_rfid= $(this).val();
+            var order_id= $(this).data('rfid');
+            var fob= $(this).data('fob');
+            var qty= $(this).data('qty');
+            var final_fob = (parseFloat(fob) + parseFloat(current_rfid)).toFixed(4);
+            var final_value = parseFloat(qty*final_fob).toFixed(4);
+            $("#final_fob_"+order_id).val(final_fob);
+            $("#final_value_"+order_id).val(final_value);
+
+            $(".order_value").each(function(){
+                sum_value += parseFloat($(this).val());
+            });
+            $("#contract_value").val(sum_value);
+            $("#total_value").val(sum_value);
+
+
+        });
+          }
 
 
     function getFormattedDate(date) {

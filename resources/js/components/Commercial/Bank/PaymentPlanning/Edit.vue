@@ -299,7 +299,9 @@
 
                         <div class="row">
                             <div class="col-3">
-                                <div class="form-group has-float-label">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
                                     <input
                                         type="number"
                                         id="fc_percantage"
@@ -309,17 +311,6 @@
                                         placeholder="Enter FC %"
                                     />
                                     <label for="fc_percantage">FC %</label>
-                                </div>
-                                <div class="form-group has-float-label">
-                                    <input
-                                        type="text"
-                                        id="ref"
-                                        v-model="inputField.ref_no"
-                                        class="form-control"
-                                        autocomplete="off"
-                                        placeholder="Enter Reference No."
-                                    />
-                                    <label for="ref">Ref.#</label>
                                 </div>
                                 <div class="form-group has-float-label mb-1">
                                     <textarea
@@ -341,7 +332,9 @@
                                 </div>
                             </div>
                             <div class="col-3">
-                                <div class="form-group has-float-label">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
                                     <input
                                         type="number"
                                         id="cd_percantage"
@@ -370,27 +363,11 @@
                                     ></textarea>
                                     <label for="attn_name">Attn Name</label>
                                 </div>
-                                <div class="form-group has-float-label mb-1">
-                                    <textarea
-                                        id="description"
-                                        v-model="inputField.description"
-                                        placeholder="Enter Description"
-                                        style="
-                                            border-radius: 6px;
-                                            border: 1px solid #d7dbda;
-                                            height: 35px;
-                                            border-color: #d7dbda;
-                                            width: 100%;
-                                            padding: 5px 12px;
-                                        "
-                                        autocomplete="off"
-                                        rows="1"
-                                    ></textarea>
-                                    <label for="description">Description</label>
-                                </div>
                             </div>
                             <div class="col-3">
-                                <div class="form-group has-float-label">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
                                     <input
                                         type="number"
                                         id="tax_at_source"
@@ -423,7 +400,9 @@
                                 </div>
                             </div>
                             <div class="col-3">
-                                <div class="form-group has-float-label">
+                                <div
+                                    class="form-group has-required has-float-label"
+                                >
                                     <input
                                         type="number"
                                         id="rmg_fund"
@@ -433,6 +412,24 @@
                                         placeholder="Enter RMG Fund %"
                                     />
                                     <label for="rmg_fund">RMG Fund %</label>
+                                </div>
+                                <div class="form-group has-float-label mb-1">
+                                    <textarea
+                                        id="description"
+                                        v-model="inputField.description"
+                                        placeholder="Enter Description"
+                                        style="
+                                            border-radius: 6px;
+                                            border: 1px solid #d7dbda;
+                                            height: 35px;
+                                            border-color: #d7dbda;
+                                            width: 100%;
+                                            padding: 5px 12px;
+                                        "
+                                        autocomplete="off"
+                                        rows="1"
+                                    ></textarea>
+                                    <label for="description">Description</label>
                                 </div>
                                 <!-- <div class="form-group has-float-label">
                                     <v-select
@@ -486,6 +483,10 @@ export default {
             loader: false,
             export_select_all: false,
             inputField: {
+                fc_percantage: "",
+                cd_percantage: "",
+                tax_at_source: "",
+                rmg_fund: "",
                 currency_id: null,
                 export_bills: [],
                 total_export_value: null,
@@ -505,7 +506,6 @@ export default {
         this.inputField.tax_at_source =
             this.resultData.master_data.tax_at_source;
         this.inputField.rmg_fund = this.resultData.master_data.rmg_fund;
-        this.inputField.ref_no = this.resultData.master_data.ref_no;
         this.inputField.attn_name = this.resultData.master_data.attn_name;
         this.inputField.amount = this.resultData.master_data.amount;
         this.inputField.currency_id = this.resultData.master_data.currency_id
@@ -541,23 +541,43 @@ export default {
             this.inputField.total_export_value = totalValue.toFixed(2);
         },
         update() {
-            axios
-                .put(
-                    "/commercial/bank/payment_planning/" +
-                        this.resultData.master_data.id,
-                    this.inputField
-                )
-                .then(function (response) {
-                    if (response.data.type === "success") {
-                        setTimeout(function () {
-                            window.location.href =
-                                window.location.origin +
-                                "/commercial/bank/payment_planning";
-                        }, 500);
+            if (this.inputField.fc_percantage == "") {
+                $.notify("FC % is required", "error");
+            } else if (this.inputField.cd_percantage == "") {
+                $.notify("CD % is required", "error");
+            } else if (this.inputField.tax_at_source == "") {
+                $.notify("Tax at Source is required", "error");
+            } else if (this.inputField.rmg_fund == "") {
+                $.notify("RMG Fund is required", "error");
+            } else {
+                let check = false;
+                Object.values(this.inputField.export_bills).forEach((val) => {
+                    if (val.check == true) {
+                        check = true;
                     }
-
-                    $.notify(response.data.message, response.data.type);
                 });
+                if (check) {
+                    axios
+                        .put(
+                            "/commercial/bank/payment_planning/" +
+                                this.resultData.master_data.id,
+                            this.inputField
+                        )
+                        .then(function (response) {
+                            if (response.data.type === "success") {
+                                setTimeout(function () {
+                                    window.location.href =
+                                        window.location.origin +
+                                        "/commercial/bank/payment_planning";
+                                }, 500);
+                            }
+
+                            $.notify(response.data.message, response.data.type);
+                        });
+                } else {
+                    $.notify("Please Check at least one Invoice", "error");
+                }
+            }
         },
     },
 };

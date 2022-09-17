@@ -572,7 +572,7 @@
                                                     >
                                                 </div>
                                                 <div
-                                                    class="form-group has-float-label"
+                                                    class="form-group has-required has-float-label"
                                                 >
                                                     <input
                                                         type="date"
@@ -1029,21 +1029,28 @@ export default {
         },
         update() {
             let self = this;
-            try {
-                axios
-                    .put(
-                        "/commercial/export/shipping_info/" +
-                            this.inputField.export_master_id,
-                        this.inputField
-                    )
-                    .then(function (response) {
-                        $.notify(response.data.message, response.data.type);
-                        if (response.data.type === "success") {
-                            self.$emit("hideModal");
-                        }
-                    });
-            } catch (e) {
-                console.log(e);
+            if (
+                self.inputField.bl_date == "" ||
+                self.inputField.bl_date == null
+            ) {
+                $.notify('vessel -> B.L. date of Forwarder', 'error');
+            } else {
+                try {
+                    axios
+                        .put(
+                            "/commercial/export/shipping_info/" +
+                                this.inputField.export_master_id,
+                            this.inputField
+                        )
+                        .then(function (response) {
+                            $.notify(response.data.message, response.data.type);
+                            if (response.data.type === "success") {
+                                self.$emit("hideModal");
+                            }
+                        });
+                } catch (e) {
+                    console.log(e);
+                }
             }
         },
     },

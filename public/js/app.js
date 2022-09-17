@@ -7357,6 +7357,10 @@ __webpack_require__.r(__webpack_exports__);
       loader: false,
       export_select_all: false,
       inputField: {
+        fc_percantage: "",
+        cd_percantage: "",
+        tax_at_source: "",
+        rmg_fund: "",
         unit_id: null,
         buyer_id: null,
         file_id: null,
@@ -7401,32 +7405,44 @@ __webpack_require__.r(__webpack_exports__);
         }
       });
     },
-    generate: function generate() {
-      var _this3 = this;
-
-      if (this.inputField.unit_id == null) {
-        $.notify("Unit is required", "error");
-      } else if (this.inputField.buyer_id == null) {
-        $.notify("Buyer is required", "error");
-      } else if (this.inputField.file_id == null) {
-        $.notify("File is required", "error");
-      } else if (this.inputField.lc_open_bank_id == null) {
-        $.notify("Bank is required", "error");
-      } else if (this.inputField.lc_bank_branch_id == null) {
-        $.notify("Branch is required", "error");
-      } else {
-        this.loader = true;
-        axios.get("/commercial/bank/payment_planning/get_export_info/" + this.inputField.unit_id + "/" + this.inputField.buyer_id + "/" + this.inputField.file_id + "/" + this.inputField.lc_open_bank_id + "/" + this.inputField.lc_bank_branch_id).then(function (response) {
-          if (response.data.type === "success") {
-            _this3.inputField.export_bills = Object.values(response.data.export_bills);
-          } else {
-            _this3.inputField.export_bills = [];
-          }
-
-          _this3.loader = false;
-        });
-      }
-    },
+    // generate() {
+    //     if (this.inputField.unit_id == null) {
+    //         $.notify("Unit is required", "error");
+    //     } else if (this.inputField.buyer_id == null) {
+    //         $.notify("Buyer is required", "error");
+    //     } else if (this.inputField.file_id == null) {
+    //         $.notify("File is required", "error");
+    //     } else if (this.inputField.lc_open_bank_id == null) {
+    //         $.notify("Bank is required", "error");
+    //     } else if (this.inputField.lc_bank_branch_id == null) {
+    //         $.notify("Branch is required", "error");
+    //     } else {
+    //         this.loader = true;
+    //         axios
+    //             .get(
+    //                 "/commercial/bank/payment_planning/get_export_info/" +
+    //                     this.inputField.unit_id +
+    //                     "/" +
+    //                     this.inputField.buyer_id +
+    //                     "/" +
+    //                     this.inputField.file_id +
+    //                     "/" +
+    //                     this.inputField.lc_open_bank_id +
+    //                     "/" +
+    //                     this.inputField.lc_bank_branch_id
+    //             )
+    //             .then((response) => {
+    //                 if (response.data.type === "success") {
+    //                     this.inputField.export_bills = Object.values(
+    //                         response.data.export_bills
+    //                     );
+    //                 } else {
+    //                     this.inputField.export_bills = [];
+    //                 }
+    //                 this.loader = false;
+    //             });
+    //     }
+    // },
     export_data_select_all: function export_data_select_all() {
       if (this.export_select_all) {
         var totalValue = 0;
@@ -7452,26 +7468,36 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.total_export_value = totalValue.toFixed(2);
     },
     store: function store() {
-      // if (this.inputField.unit_id == null) {
-      //     $.notify("Unit is required", "error");
-      // } else if (this.inputField.buyer_id == null) {
-      //     $.notify("Buyer is required", "error");
-      // } else if (this.inputField.file_id == null) {
-      //     $.notify("File is required", "error");
-      // } else if (this.inputField.lc_open_bank_id == null) {
-      //     $.notify("Bank is required", "error");
-      // } else if (this.inputField.lc_bank_branch_id == null) {
-      //     $.notify("Branch is required", "error");
-      // } else {
-      axios.post("/commercial/bank/payment_planning", this.inputField).then(function (response) {
-        if (response.data.type === "success") {
-          setTimeout(function () {
-            window.location.href = window.location.origin + "/commercial/bank/payment_planning";
-          }, 500);
-        }
+      if (this.inputField.fc_percantage == "") {
+        $.notify("FC % is required", "error");
+      } else if (this.inputField.cd_percantage == "") {
+        $.notify("CD % is required", "error");
+      } else if (this.inputField.tax_at_source == "") {
+        $.notify("Tax at Source is required", "error");
+      } else if (this.inputField.rmg_fund == "") {
+        $.notify("RMG Fund is required", "error");
+      } else {
+        var check = false;
+        Object.values(this.inputField.export_bills).forEach(function (val) {
+          if (val.check == true) {
+            check = true;
+          }
+        });
 
-        $.notify(response.data.message, response.data.type);
-      }); // }
+        if (check) {
+          axios.post("/commercial/bank/payment_planning", this.inputField).then(function (response) {
+            if (response.data.type === "success") {
+              setTimeout(function () {
+                window.location.href = window.location.origin + "/commercial/bank/payment_planning";
+              }, 500);
+            }
+
+            $.notify(response.data.message, response.data.type);
+          });
+        } else {
+          $.notify("Please Check at least one Invoice", "error");
+        }
+      }
     }
   }
 });
@@ -7497,6 +7523,10 @@ __webpack_require__.r(__webpack_exports__);
       loader: false,
       export_select_all: false,
       inputField: {
+        fc_percantage: "",
+        cd_percantage: "",
+        tax_at_source: "",
+        rmg_fund: "",
         currency_id: null,
         export_bills: [],
         total_export_value: null
@@ -7511,7 +7541,6 @@ __webpack_require__.r(__webpack_exports__);
     this.inputField.cd_percantage = this.resultData.master_data.cd_percantage;
     this.inputField.tax_at_source = this.resultData.master_data.tax_at_source;
     this.inputField.rmg_fund = this.resultData.master_data.rmg_fund;
-    this.inputField.ref_no = this.resultData.master_data.ref_no;
     this.inputField.attn_name = this.resultData.master_data.attn_name;
     this.inputField.amount = this.resultData.master_data.amount;
     this.inputField.currency_id = this.resultData.master_data.currency_id ? parseInt(this.resultData.master_data.currency_id) : null;
@@ -7544,15 +7573,36 @@ __webpack_require__.r(__webpack_exports__);
       this.inputField.total_export_value = totalValue.toFixed(2);
     },
     update: function update() {
-      axios.put("/commercial/bank/payment_planning/" + this.resultData.master_data.id, this.inputField).then(function (response) {
-        if (response.data.type === "success") {
-          setTimeout(function () {
-            window.location.href = window.location.origin + "/commercial/bank/payment_planning";
-          }, 500);
-        }
+      if (this.inputField.fc_percantage == "") {
+        $.notify("FC % is required", "error");
+      } else if (this.inputField.cd_percantage == "") {
+        $.notify("CD % is required", "error");
+      } else if (this.inputField.tax_at_source == "") {
+        $.notify("Tax at Source is required", "error");
+      } else if (this.inputField.rmg_fund == "") {
+        $.notify("RMG Fund is required", "error");
+      } else {
+        var check = false;
+        Object.values(this.inputField.export_bills).forEach(function (val) {
+          if (val.check == true) {
+            check = true;
+          }
+        });
 
-        $.notify(response.data.message, response.data.type);
-      });
+        if (check) {
+          axios.put("/commercial/bank/payment_planning/" + this.resultData.master_data.id, this.inputField).then(function (response) {
+            if (response.data.type === "success") {
+              setTimeout(function () {
+                window.location.href = window.location.origin + "/commercial/bank/payment_planning";
+              }, 500);
+            }
+
+            $.notify(response.data.message, response.data.type);
+          });
+        } else {
+          $.notify("Please Check at least one Invoice", "error");
+        }
+      }
     }
   }
 });
@@ -12088,8 +12138,8 @@ __webpack_require__.r(__webpack_exports__);
     this.fields.passbook_page_no = this.item.passbook_page_no;
     this.fields.feeder_amount = this.item.feeder_amount;
     this.fields.lc_receive_date = this.item.lc_receive_date;
-    this.fields.bl_no = this.item.forwarder_bl_no;
-    this.fields.bl_date = this.item.forwarder_bl_dt;
+    this.fields.bl_no = this.item.bl_no;
+    this.fields.bl_date = this.item.bl_date;
     this.fields.bl_release_date = this.item.bl_release_date;
     this.fields.bl_surrender_date = this.item.bl_surrender_date;
     this.fields.import_from_epz = this.item.import_from_epz;
@@ -14684,16 +14734,20 @@ __webpack_require__.r(__webpack_exports__);
     update: function update() {
       var self = this;
 
-      try {
-        axios.put("/commercial/export/shipping_info/" + this.inputField.export_master_id, this.inputField).then(function (response) {
-          $.notify(response.data.message, response.data.type);
+      if (self.inputField.bl_date == "" || self.inputField.bl_date == null) {
+        $.notify('vessel -> B.L. date of Forwarder', 'error');
+      } else {
+        try {
+          axios.put("/commercial/export/shipping_info/" + this.inputField.export_master_id, this.inputField).then(function (response) {
+            $.notify(response.data.message, response.data.type);
 
-          if (response.data.type === "success") {
-            self.$emit("hideModal");
-          }
-        });
-      } catch (e) {
-        console.log(e);
+            if (response.data.type === "success") {
+              self.$emit("hideModal");
+            }
+          });
+        } catch (e) {
+          console.log(e);
+        }
       }
     }
   }
@@ -50347,12 +50401,12 @@ var render = function render() {
     attrs: {
       colspan: "4"
     }
-  })]) : _vm._e()], 2)])]), _vm._v(" "), _vm.inputField.export_bills.length > 0 ? _c("div", {
+  })]) : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -50382,36 +50436,6 @@ var render = function render() {
       "for": "fc_percantage"
     }
   }, [_vm._v("FC %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.ref_no,
-      expression: "inputField.ref_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "ref",
-      autocomplete: "off",
-      placeholder: "Enter Reference No."
-    },
-    domProps: {
-      value: _vm.inputField.ref_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "ref_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "ref"
-    }
-  }, [_vm._v("Ref.#")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label mb-1"
   }, [_c("textarea", {
     directives: [{
@@ -50451,7 +50475,7 @@ var render = function render() {
   }, [_vm._v("Short Note")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -50520,7 +50544,7 @@ var render = function render() {
   }, [_vm._v("Attn Name")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -50589,7 +50613,7 @@ var render = function render() {
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -50655,7 +50679,7 @@ var render = function render() {
     attrs: {
       "for": "description"
     }
-  }, [_vm._v("Description")])])])]) : _vm._e()]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Description")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -51236,7 +51260,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -51266,36 +51290,6 @@ var render = function render() {
       "for": "fc_percantage"
     }
   }, [_vm._v("FC %")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.ref_no,
-      expression: "inputField.ref_no"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "ref",
-      autocomplete: "off",
-      placeholder: "Enter Reference No."
-    },
-    domProps: {
-      value: _vm.inputField.ref_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "ref_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "ref"
-    }
-  }, [_vm._v("Ref.#")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label mb-1"
   }, [_c("textarea", {
     directives: [{
@@ -51335,7 +51329,7 @@ var render = function render() {
   }, [_vm._v("Short Note")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -51401,47 +51395,10 @@ var render = function render() {
     attrs: {
       "for": "attn_name"
     }
-  }, [_vm._v("Attn Name")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label mb-1"
-  }, [_c("textarea", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.description,
-      expression: "inputField.description"
-    }],
-    staticStyle: {
-      "border-radius": "6px",
-      border: "1px solid #d7dbda",
-      height: "35px",
-      "border-color": "#d7dbda",
-      width: "100%",
-      padding: "5px 12px"
-    },
-    attrs: {
-      id: "description",
-      placeholder: "Enter Description",
-      autocomplete: "off",
-      rows: "1"
-    },
-    domProps: {
-      value: _vm.inputField.description
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "description", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "description"
-    }
-  }, [_vm._v("Description")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Attn Name")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -51510,7 +51467,7 @@ var render = function render() {
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-3"
   }, [_c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -51539,7 +51496,44 @@ var render = function render() {
     attrs: {
       "for": "rmg_fund"
     }
-  }, [_vm._v("RMG Fund %")])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("RMG Fund %")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label mb-1"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.description,
+      expression: "inputField.description"
+    }],
+    staticStyle: {
+      "border-radius": "6px",
+      border: "1px solid #d7dbda",
+      height: "35px",
+      "border-color": "#d7dbda",
+      width: "100%",
+      padding: "5px 12px"
+    },
+    attrs: {
+      id: "description",
+      placeholder: "Enter Description",
+      autocomplete: "off",
+      rows: "1"
+    },
+    domProps: {
+      value: _vm.inputField.description
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "description", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "description"
+    }
+  }, [_vm._v("Description")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -72057,7 +72051,7 @@ var render = function render() {
       "for": "forwarder_name"
     }
   }, [_vm._v("Forwarder Name")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
+    staticClass: "form-group has-required has-float-label"
   }, [_c("input", {
     directives: [{
       name: "model",

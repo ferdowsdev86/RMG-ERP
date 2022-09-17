@@ -378,8 +378,8 @@ export default {
       this.fields.passbook_page_no = this.item.passbook_page_no;
       this.fields.feeder_amount = this.item.feeder_amount;
       this.fields.lc_receive_date = this.item.lc_receive_date;
-      this.fields.bl_no = this.item.forwarder_bl_no;
-      this.fields.bl_date = this.item.forwarder_bl_dt;
+      this.fields.bl_no = this.item.bl_no;
+      this.fields.bl_date = this.item.bl_date;
       this.fields.bl_release_date = this.item.bl_release_date;
       this.fields.bl_surrender_date = this.item.bl_surrender_date;
       this.fields.import_from_epz = this.item.import_from_epz;

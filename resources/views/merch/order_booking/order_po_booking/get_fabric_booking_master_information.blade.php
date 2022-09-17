@@ -51,7 +51,7 @@
                         <td><b>Attn:</b></td>
                         <td>{{ $bookingMaster->first()->scp_details??'' }}</td>
                         <td><b>Assort Booking Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime(booking_date??'')) }}</td>
+                        <td>{{ date('d-M-y',strtotime($booking_date??'')) }}</td>
                     </tr>
                     <tr>
                         <td><b>From:</b></td>
@@ -134,7 +134,7 @@
                         <td><b>To:</b></td>
                         <td>{{ $bookingMaster->first()->sup_name??'' }}</td>
                         <td><b>Greige Booking Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime(greige_date??'')) }}</td> 
+                        <td>{{ date('d-M-y',strtotime($greige_date??'')) }}</td> 
                     </tr>
                     <tr>
                         <td><b>Attn:</b></td>
@@ -167,13 +167,13 @@
                         <td><b>To:</b></td>
                         <td>{{ $bookingMaster->first()->sup_name??'' }}</td>
                         <td><b>Greige Booking Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime(greige_date??'')) }}</td>
+                        <td>{{ date('d-M-y',strtotime($greige_date??'')) }}</td>
                     </tr>
                     <tr>
                         <td><b>Attn:</b></td>
                         <td>{{ $bookingMaster->first()->scp_details??'' }}</td>
                         <td><b>Assort Booking Date:</b></td>
-                        <td>{{ date('d-M-y',strtotime(booking_date??'')) }}</td>
+                        <td>{{ date('d-M-y',strtotime($booking_date??'')) }}</td>
                         
                         
                         

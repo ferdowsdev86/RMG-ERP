@@ -1138,7 +1138,7 @@ class SalesContractController extends Controller
         $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $id)->first();
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
-
+        // dd($amend);
         $sales->total_qty = collect($amend)->sum('contract_qty');
         $sales->total_value = collect($amend)->sum('contract_value');
         
@@ -1293,9 +1293,21 @@ class SalesContractController extends Controller
             $sales->last_order_delivery_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime('+21 days',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->first()->order_delivery_date))) : '';
             $sales->shipment_date = collect($sales_order)->count() > 0 ? date('d-m-Y',strtotime(collect($sales_order)->sortByDesc('order_delivery_date')->last()->order_delivery_date)) : '';
         }
-        
-        $sales->last_amend_no = collect($sales_order)->count() > 0 ? collect($amend)->last()->amend_no : '';
-        $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
+
+        if($sales->mr_buyer->b_id == 49 && count($amend) > 1){
+            
+                foreach ($amend as $key => $element) {
+                    if ($element['amend_no'] == 0) {
+                        unset($amend[$key]);
+                    }else{
+                        $sales->amend_info =  $amend;
+                        $sales->amend_row_span = count($amend);
+                    }
+                }
+          }else{
+            $sales->last_amend_no = collect($sales_order)->count() > 0 ? collect($amend)->last()->amend_no : '';
+            $sales->elc_amend_date = collect($amend)->count() > 0 ? collect($amend)->last()->elc_amend_date : '';
+          }
         $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
         $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
 

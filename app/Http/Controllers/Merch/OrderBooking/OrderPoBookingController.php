@@ -2209,7 +2209,7 @@ class OrderPoBookingController extends Controller
         ->where('a.mr_booking_id', $booking_id)
         ->get();
 
-        $booking_category = $bookingMaster[0]->category;
+        $booking_category = $bookingMaster->first()->category;
         $booking_info = DB::table('mr_booking as a')
             ->where('a.mr_booking_id', $booking_id)
             ->first();

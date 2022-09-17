@@ -221,6 +221,7 @@ class ExportDocumentController extends Controller
                     'a.fcr_no',
                     'a.voyage',
                     'a.notify_party_id',
+                    'a.notify_party_contact_id',
                     'a.ship_mode_id',
                     'b.lc_contract_no',
                     'b.contract_issue_date',
@@ -239,8 +240,6 @@ class ExportDocumentController extends Controller
                 ->where('a.id', $id)
                 ->first();
 
-            $notify_id = explode(",",$data['export']->notify_party_id);
-
             $notify_party = DB::table('mr_buyer_notify_parties as a')
             ->join('mr_buyer as b','a.mr_buyer_id','=','b.b_id')
                 ->join('mr_country as c','a.country_id','=','c.cnt_id')
@@ -251,9 +250,23 @@ class ExportDocumentController extends Controller
                     'b.b_name',
                     'c.cnt_name'
                     )
-                ->whereIn('id',$notify_id)
+                ->where('id',$data['export']->notify_party_id)
                 ->get();
             $data['export']->notify_party = $notify_party;
+
+            $also_notify_id = explode(",",$data['export']->notify_party_contact_id);
+
+            $also_notify_party = DB::table('mr_notify_party_contacts as a')
+            
+                ->select(
+                    'a.name',
+                    'a.contact_no',
+                    'a.address',
+
+                    )
+                ->whereIn('id',$also_notify_id)
+                ->get();
+            $data['export']->also_notify_party = $also_notify_party;
 
             $export_po = DB::table('mbmcomm.export_child_po_info as a')
                 ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')

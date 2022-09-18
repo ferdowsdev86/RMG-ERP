@@ -165,20 +165,20 @@
                             <!-- <td style="text-align: left;">
                               <b>Unit: </b> {{ getData.unit }}
                             </td> -->
-                            <td style="text-align: left;">
+                            <td style="text-align: left; font-size:15px;">
                               Total Qty: <b> {{ getData.total_qty }}</b>
                             </td>
-                            <td style="text-align: center;">
+                            <td style="text-align: center; font-size:15px;">
                               Total SAH: <b>{{ getData.total_sah }}</b> 
                             </td>
-                            <td style="text-align: center;">
+                            <td style="text-align: center; font-size:15px;">
+                              Total Fob: <b>{{ getData.total_fob }}</b> 
+                            </td>
+                            <td style="text-align: center; font-size:15px;">
                               Total CM: <b>{{ getData.total_cm }}</b> 
                             </td>
-                            <td style="text-align: center;">
+                            <td style="text-align: center; font-size:15px;">
                               Total Wash: <b>{{ getData.total_wash }}</b> 
-                            </td>
-                            <td style="text-align: center;">
-                              Total Fob: <b>{{ getData.total_fob }}</b> 
                             </td>
                             
                             <!-- <td style="text-align: right;">

@@ -295,8 +295,8 @@
                                         <!-- <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 47 "><b>Order No.</b></td> -->
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 47 "><b>Style No.</b></td>
                                         <!-- <td width="10%" style="text-align:center;border-top:0px;"><b>Order No.</b></td> -->
-                                        <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 47"><b>Fabric Description</b></td>
-                                        <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Description Of Goods' : 'Fabric Composition' }}</b></td>
+                                        <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Fabrication' : 'Fabric Description' }}</b></td>
+                                        <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Description Of Goods' : 'Fabric Composition' }}</b></td>
                                         <!-- <td style="text-align:center;"><b>Ctn Measurement</b></td> -->
                                         <td style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>HS Code</b></td>
                                         <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
@@ -310,8 +310,8 @@
                                         <!-- <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 47">{{ po.order_code }}</td> -->
                                         <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47 ">{{ po.stl_no }}</td>
                                         <!-- <td style="text-align:center;">{{ po.order_code }}</td> -->
-                                        <td style="text-align:left;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47">{{ po.fabric_description }}</td>
-                                        <td style="text-align:left;" class="pt-6">{{ po.garment_description }}</td>
+                                        <td style="text-align:left;" class="pt-6">{{ po.fabric_description }}</td>
+                                        <td style="text-align:left;width:200px;" class="pt-6">{{ po.garment_description }}</td>
                                         <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
                                         <!-- <td style="text-align:center;">889797</td> -->
                                         <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
@@ -322,7 +322,7 @@
 
                                     <tr>
                                         
-                                        <td style="text-align:right;" :colspan="parseInt(item.mr_buyer_b_id) === 47 ? '3' : '5'"><b>TOTAL</b></td>
+                                        <td style="text-align:right;" :colspan="parseInt(item.mr_buyer_b_id) === 47 ? '4' : '5'"><b>TOTAL</b></td>
                                         <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
                                         <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                         <td></td>
@@ -330,7 +330,7 @@
                                     </tr>
                                     
                                     <tr>
-                                        <td :colspan="parseInt(item.mr_buyer_b_id) === 47 ? '7' : '9'" style="text-transform:uppercase;text-align:center;">
+                                        <td :colspan="parseInt(item.mr_buyer_b_id) === 47 ? '8' : '9'" style="text-transform:uppercase;text-align:center;">
                                             <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b> 
                                         </td>
                                     </tr>
@@ -355,8 +355,8 @@
                                         <td style="text-align:left;text-transform:uppercase;padding-bottom:10px;border-left:0px;border-top:0px;border-left:0px;"><b>: {{ item.carton_measurement }}</b></td>
                                     </tr>
                                      <tr v-if="parseInt(item.mr_buyer_b_id) === 47">
-                                        <td colspan="7" style="padding:10px;">
-                                            <p><b  style="text-decoration:underline;text-decoration-thickness: 1.2px;margin-bottom:10px;">FABRICATION:</b> {{ item.fabric_description }}</p>
+                                        <td colspan="8" style="padding:10px;">
+                                            <p><b  style="text-decoration:underline;text-decoration-thickness: 1.2px;margin-bottom:10px;">FABRICATION:</b> </p>
                                             <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>SHIPPING MARKS</b></p>
                                             <p>VIA HAMBURG IN TRANSIT</p>
                                             <p><b>To :</b> {{ item.dc_code }}</p>
@@ -370,7 +370,7 @@
                                             <p><b>COUNTRY OF ORIGIN:</b> </p>
                                             <p><b>TOTAL NET WEIGHT:</b> </p>
                                             <p><b>TOTAL GROSS WEIGHT:</b> </p>
-                                            <p><b>HS CODE:</b></p>
+                                            <!-- <p><b>HS CODE:</b></p> -->
                                         </td>
                                     </tr>
                                 </tbody>

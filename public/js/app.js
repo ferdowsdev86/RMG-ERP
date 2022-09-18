@@ -239596,20 +239596,28 @@ var render = function () {
                                 )
                               : _vm._e(),
                             _vm._v(" "),
-                            parseInt(_vm.item.mr_buyer_b_id) !== 47
-                              ? _c(
-                                  "td",
-                                  {
-                                    staticStyle: {
-                                      "text-align": "center",
-                                      "border-top": "0px",
-                                      "text-transform": "uppercase",
-                                    },
-                                    attrs: { width: "15%" },
-                                  },
-                                  [_c("b", [_vm._v("Fabric Description")])]
-                                )
-                              : _vm._e(),
+                            _c(
+                              "td",
+                              {
+                                staticStyle: {
+                                  "text-align": "center",
+                                  "border-top": "0px",
+                                  "text-transform": "uppercase",
+                                },
+                                attrs: { width: "15%" },
+                              },
+                              [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(
+                                      parseInt(_vm.item.mr_buyer_b_id) === 47
+                                        ? "Fabrication"
+                                        : "Fabric Description"
+                                    )
+                                  ),
+                                ]),
+                              ]
+                            ),
                             _vm._v(" "),
                             _c(
                               "td",
@@ -239618,6 +239626,7 @@ var render = function () {
                                   "text-align": "center",
                                   "border-top": "0px",
                                   "text-transform": "uppercase",
+                                  width: "200px",
                                 },
                                 attrs: { width: "15%" },
                               },
@@ -239688,22 +239697,23 @@ var render = function () {
                                   )
                                 : _vm._e(),
                               _vm._v(" "),
-                              parseInt(_vm.item.mr_buyer_b_id) !== 47
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "pt-6",
-                                      staticStyle: { "text-align": "left" },
-                                    },
-                                    [_vm._v(_vm._s(po.fabric_description))]
-                                  )
-                                : _vm._e(),
-                              _vm._v(" "),
                               _c(
                                 "td",
                                 {
                                   staticClass: "pt-6",
                                   staticStyle: { "text-align": "left" },
+                                },
+                                [_vm._v(_vm._s(po.fabric_description))]
+                              ),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "pt-6",
+                                  staticStyle: {
+                                    "text-align": "left",
+                                    width: "200px",
+                                  },
                                 },
                                 [_vm._v(_vm._s(po.garment_description))]
                               ),
@@ -239777,7 +239787,7 @@ var render = function () {
                                 attrs: {
                                   colspan:
                                     parseInt(_vm.item.mr_buyer_b_id) === 47
-                                      ? "3"
+                                      ? "4"
                                       : "5",
                                 },
                               },
@@ -239840,7 +239850,7 @@ var render = function () {
                                 attrs: {
                                   colspan:
                                     parseInt(_vm.item.mr_buyer_b_id) === 47
-                                      ? "7"
+                                      ? "8"
                                       : "9",
                                 },
                               },
@@ -239988,27 +239998,12 @@ var render = function () {
                                 "td",
                                 {
                                   staticStyle: { padding: "10px" },
-                                  attrs: { colspan: "7" },
+                                  attrs: { colspan: "8" },
                                 },
                                 [
-                                  _c("p", [
-                                    _c(
-                                      "b",
-                                      {
-                                        staticStyle: {
-                                          "text-decoration": "underline",
-                                          "text-decoration-thickness": "1.2px",
-                                          "margin-bottom": "10px",
-                                        },
-                                      },
-                                      [_vm._v("FABRICATION:")]
-                                    ),
-                                    _vm._v(
-                                      " " + _vm._s(_vm.item.fabric_description)
-                                    ),
-                                  ]),
-                                  _vm._v(" "),
                                   _vm._m(35),
+                                  _vm._v(" "),
+                                  _vm._m(36),
                                   _vm._v(" "),
                                   _c("p", [_vm._v("VIA HAMBURG IN TRANSIT")]),
                                   _vm._v(" "),
@@ -240030,8 +240025,6 @@ var render = function () {
                                       _vm._v(" " + _vm._s(_vm.item.order_code)),
                                     ]
                                   ),
-                                  _vm._v(" "),
-                                  _vm._m(36),
                                   _vm._v(" "),
                                   _vm._m(37),
                                   _vm._v(" "),
@@ -240811,6 +240804,24 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
+    return _c("p", [
+      _c(
+        "b",
+        {
+          staticStyle: {
+            "text-decoration": "underline",
+            "text-decoration-thickness": "1.2px",
+            "margin-bottom": "10px",
+          },
+        },
+        [_vm._v("FABRICATION:")]
+      ),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
     return _c(
       "p",
       {
@@ -240877,12 +240888,6 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c("p", [_c("b", [_vm._v("TOTAL GROSS WEIGHT:")])])
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c("p", [_c("b", [_vm._v("HS CODE:")])])
   },
   function () {
     var _vm = this

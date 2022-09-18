@@ -3,9 +3,11 @@ Route::resource('bill-tracking', 'BillTracking\BillTrackingController');
 Route::resource('tracking-booking', 'BillTracking\TrackingBookingController');
 Route::resource('bill-receive', 'BillTracking\BillReceiveController');
 Route::resource('bill-audit', 'BillTracking\BillAuditController');
-
+Route::resource('bill-finace', 'BillTracking\BillFinaceController');
 
 Route::patch('bill-receive/statusChange/{id}', 'BillTracking\BillReceiveController@statusChange');
+Route::patch('bill-audit/statusChange/{id}', 'BillTracking\BillAuditController@billRecieve');
+Route::patch('bill-finace/statusChange/{id}', 'BillTracking\BillFinaceController@billRecieve');
 
 
 

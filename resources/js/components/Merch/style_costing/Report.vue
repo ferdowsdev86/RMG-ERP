@@ -294,6 +294,15 @@
 			                                <label :for="k" class="custom-control-label capitalize">{{ k }} Cost</label>
 			                            </div>
 			                        </div>
+			                        <hr>
+			                        <!-- <div class="form-group mb-2 report-section-fixed">
+			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
+			                            <hr class="mt-2"> 
+			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
+			                                <input type="radio" :value="k" :id="'new'+k" class="custom-control-input bg-primary" name="new_dependent_on" v-model="newItem.depends_on"> 
+			                                <label :for="'new'+k" class="custom-control-label capitalize">{{ column }}</label>
+			                            </div>
+			                        </div> -->
 		                    	</div>
 		                    	<div class="col-10">
 		                    		<div class="row">
@@ -457,6 +466,15 @@
 			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ k }} Cost</label>
 			                            </div>
 			                        </div>
+			                        <hr>
+			                        <!-- <div class="form-group mb-2 report-section-fixed">
+			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
+			                            <hr class="mt-2"> 
+			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
+			                                <input type="radio" :value="k" :id="'update'+k" class="custom-control-input bg-primary" name="update_dependent_on" v-model="upItem.depends_on"> 
+			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ column }}</label>
+			                            </div>
+			                        </div> -->
 		                    	</div>
 		                    	<div class="col-10">
 		                    		<div class="row">
@@ -592,7 +610,7 @@
 		                    </div>
 		                    <div class="col-sm-3">
 		                        <div class="submit-invoice invoice-save-btn pull-right">
-		                            <button type="button" class="btn btn-outline-success" @click="updateModal"> <i class="fa fa-check"></i> Update &nbsp; </button> 
+		                            <button type="button" class="btn btn-outline-success" @click="updateModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
 		                        </div>
 		                    </div>
 		                </div>
@@ -674,6 +692,7 @@
                 mr_supplier_sup_id: '',
                 mr_article_id: '',
                 uom: '',
+                // depends_on: '0',
                 extra_qty: '0',
                 unit_consumption: '0',
                 consumption: '0',
@@ -702,6 +721,12 @@
             	'fob': false,
             	'lc': false,
             	'freight': false,
+            },
+            dependencyColumn: {
+            	'1': 'Color',
+            	'2': 'Size',
+            	'3': 'Color & Size',
+            	'0': 'None',
             },
             categtoryType:{},
             area:{
@@ -851,6 +876,7 @@
 	        		this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
 	        		this.newItem.mcat_id = item.item.mcat_id;
 	        		this.newItem.item_name = item.item.item_name;
+	        		// this.newItem.depends_on = item.item.dependent_on;
 	        	}
 	        	
 		    },
@@ -866,7 +892,7 @@
 	            let k = this.selectedKey;
 	            let itemBom = this.categtoryType.bom;
 	            this.fields[itemBom][k] = suggestion.item;
-	            this.calculateTotal();
+	            // this.calculateTotal();
 	            return suggestion.item.item_name;
 	        },
 	        
@@ -890,6 +916,9 @@
 	           		totalPrice = price;
 	           	}
 	            this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+	            if(type == 'upItem'){
+	            	this.calculateCatTotal(this.categtoryType.bom);
+	            }
 	            // this.calculateTotal();
 	            // this.summaryChange();
 	        },
@@ -1110,7 +1139,9 @@
             	this.categtoryType.name = cat;
             	this.categtoryType.key = k;
             	let bomItem = this.fields[this.categtoryType.bom][k];
-            	this.upItem = JSON.parse(JSON.stringify(bomItem));
+            	this.upItem = {};
+            	// this.upItem = JSON.parse(JSON.stringify(bomItem));
+            	this.upItem = bomItem;
             	
             	this.getTypeItems = [];
 	        	$("#updateItemModal").modal('show');

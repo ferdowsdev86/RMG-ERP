@@ -27725,6 +27725,7 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ViewModal",
   props: ['item'],
@@ -239633,25 +239634,13 @@ var render = function () {
                               ]
                             ),
                             _vm._v(" "),
-                            parseInt(_vm.item.mr_buyer_b_id) !== 47
-                              ? _c(
-                                  "td",
-                                  {
-                                    staticStyle: {
-                                      "text-align": "center",
-                                      "border-top": "0px",
-                                      "text-transform": "uppercase",
-                                    },
-                                  },
-                                  [_c("b", [_vm._v("HS Code")])]
-                                )
-                              : _vm._e(),
-                            _vm._v(" "),
                             _vm._m(27),
                             _vm._v(" "),
                             _vm._m(28),
                             _vm._v(" "),
                             _vm._m(29),
+                            _vm._v(" "),
+                            _vm._m(30),
                             _vm._v(" "),
                             _c(
                               "td",
@@ -239719,16 +239708,14 @@ var render = function () {
                                 [_vm._v(_vm._s(po.garment_description))]
                               ),
                               _vm._v(" "),
-                              parseInt(_vm.item.mr_buyer_b_id) !== 47
-                                ? _c(
-                                    "td",
-                                    {
-                                      staticClass: "pt-6",
-                                      staticStyle: { "text-align": "center" },
-                                    },
-                                    [_vm._v(_vm._s(po.hs_code))]
-                                  )
-                                : _vm._e(),
+                              _c(
+                                "td",
+                                {
+                                  staticClass: "pt-6",
+                                  staticStyle: { "text-align": "center" },
+                                },
+                                [_vm._v(_vm._s(po.hs_code))]
+                              ),
                               _vm._v(" "),
                               _c(
                                 "td",
@@ -239790,7 +239777,7 @@ var render = function () {
                                 attrs: {
                                   colspan:
                                     parseInt(_vm.item.mr_buyer_b_id) === 47
-                                      ? "2"
+                                      ? "3"
                                       : "5",
                                 },
                               },
@@ -239842,160 +239829,30 @@ var render = function () {
                             ),
                           ]),
                           _vm._v(" "),
-                          parseInt(_vm.item.mr_buyer_b_id) === 47
-                            ? _c("tr", [
-                                _c(
-                                  "td",
-                                  {
-                                    style:
-                                      parseInt(_vm.item.mr_buyer_b_id) === 47
-                                        ? "border:1px solid white;"
-                                        : "border:1px solid black;",
-                                    attrs: {
-                                      colspan:
-                                        parseInt(_vm.item.mr_buyer_b_id) === 47
-                                          ? "6"
-                                          : "9",
-                                    },
-                                  },
-                                  [
-                                    _c("p", [
-                                      _vm._m(30),
-                                      _vm._v(
-                                        " " +
-                                          _vm._s(_vm.item.fabric_description)
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _vm._m(31),
-                                    _vm._v(" "),
-                                    _c("p", [_vm._v("VIA HAMBURG IN TRANSIT")]),
-                                    _vm._v(" "),
-                                    _c("p", [
-                                      _c("b", [_vm._v("To :")]),
-                                      _vm._v(" " + _vm._s(_vm.item.dc_code)),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c(
-                                      "p",
-                                      {
-                                        staticStyle: {
-                                          "margin-top": "5px",
-                                          "margin-bottom": "10px",
-                                        },
-                                      },
-                                      [
-                                        _c("b", [_vm._v("ORDER NO.")]),
-                                        _vm._v(
-                                          " " + _vm._s(_vm.item.order_code)
-                                        ),
-                                      ]
-                                    ),
-                                    _vm._v(" "),
-                                    _c("p", [_c("v", [_vm._v("COLOR:")])], 1),
-                                    _vm._v(" "),
-                                    _vm._m(32),
-                                    _vm._v(" "),
-                                    _c("p", [
-                                      _c("b", [_vm._v("TOTAL PCS IN CTN:")]),
-                                      _vm._v(
-                                        " " +
-                                          _vm._s(
-                                            parseInt(_vm.item.total_invoice_qty)
-                                          )
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("p", [
-                                      _c("b", [_vm._v("TOTAL NO OF CTNS:")]),
-                                      _vm._v(
-                                        " " +
-                                          _vm._s(
-                                            parseInt(_vm.item.total_ctn_qty)
-                                          )
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _vm._m(33),
-                                    _vm._v(" "),
-                                    _vm._m(34),
-                                    _vm._v(" "),
-                                    _vm._m(35),
-                                    _vm._v(" "),
-                                    _c("p", [
-                                      _c("b", [_vm._v("TOTAL NET WEIGHT:")]),
-                                      _vm._v(
-                                        " " +
-                                          _vm._s(
-                                            parseFloat(
-                                              _vm.item.total_net_weight
-                                            ).toFixed(2)
-                                          ) +
-                                          " KGS"
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("p", [
-                                      _c("b", [_vm._v("TOTAL GROSS WEIGHT:")]),
-                                      _vm._v(
-                                        " " +
-                                          _vm._s(
-                                            parseFloat(
-                                              _vm.item.total_gross_weight
-                                            ).toFixed(2)
-                                          ) +
-                                          " KGS"
-                                      ),
-                                    ]),
-                                    _vm._v(" "),
-                                    _c("p", [
-                                      _c("b", [_vm._v("HS CODE:")]),
-                                      _vm._v(" " + _vm._s(_vm.item.hs_code)),
-                                    ]),
-                                  ]
-                                ),
-                              ])
-                            : _vm._e(),
-                          _vm._v(" "),
                           _c("tr", [
                             _c(
                               "td",
                               {
-                                staticStyle: { "text-transform": "uppercase" },
-                                style:
-                                  parseInt(_vm.item.mr_buyer_b_id) === 47
-                                    ? "border:1px solid white;text-align:left;"
-                                    : "border:1px solid black;text-align:center;",
+                                staticStyle: {
+                                  "text-transform": "uppercase",
+                                  "text-align": "center",
+                                },
                                 attrs: {
                                   colspan:
                                     parseInt(_vm.item.mr_buyer_b_id) === 47
-                                      ? "6"
+                                      ? "7"
                                       : "9",
                                 },
                               },
                               [
-                                parseInt(_vm.item.mr_buyer_b_id) !== 47
-                                  ? _c("b", [
-                                      _vm._v(
-                                        "INVOICE VALUE IN WORDS: " +
-                                          _vm._s(
-                                            _vm.item
-                                              .total_invoice_value_in_words
-                                          )
-                                      ),
-                                    ])
-                                  : _c("span", [
-                                      _c("b", [
-                                        _vm._v("INVOICE VALUE IN WORDS:"),
-                                      ]),
-                                      _vm._v(
-                                        " " +
-                                          _vm._s(
-                                            _vm.item
-                                              .total_invoice_value_in_words
-                                          )
-                                      ),
-                                    ]),
+                                _c("b", [
+                                  _vm._v(
+                                    "INVOICE VALUE IN WORDS: " +
+                                      _vm._s(
+                                        _vm.item.total_invoice_value_in_words
+                                      )
+                                  ),
+                                ]),
                               ]
                             ),
                           ]),
@@ -240005,131 +239862,201 @@ var render = function () {
                     ]
                   ),
                   _vm._v(" "),
-                  parseInt(_vm.item.mr_buyer_b_id) !== 47
-                    ? _c(
-                        "table",
-                        {
-                          staticClass: "table table-bordered custom-table",
-                          attrs: { width: "100%" },
-                        },
-                        [
-                          _c("tbody", [
-                            _c("tr", [
-                              _vm._m(36),
-                              _vm._v(" "),
+                  _c(
+                    "table",
+                    {
+                      staticClass: "table table-bordered custom-table",
+                      attrs: { width: "100%" },
+                    },
+                    [
+                      _c("tbody", [
+                        _c("tr", [
+                          _vm._m(31),
+                          _vm._v(" "),
+                          _c(
+                            "td",
+                            {
+                              staticStyle: {
+                                "text-align": "left",
+                                "padding-top": "10px",
+                                "text-transform": "uppercase",
+                                "border-bottom": "0px",
+                                "border-left": "0px",
+                                "border-top": "0px",
+                              },
+                            },
+                            [
+                              _c("b", [
+                                _vm._v(
+                                  ": " +
+                                    _vm._s(
+                                      parseFloat(
+                                        _vm.item.total_gross_weight
+                                      ).toFixed(2)
+                                    ) +
+                                    " KGS"
+                                ),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _vm._m(32),
+                          _vm._v(" "),
+                          _c(
+                            "td",
+                            {
+                              staticStyle: {
+                                "text-align": "left",
+                                "text-transform": "uppercase",
+                                "border-bottom": "0px",
+                                "border-top": "0px",
+                                "border-left": "0px",
+                              },
+                            },
+                            [
+                              _c("b", [
+                                _vm._v(
+                                  ": " +
+                                    _vm._s(
+                                      parseFloat(
+                                        _vm.item.total_net_weight
+                                      ).toFixed(2)
+                                    ) +
+                                    " KGS"
+                                ),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _vm._m(33),
+                          _vm._v(" "),
+                          _c(
+                            "td",
+                            {
+                              staticStyle: {
+                                "text-align": "left",
+                                "text-transform": "uppercase",
+                                "border-left": "0px",
+                                "border-top": "0px",
+                                "border-bottom": "0px",
+                              },
+                            },
+                            [
+                              _c("b", [
+                                _vm._v(
+                                  ": " +
+                                    _vm._s(
+                                      parseFloat(_vm.item.total_cbm).toFixed(2)
+                                    )
+                                ),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        _c("tr", [
+                          _vm._m(34),
+                          _vm._v(" "),
+                          _c(
+                            "td",
+                            {
+                              staticStyle: {
+                                "text-align": "left",
+                                "text-transform": "uppercase",
+                                "padding-bottom": "10px",
+                                "border-left": "0px",
+                                "border-top": "0px",
+                              },
+                            },
+                            [
+                              _c("b", [
+                                _vm._v(
+                                  ": " + _vm._s(_vm.item.carton_measurement)
+                                ),
+                              ]),
+                            ]
+                          ),
+                        ]),
+                        _vm._v(" "),
+                        parseInt(_vm.item.mr_buyer_b_id) === 47
+                          ? _c("tr", [
                               _c(
                                 "td",
                                 {
-                                  staticStyle: {
-                                    "text-align": "left",
-                                    "padding-top": "10px",
-                                    "text-transform": "uppercase",
-                                    "border-bottom": "0px",
-                                    "border-left": "0px",
-                                    "border-top": "0px",
-                                  },
+                                  staticStyle: { padding: "10px" },
+                                  attrs: { colspan: "7" },
                                 },
                                 [
-                                  _c("b", [
+                                  _c("p", [
+                                    _c(
+                                      "b",
+                                      {
+                                        staticStyle: {
+                                          "text-decoration": "underline",
+                                          "text-decoration-thickness": "1.2px",
+                                          "margin-bottom": "10px",
+                                        },
+                                      },
+                                      [_vm._v("FABRICATION:")]
+                                    ),
                                     _vm._v(
-                                      ": " +
-                                        _vm._s(
-                                          parseFloat(
-                                            _vm.item.total_gross_weight
-                                          ).toFixed(2)
-                                        ) +
-                                        " KGS"
+                                      " " + _vm._s(_vm.item.fabric_description)
                                     ),
                                   ]),
-                                ]
-                              ),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _vm._m(37),
-                              _vm._v(" "),
-                              _c(
-                                "td",
-                                {
-                                  staticStyle: {
-                                    "text-align": "left",
-                                    "text-transform": "uppercase",
-                                    "border-bottom": "0px",
-                                    "border-top": "0px",
-                                    "border-left": "0px",
-                                  },
-                                },
-                                [
-                                  _c("b", [
-                                    _vm._v(
-                                      ": " +
-                                        _vm._s(
-                                          parseFloat(
-                                            _vm.item.total_net_weight
-                                          ).toFixed(2)
-                                        ) +
-                                        " KGS"
-                                    ),
+                                  _vm._v(" "),
+                                  _vm._m(35),
+                                  _vm._v(" "),
+                                  _c("p", [_vm._v("VIA HAMBURG IN TRANSIT")]),
+                                  _vm._v(" "),
+                                  _c("p", [
+                                    _c("b", [_vm._v("To :")]),
+                                    _vm._v(" " + _vm._s(_vm.item.dc_code)),
                                   ]),
+                                  _vm._v(" "),
+                                  _c(
+                                    "p",
+                                    {
+                                      staticStyle: {
+                                        "margin-top": "5px",
+                                        "margin-bottom": "10px",
+                                      },
+                                    },
+                                    [
+                                      _c("b", [_vm._v("ORDER NO.")]),
+                                      _vm._v(" " + _vm._s(_vm.item.order_code)),
+                                    ]
+                                  ),
+                                  _vm._v(" "),
+                                  _vm._m(36),
+                                  _vm._v(" "),
+                                  _vm._m(37),
+                                  _vm._v(" "),
+                                  _vm._m(38),
+                                  _vm._v(" "),
+                                  _vm._m(39),
+                                  _vm._v(" "),
+                                  _vm._m(40),
+                                  _vm._v(" "),
+                                  _vm._m(41),
+                                  _vm._v(" "),
+                                  _vm._m(42),
+                                  _vm._v(" "),
+                                  _vm._m(43),
+                                  _vm._v(" "),
+                                  _vm._m(44),
+                                  _vm._v(" "),
+                                  _vm._m(45),
                                 ]
                               ),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _vm._m(38),
-                              _vm._v(" "),
-                              _c(
-                                "td",
-                                {
-                                  staticStyle: {
-                                    "text-align": "left",
-                                    "text-transform": "uppercase",
-                                    "border-left": "0px",
-                                    "border-top": "0px",
-                                    "border-bottom": "0px",
-                                  },
-                                },
-                                [
-                                  _c("b", [
-                                    _vm._v(
-                                      ": " +
-                                        _vm._s(
-                                          parseFloat(
-                                            _vm.item.total_cbm
-                                          ).toFixed(2)
-                                        )
-                                    ),
-                                  ]),
-                                ]
-                              ),
-                            ]),
-                            _vm._v(" "),
-                            _c("tr", [
-                              _vm._m(39),
-                              _vm._v(" "),
-                              _c(
-                                "td",
-                                {
-                                  staticStyle: {
-                                    "text-align": "left",
-                                    "text-transform": "uppercase",
-                                    "border-left": "0px",
-                                    "border-top": "0px",
-                                  },
-                                },
-                                [
-                                  _c("b", [
-                                    _vm._v(
-                                      ": " + _vm._s(_vm.item.carton_measurement)
-                                    ),
-                                  ]),
-                                ]
-                              ),
-                            ]),
-                          ]),
-                        ]
-                      )
-                    : _vm._e(),
+                            ])
+                          : _vm._e(),
+                      ]),
+                    ]
+                  ),
                 ]
               ),
               _vm._v(" "),
@@ -240141,7 +240068,7 @@ var render = function () {
                     staticStyle: { width: "100%" },
                   },
                   [
-                    _vm._m(40),
+                    _vm._m(46),
                     _vm._v(" "),
                     _c(
                       "tbody",
@@ -240213,7 +240140,7 @@ var render = function () {
                             _vm._v(_vm._s(_vm.item.files.length + 1)),
                           ]),
                           _vm._v(" "),
-                          _vm._m(41),
+                          _vm._m(47),
                           _vm._v(" "),
                           _c("td", { staticClass: "text-left" }, [
                             _vm._v("VGM"),
@@ -240744,6 +240671,22 @@ var staticRenderFns = [
           "border-top": "0px",
           "text-transform": "uppercase",
         },
+      },
+      [_c("b", [_vm._v("HS Code")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "center",
+          "border-top": "0px",
+          "text-transform": "uppercase",
+        },
         attrs: { width: "7%" },
       },
       [_c("b", [_vm._v("Quantity "), _c("br"), _vm._v("(Pcs)")])]
@@ -240788,16 +240731,80 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c(
-      "span",
+      "td",
       {
         staticStyle: {
-          "text-decoration": "underline",
-          "text-decoration-thickness": "1.2px",
-          "font-size": "12px",
-          "margin-bottom": "10px",
+          "text-align": "left",
+          "padding-top": "10px",
+          "padding-left": "10px",
+          "text-transform": "uppercase",
+          "border-bottom": "0px",
+          "border-right": "0px",
+          "border-top": "0px",
         },
+        attrs: { width: "30%" },
       },
-      [_c("b", [_vm._v("FABRICATION:")])]
+      [_c("b", [_vm._v("Total Gross Weight")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "left",
+          "padding-left": "10px",
+          "text-transform": "uppercase",
+          "border-bottom": "0px",
+          "border-top": "0px",
+          "border-right": "0px",
+        },
+        attrs: { width: "30%" },
+      },
+      [_c("b", [_vm._v("Total Net Weight")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "left",
+          "padding-left": "10px",
+          "text-transform": "uppercase",
+          "border-top": "0px",
+          "border-bottom": "0px",
+          "border-right": "0px",
+        },
+        attrs: { width: "30%" },
+      },
+      [_c("b", [_vm._v("Total CBM")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "td",
+      {
+        staticStyle: {
+          "text-align": "left",
+          "padding-left": "10px",
+          "padding-bottom": "10px",
+          "text-transform": "uppercase",
+          "border-top": "0px",
+          "border-right": "0px",
+        },
+        attrs: { width: "30%" },
+      },
+      [_c("b", [_vm._v("Carton Measurement")])]
     )
   },
   function () {
@@ -240819,7 +240826,25 @@ var staticRenderFns = [
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
+    return _c("p", [_c("b", [_vm._v("COLOR:")])])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
     return _c("p", [_c("b", [_vm._v("SIZE:")])])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("p", [_c("b", [_vm._v("TOTAL PCS IN CTN:")])])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("p", [_c("b", [_vm._v("TOTAL NO OF CTNS:")])])
   },
   function () {
     var _vm = this
@@ -240833,93 +240858,31 @@ var staticRenderFns = [
     var _c = _vm._self._c || _h
     return _c("p", { staticStyle: { "margin-top": "10px" } }, [
       _c("b", [_vm._v("COUNTRY OF MANUFACTURER:")]),
-      _vm._v(" Bangladesh"),
     ])
   },
   function () {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c("p", [
-      _c("b", [_vm._v("COUNTRY OF ORIGIN:")]),
-      _vm._v(" Bangladesh"),
-    ])
+    return _c("p", [_c("b", [_vm._v("COUNTRY OF ORIGIN:")])])
   },
   function () {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      {
-        staticStyle: {
-          "text-align": "left",
-          "padding-top": "10px",
-          "text-transform": "uppercase",
-          "border-bottom": "0px",
-          "border-right": "0px",
-          "border-top": "0px",
-        },
-        attrs: { width: "30%" },
-      },
-      [_c("b", [_vm._v("Total Gross Weight")])]
-    )
+    return _c("p", [_c("b", [_vm._v("TOTAL NET WEIGHT:")])])
   },
   function () {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      {
-        staticStyle: {
-          "text-align": "left",
-          "text-transform": "uppercase",
-          "border-bottom": "0px",
-          "border-top": "0px",
-          "border-right": "0px",
-        },
-        attrs: { width: "30%" },
-      },
-      [_c("b", [_vm._v("Total Net Weight")])]
-    )
+    return _c("p", [_c("b", [_vm._v("TOTAL GROSS WEIGHT:")])])
   },
   function () {
     var _vm = this
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      {
-        staticStyle: {
-          "text-align": "left",
-          "text-transform": "uppercase",
-          "border-top": "0px",
-          "border-bottom": "0px",
-          "border-right": "0px",
-        },
-        attrs: { width: "30%" },
-      },
-      [_c("b", [_vm._v("Total CBM")])]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      {
-        staticStyle: {
-          "text-align": "left",
-          "text-transform": "uppercase",
-          "border-top": "0px",
-          "border-right": "0px",
-        },
-        attrs: { width: "30%" },
-      },
-      [_c("b", [_vm._v("Carton Measurement")])]
-    )
+    return _c("p", [_c("b", [_vm._v("HS CODE:")])])
   },
   function () {
     var _vm = this

@@ -329,7 +329,7 @@
                                                                         lc_list.length &&
                                                                         modalType ===
                                                                             'Add'
-                                                                            ? 'background: #0db3c5;color:white;cursor:pointer;'
+                                                                            ? 'background: #e9ecef;cursor:pointer;'
                                                                             : ''
                                                                     " @click="
                                                                         lcDataModal =
@@ -584,13 +584,44 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
+                                                        <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="pli_discount"
+                                                                    class="form-control text-right" v-model="
+                                                                        fields.pli_discount
+                                                                    " autocomplete="off" @input="calculateDiscountValue()" />
+                                                                <label for="pli_discount">PLI Discount (%)</label>
+                                                                <small v-if="
+                                                                        errors.pli_discount
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .pli_discount[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-2 col-sm-6 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <input type="text" id="spl_discount"
+                                                                    class="form-control text-right" v-model="
+                                                                        fields.spl_discount
+                                                                    " autocomplete="off" @input="calculateDiscountValue()" />
+                                                                <label for="spl_discount">SPL Discount (%)</label>
+                                                                <small v-if="
+                                                                        errors.spl_discount
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .spl_discount[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
+                                                        
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="col-md-3 pr-0">
                                             <div class="card" style="z-index: 9 !important">
-                                                <div class="card-body bordered" style="min-height: 234px">
+                                                <div class="card-body bordered" style="min-height: 286px">
                                                     <h5 class="floating-title">
                                                         Notify Party & Delivery
                                                         Address
@@ -1297,19 +1328,19 @@
                         <h4 class="modal-title text-primary">ELC List</h4>
                     </div>
                     <form id="sampleModal">
-                        <div class="modal-body" style="padding: 0px">
+                        <div class="modal-body" style="padding: 0px;height: 50vh;overflow: scroll;">
                             <div class="container p-o">
                                 <table class="table table-bordered m-0">
                                     <thead>
                                         <tr>
-                                            <th class="text-center" width="25px">
+                                            <th class="text-center sticky-head" width="25px">
                                                 SL
                                             </th>
-                                            <th>ELC No.</th>
-                                            <th>ELC Date</th>
-                                            <th>Buyer</th>
-                                            <th>Bank</th>
-                                            <th></th>
+                                            <th class="text-center sticky-head">ELC No.</th>
+                                            <th class="text-center sticky-head">ELC Date</th>
+                                            <th class="text-center sticky-head">Buyer</th>
+                                            <th class="text-center sticky-head">Bank</th>
+                                            <th class="text-center sticky-head"></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1368,11 +1399,23 @@
             " aria-modal="true">
             <div role="document" class="modal-dialog modal-xl" style="width: 800px !important">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title text-primary">
-                            ELC {{ fields.elc_no }} PO List
-                        </h4>
-                        <div class="icon-input">
+                    <div class="modal-header row m-0">
+                        <div class="col-md-12 px-0">
+                            <h4 class="modal-title text-primary">
+                                ELC {{ fields.elc_no }} PO List
+                            </h4>
+                        </div>
+                        
+                        <div class="col-md-4 col-sm-4 p-0" >
+                            <div class="form-group has-float-label">
+                                <v-select v-model="checkedPO" multiple  :options="poList" label="po_no" :reduce="
+                                        (po) => po.po_id"  id="po_no" placeholder="Search PO No. ...">
+                                </v-select>
+                                <label for="po_no">PO No.</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4"></div>
+                        <div class="icon-input col-md-4 p-0">
                             <input class="form-control float-right" style="width: 250px" type="text"
                                 v-model="searchValue" placeholder="Search..." />
                             <i class="fa fa-search"></i>
@@ -1381,33 +1424,32 @@
                     <form id="sampleModal">
                         <div class="modal-body" style="
                                 padding: 0px;
-                                max-height: 450px;
-                                overflow: scroll;
+                               height: 50vh;overflow: scroll;
                             ">
                             <div class="container p-o">
                                 <table class="table table-bordered m-0">
                                     <thead>
                                         <tr>
-                                            <th class="text-center" width="25px">
+                                            <th class="text-center sticky-head" width="25px">
                                                 SL
                                             </th>
-                                            <th class="text-center">PO No.</th>
-                                            <th class="text-center">
+                                            <th class="text-center sticky-head">PO No.</th>
+                                            <th class="text-center sticky-head">
                                                 Order No.
                                             </th>
-                                            <th class="text-center">
+                                            <th class="text-center sticky-head">
                                                 Fob Date
                                             </th>
-                                            <th class="text-center">UPX $</th>
-                                            <th class="text-center"></th>
-                                            <th class="text-center">
+                                            <th class="text-center sticky-head">UPX $</th>
+                                            <th class="text-center sticky-head"></th>
+                                            <th class="text-center sticky-head">
                                                 Order Qty
                                             </th>
-                                            <th class="text-center"></th>
-                                            <th class="text-center">
+                                            <th class="text-center sticky-head"></th>
+                                            <th class="text-center sticky-head">
                                                 Total Export Qty
                                             </th>
-                                            <th>Check</th>
+                                            <th class="text-center sticky-head">Check</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1705,6 +1747,16 @@ export default {
                     class: "font12",
                 },
                 {
+                    text: "Invoice Value",
+                    value: "total_invoice_value",
+                    align: "right",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class: "font12",
+                },
+                {
                     text: "Actions",
                     value: "actions",
                     // width: "20%",
@@ -1843,10 +1895,13 @@ export default {
                 notify_party_id: "",
                 notify_party_contact_id: [],
                 delivery_address: "",
+                pli_discount:0,
+                spl_discount:0,
                 total_po_qty: "",
                 total_export_qty: "",
                 total_invoice_qty: "",
                 total_invoice_value: "",
+                total_discount_amount: "",
                 po_list: [],
             };
             this.dialog = true;
@@ -1923,6 +1978,10 @@ export default {
             this.fields.total_export_qty = "";
             this.fields.total_invoice_qty = "";
             this.fields.total_invoice_value = "";
+            this.fields.total_discount_amount= "";
+            this.fields.pli_discount=0;
+            this.fields.spl_discount=0;
+            
             axios
                 .get(
                     `/commercial/export/export-entry/po_information/${this.po_id}`
@@ -2015,6 +2074,10 @@ export default {
             this.fields.total_export_qty = "";
             this.fields.total_invoice_qty = "";
             this.fields.total_invoice_value = "";
+            this.fields.total_discount_amount= "";
+            this.fields.pli_discount=0;
+            this.fields.spl_discount=0;
+            
             axios
                 .get(
                     `/commercial/export/export-entry/file_information/${this.fields.file_id}`
@@ -2037,7 +2100,18 @@ export default {
         },
 
         save() {
-            axios
+            let count = 0;
+            if (this.fields.po_list.length > 0) {
+                Object.values(this.fields.po_list).forEach((item) => {
+                    if(!item.unit_id)
+                    {
+                        count++;
+                    }
+                });
+            }
+            if(parseInt(count) === 0)
+            {
+                axios
                 .post("/commercial/export/export-entry/store", this.fields)
                 .then((res) => {
                     if (res.data.status === true) {
@@ -2054,6 +2128,10 @@ export default {
                 .catch((err) => {
                     console.log(err);
                 });
+            }else{
+                $.notify('Please update red marked row of po production unit','error');
+            }
+            
         },
         editItem(data, k) {
             this.loader = true;
@@ -2098,6 +2176,11 @@ export default {
                 total_invoice_value: parseFloat(
                     data.total_invoice_value
                 ).toFixed(2),
+                 total_discount_amount: parseFloat(
+                    data.total_discount_amount
+                ).toFixed(2),
+                pli_discount:data.pli_discount,
+                spl_discount:data.spl_discount,
                 po_list: [],
             };
 
@@ -2229,27 +2312,24 @@ export default {
                 this.fields.po_list[index].isd = this.editRowData.isd;
                 this.fields.po_list[index].cbm = this.editRowData.cbm;
                 this.fields.po_list[index].qty_dzn = this.editRowData.qty_dzn;
-                this.fields.po_list[index].gross_weight =
-                this.editRowData.gross_weight;
+                this.fields.po_list[index].gross_weight =this.editRowData.gross_weight;
                 this.fields.po_list[index].net_weight = this.editRowData.net_weight;
                 this.fields.po_list[index].n_n_weight = this.editRowData.n_n_weight;
                 this.fields.po_list[index].ffc_code = this.editRowData.ffc_code;
                 this.fields.po_list[index].fob_date = this.editRowData.fob_date;
                 this.fields.po_list[index].po_qty = this.editRowData.po_qty;
-                this.fields.po_list[index].total_export_qty =
-                this.editRowData.total_export_qty;
-                this.fields.po_list[index].invoice_qty =
-                this.editRowData.invoice_qty;
+                this.fields.po_list[index].total_export_qty = this.editRowData.total_export_qty;
+                this.fields.po_list[index].invoice_qty =this.editRowData.invoice_qty;
                 this.fields.po_list[index].carton_qty = this.editRowData.carton_qty;
                 this.fields.po_list[index].value = this.editRowData.value;
+                this.fields.po_list[index].discount_amount = this.editRowData.discount_amount;
                 this.fields.po_list[index].gs_upx = this.editRowData.gs_upx;
                 this.fields.po_list[index].gs_value = this.editRowData.gs_value;
                 this.fields.po_list[index].type = this.editRowData.type;
                 this.fields.po_list[index].clr_code = this.editRowData.clr_code;
                 this.fields.po_list[index].size = this.editRowData.size;
                 this.fields.po_list[index].hs_code_id = this.editRowData.hs_code_id;
-                this.fields.po_list[index].fabric_code =
-                this.editRowData.fabric_code;
+                this.fields.po_list[index].fabric_code =this.editRowData.fabric_code;
                 this.fields.po_list[index].mon = this.editRowData.mon;
                 this.fields.po_list[index].cat_no = this.editRowData.cat_no;
                 this.fields.po_list[index].ware_id = this.editRowData.ware_id;
@@ -2283,6 +2363,8 @@ export default {
             this.fields.buyer_bank = lc.buyer_bank_name;
             this.lcDataModal = false;
             this.po_list = [];
+            this.fields.po_list = [];
+            this.checkedPO = [];
             if (
                 this.lc_list.filter(
                     (lc) => parseInt(lc.elc_id) == parseInt(this.fields.elc_id)
@@ -2327,40 +2409,44 @@ export default {
                         this.fields.po_list[0].garment_description;
                 }
 
-                this.calculateTotalValue();
+                this.calculateDiscountValue();
                 this.poListDataModal = false;
             } else {
                 this.fields.po_list = [];
                 $.notify("Please checked at least one PO!", "error");
             }
         },
-        calculateTotalValue() {
-            let total_po_qty = 0;
-            let total_export_qty = 0;
-            let total_invoice_qty = 0;
-            let total_invoice_value = 0;
+        calculateDiscountValue(){
+            
+            let discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0))/100;
+            
             if (this.fields.po_list.length > 0) {
                 Object.values(this.fields.po_list).forEach((item) => {
-                    total_po_qty += item.po_qty ? parseFloat(item.po_qty) : 0;
-                    total_export_qty += item.total_export_qty
-                        ? parseFloat(item.total_export_qty)
-                        : 0;
-                    total_invoice_qty += item.invoice_qty
-                        ? parseFloat(item.invoice_qty)
-                        : 0;
-                    total_invoice_value += item.value
-                        ? parseFloat(item.value)
-                        : 0;
+                    if(item.invoice_qty && item.upx)
+                    {
+                        let value = 0;
+                        let discount_amount = 0;
+                        value =
+                            (item.upx
+                                ? parseFloat(item.upx)
+                                : 0) *
+                            (item.invoice_qty
+                                ? parseFloat(item.invoice_qty)
+                                : 0);
+                        discount_amount = (value * discount).toFixed(2);
+                        item.value = (value - discount_amount).toFixed(2);
+                        item.discount_amount = discount_amount;
+                    }
+
                 });
             }
-
-            this.fields.total_po_qty = total_po_qty.toFixed(2);
-            this.fields.total_export_qty = total_export_qty.toFixed(2);
-            this.fields.total_invoice_qty = total_invoice_qty.toFixed(2);
-            this.fields.total_invoice_value = total_invoice_value.toFixed(2);
+            this.calculateTotalValue();
+            
         },
         calculateValue(index, type) {
             let value = 0;
+            let discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0))/100;
+            let discount_amount = 0;
             if (type === 1) {
                 if (this.fields.po_list[index].invoice_qty) {
                     if (
@@ -2394,9 +2480,13 @@ export default {
                         (this.fields.po_list[index].invoice_qty
                             ? parseFloat(this.fields.po_list[index].invoice_qty)
                             : 0);
+                    discount_amount = (value * discount).toFixed(2);
+                    value = value - discount_amount;
+                    
                 }
 
                 this.fields.po_list[index].value = value.toFixed(2);
+                this.fields.po_list[index].discount_amount = discount_amount;
             } else {
                 if (this.editRowData.invoice_qty) {
                     if (
@@ -2425,10 +2515,43 @@ export default {
                         (this.editRowData.invoice_qty
                             ? parseFloat(this.editRowData.invoice_qty)
                             : 0);
+                    discount_amount = (value * discount).toFixed(2);
+                    value = value - discount_amount;
                 }
                 this.editRowData.value = value.toFixed(2);
+                this.editRowData.discount_amount = discount_amount;
             }
             this.calculateTotalValue();
+        },
+        calculateTotalValue() {
+            let total_po_qty = 0;
+            let total_export_qty = 0;
+            let total_invoice_qty = 0;
+            let total_invoice_value = 0;
+            let total_discount_amount = 0;
+            if (this.fields.po_list.length > 0) {
+                Object.values(this.fields.po_list).forEach((item) => {
+                    total_po_qty += item.po_qty ? parseFloat(item.po_qty) : 0;
+                    total_export_qty += item.total_export_qty
+                        ? parseFloat(item.total_export_qty)
+                        : 0;
+                    total_invoice_qty += item.invoice_qty
+                        ? parseFloat(item.invoice_qty)
+                        : 0;
+                    total_invoice_value += item.value
+                        ? parseFloat(item.value)
+                        : 0;
+                    total_discount_amount += item.discount_amount
+                        ? parseFloat(item.discount_amount)
+                        : 0;
+                });
+            }
+
+            this.fields.total_po_qty = total_po_qty.toFixed(2);
+            this.fields.total_export_qty = total_export_qty.toFixed(2);
+            this.fields.total_invoice_qty = total_invoice_qty.toFixed(2);
+            this.fields.total_invoice_value = total_invoice_value.toFixed(2);
+            this.fields.total_discount_amount = total_discount_amount.toFixed(2);
         },
         getBuyerNotifyParty() {
             if (this.fields.buyer) {
@@ -2867,5 +2990,10 @@ export default {
 }
 .custom-bg {
     background: #e9ecef;
+}
+.sticky-head{
+    position:sticky;
+    top:0;
+    background: #fff;
 }
 </style>

@@ -1,5 +1,5 @@
 
-<table class="table table-responsive table-bordered table-striped " id="orderListTable" style= "width:100%;">
+<table class="table table-responsive table-bordered  " id="orderListTable" style= "width:100%;">
     <thead>
         
       <th width="30%" class="">
@@ -28,8 +28,11 @@
                 <input name="selected_item[]" type="checkbox" value="{{$value->order_id}}" class="ace col-sm-2 checkbox-input select_data" @if(in_array($value->order_id,$amendOderList)) checked @endif>
                 <span class="lbl">&nbsp;&nbsp;{{$value->order_code}}</span>
                 <input type="hidden" class="qty" value="{{$value->order_qty}}">
+                <input type="hidden" class="destination" value="{{$value->destination}}">
+                <input type="hidden" class="additional_cost" value="{{$value->additional_cost}}">
                 <input type="hidden" class="fob" value=" {{$value->agent_fob}} ">
                 <input type="hidden" class="ord_del_date" value=" {{$value->order_delivery_date}} ">
+                <input type="hidden" class="sales_order_id" value=" {{$value->sales_order_id}} ">
                 
               </td>
               <td>

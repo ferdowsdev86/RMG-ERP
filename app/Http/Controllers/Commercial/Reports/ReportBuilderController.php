@@ -887,8 +887,8 @@ class ReportBuilderController extends Controller
         $id = $input['export_master_id'];
         
         $data = DB::table('mbmcomm.export_master as a')
-            ->join('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
-            ->join('mbmcomm.setup_vessel_name as d','a.mother_vessel_id','=','d.id')
+            ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->leftJoin('mbmcomm.setup_vessel_name as d','a.mother_vessel_id','=','d.id')
             ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
             ->leftJoin('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
             ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
@@ -922,12 +922,12 @@ class ReportBuilderController extends Controller
             
 
             $export_po = DB::table('mbmcomm.export_child_po_info as a')
-                ->join('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
-                ->join('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
-                ->join('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
+                ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
+                ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
+                ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
                 
                 ->select(
-                    'a.cartons',
+                    'a.carton_qty',
                     'a.po_qty',
                     'a.net_net_weight',
                     'a.cbm',

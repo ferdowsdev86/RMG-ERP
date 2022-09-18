@@ -59,6 +59,7 @@
             <ul id="global_setting" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li class="@if($segment1 == 'global_setting' && $segment2 == 'bank_account_type') active @endif"><a href="{{ url('bank_account') }}"><i class="las la-folder-plus"></i>Bank Account</a></li>
                 <li class="@if($segment1 == 'global_setting' && $segment2 == 'port') active @endif"><a href="{{ url('port') }}"><i class="las la-folder-plus"></i>Port</a></li>
+                <li class="@if($segment1 == 'global_setting' && $segment2 == 'country_dc_code') active @endif"><a href="{{ url('country_dc_code') }}"><i class="las la-folder-plus"></i>Country DC Code</a></li>
                </ul>
         </li>
 

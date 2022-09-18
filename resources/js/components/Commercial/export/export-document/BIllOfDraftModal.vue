@@ -118,7 +118,7 @@
                               <div class="row">
                                 <div class="col b-bottom-1">
                                   <template>
-                                    <p v-if="item.b_id==47" class="">CARRIER BL NO: {{item.shipping_bill_no}}</p>
+                                    <p v-if="item.b_id==47" class="">CARRIER BL NO: {{item.bl_no}}</p>
                                     <p v-else class="">CARRIER BL NO: </p>
                                   </template>
                                   

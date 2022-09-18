@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\BillTracking\BillReceive;
 use App\Models\BillTracking\BillTrackingTruck;
+use App\Models\BillTracking\BillReceiveHistory;
 use DB,Validator;
 
 class BillReceiveController extends Controller
@@ -18,8 +19,8 @@ class BillReceiveController extends Controller
     public function index()
     {
         //
-       $data['billReceive'] = BillReceive::with('truck_no')->orderBy('id', 'desc')->get();
-        return view('bill-tracking.bill_recieve',compact('data'));
+       $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history')->orderBy('id', 'desc')->get();
+       return view('bill-tracking.bill_recieve',compact('data'));
     }
 
     /**
@@ -91,7 +92,7 @@ class BillReceiveController extends Controller
                 $billReceive->file_path = 'storage/BillTracking/BillReceive/'.$fileNameToStore;
             }
             $billReceive->bill_of_date = date('Y-m-d');
-            $billReceive->status = 2;
+            $billReceive->status = 0;
             $billReceive->created_by = auth()->user()->id;
             $billReceive->save();
             
@@ -111,7 +112,7 @@ class BillReceiveController extends Controller
             $data['message'] = 'Data Saved Successfully';
 
           
-            $data["value"] = BillReceive::with('truck_no')->findOrFail($billReceive->id);
+            $data["value"] = BillReceive::with('truck_no','bill_receive_history')->findOrFail($billReceive->id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -134,20 +135,22 @@ class BillReceiveController extends Controller
     public function statusChange(Request $request, $id)
     {
 
-            dd($request);
-            $billReceive = BillReceive::findOrFail($id);
-            if($billReceive->status==0){
-                $status=1;
-            }
-            else{
-                $status=0;
-            }
-            
-            $billReceive = BillReceive::findOrFail($id);
-            $billReceive->status = $status;
-            $billReceive->save();
-            $data["value"] = $billReceive->status;
-            return response()->json($data);
+                $billReceiveHistory =  new  BillReceiveHistory();
+                $billReceiveHistory->bill_recieve_id = $id;
+                $billReceiveHistory->status = 2;
+                $billReceiveHistory->receive_status = 1;
+                $billReceiveHistory->comment = 'Send To Audit';
+                $billReceiveHistory->date = date('Y-m-d');
+                $billReceiveHistory->created_by = auth()->user()->id;
+                $billReceiveHistory->created_at = date('Y-m-d H:i:s');
+                $billReceiveHistory->save();
+
+                $billReceive = BillReceive::findOrFail($id);
+                $billReceive->status = 2;
+                $billReceive->save();
+                
+                 $data["value"] = BillReceive::with('truck_no','bill_receive_history')->findOrFail($id);
+                 return response()->json($data);
     }
 
     /**

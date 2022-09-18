@@ -149,9 +149,8 @@
                       ></a>
                       </div>
                       <div class="col-md-4 text-center">
-                        <h5 class="font-weight-bold">Order Details Report</h5>
+                        <h5 class="font-weight-bold">Order Details Report - {{ getData.month_year }}</h5>
                         <h5 >Unit: <span class="font-weight-bold">{{ getData.unit }}</span> </h5>
-                        <h5>Month-Year: <span class="font-weight-bold">{{ getData.month_year }}</span> </h5>
                       </div>
                       <div class="col-md-4"></div>
                       <div
@@ -166,20 +165,20 @@
                             <!-- <td style="text-align: left;">
                               <b>Unit: </b> {{ getData.unit }}
                             </td> -->
-                            <td style="text-align: left;">
+                            <td style="text-align: left; font-size:15px;">
                               Total Qty: <b> {{ getData.total_qty }}</b>
                             </td>
-                            <td style="text-align: center;">
-                              Total SAH: <b>{{ getData.total_sah > 0 ? Math.round(getData.total_sah) : '0' }}</b> 
+                            <td style="text-align: center; font-size:15px;">
+                              Total SAH: <b>{{ getData.total_sah }}</b> 
                             </td>
-                            <td style="text-align: center;">
-                              Total CM: <b>{{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(2) :'0' }}</b> 
+                            <td style="text-align: center; font-size:15px;">
+                              Total Fob: <b>{{ getData.total_fob }}</b> 
                             </td>
-                            <td style="text-align: center;">
-                              Total Wash: <b>{{ getData.total_wash > 0 ? parseFloat(getData.total_wash).toFixed(2) : '0' }}</b> 
+                            <td style="text-align: center; font-size:15px;">
+                              Total CM: <b>{{ getData.total_cm }}</b> 
                             </td>
-                            <td style="text-align: center;">
-                              Total Fob: <b>{{ getData.total_fob > 0 ? parseFloat(getData.total_fob).toFixed(2) : '0' }}</b> 
+                            <td style="text-align: center; font-size:15px;">
+                              Total Wash: <b>{{ getData.total_wash }}</b> 
                             </td>
                             
                             <!-- <td style="text-align: right;">

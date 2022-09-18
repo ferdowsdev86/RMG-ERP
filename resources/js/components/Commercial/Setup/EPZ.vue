@@ -321,8 +321,7 @@ export default {
              axios.post("/commercial/setup/epz",this.fields)
                    .then((response) => {
                     console.log(this.filteredData);
-
-
+                    
                         if(response.data.status === true)
                         {
                            

@@ -69,7 +69,7 @@ class ExportEntryController extends Controller
 
                 $collection = collect($request->all())->only([
                     "invoice_no","invoice_date","exp_no","exp_date","ship_mode_id","port_of_loading", "inco_term_id","country_id",
-                    "fabric_description","garment_description","mr_port_id","total_po_qty",
+                    "fabric_description","garment_description","mr_port_id","total_po_qty","pli_discount","spl_discount","total_discount_amount",
                     "total_export_qty","total_invoice_qty","total_invoice_value","item","notify_party_id","delivery_address"
                 ])->merge([
                     'cm_sales_contract_id'=>$request->elc_id,
@@ -88,7 +88,7 @@ class ExportEntryController extends Controller
                             $po_collection = collect($po)->except([
                                 "po_id","po_no","order_id","order_no","n_n_weight" , "upx", "upx_uom", "order_uom",
                                 "invoice_qty" ,"gs_upx","unit_id","index","clr_id","id","fob_date","isd","item", 
-                                "fabric_description","garment_description","hs_code_id"
+                                "fabric_description","garment_description","hs_code_id","discount_amount",
                             ])->merge([
                                 "export_master_id" => $export->id,
                                 // 'dept_no_isd' => $po['isd'],
@@ -173,7 +173,7 @@ class ExportEntryController extends Controller
         epo.dept_no_isd as isd, epo.cbm, epo.qty_dzn, epo.gross_weight, epo.net_weight, epo.net_net_weight as n_n_weight, 
         epo.ffc_code, po.po_ex_fty as fob_date, epo.unit_price as upx, epo.po_qty,epo.total_export_qty ,epo.inv_qty as invoice_qty,
         epo.carton_qty, epo.value, epo.gs_unit_price as gs_upx, epo.gs_value, epo.type, epo.clr_code, epo.size, epo.hs_code_id, epo.fabric_code,
-        epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status")
+        epo.mon, epo.cat_no, epo.ware_id, epo.production_unit_id as unit_id,epo.old_inv_qty,epo.lock_status,epo.discount_amount")
         ->join('mr_purchase_order as po','epo.mr_purchase_order_id','=','po.po_id')
         ->join('mr_order_entry as o','po.mr_order_entry_order_id','=','o.order_id')
         ->where('epo.export_master_id',$id)
@@ -247,6 +247,7 @@ class ExportEntryController extends Controller
                 $po->invoice_qty = $export_po_details ? number_format($export_po_details->inv_qty,'.','') : number_format($p->po_qty,2,'.','');
                 $po->carton_qty = $export_po_details ? $export_po_details->carton_qty : $p->carton_qty;
                 $po->value = number_format($po->invoice_qty * $po->upx,2,'.','');
+                $po->discount_amount = 0;
                 $po->gs_upx = '';
                 $po->gs_value = '';
                 $po->type = '';
@@ -281,7 +282,7 @@ class ExportEntryController extends Controller
                 $buyer_address_id = DB::table('buyer_addresses')->where('country_id',$request->country_id)->value('id');
                 $collection = collect($request->all())->only([
                     "exp_no","exp_date","ship_mode_id", "inco_term_id","country_id",
-                    "fabric_description","garment_description","mr_port_id","total_po_qty",
+                    "fabric_description","garment_description","mr_port_id","total_po_qty","pli_discount","spl_discount","total_discount_amount",
                     "total_export_qty","total_invoice_qty","total_invoice_value","item","notify_party_id","delivery_address"
                 ])->merge([
                     
@@ -308,7 +309,7 @@ class ExportEntryController extends Controller
                                 $export_po->update(collect($po)->except([
                                     "po_id","po_no","order_id","order_no","n_n_weight" , "upx", "upx_uom", "order_uom",
                                     "invoice_qty" ,"gs_upx","unit_id","index","clr_id","id","fob_date","isd","item", 
-                                    "fabric_description","garment_description","hs_code_id","qty_changed"
+                                    "fabric_description","garment_description","hs_code_id","qty_changed","discount_amount"
                                 ])->merge([
                                     // 'dept_no_isd' => $po['isd'],
                                     'net_net_weight' => $po['n_n_weight'],
@@ -879,6 +880,7 @@ class ExportEntryController extends Controller
                     $po->invoice_qty = $export_po_details ? number_format($export_po_details->inv_qty,2,'.','') : number_format($p->po_qty,2,'.','');
                     $po->carton_qty = $export_po_details ? $export_po_details->carton_qty : $p->carton_qty;
                     $po->value = number_format($po->invoice_qty * $po->upx,2,'.','');
+                    $po->discount_amount = 0;
                     $po->gs_upx = '';
                     $po->gs_value = '';
                     $po->type = '';
@@ -987,6 +989,7 @@ class ExportEntryController extends Controller
                     $po->invoice_qty = $export_po_details ? number_format($export_po_details->inv_qty,2,'.','') : number_format($p->po_qty,2,'.','');
                     $po->carton_qty = $export_po_details ? $export_po_details->carton_qty : $p->carton_qty;
                     $po->value = number_format($po->invoice_qty * $po->upx,2,'.','');
+                    $po->discount_amount = 0;
                     $po->gs_upx = '';
                     $po->gs_value = '';
                     $po->type = '';

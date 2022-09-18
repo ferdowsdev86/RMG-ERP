@@ -13,4 +13,16 @@ class BillReceive extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    public function truck_no()
+    {
+        return $this->hasMany(BillTrackingTruck::class,'bill_recieve_id','id');
+    }
+
+    public function bill_receive_history()
+    {
+        return $this->hasMany(BillReceiveHistory::class,'bill_recieve_id','id');
+    }
+
+   
 }

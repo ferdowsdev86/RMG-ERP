@@ -157,9 +157,27 @@
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
-                                    <template v-slot:item.actions="{ item }">  
-                                    <a  class='btn btn-xs btn-info text-white' @click="editbillRecieve(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <a  class='btn btn-xs btn-danger text-white' @click="deletebillRecieve(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+
+                                    <template #item.status="{ item }"> 
+                                      
+                                      <a v-if="item.status == 0"
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit & Finace process pending" ><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                       <a v-else-if="item.status==2"
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit process pending" ><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                       <a v-else-if="item.status==3"
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Finace process pending" ><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                       <a v-else-if="item.status == 4"
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit Return Bill" ><i class="lar la-times-circle text-red f-25"></i></a>
+                                      <a v-else-if="item.status == 5"
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Finace Return Bill" ><i class="lar la-times-circle text-red f-25"></i></a>
+                                      <a v-else-if="item.status == 1"
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed"  ><i class="las la-check-circle text-green f-25"></i></a>
+                                    </template>
+
+                                    <template v-slot:item.actions="{ item }"> 
+                                    <a v-if="(item.status == 0 || item.status == 4 || item.status == 5)" class='btn btn-xs btn-primary text-white' @click="confirmBillRecieve(item, tableData.indexOf(item))" ><i class="fa fa-paper-plane-o bigger-120"></i></a> 
+                                    <a v-if="(item.status != 1 && item.status != 2 && item.status != 3)" class='btn btn-xs btn-info text-white' @click="editbillRecieve(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                    <a v-if="item.status != 1 && item.status != 2 && item.status != 3" class='btn btn-xs btn-danger text-white' @click="deletebillRecieve(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                     <a v-if="item.file_path"
                                         type="button"
                                         class="btn btn-xs text-white article-update btn-success hidden-print"
@@ -175,18 +193,7 @@
                                         disabled><i class="ace-icon fa fa-download bigger-120"></i
                                     ></a>
 
-                                    <a v-if="item.status==1"
-                                        type="button"
-                                        class="btn btn-xs text-white article-update btn-success hidden-print"
-                                        @click="statusChange(item, tableData.indexOf(item))"
-                                        ><i class="fa fa-check bigger-120"></i
-                                    ></a>
-                                    <a v-else
-                                        type="button"
-                                        class="btn btn-xs text-white article-update btn-secondary hidden-print"
-                                        @click="statusChange(item, tableData.indexOf(item))"
-                                        ><i class="fa fa-times bigger-120"></i
-                                    ></a>
+                                  
                                 
                                 </template>
                               
@@ -267,7 +274,7 @@
                             </div>
 
                             <div class="col-3" style="margin-bottom: 0px;">
-                                <div class="form-group has-float-label has-required " 
+                                <div class="form-group has-float-label " 
                                    >
                                     <input type="file" class="form-control"   style="line-height: 17px; margin-bottom: 0px;" @change="uploadFile" ref="file"
                                     :id="'file_path'" autocomplete="off" required/>
@@ -340,7 +347,7 @@
                             </div>
 
                             <div class="col-3" style="margin-bottom: 0px;">
-                                <div class="form-group has-float-label has-required " 
+                                <div class="form-group has-float-label" 
                                    >
                                     <input type="file" class="form-control"  
                                      style="line-height: 17px; margin-bottom: 0px;"
@@ -352,9 +359,12 @@
 
                             <div class="col-3" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'">
                             <div class="form-group has-float-label v-tag-custom-style">
-                                <input type="text" class="form-control"
-                                    :id="'truck_no'" v-model="fieldsEdit.truck_no"
-                                        placeholder="Truck No" autocomplete="off" required />
+                                    <vue-tags-input
+                                    v-model="fields.truck"
+                                      :tags="tags"
+                                      @tags-changed="newTags => tags = newTags"
+                                      placeholder="Truck No"
+                                    />
                                     <label for="Truck No">Truck No</label>
                                 </div>
                             </div>
@@ -387,6 +397,54 @@
         </div>
         <!-- bill Recieve modal -->
 
+            <!-- Start :: Add Edit Modal -->
+    <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+        <div role="document" class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title text-primary"></h4>
+                   
+                </div>
+                <form id="sampleModal">
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-12 text-center">
+                                    <h4>Are you sure you want to send audit?</h4>
+                                   
+                                
+                                        </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer text-right">
+
+                                    <a
+                    data-toggle="tooltip"
+                    data-dismiss="modal"
+                    data-placement="top"
+                    title=""
+                    data-original-title="Back"
+                    class="btn btn-link btn-sm"
+                    @click="statusChange(item, tableData.indexOf(item))"
+                    >Confirm</a>
+
+                                    <a
+                    data-toggle="tooltip"
+                    data-dismiss="modal"
+                    data-placement="top"
+                    title=""
+                    data-original-title="Back"
+                    class="btn btn-link btn-sm"
+                    @click="confirmDialog = false"
+                    >Close</a>
+                                </div>
+                                       </form>
+                                   </div>
+                             </div>
+                        </div>
+    <!-- End :: Add Edit Modal -->
+
       
     </div>
 </template>
@@ -403,6 +461,7 @@ export default {
             filterTypeInput: "",
             billRecieveDialog: false,
             dialogDelete: false,
+            confirmDialog: false,
             dialog: false,
             tags:[],
             dialogBranch:false,
@@ -425,6 +484,13 @@ export default {
                 truck_no:[],
                 truck:''
             },
+            fieldsConfirm:{
+                id:'',
+                receive_status:'',
+                status:'',
+              
+            },
+            
             search_params:{
             unit:[],
             items:[]
@@ -479,6 +545,15 @@ export default {
                 {
                     text: "Remarks",
                     value: "remarks",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+
+                {
+                    text: "Status",
+                    value: "status",
                     align: "center",
                 //   width: "25%",
                     filterable: true,
@@ -562,10 +637,17 @@ export default {
             this.modalTitle = `Bill Recieve`;
         },
         deletebillRecieve(data, k){
-            this.dialogDelete = true
+            this.dialogDelete = true;
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.invoice = data.invoice;
             this.fieldsEdit.index = k;
+        },
+        confirmBillRecieve(data, k){
+            this.fieldsConfirm.id=data.id;
+            this.fieldsConfirm.receive_status=data.bill_receive_history.receive_status;
+            this.fieldsConfirm.status=data.bill_receive_history.status;
+            this.fieldsConfirm.index= k;
+            this.confirmDialog = true;
         },
         deleteConfirm(){
             try{
@@ -585,12 +667,30 @@ export default {
             }
         },
 
+        statusChange(){
+            
+            this.confirmDialog = false;
+            axios.patch('/bill-receive/statusChange/'+this.fieldsConfirm.id,this.fieldsConfirm)
+                    .then(response => {
+                    console.log(response.data);
+                    this.filteredData[this.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
+                    this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
+                })
+        },
+
           editbillRecieve(data, k){
+            
+            const edit_truck_no=[];
+            for (let i = 0; i < Object.values(data.truck_no).length; i++) 
+                {
+                    edit_truck_no.push(data.truck_no[i].truck_no);
+                   
+                }
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.invoice = data.invoice;
             this.fieldsEdit.bill_recieve_type = data.bill_recieve_type;
             this.fieldsEdit.amount = data.amount;
-            this.fieldsEdit.truck_no = data.truck_no;
+            this.tags = edit_truck_no;
             this.fieldsEdit.remarks = data.remarks;
         
             this.fieldsEdit.index = k;
@@ -601,15 +701,9 @@ export default {
            
         },
        
-        statusChange(data, k){
-                axios.patch('/bill-receive/statusChange/'+data.id, data)
-                     .then(response => {
-                       console.log(response.data);
-                       this.filteredData[k].status = response.data.value;
-                    })
-        },
         update(){
-            console.log(this.fieldsEdit);
+
+            this.fieldsEdit.truck_no = this.tags;
             try{
                 const config = {
           headers: {
@@ -627,12 +721,13 @@ export default {
                           {
                             var k = this.fieldsEdit.index;
                             console.log(this.filteredData[k]);
-                
+
                             this.filteredData[k].invoice = response.data.value.invoice;
                             this.filteredData[k].bill_recieve_type = response.data.value.bill_recieve_type;
                             this.filteredData[k].amount  = response.data.value.amount;
                             this.filteredData[k].remarks  = response.data.value.remarks;
                             this.filteredData[k].file_path = response.data.value.file_path;
+                            this.filteredData[k].truck_no = response.data.value.truck_no;
                             this.fieldsEdit={
                                 invoice:'',
                                 bill_recieve_type:'',

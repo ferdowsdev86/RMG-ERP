@@ -774,72 +774,82 @@
                     <div class="panel">
                         <div class="panel-body"  id="printDad">
                             <div class="headline">
-                                <div class="row" style="padding-bottom:20px;">
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 25%; float: left"
-                                    >
-                                         <button
-                                            type="button"
-                                            class="btn btn-sm btn-primary hidden-print"
-                                            @click="printDadReport()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="las la-print"></i>
-                                        </button>
-                                        <a :href="urldata" target="_blank"
-                                            
-                                            class="btn btn-sm btn-info hidden-print"
-                                            
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Excel Download"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="fa fa-file-excel-o"></i>
-                                        </a>
-                                        
-                                    </div>
-                                    <div
-                                        class="col-sm-6 text-center"
-                                        style="width: 50%; float: left"
-                                    >
-                                        <h4
-                                            style="
-                                                margin: 0;
-                                                
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: uppercase;
-                                            "
-                                        >
-                                            {{ reportName }}
-                                        </h4>
-                                        <p v-if="resultData.unit"><b>{{ resultData.unit }}</b></p>
-                                        <p v-if="resultData.bank">{{ resultData.bank }}</p>
-                                        <p v-if="resultData.date">Date: {{ resultData.date }}</p>
-                                    </div>
+                                <div class="col-md-12" style="padding:0px;width:100%;">
+                                    <table class="table table-borderless" style="width:100%;margin-bottom:0;">
+                                        <thead>
+                                            <tr>
+                                                <td width="25%">
+                                                     <button
+                                                        type="button"
+                                                        class="btn btn-sm btn-primary hidden-print"
+                                                        @click="printDadReport()"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Print Report"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="las la-print"></i>
+                                                    </button>
+                                                    <a :href="urldata" target="_blank"
+                                                        
+                                                        class="btn btn-sm btn-info hidden-print"
+                                                        
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title=""
+                                                        data-original-title="Excel Download"
+                                                        style="font-size: 14px"
+                                                    >
+                                                        <i class="fa fa-file-excel-o"></i>
+                                                    </a>
+                                                </td>
+                                           
+                                                <td width="50%" style="text-align:center;">
+                                                    <h4 class="report-title"
+                                                        style="
+                                                            margin: 0;
+                                                            
+                                                            font-weight: bold;
+                                                            text-align: center;
+                                                            text-transform: uppercase;
+                                                        "
+                                                    >
+                                                        {{ reportName }}
+                                                    </h4>
+                                                    <p v-if="resultData.unit" class="font10pt" style="margin:0;font-weight:bold;">{{ resultData.unit }}</p>
+                                                    <p v-if="resultData.bank" class="font10pt" style="margin:0;">{{ resultData.bank }}</p>
+                                                    <p v-if="resultData.date" class="font10pt" style="margin:0;margin-bottom:5px !important;"><span style="font-weight:bold;">Date: </span> {{ resultData.date }}</p>
+                                                    <p class="font10pt" style="margin:5px auto 0 auto;border-top:double black;color:black;width:200px;font-style: italic;">(Amount in US Dollars)</p>
+                                                </td>
+                                           
+                                                <td width="25%">
+                                                    
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2" style="text-align:left;"><p class="font10pt" style="margin:0;">Run Time: {{ resultData.run_time }}</p></td>
+                                                <td id="count-page" style="text-align:right;"></td>
+                                            </tr>
+                                        </thead>
+                                    </table>
                                 </div>
                             </div>
                             <div  v-on:scroll="onScroll">
-                                 <table class="table table-bordered" style="width:100%;">
+                                 <table class="table table-borderless" style="width:100%;">
                                     <thead>
                                         <tr>
-                                            <th class="text-center" style="padding:2px;text-align:center;"><b>Date</b></th>
-                                            <th class="text-center" style="padding:2px;text-align:center;"><b>Transaction Particulars</b></th>
-                                            <th class="text-center" style="padding:2px;text-align:center;"><b>Deposit</b></th>
+                                            <td class="text-center" style="padding:2px;text-align:center;border:1px solid black;"><b>Date</b></td>
+                                            <td class="text-center" style="padding:2px;text-align:center;border:1px solid black;"><b>Transaction Particulars</b></td>
+                                            <td class="text-center" style="padding:2px;text-align:center;border:1px solid black;"><b>Deposit</b></td>
                                             <!-- <th  style="width:15px;padding:2px;" ></th> -->
-                                            <th class="text-center" style="padding:2px;text-align:center;"><b>Withdrawl</b></th>
+                                            <td class="text-center" style="padding:2px;text-align:center;border:1px solid black;"><b>Withdrawl</b></td>
                                             <!-- <th style="width:15px;padding:2px;"></th> -->
-                                            <th class="text-center" style="padding:2px;text-align:center;"><b>Balance</b></th>
+                                            <td class="text-center" style="padding:2px;text-align:center;border:1px solid black;"><b>Balance</b></td>
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        
                                         <template v-if="Object.keys(resultData.transactions).length > 0">
                                             <template v-for="(transaction,date) in resultData.transactions">
                                                 <tr v-for="(item,key) in transaction.items" :key="date+'_'+key">
@@ -857,13 +867,13 @@
                                                 </tr>
                                             </template>
                                             <tr>
-                                                <td style="text-align:center;"><b>Total</b></td>
-                                                <td></td>
-                                                <td style="text-align:right;"><b>{{ parseFloat(resultData.total_deposit).toFixed(2) }}</b></td>
+                                                <td style="text-align:center;border:1px solid black;border-right:1px solid white;"><b>Total</b></td>
+                                                <td style="border:1px solid black;border-left 1px solid white;"></td>
+                                                <td style="text-align:right;border:1px solid black;"><b>{{ parseFloat(resultData.total_deposit).toFixed(2) }}</b></td>
                                                 <!-- <td style="width:15px;"></td> -->
-                                                <td style="text-align:right;"><b>{{ parseFloat(Math.abs(resultData.total_withdrawl)).toFixed(2) }}</b></td>
+                                                <td style="text-align:right;border:1px solid black;"><b>{{ parseFloat(Math.abs(resultData.total_withdrawl)).toFixed(2) }}</b></td>
                                                 <!-- <td style="width:15px;"></td> -->
-                                                <td style="text-align:right;"><b>{{ parseFloat(resultData.current_balance).toFixed(2) }}</b></td>
+                                                <td style="text-align:right;border:1px solid black;"><b>{{ parseFloat(resultData.current_balance).toFixed(2) }}</b></td>
                                             </tr>
                                         </template>
                                         <template v-else>

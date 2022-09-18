@@ -23,12 +23,12 @@
                 @click="$emit('hideModal', '')"
                 ><i class="las la-chevron-left"></i
               ></a>
-              <h5  style="float:left;"
+              <h5 style="float:left;"
                 id="modal-title-right"
-                class="modal-title right-modal-title text-center"
-              >
+                class="modal-title right-modal-title text-center">
                 Order Details Report
               </h5>
+              
             </div>
             <div class="col-md-4">
               <!-- <div class="icon-input">
@@ -149,7 +149,8 @@
                       ></a>
                       </div>
                       <div class="col-md-4 text-center">
-                        <h5 class="font-weight-bold">Order Details Report</h5>
+                        <h5 class="font-weight-bold">Order Details Report - {{ getData.month_year }}</h5>
+                        <h5 >Unit: <span class="font-weight-bold">{{ getData.unit }}</span> </h5>
                       </div>
                       <div class="col-md-4"></div>
                       <div
@@ -161,28 +162,28 @@
                       <div class="col-md-12">
                         <table class="table table-borderless">
                           <tr>
-                            <td style="text-align: left;">
+                            <!-- <td style="text-align: left;">
                               <b>Unit: </b> {{ getData.unit }}
-                            </td>
-                            <td style="text-align: left;">
+                            </td> -->
+                            <td style="text-align: left; font-size:15px;">
                               Total Qty: <b> {{ getData.total_qty }}</b>
                             </td>
-                            <td style="text-align: center;">
-                              Total SAH: <b>{{ getData.total_sah > 0 ? Math.round(getData.total_sah) : '0' }}</b> 
+                            <td style="text-align: center; font-size:15px;">
+                              Total SAH: <b>{{ getData.total_sah }}</b> 
                             </td>
-                            <td style="text-align: center;">
-                              Total CM: <b>{{ getData.total_cm > 0 ? parseFloat(getData.total_cm).toFixed(2) :'0' }}</b> 
+                            <td style="text-align: center; font-size:15px;">
+                              Total Fob: <b>{{ getData.total_fob }}</b> 
                             </td>
-                            <td style="text-align: center;">
-                              Total Wash: <b>{{ getData.total_wash > 0 ? parseFloat(getData.total_wash).toFixed(2) : '0' }}</b> 
+                            <td style="text-align: center; font-size:15px;">
+                              Total CM: <b>{{ getData.total_cm }}</b> 
                             </td>
-                            <td style="text-align: center;">
-                              Total Fob: <b>{{ getData.total_fob > 0 ? parseFloat(getData.total_fob).toFixed(2) : '0' }}</b> 
+                            <td style="text-align: center; font-size:15px;">
+                              Total Wash: <b>{{ getData.total_wash }}</b> 
                             </td>
                             
-                            <td style="text-align: right;">
+                            <!-- <td style="text-align: right;">
                               <b>Year: </b> {{ getData.month_year }}
-                            </td>
+                            </td> -->
                           </tr>
                         </table>
                       </div>
@@ -194,7 +195,7 @@
                               <table  class="table table-bordered table-hover table-head"
                                   style=" width: 100%;border: 0 !important; margin-bottom: 0;font-size: 14px;text-align: left;" border="1" cellpadding="5">
                                   <thead>
-                                      <tr class="sticky-heading">
+                                      <tr class="sticky-heading" style="top: 50px;">
                                           <th
                                               v-for="(
                                                   col, key
@@ -335,7 +336,19 @@ export default {
         unit: "",
         month_year: "",
         excel: "",
-        columns: []
+        columns: [{ sl: 1, name: "unit" },
+            { sl: 2, name: "order_no" },
+            { sl: 8, name: "style" },
+            { sl: 10, name: "order_qty" },
+            { sl: 12, name: "ex_factory_date" },
+            { sl: 13, name: "smv" },
+            { sl: 14, name: "sah" },
+            { sl: 15, name: "cm" },
+            { sl: 16, name: "cm_smv" },
+            { sl: 17, name: "total_fob" },
+            { sl: 18, name: "wash_cm" },
+            { sl: 19, name: "wash_type" },
+            { sl: 20, name: "pcd_date" }]
       },
       urldata: "",
       order_data:{},
@@ -489,12 +502,12 @@ export default {
               self.getData = response.data;
               self.resultData = response.data.report;
               self.groupResultData = response.data.group_report;
-              console.log(self.groupResultData);
+              // console.log(self.groupResultData);
               self.loader = false;
               // self.dataCount = self.dataLimit;
               self.availableColumnChange();
               // console.log(response.data.input)
-              this.fields.columns = response.data.input.columns;
+              // this.fields.columns = response.data.input.columns;
               $(".app-loader").hide();
             }, 1000);
           } else {
@@ -567,7 +580,7 @@ export default {
     this.fields.buyer = this.serach_params.buyer;
     this.fields.unit = this.serach_params.unit;
     this.fields.month_year = this.serach_params.month_year;
-    this.fields.columns = this.availcolumn;
+    // this.fields.columns = this.availcolumn;
     this.report_preview();
     this.fields.excel = "download";
     this.urldata =

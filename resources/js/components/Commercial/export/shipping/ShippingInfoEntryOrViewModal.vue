@@ -63,6 +63,62 @@
                             <div class="panel-body py-0" id="printArea">
                              
                                 <div class="tab-content" id="myTabContent">
+                                        <!-- start export document vessel -->
+									
+									  <div class="row">
+											<div class="col-12">
+												<h3 class="border-left-heading">
+													Export Document:
+												</h3>
+											</div>
+									   </div>
+                                
+                                        <div class="row">
+
+                                                <div class="table-responsive">
+                                                    <table
+                                                        class="table table-sm table-bordered table-hover"
+                                                    >
+                                                      
+                                                        <tbody>
+                                                           <tr>
+                                                                <th >Cus Noting</th>
+                                                                <td >{{inputField.cus_noting}}</td>
+                                                                <th >Shipping Bill NO</th>
+                                                                <td >{{inputField.shipping_bill_no}}</td>
+                                                                <th >Passbook Vol NO</th>
+                                                                <td >{{inputField.passbook_vol_no}}</td>
+                                                                
+                                                            </tr>
+                                                              <tr>
+                                                                <th >Assessment Date</th>
+                                                                <td >{{inputField.assessment_date}}</td>
+                                                                <th >Shipping Bill Date</th>
+                                                                <td >{{inputField.shipping_bill_date}}</td>
+                                                                <th >Passbook Page NO</th>
+                                                                <td >{{inputField.passbook_page_no}}</td>
+                                                               
+                                                            </tr>
+                                                              <tr>
+                                                               <th >Examin Date</th>
+                                                                <td >{{inputField.examine_date}}</td>
+                                                                <th >Shipping Discount</th>
+                                                                <td >{{inputField.shipping_discount}}</td>
+                                                               
+                                                            </tr>
+                                                              <tr>
+                                                               <th >Exp Release Date</th>
+                                                                <td >{{inputField.exp_release_date}}</td>
+                                                               
+                                                            </tr>
+                                                          
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                       
+                                        </div>
+
+                                    <!-- end Export Document vessel -->
                                     <!-- start feeder vessel -->
                                       <div class="row">
 											<div class="col-12">
@@ -79,10 +135,11 @@
                                                         class="table table-sm table-bordered table-hover"
                                                     >
                                                       
+
                                                         <tbody>
                                                            <tr>
-                                                                <th >Shipping Company</th>
-                                                                <td >{{inputField.shipping_co !=null? inputField.shipping_co.short_name: ""}}</td>
+                                                                <th >Ex-Factory Date</th>
+                                                                <td >{{inputField.ex_factory_date}}</td>
                                                                 <th >Voyage</th>
                                                                 <td >{{inputField.voyage}}</td>
                                                                 <th >Staffing Dt.</th>
@@ -91,29 +148,40 @@
                                                                 <td >{{inputField.feeder_vessel !=null? inputField.feeder_vessel.vessel_name: ""}}</td>
                                                             </tr>
                                                               <tr>
-                                                                <th >Vessel Berth</th>
-                                                                <td >{{inputField.vsl_berth}}</td>
+                                                                <th >Shipping Company</th>
+                                                                <td >{{inputField.shipping_co !=null? inputField.shipping_co.short_name: ""}}</td>
                                                                 <th >Vessel Sail</th>
                                                                 <td >{{inputField.vessel_sail}}</td>
-                                                                <th >Forwarder Name</th>
-                                                                <td >{{inputField.forwarder_name}}</td>
+                                                                <th >Staffing Location</th>
+                                                                <td >{{inputField.staffing_location}}</td>
                                                                 <th >B.L. No. of Forwarder</th>
-                                                                <td >{{inputField.forwarder_bl_no}}</td>
+                                                                <td >{{inputField.bl_no}}</td>
                                                             </tr>
                                                               <tr>
-                                                                <th >FCR No.</th>
-                                                                <td >{{inputField.fcr_no}}</td>
+                                                                <th >Vessel Berth</th>
+                                                                <td >{{inputField.vsl_berth}}</td>
                                                                 <th >FCR Date</th>
                                                                 <td >{{inputField.fcr_date}}</td>
-                                                                <th >B.L. date of Forwarder</th>
-                                                                <td >{{inputField.forwarder_bl_no}}</td>
+                                                                <th >Forwarder Name</th>
+                                                                <td >{{inputField.forwarder_name}}</td>
                                                                 <th >BL Release Date</th>
                                                                 <td >{{inputField.bl_release_date}}</td>
                                                             </tr>
                                                               <tr>
+                                                                <th >FCR No.</th>
+                                                                <td >{{inputField.fcr_no}}</td>
+                                                                <th >Freight Mode</th>
+                                                                <td >{{inputField.feeder_mode}}</td>
+                                                                <th >B.L. date of Forwarder</th>
+                                                                <td >{{inputField.bl_date}}</td>
+                                                               
+                                                            </tr>
+                                                            <tr>
+                                                                
                                                                 <th >BL Surrender Date</th>
                                                                 <td >{{inputField.bl_surrender_date}}</td>
-                                                               
+                                                                <th >Freight Amount</th>
+                                                                <td >{{inputField.feeder_amount}}</td>
                                                             </tr>
                                                           
                                                         </tbody>
@@ -234,70 +302,7 @@
                                         </div>
                                     <!-- end feeder vessel -->
                                
-                                    <!-- start export document vessel -->
-									
-									  <div class="row">
-											<div class="col-12">
-												<h3 class="border-left-heading">
-													Document Vessel :
-												</h3>
-											</div>
-									   </div>
                                 
-                                        <div class="row">
-
-                                                <div class="table-responsive">
-                                                    <table
-                                                        class="table table-sm table-bordered table-hover"
-                                                    >
-                                                      
-                                                        <tbody>
-                                                           <tr>
-                                                                <th >Cus Noting</th>
-                                                                <td >{{inputField.cus_noting}}</td>
-                                                                <th >Shipping Bill NO</th>
-                                                                <td >{{inputField.shipping_bill_no}}</td>
-                                                                <th >Ex-Factory Date</th>
-                                                                <td >{{inputField.ex_factory_date}}</td>
-                                                                
-                                                            </tr>
-                                                              <tr>
-                                                                <th >Assessment Date</th>
-                                                                <td >{{inputField.assessment_date}}</td>
-                                                                <th >Shipping Bill Date</th>
-                                                                <td >{{inputField.shipping_bill_date}}</td>
-                                                                <th >Feeder Mode</th>
-                                                                <td >{{inputField.feeder_mode}}</td>
-                                                            </tr>
-                                                              <tr>
-                                                               <th >Examin Date</th>
-                                                                <td >{{inputField.examine_date}}</td>
-                                                                <th >Shipping Discount</th>
-                                                                <td >{{inputField.shipping_discount}}</td>
-                                                                <th >Passbook Page NO</th>
-                                                                <td >{{inputField.passbook_page_no}}</td>
-                                                            </tr>
-                                                              <tr>
-                                                               <th >Exp Release Date</th>
-                                                                <td >{{inputField.exp_release_date}}</td>
-                                                                <th >Passbook Vol NO</th>
-                                                                <td >{{inputField.passbook_vol_no}}</td>
-                                                                <th >Feeder Amount</th>
-                                                                <td >{{inputField.feeder_amount}}</td>
-                                                               
-                                                            </tr>
-                                                          
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                        
-
-                                         
-
-                                       
-                                        </div>
-
-                                    <!-- end Export Document vessel -->
                                 </div>
                                 <!-- Delwar -->
                             </div>
@@ -344,6 +349,10 @@ export default {
         this.inputField.voyage = this.resultData.value.voyage;
         this.inputField.staffing_dt = this.resultData.value.staffing_date;
         this.inputField.vsl_berth = this.resultData.value.vessel_berth;
+
+        this.inputField.staffing_location =
+            this.resultData.value.staffing_location;
+            this.inputField.bl_no = this.resultData.value.bl_no;
       
         this.inputField.mother_vessel = this.resultData.motherVessel
             ? this.resultData.motherVessel
@@ -356,6 +365,7 @@ export default {
         this.inputField.hub = this.resultData.hub
             ? this.resultData.hub
             : "";
+        this.inputField.bl_date = this.resultData.value.bl_date;
         this.inputField.etd_hub = this.resultData.value.etd_hub_date;
         this.inputField.eta_dest = this.resultData.value.eta_destination_date;
         this.inputField.fcr_no = this.resultData.value.fcr_no;

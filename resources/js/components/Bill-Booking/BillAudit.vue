@@ -21,7 +21,7 @@
                                 <!-- <v-card> -->
                                 <div class="panel-heading">
                                     <v-card-title class="custom-header">
-                                      Bill Aduit List
+                                    Aduit Bill List
                                         <v-spacer></v-spacer>
                                         <v-text-field class="search-modify"
                                             v-model="search" append-icon="mdi-magnify" label="Search" single-line hide-details
@@ -154,12 +154,33 @@
                                         </v-menu>
                                     </template>
 
+                                    <template #item.status="{ item }">
+                                      
+                                      <a v-if="item.status == 2"
+                                      class='btn btn-xs btn-primary text-white' @click="confirmBillRecieve(item, tableData.indexOf(item))" ><i class="fa fa-paper-plane-o bigger-120"></i></a>
+                                       
+                                       <a v-else-if="item.status==3"
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Finace process pending" @click="statusChange(item, tableData.indexOf(item))"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                       <a v-else-if="item.status == 4"
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished" @click="statusChange(item, tableData.indexOf(item))"><i class="lar la-times-circle text-red f-25"></i></a>
+                                      <a v-else-if="item.status == 5"
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished" @click="statusChange(item, tableData.indexOf(item))"><i class="lar la-times-circle text-red f-25"></i></a>
+                                      <a v-else-if="item.status == 1"
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed"  @click="statusChange(item, tableData.indexOf(item))"><i class="las la-check-circle text-green f-25"></i></a>
+                                    </template>
+
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
+                                    
                                     <template v-slot:item.actions="{ item }">  
-                                    <a  class='btn btn-xs btn-info text-white' @click="editbillRecieve(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <a  class='btn btn-xs btn-danger text-white' @click="deletebillRecieve(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+
+                                      
+                                        <a 
+                                        @click="viewBillRecieve(item, tableData.indexOf(item))"
+                                        class="btn btn-xs text-white article-update btn-info "
+                                        ><i class="ace-icon fa fa-eye bigger-120"></i
+                                        ></a>
                                     <a v-if="item.file_path"
                                         type="button"
                                         class="btn btn-xs text-white article-update btn-success hidden-print"
@@ -186,6 +207,9 @@
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
+
+                  
+              
                     
            
 
@@ -202,6 +226,8 @@
                     </v-card>
                 </v-dialog>
                 <!-- delete modal -->
+
+              
                 </v-app>
             </div>
         </div>
@@ -375,6 +401,153 @@
         </div>
         <!-- bill Recieve modal -->
 
+            <!-- Start :: confirm Dialog Modal -->
+    <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+        <div role="document" class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title text-primary">Bill Recieve Audit</h4>
+                </div>
+                <form id="sampleModal">
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-3 text-center">
+                               <span>Bill Audit :  </span>
+                                </div>
+                                
+                                <div class="col-1 ">
+                                    <span>Pass </span>
+                                    </div>
+
+                                    <div class="col-1 mt-1">
+                                  
+                                    <input
+                                    type="checkbox"
+                                    id="passCheckbox"
+                                    @input="selectBillStatus(1,$event)"
+                                />
+                                    </div>
+
+                           <div class="col-1">
+                            <span>Fail </span>
+                             </div>
+
+                            <div class="col-1 mt-1">
+                            
+                            <input
+                                 id="failCheckbox"
+                                type="checkbox"
+                                @input="selectBillStatus(2,$event)"
+                               
+                            />
+                            
+                            </div>
+                                    <div class="col-5">
+                                    </div>
+
+                                    <div class="col-12" v-if="commentBox"  >
+                                        <div class="form-group has-float-label"
+                                            style="margin-bottom: 0px">
+                                            <textarea class="form-control" rows="2" v-model="fieldsConfirm.comment"
+                                                id="comment"
+                                                ></textarea>
+                                            <label for="comment">Comment</label>
+                                            
+                                        </div>
+                                    </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer text-right">
+                                   
+                    <a v-if="confirmButton"
+                    data-toggle="tooltip"
+                    data-dismiss="modal"
+                    data-placement="top"
+                    title=""
+                    data-original-title="Back"
+                    class="btn btn-link btn-sm"
+                    @click="statusChange"
+                    >Confirm</a>
+                    <a
+                    data-toggle="tooltip"
+                    data-dismiss="modal"
+                    data-placement="top"
+                    title=""
+                    data-original-title="Back"
+                    class="btn btn-link btn-sm"
+                    @click="closeButton"
+                    >Close</a>
+                                </div>
+                                       </form>
+                                   </div>
+                             </div>
+                        </div>
+    <!-- End :: confirm Dialog Modal -->
+
+    
+            <!-- Start :: View Dialog Modal -->
+            <div id="splTrack-modal" v-if="viewDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
+        <div role="document" class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title text-primary">Bill Recieve Audit</h4>
+                </div>
+                <form id="sampleModal">
+                    <div class="modal-body" style="padding: 0px 15px;">
+                        <div class="container">
+
+                            <table class="table table-bordered table-sm text-center">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Bill Type</th>
+                                    <th scope="col">Invoice</th>
+                                    <th scope="col">Amount</th>
+                                    <th scope="col" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'" >Truck No</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr >
+                                <td>{{ fieldsEdit.bill_recieve_type }}</td>
+                                <td>{{ fieldsEdit.invoice }}</td>
+                                <td>{{ fieldsEdit.amount }}</td>
+                                <td v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'" >{{ fieldsEdit.truck_no }}</td>
+                                </tr>
+                            </tbody>
+                        </table>  
+
+                        <table class="table table-bordered table-sm ">
+                           
+                            <tbody>
+                                <tr >
+                                <td colspan="3"> <b>Remarks :  </b>      {{ fieldsEdit.remarks }}</td>
+                                
+                                </tr>
+                            </tbody>
+                        </table>  
+                     
+                           </div>
+                           </div>
+                        <div class="modal-footer text-right">
+                        
+                        <a
+                    data-toggle="tooltip"
+                    data-dismiss="modal"
+                    data-placement="top"
+                    title=""
+                    data-original-title="Back"
+                    class="btn btn-link btn-sm"
+                    @click="viewDialog=false"
+                    >Close</a>
+                                </div>
+                                       </form>
+                                   </div>
+                             </div>
+                        </div>
+    <!-- End :: Add  View Dialog Modal -->
+
+
       
     </div>
 </template>
@@ -390,11 +563,14 @@ export default {
             filterEmailInput: "",
             filterTypeInput: "",
             billRecieveDialog: false,
+            confirmDialog: false,
             dialogDelete: false,
+            viewDialog: false,
+            dialogView: true,
             dialog: false,
-            tags:[],
-            dialogBranch:false,
-            permission:false,
+           
+            confirmButton:false,
+            commentBox:false,
             modalType:'Add',
             modalTitle:'',
             fields: {
@@ -410,9 +586,17 @@ export default {
                 bill_recieve_type:'',
                 amount:'',
                 remarks:'',
-                truck_no:[],
-                truck:''
+                truck_no:'',
+                truck:'',
+               
             },
+
+            fieldsConfirm:{
+                id:'',
+                status:'',
+                comment:'',
+            },
+
             search_params:{
             unit:[],
             items:[]
@@ -467,6 +651,15 @@ export default {
                 {
                     text: "Remarks",
                     value: "remarks",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+
+                {
+                    text: "Status",
+                    value: "status",
                     align: "center",
                 //   width: "25%",
                     filterable: true,
@@ -549,6 +742,34 @@ export default {
             this.modalType = 'Add';
             this.modalTitle = `Bill Recieve`;
         },
+        closeButton(){
+            this.commentBox=false;
+            this.confirmButton=false;
+            this.confirmDialog=false;
+        },
+        selectBillStatus(status,element) {
+           
+            if (element.target.checked && status==2) 
+            {
+            this.commentBox=true;
+            this.confirmButton=true;
+            document.getElementById("passCheckbox").checked = false;
+
+            this.fieldsConfirm.status=4;
+           
+            }
+            else if(element.target.checked && status==1){
+                this.confirmButton=true;
+                this.commentBox=false;
+            document.getElementById("failCheckbox").checked = false;
+            this.fieldsConfirm.status=3;
+          
+            }
+            else {
+                this.commentBox=false;
+                this.confirmButton=false;
+             }
+                                      },
         deletebillRecieve(data, k){
             this.dialogDelete = true
             this.fieldsEdit.id = data.id;
@@ -573,6 +794,21 @@ export default {
             }
         },
 
+        viewBillRecieve(data, k){
+
+            const edit_truck_no=[];
+            for (let i = 0; i < Object.values(data.truck_no).length; i++) 
+                {
+                    edit_truck_no.push(data.truck_no[i].truck_no);
+                }
+           
+            this.fieldsEdit.invoice = data.invoice;
+            this.fieldsEdit.bill_recieve_type = data.bill_recieve_type;
+            this.fieldsEdit.amount = data.amount;
+            this.fieldsEdit.truck_no = edit_truck_no.toString();
+            this.fieldsEdit.remarks = data.remarks;
+            this.viewDialog= true;
+        },
           editbillRecieve(data, k){
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.invoice = data.invoice;
@@ -588,13 +824,43 @@ export default {
             this.modalTitle = `Edit Tracking Booking`;
            
         },
+
+        confirmBillRecieve(data, k)
+        {
+            this.confirmDialog=true;
+            this.fieldsConfirm.id = data.id;
+            this.fieldsConfirm.index = k;
+        },
        
-        statusChange(data, k){
-                axios.patch('/bill-receive/statusChange/'+data.id, data)
-                     .then(response => {
-                       console.log(response.data);
-                       this.filteredData[k].status = response.data.value;
-                    })
+        statusChange(){
+           
+            this.confirmDialog=false;
+            axios.patch('/bill-audit/statusChange/'+this.fieldsConfirm.id, this.fieldsConfirm)
+                    .then(response => {
+                    console.log(this.filteredData[this.fieldsConfirm.id]);
+                
+                    
+                  if(response.data.value.status==4)
+                  {
+                    this.filteredData.splice(this.fieldsConfirm.index, 1);
+                  }
+                  else{
+                    this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
+                  }
+                   
+
+                    this.commentBox=false;
+                    this.confirmButton=false;
+                    this.confirmDialog=false;
+
+                    this.fieldsConfirm= {
+                        id:'',
+                        status:'',
+                        comment:'',
+                        index:''
+                        };
+                   
+                })
         },
         update(){
             console.log(this.fieldsEdit);

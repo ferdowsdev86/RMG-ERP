@@ -2723,6 +2723,7 @@ class ReportBuilderController extends Controller
                 }else{
                     $q->wash_cm = 'Non Wash';
                 }
+                $q->cm = number_format((float)$q->cm, 2, '.', '');
                 
                 $q->wash = $washCost[$q->stl_id]->unit_price ?? 0;
                 $q->cm_smv = number_format((float)($q->cm !=null && $q->smv != null)?$q->cm/$q->smv:0, 2, '.', '');
@@ -2731,9 +2732,12 @@ class ReportBuilderController extends Controller
                 // $q->ex_factory_date = $q->ex_factory_date != null?date('Y-m-d', strtotime($q->ex_factory_date)):'';
                 $q->ex_factory_sl = $q->ex_factory_date != null?strtotime($q->ex_factory_date):0;
                 $q->wash_type_data = '';
-                $q->cm = number_format((float)$q->cm, 2, '.', '');
+                
                 $q->ex_factory_date = $q->ex_factory_date != null?date('d-M-y', strtotime($q->ex_factory_date)):'';
                 $q->pcd_date = $q->pcd_date != null?date('d-M-y', strtotime($q->pcd_date)):'';
+                $q->t_order_fob = $q->order_qty * $q->total_fob;
+                $q->t_order_cm = $q->order_qty * $q->cm;
+                $q->t_order_wash = $q->order_qty * $q->wash;
                 if(isset($q->stl_id))
                 {
                     if (isset($wash_types[$q->stl_id])) {
@@ -2785,11 +2789,11 @@ class ReportBuilderController extends Controller
                 $p->data = collect($q)->sortBy('ex_factory_sl');
                 $p->summary = [
                     'order_qty' => bn_money($q->sum('order_qty')??0),
-                    // 'cm' => number_format((float)$q->sum('cm')??0, 2, '.', ''),
+                    'cm' => bn_money(round($q->sum('t_order_cm')))??0,
                     // 'cm_smv' => number_format((float)$q->sum('cm_smv')??0, 2, '.', ''),
                     // 'wash_cm' => number_format((float)$q->where('wash_cm', '!=', 'Non Wash')->sum('wash_cm')??0, 2, '.', ''),
                     'sah' => bn_money($q->sum('sah')??0),
-                    // 'total_fob' => number_format((float)$q->sum('total_fob')??0, 2, '.', ''),
+                    'total_fob' => bn_money(round($q->sum('t_order_fob')))??0,
                 ];
                 return $p;
             });
@@ -2797,9 +2801,9 @@ class ReportBuilderController extends Controller
             $data->total_qty = bn_money($totalQty);
             $data->unit = str_replace(', CEG','',rtrim(implode(', ',$unit),','));
             $data->total_sah = bn_money(round($report_data->sum('sah'))??0);
-            $data->total_cm = bn_money(round($report_data->sum('cm') * $totalQty));
-            $data->total_wash = bn_money(round($report_data->sum('wash') * $totalQty));
-            $data->total_fob = bn_money(round($report_data->sum('total_fob') * $totalQty));
+            $data->total_cm = bn_money(round($report_data->sum('t_order_cm')));
+            $data->total_wash = bn_money(round($report_data->sum('t_order_wash')));
+            $data->total_fob = bn_money(round($report_data->sum('t_order_fob')));
             // dd($data);
             if (count($erpMonYear) > 1) {
                 $data->month_year = date('M,Y',strtotime(collect($erpMonYear)->first())) . '-' . date('M,Y',strtotime(collect($erpMonYear)->last()));

@@ -137,7 +137,7 @@ class OrderCostingController extends Controller
                             $q->total = number_format((float)(($q->unit_consumption * $q->precost_unit_price) / $size), 4, '.', '');
                         }
                         
-                        $q->total_value = number_format((float)($q->precost_unit_price * $q->garments_qty), 4, '.', '');
+                        // $q->total_value = number_format((float)($q->precost_unit_price * $q->garments_qty), 4, '.', '');
                     }
                     return $q;
                 });

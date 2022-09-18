@@ -12889,6 +12889,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         // class:"hidden-print"
         "class": "font12"
       }, {
+        text: "Invoice Value",
+        value: "total_invoice_value",
+        align: "right",
+        // width: "10%",
+        filterable: true,
+        divider: true,
+        // class:"hidden-print"
+        "class": "font12"
+      }, {
         text: "Actions",
         value: "actions",
         // width: "20%",
@@ -13014,10 +13023,13 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         notify_party_id: "",
         notify_party_contact_id: [],
         delivery_address: "",
+        pli_discount: 0,
+        spl_discount: 0,
         total_po_qty: "",
         total_export_qty: "",
         total_invoice_qty: "",
         total_invoice_value: "",
+        total_discount_amount: "",
         po_list: []
       };
       this.dialog = true;
@@ -13093,6 +13105,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.total_export_qty = "";
       this.fields.total_invoice_qty = "";
       this.fields.total_invoice_value = "";
+      this.fields.total_discount_amount = "";
+      this.fields.pli_discount = 0;
+      this.fields.spl_discount = 0;
       axios.get("/commercial/export/export-entry/po_information/".concat(this.po_id)).then(function (response) {
         if (response.data.lc_list.length) {
           _this3.fields.invoice_no = response.data.invoice_no;
@@ -13181,6 +13196,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.total_export_qty = "";
       this.fields.total_invoice_qty = "";
       this.fields.total_invoice_value = "";
+      this.fields.total_discount_amount = "";
+      this.fields.pli_discount = 0;
+      this.fields.spl_discount = 0;
       axios.get("/commercial/export/export-entry/file_information/".concat(this.fields.file_id)).then(function (response) {
         if (response.data.lc_list.length) {
           _this5.fields.invoice_no = response.data.invoice_no;
@@ -13199,18 +13217,32 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     save: function save() {
       var _this6 = this;
 
-      axios.post("/commercial/export/export-entry/store", this.fields).then(function (res) {
-        if (res.data.status === true) {
-          _this6.filteredData.unshift(res.data.value);
+      var count = 0;
 
-          $.notify(res.data.message, res.data.status === true ? "success" : "error");
-          _this6.dialog = false;
-        } else {
-          _this6.errors = res.data.errors;
-        }
-      })["catch"](function (err) {
-        console.log(err);
-      });
+      if (this.fields.po_list.length > 0) {
+        Object.values(this.fields.po_list).forEach(function (item) {
+          if (!item.unit_id) {
+            count++;
+          }
+        });
+      }
+
+      if (parseInt(count) === 0) {
+        axios.post("/commercial/export/export-entry/store", this.fields).then(function (res) {
+          if (res.data.status === true) {
+            _this6.filteredData.unshift(res.data.value);
+
+            $.notify(res.data.message, res.data.status === true ? "success" : "error");
+            _this6.dialog = false;
+          } else {
+            _this6.errors = res.data.errors;
+          }
+        })["catch"](function (err) {
+          console.log(err);
+        });
+      } else {
+        $.notify('Please update red marked row of po production unit', 'error');
+      }
     },
     editItem: function editItem(data, k) {
       var _this7 = this;
@@ -13253,6 +13285,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         total_export_qty: parseFloat(data.total_export_qty).toFixed(2),
         total_invoice_qty: parseFloat(data.total_invoice_qty).toFixed(2),
         total_invoice_value: parseFloat(data.total_invoice_value).toFixed(2),
+        total_discount_amount: parseFloat(data.total_discount_amount).toFixed(2),
+        pli_discount: data.pli_discount,
+        spl_discount: data.spl_discount,
         po_list: []
       };
 
@@ -13366,6 +13401,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         this.fields.po_list[index].invoice_qty = this.editRowData.invoice_qty;
         this.fields.po_list[index].carton_qty = this.editRowData.carton_qty;
         this.fields.po_list[index].value = this.editRowData.value;
+        this.fields.po_list[index].discount_amount = this.editRowData.discount_amount;
         this.fields.po_list[index].gs_upx = this.editRowData.gs_upx;
         this.fields.po_list[index].gs_value = this.editRowData.gs_value;
         this.fields.po_list[index].type = this.editRowData.type;
@@ -13407,6 +13443,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.buyer_bank = lc.buyer_bank_name;
       this.lcDataModal = false;
       this.po_list = [];
+      this.fields.po_list = [];
+      this.checkedPO = [];
 
       if (this.lc_list.filter(function (lc) {
         return parseInt(lc.elc_id) == parseInt(_this10.fields.elc_id);
@@ -13452,18 +13490,80 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
           this.fields.garment_description = this.fields.po_list[0].garment_description;
         }
 
-        this.calculateTotalValue();
+        this.calculateDiscountValue();
         this.poListDataModal = false;
       } else {
         this.fields.po_list = [];
         $.notify("Please checked at least one PO!", "error");
       }
+    },
+    calculateDiscountValue: function calculateDiscountValue() {
+      var discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0)) / 100;
+
+      if (this.fields.po_list.length > 0) {
+        Object.values(this.fields.po_list).forEach(function (item) {
+          if (item.invoice_qty && item.upx) {
+            var value = 0;
+            var discount_amount = 0;
+            value = (item.upx ? parseFloat(item.upx) : 0) * (item.invoice_qty ? parseFloat(item.invoice_qty) : 0);
+            discount_amount = (value * discount).toFixed(2);
+            item.value = (value - discount_amount).toFixed(2);
+            item.discount_amount = discount_amount;
+          }
+        });
+      }
+
+      this.calculateTotalValue();
+    },
+    calculateValue: function calculateValue(index, type) {
+      var value = 0;
+      var discount = ((parseFloat(this.fields.pli_discount) > 0 ? parseFloat(this.fields.pli_discount) : 0) + (parseFloat(this.fields.spl_discount) > 0 ? parseFloat(this.fields.spl_discount) : 0)) / 100;
+      var discount_amount = 0;
+
+      if (type === 1) {
+        if (this.fields.po_list[index].invoice_qty) {
+          if (isNaN(parseFloat(this.fields.po_list[index].invoice_qty)) || parseFloat(this.fields.po_list[index].invoice_qty) <= 0) {
+            this.fields.po_list[index].invoice_qty = 0;
+            $.notify("Invoice quantity must be greater than 0", "error");
+          } else if (parseFloat(this.fields.po_list[index].invoice_qty) > 0 && parseFloat(this.fields.po_list[index].invoice_qty) > parseFloat(this.fields.po_list[index].po_qty)) {
+            this.fields.po_list[index].invoice_qty = this.fields.po_list[index].po_qty;
+            $.notify("Invoice quantity must be less than or equal to order quantity", "error");
+          }
+
+          value = (this.fields.po_list[index].upx ? parseFloat(this.fields.po_list[index].upx) : 0) * (this.fields.po_list[index].invoice_qty ? parseFloat(this.fields.po_list[index].invoice_qty) : 0);
+          discount_amount = (value * discount).toFixed(2);
+          value = value - discount_amount;
+        }
+
+        this.fields.po_list[index].value = value.toFixed(2);
+        this.fields.po_list[index].discount_amount = discount_amount;
+      } else {
+        if (this.editRowData.invoice_qty) {
+          if (isNaN(parseFloat(this.editRowData.invoice_qty)) || parseFloat(this.editRowData.invoice_qty) <= 0) {
+            this.editRowData.invoice_qty = 0;
+            $.notify("Invoice quantity must be greater than 0", "error");
+          } else if (parseFloat(this.editRowData.invoice_qty) > 0 && parseFloat(this.editRowData.invoice_qty) > parseFloat(this.editRowData.po_qty)) {
+            this.editRowData.invoice_qty = this.editRowData.po_qty;
+            $.notify("Invoice quantity must be less than or equal to order quantity");
+          }
+
+          value = (this.editRowData.upx ? parseFloat(this.editRowData.upx) : 0) * (this.editRowData.invoice_qty ? parseFloat(this.editRowData.invoice_qty) : 0);
+          discount_amount = (value * discount).toFixed(2);
+          value = value - discount_amount;
+        }
+
+        this.editRowData.value = value.toFixed(2);
+        this.editRowData.discount_amount = discount_amount;
+      }
+
+      this.calculateTotalValue();
     }
   }, _defineProperty(_methods, "calculateTotalValue", function calculateTotalValue() {
     var total_po_qty = 0;
     var total_export_qty = 0;
     var total_invoice_qty = 0;
     var total_invoice_value = 0;
+    var total_discount_amount = 0;
 
     if (this.fields.po_list.length > 0) {
       Object.values(this.fields.po_list).forEach(function (item) {
@@ -13471,6 +13571,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         total_export_qty += item.total_export_qty ? parseFloat(item.total_export_qty) : 0;
         total_invoice_qty += item.invoice_qty ? parseFloat(item.invoice_qty) : 0;
         total_invoice_value += item.value ? parseFloat(item.value) : 0;
+        total_discount_amount += item.discount_amount ? parseFloat(item.discount_amount) : 0;
       });
     }
 
@@ -13478,40 +13579,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     this.fields.total_export_qty = total_export_qty.toFixed(2);
     this.fields.total_invoice_qty = total_invoice_qty.toFixed(2);
     this.fields.total_invoice_value = total_invoice_value.toFixed(2);
-  }), _defineProperty(_methods, "calculateValue", function calculateValue(index, type) {
-    var value = 0;
-
-    if (type === 1) {
-      if (this.fields.po_list[index].invoice_qty) {
-        if (isNaN(parseFloat(this.fields.po_list[index].invoice_qty)) || parseFloat(this.fields.po_list[index].invoice_qty) <= 0) {
-          this.fields.po_list[index].invoice_qty = 0;
-          $.notify("Invoice quantity must be greater than 0", "error");
-        } else if (parseFloat(this.fields.po_list[index].invoice_qty) > 0 && parseFloat(this.fields.po_list[index].invoice_qty) > parseFloat(this.fields.po_list[index].po_qty)) {
-          this.fields.po_list[index].invoice_qty = this.fields.po_list[index].po_qty;
-          $.notify("Invoice quantity must be less than or equal to order quantity", "error");
-        }
-
-        value = (this.fields.po_list[index].upx ? parseFloat(this.fields.po_list[index].upx) : 0) * (this.fields.po_list[index].invoice_qty ? parseFloat(this.fields.po_list[index].invoice_qty) : 0);
-      }
-
-      this.fields.po_list[index].value = value.toFixed(2);
-    } else {
-      if (this.editRowData.invoice_qty) {
-        if (isNaN(parseFloat(this.editRowData.invoice_qty)) || parseFloat(this.editRowData.invoice_qty) <= 0) {
-          this.editRowData.invoice_qty = 0;
-          $.notify("Invoice quantity must be greater than 0", "error");
-        } else if (parseFloat(this.editRowData.invoice_qty) > 0 && parseFloat(this.editRowData.invoice_qty) > parseFloat(this.editRowData.po_qty)) {
-          this.editRowData.invoice_qty = this.editRowData.po_qty;
-          $.notify("Invoice quantity must be less than or equal to order quantity");
-        }
-
-        value = (this.editRowData.upx ? parseFloat(this.editRowData.upx) : 0) * (this.editRowData.invoice_qty ? parseFloat(this.editRowData.invoice_qty) : 0);
-      }
-
-      this.editRowData.value = value.toFixed(2);
-    }
-
-    this.calculateTotalValue();
+    this.fields.total_discount_amount = total_discount_amount.toFixed(2);
   }), _defineProperty(_methods, "getBuyerNotifyParty", function getBuyerNotifyParty() {
     var _this12 = this;
 
@@ -41211,6 +41279,7 @@ __webpack_require__.r(__webpack_exports__);
         mr_supplier_sup_id: '',
         mr_article_id: '',
         uom: '',
+        // depends_on: '0',
         extra_qty: '0',
         unit_consumption: '0',
         consumption: '0',
@@ -41239,6 +41308,12 @@ __webpack_require__.r(__webpack_exports__);
         'fob': false,
         'lc': false,
         'freight': false
+      },
+      dependencyColumn: {
+        '1': 'Color',
+        '2': 'Size',
+        '3': 'Color & Size',
+        '0': 'None'
       },
       categtoryType: {},
       area: {
@@ -41398,7 +41473,7 @@ __webpack_require__.r(__webpack_exports__);
       if (item !== null) {
         this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
         this.newItem.mcat_id = item.item.mcat_id;
-        this.newItem.item_name = item.item.item_name;
+        this.newItem.item_name = item.item.item_name; // this.newItem.depends_on = item.item.dependent_on;
       }
     },
     onSelectedUpdate: function onSelectedUpdate(item) {
@@ -41411,8 +41486,8 @@ __webpack_require__.r(__webpack_exports__);
     getItemValue: function getItemValue(suggestion) {
       var k = this.selectedKey;
       var itemBom = this.categtoryType.bom;
-      this.fields[itemBom][k] = suggestion.item;
-      this.calculateTotal();
+      this.fields[itemBom][k] = suggestion.item; // this.calculateTotal();
+
       return suggestion.item.item_name;
     },
     calPerValue: function calPerValue(type) {
@@ -41435,8 +41510,13 @@ __webpack_require__.r(__webpack_exports__);
         totalPrice = price;
       }
 
-      this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4); // this.calculateTotal();
+      this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+
+      if (type == 'upItem') {
+        this.calculateCatTotal(this.categtoryType.bom);
+      } // this.calculateTotal();
       // this.summaryChange();
+
     },
     calPriceValue: function calPriceValue(k, cat) {
       var _type$consumption, _type$extra_percent, _type$precost_fob, _type$precost_lc, _type$precost_freight, _type$precost_unit_pr;
@@ -41660,7 +41740,9 @@ __webpack_require__.r(__webpack_exports__);
       this.categtoryType.name = cat;
       this.categtoryType.key = k;
       var bomItem = this.fields[this.categtoryType.bom][k];
-      this.upItem = JSON.parse(JSON.stringify(bomItem));
+      this.upItem = {}; // this.upItem = JSON.parse(JSON.stringify(bomItem));
+
+      this.upItem = bomItem;
       this.getTypeItems = [];
       $("#updateItemModal").modal('show');
     },
@@ -65134,7 +65216,7 @@ var render = function render() {
       expression: "\n                                                                    fields.elc_no\n                                                                "
     }],
     staticClass: "form-control",
-    style: _vm.lc_list.length && _vm.modalType === "Add" ? "background: #0db3c5;color:white;cursor:pointer;" : "",
+    style: _vm.lc_list.length && _vm.modalType === "Add" ? "background: #e9ecef;cursor:pointer;" : "",
     attrs: {
       type: "text",
       id: "elc_no",
@@ -65567,7 +65649,77 @@ var render = function render() {
     }
   }, [_vm._v("Port Of\n                                                                Discharge")]), _vm._v(" "), _vm.errors.mr_port_id ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.mr_port_id[0]))]) : _vm._e()], 1)])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.mr_port_id[0]))]) : _vm._e()], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 col-sm-6 px-1 pt-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.pli_discount,
+      expression: "\n                                                                    fields.pli_discount\n                                                                "
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "pli_discount",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.pli_discount
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "pli_discount", $event.target.value);
+      }, function ($event) {
+        return _vm.calculateDiscountValue();
+      }]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "pli_discount"
+    }
+  }, [_vm._v("PLI Discount (%)")]), _vm._v(" "), _vm.errors.pli_discount ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.pli_discount[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-2 col-sm-6 px-1 pt-0 pb-3"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.spl_discount,
+      expression: "\n                                                                    fields.spl_discount\n                                                                "
+    }],
+    staticClass: "form-control text-right",
+    attrs: {
+      type: "text",
+      id: "spl_discount",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.spl_discount
+    },
+    on: {
+      input: [function ($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "spl_discount", $event.target.value);
+      }, function ($event) {
+        return _vm.calculateDiscountValue();
+      }]
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "spl_discount"
+    }
+  }, [_vm._v("SPL Discount (%)")]), _vm._v(" "), _vm.errors.spl_discount ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.spl_discount[0]))]) : _vm._e()])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 pr-0"
   }, [_c("div", {
     staticClass: "card",
@@ -65577,7 +65729,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "card-body bordered",
     staticStyle: {
-      "min-height": "234px"
+      "min-height": "286px"
     }
   }, [_c("h5", {
     staticClass: "floating-title"
@@ -66955,7 +67107,9 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-body",
     staticStyle: {
-      padding: "0px"
+      padding: "0px",
+      height: "50vh",
+      overflow: "scroll"
     }
   }, [_c("div", {
     staticClass: "container p-o"
@@ -67062,11 +67216,41 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "modal-content"
   }, [_c("div", {
-    staticClass: "modal-header"
+    staticClass: "modal-header row m-0"
+  }, [_c("div", {
+    staticClass: "col-md-12 px-0"
   }, [_c("h4", {
     staticClass: "modal-title text-primary"
-  }, [_vm._v("\n                        ELC " + _vm._s(_vm.fields.elc_no) + " PO List\n                    ")]), _vm._v(" "), _c("div", {
-    staticClass: "icon-input"
+  }, [_vm._v("\n                            ELC " + _vm._s(_vm.fields.elc_no) + " PO List\n                        ")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 col-sm-4 p-0"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    attrs: {
+      multiple: "",
+      options: _vm.poList,
+      label: "po_no",
+      reduce: function reduce(po) {
+        return po.po_id;
+      },
+      id: "po_no",
+      placeholder: "Search PO No. ..."
+    },
+    model: {
+      value: _vm.checkedPO,
+      callback: function callback($$v) {
+        _vm.checkedPO = $$v;
+      },
+      expression: "checkedPO"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "po_no"
+    }
+  }, [_vm._v("PO No.")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "icon-input col-md-4 p-0"
   }, [_c("input", {
     directives: [{
       name: "model",
@@ -67101,7 +67285,7 @@ var render = function render() {
     staticClass: "modal-body",
     staticStyle: {
       padding: "0px",
-      "max-height": "450px",
+      height: "50vh",
       overflow: "scroll"
     }
   }, [_c("div", {
@@ -67514,37 +67698,49 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("thead", [_c("tr", [_c("th", {
-    staticClass: "text-center",
+    staticClass: "text-center sticky-head",
     attrs: {
       width: "25px"
     }
-  }, [_vm._v("\n                                            SL\n                                        ")]), _vm._v(" "), _c("th", [_vm._v("ELC No.")]), _vm._v(" "), _c("th", [_vm._v("ELC Date")]), _vm._v(" "), _c("th", [_vm._v("Buyer")]), _vm._v(" "), _c("th", [_vm._v("Bank")]), _vm._v(" "), _c("th")])]);
+  }, [_vm._v("\n                                            SL\n                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("ELC No.")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("ELC Date")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Bank")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head"
+  })])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
   return _c("thead", [_c("tr", [_c("th", {
-    staticClass: "text-center",
+    staticClass: "text-center sticky-head",
     attrs: {
       width: "25px"
     }
   }, [_vm._v("\n                                            SL\n                                        ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center sticky-head"
   }, [_vm._v("PO No.")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center sticky-head"
   }, [_vm._v("\n                                            Order No.\n                                        ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center sticky-head"
   }, [_vm._v("\n                                            Fob Date\n                                        ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center sticky-head"
   }, [_vm._v("UPX $")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center sticky-head"
   }), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center sticky-head"
   }, [_vm._v("\n                                            Order Qty\n                                        ")]), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
+    staticClass: "text-center sticky-head"
   }), _vm._v(" "), _c("th", {
-    staticClass: "text-center"
-  }, [_vm._v("\n                                            Total Export Qty\n                                        ")]), _vm._v(" "), _c("th", [_vm._v("Check")])])]);
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("\n                                            Total Export Qty\n                                        ")]), _vm._v(" "), _c("th", {
+    staticClass: "text-center sticky-head"
+  }, [_vm._v("Check")])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -130447,11 +130643,9 @@ var render = function render() {
     staticClass: "col-md-4 text-center"
   }, [_c("h5", {
     staticClass: "font-weight-bold"
-  }, [_vm._v("Order Details Report")]), _vm._v(" "), _c("h5", [_vm._v("Unit: "), _c("span", {
+  }, [_vm._v("Order Details Report - " + _vm._s(_vm.getData.month_year))]), _vm._v(" "), _c("h5", [_vm._v("Unit: "), _c("span", {
     staticClass: "font-weight-bold"
-  }, [_vm._v(_vm._s(_vm.getData.unit))])]), _vm._v(" "), _c("h5", [_vm._v("Month-Year: "), _c("span", {
-    staticClass: "font-weight-bold"
-  }, [_vm._v(_vm._s(_vm.getData.month_year))])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.getData.unit))])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-4"
   }), _vm._v(" "), _vm.total_order_qty ? _c("div", {
     staticClass: "col-md-12 text-center"
@@ -130461,25 +130655,30 @@ var render = function render() {
     staticClass: "table table-borderless"
   }, [_c("tr", [_c("td", {
     staticStyle: {
-      "text-align": "left"
+      "text-align": "left",
+      "font-size": "15px"
     }
   }, [_vm._v("\n                            Total Qty: "), _c("b", [_vm._v(" " + _vm._s(_vm.getData.total_qty))])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "text-align": "center"
+      "text-align": "center",
+      "font-size": "15px"
     }
-  }, [_vm._v("\n                            Total SAH: "), _c("b", [_vm._v(_vm._s(_vm.getData.total_sah > 0 ? Math.round(_vm.getData.total_sah) : "0"))])]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                            Total SAH: "), _c("b", [_vm._v(_vm._s(_vm.getData.total_sah))])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "text-align": "center"
+      "text-align": "center",
+      "font-size": "15px"
     }
-  }, [_vm._v("\n                            Total CM: "), _c("b", [_vm._v(_vm._s(_vm.getData.total_cm > 0 ? parseFloat(_vm.getData.total_cm).toFixed(2) : "0"))])]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                            Total Fob: "), _c("b", [_vm._v(_vm._s(_vm.getData.total_fob))])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "text-align": "center"
+      "text-align": "center",
+      "font-size": "15px"
     }
-  }, [_vm._v("\n                            Total Wash: "), _c("b", [_vm._v(_vm._s(_vm.getData.total_wash > 0 ? parseFloat(_vm.getData.total_wash).toFixed(2) : "0"))])]), _vm._v(" "), _c("td", {
+  }, [_vm._v("\n                            Total CM: "), _c("b", [_vm._v(_vm._s(_vm.getData.total_cm))])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "text-align": "center"
+      "text-align": "center",
+      "font-size": "15px"
     }
-  }, [_vm._v("\n                            Total Fob: "), _c("b", [_vm._v(_vm._s(_vm.getData.total_fob > 0 ? parseFloat(_vm.getData.total_fob).toFixed(2) : "0"))])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n                            Total Wash: "), _c("b", [_vm._v(_vm._s(_vm.getData.total_wash))])])])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-12",
     staticStyle: {
       width: "100%"
@@ -142218,7 +142417,7 @@ var render = function render() {
         "for": k
       }
     }, [_vm._v(_vm._s(k) + " Cost")])]);
-  })], 2)]), _vm._v(" "), _c("div", {
+  })], 2), _vm._v(" "), _c("hr")]), _vm._v(" "), _c("div", {
     staticClass: "col-10"
   }, [_c("div", {
     staticClass: "row"
@@ -142848,7 +143047,7 @@ var render = function render() {
         "for": "update" + k
       }
     }, [_vm._v(_vm._s(k) + " Cost")])]);
-  })], 2)]), _vm._v(" "), _c("div", {
+  })], 2), _vm._v(" "), _c("hr")]), _vm._v(" "), _c("div", {
     staticClass: "col-10"
   }, [_c("div", {
     staticClass: "row"
@@ -143416,7 +143615,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-check"
-  }), _vm._v(" Update   ")])])])])])])])]), _vm._v(" "), _vm.styleInfoMo ? _c("div", {
+  }), _vm._v(" OK   ")])])])])])])])]), _vm._v(" "), _vm.styleInfoMo ? _c("div", {
     staticClass: "modal fade apps-modal apps-data-modal",
     attrs: {
       id: "styleInfoModal",
@@ -182766,7 +182965,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.report-header[data-v-730791dd] {\n    display: none;\n}\n.wd100[data-v-730791dd] {\n    width: 100px !important;\n}\n.form-control[data-v-730791dd] {\n    height: 35px !important;\n}\n.form-group label[data-v-730791dd] {\n    color: black !important;\n}\n.vs__search[data-v-730791dd] {\n    height: 16px !important;\n}\n.modal-header[data-v-730791dd] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-730791dd] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-730791dd] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-730791dd] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-730791dd] {\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-730791dd],\n#charge_section td[data-v-730791dd] {\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-730791dd] {\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-730791dd] {\n    cursor: pointer;\n}\n.font12[data-v-730791dd] {\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-730791dd],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-730791dd],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-730791dd] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-730791dd] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-730791dd]::after {\n    display: none !important;\n}\n.card[data-v-730791dd] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-730791dd] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-730791dd] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-730791dd] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-730791dd] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-730791dd] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-730791dd] {\n    width: 80px !important;\n}\n.icon-input[data-v-730791dd] {\n    position: relative;\n}\n.icon-input i[data-v-730791dd] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-730791dd] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-730791dd] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-730791dd] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: 0;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 100%;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-730791dd]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-730791dd]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-730791dd] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-730791dd] {\n    background: #e9ecef;\n}\n", ""]);
+exports.push([module.i, "\n.report-header[data-v-730791dd] {\n    display: none;\n}\n.wd100[data-v-730791dd] {\n    width: 100px !important;\n}\n.form-control[data-v-730791dd] {\n    height: 35px !important;\n}\n.form-group label[data-v-730791dd] {\n    color: black !important;\n}\n.vs__search[data-v-730791dd] {\n    height: 16px !important;\n}\n.modal-header[data-v-730791dd] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background-color: inherit;\n    z-index: 1055;\n}\n.modal-header[data-v-730791dd] {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    padding: 1rem 1rem;\n    border-bottom: 1px solid #dee2e6;\n    border-top-left-radius: calc(0.3rem - 1px);\n    border-top-right-radius: calc(0.3rem - 1px);\n}\n.modal-footer[data-v-730791dd] {\n    position: fixed;\n    bottom: 0;\n    right: 0;\n    width: 100%;\n    background-color: inherit;\n    z-index: 1055;\n    background: #fff;\n    z-index: 99999;\n}\n.modal-footer[data-v-730791dd] {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 0.75rem;\n    border-top: 1px solid #dee2e6;\n    border-bottom-right-radius: calc(0.3rem - 1px);\n    border-bottom-left-radius: calc(0.3rem - 1px);\n}\n#amendment_section td[data-v-730791dd] {\n    vertical-align: middle !important;\n}\n#amendment_section th[data-v-730791dd],\n#charge_section td[data-v-730791dd] {\n    vertical-align: baseline !important;\n}\n.cancel_section[data-v-730791dd] {\n    border: 1px solid #eee;\n}\n.cursor-pointer[data-v-730791dd] {\n    cursor: pointer;\n}\n.font12[data-v-730791dd] {\n    font-size: 12px !important;\n}\n.v-data-table > .v-data-table__wrapper > table > tbody > tr > td[data-v-730791dd],\n.v-data-table > .v-data-table__wrapper > table > tfoot > tr > td[data-v-730791dd],\n.v-data-table > .v-data-table__wrapper > table > thead > tr > td[data-v-730791dd] {\n    font-size: 12px !important;\n}\n.delete_title[data-v-730791dd] {\n    width: 400px;\n    margin: 0 auto;\n    font-weight: bold;\n}\n.action-btn[data-v-730791dd]::after {\n    display: none !important;\n}\n.card[data-v-730791dd] {\n    z-index: 0;\n    border: none;\n    position: relative;\n    display: flex;\n    flex-direction: column;\n    min-width: 0;\n    word-wrap: break-word;\n    background-color: #fff;\n    background-clip: border-box;\n    border-radius: 0.25rem;\n}\n.card-body[data-v-730791dd] {\n    flex: 1 1 auto;\n    min-height: 1px;\n    padding-top: 20px !important;\n    padding-bottom: 0px !important;\n}\n.bordered[data-v-730791dd] {\n    border: 1px #ccc solid;\n}\n.floating-title[data-v-730791dd] {\n    position: absolute;\n    top: -13px;\n    left: 15px;\n    background: white;\n    padding: 0px 5px 5px 5px;\n    font-weight: 500;\n}\n.form-group[data-v-730791dd] {\n    margin-bottom: 0px !important;\n}\n.float-span[data-v-730791dd] {\n    position: absolute;\n    top: 0px;\n    right: 16px;\n    background: white;\n    width: 35px;\n    height: 35px;\n    border-radius: 0 6px 6px 0;\n    padding: 9px 0;\n    font-size: 10px;\n    text-align: center;\n    border: 1px solid #d7dbda;\n}\n.w-80px[data-v-730791dd] {\n    width: 80px !important;\n}\n.icon-input[data-v-730791dd] {\n    position: relative;\n}\n.icon-input i[data-v-730791dd] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n.remove-icon[data-v-730791dd] {\n    position: absolute;\n    left: -5px;\n    top: -5px;\n    z-index: 99;\n    font-size: 17px;\n    color: red;\n    background: white;\n    border-radius: 50%;\n}\n\n/* This bridges the gap so you can mouse into the tooltip without it disappearing */\n.tooltip-wrapper[data-v-730791dd] {\n    position: relative;\n}\n.tooltip-wrapper .toolTip[data-v-730791dd] {\n    background: #ff6f00;\n    bottom: 100%;\n    color: #fff;\n    display: block;\n    left: 0;\n    margin-bottom: 5px;\n    opacity: 0;\n    padding: 5px;\n    pointer-events: none;\n    position: absolute;\n    width: 100%;\n    transform: translateY(10px);\n    transition: all 0.25s ease-out;\n    -ms-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    -o-box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.28);\n    border-radius: 5px;\n    text-align: center;\n    z-index: 999;\n}\n.tooltip-wrapper .toolTip[data-v-730791dd]:before {\n    bottom: -20px;\n    content: \" \";\n    display: block;\n    height: 20px;\n    left: 0;\n    position: absolute;\n    width: 100%;\n}\n\n/* CSS Triangles - see Trevor's post */\n.tooltip-wrapper .toolTip[data-v-730791dd]:after {\n    border-left: solid transparent 10px;\n    border-right: solid transparent 10px;\n    border-top: solid #ff6f00 10px;\n    bottom: -10px;\n    content: \" \";\n    height: 0;\n    left: 50%;\n    margin-left: -13px;\n    position: absolute;\n    width: 0;\n}\n.tooltip-wrapper:hover .toolTip[data-v-730791dd] {\n    opacity: 1;\n    pointer-events: auto;\n    transform: translateY(0px);\n}\n.custom-bg[data-v-730791dd] {\n    background: #e9ecef;\n}\n.sticky-head[data-v-730791dd]{\n    position:-webkit-sticky;\n    position:sticky;\n    top:0;\n    background: #fff;\n}\n", ""]);
 
 // exports
 

@@ -2712,8 +2712,11 @@ class ReportBuilderController extends Controller
 
             $report_data = collect($monthlyOrder)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input) {
                 // $q->cm =  isset($q->cm) ? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
-                $q->total_fob = number_format((float)$styleFob[$q->stl_id]->styleFob ?? 0, 2, '.', '');
-                $q->orderCM = number_format((float)$orderFob[$q->stl_id]->orderCM ?? 0, 2, '.', '');
+                $total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
+                $q->total_fob = number_format((float)$total_fob, 2, '.', '');
+                $orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
+                $q->orderCM = number_format((float)$orderCM, 2, '.', '');
+                
                 $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
                 if(isset($washCost[$q->stl_id]->unit_price)){
                     $q->wash_cm = (float)$washCost[$q->stl_id]->unit_price;
@@ -2752,7 +2755,7 @@ class ReportBuilderController extends Controller
                 }
                 return $q;
             })->values();
-
+            
             if (isset($input['global_search'])) {
                 $report_data = collect($report_data)->filter(function ($item) use ($input) {
                     return strtolower($item->unit) == strtolower($input['global_search']) ||

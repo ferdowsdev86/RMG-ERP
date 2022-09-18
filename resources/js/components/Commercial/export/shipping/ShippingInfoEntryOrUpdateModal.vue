@@ -271,7 +271,7 @@
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
-                                                        type="text"
+                                                        type="number"
                                                         id="shipping_discount"
                                                         placeholder="Shipping Discount"
                                                         class="form-control"
@@ -476,7 +476,7 @@
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
-                                                        type="text"
+                                                        type="number"
                                                         id="feeder_amount"
                                                         placeholder="Freight Amount"
                                                         class="form-control"
@@ -553,7 +553,7 @@
                                                     >
                                                 </div>
                                                 <div
-                                                    class="form-group has-required has-float-label"
+                                                    class="form-group has-float-label"
                                                 >
                                                     <input
                                                         type="date"
@@ -592,7 +592,7 @@
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
-                                                    <v-select
+                                                    <!-- <v-select
                                                         class="select-data"
                                                         v-model="
                                                             inputField.feeder_vessel
@@ -606,7 +606,25 @@
                                                                 vessel_name.id
                                                         "
                                                         placeholder="Choose Feeder Vessel..."
-                                                    ></v-select>
+                                                    ></v-select> -->
+                                                    <textarea
+                                                        id="feeder_vessel"
+                                                        v-model="
+                                                            inputField.feeder_vessel
+                                                        "
+                                                        placeholder="Enter Feeder Vessel"
+                                                        style="
+                                                            border-radius: 6px;
+                                                            border: 1px solid
+                                                                #d7dbda;
+                                                            height: 35px;
+                                                            border-color: #d7dbda;
+                                                            width: 100%;
+                                                            padding: 5px 12px;
+                                                        "
+                                                        autocomplete="off"
+                                                        rows="1"
+                                                    ></textarea>
 
                                                     <label for="feeder_vessel"
                                                         >Feeder Vessel</label
@@ -707,7 +725,7 @@
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
-                                                    <v-select
+                                                    <!-- <v-select
                                                         class="select-data"
                                                         v-model="
                                                             inputField.mother_vessel
@@ -721,7 +739,25 @@
                                                                 vessel_name.id
                                                         "
                                                         placeholder="Choose Mother Vessel..."
-                                                    ></v-select>
+                                                    ></v-select> -->
+                                                    <textarea
+                                                        id="mother_vessel"
+                                                        v-model="
+                                                            inputField.mother_vessel
+                                                        "
+                                                        placeholder="Enter Mother Vessel"
+                                                        style="
+                                                            border-radius: 6px;
+                                                            border: 1px solid
+                                                                #d7dbda;
+                                                            height: 35px;
+                                                            border-color: #d7dbda;
+                                                            width: 100%;
+                                                            padding: 5px 12px;
+                                                        "
+                                                        autocomplete="off"
+                                                        rows="1"
+                                                    ></textarea>
 
                                                     <label for="mother_vessel"
                                                         >Mother Vessel</label
@@ -962,11 +998,11 @@ export default {
         // this.inputField.ship_co_bl_no = this.resultData.value.shipping_bill_no;
         // this.inputField.ship_co_bl_dt =
         //     this.resultData.value.shipping_bill_date;
-        this.inputField.mother_vessel = this.resultData.value.mother_vessel_id
-            ? this.resultData.value.mother_vessel_id
+        this.inputField.mother_vessel = this.resultData.value.mother_vessel
+            ? this.resultData.value.mother_vessel
             : "";
-        this.inputField.feeder_vessel = this.resultData.value.feeder_vessel_id
-            ? this.resultData.value.feeder_vessel_id
+        this.inputField.feeder_vessel = this.resultData.value.feeder_vessel
+            ? this.resultData.value.feeder_vessel
             : "";
         this.inputField.vessel_sail = this.resultData.value.vessel_sail;
         this.inputField.forwarder_name = this.resultData.value.forwarder_name;
@@ -1030,29 +1066,29 @@ export default {
         },
         update() {
             let self = this;
-            if (
-                self.inputField.bl_date == "" ||
-                self.inputField.bl_date == null
-            ) {
-                $.notify("vessel -> B.L. date of Forwarder", "error");
-            } else {
-                try {
-                    axios
-                        .put(
-                            "/commercial/export/shipping_info/" +
-                                this.inputField.export_master_id,
-                            this.inputField
-                        )
-                        .then(function (response) {
-                            $.notify(response.data.message, response.data.type);
-                            if (response.data.type === "success") {
-                                self.$emit("hideModal");
-                            }
-                        });
-                } catch (e) {
-                    console.log(e);
-                }
+            // if (
+            //     self.inputField.bl_date == "" ||
+            //     self.inputField.bl_date == null
+            // ) {
+            //     $.notify("vessel -> B.L. date of Forwarder", "error");
+            // } else {
+            try {
+                axios
+                    .put(
+                        "/commercial/export/shipping_info/" +
+                            this.inputField.export_master_id,
+                        this.inputField
+                    )
+                    .then(function (response) {
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            self.$emit("hideModal");
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
             }
+            // }
         },
     },
 };

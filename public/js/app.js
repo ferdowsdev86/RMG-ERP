@@ -78065,7 +78065,6 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
-//
 
 
 
@@ -92654,6 +92653,24 @@ __webpack_require__.r(__webpack_exports__);
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -92688,6 +92705,7 @@ __webpack_require__.r(__webpack_exports__);
         mr_supplier_sup_id: '',
         mr_article_id: '',
         uom: '',
+        // depends_on: '0',
         extra_qty: '0',
         unit_consumption: '0',
         consumption: '0',
@@ -92716,6 +92734,12 @@ __webpack_require__.r(__webpack_exports__);
         'fob': false,
         'lc': false,
         'freight': false
+      },
+      dependencyColumn: {
+        '1': 'Color',
+        '2': 'Size',
+        '3': 'Color & Size',
+        '0': 'None'
       },
       categtoryType: {},
       area: {
@@ -92875,7 +92899,7 @@ __webpack_require__.r(__webpack_exports__);
       if (item !== null) {
         this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
         this.newItem.mcat_id = item.item.mcat_id;
-        this.newItem.item_name = item.item.item_name;
+        this.newItem.item_name = item.item.item_name; // this.newItem.depends_on = item.item.dependent_on;
       }
     },
     onSelectedUpdate: function onSelectedUpdate(item) {
@@ -92888,8 +92912,8 @@ __webpack_require__.r(__webpack_exports__);
     getItemValue: function getItemValue(suggestion) {
       var k = this.selectedKey;
       var itemBom = this.categtoryType.bom;
-      this.fields[itemBom][k] = suggestion.item;
-      this.calculateTotal();
+      this.fields[itemBom][k] = suggestion.item; // this.calculateTotal();
+
       return suggestion.item.item_name;
     },
     calPerValue: function calPerValue(type) {
@@ -92912,8 +92936,13 @@ __webpack_require__.r(__webpack_exports__);
         totalPrice = price;
       }
 
-      this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4); // this.calculateTotal();
+      this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+
+      if (type == 'upItem') {
+        this.calculateCatTotal(this.categtoryType.bom);
+      } // this.calculateTotal();
       // this.summaryChange();
+
     },
     calPriceValue: function calPriceValue(k, cat) {
       var _type$consumption, _type$extra_percent, _type$precost_fob, _type$precost_lc, _type$precost_freight, _type$precost_unit_pr;
@@ -93137,7 +93166,9 @@ __webpack_require__.r(__webpack_exports__);
       this.categtoryType.name = cat;
       this.categtoryType.key = k;
       var bomItem = this.fields[this.categtoryType.bom][k];
-      this.upItem = JSON.parse(JSON.stringify(bomItem));
+      this.upItem = {}; // this.upItem = JSON.parse(JSON.stringify(bomItem));
+
+      this.upItem = bomItem;
       this.getTypeItems = [];
       $("#updateItemModal").modal('show');
     },
@@ -350398,7 +350429,12 @@ var render = function () {
                                         _c(
                                           "h5",
                                           { staticClass: "font-weight-bold" },
-                                          [_vm._v("Order Details Report")]
+                                          [
+                                            _vm._v(
+                                              "Order Details Report - " +
+                                                _vm._s(_vm.getData.month_year)
+                                            ),
+                                          ]
                                         ),
                                         _vm._v(" "),
                                         _c("h5", [
@@ -350407,19 +350443,6 @@ var render = function () {
                                             "span",
                                             { staticClass: "font-weight-bold" },
                                             [_vm._v(_vm._s(_vm.getData.unit))]
-                                          ),
-                                        ]),
-                                        _vm._v(" "),
-                                        _c("h5", [
-                                          _vm._v("Month-Year: "),
-                                          _c(
-                                            "span",
-                                            { staticClass: "font-weight-bold" },
-                                            [
-                                              _vm._v(
-                                                _vm._s(_vm.getData.month_year)
-                                              ),
-                                            ]
                                           ),
                                         ]),
                                       ]
@@ -350489,12 +350512,7 @@ var render = function () {
                                                 _c("b", [
                                                   _vm._v(
                                                     _vm._s(
-                                                      _vm.getData.total_sah > 0
-                                                        ? Math.round(
-                                                            _vm.getData
-                                                              .total_sah
-                                                          )
-                                                        : "0"
+                                                      _vm.getData.total_sah
                                                     )
                                                   ),
                                                 ]),
@@ -350514,13 +350532,7 @@ var render = function () {
                                                 ),
                                                 _c("b", [
                                                   _vm._v(
-                                                    _vm._s(
-                                                      _vm.getData.total_cm > 0
-                                                        ? parseFloat(
-                                                            _vm.getData.total_cm
-                                                          ).toFixed(2)
-                                                        : "0"
-                                                    )
+                                                    _vm._s(_vm.getData.total_cm)
                                                   ),
                                                 ]),
                                               ]
@@ -350540,12 +350552,7 @@ var render = function () {
                                                 _c("b", [
                                                   _vm._v(
                                                     _vm._s(
-                                                      _vm.getData.total_wash > 0
-                                                        ? parseFloat(
-                                                            _vm.getData
-                                                              .total_wash
-                                                          ).toFixed(2)
-                                                        : "0"
+                                                      _vm.getData.total_wash
                                                     )
                                                   ),
                                                 ]),
@@ -350566,12 +350573,7 @@ var render = function () {
                                                 _c("b", [
                                                   _vm._v(
                                                     _vm._s(
-                                                      _vm.getData.total_fob > 0
-                                                        ? parseFloat(
-                                                            _vm.getData
-                                                              .total_fob
-                                                          ).toFixed(2)
-                                                        : "0"
+                                                      _vm.getData.total_fob
                                                     )
                                                   ),
                                                 ]),
@@ -385065,6 +385067,8 @@ var render = function () {
                           ],
                           2
                         ),
+                        _vm._v(" "),
+                        _c("hr"),
                       ]),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-10" }, [
@@ -386074,6 +386078,8 @@ var render = function () {
                           ],
                           2
                         ),
+                        _vm._v(" "),
+                        _c("hr"),
                       ]),
                       _vm._v(" "),
                       _c("div", { staticClass: "col-10" }, [
@@ -386971,7 +386977,7 @@ var render = function () {
                             },
                             [
                               _c("i", { staticClass: "fa fa-check" }),
-                              _vm._v(" Update   "),
+                              _vm._v(" OK   "),
                             ]
                           ),
                         ]

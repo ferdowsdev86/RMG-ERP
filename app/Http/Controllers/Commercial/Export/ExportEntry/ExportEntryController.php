@@ -567,7 +567,7 @@ class ExportEntryController extends Controller
                 ->unique()
                 ->all();
         $order_code = collect($export_po)
-                ->pluck('order_code')
+                ->pluck('po_no')
                 ->unique()
                 ->all();
         
@@ -774,7 +774,7 @@ class ExportEntryController extends Controller
                     ->unique()
                     ->all();
             $order_code = collect($export_po)
-            ->pluck('order_code')
+            ->pluck('po_no')
             ->unique()
             ->all();
             

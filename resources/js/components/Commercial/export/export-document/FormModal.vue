@@ -52,9 +52,8 @@
                     <div class="col-4">
                       <div class="form-group  has-float-label">
                         <input
-                          type="text"
+                          type="date"
                           id="cus_noting"
-                          placeholder="Enter Cus Noting"
                           class="form-control"
                           v-model="fields.cus_noting"
                           autocomplete="off"
@@ -155,7 +154,7 @@
                       </div>
                       <div class="form-group  has-float-label">
                         <input
-                          type="text"
+                          type="number"
                           id="shipping_discount"
                           placeholder="Shipping Discount"
                           class="form-control"
@@ -167,7 +166,7 @@
                       </div>
                       <div class="form-group  has-float-label">
                         <input
-                          type="text"
+                          type="number"
                           id="passbook_vol_no"
                           placeholder="Enter Passbook Vol No"
                           class="form-control"
@@ -179,7 +178,7 @@
                       </div>
                       <div class="form-group  has-float-label">
                         <input
-                          type="text"
+                          type="number"
                           id="passbook_page_no"
                           placeholder="Enter Passbook Page NO"
                           class="form-control"
@@ -191,7 +190,7 @@
                       </div>
                       <div class="form-group  has-float-label">
                         <input
-                          type="text"
+                          type="number"
                           id="feeder_amount"
                           placeholder="Feeder Amount"
                           class="form-control"

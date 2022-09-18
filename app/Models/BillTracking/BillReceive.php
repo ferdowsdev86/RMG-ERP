@@ -18,4 +18,11 @@ class BillReceive extends Model
     {
         return $this->hasMany(BillTrackingTruck::class,'bill_recieve_id','id');
     }
+
+    public function bill_receive_history()
+    {
+        return $this->hasMany(BillReceiveHistory::class,'bill_recieve_id','id');
+    }
+
+   
 }

@@ -66,7 +66,7 @@ class ExportEntryController extends Controller
             {
                 $data['message'] = 'This Invoice number is already exist!';
             }else{
-                dd($request->all());
+
                 $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$request->buyer_id)->first();
 
                 $collection = collect($request->all())->only([

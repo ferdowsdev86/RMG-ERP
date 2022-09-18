@@ -66,9 +66,9 @@ class ExportEntryController extends Controller
         try {
             if (DB::table('mbmcomm.export_master')->where('invoice_no', $request->invoice_no)->exists()) {
                 $data['message'] = 'This Invoice number is already exist!';
-            } else {
-                
-                $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $request->buyer_id)->first();
+            }else{
+
+                $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$request->buyer_id)->first();
 
                 $collection = collect($request->all())->only([
                     "invoice_no", "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",

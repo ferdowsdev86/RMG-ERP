@@ -24995,6 +24995,24 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 //
 //
 //
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "ExportEntry",
@@ -25026,6 +25044,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       hs_codes: [],
       countries: [],
       ports: [],
+      country_dccodes: [],
       po_list: [],
       pos: [],
       po_id: "",
@@ -25200,9 +25219,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
       if (this.searchValue != "" && this.searchValue) {
         resultArray = resultArray.filter(function (item) {
-          var _item$po_no, _item$order_no, _item$fob_date;
+          var _item$po_no, _item$order_no, _item$cnt_name, _item$fob_date;
 
-          return ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no = item.order_no) === null || _item$order_no === void 0 ? void 0 : _item$order_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$fob_date = item.fob_date) === null || _item$fob_date === void 0 ? void 0 : _item$fob_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
+          return ((_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$order_no = item.order_no) === null || _item$order_no === void 0 ? void 0 : _item$order_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$cnt_name = item.cnt_name) === null || _item$cnt_name === void 0 ? void 0 : _item$cnt_name.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_item$fob_date = item.fob_date) === null || _item$fob_date === void 0 ? void 0 : _item$fob_date.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
         });
       }
 
@@ -25221,6 +25240,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.ports = [];
       this.po_list = [];
       this.ports = [];
+      this.country_dccodes = [];
       this.checkedPO = [];
       this.parties = [];
       this.contacts = [];
@@ -25243,6 +25263,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         buyer_bank: "",
         country_id: "",
         mr_port_id: "",
+        country_dccode_id: "",
         elc_id: "",
         elc_no: "",
         elc_date: "",
@@ -25298,6 +25319,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.ports = [];
       this.po_list = [];
       this.ports = [];
+      this.country_dccodes = [];
       this.checkedPO = [];
       this.parties = [];
       this.contacts = [];
@@ -25389,8 +25411,8 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.po_id = "";
       this.lc_list = [];
       this.ports = [];
+      this.country_dccodes = [];
       this.po_list = [];
-      this.ports = [];
       this.checkedPO = [];
       this.parties = [];
       this.contacts = [];
@@ -25410,6 +25432,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.fields.buyer_bank = "";
       this.fields.country_id = "";
       this.fields.mr_port_id = "";
+      this.fields.country_dccode_id = "";
       this.fields.elc_id = "";
       this.fields.elc_no = "";
       this.fields.elc_date = "";
@@ -25482,6 +25505,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       this.ports = [];
       this.po_list = [];
       this.ports = [];
+      this.country_dccodes = [];
       this.checkedPO = [];
       this.parties = [];
       this.checkedLC = data.cm_sales_contract_id;
@@ -25510,6 +25534,7 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         notify_party_id: data.notify_party_id,
         notify_party_contact_id: [],
         mr_port_id: data.mr_port_id,
+        country_dccode_id: data.country_dccode_id,
         delivery_address: data.delivery_address,
         total_po_qty: parseFloat(data.total_po_qty).toFixed(2),
         total_export_qty: parseFloat(data.total_export_qty).toFixed(2),
@@ -25543,6 +25568,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         this.ports = this.countries.filter(function (cnt) {
           return parseInt(cnt.cnt_id) == parseInt(_this7.fields.country_id);
         })[0].ports;
+      }
+
+      if (this.countries.filter(function (cnt) {
+        return parseInt(cnt.cnt_id) == parseInt(_this7.fields.country_id);
+      })[0].country_dccodes.length > 0) {
+        this.country_dccodes = this.countries.filter(function (cnt) {
+          return parseInt(cnt.cnt_id) == parseInt(_this7.fields.country_id);
+        })[0].country_dccodes;
+        console.log(this.country_dccodes);
       }
 
       axios.get("/commercial/export/export-entry/notify-party-list/".concat(this.fields.country_id, "/").concat(this.fields.buyer_id)).then(function (response) {
@@ -25815,8 +25849,10 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
     if (this.fields.buyer) {
       this.ports = [];
+      this.country_dccodes = [];
       this.parties = [];
       this.fields.mr_port_id = "";
+      this.fields.country_dccode_id = "";
       this.fields.notify_party_id = "";
       this.fields.notify_party_name = "";
       this.fields.notify_party_address = "";
@@ -25827,6 +25863,15 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
         this.ports = this.countries.filter(function (cnt) {
           return parseInt(cnt.cnt_id) == parseInt(_this12.fields.country_id);
         })[0].ports;
+      }
+
+      if (this.countries.filter(function (cnt) {
+        return parseInt(cnt.cnt_id) == parseInt(_this12.fields.country_id);
+      })[0].country_dccodes.length > 0) {
+        this.country_dccodes = this.countries.filter(function (cnt) {
+          return parseInt(cnt.cnt_id) == parseInt(_this12.fields.country_id);
+        })[0].country_dccodes;
+        console.log(this.country_dccodes);
       }
 
       axios.get("/commercial/export/export-entry/notify-party-list/".concat(this.fields.country_id, "/").concat(this.fields.buyer_id)).then(function (response) {
@@ -25996,6 +26041,54 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
 //
 //
 //
@@ -229034,8 +229127,6 @@ var render = function () {
                                                                     id: "fabric_description",
                                                                     autocomplete:
                                                                       "off",
-                                                                    readonly:
-                                                                      "",
                                                                   },
                                                                   domProps: {
                                                                     value:
@@ -229138,8 +229229,6 @@ var render = function () {
                                                                     id: "garment_description",
                                                                     autocomplete:
                                                                       "off",
-                                                                    readonly:
-                                                                      "",
                                                                   },
                                                                   domProps: {
                                                                     value:
@@ -229376,6 +229465,94 @@ var render = function () {
                                                                             _vm
                                                                               .errors
                                                                               .mr_port_id[0]
+                                                                          )
+                                                                        ),
+                                                                      ]
+                                                                    )
+                                                                  : _vm._e(),
+                                                              ],
+                                                              1
+                                                            ),
+                                                          ]
+                                                        ),
+                                                        _vm._v(" "),
+                                                        _c(
+                                                          "div",
+                                                          {
+                                                            staticClass:
+                                                              "col-md-3 col-sm-12 px-1 pt-0 pb-3",
+                                                          },
+                                                          [
+                                                            _c(
+                                                              "div",
+                                                              {
+                                                                staticClass:
+                                                                  "form-group has-required has-float-label",
+                                                              },
+                                                              [
+                                                                _c("v-select", {
+                                                                  attrs: {
+                                                                    options:
+                                                                      _vm.country_dccodes,
+                                                                    id: "country_dccode_id",
+                                                                    label:
+                                                                      "dc_code",
+                                                                    reduce:
+                                                                      function (
+                                                                        cdecode
+                                                                      ) {
+                                                                        return cdecode.id
+                                                                      },
+                                                                    placeholder:
+                                                                      "Select Decode",
+                                                                  },
+                                                                  model: {
+                                                                    value:
+                                                                      _vm.fields
+                                                                        .country_dccode_id,
+                                                                    callback:
+                                                                      function (
+                                                                        $$v
+                                                                      ) {
+                                                                        _vm.$set(
+                                                                          _vm.fields,
+                                                                          "country_dccode_id",
+                                                                          $$v
+                                                                        )
+                                                                      },
+                                                                    expression:
+                                                                      "\n                                                                    fields.country_dccode_id\n                                                                ",
+                                                                  },
+                                                                }),
+                                                                _vm._v(" "),
+                                                                _c(
+                                                                  "label",
+                                                                  {
+                                                                    attrs: {
+                                                                      for: "country_dccode_id",
+                                                                    },
+                                                                  },
+                                                                  [
+                                                                    _vm._v(
+                                                                      "Country Dc Code"
+                                                                    ),
+                                                                  ]
+                                                                ),
+                                                                _vm._v(" "),
+                                                                _vm.errors
+                                                                  .country_dccode_id
+                                                                  ? _c(
+                                                                      "small",
+                                                                      {
+                                                                        staticClass:
+                                                                          "text-danger",
+                                                                      },
+                                                                      [
+                                                                        _vm._v(
+                                                                          _vm._s(
+                                                                            _vm
+                                                                              .errors
+                                                                              .country_dccode_id[0]
                                                                           )
                                                                         ),
                                                                       ]
@@ -233122,6 +233299,18 @@ var render = function () {
                                             [
                                               _vm._v(
                                                 "\n                                            " +
+                                                  _vm._s(po.cnt_name) +
+                                                  "\n                                        "
+                                              ),
+                                            ]
+                                          ),
+                                          _vm._v(" "),
+                                          _c(
+                                            "td",
+                                            { staticClass: "text-center" },
+                                            [
+                                              _vm._v(
+                                                "\n                                            " +
                                                   _vm._s(po.fob_date) +
                                                   "\n                                        "
                                               ),
@@ -233860,15 +234049,15 @@ var staticRenderFns = [
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center sticky-head" }, [
-          _vm._v(
-            "\n                                            Order No.\n                                        "
-          ),
+          _vm._v("Order No."),
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center sticky-head" }, [
-          _vm._v(
-            "\n                                            Fob Date\n                                        "
-          ),
+          _vm._v("Country"),
+        ]),
+        _vm._v(" "),
+        _c("th", { staticClass: "text-center sticky-head" }, [
+          _vm._v("Fob Date"),
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center sticky-head" }, [_vm._v("UPX $")]),
@@ -233876,17 +234065,13 @@ var staticRenderFns = [
         _c("th", { staticClass: "text-center sticky-head" }),
         _vm._v(" "),
         _c("th", { staticClass: "text-center sticky-head" }, [
-          _vm._v(
-            "\n                                            Order Qty\n                                        "
-          ),
+          _vm._v(" Order Qty"),
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center sticky-head" }),
         _vm._v(" "),
         _c("th", { staticClass: "text-center sticky-head" }, [
-          _vm._v(
-            "\n                                            Total Export Qty\n                                        "
-          ),
+          _vm._v("Total Export Qty"),
         ]),
         _vm._v(" "),
         _c("th", { staticClass: "text-center sticky-head" }, [_vm._v("Check")]),
@@ -234071,9 +234256,25 @@ var render = function () {
                               staticStyle: {
                                 "text-transform": "uppercase",
                                 "text-align": "center",
+                                position: "relative",
                               },
                             },
                             [
+                              parseInt(_vm.item.mr_buyer_b_id) === 47
+                                ? _c("img", {
+                                    staticStyle: {
+                                      height: "50px",
+                                      position: "absolute",
+                                      top: "0",
+                                      left: "0",
+                                    },
+                                    attrs: {
+                                      src: _vm.item.hr_unit_logo,
+                                      alt: "Logo",
+                                    },
+                                  })
+                                : _vm._e(),
+                              _vm._v(" "),
                               _c(
                                 "h3",
                                 {
@@ -234119,6 +234320,8 @@ var render = function () {
                       ]),
                     ]
                   ),
+                  _vm._v(" "),
+                  _c("br"),
                   _vm._v(" "),
                   _c(
                     "table",
@@ -234275,7 +234478,30 @@ var render = function () {
                                       ]),
                                       _vm._v(" "),
                                       _c("tr", [
-                                        _vm._m(5),
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-align": "left",
+                                              "border-bottom": "0px",
+                                              "border-left": "0px",
+                                              "border-right": "0px",
+                                              padding: "0 5px",
+                                            },
+                                          },
+                                          [
+                                            _c("b", [
+                                              _vm._v(
+                                                _vm._s(
+                                                  _vm.item.lc_contract_type ===
+                                                    "Contract"
+                                                    ? "Contract No."
+                                                    : "L/C No."
+                                                )
+                                              ),
+                                            ]),
+                                          ]
+                                        ),
                                         _vm._v(" "),
                                         _c(
                                           "td",
@@ -234300,7 +234526,7 @@ var render = function () {
                                           ]
                                         ),
                                         _vm._v(" "),
-                                        _vm._m(6),
+                                        _vm._m(5),
                                         _vm._v(" "),
                                         _c(
                                           "td",
@@ -234345,7 +234571,7 @@ var render = function () {
                                 attrs: { width: "50%" },
                               },
                               [
-                                _vm._m(7),
+                                _vm._m(6),
                                 _vm._v(" "),
                                 _c("p", { staticStyle: { margin: "0" } }, [
                                   _c("b", [
@@ -234381,7 +234607,37 @@ var render = function () {
                                 attrs: { width: "50%" },
                               },
                               [
-                                _vm._m(8),
+                                _c(
+                                  "p",
+                                  {
+                                    staticStyle: {
+                                      margin: "0",
+                                      "margin-bottom": "2px",
+                                    },
+                                  },
+                                  [
+                                    _c(
+                                      "b",
+                                      {
+                                        staticStyle: {
+                                          "text-decoration": "underline",
+                                          "text-decoration-thickness": "1.2px",
+                                          margin: "0",
+                                        },
+                                      },
+                                      [
+                                        _vm._v(
+                                          _vm._s(
+                                            _vm.item.lc_contract_type ===
+                                              "Contract"
+                                              ? "Contract"
+                                              : "L/C"
+                                          ) + " Issuing Bank:"
+                                        ),
+                                      ]
+                                    ),
+                                  ]
+                                ),
                                 _vm._v(" "),
                                 _c("p", { staticStyle: { margin: "0" } }, [
                                   _c("b", [
@@ -234406,8 +234662,7 @@ var render = function () {
                             ),
                           ]),
                           _vm._v(" "),
-                          !_vm.item.delivery_address &&
-                          _vm.item.notify_party_contacts.length === 0
+                          parseInt(_vm.item.mr_buyer_b_id) === 47
                             ? [
                                 _c("tr", [
                                   _c(
@@ -234421,7 +234676,7 @@ var render = function () {
                                       attrs: { width: "50%" },
                                     },
                                     [
-                                      _vm._m(9),
+                                      _vm._m(7),
                                       _vm._v(" "),
                                       _c(
                                         "p",
@@ -234464,7 +234719,7 @@ var render = function () {
                                       attrs: { width: "50%" },
                                     },
                                     [
-                                      _vm._m(10),
+                                      _vm._m(8),
                                       _vm._v(" "),
                                       _c(
                                         "p",
@@ -234488,7 +234743,9 @@ var render = function () {
                                           _c("br"),
                                           _vm._v(" "),
                                           _c("b", [
-                                            _vm._v(_vm._s(_vm.item.cnt_name)),
+                                            _vm._v(
+                                              _vm._s(_vm.item.destination)
+                                            ),
                                           ]),
                                         ]
                                       ),
@@ -234496,199 +234753,194 @@ var render = function () {
                                   ),
                                 ]),
                               ]
-                            : _vm._e(),
-                          _vm._v(" "),
-                          _vm.item.delivery_address &&
-                          _vm.item.notify_party_contacts.length > 0
-                            ? [
-                                _c("tr", [
-                                  _c(
-                                    "td",
-                                    {
-                                      staticStyle: {
-                                        "text-transform": "uppercase",
-                                        "vertical-align": "top !important",
-                                        padding: "5px",
-                                      },
-                                      attrs: { width: "50%" },
-                                    },
-                                    [
-                                      _vm._m(11),
-                                      _vm._v(" "),
-                                      _c(
-                                        "p",
-                                        { staticStyle: { margin: "0" } },
-                                        [
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.b_name)),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _vm.item.address
-                                            ? _c("b", [
-                                                _vm._v(
-                                                  _vm._s(_vm.item.address) +
-                                                    ", " +
-                                                    _vm._s(_vm.item.city) +
-                                                    " - " +
-                                                    _vm._s(_vm.item.zip)
+                            : [
+                                !_vm.item.delivery_address &&
+                                _vm.item.notify_party_contacts.length === 0
+                                  ? [
+                                      _c("tr", [
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-transform": "uppercase",
+                                              "vertical-align":
+                                                "top !important",
+                                              padding: "5px",
+                                            },
+                                            attrs: { width: "50%" },
+                                          },
+                                          [
+                                            _c(
+                                              "p",
+                                              {
+                                                staticStyle: {
+                                                  margin: "0",
+                                                  "margin-bottom": "2px",
+                                                },
+                                              },
+                                              [
+                                                _c(
+                                                  "b",
+                                                  {
+                                                    staticStyle: {
+                                                      "text-decoration":
+                                                        "underline",
+                                                      "text-decoration-thickness":
+                                                        "1.2px",
+                                                      margin: "0",
+                                                    },
+                                                  },
+                                                  [
+                                                    _vm._v(
+                                                      _vm._s(
+                                                        parseInt(
+                                                          _vm.item.mr_buyer_b_id
+                                                        ) === 47
+                                                          ? "Applicant:"
+                                                          : "For Account And Risk Of:"
+                                                      )
+                                                    ),
+                                                  ]
                                                 ),
-                                              ])
-                                            : _vm._e(),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.cnt_name)),
-                                          ]),
-                                        ]
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "td",
-                                    {
-                                      staticStyle: {
-                                        "text-transform": "uppercase",
-                                        "vertical-align": "top !important",
-                                        padding: "5px",
-                                      },
-                                      attrs: { width: "50%" },
-                                    },
-                                    [
-                                      _vm._m(12),
-                                      _vm._v(" "),
-                                      _c(
-                                        "p",
-                                        { staticStyle: { margin: "0" } },
-                                        [
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.np_name)),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(
-                                              _vm._s(_vm.item.np_contact_no)
+                                              ]
                                             ),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.np_address)),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.cnt_name)),
-                                          ]),
-                                        ]
-                                      ),
+                                            _vm._v(" "),
+                                            _c(
+                                              "p",
+                                              { staticStyle: { margin: "0" } },
+                                              [
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.b_name)
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _vm.item.address
+                                                  ? _c("b", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.item.address
+                                                        ) +
+                                                          ", " +
+                                                          _vm._s(
+                                                            _vm.item.city
+                                                          ) +
+                                                          " - " +
+                                                          _vm._s(_vm.item.zip)
+                                                      ),
+                                                    ])
+                                                  : _vm._e(),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.cnt_name)
+                                                  ),
+                                                ]),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-transform": "uppercase",
+                                              "vertical-align":
+                                                "top !important",
+                                              padding: "5px",
+                                            },
+                                            attrs: { width: "50%" },
+                                          },
+                                          [
+                                            _vm._m(9),
+                                            _vm._v(" "),
+                                            _c(
+                                              "p",
+                                              { staticStyle: { margin: "0" } },
+                                              [
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.np_name)
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.item.np_contact_no
+                                                    )
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.np_address)
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.destination)
+                                                  ),
+                                                ]),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]),
                                     ]
-                                  ),
-                                ]),
+                                  : _vm._e(),
                                 _vm._v(" "),
-                                _c("tr", [
-                                  _c(
-                                    "td",
-                                    {
-                                      staticStyle: {
-                                        "text-transform": "uppercase",
-                                        "vertical-align": "top !important",
-                                        padding: "5px",
-                                      },
-                                      attrs: { width: "50%" },
-                                    },
-                                    [
-                                      _vm._m(13),
-                                      _vm._v(" "),
-                                      _c(
-                                        "p",
-                                        { staticStyle: { margin: "0" } },
-                                        [
-                                          _c("b", [
-                                            _vm._v(
-                                              _vm._s(_vm.item.delivery_address)
-                                            ),
-                                          ]),
-                                          _c("br"),
-                                        ]
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "td",
-                                    {
-                                      staticStyle: {
-                                        "text-transform": "uppercase",
-                                        "vertical-align": "top !important",
-                                        padding: "5px",
-                                      },
-                                      attrs: { width: "50%" },
-                                    },
-                                    [
-                                      _vm._l(
-                                        _vm.item.notify_party_contacts,
-                                        function (party, i) {
-                                          return [
-                                            _c(
-                                              "p",
-                                              {
-                                                key: i + "1",
-                                                staticStyle: {
-                                                  margin: "0",
-                                                  "margin-bottom": "2px",
-                                                },
-                                              },
-                                              [
-                                                _c(
-                                                  "b",
-                                                  {
-                                                    staticStyle: {
-                                                      "text-decoration":
-                                                        "underline",
-                                                      "text-decoration-thickness":
-                                                        "1.2px",
-                                                      margin: "0",
-                                                    },
-                                                  },
-                                                  [
-                                                    _vm._v(
-                                                      "Also Notify Party " +
-                                                        _vm._s(i + 1) +
-                                                        ":"
-                                                    ),
-                                                  ]
-                                                ),
-                                              ]
-                                            ),
+                                _vm.item.delivery_address &&
+                                _vm.item.notify_party_contacts.length > 0
+                                  ? [
+                                      _c("tr", [
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-transform": "uppercase",
+                                              "vertical-align":
+                                                "top !important",
+                                              padding: "5px",
+                                            },
+                                            attrs: { width: "50%" },
+                                          },
+                                          [
+                                            _vm._m(10),
                                             _vm._v(" "),
                                             _c(
                                               "p",
-                                              {
-                                                key: i + "2",
-                                                staticStyle: {
-                                                  margin: "0",
-                                                  "margin-bottom": "5px",
-                                                },
-                                              },
+                                              { staticStyle: { margin: "0" } },
                                               [
                                                 _c("b", [
-                                                  _vm._v(_vm._s(party.name)),
-                                                ]),
-                                                _c("br"),
-                                                _vm._v(" "),
-                                                _c("b", [
                                                   _vm._v(
-                                                    _vm._s(party.contact_no)
+                                                    _vm._s(_vm.item.b_name)
                                                   ),
                                                 ]),
                                                 _c("br"),
                                                 _vm._v(" "),
-                                                _c("b", [
-                                                  _vm._v(_vm._s(party.address)),
-                                                ]),
+                                                _vm.item.address
+                                                  ? _c("b", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.item.address
+                                                        ) +
+                                                          ", " +
+                                                          _vm._s(
+                                                            _vm.item.city
+                                                          ) +
+                                                          " - " +
+                                                          _vm._s(_vm.item.zip)
+                                                      ),
+                                                    ])
+                                                  : _vm._e(),
                                                 _c("br"),
                                                 _vm._v(" "),
                                                 _c("b", [
@@ -234699,280 +234951,241 @@ var render = function () {
                                               ]
                                             ),
                                           ]
-                                        }
-                                      ),
-                                    ],
-                                    2
-                                  ),
-                                ]),
-                              ]
-                            : _vm._e(),
-                          _vm._v(" "),
-                          _vm.item.delivery_address &&
-                          _vm.item.notify_party_contacts.length === 0
-                            ? [
-                                _c("tr", [
-                                  _c(
-                                    "td",
-                                    {
-                                      staticStyle: {
-                                        "text-transform": "uppercase",
-                                        "vertical-align": "top !important",
-                                        padding: "5px",
-                                      },
-                                      attrs: { width: "50%" },
-                                    },
-                                    [
-                                      _vm._m(14),
-                                      _vm._v(" "),
-                                      _c(
-                                        "p",
-                                        {
-                                          staticStyle: {
-                                            margin: "0",
-                                            "margin-bottom": "10px",
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-transform": "uppercase",
+                                              "vertical-align":
+                                                "top !important",
+                                              padding: "5px",
+                                            },
+                                            attrs: { width: "50%" },
                                           },
-                                        },
-                                        [
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.b_name)),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _vm.item.address
-                                            ? _c("b", [
-                                                _vm._v(
-                                                  _vm._s(_vm.item.address) +
-                                                    ", " +
-                                                    _vm._s(_vm.item.city) +
-                                                    " - " +
-                                                    _vm._s(_vm.item.zip)
-                                                ),
-                                              ])
-                                            : _vm._e(),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.cnt_name)),
-                                          ]),
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _vm._m(15),
-                                      _vm._v(" "),
-                                      _c(
-                                        "p",
-                                        { staticStyle: { margin: "0" } },
-                                        [
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.np_name)),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(
-                                              _vm._s(_vm.item.np_contact_no)
-                                            ),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.np_address)),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.cnt_name)),
-                                          ]),
-                                        ]
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "td",
-                                    {
-                                      staticStyle: {
-                                        "text-transform": "uppercase",
-                                        "vertical-align": "top !important",
-                                        padding: "5px",
-                                      },
-                                      attrs: { width: "50%" },
-                                    },
-                                    [
-                                      _vm._m(16),
-                                      _vm._v(" "),
-                                      _c(
-                                        "p",
-                                        { staticStyle: { margin: "0" } },
-                                        [
-                                          _c("b", [
-                                            _vm._v(
-                                              _vm._s(_vm.item.delivery_address)
-                                            ),
-                                          ]),
-                                          _c("br"),
-                                        ]
-                                      ),
-                                    ]
-                                  ),
-                                ]),
-                              ]
-                            : _vm._e(),
-                          _vm._v(" "),
-                          !_vm.item.delivery_address &&
-                          _vm.item.notify_party_contacts.length > 0
-                            ? [
-                                _c("tr", [
-                                  _c(
-                                    "td",
-                                    {
-                                      staticStyle: {
-                                        "text-transform": "uppercase",
-                                        "vertical-align": "top !important",
-                                        padding: "5px",
-                                      },
-                                      attrs: { width: "50%" },
-                                    },
-                                    [
-                                      _vm._m(17),
-                                      _vm._v(" "),
-                                      _c(
-                                        "p",
-                                        {
-                                          staticStyle: {
-                                            margin: "0",
-                                            "margin-bottom": "10px",
-                                          },
-                                        },
-                                        [
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.b_name)),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _vm.item.address
-                                            ? _c("b", [
-                                                _vm._v(
-                                                  _vm._s(_vm.item.address) +
-                                                    ", " +
-                                                    _vm._s(_vm.item.city) +
-                                                    " - " +
-                                                    _vm._s(_vm.item.zip)
-                                                ),
-                                              ])
-                                            : _vm._e(),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.cnt_name)),
-                                          ]),
-                                        ]
-                                      ),
-                                      _vm._v(" "),
-                                      _vm._m(18),
-                                      _vm._v(" "),
-                                      _c(
-                                        "p",
-                                        { staticStyle: { margin: "0" } },
-                                        [
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.np_name)),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(
-                                              _vm._s(_vm.item.np_contact_no)
-                                            ),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.np_address)),
-                                          ]),
-                                          _c("br"),
-                                          _vm._v(" "),
-                                          _c("b", [
-                                            _vm._v(_vm._s(_vm.item.cnt_name)),
-                                          ]),
-                                        ]
-                                      ),
-                                    ]
-                                  ),
-                                  _vm._v(" "),
-                                  _c(
-                                    "td",
-                                    {
-                                      staticStyle: {
-                                        "text-transform": "uppercase",
-                                        "vertical-align": "top !important",
-                                        padding: "5px",
-                                      },
-                                      attrs: { width: "50%" },
-                                    },
-                                    [
-                                      _vm._l(
-                                        _vm.item.notify_party_contacts,
-                                        function (party, i) {
-                                          return [
-                                            _c(
-                                              "p",
-                                              {
-                                                key: i + "1",
-                                                staticStyle: {
-                                                  margin: "0",
-                                                  "margin-bottom": "2px",
-                                                },
-                                              },
-                                              [
-                                                _c(
-                                                  "b",
-                                                  {
-                                                    staticStyle: {
-                                                      "text-decoration":
-                                                        "underline",
-                                                      "text-decoration-thickness":
-                                                        "1.2px",
-                                                      margin: "0",
-                                                    },
-                                                  },
-                                                  [
-                                                    _vm._v(
-                                                      "Also Notify Party " +
-                                                        _vm._s(i + 1) +
-                                                        ":"
-                                                    ),
-                                                  ]
-                                                ),
-                                              ]
-                                            ),
+                                          [
+                                            _vm._m(11),
                                             _vm._v(" "),
                                             _c(
                                               "p",
-                                              {
-                                                key: i + "2",
-                                                staticStyle: {
-                                                  margin: "0",
-                                                  "margin-bottom": "5px",
-                                                },
-                                              },
+                                              { staticStyle: { margin: "0" } },
                                               [
                                                 _c("b", [
-                                                  _vm._v(_vm._s(party.name)),
-                                                ]),
-                                                _c("br"),
-                                                _vm._v(" "),
-                                                _c("b", [
                                                   _vm._v(
-                                                    _vm._s(party.contact_no)
+                                                    _vm._s(_vm.item.np_name)
                                                   ),
                                                 ]),
                                                 _c("br"),
                                                 _vm._v(" "),
                                                 _c("b", [
-                                                  _vm._v(_vm._s(party.address)),
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.item.np_contact_no
+                                                    )
+                                                  ),
                                                 ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.np_address)
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.destination)
+                                                  ),
+                                                ]),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]),
+                                      _vm._v(" "),
+                                      _c("tr", [
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-transform": "uppercase",
+                                              "vertical-align":
+                                                "top !important",
+                                              padding: "5px",
+                                            },
+                                            attrs: { width: "50%" },
+                                          },
+                                          [
+                                            _vm._m(12),
+                                            _vm._v(" "),
+                                            _c(
+                                              "p",
+                                              { staticStyle: { margin: "0" } },
+                                              [
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.item.delivery_address
+                                                    )
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-transform": "uppercase",
+                                              "vertical-align":
+                                                "top !important",
+                                              padding: "5px",
+                                            },
+                                            attrs: { width: "50%" },
+                                          },
+                                          [
+                                            _vm._l(
+                                              _vm.item.notify_party_contacts,
+                                              function (party, i) {
+                                                return [
+                                                  _c(
+                                                    "p",
+                                                    {
+                                                      key: i + "1",
+                                                      staticStyle: {
+                                                        margin: "0",
+                                                        "margin-bottom": "2px",
+                                                      },
+                                                    },
+                                                    [
+                                                      _c(
+                                                        "b",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-decoration":
+                                                              "underline",
+                                                            "text-decoration-thickness":
+                                                              "1.2px",
+                                                            margin: "0",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            "Also Notify Party " +
+                                                              _vm._s(i + 1) +
+                                                              ":"
+                                                          ),
+                                                        ]
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "p",
+                                                    {
+                                                      key: i + "2",
+                                                      staticStyle: {
+                                                        margin: "0",
+                                                        "margin-bottom": "5px",
+                                                      },
+                                                    },
+                                                    [
+                                                      _c("b", [
+                                                        _vm._v(
+                                                          _vm._s(party.name)
+                                                        ),
+                                                      ]),
+                                                      _c("br"),
+                                                      _vm._v(" "),
+                                                      _c("b", [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            party.contact_no
+                                                          )
+                                                        ),
+                                                      ]),
+                                                      _c("br"),
+                                                      _vm._v(" "),
+                                                      _c("b", [
+                                                        _vm._v(
+                                                          _vm._s(party.address)
+                                                        ),
+                                                      ]),
+                                                      _c("br"),
+                                                      _vm._v(" "),
+                                                      _c("b", [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            _vm.item.destination
+                                                          )
+                                                        ),
+                                                      ]),
+                                                    ]
+                                                  ),
+                                                ]
+                                              }
+                                            ),
+                                          ],
+                                          2
+                                        ),
+                                      ]),
+                                    ]
+                                  : _vm._e(),
+                                _vm._v(" "),
+                                _vm.item.delivery_address &&
+                                _vm.item.notify_party_contacts.length === 0
+                                  ? [
+                                      _c("tr", [
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-transform": "uppercase",
+                                              "vertical-align":
+                                                "top !important",
+                                              padding: "5px",
+                                            },
+                                            attrs: { width: "50%" },
+                                          },
+                                          [
+                                            _vm._m(13),
+                                            _vm._v(" "),
+                                            _c(
+                                              "p",
+                                              {
+                                                staticStyle: {
+                                                  margin: "0",
+                                                  "margin-bottom": "10px",
+                                                },
+                                              },
+                                              [
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.b_name)
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _vm.item.address
+                                                  ? _c("b", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.item.address
+                                                        ) +
+                                                          ", " +
+                                                          _vm._s(
+                                                            _vm.item.city
+                                                          ) +
+                                                          " - " +
+                                                          _vm._s(_vm.item.zip)
+                                                      ),
+                                                    ])
+                                                  : _vm._e(),
                                                 _c("br"),
                                                 _vm._v(" "),
                                                 _c("b", [
@@ -234982,15 +235195,278 @@ var render = function () {
                                                 ]),
                                               ]
                                             ),
+                                            _vm._v(" "),
+                                            _vm._m(14),
+                                            _vm._v(" "),
+                                            _c(
+                                              "p",
+                                              { staticStyle: { margin: "0" } },
+                                              [
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.np_name)
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.item.np_contact_no
+                                                    )
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.np_address)
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.destination)
+                                                  ),
+                                                ]),
+                                              ]
+                                            ),
                                           ]
-                                        }
-                                      ),
-                                    ],
-                                    2
-                                  ),
-                                ]),
-                              ]
-                            : _vm._e(),
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-transform": "uppercase",
+                                              "vertical-align":
+                                                "top !important",
+                                              padding: "5px",
+                                            },
+                                            attrs: { width: "50%" },
+                                          },
+                                          [
+                                            _vm._m(15),
+                                            _vm._v(" "),
+                                            _c(
+                                              "p",
+                                              { staticStyle: { margin: "0" } },
+                                              [
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.item.delivery_address
+                                                    )
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                      ]),
+                                    ]
+                                  : _vm._e(),
+                                _vm._v(" "),
+                                !_vm.item.delivery_address &&
+                                _vm.item.notify_party_contacts.length > 0
+                                  ? [
+                                      _c("tr", [
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-transform": "uppercase",
+                                              "vertical-align":
+                                                "top !important",
+                                              padding: "5px",
+                                            },
+                                            attrs: { width: "50%" },
+                                          },
+                                          [
+                                            _vm._m(16),
+                                            _vm._v(" "),
+                                            _c(
+                                              "p",
+                                              {
+                                                staticStyle: {
+                                                  margin: "0",
+                                                  "margin-bottom": "10px",
+                                                },
+                                              },
+                                              [
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.b_name)
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _vm.item.address
+                                                  ? _c("b", [
+                                                      _vm._v(
+                                                        _vm._s(
+                                                          _vm.item.address
+                                                        ) +
+                                                          ", " +
+                                                          _vm._s(
+                                                            _vm.item.city
+                                                          ) +
+                                                          " - " +
+                                                          _vm._s(_vm.item.zip)
+                                                      ),
+                                                    ])
+                                                  : _vm._e(),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.cnt_name)
+                                                  ),
+                                                ]),
+                                              ]
+                                            ),
+                                            _vm._v(" "),
+                                            _vm._m(17),
+                                            _vm._v(" "),
+                                            _c(
+                                              "p",
+                                              { staticStyle: { margin: "0" } },
+                                              [
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.np_name)
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(
+                                                      _vm.item.np_contact_no
+                                                    )
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.np_address)
+                                                  ),
+                                                ]),
+                                                _c("br"),
+                                                _vm._v(" "),
+                                                _c("b", [
+                                                  _vm._v(
+                                                    _vm._s(_vm.item.destination)
+                                                  ),
+                                                ]),
+                                              ]
+                                            ),
+                                          ]
+                                        ),
+                                        _vm._v(" "),
+                                        _c(
+                                          "td",
+                                          {
+                                            staticStyle: {
+                                              "text-transform": "uppercase",
+                                              "vertical-align":
+                                                "top !important",
+                                              padding: "5px",
+                                            },
+                                            attrs: { width: "50%" },
+                                          },
+                                          [
+                                            _vm._l(
+                                              _vm.item.notify_party_contacts,
+                                              function (party, i) {
+                                                return [
+                                                  _c(
+                                                    "p",
+                                                    {
+                                                      key: i + "1",
+                                                      staticStyle: {
+                                                        margin: "0",
+                                                        "margin-bottom": "2px",
+                                                      },
+                                                    },
+                                                    [
+                                                      _c(
+                                                        "b",
+                                                        {
+                                                          staticStyle: {
+                                                            "text-decoration":
+                                                              "underline",
+                                                            "text-decoration-thickness":
+                                                              "1.2px",
+                                                            margin: "0",
+                                                          },
+                                                        },
+                                                        [
+                                                          _vm._v(
+                                                            "Also Notify Party " +
+                                                              _vm._s(i + 1) +
+                                                              ":"
+                                                          ),
+                                                        ]
+                                                      ),
+                                                    ]
+                                                  ),
+                                                  _vm._v(" "),
+                                                  _c(
+                                                    "p",
+                                                    {
+                                                      key: i + "2",
+                                                      staticStyle: {
+                                                        margin: "0",
+                                                        "margin-bottom": "5px",
+                                                      },
+                                                    },
+                                                    [
+                                                      _c("b", [
+                                                        _vm._v(
+                                                          _vm._s(party.name)
+                                                        ),
+                                                      ]),
+                                                      _c("br"),
+                                                      _vm._v(" "),
+                                                      _c("b", [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            party.contact_no
+                                                          )
+                                                        ),
+                                                      ]),
+                                                      _c("br"),
+                                                      _vm._v(" "),
+                                                      _c("b", [
+                                                        _vm._v(
+                                                          _vm._s(party.address)
+                                                        ),
+                                                      ]),
+                                                      _c("br"),
+                                                      _vm._v(" "),
+                                                      _c("b", [
+                                                        _vm._v(
+                                                          _vm._s(
+                                                            _vm.item.destination
+                                                          )
+                                                        ),
+                                                      ]),
+                                                    ]
+                                                  ),
+                                                ]
+                                              }
+                                            ),
+                                          ],
+                                          2
+                                        ),
+                                      ]),
+                                    ]
+                                  : _vm._e(),
+                              ],
                         ],
                         2
                       ),
@@ -235006,11 +235482,11 @@ var render = function () {
                     [
                       _c("tbody", [
                         _c("tr", [
+                          _vm._m(18),
+                          _vm._v(" "),
                           _vm._m(19),
                           _vm._v(" "),
                           _vm._m(20),
-                          _vm._v(" "),
-                          _vm._m(21),
                           _vm._v(" "),
                           _c(
                             "td",
@@ -235032,7 +235508,7 @@ var render = function () {
                             ]
                           ),
                           _vm._v(" "),
-                          _vm._m(22),
+                          _vm._m(21),
                           _vm._v(" "),
                           _c(
                             "td",
@@ -235054,7 +235530,7 @@ var render = function () {
                         ]),
                         _vm._v(" "),
                         _c("tr", [
-                          _vm._m(23),
+                          _vm._m(22),
                           _vm._v(" "),
                           _c(
                             "td",
@@ -235078,11 +235554,11 @@ var render = function () {
                             ]
                           ),
                           _vm._v(" "),
+                          _vm._m(23),
+                          _vm._v(" "),
                           _vm._m(24),
                           _vm._v(" "),
                           _vm._m(25),
-                          _vm._v(" "),
-                          _vm._m(26),
                           _vm._v(" "),
                           _c(
                             "td",
@@ -235116,21 +235592,80 @@ var render = function () {
                         "tbody",
                         [
                           _c("tr", [
+                            _vm._m(26),
+                            _vm._v(" "),
+                            parseInt(_vm.item.mr_buyer_b_id) !== 47
+                              ? _c(
+                                  "td",
+                                  {
+                                    staticStyle: {
+                                      "text-align": "center",
+                                      "border-top": "0px",
+                                      "text-transform": "uppercase",
+                                    },
+                                    attrs: { width: "10%" },
+                                  },
+                                  [_c("b", [_vm._v("Style No.")])]
+                                )
+                              : _vm._e(),
+                            _vm._v(" "),
+                            parseInt(_vm.item.mr_buyer_b_id) !== 47
+                              ? _c(
+                                  "td",
+                                  {
+                                    staticStyle: {
+                                      "text-align": "center",
+                                      "border-top": "0px",
+                                      "text-transform": "uppercase",
+                                    },
+                                    attrs: { width: "15%" },
+                                  },
+                                  [_c("b", [_vm._v("Fabric Description")])]
+                                )
+                              : _vm._e(),
+                            _vm._v(" "),
+                            _c(
+                              "td",
+                              {
+                                staticStyle: {
+                                  "text-align": "center",
+                                  "border-top": "0px",
+                                  "text-transform": "uppercase",
+                                },
+                                attrs: { width: "15%" },
+                              },
+                              [
+                                _c("b", [
+                                  _vm._v(
+                                    _vm._s(
+                                      parseInt(_vm.item.mr_buyer_b_id) === 47
+                                        ? "Description Of Goods"
+                                        : "Fabric Composition"
+                                    )
+                                  ),
+                                ]),
+                              ]
+                            ),
+                            _vm._v(" "),
+                            parseInt(_vm.item.mr_buyer_b_id) !== 47
+                              ? _c(
+                                  "td",
+                                  {
+                                    staticStyle: {
+                                      "text-align": "center",
+                                      "border-top": "0px",
+                                      "text-transform": "uppercase",
+                                    },
+                                  },
+                                  [_c("b", [_vm._v("HS Code")])]
+                                )
+                              : _vm._e(),
+                            _vm._v(" "),
                             _vm._m(27),
                             _vm._v(" "),
                             _vm._m(28),
                             _vm._v(" "),
                             _vm._m(29),
-                            _vm._v(" "),
-                            _vm._m(30),
-                            _vm._v(" "),
-                            _vm._m(31),
-                            _vm._v(" "),
-                            _vm._m(32),
-                            _vm._v(" "),
-                            _vm._m(33),
-                            _vm._v(" "),
-                            _vm._m(34),
                             _vm._v(" "),
                             _c(
                               "td",
@@ -235167,23 +235702,27 @@ var render = function () {
                                 [_vm._v(_vm._s(po.po_no))]
                               ),
                               _vm._v(" "),
-                              _c(
-                                "td",
-                                {
-                                  staticClass: "pt-6",
-                                  staticStyle: { "text-align": "center" },
-                                },
-                                [_vm._v(_vm._s(po.stl_no))]
-                              ),
+                              parseInt(_vm.item.mr_buyer_b_id) !== 47
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "pt-6",
+                                      staticStyle: { "text-align": "center" },
+                                    },
+                                    [_vm._v(_vm._s(po.stl_no))]
+                                  )
+                                : _vm._e(),
                               _vm._v(" "),
-                              _c(
-                                "td",
-                                {
-                                  staticClass: "pt-6",
-                                  staticStyle: { "text-align": "left" },
-                                },
-                                [_vm._v(_vm._s(po.fabric_description))]
-                              ),
+                              parseInt(_vm.item.mr_buyer_b_id) !== 47
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "pt-6",
+                                      staticStyle: { "text-align": "left" },
+                                    },
+                                    [_vm._v(_vm._s(po.fabric_description))]
+                                  )
+                                : _vm._e(),
                               _vm._v(" "),
                               _c(
                                 "td",
@@ -235194,13 +235733,24 @@ var render = function () {
                                 [_vm._v(_vm._s(po.garment_description))]
                               ),
                               _vm._v(" "),
+                              parseInt(_vm.item.mr_buyer_b_id) !== 47
+                                ? _c(
+                                    "td",
+                                    {
+                                      staticClass: "pt-6",
+                                      staticStyle: { "text-align": "center" },
+                                    },
+                                    [_vm._v(_vm._s(po.hs_code))]
+                                  )
+                                : _vm._e(),
+                              _vm._v(" "),
                               _c(
                                 "td",
                                 {
                                   staticClass: "pt-6",
                                   staticStyle: { "text-align": "center" },
                                 },
-                                [_vm._v(_vm._s(po.hs_code))]
+                                [_vm._v(_vm._s(parseInt(po.inv_qty)))]
                               ),
                               _vm._v(" "),
                               _c(
@@ -235209,24 +235759,7 @@ var render = function () {
                                   staticClass: "pt-6",
                                   staticStyle: { "text-align": "center" },
                                 },
-                                [
-                                  _vm._v(
-                                    _vm._s(parseFloat(po.inv_qty).toFixed(2))
-                                  ),
-                                ]
-                              ),
-                              _vm._v(" "),
-                              _c(
-                                "td",
-                                {
-                                  staticClass: "pt-6",
-                                  staticStyle: { "text-align": "center" },
-                                },
-                                [
-                                  _vm._v(
-                                    _vm._s(parseFloat(po.carton_qty).toFixed(2))
-                                  ),
-                                ]
+                                [_vm._v(_vm._s(parseInt(po.carton_qty)))]
                               ),
                               _vm._v(" "),
                               _c(
@@ -235264,7 +235797,19 @@ var render = function () {
                           }),
                           _vm._v(" "),
                           _c("tr", [
-                            _vm._m(35),
+                            _c(
+                              "td",
+                              {
+                                staticStyle: { "text-align": "right" },
+                                attrs: {
+                                  colspan:
+                                    parseInt(_vm.item.mr_buyer_b_id) === 47
+                                      ? "2"
+                                      : "5",
+                                },
+                              },
+                              [_c("b", [_vm._v("TOTAL")])]
+                            ),
                             _vm._v(" "),
                             _c(
                               "td",
@@ -235272,11 +235817,7 @@ var render = function () {
                               [
                                 _c("b", [
                                   _vm._v(
-                                    _vm._s(
-                                      parseFloat(
-                                        _vm.item.total_invoice_qty
-                                      ).toFixed(2)
-                                    )
+                                    _vm._s(parseInt(_vm.item.total_invoice_qty))
                                   ),
                                 ]),
                               ]
@@ -235288,11 +235829,7 @@ var render = function () {
                               [
                                 _c("b", [
                                   _vm._v(
-                                    _vm._s(
-                                      parseFloat(
-                                        _vm.item.total_ctn_qty
-                                      ).toFixed(2)
-                                    )
+                                    _vm._s(parseInt(_vm.item.total_ctn_qty))
                                   ),
                                 ]),
                               ]
@@ -235319,25 +235856,160 @@ var render = function () {
                             ),
                           ]),
                           _vm._v(" "),
+                          parseInt(_vm.item.mr_buyer_b_id) === 47
+                            ? _c("tr", [
+                                _c(
+                                  "td",
+                                  {
+                                    style:
+                                      parseInt(_vm.item.mr_buyer_b_id) === 47
+                                        ? "border:1px solid white;"
+                                        : "border:1px solid black;",
+                                    attrs: {
+                                      colspan:
+                                        parseInt(_vm.item.mr_buyer_b_id) === 47
+                                          ? "6"
+                                          : "9",
+                                    },
+                                  },
+                                  [
+                                    _c("p", [
+                                      _vm._m(30),
+                                      _vm._v(
+                                        " " +
+                                          _vm._s(_vm.item.fabric_description)
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _vm._m(31),
+                                    _vm._v(" "),
+                                    _c("p", [_vm._v("VIA HAMBURG IN TRANSIT")]),
+                                    _vm._v(" "),
+                                    _c("p", [
+                                      _c("b", [_vm._v("To :")]),
+                                      _vm._v(" " + _vm._s(_vm.item.dc_code)),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c(
+                                      "p",
+                                      {
+                                        staticStyle: {
+                                          "margin-top": "5px",
+                                          "margin-bottom": "10px",
+                                        },
+                                      },
+                                      [
+                                        _c("b", [_vm._v("ORDER NO.")]),
+                                        _vm._v(
+                                          " " + _vm._s(_vm.item.order_code)
+                                        ),
+                                      ]
+                                    ),
+                                    _vm._v(" "),
+                                    _c("p", [_c("v", [_vm._v("COLOR:")])], 1),
+                                    _vm._v(" "),
+                                    _vm._m(32),
+                                    _vm._v(" "),
+                                    _c("p", [
+                                      _c("b", [_vm._v("TOTAL PCS IN CTN:")]),
+                                      _vm._v(
+                                        " " +
+                                          _vm._s(
+                                            parseInt(_vm.item.total_invoice_qty)
+                                          )
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("p", [
+                                      _c("b", [_vm._v("TOTAL NO OF CTNS:")]),
+                                      _vm._v(
+                                        " " +
+                                          _vm._s(
+                                            parseInt(_vm.item.total_ctn_qty)
+                                          )
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _vm._m(33),
+                                    _vm._v(" "),
+                                    _vm._m(34),
+                                    _vm._v(" "),
+                                    _vm._m(35),
+                                    _vm._v(" "),
+                                    _c("p", [
+                                      _c("b", [_vm._v("TOTAL NET WEIGHT:")]),
+                                      _vm._v(
+                                        " " +
+                                          _vm._s(
+                                            parseFloat(
+                                              _vm.item.total_net_weight
+                                            ).toFixed(2)
+                                          ) +
+                                          " KGS"
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("p", [
+                                      _c("b", [_vm._v("TOTAL GROSS WEIGHT:")]),
+                                      _vm._v(
+                                        " " +
+                                          _vm._s(
+                                            parseFloat(
+                                              _vm.item.total_gross_weight
+                                            ).toFixed(2)
+                                          ) +
+                                          " KGS"
+                                      ),
+                                    ]),
+                                    _vm._v(" "),
+                                    _c("p", [
+                                      _c("b", [_vm._v("HS CODE:")]),
+                                      _vm._v(" " + _vm._s(_vm.item.hs_code)),
+                                    ]),
+                                  ]
+                                ),
+                              ])
+                            : _vm._e(),
+                          _vm._v(" "),
                           _c("tr", [
                             _c(
                               "td",
                               {
-                                staticStyle: {
-                                  "text-align": "center",
-                                  "text-transform": "uppercase",
+                                staticStyle: { "text-transform": "uppercase" },
+                                style:
+                                  parseInt(_vm.item.mr_buyer_b_id) === 47
+                                    ? "border:1px solid white;text-align:left;"
+                                    : "border:1px solid black;text-align:center;",
+                                attrs: {
+                                  colspan:
+                                    parseInt(_vm.item.mr_buyer_b_id) === 47
+                                      ? "6"
+                                      : "9",
                                 },
-                                attrs: { colspan: "9" },
                               },
                               [
-                                _c("b", [
-                                  _vm._v(
-                                    "(IN WORDS) " +
-                                      _vm._s(
-                                        _vm.item.total_invoice_value_in_words
-                                      )
-                                  ),
-                                ]),
+                                parseInt(_vm.item.mr_buyer_b_id) !== 47
+                                  ? _c("b", [
+                                      _vm._v(
+                                        "INVOICE VALUE IN WORDS: " +
+                                          _vm._s(
+                                            _vm.item
+                                              .total_invoice_value_in_words
+                                          )
+                                      ),
+                                    ])
+                                  : _c("span", [
+                                      _c("b", [
+                                        _vm._v("INVOICE VALUE IN WORDS:"),
+                                      ]),
+                                      _vm._v(
+                                        " " +
+                                          _vm._s(
+                                            _vm.item
+                                              .total_invoice_value_in_words
+                                          )
+                                      ),
+                                    ]),
                               ]
                             ),
                           ]),
@@ -235347,127 +236019,131 @@ var render = function () {
                     ]
                   ),
                   _vm._v(" "),
-                  _c(
-                    "table",
-                    {
-                      staticClass: "table table-bordered custom-table",
-                      attrs: { width: "100%" },
-                    },
-                    [
-                      _c("tbody", [
-                        _c("tr", [
-                          _vm._m(36),
-                          _vm._v(" "),
-                          _c(
-                            "td",
-                            {
-                              staticStyle: {
-                                "text-align": "left",
-                                "padding-top": "10px",
-                                "text-transform": "uppercase",
-                                "border-bottom": "0px",
-                                "border-left": "0px",
-                                "border-top": "0px",
-                              },
-                            },
-                            [
-                              _c("b", [
-                                _vm._v(
-                                  ": " +
-                                    _vm._s(
-                                      parseFloat(
-                                        _vm.item.total_gross_weight
-                                      ).toFixed(2)
-                                    ) +
-                                    " KGS"
-                                ),
-                              ]),
-                            ]
-                          ),
-                        ]),
-                        _vm._v(" "),
-                        _c("tr", [
-                          _vm._m(37),
-                          _vm._v(" "),
-                          _c(
-                            "td",
-                            {
-                              staticStyle: {
-                                "text-align": "left",
-                                "text-transform": "uppercase",
-                                "border-bottom": "0px",
-                                "border-top": "0px",
-                                "border-left": "0px",
-                              },
-                            },
-                            [
-                              _c("b", [
-                                _vm._v(
-                                  ": " +
-                                    _vm._s(
-                                      parseFloat(
-                                        _vm.item.total_net_weight
-                                      ).toFixed(2)
-                                    ) +
-                                    " KGS"
-                                ),
-                              ]),
-                            ]
-                          ),
-                        ]),
-                        _vm._v(" "),
-                        _c("tr", [
-                          _vm._m(38),
-                          _vm._v(" "),
-                          _c(
-                            "td",
-                            {
-                              staticStyle: {
-                                "text-align": "left",
-                                "text-transform": "uppercase",
-                                "border-left": "0px",
-                                "border-top": "0px",
-                                "border-bottom": "0px",
-                              },
-                            },
-                            [
-                              _c("b", [
-                                _vm._v(
-                                  ": " +
-                                    _vm._s(
-                                      parseFloat(_vm.item.total_cbm).toFixed(2)
-                                    )
-                                ),
-                              ]),
-                            ]
-                          ),
-                        ]),
-                        _vm._v(" "),
-                        _c("tr", [
-                          _vm._m(39),
-                          _vm._v(" "),
-                          _c(
-                            "td",
-                            {
-                              staticStyle: {
-                                "text-align": "left",
-                                "text-transform": "uppercase",
-                                "border-left": "0px",
-                                "border-top": "0px",
-                              },
-                            },
-                            [
-                              _c("b", [
-                                _vm._v(
-                                  ": " + _vm._s(_vm.item.carton_measurement)
-                                ),
-                              ]),
-                            ]
-                          ),
-                        ]),
-                      ]),
-                    ]
-                  ),
+                  parseInt(_vm.item.mr_buyer_b_id) !== 47
+                    ? _c(
+                        "table",
+                        {
+                          staticClass: "table table-bordered custom-table",
+                          attrs: { width: "100%" },
+                        },
+                        [
+                          _c("tbody", [
+                            _c("tr", [
+                              _vm._m(36),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticStyle: {
+                                    "text-align": "left",
+                                    "padding-top": "10px",
+                                    "text-transform": "uppercase",
+                                    "border-bottom": "0px",
+                                    "border-left": "0px",
+                                    "border-top": "0px",
+                                  },
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(
+                                      ": " +
+                                        _vm._s(
+                                          parseFloat(
+                                            _vm.item.total_gross_weight
+                                          ).toFixed(2)
+                                        ) +
+                                        " KGS"
+                                    ),
+                                  ]),
+                                ]
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _vm._m(37),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticStyle: {
+                                    "text-align": "left",
+                                    "text-transform": "uppercase",
+                                    "border-bottom": "0px",
+                                    "border-top": "0px",
+                                    "border-left": "0px",
+                                  },
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(
+                                      ": " +
+                                        _vm._s(
+                                          parseFloat(
+                                            _vm.item.total_net_weight
+                                          ).toFixed(2)
+                                        ) +
+                                        " KGS"
+                                    ),
+                                  ]),
+                                ]
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _vm._m(38),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticStyle: {
+                                    "text-align": "left",
+                                    "text-transform": "uppercase",
+                                    "border-left": "0px",
+                                    "border-top": "0px",
+                                    "border-bottom": "0px",
+                                  },
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(
+                                      ": " +
+                                        _vm._s(
+                                          parseFloat(
+                                            _vm.item.total_cbm
+                                          ).toFixed(2)
+                                        )
+                                    ),
+                                  ]),
+                                ]
+                              ),
+                            ]),
+                            _vm._v(" "),
+                            _c("tr", [
+                              _vm._m(39),
+                              _vm._v(" "),
+                              _c(
+                                "td",
+                                {
+                                  staticStyle: {
+                                    "text-align": "left",
+                                    "text-transform": "uppercase",
+                                    "border-left": "0px",
+                                    "border-top": "0px",
+                                  },
+                                },
+                                [
+                                  _c("b", [
+                                    _vm._v(
+                                      ": " + _vm._s(_vm.item.carton_measurement)
+                                    ),
+                                  ]),
+                                ]
+                              ),
+                            ]),
+                          ]),
+                        ]
+                      )
+                    : _vm._e(),
                 ]
               ),
               _vm._v(" "),
@@ -235687,24 +236363,6 @@ var staticRenderFns = [
       "td",
       {
         staticStyle: {
-          "text-align": "left",
-          "border-bottom": "0px",
-          "border-left": "0px",
-          "border-right": "0px",
-          padding: "0 5px",
-        },
-      },
-      [_c("b", [_vm._v("L/C No.")])]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      {
-        staticStyle: {
           "text-align": "right",
           "border-bottom": "0px",
           "border-left": "0px",
@@ -235747,7 +236405,7 @@ var staticRenderFns = [
             margin: "0",
           },
         },
-        [_vm._v("L/C Issuing Bank:")]
+        [_vm._v("Applicant:")]
       ),
     ])
   },
@@ -235765,7 +236423,7 @@ var staticRenderFns = [
             margin: "0",
           },
         },
-        [_vm._v("For Account And Risk Of:")]
+        [_vm._v("Consignee:")]
       ),
     ])
   },
@@ -236100,73 +236758,6 @@ var staticRenderFns = [
           "border-top": "0px",
           "text-transform": "uppercase",
         },
-        attrs: { width: "10%" },
-      },
-      [_c("b", [_vm._v("Style No.")])]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      {
-        staticStyle: {
-          "text-align": "center",
-          "border-top": "0px",
-          "text-transform": "uppercase",
-        },
-        attrs: { width: "15%" },
-      },
-      [_c("b", [_vm._v("Fabric Description")])]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      {
-        staticStyle: {
-          "text-align": "center",
-          "border-top": "0px",
-          "text-transform": "uppercase",
-        },
-        attrs: { width: "15%" },
-      },
-      [_c("b", [_vm._v("Fabric Composition")])]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      {
-        staticStyle: {
-          "text-align": "center",
-          "border-top": "0px",
-          "text-transform": "uppercase",
-        },
-      },
-      [_c("b", [_vm._v("HS Code")])]
-    )
-  },
-  function () {
-    var _vm = this
-    var _h = _vm.$createElement
-    var _c = _vm._self._c || _h
-    return _c(
-      "td",
-      {
-        staticStyle: {
-          "text-align": "center",
-          "border-top": "0px",
-          "text-transform": "uppercase",
-        },
         attrs: { width: "7%" },
       },
       [_c("b", [_vm._v("Quantity "), _c("br"), _vm._v("(Pcs)")])]
@@ -236211,10 +236802,62 @@ var staticRenderFns = [
     var _h = _vm.$createElement
     var _c = _vm._self._c || _h
     return _c(
-      "td",
-      { staticStyle: { "text-align": "right" }, attrs: { colspan: "5" } },
-      [_c("b", [_vm._v("TOTAL")])]
+      "span",
+      {
+        staticStyle: {
+          "text-decoration": "underline",
+          "text-decoration-thickness": "1.2px",
+          "font-size": "12px",
+          "margin-bottom": "10px",
+        },
+      },
+      [_c("b", [_vm._v("FABRICATION:")])]
     )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c(
+      "p",
+      {
+        staticStyle: {
+          "text-decoration": "underline",
+          "text-decoration-thickness": "1.2px",
+        },
+      },
+      [_c("b", [_vm._v("SHIPPING MARKS")])]
+    )
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("p", [_c("b", [_vm._v("SIZE:")])])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("p", [_c("b", [_vm._v("CTN NO.:")])])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("p", { staticStyle: { "margin-top": "10px" } }, [
+      _c("b", [_vm._v("COUNTRY OF MANUFACTURER:")]),
+      _vm._v(" Bangladesh"),
+    ])
+  },
+  function () {
+    var _vm = this
+    var _h = _vm.$createElement
+    var _c = _vm._self._c || _h
+    return _c("p", [
+      _c("b", [_vm._v("COUNTRY OF ORIGIN:")]),
+      _vm._v(" Bangladesh"),
+    ])
   },
   function () {
     var _vm = this

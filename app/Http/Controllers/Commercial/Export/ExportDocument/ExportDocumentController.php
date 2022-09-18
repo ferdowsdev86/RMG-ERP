@@ -197,18 +197,22 @@ class ExportDocumentController extends Controller
 
     public function billOfLading($id)
     {
+        // dd($id);
 
         $data['type'] = 'error';
         try {
             $data['export'] = DB::table('mbmcomm.export_master as a')
                 ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
                 ->leftJoin('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
-                ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
                 ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
                 ->leftJoin('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
                 ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
                 ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
+                ->leftJoin('country_dc_code as k','a.country_dccode_id','=','k.id')
+                ->leftJoin('cm_sales_contract as l','a.cm_sales_contract_id','=','l.id')
+                ->leftJoin('bank as m','l.lc_open_bank_id','=','m.id')
+                ->leftJoin('bank_branch as n','l.lc_bank_branch_id','=','n.id')
                 ->select(
                     'a.cm_sales_contract_id',
                     'a.invoice_no',
@@ -217,32 +221,42 @@ class ExportDocumentController extends Controller
                     'a.exp_date',
                     'a.shipping_bill_no',
                     'a.shipping_bill_date',
+                    'a.fabric_description',
                     'a.garment_description',
                     'a.fcr_no',
                     'a.voyage',
+                    'a.mother_vessel',
+                    'a.feeder_vessel',
                     'a.notify_party_id',
                     'a.notify_party_contact_id',
                     'a.ship_mode_id',
+                    'a.staffing_location',
+                    'a.feeder_mode',
+                    'a.vessel_sail',
+                    'a.bl_no',
                     'b.lc_contract_no',
                     'b.contract_issue_date',
                     'c.hr_unit_name',
                     'c.hr_unit_address',
-                    'd.vessel_name',
                     'e.ship_company_name',
                     'g.b_name',
+                    'g.b_id',
                     'h.cnt_name',
                     'f.road',
                     'f.city',
                     'f.zip',
                     'f.address',
                     'j.port_name',
+                    'k.dc_code',
+                    'm.bank_name',
+                    'n.address as bank_branch_address',
                     )
                 ->where('a.id', $id)
                 ->first();
 
             $notify_party = DB::table('mr_buyer_notify_parties as a')
-            ->join('mr_buyer as b','a.mr_buyer_id','=','b.b_id')
-                ->join('mr_country as c','a.country_id','=','c.cnt_id')
+                ->leftJoin('mr_buyer as b','a.mr_buyer_id','=','b.b_id')
+                ->leftJoin('mr_country as c','a.country_id','=','c.cnt_id')
                 ->select(
                     'a.name',
                     'a.contact_no',
@@ -296,10 +310,21 @@ class ExportDocumentController extends Controller
                 $data['export']->hs_code  = $hs_code = implode("",$hs_code);
             }
 
+            $po_no = collect($export_po)
+					->pluck('po_no')
+					->unique()
+					->toArray();
+            if(count($po_no)>1){
+                $data['export']->po_no  = $po_no = implode(", ",$po_no);
+            }else{
+                $data['export']->po_no  = $po_no = implode("",$po_no);
+            }
 
             $data['export']->po_info = $export_po;
 
+            
 
+            // dd($data);
             $data['type'] = 'success';
             return response()->json($data);
         } catch (\Exception $e) {
@@ -315,7 +340,6 @@ class ExportDocumentController extends Controller
             $data = DB::table('mbmcomm.export_master as a')
                 ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
                 ->leftJoin('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
-                ->leftJoin('mbmcomm.setup_vessel_name as d','a.mother_vessel_id','=','d.id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
                 ->select(
                     'a.cm_sales_contract_id',
@@ -327,12 +351,12 @@ class ExportDocumentController extends Controller
                     'a.voyage',
                     'a.forwarder_name',
                     'a.ship_mode_id',
+                    'a.mother_vessel',
                     'c.hr_unit_id',
                     'c.hr_unit_name',
                     'c.hr_unit_address',
                     'c.hr_unit_telephone',
                     'c.hr_unit_logo',
-                    'd.vessel_name',
                     'e.ship_company_name',
 
                     )

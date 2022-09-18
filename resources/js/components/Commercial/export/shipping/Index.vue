@@ -46,7 +46,7 @@
                                                 @click="edit(item.id)"
                                                 ><i
                                                     class="fa fa-pencil"
-                                                    
+
                                                 ></i>
                                                 <!--
                                                 @click="viewModalUpdate = true"
@@ -193,6 +193,16 @@ export default {
                 {
                     text: "Buyer",
                     value: "b_name",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class: "font12",
+                },
+                {
+                    text: "BL date",
+                    value: "bl_date",
                     align: "center",
                     // width: "10%",
                     filterable: true,

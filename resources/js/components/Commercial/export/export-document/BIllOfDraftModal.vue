@@ -48,9 +48,15 @@
               id="body_result_section"
             >
               <div class="panel" id="printArea">
+                <div v-if="item.b_id == 47" class="row">
+                        <div class="col">
+                          <img :src="shipping_logo" alt="" style="height:50px; width: 300px;">
+                        </div>
+                      </div>
                 <div class="panel-body pb-left-1 pb-right-1">
                   <div class="row">
                     <div class="col">
+                      
                       <div class="row">
                         <div class="col b-1" style="text-align: center">
                           <h4>BILL OF LADING</h4>
@@ -63,7 +69,7 @@
                               <div class="row">
                                 <div class="col b-bottom-1">
                                   <p class="">
-                                    SHIPPER: (FULL NAME & ADDRESS)
+                                    <b>SHIPPER:</b> (FULL NAME & ADDRESS)
                                   </p>
                                 </div>
                               </div>
@@ -75,15 +81,15 @@
                               </div>
                               <div class="row">
                                 <div class="col b-bottom-1">
-                                  <p>CONSIGNEE: (FULL NAME & ADDRESS)</p>
+                                  <p><b>CONSIGNEE: (FULL NAME & ADDRESS)</b></p>
                                 </div>
                               </div>
                               <div class="row">
                                 <div class="col b-bottom-1">
-                                  <p>TO THE ORDER OF:</p>
-                                  <p>
-                                    THE HSBC LTD, LEVEL 12, SHANTA WESTERN TOWER
-                                    TEJGAON I/A, DHAKA-1208,
+                                  <p v-if="item.b_id != 47">TO THE ORDER OF:</p>
+                                  <p class="text-uppercase">{{item.bank_name}}</p>
+                                  <p class="text-uppercase">
+                                    {{item.bank_branch_address}}
                                   </p>
                                   <p>BANGLADESH</p>
                                 </div>
@@ -96,15 +102,12 @@
                                   </p>
                                 </div>
                               </div>
-                              <div class="row">
-                                <div class="col">
-                                  <p class="text-uppercase">LSCETB</p>
-                                  <p class="text-uppercase">{{item.b_name}} ({{item.cnt_name}}) </p>
-                                  <p class="text-uppercase">{{item.road}} {{item.address}}</p>
-                                  <p class="text-uppercase">{{item.address}} {{item.zip}}</p>
-                                  <p class="text-uppercase">{{item.cnt_name}}</p>
-                                </div>
+                              <div class="row " v-for="(notify,k) in item.notify_party" :key="k" :class="[k != item.notify_party.length - 1 ? 'b-bottom-1' : '']">
+                                    <div class="col">
+                                      <p class="text-uppercase">{{notify.address}}</p>
+                                    </div>
                               </div>
+                              
                             </div>
                           </div>
                         </div>
@@ -173,7 +176,7 @@
                                           }}
                                         </td>
                                       </tr>
-                                      <tr>
+                                      <tr v-if="item.b_id != 47">
                                         <td>SHIPPING BILL NO:</td>
                                         <td>
                                           &nbsp;&nbsp;&nbsp;{{
@@ -181,7 +184,7 @@
                                           }}
                                         </td>
                                       </tr>
-                                      <tr>
+                                      <tr v-if="item.b_id != 47">
                                         <td>SHIPPING BILL DATE:</td>
                                         <td>
                                           &nbsp;&nbsp;&nbsp;{{
@@ -196,7 +199,7 @@
                               <div class="row print-height-15">
                                 <div class="col b-bottom-1"></div>
                               </div>
-                              <div class="row" v-for="(notify,k) in item.notify_party" :key="k">
+                              <div class="row" v-for="(also_notify,k) in item.also_notify_party" :key="k">
                                 <div class="col">
                                   <div class="row b-bottom-1">
                                     <div class="col">
@@ -206,13 +209,9 @@
                                   </p>
                                     </div>
                                   </div>
-                                  <div class="row " :class="[k != item.notify_party.length - 1 ? 'b-bottom-1' : '']">
+                                  <div class="row " :class="[k != item.also_notify_party.length - 1 ? 'b-bottom-1' : '']">
                                     <div class="col">
-                                      <p class="text-uppercase">EXPMSU</p>
-                                      <p class="text-uppercase">{{notify.name}}</p>
-                                      <p class="text-uppercase">{{notify.contact_no}}</p>
-                                      <p class="text-uppercase">{{notify.address}}</p>
-                                      <p class="text-uppercase">{{notify.cnt_name}}</p>
+                                      <p class="text-uppercase">{{also_notify.address}}</p>
 
                                     </div>
                                   </div>
@@ -229,19 +228,19 @@
                               <div class="row">
                                 <div class="col b-bottom-1">
                                   <h6 class="">PRE-CARRIGE BY:</h6>
-                                  <h6 class="text-uppercase">{{item.vessel_name}}</h6>
+                                  <h6 class="text-uppercase">{{item.feeder_vessel}}</h6>
                                 </div>
                               </div>
                               <div class="row">
                                 <div class="col b-bottom-1">
                                   <h6>OCEAN VESSEL / VOYAGE NO:</h6>
-                                  <h6 class="text-uppercase">{{item.voyage}}</h6>
+                                  <h6 class="text-uppercase">{{item.mother_vessel}}</h6>
                                 </div>
                               </div>
                               <div class="row">
                                 <div class="col ">
                                   <h6>PORT OF DISCHARGE:</h6>
-                                  <h6> </h6>
+                                  <h6 class="text-uppercase">{{item.port_name}}</h6>
                                 </div>
                               </div>
                             </div>
@@ -267,7 +266,7 @@
                               <div class="row">
                                 <div class="col">
                                   <h6>PLACE OF DELIVERY:</h6>
-                                  <h6 class="text-uppercase">{{item.port_name}}, {{item.cnt_name}}</h6>
+                                  <h6 class="text-uppercase">{{item.port_name}}</h6>
                                 </div>
                               </div>
                             </div>
@@ -283,10 +282,17 @@
                               </div>
                               <div class="row">
                                 <div class="col">
-                                  <p class="text-uppercase">
+                                  <template>
+
+                                  <p v-if="item.b_id == 47" class="text-uppercase">
+                                  </p>
+                                  <p v-else class="text-uppercase">
                                     THIS B/L IS ISSUED FOR SHIPMENTS UNDER FCR
                                     NO. {{item.fcr_no}} ISSUED BY {{item.ship_company_name}}
                                   </p>
+
+                                  </template>
+                                  
                                 </div>
                               </div>
                             </div>
@@ -357,7 +363,23 @@
                         <div class="col-4 b-right-1">
                           <div class="row">
                             <div class="col">
-                              <div class="row">
+                              <div v-if="item.b_id == 47" class="row">
+                                <div class="col">
+                                  <h6 class="text-uppercase">TO: {{item.dc_code}}</h6>
+                                  <h6 class="">ORDER NO: {{item.po_no}}</h6>
+                                </div>
+                                <br>
+                              </div>
+                              <div v-if="item.b_id == 47" class="row">
+                                <div class="col">
+                                  <h6 class="">SIZE:</h6>
+                                  <h6 class="">COLOUR</h6>
+                                  <h6 class="">NO. OF PCS IN CRTN</h6>
+                                  <h6 class="">CRTN NO:</h6>
+                                  <h6 class="">CRTN MSRMNT</h6>
+                                </div>
+                              </div>
+                              <div v-if="item.b_id != 47" class="row">
                                 <div class="col">
                                   <h6 class="">MAIN MARK:</h6>
                                   <h6 class="">LSCI</h6>
@@ -385,9 +407,9 @@
                             <div class="col">
                               <div class="row">
                                 <div class="col">
-                                  <h6 class="">
-                                    {{ item.garment_description }}
-                                  </h6>
+                                  <h5 class="">
+                                    <b>{{ item.garment_description }}</b>
+                                  </h5>
                                 </div>
                               </div>
                               <div class="row">
@@ -396,7 +418,15 @@
                                     class="table table-borderless"
                                     style="width: 100%"
                                   >
-                                    <thead>
+                                  <template>
+                                    <thead v-if="item.b_id == 47">
+                                      <tr>
+                                        <th>ORDER NO</th>
+                                        <th>QTY</th>
+                                        <th>CARTONS</th>
+                                      </tr>
+                                    </thead>
+                                    <thead v-else>
                                       <tr>
                                         <th>MATERIAL</th>
                                         <th>PO NO</th>
@@ -404,7 +434,14 @@
                                         <th>CARTONS</th>
                                       </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody v-if="item.b_id == 47">
+                                      <tr v-for="po in item.po_info">
+                                        <td>{{ po.po_no }}</td>
+                                        <td>{{ po.po_qty }} PCS</td>
+                                        <td>{{ po.carton_qty }} CTNS</td>
+                                      </tr>
+                                    </tbody>
+                                    <tbody v-else>
                                       <tr v-for="po in item.po_info">
                                         <td>{{ po.material }}</td>
                                         <td>{{ po.po_no }}</td>
@@ -412,17 +449,26 @@
                                         <td>{{ po.carton_qty }} CTNS</td>
                                       </tr>
                                     </tbody>
+                                  </template>
+                                    
                                   </table>
+                                </div>
+                              </div>
+                              <div class="row">
+                                <div class="col">
+                                  <h6 class="">
+                                    FABRIC: {{item.fabric_description}}
+                                  </h6>
+                                  
                                 </div>
                               </div>
                               <div class="row">
                                 <div class="col">
                                   <h6 class="">Stuffing location:</h6>
                                   <h6 class="">
-                                    SAPL (SUMMIT ALLIANCE PORT LIMITED)
+                                    {{item.staffing_location}}
                                   </h6>
-                                  <h6 class="">Kathghar, South Patenga</h6>
-                                  <h6 class="">Chittangong-4222, Bangladesh</h6>
+                                  
                                 </div>
                               </div>
                               <div class="row">
@@ -430,7 +476,7 @@
                                   <h6 class="">HS CODE: {{ item.hs_code }}</h6>
                                 </div>
                               </div>
-                              <div class="row">
+                              <div v-if="item.b_id != 47" class="row">
                                 <div class="col">
                                   <h6 class="">CUSTOM CODE: 301</h6>
                                 </div>
@@ -454,7 +500,7 @@
                             <div class="col">
                               <div class="row">
                                 <div class="col">
-                                  <h6 class="">{{this.cbm}}</h6>
+                                  
                                 </div>
                               </div>
                             </div>
@@ -547,7 +593,9 @@
                         </div>
                         <div class="col-2 b-right-1">
                           <div class="row">
-                            <div class="col"></div>
+                            <div class="col">
+                              <h6>{{this.total_qty}}</h6>
+                            </div>
                           </div>
                         </div>
                         <div class="col-1 b-right-1">
@@ -560,14 +608,14 @@
                         <div class="col-1">
                           <div class="row">
                             <div class="col">
-                              <h6>{{this.cbm}}</h6>
+                              
                             </div>
                           </div>
                         </div>
                       </div>
                       <div class="row b-left-right-bottom-1">
                         <div class="col">
-                          <h6 class="text-center">FREIGHT: PREPAID</h6>
+                          <h6 class="text-center text-uppercase">FREIGHT: {{item.feeder_mode}}</h6>
                         </div>
                       </div>
                       <div class="row b-left-right-bottom-1">
@@ -579,6 +627,7 @@
                       <div class="row b-left-right-bottom-1">
                         <div class="col">
                           <h6 class="">SHIPPED ON BOARD</h6>
+                          <h6 class="">Date: {{item.vessel_sail}}</h6>
                         </div>
                       </div>
                     </div>
@@ -616,11 +665,13 @@
 export default {
   name: "CustomInfoForm",
   data() {
-    return {
+    return {base_url: window.location.origin,
       filterFileNo: "",
       total_carton: "",
       net_net_weight: "",
+      shipping_logo: "",
       cbm: "",
+      total_qty: "",
       search: "",
     };
   },
@@ -628,6 +679,9 @@ export default {
   props: ["item"],
 
   mounted() {
+    this.shipping_logo =
+            window.location.origin +
+            "/assets/commercial/images/shipping_logo/maersk_line_cropped.jpg";
     setTimeout(() => {
       this.calculateTotalCartons();
     }, 1000);
@@ -653,6 +707,7 @@ export default {
       let sum_carton_value = 0;
       let sum_weight_value = 0;
       let sum_cbm_value = 0;
+      let sum_qty = 0;
       if (typeof this.item.po_info !== 'undefined') {
           Object.values(this.item.po_info).forEach((item) => {
             sum_carton_value += item.carton_qty ? parseInt(item.carton_qty) : 0;
@@ -666,11 +721,16 @@ export default {
               sum_cbm_value += item.cbm ? parseFloat(item.cbm) : 0;
 
           });
+          Object.values(this.item.po_info).forEach((item) => {
+            sum_qty += item.po_qty ? parseFloat(item.po_qty) : 0;
+
+          });
       }
 
       this.total_carton = sum_carton_value;
       this.net_net_weight = sum_weight_value;
       this.cbm = sum_cbm_value;
+      this.total_qty = sum_qty;
     },
 
   },

@@ -53,7 +53,6 @@ class ExportEntryController extends Controller
                             $q->country_dccodes = isset($country_dccodes[$q->cnt_id]) ? collect($country_dccodes[$q->cnt_id])->all() : [];
                             return $q;
                         });
-
         return view('commercial.export.export_data.index', compact('data'));
     }
 
@@ -67,7 +66,7 @@ class ExportEntryController extends Controller
             {
                 $data['message'] = 'This Invoice number is already exist!';
             }else{
-                // dd($request->all());
+
                 $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$request->buyer_id)->first();
 
                 $collection = collect($request->all())->only([
@@ -91,7 +90,7 @@ class ExportEntryController extends Controller
                             $po_collection = collect($po)->except([
                                 "po_id","po_no","order_id","order_no","n_n_weight" , "upx", "upx_uom", "order_uom",
                                 "invoice_qty" ,"gs_upx","unit_id","index","clr_id","id","fob_date","isd","item", 
-                                "fabric_description","garment_description","hs_code_id","discount_amount",
+                                "fabric_description","garment_description","hs_code_id","cnt_name"
                             ])->merge([
                                 "export_master_id" => $export->id,
                                 // 'dept_no_isd' => $po['isd'],
@@ -308,6 +307,7 @@ class ExportEntryController extends Controller
 
                         foreach($request->po_list as $po)
                         {
+                           
                             if(!empty($po['id']))
                             {
                                 $export_po = ExportChildPOInfo::findOrFail($po['id']);
@@ -315,7 +315,7 @@ class ExportEntryController extends Controller
                                 $export_po->update(collect($po)->except([
                                     "po_id","po_no","order_id","order_no","n_n_weight" , "upx", "upx_uom", "order_uom",
                                     "invoice_qty" ,"gs_upx","unit_id","index","clr_id","id","fob_date","isd","item", 
-                                    "fabric_description","garment_description","hs_code_id","qty_changed","discount_amount"
+                                    "fabric_description","garment_description","hs_code_id","qty_changed","cnt_name"
                                 ])->merge([
                                     // 'dept_no_isd' => $po['isd'],
                                     'net_net_weight' => $po['n_n_weight'],
@@ -354,7 +354,7 @@ class ExportEntryController extends Controller
                                 $po_collection = collect($po)->except([
                                     "po_id","po_no","order_id","order_no","n_n_weight" , "upx", "upx_uom", "order_uom",
                                     "invoice_qty" ,"gs_upx","unit_id","index","clr_id","id","fob_date","isd","item",
-                                     "fabric_description","garment_description","hs_code_id","qty_changed"
+                                     "fabric_description","garment_description","hs_code_id","qty_changed","cnt_name"
                                 ])->merge([
                                     "export_master_id" => $export->id,
                                     // 'dept_no_isd' => $po['isd'],

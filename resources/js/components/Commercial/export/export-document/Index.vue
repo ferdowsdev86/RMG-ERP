@@ -24,12 +24,12 @@
                             </v-card-title>
                             </div>
 
-                            <div class="panel-body" >                                
+                            <div class="panel-body" >
                                 <v-data-table :headers="headers" :items="filteredData" :items-per-page="15" :search="search" :class="tableClass ? 'v-data-table' : ''" class="elevation-2 table table-bordered masterTable">
                                     <template #item.index="{ item }">
                                         {{ tableData.indexOf(item) + 1 }}
                                     </template>
-                                    
+
 
                                     <template
                                             v-slot:item.actions="{ item }">
@@ -47,7 +47,7 @@
                                                 type="button"
                                                 class="btn btn-xs btn-success text-white article-update"
                                                 data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Of Draft"
-                                                ><i class="fa fa-file-text"></i></a>                                            
+                                                ><i class="fa fa-file-text"></i></a>
                                         </template>
                                 </v-data-table>
                             </div>
@@ -77,7 +77,7 @@ export default {
     },
     data() {
         return {
-            
+
             fields:{
                 id:"",
                 file_id:"",
@@ -184,6 +184,16 @@ export default {
                     class:"font12"
                 },
                 {
+                    text: "IC receive Dt.",
+                    value: "lc_receive_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class:"font12"
+                },
+                {
                     text: "Actions",
                     value: "actions",
                     width: "8%",
@@ -199,7 +209,7 @@ export default {
 
     created() {
         this.tableData = this.attributes.export;
-        
+
     },
     computed: {
         filteredData() {
@@ -235,7 +245,7 @@ export default {
 
                 this.FormModal = true;
                 this.editIndex = k;
-                this.formData = data;  
+                this.formData = data;
             } catch (e){
                 console.log(e)
             }
@@ -244,20 +254,20 @@ export default {
         {
             try{
                 this.BillOfDraftModal = true;
-                
+
                 var export_master_id = data.id;
 
-                
+
                 axios.get('/commercial/export/export-document/bill-of-lading/'+export_master_id)
                 .then((response) => {
                     if(response.data.type === 'success'){
-                        this.billOfDraftData = response.data.export;  
+                        this.billOfDraftData = response.data.export;
                         console.log(this.billOfDraftData)
-                          
+
                     }
-                          
+
                 })
-        
+
             } catch (e){
                 console.log(e)
             }
@@ -282,7 +292,7 @@ export default {
             this.filteredData[k].bl_release_date = value.bl_release_date;
             this.filteredData[k].bl_surrender_date = value.bl_surrender_date;
             this.filteredData[k].import_from_epz = value.import_from_epz;
-            
+
         }
 
     }

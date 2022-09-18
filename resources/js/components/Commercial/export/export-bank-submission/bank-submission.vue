@@ -782,6 +782,16 @@ export default {
                     class: "font12",
                 },
                 {
+                    text: "Statement Date",
+                    value: "statement_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                    // class:"hidden-print"
+                    class: "font12",
+                },
+                {
                     text: "Actions",
                     value: "actions",
                     // width: "20%",

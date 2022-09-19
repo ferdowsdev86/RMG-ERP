@@ -160,7 +160,7 @@
                                       class='btn btn-xs btn-primary text-white' @click="confirmBillRecieve(item, tableData.indexOf(item))" ><i class="fa fa-paper-plane-o bigger-120"></i></a>
                                        
                                        <a v-else-if="item.status==3"
-                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Finace process pending" @click="statusChange(item, tableData.indexOf(item))"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed" @click="statusChange(item, tableData.indexOf(item))"><i class="las la-check-circle text-green f-25"></i></a>
                                        <a v-else-if="item.status == 4"
                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Unfinished" @click="statusChange(item, tableData.indexOf(item))"><i class="lar la-times-circle text-red f-25"></i></a>
                                       <a v-else-if="item.status == 5"
@@ -412,15 +412,15 @@
                     <div class="modal-body" style="padding: 0px 15px;">
                         <div class="container">
                             <div class="row">
-                                <div class="col-3 text-center">
-                               <span>Bill Audit :  </span>
+                                <div class="col-3 text-right">
+                               <b>Bill Audit &nbsp;&nbsp;:  </b>
                                 </div>
                                 
-                                <div class="col-1 ">
-                                    <span>Pass </span>
+                                <div class="col-1 text-right mr-0 pr-1">
+                                    <b class="text-success">Pass </b>
                                     </div>
 
-                                    <div class="col-1 mt-1">
+                                    <div class="col-1 mt-1 ml-0 pl-0">
                                   
                                     <input
                                     type="checkbox"
@@ -429,11 +429,11 @@
                                 />
                                     </div>
 
-                           <div class="col-1">
-                            <span>Fail </span>
+                           <div class="col-1 text-right mr-0 pr-1">
+                            <b class="text-danger">Fail </b>
                              </div>
 
-                            <div class="col-1 mt-1">
+                            <div class="col-1 mt-1 ml-0 pl-0">
                             
                             <input
                                  id="failCheckbox"
@@ -467,16 +467,17 @@
                     data-placement="top"
                     title=""
                     data-original-title="Back"
-                    class="btn btn-link btn-sm"
+                    class="btn btn-success btn-sm"
                     @click="statusChange"
                     >Confirm</a>
+
                     <a
                     data-toggle="tooltip"
                     data-dismiss="modal"
                     data-placement="top"
                     title=""
                     data-original-title="Back"
-                    class="btn btn-link btn-sm"
+                    class="btn btn-danger btn-sm"
                     @click="closeButton"
                     >Close</a>
                                 </div>
@@ -719,25 +720,27 @@ export default {
         uploadFile(e) {
             this.file1 = e.target.files[0];
             console.log(this.file1);
-      },
+         },
         filterName(item) {
             return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
-        },
+         },
         filterShortCode(item) {
             return item.short_code?.toLowerCase().includes(this.filterShortCodeInput.toLowerCase());
-        },
+         },
         filterType(item) {
             return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
-        },
+         },
         addTrackingBooking()
-        {
-            this.fields= {
+         {
+            this.fields= 
+                 {
                 invoice:'',
                 bill_recieve_type:'',
                 amount:'',
                 remarks:'',
                 truck_no:''
-            };
+                 };
+
             this.billRecieveDialog = true;
             this.modalType = 'Add';
             this.modalTitle = `Bill Recieve`;
@@ -747,55 +750,55 @@ export default {
             this.confirmButton=false;
             this.confirmDialog=false;
         },
-        selectBillStatus(status,element) {
-           
+        selectBillStatus(status,element) 
+        {
             if (element.target.checked && status==2) 
             {
             this.commentBox=true;
             this.confirmButton=true;
             document.getElementById("passCheckbox").checked = false;
-
             this.fieldsConfirm.status=4;
-           
             }
-            else if(element.target.checked && status==1){
-                this.confirmButton=true;
-                this.commentBox=false;
+            else if(element.target.checked && status==1)
+            {
+            this.confirmButton=true;
+            this.commentBox=false;
             document.getElementById("failCheckbox").checked = false;
             this.fieldsConfirm.status=3;
-          
             }
-            else {
+            else 
+            {
                 this.commentBox=false;
                 this.confirmButton=false;
              }
-                                      },
-        deletebillRecieve(data, k){
+        },
+        deletebillRecieve(data, k)
+        {
             this.dialogDelete = true
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.invoice = data.invoice;
             this.fieldsEdit.index = k;
         },
-        deleteConfirm(){
+        deleteConfirm()
+        {
             try{
                 axios.delete('/bill-receive/'+this.fieldsEdit.id)
-
                 .then(response => {
                         if(response.data.type === 'success'){
                             var k = this.fieldsEdit.index;
                             this.filteredData.splice(k, 1);
-                             this.dialogDelete = false;
+                            this.dialogDelete = false;
                         }
 
                         $.notify(response.data.message, response.data.type);
                     })
-            } catch (e){
-                console.log(e)
-            }
+                } catch (e){
+                    console.log(e)
+                }
         },
 
-        viewBillRecieve(data, k){
-
+        viewBillRecieve(data, k)
+        {
             const edit_truck_no=[];
             for (let i = 0; i < Object.values(data.truck_no).length; i++) 
                 {
@@ -832,23 +835,22 @@ export default {
             this.fieldsConfirm.index = k;
         },
        
-        statusChange(){
-           
+        statusChange()
+        { 
             this.confirmDialog=false;
             axios.patch('/bill-audit/statusChange/'+this.fieldsConfirm.id, this.fieldsConfirm)
                     .then(response => {
                     console.log(this.filteredData[this.fieldsConfirm.id]);
-                
-                    
+
                   if(response.data.value.status==4)
                   {
                     this.filteredData.splice(this.fieldsConfirm.index, 1);
+                    $.notify("Bill Audit Fail !", 'error');
                   }
                   else{
                     this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
+                    $.notify("Bill Audit Successfully Complete!", 'success');
                   }
-                   
-
                     this.commentBox=false;
                     this.confirmButton=false;
                     this.confirmDialog=false;
@@ -859,17 +861,17 @@ export default {
                         comment:'',
                         index:''
                         };
-                   
                 })
         },
-        update(){
+        update()
+        {
             console.log(this.fieldsEdit);
             try{
                 const config = {
           headers: {
             "content-type": "multipart/form-data",
-          },
-        };
+                },
+            };
 
         let formData = new FormData();
         formData.append('_method', 'PATCH');
@@ -908,9 +910,9 @@ export default {
           const config = {
           headers: {
             "content-type": "multipart/form-data",
-            },
-            };
-            let formData = new FormData();
+                  },
+                       };
+        let formData = new FormData();
         formData.append("file1", this.file1);
         formData.append("fields", JSON.stringify(this.fields));
         axios.post("bill-receive", formData, config).then((response) => {

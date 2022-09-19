@@ -905,6 +905,7 @@ Route::get('merch/sales_contract/sales_contract_edit/{id}', 'Merch\Salescontract
 Route::get('merch/sales_contract/sales_contract_view/{id}', 'Merch\Salescontract\SalesContractController@view');
 Route::get('merch/sales_contract/sales_contract_report/{id}', 'Merch\Salescontract\SalesContractController@salesContractReport');
 Route::get('merch/sales_contract/report_pdf_download/{id}', 'Merch\Salescontract\SalesContractController@download_report_pdf');
+Route::get('merch/sales_contract/report_amend_pdf_download/{id}', 'Merch\Salescontract\SalesContractController@amendPdf');
 Route::get('merch/sales_contract/amendment_report_pdf_download/{sales_id}/{amendment_id}', 'Merch\Salescontract\SalesContractController@amendment_report_pdf_download');
 Route::get('merch/sales_contract/send_report_via_mail/{id}/{type}', 'Merch\Salescontract\SalesContractController@send_report_via_mail');
 Route::get('merch/sales_contract/transfer_to_commercial/{id}', 'Merch\Salescontract\SalesContractController@transfer_to_commercial');

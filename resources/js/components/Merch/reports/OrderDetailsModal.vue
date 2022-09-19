@@ -148,11 +148,12 @@
                           
                           ><i class="fa fa-file-excel-o"></i
                         ></a>
+
                         <pdf-btn
                           data-html2canvas-ignore="true"
                           class="btn btn-primary"
                           dom="#printArea"
-                          name="capacity-utilization.pdf"
+                          :name="'Order Details Report - '+getData.month_year+'.pdf'"
                           avoid="tr"
                           type="button"
                           target="_blank"

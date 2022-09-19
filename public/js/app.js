@@ -133438,7 +133438,7 @@ var render = function render() {
     attrs: {
       "data-html2canvas-ignore": "true",
       dom: "#printArea",
-      name: "capacity-utilization.pdf",
+      name: "Order Details Report - " + _vm.getData.month_year + ".pdf",
       avoid: "tr",
       type: "button",
       target: "_blank",

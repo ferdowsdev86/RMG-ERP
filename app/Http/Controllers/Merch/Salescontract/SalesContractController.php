@@ -1273,7 +1273,7 @@ class SalesContractController extends Controller
 
             $order_delivery_date = collect($sales_order)->pluck('order_delivery_date')->values();
             $latest_date_of_shipment =date('m-d-Y',strTotime($order_delivery_date->first())) ;
-            $expiry_date_of_shipment = date('m-d-Y',strTotime($order_delivery_date->last())) ;
+            $expiry_date_of_shipment = date('Y-m-d', strtotime('+30 days',strTotime($latest_date_of_shipment)));
 
             $sales_order =collect($sales_order)->groupBy('order_code', true)
             ->map(function($q){
@@ -1426,7 +1426,97 @@ class SalesContractController extends Controller
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
 
       }
+       
+    }
+
+    public function amendPdf(int $id)
+    {
+        $sales = SalesContract::with('mr_buyer','mr_unit','approver','buyer_contact')->where('id', $id)->first();
+        $amend = SalesContractAmend::where('cm_sales_contract_id', $id)->orderBy('id', 'asc')
+            ->get()->keyBy('id');
+        $lastPopAmend = $amend->toArray();
+        array_pop($lastPopAmend);
+        $lastAmend = collect($lastPopAmend)->last();
+        // dd($amend);
+        $sales->total_qty = collect($amend)->sum('contract_qty');
+        $sales->total_value = collect($amend)->sum('contract_value');
+        $sales->last_amend_no = collect($amend)->last()->amend_no??'';
+        $sales->last_amend_date = collect($amend)->last()->amend_date??'';
         
+        $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+        $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
+
+        if($sales->mr_buyer_b_id == 47){
+
+            $sales_order = DB::table('cm_sales_contract_order AS co')
+            ->select([
+                "co.*",
+                "m.po_no as order_code",
+                "m.mr_order_entry_order_id as order_id",
+                "m.po_qty",
+                "m.po_ex_fty as order_delivery_date",
+                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
+            ])
+            ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
+            ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
+            ->orderBy('order_delivery_date', 'ASC')
+            ->where('cm_sales_contract_id',$id)
+            ->whereNotNull('m.po_no')
+            ->get();
+
+            $order_delivery_date = collect($sales_order)->pluck('order_delivery_date')->values();
+            $latest_date_of_shipment =date('Y-m-d',strTotime($order_delivery_date->first())) ;
+            $expiry_date_of_shipment = date('Y-m-d', strtotime('+30 days',strTotime($latest_date_of_shipment)));
+
+            $sales_order =collect($sales_order)->groupBy('order_code', true)
+            ->map(function($q){
+                $p = (object)[];
+                $p = $q->first();
+                $p->order_qty = $q->sum('po_qty');
+                $p->contract_value = $p->order_qty * $p->contract_fob;
+                return $p;
+            });
+            // dd($latest_date_of_shipment,$expiry_date_of_shipment,$sales_order);
+
+
+            $sales->total_qty = collect($sales_order)->sum('order_qty');
+            $sales->total_value = collect($sales_order)->sum('contract_value');
+            
+        }
+  
+        if($sales->mr_buyer_b_id == 47)
+        {
+            $sales->shipment_date = $latest_date_of_shipment;
+            $sales->last_order_delivery_date = $expiry_date_of_shipment;  
+        }
+        
+        $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
+        $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),$sales->last_order_delivery_date,$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
+        $orderDept = array_keys($sales_order->toArray());
+        $orders = [];
+        $depts = [];
+        foreach ($orderDept as $value) {
+            $order_dep = explode('-', $value);
+            if(count($order_dep) > 0){
+                $depts[] = $order_dep[1];
+            }
+            $orders[] = $order_dep[0];
+        }
+
+        $details['order_no'] = implode(',', array_unique($orders));
+        $details['depts_no'] = implode(',', array_unique($depts));
+        $details['description'] = array_unique(array_column($sales_order->toArray(), 'stl_description'));
+        $details['unit_price'] = array_unique(array_column($sales_order->toArray(), 'agent_fob'));
+        $details['value'] = array_unique(array_column($sales_order->toArray(), 'contract_value'));
+
+        // dd($sales, $sales_order, $details);
+       
+        if($sales->mr_buyer->b_id==47){
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm-amend', compact('sales','sales_order', 'details', 'lastAmend'));
+            return $pdf->stream('sales-contract-amendment'.$sales->lc_contract_no.'.pdf');
+        } 
        
     }
 

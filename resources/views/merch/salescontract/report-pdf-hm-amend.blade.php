@@ -176,8 +176,8 @@
                   @php
                      $total = count($details['unit_price']) - 1;
                   @endphp
-                  @foreach($details['unit_price'] as $key => $price)
-                     US$ {{ $price }}@if($total != $key), @endif
+                  @foreach($details['unit_price'] as $ukey => $price)
+                     US$ {{ $price }}@if($total != $ukey), @endif
                   @endforeach
                </td>
                <td></td>
@@ -197,10 +197,10 @@
             <tr>
                <td class="vertical-align-center">Total Value</td>
                <td>
-                  US$ {{ bn_money($sales->total_value) }}
+                  US$ {{ bn_money(number_format((float)$sales->total_value,2,'.',',')) }}
                </td>
                <td>
-                  US$ {{ bn_money($lastAmend['contract_value']??0) }}
+                  US$ {{ bn_money(number_format((float)$lastAmend['contract_value'],2,'.',',')) }}
                </td>
             </tr>
             <tr>

@@ -148,7 +148,13 @@
                         title="Print">
                         <i class="fa fa-print"></i>
                     </button>                                       
-                    <a class="inline btn btn-danger btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'pdf'] ) }}" data-toggle="tooltip" data-placement="top" title="Click To Download PDF" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i></a>
+                    {{-- <a class="inline btn btn-danger btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'pdf'] ) }}" data-toggle="tooltip" data-placement="top" title="Click To Download PDF" target="_blank" href="#"><i class="fa fa-file-pdf-o"></i></a> --}}
+                    <a class="inline btn btn-danger btn-sm"
+                        href="/merch/order_po_booking/booking_report/{{$booking_id}}?export=pdf" data-toggle="tooltip"
+                        data-placement="top" title="" data-original-title="Pdf Download" target="_blank">
+                        <i class="fa fa-file-pdf-o"></i>
+                    </a>
+                    
                     {{--<a class="inline btn btn-success btn-sm" href="{{ route('order-po-booking-report', ['bookingId' => $bookingMaster[0]->mr_booking_id,  'type' => 'excel'] )  }}" data-toggle="tooltip" data-placement="top" title="Click To Download Excel" target="_blank" href="#"><i class="fa fa-file-excel-o"></i></a> --}}    
                  
                     <button type="button" onclick="excelDownload()" class="inline btn btn-success btn-sm"
@@ -191,8 +197,8 @@
                         </div>
                       
                         @if ($bookingMaster[0]->remarks != '')
-                        <div class="row fs-10 ">
-                            <h5 class="p-3">{{$bookingMaster[0]->remarks}}</h5>
+                        <div class="row">
+                            <h6 class="p-3" style="font-size: 14px !important; font-weight:700 !important;">Remarks: {{$bookingMaster[0]->remarks}}</h6>
                         </div>
                         @endif
                         

@@ -428,7 +428,7 @@
                                                                             mode
                                                                         ) =>
                                                                             mode.id
-                                                                    " id="ship_mode_id" placeholder="Select Mode">
+                                                                    " id="ship_mode_id" placeholder="Select Mode" @input="setLoadingPorts()">
                                                                 </v-select>
                                                                 <label for="ship_mode_id">Shipping
                                                                     Mode</label>
@@ -447,10 +447,21 @@
                                                                     : 'col-md-3'
                                                             ">
                                                             <div class="form-group has-float-label">
-                                                                <input type="text" id="port_of_loading"
+                                                                <!-- <input type="text" id="port_of_loading"
                                                                     class="form-control" v-model="
                                                                         fields.port_of_loading
-                                                                    " autocomplete="off" />
+                                                                    " autocomplete="off" /> -->
+                                                                 <v-select v-model="
+                                                                        fields.port_of_loading
+                                                                    " :options="
+                                                                        loading_ports
+                                                                    " label="name" :reduce="
+                                                                        (
+                                                                            port
+                                                                        ) =>
+                                                                            port.name
+                                                                    " id="port_of_loading" placeholder="Select Loading Port">
+                                                                </v-select>
                                                                 <label for="port_of_loading">Port Of
                                                                     Loading</label>
                                                                 <small v-if="
@@ -1817,6 +1828,7 @@ export default {
             unlock_po_index:'',
             unlock_po_id:'',
             unlock_po_no:'',
+            loading_ports:[],
         };
     },
     props: ["attributes"],
@@ -2178,7 +2190,7 @@ export default {
                 exp_no: data.exp_no,
                 exp_date: data.exp_date,
                 ship_mode_id: data.ship_mode_id,
-                port_of_loading: data.port_of_loading,
+                port_of_loading: "",
                 inco_term_id: data.inco_term_id,
                 buyer_id: parseInt(data.b_id),
                 buyer: data.b_name,
@@ -2211,6 +2223,9 @@ export default {
                 spl_discount:data.spl_discount,
                 po_list: [],
             };
+
+            this.setLoadingPorts();
+            this.fields.port_of_loading = data.port_of_loading;
 
             try {
                 axios
@@ -2312,6 +2327,7 @@ export default {
                             res.data.value.total_invoice_qty;
                         this.filteredData[k].total_invoice_value =
                             res.data.value.total_invoice_value;
+                        this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
                         $.notify(
                             res.data.message,
                             res.data.status === true ? "success" : "error"
@@ -2826,6 +2842,17 @@ export default {
                 }
             }
                 
+        },
+        setLoadingPorts()
+        {
+            if (this.ship_mode.filter((mode) => parseInt(mode.id) == parseInt(this.fields.ship_mode_id))[0].ports.length > 0) {
+                this.loading_ports = this.ship_mode.filter((mode) => {
+                    return (
+                        parseInt(mode.id) ==
+                        parseInt(this.fields.ship_mode_id)
+                    );
+                })[0].ports;
+            }
         }
     },
 };

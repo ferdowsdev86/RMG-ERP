@@ -125,18 +125,17 @@
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Applicant:</b></p>
                                                     <p style="margin:0;">
-                                                        <b>{{ item.b_name }}</b><br>
-                                                        <b v-if="item.address">{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
-                                                        <b>{{ item.cnt_name }}</b>
+                                                        <b>{{ item.b_name }} HENNES & MAURITZ GBC AB</b><br>
+                                                        <b v-if="item.address">{{ item.address }} {{ item.city }}, {{ item.cnt_name }}</b>
                                                     </p>
                                                 </td>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Consignee:</b></p>
                                                     <p style="margin:0;">
-                                                        <b>{{ item.np_name }}</b><br>
-                                                        <b>{{ item.np_contact_no }}</b><br>
+                                                        <!-- <b>{{ item.np_name }}</b><br>
+                                                        <b>{{ item.np_contact_no }}</b><br> -->
                                                         <b>{{ item.np_address }}</b><br>
-                                                        <b>{{ item.destination }}</b>
+                                                        <!-- <b>{{ item.destination }}</b> -->
                                                     </p>
                                                 </td>
                                             </tr>
@@ -156,7 +155,7 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.np_name }}</b><br>
-                                                        <b>{{ item.np_contact_no }}</b><br>
+                                                        <!-- <b>{{ item.np_contact_no }}</b><br> -->
                                                         <b>{{ item.np_address }}</b><br>
                                                         <b>{{ item.destination }}</b>
                                                     </p>
@@ -178,7 +177,7 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.np_name }}</b><br>
-                                                        <b>{{ item.np_contact_no }}</b><br>
+                                                        <!-- <b>{{ item.np_contact_no }}</b><br> -->
                                                         <b>{{ item.np_address }}</b><br>
                                                         <b>{{ item.destination }}</b>
                                                     </p>
@@ -196,7 +195,7 @@
                                                         <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ i+1 }}:</b></p>
                                                         <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
                                                             <b>{{ party.name }}</b><br>
-                                                            <b>{{ party.contact_no }}</b><br>
+                                                            <!-- <b>{{ party.contact_no }}</b><br> -->
                                                             <b>{{ party.address }}</b><br>
                                                             <b>{{ item.destination }}</b>
                                                         </p>
@@ -217,7 +216,7 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.np_name }}</b><br>
-                                                        <b>{{ item.np_contact_no }}</b><br>
+                                                        <!-- <b>{{ item.np_contact_no }}</b><br> -->
                                                         <b>{{ item.np_address }}</b><br>
                                                         <b>{{ item.destination }}</b>
                                                     </p>
@@ -243,7 +242,7 @@
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                                     <p style="margin:0;">
                                                         <b>{{ item.np_name }}</b><br>
-                                                        <b>{{ item.np_contact_no }}</b><br>
+                                                        <!-- <b>{{ item.np_contact_no }}</b><br> -->
                                                         <b>{{ item.np_address }}</b><br>
                                                         <b>{{ item.destination }}</b>
                                                     </p>
@@ -253,7 +252,7 @@
                                                         <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ i+1 }}:</b></p>
                                                         <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
                                                             <b>{{ party.name }}</b><br>
-                                                            <b>{{ party.contact_no }}</b><br>
+                                                            <!-- <b>{{ party.contact_no }}</b><br> -->
                                                             <b>{{ party.address }}</b><br>
                                                             <b>{{ item.destination }}</b>
                                                         </p>
@@ -296,11 +295,13 @@
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 47 "><b>Style No.</b></td>
                                         <!-- <td width="10%" style="text-align:center;border-top:0px;"><b>Order No.</b></td> -->
                                         <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Fabrication' : 'Fabric Description' }}</b></td>
-                                        <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Description Of Goods' : 'Fabric Composition' }}</b></td>
+                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;width:200px;"><b>{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Description Of Goods' : 'Fabric Composition' }}</b></td>
                                         <!-- <td style="text-align:center;"><b>Ctn Measurement</b></td> -->
-                                        <td style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>HS Code</b></td>
+                                        <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;" ><b>HS Code</b></td>
                                         <td width="7%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Quantity <br>(Pcs)</b></td>
+                                         <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 47"><b>DOZ Qty</b></td>
                                         <td width="8%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Carton Qty</b></td>
+                                       
                                         <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Unit Price <br> Fob/Pc </b></td>
                                         <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Amount <br> Fob {{ item.currency_name }} </b></td>
                                     </tr>
@@ -310,27 +311,29 @@
                                         <!-- <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 47">{{ po.order_code }}</td> -->
                                         <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47 ">{{ po.stl_no }}</td>
                                         <!-- <td style="text-align:center;">{{ po.order_code }}</td> -->
-                                        <td style="text-align:left;" class="pt-6">{{ po.fabric_description }}</td>
-                                        <td style="text-align:left;width:200px;" class="pt-6">{{ po.garment_description }}</td>
+                                        <td style="text-align:left;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.fabric_description }}</td>
+                                        <td style="text-align:left;width:200px;padding-left:3px;padding-right:3px;" class="pt-6">{{ po.garment_description }}</td>
                                         <td style="text-align:center;" class="pt-6">{{ po.hs_code }}</td>
                                         <!-- <td style="text-align:center;">889797</td> -->
                                         <td style="text-align:center;" class="pt-6">{{ parseInt(po.inv_qty) }}</td>
+                                        <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 47">{{ parseFloat(parseInt(po.inv_qty)/12).toFixed(2) }}</td>
                                         <td style="text-align:center;" class="pt-6">{{ parseInt(po.carton_qty) }}</td>
-                                        <td style="text-align:right;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
-                                        <td style="text-align:right;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
+                                        <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.unit_price).toFixed(2) }}</td>
+                                        <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(po.value).toFixed(2) }}</td>
                                     </tr>
 
                                     <tr>
                                         
                                         <td style="text-align:right;" :colspan="parseInt(item.mr_buyer_b_id) === 47 ? '4' : '5'"><b>TOTAL</b></td>
                                         <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
+                                        <td style="text-align:center;" v-if="parseInt(item.mr_buyer_b_id) === 47"><b>{{ parseFloat(parseInt(item.total_invoice_qty)/12).toFixed(2) }}</b></td>
                                         <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                         <td></td>
-                                        <td style="text-align:right;"><b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
+                                        <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
                                     </tr>
                                     
                                     <tr>
-                                        <td :colspan="parseInt(item.mr_buyer_b_id) === 47 ? '8' : '9'" style="text-transform:uppercase;text-align:center;">
+                                        <td colspan="9" style="text-transform:uppercase;text-align:center;">
                                             <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b> 
                                         </td>
                                     </tr>
@@ -355,8 +358,8 @@
                                         <td style="text-align:left;text-transform:uppercase;padding-bottom:10px;border-left:0px;border-top:0px;border-left:0px;"><b>: {{ item.carton_measurement }}</b></td>
                                     </tr>
                                      <tr v-if="parseInt(item.mr_buyer_b_id) === 47">
-                                        <td colspan="8" style="padding:10px;">
-                                            <p><b  style="text-decoration:underline;text-decoration-thickness: 1.2px;margin-bottom:10px;">FABRICATION:</b> </p>
+                                        <td colspan="9" style="padding:10px;">
+                                            <!-- <p><b  style="text-decoration:underline;text-decoration-thickness: 1.2px;margin-bottom:10px;">FABRICATION:</b> </p> -->
                                             <p style="text-decoration:underline;text-decoration-thickness: 1.2px;"><b>SHIPPING MARKS</b></p>
                                             <p>VIA HAMBURG IN TRANSIT</p>
                                             <p><b>To :</b> {{ item.dc_code }}</p>

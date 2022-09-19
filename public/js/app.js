@@ -32001,8 +32001,8 @@ __webpack_require__.r(__webpack_exports__);
     getItemValue: function getItemValue(suggestion) {
       var k = this.selectedKey;
       var itemBom = this.categtoryType.bom;
-      this.fields[itemBom][k] = suggestion.item;
-      this.calculateTotal();
+      this.fields[itemBom][k] = suggestion.item; // this.calculateTotal();
+
       return suggestion.item.item_name;
     },
     calPerValue: function calPerValue(type) {
@@ -32049,8 +32049,13 @@ __webpack_require__.r(__webpack_exports__);
         this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
       }
 
-      this[type].total_value = parseFloat(totalPrice * this[type].required_qty).toFixed(4); // this.calculateTotal();
+      this[type].total_value = parseFloat(totalPrice * this[type].required_qty).toFixed(4);
+
+      if (type == 'upItem') {
+        this.calculateCatTotal(this.categtoryType.bom);
+      } // this.calculateTotal();
       // this.summaryChange();
+
     },
     calPriceValue: function calPriceValue(k, cat) {
       var _type$consumption, _type$extra_percent, _type$precost_fob, _type$precost_lc, _type$precost_freight, _type$precost_unit_pr, _type$garments_qty;
@@ -32290,7 +32295,9 @@ __webpack_require__.r(__webpack_exports__);
       this.categtoryType.name = cat;
       this.categtoryType.key = k;
       var bomItem = this.fields[this.categtoryType.bom][k];
-      this.upItem = JSON.parse(JSON.stringify(bomItem)); // this.availColumn.fob = bomItem.precost_fob > 0?true:false;
+      this.upItem = {}; // this.upItem = JSON.parse(JSON.stringify(bomItem));
+
+      this.upItem = bomItem; // this.availColumn.fob = bomItem.precost_fob > 0?true:false;
 
       this.getTypeItems = [];
       $("#updateItemModal").modal('show');
@@ -122853,7 +122860,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-check"
-  }), _vm._v(" Update   ")])])])])])])])]), _vm._v(" "), _c("div", {
+  }), _vm._v(" OK   ")])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal fade apps-modal apps-data-modal",
     attrs: {
       id: "orderInfoModal",

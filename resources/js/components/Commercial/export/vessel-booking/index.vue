@@ -844,7 +844,6 @@ export default {
             if (this.searchValue && this.searchValue.lenght != 0) {
                 filteredPo = filteredPo.filter((value) => {
                    
-
                     return (
                         value.stl_no?.toLowerCase()
                 .includes(this.searchValue.toLowerCase().trim()) || value.order_code

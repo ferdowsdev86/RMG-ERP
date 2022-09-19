@@ -77646,7 +77646,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-8 border-right border-info",
     staticStyle: {
-      height: "350px"
+      height: "400px"
     }
   }, [_c("div", {
     staticClass: "d-flex justify-content-between",
@@ -77681,7 +77681,7 @@ var render = function render() {
   })])]), _vm._v(" "), _c("div", {
     staticClass: "table-responsive",
     staticStyle: {
-      height: "350px"
+      height: "400px"
     }
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover text-center"

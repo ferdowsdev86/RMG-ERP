@@ -64,7 +64,7 @@
          <div class="col-sm-12 mbm-erp">
             <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
                <div class="panel-heading d-flex justify-content-between">
-                     <h6 >My Logs</h6>
+                     <h6 >My Logs </h6>
                </div>
                <div class="panel-body">
                   <ul class="iq-timeline">

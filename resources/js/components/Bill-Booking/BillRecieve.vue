@@ -161,17 +161,17 @@
                                     <template #item.status="{ item }"> 
                                       
                                       <a v-if="item.status == 0"
-                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit & Finace process pending" ><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit & Finace process pending"   @click="billRecieveHistory(item, tableData.indexOf(item))"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
                                        <a v-else-if="item.status==2"
-                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit process pending" ><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit process pending"  @click="billRecieveHistory(item, tableData.indexOf(item))"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
                                        <a v-else-if="item.status==3"
-                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Finace process pending" ><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Finace process pending"  @click="billRecieveHistory(item, tableData.indexOf(item))"><i class="las la-exclamation-triangle text-yellow f-25"></i></a>
                                        <a v-else-if="item.status == 4"
-                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit Return Bill" ><i class="lar la-times-circle text-red f-25"></i></a>
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Audit Return Bill"  @click="billRecieveHistory(item, tableData.indexOf(item))"><i class="lar la-times-circle text-red f-25"></i></a>
                                       <a v-else-if="item.status == 5"
-                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Finace Return Bill" ><i class="lar la-times-circle text-red f-25"></i></a>
+                                      data-toggle="tooltip" data-placement="top" title="" data-original-title="Finace Return Bill"  @click="billRecieveHistory(item, tableData.indexOf(item))"><i class="lar la-times-circle text-red f-25"></i></a>
                                       <a v-else-if="item.status == 1"
-                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed"  ><i class="las la-check-circle text-green f-25"></i></a>
+                                       data-toggle="tooltip" data-placement="top" title="" data-original-title="Bill Recieve Completed"   @click="billRecieveHistory(item, tableData.indexOf(item))"><i class="las la-check-circle text-green f-25"></i></a>
                                     </template>
 
                                     <template v-slot:item.actions="{ item }"> 
@@ -192,12 +192,7 @@
                                         class="btn btn-xs text-white article-update btn-secondary hidden-print"
                                         disabled><i class="ace-icon fa fa-download bigger-120"></i
                                     ></a>
-
-                                  
-                                
                                 </template>
-                              
-                                 
                                     </v-data-table>
                                 </div>
                                 <!-- </v-card> -->
@@ -205,8 +200,6 @@
                         </v-row>
                         <!-- </v-container> -->
                     </v-main>
-                    
-           
 
                      <!-- delete modal -->
                 <v-dialog v-model="dialogDelete" max-width="500px">
@@ -224,7 +217,6 @@
                 </v-app>
             </div>
         </div>
- 
 
      <!-- bill Recieve modal -->
      <div id="right_modal_item" v-if="billRecieveDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
@@ -312,7 +304,6 @@
                             </div>
 
                            <div class="row" v-if="modalType != 'Add'">
-						   
 						          <div class="col-3">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
@@ -380,8 +371,8 @@
                                                 v-model="fieldsEdit.remarks"></textarea>
                                             <label :for="'remarks'">Remarks</label>
                                         </div>
-                                    </div>
-                            </div>
+                                         </div>
+                                           </div>
                                            </div>
 
                                            <div class="col-12 text-right">
@@ -389,13 +380,12 @@
                                 <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"><i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
                                
                                         </div>
-
                                     </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- bill Recieve modal -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- bill Recieve modal -->
 
             <!-- Start :: Add Edit Modal -->
     <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
@@ -411,42 +401,102 @@
                             <div class="row">
                                 <div class="col-12 text-center">
                                     <h4>Are you sure you want to send audit?</h4>
-                                   
-                                
                                         </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="modal-footer text-right">
 
-                                    <a
+                    <div class="modal-footer text-right">
+                    <a
                     data-toggle="tooltip"
                     data-dismiss="modal"
                     data-placement="top"
                     title=""
                     data-original-title="Back"
-                    class="btn btn-link btn-sm"
+                    class="btn btn-success btn-sm"
                     @click="statusChange(item, tableData.indexOf(item))"
                     >Confirm</a>
 
-                                    <a
+                    <a
                     data-toggle="tooltip"
                     data-dismiss="modal"
                     data-placement="top"
                     title=""
                     data-original-title="Back"
-                    class="btn btn-link btn-sm"
+                    class="btn btn-danger btn-sm"
                     @click="confirmDialog = false"
                     >Close</a>
                                 </div>
-                                       </form>
-                                   </div>
-                             </div>
+                            </form>
                         </div>
-    <!-- End :: Add Edit Modal -->
+                    </div>
+                 </div>
+                <!-- End :: Add Edit Modal -->
+             <!-- bill Recieve history modal -->
 
-      
-    </div>
+            <div id="right_modal_item" v-if="billRecieveHistoryDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+                    <div class="modal-dialog modal-lg right-modal-width" role="document"  style="width: 24% !important;" >
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <a class="view prev_btn-job" @click="billRecieveHistoryDialog=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right"> </h5>
+                               
+                            </div>
+                            <div class="modal-body" style="padding-top: 0;">
+                                <div class="container">
+
+                                    <div class="panel iq-card-block iq-card-stretch iq-card-height" style="height: calc(100% - 10px);">
+               <div class="panel-heading d-flex justify-content-between">
+                     <h6 >Bill Recieve Tracking</h6>
+               </div>
+               <div class="panel-body">
+                  <ul class="iq-timeline">
+                    
+                        <li v-for="(history,i) in billRecieveHistoryData" :key="i"> 
+                           
+                           <div class="timeline-dots "  style="border:3px solid green;" v-if="history.status == 0 && history.receive_status == 0"> </div>
+                           <div class="timeline-dots "  style="border:3px solid green;" v-else-if="history.status==2||history.receive_status==1"> </div>
+                           <div class="timeline-dots "  style="border:3px solid green;" v-else-if="history.status==3||history.receive_status==2"> </div>
+                           <div class="timeline-dots "  style="border:3px solid red;" v-else-if="history.status==4||history.receive_status==0"> </div>
+                           <div class="timeline-dots "  style="border:3px solid red;" v-else-if="history.status==5||history.receive_status==0"> </div>
+                           <div class="timeline-dots "  style="border:3px solid green;" v-else-if="history.status==1 || history.receive_status==2"> </div>
+
+                           <div class="float-left mb-1 text-primary" v-if="history.receive_status==0"><b class="text-black">Bill Recieve </b> <br>-{{history.created_by !=null?getUser[history.created_by]:''}}	</div>
+                           <div class="float-left mb-1 text-primary" v-if="history.receive_status==1"><b class="text-black">Audit </b> <br>-{{history.created_by !=null?getUser[history.created_by]:''}}</div>
+                           <div class="float-left mb-1 text-primary" v-if="history.receive_status==2"><b class="text-black">Finance </b> <br>-{{history.created_by !=null?getUser[history.created_by]:''}}</div>
+            
+
+                           <small class="float-right mt-1 text-success" v-if="history.status==0 && history.receive_status==0">{{history.date}}</small>
+                           <small class="float-right mt-1 text-danger" v-else-if="history.status==4||history.receive_status==0||history.status==5">{{history.date}}</small>
+                           <small class="float-right mt-1 text-success" v-else>{{history.date}}</small>
+
+                          
+                           <div class="d-inline-block w-100 text-success" v-if="history.status==0 && history.receive_status==0">{{history.comment}}</div>
+                           <div class="d-inline-block w-100 text-danger" v-else-if="history.status==4||history.receive_status==0||history.status==5">{{history.comment}}</div>
+                           <div class="d-inline-block w-100 text-success" v-else>{{history.comment}}</div>
+ 
+                         <b></b>
+                        </li>
+                      
+                     
+                 
+                  </ul>
+               </div>
+            </div>
+            
+                                 
+
+
+                                  
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- bill Recieve history modal -->
+             </div>
 </template>
 <script>
 export default {
@@ -460,6 +510,7 @@ export default {
             filterEmailInput: "",
             filterTypeInput: "",
             billRecieveDialog: false,
+            billRecieveHistoryDialog: false,
             dialogDelete: false,
             confirmDialog: false,
             dialog: false,
@@ -468,6 +519,7 @@ export default {
             permission:false,
             modalType:'Add',
             modalTitle:'',
+            billRecieveHistoryData:'',
             fields: {
                 invoice:'',
                 bill_recieve_type:'',
@@ -490,7 +542,7 @@ export default {
                 status:'',
               
             },
-            
+           
             search_params:{
             unit:[],
             items:[]
@@ -570,13 +622,13 @@ export default {
                 },
             ],
             tableData: [],
-            unitList: [],
-            errors:{}
+           
         };
     },
     props: ["attributes"],
     created() {
         this.tableData = this.attributes.billReceive;
+        this.getUser = this.attributes.getUser;
        
     },
     computed: {
@@ -613,6 +665,11 @@ export default {
         uploadFile(e) {
             this.file1 = e.target.files[0];
             console.log(this.file1);
+      },
+      billRecieveHistory(data, k){
+       this.billRecieveHistoryDialog = true;
+       this.billRecieveHistoryData = data.bill_receive_history;
+
       },
         filterName(item) {
             return item.bank_name?.toLowerCase().includes(this.filterNameInput.toLowerCase());
@@ -652,7 +709,6 @@ export default {
         deleteConfirm(){
             try{
                 axios.delete('/bill-receive/'+this.fieldsEdit.id)
-
                 .then(response => {
                         if(response.data.type === 'success'){
                             var k = this.fieldsEdit.index;
@@ -667,16 +723,17 @@ export default {
             }
         },
 
-        statusChange(){
-            
+            statusChange()
+            {
             this.confirmDialog = false;
             axios.patch('/bill-receive/statusChange/'+this.fieldsConfirm.id,this.fieldsConfirm)
                     .then(response => {
                     console.log(response.data);
                     this.filteredData[this.fieldsConfirm.index].bill_receive_history = response.data.value.bill_receive_history;
                     this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
+                     $.notify("Bill Send To Audit Successfully", 'success');
                 })
-        },
+                  },
 
           editbillRecieve(data, k){
             
@@ -702,7 +759,6 @@ export default {
         },
        
         update(){
-
             this.fieldsEdit.truck_no = this.tags;
             try{
                 const config = {

@@ -142,12 +142,12 @@
                         <span style ="text-align: right;width: 15%; white-space: wrap;">=
                         </span>
                         <span style="text-align: right;width: 30%;  white-space: wrap;">
-                           <font style="" > {{ bn_money($saleOrd->po_qty) }} Pieces</font>
+                           <font style="" > {{ bn_money($saleOrd->order_qty) }} Pieces</font>
                         </span>
                         <span style ="text-align: right;width: 15%; white-space: wrap;">=
                         </span>
                         <span style="text-align: right;width: 20%; white-space: wrap;">
-                           US$ {{ $saleOrd->agent_fob }}
+                           US$ {{ $saleOrd->contract_value }}
                         </span>
                      </p>
                      

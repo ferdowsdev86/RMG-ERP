@@ -341,7 +341,7 @@ export default {
 
                 {
                     text: "Date",
-                    value: "payment_date",
+                    value: "transaction_date",
                     align: "center",
                     // width: "60px",
                     filterable: true,

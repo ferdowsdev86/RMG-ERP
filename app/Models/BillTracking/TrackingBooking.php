@@ -3,18 +3,17 @@
 namespace App\Models\BillTracking;
 use App\Models\Hr\Unit;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class TrackingBooking extends Model
 {
-    use SoftDeletes,LogsActivity;
+    use LogsActivity;
 	protected $table = 'tracking_booking';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 
     protected $dates = [
-        'created_at', 'updated_at','deleted_at'
+        'created_at', 'updated_at'
     ];
 
     protected static $logName = 'tracking_booking';

@@ -91,9 +91,18 @@ class BillFinaceController extends Controller
     {
           $billReceiveHistory =  new  BillReceiveHistory();
           $billReceiveHistory->bill_recieve_id = $id;
-          $billReceiveHistory->status = $request->status;
-          $billReceiveHistory->receive_status = $request->status;
-          $billReceiveHistory->comment = $request->comment;
+          if($request->status==1){
+            $billReceiveHistory->receive_status = 2;
+            $billReceiveHistory->status =1;
+            $billReceiveHistory->comment = "Pass";
+          }
+          if($request->status==5){
+            $billReceiveHistory->receive_status = 0;
+            $billReceiveHistory->status = $request->status;
+            $billReceiveHistory->comment = $request->comment;
+          }
+        
+          
           $billReceiveHistory->date = date('Y-m-d');
           $billReceiveHistory->created_by = auth()->user()->id;
           $billReceiveHistory->created_at = date('Y-m-d H:i:s');

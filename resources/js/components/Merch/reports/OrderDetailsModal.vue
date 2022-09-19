@@ -105,9 +105,10 @@
                       </div>
                   </div>
                   <div :class="availableColumnSection === true ? 'col-md-10' : 'col-md-12'" id="printArea">
-                    <div class="row">
+                    <div class="row mt-1">
                       <div class="col-md-4">
                         <button
+                          data-html2canvas-ignore="true"
                           type="button"
                           class="btn btn-sm btn-success hidden-print mr-3"
                           @click="
@@ -118,35 +119,45 @@
                           data-placement="top"
                           title=""
                           data-original-title="Available Column"
-                          style="font-size: 14px;"
-                      >
+                          style="font-size: 14px;">
                           <i :class="!availableColumnSection ? 'las la-bars' : 'las la-times'"></i>
-                      </button>
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-primary hidden-print mr-3"
-                        @click="printReport"
-                        data-toggle="tooltip"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Print Report"
-                        style="font-size: 14px;"
-                      >
-                        <i class="las la-print"></i>
-                      </button>
+                        </button>
+                        <button
+                          data-html2canvas-ignore="true"
+                          type="button"
+                          class="btn btn-sm btn-primary hidden-print mr-3"
+                          @click="printReport"
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title=""
+                          data-original-title="Print Report"
+                          style="font-size: 14px;">
+                          <i class="las la-print"></i>
+                        </button>
 
-                      <a
-                        :href="urldata"
-                        target="_blank"
-                        class="btn btn-sm btn-info hidden-print"
-                        id="excel"
-                        data-toggle="tooltip"
-                        data-placement="top"
-                        title=""
-                        data-original-title="Excel Download"
-                        
-                        ><i class="fa fa-file-excel-o"></i
-                      ></a>
+                        <a
+                          data-html2canvas-ignore="true"
+                          :href="urldata"
+                          target="_blank"
+                          class="btn btn-sm btn-info hidden-print mr-3"
+                          id="excel"
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title=""
+                          data-original-title="Excel Download"
+                          
+                          ><i class="fa fa-file-excel-o"></i
+                        ></a>
+
+                        <pdf-btn
+                          data-html2canvas-ignore="true"
+                          class="btn btn-primary"
+                          dom="#printArea"
+                          :name="'Order Details Report - '+getData.month_year+'.pdf'"
+                          avoid="tr"
+                          type="button"
+                          target="_blank"
+                          orientation="landscape" />
                       </div>
                       <div class="col-md-4 text-center">
                         <h5 class="font-weight-bold">Order Details Report - {{ getData.month_year }}</h5>
@@ -165,20 +176,20 @@
                             <!-- <td style="text-align: left;">
                               <b>Unit: </b> {{ getData.unit }}
                             </td> -->
-                            <td style="text-align: left; font-size:15px;">
-                              Total Qty: <b> {{ getData.total_qty }}</b>
+                            <td style="text-align: left; font-size: 14px; font-weight: 600;">
+                              Total Qty: {{ getData.total_qty }}
                             </td>
-                            <td style="text-align: center; font-size:15px;">
-                              Total SAH: <b>{{ getData.total_sah }}</b> 
+                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                              Total SAH: {{ getData.total_sah }} 
                             </td>
-                            <td style="text-align: center; font-size:15px;">
-                              Total Fob: <b>{{ getData.total_fob }}</b> 
+                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                              Total Fob: {{ getData.total_fob }}
                             </td>
-                            <td style="text-align: center; font-size:15px;">
-                              Total CM: <b>{{ getData.total_cm }}</b> 
+                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                              Total CM: {{ getData.total_cm }} 
                             </td>
-                            <td style="text-align: center; font-size:15px;">
-                              Total Wash: <b>{{ getData.total_wash }}</b> 
+                            <td style="text-align: center; font-size: 14px; font-weight: 600;">
+                              Total Wash: {{ getData.total_wash }}
                             </td>
                             
                             <!-- <td style="text-align: right;">
@@ -201,8 +212,7 @@
                                                   col, key
                                               ) in columnSequence"
                                               :key="key"
-                                              class="capitalize cursor-pointer text-center bg-primary text-white"
-                                              @click="sortBy(col.name)">
+                                              class="capitalize cursor-pointer text-center bg-primary text-white">
                                               <span
                                                   v-html="columnName(col)"
                                               ></span>
@@ -221,7 +231,7 @@
                                       </tr>
                                   </thead>
                                   <tbody v-for="(resultda, keydata) in groupResultData">
-                                      <tr>
+                                      <tr class="keeptogether">
                                         <td colspan="16"><h4>{{ keydata }}</h4></td>
                                       </tr>
                                       <tr v-for="(d, key) in resultda.data" :key="key">
@@ -307,11 +317,13 @@
 import moment from "moment";
 import OrderPODetailsModal from "./OrderPODetailsModal";
 import groupWiseDetails from "./GroupWiseDetails";
+import PdfBtn from "./../../Common/PdfBtn";
 export default {
   name: "OrderDetailsModal",
   components: {
     OrderPODetailsModal,
-    groupWiseDetails
+    groupWiseDetails,
+    PdfBtn
   },
   props: ["serach_params"],
   data() {
@@ -484,6 +496,10 @@ export default {
     columnName(text) {
       if(text.name === 'cm_smv'){
         return 'CM/SMV';
+      }else if(text.name === 'pcd_date'){
+        return 'Planned Cut Date';
+      }else if(text.name === 'ex_factory_date'){
+        return 'Ex_factory Date';
       }else{
         return text.name.replace(/(?:_)/g, " ");
       }
@@ -631,5 +647,17 @@ export default {
     top:0;
     z-index: 999;
 
+}
+.keeptogether {
+    page-break-inside:avoid; 
+    break-inside: avoid;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    -ms-word-break: keep-all;
+    word-break: keep-all;
+    -ms-hyphens: auto;
+    -moz-hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphens: auto;
 }
 </style>

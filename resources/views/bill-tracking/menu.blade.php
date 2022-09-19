@@ -44,7 +44,7 @@ $segment4 = request()->segment(4);
 
         @if(auth()->user()->canany(['Finace']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment1 == 'bill-finace'?'active':'' }}">
-            <a href="{{ url('/bill-finace') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Finace
+            <a href="{{ url('/bill-finace') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Finance
                 </span></a>
         </li>
         @endif

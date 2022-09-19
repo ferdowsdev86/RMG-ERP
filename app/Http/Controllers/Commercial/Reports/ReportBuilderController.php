@@ -888,7 +888,6 @@ class ReportBuilderController extends Controller
         
         $data = DB::table('mbmcomm.export_master as a')
             ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
-            ->leftJoin('mbmcomm.setup_vessel_name as d','a.mother_vessel_id','=','d.id')
             ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
             ->leftJoin('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
             ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
@@ -905,9 +904,9 @@ class ReportBuilderController extends Controller
                 'a.bl_no',
                 'a.bl_date',                
                 'a.ship_mode_id',
+                'a.mother_vessel as vessel_name',
                 'b.lc_contract_no',
                 'b.contract_issue_date',
-                'd.vessel_name',
                 'g.b_name',
                 'h.cnt_name',
                 'h.cnt_id',

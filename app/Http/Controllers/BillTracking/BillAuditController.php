@@ -17,7 +17,7 @@ class BillAuditController extends Controller
     public function index()
     {
         
-        $data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [2,3,5])->orderBy('id', 'desc')->get();
+        $data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [2])->orderBy('id', 'desc')->get();
         return view('bill-tracking.bill_audit',compact('data'));
     }
 
@@ -91,9 +91,17 @@ class BillAuditController extends Controller
     {
           $billReceiveHistory =  new  BillReceiveHistory();
           $billReceiveHistory->bill_recieve_id = $id;
-          $billReceiveHistory->status = $request->status;
-          $billReceiveHistory->receive_status = $request->status;
-          $billReceiveHistory->comment = $request->comment;
+          if($request->status==3){
+            $billReceiveHistory->receive_status = 2;
+            $billReceiveHistory->status = $request->status;
+            $billReceiveHistory->comment = "Send To Finance";
+          }
+          if($request->status==4){
+            $billReceiveHistory->receive_status = 0;
+            $billReceiveHistory->status = $request->status;
+            $billReceiveHistory->comment = $request->comment;
+          }
+         
           $billReceiveHistory->date = date('Y-m-d');
           $billReceiveHistory->created_by = auth()->user()->id;
           $billReceiveHistory->created_at = date('Y-m-d H:i:s');
@@ -109,24 +117,5 @@ class BillAuditController extends Controller
          
     }
 
-    public function statusChange(Request $request, $id)
-    {
-
-                $billReceiveHistory =  new  BillReceiveHistory();
-                $billReceiveHistory->bill_recieve_id = $id;
-                $billReceiveHistory->status = 2;
-                $billReceiveHistory->receive_status = 2;
-                $billReceiveHistory->comment = 'Send To Audit';
-                $billReceiveHistory->date = date('Y-m-d');
-                $billReceiveHistory->created_by = auth()->user()->id;
-                $billReceiveHistory->created_at = date('Y-m-d H:i:s');
-                $billReceiveHistory->save();
-
-                $billReceive = BillReceive::findOrFail($id);
-                $billReceive->status = 3;
-                $billReceive->save();
-                
-                 $data["value"] = BillReceive::with('truck_no','bill_receive_history')->findOrFail($id);
-                 return response()->json($data);
-    }
+ 
 }

@@ -51,18 +51,8 @@ class TrackingBookingController extends Controller
         try {
             $getId = array();
 
-            // if(collect($request->tracking_booking)->duplicates('unit_id')->isNotEmpty())
-            // {
-            //     $data["message"] = "Duplicate record entry!";
-            //     return $data;
-            // }
             foreach($request->tracking_booking as $x => $val) 
             {
-                if(DB::table('tracking_booking')->where([['unit_id',$val['unit_id']],['transport_name',$val['transport_name']]])->exists())
-                {
-                    $data["message"] = "This record already used!";
-                    return $data;
-                }else{
                     $validator = Validator::make($val,[
                         "unit_id" => 'required',
                         "transport_name" => 'required',
@@ -76,7 +66,7 @@ class TrackingBookingController extends Controller
                         }
                         return $data;
                     }
-                }
+              
                 $trackingBooking = new TrackingBooking();
                 $trackingBooking->unit_id = $val['unit_id'];;
                 $trackingBooking->transport_name = $val['transport_name'];

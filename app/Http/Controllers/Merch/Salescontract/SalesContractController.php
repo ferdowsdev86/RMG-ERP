@@ -1441,7 +1441,7 @@ class SalesContractController extends Controller
         $sales->total_qty = collect($amend)->sum('contract_qty');
         $sales->total_value = collect($amend)->sum('contract_value');
         $sales->last_amend_no = collect($amend)->last()->amend_no??'';
-        $sales->last_amend_date = collect($amend)->last()->amend_date??'';
+        $sales->last_amend_date = collect($amend)->last()->elc_amend_date??'';
         
         $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
         $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';

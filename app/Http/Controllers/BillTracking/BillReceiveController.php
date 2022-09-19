@@ -9,6 +9,8 @@ use App\Models\BillTracking\BillTrackingTruck;
 use App\Models\BillTracking\BillReceiveHistory;
 use DB,Validator;
 
+use App\User;
+
 class BillReceiveController extends Controller
 {
     /**
@@ -19,6 +21,7 @@ class BillReceiveController extends Controller
     public function index()
     {
         //
+       $data['getUser'] = User::pluck('name', 'id');
        $data['billReceive'] = BillReceive::with('truck_no','bill_receive_history')->orderBy('id', 'desc')->get();
        return view('bill-tracking.bill_recieve',compact('data'));
     }
@@ -95,6 +98,17 @@ class BillReceiveController extends Controller
             $billReceive->status = 0;
             $billReceive->created_by = auth()->user()->id;
             $billReceive->save();
+
+            $billReceiveHistory =  new  BillReceiveHistory();
+            $billReceiveHistory->bill_recieve_id =$billReceive->id;
+            $billReceiveHistory->status = 0;
+            $billReceiveHistory->receive_status = 0;
+            $billReceiveHistory->comment = 'Create New Bill';
+            $billReceiveHistory->date = date('Y-m-d');
+            $billReceiveHistory->created_by = auth()->user()->id;
+            $billReceiveHistory->created_at = date('Y-m-d H:i:s');
+            $billReceiveHistory->save();
+
             
             if(count($input->truck_no) != 0)
             {

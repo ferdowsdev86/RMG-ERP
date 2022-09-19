@@ -229,7 +229,7 @@
                                                                           <th scope="col" style="background-color: #e5faff;">PO Qty</th>
                                                                       </tr>
                                                                   </thead>
-                                                                 <tbody>
+                                                                  <tbody>
                                                                         <tr v-for="(bookingQty,i) in viewField.details" :key="i">
                                                                         <td>{{i=i+1}}</td>
                                                                         <td>{{bookingQty.booking_no}}</td>
@@ -244,7 +244,7 @@
                                                                         <td  class="text-center">{{viewField.booking_qty}}</td>
                                                                         </tr>
                                                                  </tbody>
-                                                             </table>                        
+                                                                 </table>                        
                                                                     </div>
                                                                  </div>
                                                       
@@ -521,9 +521,30 @@
                                         
                                             </div>
                                             <div class="panel-body ">
+                                                
                                                 <div class="row">
-                                                        <div class="col-8 border-right border-info" style="height: 280px">
-                                                        <div class="table-responsive" style="height: 280px">
+                                                        <div class="col-8 border-right border-info" style="height: 350px">
+                                                          
+                                                        <div
+                                                            class="d-flex justify-content-between"
+                                                            style="align-items: center; padding-bottom: 5px"
+                                                        >
+                                                            <div>
+                                                                
+                                                            </div>
+                                                            <div>
+                                                                <input
+                                                                    v-model="searchValue"
+                                                                    type="text"
+                                                                    name="filter"
+                                                                    id="filter_no"
+                                                                    class="form-control"
+                                                                    autocomplete="off"
+                                                                    placeholder="Filter"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div class="table-responsive" style="height: 350px">
                                                     <table
                                                         class="table table-sm table-bordered table-hover text-center"
                                                     >
@@ -668,6 +689,7 @@ export default {
             resultData: null,
             increment: 1,
             filterNameInput: "",
+            searchValue: "",
             filterPhoneInput: "",
             filterShortCodeInput: "",
             filterEmailInput: "",
@@ -819,14 +841,29 @@ export default {
     computed: {
             filteredPoData: function () {
             let filteredPo = this.po_data;
-            if (this.filter_po_no && this.filter_po_no.lenght != 0) {
+            if (this.searchValue && this.searchValue.lenght != 0) {
                 filteredPo = filteredPo.filter((value) => {
-                    return value.po_no.search(this.filter_po_no) != -1;
+                   
+                    return (
+                        value.stl_no?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) || value.order_code
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) || value.po_no
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim()) || this.data.getCountry[value.po_delivery_country]
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim())|| this.data.getColor[value.clr_id]
+                ?.toLowerCase()
+                .includes(this.searchValue.toLowerCase().trim())
+                );
+
+                    
                 });
             }
 
             return filteredPo;
         },
+  
         filteredData() {
 
             let conditions = [];

@@ -24,7 +24,7 @@
                                                 <td style="border-right:0px !important;"><b>Invoice No.</b></td>
                                                 <td style="border-left:0px !important;"><b>:</b> {{ item.invoice_no }}</td>
                                                 <td style="border-right:0px !important;"><b>Paid Date</b></td>
-                                                <td style="border-left:0px !important;"><b>:</b> {{ item.payment_date }}</td>
+                                                <td style="border-left:0px !important;"><b>:</b> {{ item.transaction_date }}</td>
                                                 <td style="border-right:0px !important;"><b>File No.</b></td>
                                                 <td style="border-left:0px !important;"><b>:</b> {{ item.file_no }}</td>
                                             </tr>

@@ -22,7 +22,7 @@ class ImportBillEntryController extends Controller
             ->join('cm_file as f','btb.file_id','=','f.id')
             ->join('bank','btb.bank_id','=','bank.id')
             ->select('dad.id', 'dad.import_master_id', 'dad.bill_id', 'dad.bank_acceptance_id', 'dad.invoice_no', 
-            'dad.days_of_int', 'dad.int_rate', 'dad.ex_rate', 'dad.payable_amount',  DB::raw('ABS(dad.amount) as amount'),'dad.payment_date',
+            'dad.days_of_int', 'dad.int_rate', 'dad.ex_rate', 'dad.payable_amount',  DB::raw('ABS(dad.amount) as amount'),'dad.transaction_date',
             'f.file_no','bank.bank_name','btb.lc_number','bill.entry_no','btb.bbk_reference_no',
             'dad.assesment_value', 'dad.miscellaneous_cost', 'dad.cnf_commission', 'dad.vat', 'dad.part_delivery_charge'
             // 'ba.acceptance_date',
@@ -54,7 +54,7 @@ class ImportBillEntryController extends Controller
                     ->only(['import_master_id','bill_id','bank_acceptance_id','days_of_int',
                     'int_rate','ex_rate','assesment_value', 'miscellaneous_cost', 'cnf_commission', 'vat', 'part_delivery_charge'])->merge([
                         'invoice_no' => $invoice_no,
-                        'payment_date'=>$request->payment_date,
+                        'transaction_date'=>$request->payment_date,
                         'payable_amount'=>$payment['due_amount'],
                         'amount'=> -$payment['amount'],
                         'created_by' => auth()->user()->id,
@@ -82,7 +82,7 @@ class ImportBillEntryController extends Controller
                     ->join('cm_file as f','btb.file_id','=','f.id')
                     ->join('bank','btb.bank_id','=','bank.id')
                     ->select('dad.id', 'dad.import_master_id', 'dad.bill_id', 'dad.bank_acceptance_id', 'dad.invoice_no', 
-                    'dad.days_of_int', 'dad.int_rate', 'dad.ex_rate', 'dad.payable_amount', DB::raw('ABS(dad.amount) as amount'),'dad.payment_date',
+                    'dad.days_of_int', 'dad.int_rate', 'dad.ex_rate', 'dad.payable_amount', DB::raw('ABS(dad.amount) as amount'),'dad.transaction_date',
                     'f.file_no','bank.bank_name','btb.lc_number','bill.entry_no','btb.bbk_reference_no',
                     'dad.assesment_value', 'dad.miscellaneous_cost', 'dad.cnf_commission', 'dad.vat', 'dad.part_delivery_charge'
                     // 'ba.due_date',DB::raw('DATEDIFF(ba.due_date,ba.acceptance_date) as diff')

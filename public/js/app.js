@@ -20085,7 +20085,7 @@ __webpack_require__.r(__webpack_exports__);
         divider: true
       }, {
         text: "Date",
-        value: "payment_date",
+        value: "transaction_date",
         align: "center",
         // width: "60px",
         filterable: true,
@@ -91491,7 +91491,7 @@ var render = function render() {
     staticStyle: {
       "border-left": "0px !important"
     }
-  }, [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.payment_date))]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(":")]), _vm._v(" " + _vm._s(_vm.item.transaction_date))]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("td", {
     staticStyle: {
       "border-left": "0px !important"
     }

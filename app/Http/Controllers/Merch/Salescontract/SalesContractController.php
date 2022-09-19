@@ -1325,7 +1325,7 @@ class SalesContractController extends Controller
                 "m.order_id",
                 "m.order_qty",
                 "m.order_delivery_date",
-                "b.agent_fob",'s.stl_no','s.stl_description'
+                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
             ])
             ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
             ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')

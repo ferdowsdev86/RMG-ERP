@@ -215,7 +215,7 @@
                             <div
                                 v-else
                                 class="table-responsive"
-                                style="height: 180px"
+                                style="max-height: calc(100vh - 450px)"
                             >
                                 <table
                                     class="table table-sm table-bordered table-hover"
@@ -325,7 +325,7 @@
         </div>
         <v-app>
             <!-- container  modal -->
-            <v-dialog v-model="dialog" persistent max-width="500px">
+            <v-dialog v-model="dialog" persistent max-width="900px">
                 <v-card>
                     <v-card-title class="modal-card-title">
                         <h6 class="font-weight-bold modal-h4 text-center">
@@ -346,6 +346,7 @@
                                     <div class="form-group has-float-label">
                                         <input
                                             type="number"
+                                            readonly="readonly"
                                             v-model="
                                                 inputField.po_carton_info[
                                                     selected_po_id
@@ -361,19 +362,7 @@
                                     <div class="form-group has-float-label">
                                         <input
                                             type="number"
-                                            v-model="
-                                                inputField.po_carton_info[
-                                                    selected_po_id
-                                                ].cbm
-                                            "
-                                            class="form-control"
-                                            autocomplete="off"
-                                        />
-                                        <label for="cbm">CBM</label>
-                                    </div>
-                                    <div class="form-group has-float-label">
-                                        <input
-                                            type="number"
+                                            readonly="readonly"
                                             v-model="
                                                 inputField.po_carton_info[
                                                     selected_po_id
@@ -386,26 +375,42 @@
                                             >Net Weight</label
                                         >
                                     </div>
-                                </div>
-                                <div class="col-6">
                                     <div class="form-group has-float-label">
                                         <input
-                                            type="text"
+                                            type="number"
                                             v-model="
                                                 inputField.po_carton_info[
                                                     selected_po_id
-                                                ].carton_size
+                                                ].cbm
                                             "
                                             class="form-control"
                                             autocomplete="off"
                                         />
-                                        <label for="carton_size"
-                                            >Carton Size</label
-                                        >
+                                        <label for="cbm">CBM</label>
                                     </div>
+
                                     <div class="form-group has-float-label">
                                         <input
                                             type="number"
+                                            id="carton_weight"
+                                            v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].carton_weight
+                                            "
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="carton_weight"
+                                            >Carton Weight</label
+                                        >
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            readonly="readonly"
                                             v-model="
                                                 inputField.po_carton_info[
                                                     selected_po_id
@@ -426,11 +431,44 @@
                                                     selected_po_id
                                                 ].net_net_weight
                                             "
+                                            readonly="readonly"
                                             class="form-control"
                                             autocomplete="off"
                                         />
                                         <label for="net_net_weight"
                                             >Net Net Weight</label
+                                        >
+                                    </div>
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="text"
+                                            v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].carton_size
+                                            "
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="carton_size"
+                                            >Carton Size</label
+                                        >
+                                    </div>
+
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="number"
+                                            id="other_weight"
+                                            v-model="
+                                                inputField.po_carton_info[
+                                                    selected_po_id
+                                                ].other_weight
+                                            "
+                                            class="form-control"
+                                            autocomplete="off"
+                                        />
+                                        <label for="other_weight"
+                                            >Other Weight</label
                                         >
                                     </div>
                                 </div>
@@ -457,7 +495,55 @@
                                                 scope="col"
                                                 style="width: 100px"
                                             >
+                                                Pcs/Ctn
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                style="width: 100px"
+                                            >
+                                                Carton
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                style="width: 100px"
+                                            >
                                                 Packing Qty
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                style="width: 100px"
+                                            >
+                                                Balance
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                style="width: 100px"
+                                            >
+                                                Gross Weight
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                style="width: 100px"
+                                            >
+                                                Net Weight
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                style="width: 100px"
+                                            >
+                                                Net Net Weight
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                style="width: 100px"
+                                            >
+                                                Total Weight
+                                            </th>
+                                            <th
+                                                scope="col"
+                                                style="width: 100px"
+                                            >
+                                                Total Net Weight
                                             </th>
                                         </tr>
                                     </thead>
@@ -484,13 +570,174 @@
                                             <td>
                                                 <input
                                                     type="number"
-                                                    v-model="item.packing_qty"
+                                                    v-model="item.pcs_per_ctn"
+                                                    @input="
+                                                        calculate_carton_and_packing_qty(
+                                                            item
+                                                        )
+                                                    "
                                                     style="
                                                         width: 100%;
                                                         border: 1px solid
                                                             cadetblue;
                                                         border-radius: 5px;
                                                         text-align: center;
+                                                    "
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    v-model="item.carton"
+                                                    @input="
+                                                        calculate_packing_qty_and_balance(
+                                                            item
+                                                        )
+                                                    "
+                                                    style="
+                                                        width: 100%;
+                                                        border: 1px solid
+                                                            cadetblue;
+                                                        border-radius: 5px;
+                                                        text-align: center;
+                                                    "
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    v-model="item.packing_qty"
+                                                    readonly="readonly"
+                                                    @change="
+                                                        calculate_total_weight_and_net_total_weight(
+                                                            item
+                                                        )
+                                                    "
+                                                    style="
+                                                        width: 100%;
+                                                        border: 1px solid
+                                                            cadetblue;
+                                                        border-radius: 5px;
+                                                        text-align: center;
+                                                        background-color: #e9ecef;
+                                                        opacity: 1;
+                                                    "
+                                                    :style="
+                                                        item.packing_qty >
+                                                        parseFloat(item.qty) +
+                                                            parseFloat(
+                                                                item.qty
+                                                            ) *
+                                                                0.05
+                                                            ? 'background:red'
+                                                            : 'background:#e9ecef'
+                                                    "
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    v-model="item.balance"
+                                                    readonly="readonly"
+                                                    style="
+                                                        width: 100%;
+                                                        border: 1px solid
+                                                            cadetblue;
+                                                        border-radius: 5px;
+                                                        text-align: center;
+                                                        background-color: #e9ecef;
+                                                        opacity: 1;
+                                                    "
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    v-model="item.gross_weight"
+                                                    @input="
+                                                        calculate_net_weight_and_net_net_weight_and_total_weight_and_net_total_weight(
+                                                            item
+                                                        )
+                                                    "
+                                                    style="
+                                                        width: 100%;
+                                                        border: 1px solid
+                                                            cadetblue;
+                                                        border-radius: 5px;
+                                                        text-align: center;
+                                                    "
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    v-model="item.net_weight"
+                                                    readonly="readonly"
+                                                    @input="
+                                                        calculate_total_weight_and_net_total_weight(
+                                                            item
+                                                        )
+                                                    "
+                                                    style="
+                                                        width: 100%;
+                                                        border: 1px solid
+                                                            cadetblue;
+                                                        border-radius: 5px;
+                                                        text-align: center;
+                                                        background-color: #e9ecef;
+                                                        opacity: 1;
+                                                    "
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    v-model="
+                                                        item.net_net_weight
+                                                    "
+                                                    readonly="readonly"
+                                                    style="
+                                                        width: 100%;
+                                                        border: 1px solid
+                                                            cadetblue;
+                                                        border-radius: 5px;
+                                                        text-align: center;
+                                                        background-color: #e9ecef;
+                                                        opacity: 1;
+                                                    "
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    v-model="item.total_weight"
+                                                    readonly="readonly"
+                                                    style="
+                                                        width: 100%;
+                                                        border: 1px solid
+                                                            cadetblue;
+                                                        border-radius: 5px;
+                                                        text-align: center;
+                                                        background-color: #e9ecef;
+                                                        opacity: 1;
+                                                    "
+                                                />
+                                            </td>
+                                            <td>
+                                                <input
+                                                    type="number"
+                                                    v-model="
+                                                        item.total_net_weight
+                                                    "
+                                                    readonly="readonly"
+                                                    style="
+                                                        width: 100%;
+                                                        border: 1px solid
+                                                            cadetblue;
+                                                        border-radius: 5px;
+                                                        text-align: center;
+                                                        background-color: #e9ecef;
+                                                        opacity: 1;
                                                     "
                                                 />
                                             </td>
@@ -544,6 +791,7 @@ export default {
                 po_carton_info: {},
                 final_size_qty_and_carton_info: {},
             },
+            selectedModel: [],
             dialog: false,
             po_data: [],
             selected_po_id: null,
@@ -671,12 +919,15 @@ export default {
                         if (response.data.type === "success") {
                             this.inputField.po_size_qty[po_id] =
                                 response.data.value;
-                            Object.values(
-                                this.inputField.po_size_qty[po_id]
-                            ).forEach(function (val) {
-                                val.packing_qty = val.qty;
-                            });
 
+                            // Object.values(
+                            //     this.inputField.po_size_qty[po_id]
+                            // ).forEach(function (val) {
+                            //     val.packing_qty = val.qty;
+                            // });
+                            this.selectedModel = Object.values(
+                                response.data.value
+                            );
                             // packing_qty
                             this.inputField.po_carton_info[po_id] = {
                                 carton_size: this.po_data[index].carton_size,
@@ -695,30 +946,143 @@ export default {
             }
         },
         done() {
-            this.inputField.final_size_qty_and_carton_info[
-                this.selected_po_id
-            ] = {
-                carton_information:
-                    this.inputField.po_carton_info[this.selected_po_id],
-                size_information:
-                    this.inputField.po_size_qty[this.selected_po_id],
-            };
-            let total_packing_qty = 0;
-            this.inputField.po_size_qty[this.selected_po_id].forEach(function (
-                val
-            ) {
-                if (val.packing_qty) {
-                    total_packing_qty += parseFloat(val.packing_qty ?? 0);
+            let overed_qty = false;
+            Object.values(
+                this.inputField.po_size_qty[this.selected_po_id]
+            ).forEach(function (val) {
+                if (
+                    val.packing_qty >
+                    parseFloat(val.qty) + parseFloat(val.qty) * 0.05
+                ) {
+                    overed_qty = true;
                 }
             });
-            console.log(
-                total_packing_qty,
-                this.selected_po_index,
-                this.po_data[this.selected_po_index].total_packing_qty
+
+            if (overed_qty) {
+                $.notify("Maximum Shift Qty 5%", "error");
+            } else {
+                this.inputField.final_size_qty_and_carton_info[
+                    this.selected_po_id
+                ] = {
+                    carton_information:
+                        this.inputField.po_carton_info[this.selected_po_id],
+                    size_information:
+                        this.inputField.po_size_qty[this.selected_po_id],
+                };
+                let total_packing_qty = 0;
+                this.inputField.po_size_qty[this.selected_po_id].forEach(
+                    function (val) {
+                        if (val.packing_qty) {
+                            total_packing_qty += parseFloat(
+                                val.packing_qty ?? 0
+                            );
+                        }
+                    }
+                );
+                // console.log(
+                //     total_packing_qty,
+                //     this.selected_po_index,
+                //     this.po_data[this.selected_po_index].total_packing_qty
+                // );
+                this.po_data[this.selected_po_index].total_packing_qty =
+                    total_packing_qty;
+                this.dialog = false;
+            }
+        },
+        calculate_carton_and_packing_qty(item) {
+            item.carton = Math.floor(item.qty / item.pcs_per_ctn);
+            this.calculate_packing_qty_and_balance(item);
+            this.calculate_net_weight_and_net_net_weight_and_total_weight_and_net_total_weight(
+                item
             );
-            this.po_data[this.selected_po_index].total_packing_qty =
-                total_packing_qty;
-            this.dialog = false;
+            this.calculate_total();
+        },
+        calculate_packing_qty_and_balance(item) {
+            item.packing_qty = item.carton * item.pcs_per_ctn;
+            item.balance = item.qty - item.packing_qty;
+            this.calculate_net_weight_and_net_net_weight_and_total_weight_and_net_total_weight(
+                item
+            );
+            this.calculate_total();
+        },
+        calculate_net_weight_and_net_net_weight_and_total_weight_and_net_total_weight(
+            item
+        ) {
+            if (
+                typeof this.inputField.po_carton_info[this.selected_po_id]
+                    .carton_weight == "undefined" ||
+                this.inputField.po_carton_info[this.selected_po_id]
+                    .carton_weight == ""
+            ) {
+                item.gross_weight = null;
+                item.net_weight = null;
+                item.net_net_weight = null;
+                $.notify("Carton Weight is required", "error");
+            } else if (
+                typeof this.inputField.po_carton_info[this.selected_po_id]
+                    .other_weight == "undefined" ||
+                this.inputField.po_carton_info[this.selected_po_id]
+                    .other_weight == ""
+            ) {
+                item.gross_weight = null;
+                item.net_weight = null;
+                item.net_net_weight = null;
+                $.notify("Other Weight is required", "error");
+            } else {
+                item.net_weight = (
+                    item.gross_weight -
+                    this.inputField.po_carton_info[this.selected_po_id]
+                        .carton_weight
+                );
+
+                item.net_net_weight =
+                    item.gross_weight -
+                    this.inputField.po_carton_info[
+                        this.selected_po_id
+                    ].other_weight;
+
+                this.calculate_total_weight_and_net_total_weight(item);
+                this.calculate_total();
+            }
+        },
+        calculate_total_weight_and_net_total_weight(item) {
+            item.total_net_weight = (
+                item.packing_qty * item.net_weight
+            ).toFixed(2);
+            item.total_weight = (item.packing_qty * item.gross_weight).toFixed(
+                2
+            );
+        },
+        calculate_total() {
+            let total_carton_qty = 0;
+            let total_gross_weight = 0;
+            let total_net_weight = 0;
+            let total_net_net_weight = 0;
+
+            Object.values(
+                this.inputField.po_size_qty[this.selected_po_id]
+            ).forEach(function (val) {
+                if (val.carton) {
+                    total_carton_qty += parseFloat(val.carton ?? 0);
+                }
+                if (val.gross_weight) {
+                    total_gross_weight += parseFloat(val.gross_weight ?? 0);
+                }
+                if (val.net_weight) {
+                    total_net_weight += parseFloat(val.net_weight ?? 0);
+                }
+                if (val.net_net_weight) {
+                    total_net_net_weight += parseFloat(val.net_net_weight ?? 0);
+                }
+            });
+            this.inputField.po_carton_info[this.selected_po_id].carton_qty =
+                total_carton_qty.toFixed(2);
+            this.inputField.po_carton_info[this.selected_po_id].gross_weight =
+                total_gross_weight.toFixed(2);
+            this.inputField.po_carton_info[this.selected_po_id].net_weight =
+                total_net_weight.toFixed(2);
+            this.inputField.po_carton_info[this.selected_po_id].net_net_weight =
+                total_net_net_weight.toFixed(2);
         },
         store() {
             try {

@@ -233,6 +233,7 @@ class ExportDocumentController extends Controller
                     'a.staffing_location',
                     'a.feeder_mode',
                     'a.vessel_sail',
+                    'a.bl_no',
                     'b.lc_contract_no',
                     'b.contract_issue_date',
                     'c.hr_unit_name',

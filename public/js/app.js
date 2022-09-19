@@ -15912,6 +15912,7 @@ __webpack_require__.r(__webpack_exports__);
       resultData: null,
       increment: 1,
       filterNameInput: "",
+      searchValue: "",
       filterPhoneInput: "",
       filterShortCodeInput: "",
       filterEmailInput: "",
@@ -16050,9 +16051,11 @@ __webpack_require__.r(__webpack_exports__);
 
       var filteredPo = this.po_data;
 
-      if (this.filter_po_no && this.filter_po_no.lenght != 0) {
+      if (this.searchValue && this.searchValue.lenght != 0) {
         filteredPo = filteredPo.filter(function (value) {
-          return value.po_no.search(_this.filter_po_no) != -1;
+          var _value$stl_no, _value$order_code, _value$po_no, _this$data$getCountry, _this$data$getColor$v;
+
+          return ((_value$stl_no = value.stl_no) === null || _value$stl_no === void 0 ? void 0 : _value$stl_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_value$order_code = value.order_code) === null || _value$order_code === void 0 ? void 0 : _value$order_code.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_value$po_no = value.po_no) === null || _value$po_no === void 0 ? void 0 : _value$po_no.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_this$data$getCountry = _this.data.getCountry[value.po_delivery_country]) === null || _this$data$getCountry === void 0 ? void 0 : _this$data$getCountry.toLowerCase().includes(_this.searchValue.toLowerCase().trim())) || ((_this$data$getColor$v = _this.data.getColor[value.clr_id]) === null || _this$data$getColor$v === void 0 ? void 0 : _this$data$getColor$v.toLowerCase().includes(_this.searchValue.toLowerCase().trim()));
         });
       }
 
@@ -23086,8 +23089,8 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var html2pdf_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! html2pdf.js */ "./node_modules/html2pdf.js/dist/html2pdf.js");
-/* harmony import */ var html2pdf_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(html2pdf_js__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var html2pdf_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! html2pdf.js */ "./node_modules/html2pdf.js/dist/html2pdf.js");
+/* harmony import */ var html2pdf_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(html2pdf_js__WEBPACK_IMPORTED_MODULE_0__);
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   props: ["dom", "name", "avoid", "orientation"],
@@ -23113,7 +23116,7 @@ __webpack_require__.r(__webpack_exports__);
           orientation: me.orientation
         }
       };
-      html2pdf_js__WEBPACK_IMPORTED_MODULE_1___default()().from(element).set(opt).save(); // html2pdf().from(element).set(opt).toPdf().get('pdf').then(function (pdf) {
+      html2pdf_js__WEBPACK_IMPORTED_MODULE_0___default()().from(element).set(opt).save(); // html2pdf().from(element).set(opt).toPdf().get('pdf').then(function (pdf) {
       //   window.open(pdf.output('bloburl'), '_blank');
       // });
     }
@@ -77643,12 +77646,42 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-8 border-right border-info",
     staticStyle: {
-      height: "280px"
+      height: "350px"
     }
   }, [_c("div", {
+    staticClass: "d-flex justify-content-between",
+    staticStyle: {
+      "align-items": "center",
+      "padding-bottom": "5px"
+    }
+  }, [_c("div"), _vm._v(" "), _c("div", [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.searchValue,
+      expression: "searchValue"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      name: "filter",
+      id: "filter_no",
+      autocomplete: "off",
+      placeholder: "Filter"
+    },
+    domProps: {
+      value: _vm.searchValue
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+        _vm.searchValue = $event.target.value;
+      }
+    }
+  })])]), _vm._v(" "), _c("div", {
     staticClass: "table-responsive",
     staticStyle: {
-      height: "280px"
+      height: "350px"
     }
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover text-center"

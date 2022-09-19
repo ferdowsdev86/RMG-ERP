@@ -39,7 +39,17 @@ class ExportEntryController extends Controller
         $data['banks'] = DB::table('bank')->select('id', 'bank_name')->get();
         $data['units'] = DB::table("hr_unit")->get();
         $data['incoterms'] = DB::table("mbmcomm.setup_inco_term")->select('id', 'name')->get();
-        $data['ship_mode'] = DB::table("mbmcomm.setup_shipping_mode")->select('id', 'shipping_mode_name')->get();
+        $ports = DB::table('mr_port')->select('id','port_name as name')->where('cnt_id',18)->get();
+        $epzs = DB::table('mbmcomm.cm_epz')->select('id','name')->get();
+        $data['ship_mode'] = collect(DB::table("mbmcomm.setup_shipping_mode")->select('id', 'shipping_mode_name')->get())->map(function($q) use ($ports,$epzs){
+            if($q->id == 5)
+            {
+                $q->ports = $epzs;
+            }else{
+                $q->ports = $ports;
+            }
+            return $q;
+        });
         $data['hs_codes'] = DB::table('mbmcomm.garment_hs_code')
             ->select('id', 'hs_code')
             ->orderBy('id', 'asc')
@@ -280,7 +290,7 @@ class ExportEntryController extends Controller
             } else {
                 $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id', $request->buyer_id)->first();
                 $collection = collect($request->all())->only([
-                    "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id",
+                    "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
                     "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address", "country_dccode_id",
                 ])->merge([

@@ -625,9 +625,11 @@ export default {
                   if(response.data.value.status==5)
                   {
                     this.filteredData.splice(this.fieldsConfirm.index, 1);
+                    $.notify("Bill Recieve Fail", 'error');
                   }
                   else{
                     this.filteredData[this.fieldsConfirm.index].status = response.data.value.status;
+                    $.notify("Bill Pass Successfully", 'success');
                   }
                    
 

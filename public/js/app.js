@@ -7037,8 +7037,11 @@ __webpack_require__.r(__webpack_exports__);
 
         if (response.data.value.status == 5) {
           _this.filteredData.splice(_this.fieldsConfirm.index, 1);
+
+          $.notify("Bill Recieve Fail", 'error');
         } else {
           _this.filteredData[_this.fieldsConfirm.index].status = response.data.value.status;
+          $.notify("Bill Pass Successfully", 'success');
         }
 
         _this.commentBox = false;
@@ -23083,8 +23086,8 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var html2pdf_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! html2pdf.js */ "./node_modules/html2pdf.js/dist/html2pdf.js");
-/* harmony import */ var html2pdf_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(html2pdf_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var html2pdf_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! html2pdf.js */ "./node_modules/html2pdf.js/dist/html2pdf.js");
+/* harmony import */ var html2pdf_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(html2pdf_js__WEBPACK_IMPORTED_MODULE_1__);
 
 /* harmony default export */ __webpack_exports__["default"] = ({
   props: ["dom", "name", "avoid", "orientation"],
@@ -23110,7 +23113,7 @@ __webpack_require__.r(__webpack_exports__);
           orientation: me.orientation
         }
       };
-      html2pdf_js__WEBPACK_IMPORTED_MODULE_0___default()().from(element).set(opt).save(); // html2pdf().from(element).set(opt).toPdf().get('pdf').then(function (pdf) {
+      html2pdf_js__WEBPACK_IMPORTED_MODULE_1___default()().from(element).set(opt).save(); // html2pdf().from(element).set(opt).toPdf().get('pdf').then(function (pdf) {
       //   window.open(pdf.output('bloburl'), '_blank');
       // });
     }

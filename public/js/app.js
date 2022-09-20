@@ -103352,9 +103352,43 @@ var staticRenderFns = [function () {
   return _c("table", {
     staticStyle: {
       "margin-top": "2in",
-      "margin-left": "0.65in"
+      "margin-left": "0.75in",
+      width: "6.8in"
     }
-  }, [_c("tr", [_c("td", [_vm._v("under development")])])]);
+  }, [_c("tr", {
+    staticStyle: {
+      height: "1.125in",
+      "vertical-align": "baseline"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "padding-top": "0.25in"
+    },
+    attrs: {
+      rowspan: "4"
+    }
+  }, [_vm._v("\n                                        under development\n                                    ")])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      height: "1in",
+      "vertical-align": "baseline"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "padding-top": "0.25in"
+    },
+    attrs: {
+      rowspan: "4"
+    }
+  }, [_vm._v("\n                                        under development\n                                    ")])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      height: "0.629in",
+      "vertical-align": "baseline"
+    }
+  }, [_c("td", {
+    attrs: {
+      rowspan: "4"
+    }
+  })])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

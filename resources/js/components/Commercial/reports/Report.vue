@@ -1869,11 +1869,76 @@
                                 id="printArea"
                             >
                                 <table
-                                    style="margin-top: 2in; margin-left: 0.65in"
+                                    style="
+                                        margin-top: 2in;
+                                        margin-left: 0.75in;
+                                        width: 6.8in;
+                                    "
                                 >
-                                    <tr>
-                                        <td>under development</td>
+                                    <tr
+                                        style="
+                                            height: 1.125in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td
+                                            rowspan="4"
+                                            style="padding-top: 0.25in"
+                                        >
+                                            under development
+                                        </td>
                                     </tr>
+                                    <tr
+                                        style="
+                                            height: 1in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td
+                                            rowspan="4"
+                                            style="padding-top: 0.25in"
+                                        >
+                                            under development
+                                        </td>
+                                    </tr>
+                                    <tr
+                                        style="
+                                            height: 0.629in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td rowspan="4"></td>
+                                    </tr>
+                                    <!-- <tr
+                                        style="
+                                            height: 1.75in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td style="width: 2.75in">
+                                            under development
+                                        </td>
+                                        <td style="width: 1.26in">
+                                            under development
+                                        </td>
+                                        <td style="width: 1.25in">
+                                            under development
+                                        </td>
+                                        <td>under development</td>
+                                    </tr> -->
+                                    <!-- <tr
+                                        style="
+                                            height: 0.75in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td
+                                            rowspan="4"
+                                            style="padding-top: 0.25in"
+                                        >
+                                            under development
+                                        </td>
+                                    </tr> -->
                                 </table>
                             </div>
                         </div>

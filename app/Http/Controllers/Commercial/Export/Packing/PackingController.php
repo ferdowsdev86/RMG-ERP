@@ -139,8 +139,8 @@ class PackingController extends Controller
                         'net_weight' => $value['carton_information']['net_weight'],
                         'gross_weight' => $value['carton_information']['gross_weight'],
                         'net_net_weight' => $value['carton_information']['net_net_weight'],
-                        'carton_weight' => $value['carton_information']['carton_weight'],
-                        'other_weight' => $value['carton_information']['other_weight'],
+                        'carton_weight' => $value['carton_information']['carton_weight'] ?? null,
+                        'other_weight' => $value['carton_information']['other_weight'] ?? null,
                         'packing_status' => $packing_status,
                         'export_status' => $export_status,
                         'export_qty' => $total_packing_qty,
@@ -157,15 +157,15 @@ class PackingController extends Controller
                         'po_id' => $size_info['po_id'],
                         'export_child_po_info_id' => $export_child_po_info_id,
                         'mr_product_size_id' => $size_info['mr_product_size_id'],
-                        'pcs_per_ctn' => $size_info['pcs_per_ctn'],
-                        'carton' => $size_info['carton'],
-                        'packing_qty' => $size_info['packing_qty'],
-                        'balance' => $size_info['balance'],
-                        'gross_weight' => $size_info['gross_weight'],
-                        'net_weight' => $size_info['net_weight'],
-                        'net_net_weight' => $size_info['net_net_weight'],
-                        'total_weight' => $size_info['total_weight'],
-                        'total_net_weight' => $size_info['total_net_weight'],
+                        'pcs_per_ctn' => $size_info['pcs_per_ctn'] ?? null,
+                        'carton' => $size_info['carton'] ?? null,
+                        'packing_qty' => $size_info['packing_qty'] ?? null,
+                        'balance' => $size_info['balance'] ?? null,
+                        'gross_weight' => $size_info['gross_weight'] ?? null,
+                        'net_weight' => $size_info['net_weight'] ?? null,
+                        'net_net_weight' => $size_info['net_net_weight'] ?? null,
+                        'total_weight' => $size_info['total_weight'] ?? null,
+                        'total_net_weight' => $size_info['total_net_weight'] ?? null,
                         'packing_date' => date("Y-m-d"),
                         'packing_no' => $packing_no,
                     ];
@@ -849,6 +849,23 @@ class PackingController extends Controller
                 ->render();
             $data['packing_no'] = $packing_no;
             $data['type'] = 'success';
+            return $data;
+        } catch (\Exception $e) {
+            $data['value'] = [];
+            $data['type'] = 'error';
+            return $data;
+        }
+    }
+
+    public function sent_to_commercial($packing_no)
+    {
+        try {
+            DB::table('mbm_production.pr_po_packing')
+                ->where('packing_no', $packing_no)
+                ->update(['lock_status' => 1]);
+
+            $data['type'] = 'success';
+            $data['message'] = 'Sucessfully Sent to Commercial';
             return $data;
         } catch (\Exception $e) {
             $data['value'] = [];

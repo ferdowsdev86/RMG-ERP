@@ -109,3 +109,9 @@ a {
 .table-hover .table-success:hover {
     background-color: white;
 }
+.report-gsp-fixed {
+    height: calc(100vh - 185px);
+    padding-bottom: 10px;
+    /* overflow: auto; */
+    top: 0;
+}

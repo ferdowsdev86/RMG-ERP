@@ -328,6 +328,7 @@ export default {
         { key: "Certificate Of Origin", value: "certificate_of_origin" },
         { key: "Chile's Certificate Of Origin", value: "chiles_certificate_of_origin" },
         { key: "DAD Transaction", value: "dad_transaction" },
+        { key: "GSP", value: "GSP" },
         // { key: "Fund Position Details", value: "fund_position_details" },
       ],
     };

@@ -403,8 +403,8 @@ class PackingController extends Controller
                         'net_weight' => $packing_info['net_weight'],
                         'gross_weight' => $packing_info['gross_weight'],
                         'net_net_weight' => $packing_info['net_net_weight'],
-                        'carton_weight' => $packing_info['carton_weight'],
-                        'other_weight' => $packing_info['other_weight'],
+                        'carton_weight' => $packing_info['carton_weight'] ?? null,
+                        'other_weight' => $packing_info['other_weight'] ?? null,
                         'packing_status' => $packing_status,
                         'export_status' => $export_status,
                         'export_qty' => $total_packing_qty,
@@ -419,15 +419,15 @@ class PackingController extends Controller
                         ->updateOrInsert(
                             ['packing_no' => $id, 'po_id' => $packing['po_id'], 'mr_product_size_id' => $packing['mr_product_size_id']],
                             [
-                                'pcs_per_ctn' => $packing['pcs_per_ctn'],
-                                'carton' => $packing['carton'],
+                                'pcs_per_ctn' => $packing['pcs_per_ctn'] ?? null,
+                                'carton' => $packing['carton'] ?? null,
                                 'packing_qty' => $packing['packing_qty'],
-                                'balance' => $packing['balance'],
-                                'gross_weight' => $packing['gross_weight'],
-                                'net_weight' => $packing['net_weight'],
-                                'net_net_weight' => $packing['net_net_weight'],
-                                'total_weight' => $packing['total_weight'],
-                                'total_net_weight' => $packing['total_net_weight'],
+                                'balance' => $packing['balance'] ?? null,
+                                'gross_weight' => $packing['gross_weight'] ?? null,
+                                'net_weight' => $packing['net_weight'] ?? null,
+                                'net_net_weight' => $packing['net_net_weight'] ?? null,
+                                'total_weight' => $packing['total_weight'] ?? null,
+                                'total_net_weight' => $packing['total_net_weight'] ?? null,
                                 'export_child_po_info_id' => $export_child_po_info_id,
                                 'lock_status' => $lock_status,
                             ]
@@ -682,10 +682,12 @@ class PackingController extends Controller
             $po = DB::table('mr_purchase_order AS a')
                 ->leftJoin('mr_order_entry AS b', 'a.mr_order_entry_order_id', 'b.order_id')
                 ->leftJoin('mr_style AS c', 'b.mr_style_stl_id', 'c.stl_id')
+                ->leftJoin('mr_order_entry AS d', 'a.mr_order_entry_order_id', 'd.order_id')
                 ->select([
                     'a.*',
                     'b.order_code',
                     'c.stl_no',
+                    'd.mr_buyer_b_id',
                 ])->whereIn('a.po_id', $po_id)->get();
 
             $po_packing = DB::table('mbm_production.pr_po_packing')
@@ -733,6 +735,7 @@ class PackingController extends Controller
             });
             $data['value'] = $po;
             $data['packing_no'] = $id;
+            $data['buyer_id'] = $po->first()->mr_buyer_b_id ?? null;
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
@@ -756,6 +759,7 @@ class PackingController extends Controller
                     'c.stl_no',
                 ])->where('a.sent_commercial', 1)
                 ->whereIn('a.packing_status', [0, 2])
+                ->where('b.mr_buyer_b_id', $request->buyer_id)
                 ->where('a.po_no', 'like', $po_no . '%')
                 ->get();
 

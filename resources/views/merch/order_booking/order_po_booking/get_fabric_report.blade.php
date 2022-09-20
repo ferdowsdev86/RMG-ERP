@@ -173,20 +173,29 @@
                                     {{$details->pc_nine}} <br>
                                 @endif --}}
                                 @if (isset($booking->crl_id) && $booking->crl_id != '')
-                                    @if ($color[$booking->crl_id]->clr_addt_name != '')
+                                    @if ($buyer_id == 47)
+                                            {{ $color[$booking->crl_id]->clr_name??'' }}
+                                    @else 
+                                        @if ($color[$booking->crl_id]->clr_addt_name != '')
                                         {{$color[$booking->crl_id]->clr_addt_name??''}} <br>
                                         {{ $color[$booking->crl_id]->clr_name??'' }}
-                                    @else
-                                        {{ $color[$booking->crl_id]->clr_name??'' }}
-                                    @endif 
+                                        @else
+                                            {{ $color[$booking->crl_id]->clr_name??'' }}
+                                        @endif 
+                                    @endif  
+                                    
                                     
                                 @else
                                     @if (isset($booking->mr_material_color_id) && $booking->mr_material_color_id != 0)
-                                        @if ($color[$booking->mr_material_color_id]->clr_addt_name != '')
-                                            {{$color[$booking->mr_material_color_id]->clr_addt_name??''}}
-                                        @else
+                                        @if ($buyer_id == 47)
                                             {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
-                                        @endif    
+                                        @else 
+                                            @if ($color[$booking->mr_material_color_id]->clr_addt_name != '')
+                                                {{$color[$booking->mr_material_color_id]->clr_addt_name??''}}
+                                            @else
+                                                {{ $color[$booking->mr_material_color_id]->clr_name??'' }}
+                                            @endif 
+                                        @endif     
                                     @endif
                                 @endif
                                 

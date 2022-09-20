@@ -422,7 +422,7 @@
                                                 </div>
                                             </div>
                                             <div class="col-3">
-                                                <div
+                                                <!-- <div
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
@@ -438,7 +438,7 @@
                                                     <label for="voyage"
                                                         >Voyage</label
                                                     >
-                                                </div>
+                                                </div> -->
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
@@ -489,6 +489,47 @@
                                                     <label for="feeder_amount">
                                                         Freight Amount
                                                     </label>
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <!-- <v-select
+                                                        class="select-data"
+                                                        v-model="
+                                                            inputField.feeder_vessel
+                                                        "
+                                                        :options="
+                                                            resultData.vesselList
+                                                        "
+                                                        label="vessel_name"
+                                                        :reduce="
+                                                            (vessel_name) =>
+                                                                vessel_name.id
+                                                        "
+                                                        placeholder="Choose Feeder Vessel..."
+                                                    ></v-select> -->
+                                                    <textarea
+                                                        id="feeder_vessel"
+                                                        v-model="
+                                                            inputField.feeder_vessel
+                                                        "
+                                                        placeholder="Enter Feeder Vessel"
+                                                        style="
+                                                            border-radius: 6px;
+                                                            border: 1px solid
+                                                                #d7dbda;
+                                                            height: 35px;
+                                                            border-color: #d7dbda;
+                                                            width: 100%;
+                                                            padding: 5px 12px;
+                                                        "
+                                                        autocomplete="off"
+                                                        rows="1"
+                                                    ></textarea>
+
+                                                    <label for="feeder_vessel"
+                                                        >Feeder Vessel</label
+                                                    >
                                                 </div>
                                             </div>
                                             <div class="col-3">
@@ -589,47 +630,6 @@
                                                 </div> -->
                                             </div>
                                             <div class="col-3">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <!-- <v-select
-                                                        class="select-data"
-                                                        v-model="
-                                                            inputField.feeder_vessel
-                                                        "
-                                                        :options="
-                                                            resultData.vesselList
-                                                        "
-                                                        label="vessel_name"
-                                                        :reduce="
-                                                            (vessel_name) =>
-                                                                vessel_name.id
-                                                        "
-                                                        placeholder="Choose Feeder Vessel..."
-                                                    ></v-select> -->
-                                                    <textarea
-                                                        id="feeder_vessel"
-                                                        v-model="
-                                                            inputField.feeder_vessel
-                                                        "
-                                                        placeholder="Enter Feeder Vessel"
-                                                        style="
-                                                            border-radius: 6px;
-                                                            border: 1px solid
-                                                                #d7dbda;
-                                                            height: 35px;
-                                                            border-color: #d7dbda;
-                                                            width: 100%;
-                                                            padding: 5px 12px;
-                                                        "
-                                                        autocomplete="off"
-                                                        rows="1"
-                                                    ></textarea>
-
-                                                    <label for="feeder_vessel"
-                                                        >Feeder Vessel</label
-                                                    >
-                                                </div>
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
@@ -978,7 +978,7 @@ export default {
                 container: [],
                 feeder_mode: "",
             },
-            feeder_modes: ["Collected", "PMP"],
+            feeder_modes: ["Collect", "Prepaid"],
             import_fabric_from_epz: false,
         };
     },

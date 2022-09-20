@@ -23,7 +23,7 @@ class ReportBuilderController extends Controller
         $data['input']          = $request->all();
         $data['export_report_from_date']   = date('Y-m-d',strtotime('-180 days',strtotime(date('Y-m-d'))));
         $data['export_report_to_date']     = date('Y-m-d');
-        
+
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
         $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
         $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
@@ -38,7 +38,7 @@ class ReportBuilderController extends Controller
         $input = $request->all();
 
         try {
-            
+
             if ($input['report_type'] == 'import_bill_due_monitoring')
             {
                 $data = $this->import_bills_due_monitoring($input);
@@ -79,7 +79,7 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            }elseif ($input['report_type'] == 'export_bill_receive_summary') { 
+            }elseif ($input['report_type'] == 'export_bill_receive_summary') {
                 $data = $this->export_bill_receive_summary($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -92,7 +92,7 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'bank_advise_monitoring') { 
+            } elseif ($input['report_type'] == 'bank_advise_monitoring') {
                 $data = $this->bank_advise_monitoring($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -105,7 +105,7 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'fund_position_summary') { 
+            } elseif ($input['report_type'] == 'fund_position_summary') {
                 $data = $this->fund_position_summary($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -118,12 +118,12 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'certificate_of_origin') { 
+            } elseif ($input['report_type'] == 'certificate_of_origin') {
                 $data = $this->certificate_of_origin($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
-            }  elseif ($input['report_type'] == 'dad_transaction') { 
+            }  elseif ($input['report_type'] == 'dad_transaction') {
                 $data = $this->dad_transaction_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
@@ -136,7 +136,7 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } 
+            }
 
             $getData = $this->getFilterAll($input, $data);
             $urldata = http_build_query($input) . "\n";
@@ -167,7 +167,7 @@ class ReportBuilderController extends Controller
                     // dd($input['from_date'],$input['to_date']);
                     $collection = collect($collection)->whereBetween('acpdt',[$input['from_date'],$input['to_date']]);
                 }
-                
+
             }
         }
         if (isset($input['file_no']) && !empty($input['file_no'])){
@@ -192,14 +192,14 @@ class ReportBuilderController extends Controller
     public function import_bills_due_monitoring($input)
     {
         $query = "SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
-        a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
+        a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
         a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-        a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
+        a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
         b.name, SUBSTR(a.fno, 1, 1) AS unit
         FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-        WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL  
-        AND ILC_NBR<>'FOC' AND 
-        ITEM<>'MCH' 
+        WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL
+        AND ILC_NBR<>'FOC' AND
+        ITEM<>'MCH'
          AND c.f_closedt IS NULL";
         if (isset($input['from_date']) && isset($input['to_date'])) {
             if(!empty($input['from_date']) && !empty($input['to_date']))
@@ -207,7 +207,7 @@ class ReportBuilderController extends Controller
                 $from_date = $input['from_date'];
                 $to_date   = $input['to_date'];
                 $query .= " AND a.DUEDT BETWEEN '$from_date' AND '$to_date'";
-                
+
             }
         }
         if (isset($input['file_no']) && !empty($input['file_no'])){
@@ -222,23 +222,23 @@ class ReportBuilderController extends Controller
             $supplier = $input['supplier'];
             $query .= " AND a.SUPPLIER = '$supplier'";
         }
-        $query .= " GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+        $query .= " GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
         a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
         ORDER BY ILC_NBR, CCS6";
 
         $data = DB::connection('oracle')
         ->select(DB::raw($query));
-        
+
         // "SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
-        //         a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
+        //         a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
         //         a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-        //         a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
+        //         a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
         //         b.name, SUBSTR(a.fno, 1, 1) AS unit
         //         FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-        //         WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL AND  CCS6 IS NOT NULL  AND ILC_NBR<>'FOC' AND 
+        //         WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL AND  CCS6 IS NOT NULL  AND ILC_NBR<>'FOC' AND
         //         ITEM<>'MCH' --AND (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%')
         //          AND c.f_closedt IS NULL
-        //         GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+        //         GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
         //         a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
         //         ORDER BY ILC_NBR, CCS6"
         $data = collect($data)->map(function($q){
@@ -264,30 +264,30 @@ class ReportBuilderController extends Controller
     //     $imports = DB::connection('oracle')
     //     ->select(
     //             DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
-    //             a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
+    //             a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
     //             a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-    //             a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
+    //             a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
     //             b.name, SUBSTR(a.fno, 1, 1) AS unit
     //             FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-    //             WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL  
-    //             AND ILC_NBR<>'FOC' AND  ITEM<>'MCH' 
+    //             WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL
+    //             AND ILC_NBR<>'FOC' AND  ITEM<>'MCH'
     //             --and a.FNO=:ff
     //             --AND (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%' OR a.FNO LIKE 'CB%') --
     //             AND c.f_closedt IS NULL
-    //             GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+    //             GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
     //             a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
     //             ORDER BY ILC_NBR, CCS6")
     //         );
 
         $query = "SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
-        a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
+        a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
         a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-        a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
+        a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
         b.name, SUBSTR(a.fno, 1, 1) AS unit
         FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-        WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL 
-         AND ILC_NBR<>'FOC' AND 
-        ITEM<>'MCH' 
+        WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL
+         AND ILC_NBR<>'FOC' AND
+        ITEM<>'MCH'
             AND c.f_closedt IS NULL";
 
         if (isset($input['from_date']) && isset($input['to_date'])) {
@@ -319,27 +319,27 @@ class ReportBuilderController extends Controller
             $supplier = $input['supplier'];
             $query .= " AND a.SUPPLIER = '$supplier'";
         }
-        $query .= " GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+        $query .= " GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
         a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
         ORDER BY ILC_NBR, CCS6";
 
-        
+
         $imports = DB::connection('oracle')
         ->select(DB::raw($query));
         // $imports = DB::connection('oracle')
         // ->select(
         //         DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
-        //         a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
+        //         a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
         //         a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-        //         a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
+        //         a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
         //         b.name, SUBSTR(a.fno, 1, 1) AS unit
         //         FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-        //         WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL  
-        //         AND ILC_NBR<>'FOC' AND  ITEM<>'MCH' 
+        //         WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL
+        //         AND ILC_NBR<>'FOC' AND  ITEM<>'MCH'
         //         --and a.FNO=:ff
         //         --AND (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%' OR a.FNO LIKE 'CB%') --
         //         AND c.f_closedt IS NULL
-        //         GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+        //         GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
         //         a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
         //         ORDER BY ILC_NBR, CCS6")
         //     );
@@ -364,9 +364,9 @@ class ReportBuilderController extends Controller
         //AND (ACPDT IS NOT NULL OR DUEDT IS NOT NULL)
         $imports = DB::connection('oracle')
         ->select(
-                DB::raw("SELECT DISTINCT  FNO, BYR, ILC_NBR, 
+                DB::raw("SELECT DISTINCT  FNO, BYR, ILC_NBR,
                         a.SUPPLIER, ITEM, SUM(FAB_QTY) FAB_QTY, SUM(PKG)PKG, CCS6, NNDDT,
-                        ACPDT,DUEDT,A.COD, NEGO_DT, DISCRP_INI_P, 
+                        ACPDT,DUEDT,A.COD, NEGO_DT, DISCRP_INI_P,
                         DISCRP_INI_D,DISCRP_ACP_D, SUM(VALUE) VALUE, S_MODE, TDD, PMTDT, TDNO1, b.name
                         FROM IMPORT a, comp_lb b
                         WHERE a.supplier=b.cod(+)  and PMTDT IS NULL AND  CCS6 IS NOT NULL AND NNDDT IS NOT NULL AND ILC_NBR<>'FOC' AND ITEM<>'MCH' AND (FNO>'GA905' OR FNO LIKE 'FA%' OR FNO LIKE 'AA%' OR FNO LIKE 'CA%')
@@ -394,7 +394,7 @@ class ReportBuilderController extends Controller
         // dd($imports);
         $imports = $imports->map(function ($imports) {
             $sales_contracts = DB::connection('oracle')->table("ELC_numdt")->where('fno',collect($imports)->first()->fno)->get();
-           
+
 
             $import = new stdClass;
             $import->fno = collect($imports)->first()->fno;
@@ -425,13 +425,13 @@ class ReportBuilderController extends Controller
                 //     'total_value' => $imports->sum('value'),
                 // ];
             }
-            return null; 
-           
+            return null;
+
         })->filter();
         // dd($imports);
         return $imports;
     }
-    
+
 
     public function export_bill_receive($input)
     {
@@ -544,7 +544,7 @@ class ReportBuilderController extends Controller
 
     public function export_bill_receive_summary($input)
     {
-   
+
         $exports = DB::connection('oracle')->table('EXPORT as e')
         // ->join('ELC_F_MAIN as f','e.fno','=','f.fno')
         ->leftjoin('BYER_PAYMENT_PLAN as b','e.byr','=','b.buyer_name')
@@ -569,8 +569,8 @@ class ReportBuilderController extends Controller
             }
         }
 
-        
-        
+
+
         if (isset($input['file_no']) && !empty($input['file_no'])) {
             $exports->whereIn('e.fno',$input['file_no']);
         }
@@ -584,12 +584,12 @@ class ReportBuilderController extends Controller
         $exports = $exports->get();
         // dd($exports);
         $exports = collect($exports)->groupBy('fno',true)->map(function ($q) {
-            
+
             return [
                 'fno' => collect($q)->first()->fno,
                 'buyer' => collect($q)->first()->byr,
                 'bank' => collect($q)->first()->bnk,
-                'items' => array_values(collect($q)->all()), 
+                'items' => array_values(collect($q)->all()),
                 'total_value' => $q->sum('value'),
             ];
         });
@@ -614,7 +614,7 @@ class ReportBuilderController extends Controller
             }else{
                 $file->unit_name = 'HO';
             }
-            
+
             if (isset($input['from_date']) && isset($input['to_date'])) {
                 if(!empty($input['from_date']) && !empty($input['to_date']))
                 {
@@ -625,43 +625,43 @@ class ReportBuilderController extends Controller
                         DB::connection('oracle')
                         ->select(
                             DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
-                a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
+                a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
                 a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-                a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
+                a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
                 b.name, SUBSTR(a.fno, 1, 1) AS unit
                 FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-                WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL  
-                AND ILC_NBR<>'FOC' AND  ITEM<>'MCH' 
+                WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND PMTDT IS NULL --AND  CCS6 IS NOT NULL
+                AND ILC_NBR<>'FOC' AND  ITEM<>'MCH'
                 --and a.FNO=:ff
                 --AND (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%' OR a.FNO LIKE 'CB%') --
                 AND c.f_closedt IS NULL
                 AND a.FNO = '$file->fno' AND a.DUEDT BETWEEN '$from_date' AND '$to_date'
-                GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+                GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
                 a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
                 ORDER BY ILC_NBR, CCS6")
-                            // DB::raw("SELECT DISTINCT  a.FNO, a.BYR, 
+                            // DB::raw("SELECT DISTINCT  a.FNO, a.BYR,
                             //     a.ILC_NBR, a.BNK,
-                            //     a.SUPPLIER, a.ITEM, 
+                            //     a.SUPPLIER, a.ITEM,
                             //     SUM(a.FAB_QTY) FAB_QTY,
-                            //     SUM(a.PKG)PKG, 
-                            //     a.CCS6, 
+                            //     SUM(a.PKG)PKG,
+                            //     a.CCS6,
                             //     a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-                            //     a.DISCRP_INI_D,a.DISCRP_ACP_D, 
-                            //     SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
-                            //     b.name, 
+                            //     a.DISCRP_INI_D,a.DISCRP_ACP_D,
+                            //     SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
+                            //     b.name,
                             //     SUBSTR(a.fno, 1, 1) AS unit
                             //     FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-                            //     WHERE a.supplier=b.cod(+) AND --a.fno=c.fno(+)  AND 
-                            //     a.PMTDT IS NULL AND 
-                            //     --a.CCS6 IS NOT NULL  AND 
-                            //     a.ILC_NBR<>'FOC' AND 
-                            //     a.ITEM<>'MCH' 
-                            //     --AND (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%') 
+                            //     WHERE a.supplier=b.cod(+) AND --a.fno=c.fno(+)  AND
+                            //     a.PMTDT IS NULL AND
+                            //     --a.CCS6 IS NOT NULL  AND
+                            //     a.ILC_NBR<>'FOC' AND
+                            //     a.ITEM<>'MCH'
+                            //     --AND (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%')
                             //     AND c.f_closedt IS NULL
-                            //     --AND a.ACPDT IS NOT NULL 
+                            //     --AND a.ACPDT IS NOT NULL
                             //     --AND a.DUEDT IS NOT NULL
                             //     AND a.FNO = '$file->fno' AND a.DUEDT BETWEEN '$from_date' AND '$to_date'
-                            //     GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+                            //     GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
                             //     a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
                             //     ORDER BY ILC_NBR, CCS6")
 
@@ -693,21 +693,21 @@ class ReportBuilderController extends Controller
                 //     DB::connection('oracle')
                 //     ->select(
                 //         DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
-                //         a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
+                //         a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
                 //         a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-                //         a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
+                //         a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
                 //         b.name, SUBSTR(a.fno, 1, 1) AS unit
                 //         FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-                //         WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND 
-                //         a.PMTDT IS NULL AND 
-                //         a.CCS6 IS NOT NULL  AND 
-                //         a.ILC_NBR<>'FOC' AND 
-                //         a.ITEM<>'MCH' AND 
-                //         (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%') 
+                //         WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND
+                //         a.PMTDT IS NULL AND
+                //         a.CCS6 IS NOT NULL  AND
+                //         a.ILC_NBR<>'FOC' AND
+                //         a.ITEM<>'MCH' AND
+                //         (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%')
                 //         AND  a.ACPDT IS NOT NULL
                 //         AND c.f_closedt IS NULL
                 //         AND a.FNO = '$file->fno'
-                //         GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+                //         GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
                 //         a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
                 //         ORDER BY ILC_NBR, CCS6"))
                 // )->sum('value');
@@ -722,7 +722,7 @@ class ReportBuilderController extends Controller
                 ->where('e.value','>',0)
                 ->where('e.fno', $file->fno)->sum('value');
                 //DB::connection('oracle')->table('EXPORT')->where('fno',$file->fno)->sum('value');
-            }  
+            }
 
             $bank_balance = DB::connection('oracle')->table('DAD')->where(['bnk' => $file->bank,'fno' => $file->fno])->sum('amount');
             // $file->btb_amount = $btb_amount ?? 0;
@@ -731,7 +731,7 @@ class ReportBuilderController extends Controller
             $file->due_amount =  round($btb_amount/1000);
             $file->export_receive = round($export_receive/1000);
             $file->bank_balance = round($bank_balance/1000);
-            
+
             if(isset($input['file_no']) && isset($input['bank']) && isset($input['unit'])){ // 1 1 1
                 if(collect($input['file_no'])->contains($file->fno) && collect($input['bank'])->contains($file->bank) && collect($input['unit'])->contains($file->unit_name))
                 {
@@ -770,11 +770,11 @@ class ReportBuilderController extends Controller
             }else{
                 $elcFiles[] = $file;
             }
-            
+
         }
 
         $report_data = collect($elcFiles)->groupBy('bank',true)->map(function($q,$key) use ($input){
-            
+
             $bank = new stdClass;
             $bank->name = $key;
             $bank->units = collect($q)->groupBy('unit_name')->map(function($u) use ($input){
@@ -785,14 +785,14 @@ class ReportBuilderController extends Controller
                 $unit->unit_total_receive = collect($u)->sum('export_receive');
                 $unit->unit_total_balance = collect($u)->sum('bank_balance');
                 return $unit;
-                
+
             })->filter()->all();
             $bank->bank_total_due = collect($q)->sum('due_amount');
             $bank->bank_total_receive = collect($q)->sum('export_receive');
             $bank->bank_total_balance = collect($q)->sum('bank_balance');
             return $bank;
-            
-            
+
+
 
         })->filter()->all();
 
@@ -831,20 +831,20 @@ class ReportBuilderController extends Controller
     //                 DB::connection('oracle')
     //                 ->select(
     //                     DB::raw("SELECT DISTINCT  a.FNO, a.BYR, a.ILC_NBR, a.BNK,
-    //                     a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6, 
+    //                     a.SUPPLIER, a.ITEM, SUM(a.FAB_QTY) FAB_QTY, SUM(a.PKG)PKG, a.CCS6,
     //                     a.ACPDT,a.DUEDT,A.COD, a.NEGO_DT, a.DISCRP_INI_P, to_char(a.DUEDT,'Mon') AS DUE_MONTH,
-    //                     a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, 
+    //                     a.DISCRP_INI_D,a.DISCRP_ACP_D, SUM(a.VALUE) VALUE, a.S_MODE, a.TDD, a.PMTDT, a.TDNO1,
     //                     b.name, SUBSTR(a.fno, 1, 1) AS unit
     //                     FROM IMPORT a, comp_lb b, ELC_F_MAIN c
-    //                     WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND 
-    //                     a.PMTDT IS NULL AND 
-    //                     a.CCS6 IS NOT NULL  AND 
-    //                     a.ILC_NBR<>'FOC' AND 
-    //                     a.ITEM<>'MCH' AND 
-    //                     (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%') 
+    //                     WHERE a.supplier=b.cod(+) AND a.fno=c.fno(+)  AND
+    //                     a.PMTDT IS NULL AND
+    //                     a.CCS6 IS NOT NULL  AND
+    //                     a.ILC_NBR<>'FOC' AND
+    //                     a.ITEM<>'MCH' AND
+    //                     (a.FNO>'GA905' OR a.FNO LIKE 'FA%' OR a.FNO LIKE 'AA%' OR a.FNO LIKE 'CA%')
     //                     AND c.f_closedt IS NULL
     //                     AND a.FNO = '$file->fno'
-    //                     GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P, 
+    //                     GROUP BY a.FNO, a.BYR, a.ILC_NBR,a.BNK, a.SUPPLIER, a.ITEM, a.CCS6, a.ACPDT, a.DUEDT,A.COD,NEGO_DT,a.DISCRP_INI_P,
     //                     a.DISCRP_INI_D, a.DISCRP_ACP_D,  a.S_MODE, a.TDD, a.PMTDT, a.TDNO1, b.name
     //                     ORDER BY ILC_NBR, CCS6"))
     //             )->sum('value');
@@ -860,7 +860,7 @@ class ReportBuilderController extends Controller
     //             $elcFiles[] = $file;
     //         }
     //         $report_data = collect($elcFiles)->groupBy('bank',true)->map(function($q,$key){
-                
+
     //             $bank = new stdClass;
     //             $bank->name = $key;
     //             $bank->units = collect($q)->groupBy('unit_name')->map(function($u){
@@ -871,7 +871,7 @@ class ReportBuilderController extends Controller
     //                 $unit->unit_total_receive = collect($u)->sum('export_receive');
     //                 $unit->unit_total_balance = collect($u)->sum('bank_balance');
     //                 return $unit;
-                    
+
     //             })->filter()->all();
     //             $bank->bank_total_due = collect($q)->sum('due_amount');
     //             $bank->bank_total_receive = collect($q)->sum('export_receive');
@@ -885,10 +885,9 @@ class ReportBuilderController extends Controller
 
     public function certificate_of_origin($input){
         $id = $input['export_master_id'];
-        
+
         $data = DB::table('mbmcomm.export_master as a')
             ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
-            ->leftJoin('mbmcomm.setup_vessel_name as d','a.mother_vessel_id','=','d.id')
             ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
             ->leftJoin('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
             ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
@@ -903,11 +902,11 @@ class ReportBuilderController extends Controller
                 'a.fcr_no',
                 'a.voyage',
                 'a.bl_no',
-                'a.bl_date',                
+                'a.bl_date',
                 'a.ship_mode_id',
+                'a.mother_vessel as vessel_name',
                 'b.lc_contract_no',
                 'b.contract_issue_date',
-                'd.vessel_name',
                 'g.b_name',
                 'h.cnt_name',
                 'h.cnt_id',
@@ -919,13 +918,13 @@ class ReportBuilderController extends Controller
                 )
             ->where('a.id', $id)
             ->first();
-            
+
 
             $export_po = DB::table('mbmcomm.export_child_po_info as a')
                 ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
                 ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
                 ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
-                
+
                 ->select(
                     'a.carton_qty',
                     'a.po_qty',

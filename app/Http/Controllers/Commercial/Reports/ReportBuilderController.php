@@ -36,7 +36,7 @@ class ReportBuilderController extends Controller
     {
         $result['type'] = 'success';
         $input = $request->all();
-
+        
         try {
 
             if ($input['report_type'] == 'import_bill_due_monitoring')
@@ -118,7 +118,7 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'certificate_of_origin') {
+            } elseif ($input['report_type'] == 'certificate_of_origin'||$input['report_type'] == 'chiles_certificate_of_origin'||$input['report_type'] == 'GSP') {
                 $data = $this->certificate_of_origin($input);
                 $result['data']     = $data;
                 $result['input']    = $input;

@@ -329,6 +329,7 @@ export default {
                 axios
                     .get("/commercial/export/shipping_info/" + id + "/view")
                     .then((response) => {
+                       
                         if (response.data.type === "success") {
                             this.shippingInfoData = response.data;
                             self.viewModal = true;

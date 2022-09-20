@@ -6,7 +6,7 @@
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section">
                         <!-- Start :: File No. Select Box -->
-                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !== 'dad_transaction'&&fields.report_type !=='chiles_certificate_of_origin'">
+                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !== 'dad_transaction'&&fields.report_type !=='chiles_certificate_of_origin'&&fields.report_type !=='GSP'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('file_no', 'click')" @mouseover="openNav('file_no', 'mouseover')"
                                     @mouseleave="openNav('file_no', 'mouseleave')">
@@ -30,7 +30,7 @@
                         </div>
                         <!-- End :: File No. Select Box -->
                         <!-- Start :: Bank Select Box -->
-                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin'&&fields.report_type !=='chiles_certificate_of_origin'">
+                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin'&&fields.report_type !=='chiles_certificate_of_origin'&&fields.report_type !=='GSP'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('bank', 'click')" @mouseover="openNav('bank', 'mouseover')"
                                     @mouseleave="openNav('bank', 'mouseleave')">
@@ -109,7 +109,7 @@
                                     </v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'certificate_of_origin'||fields.report_type ==='chiles_certificate_of_origin'">
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'certificate_of_origin'||fields.report_type ==='chiles_certificate_of_origin'||fields.report_type ==='GSP'">
                                 <v-select v-model="fields.export_master_id" :options="attributes.export_master" label="invoice_no"
                                 :reduce="(export_master) => export_master.id" placeholder="Choose Invoice..."></v-select>
 
@@ -134,7 +134,7 @@
                                       </div>
                                   </div>
                               </div>
-                             <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !=='chiles_certificate_of_origin'">
+                             <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !=='chiles_certificate_of_origin' && fields.report_type !=='GSP'">
                                   <div class="col">
                                       <div class="form-group has-float-label">
                                           <input type="date" v-model="fields.from_date" @change="setFromDate"
@@ -373,7 +373,7 @@ export default {
         }
       }
     },
-    //Available Columns Name Replace Specila Characters with Space
+    //Available Columns Name Replace Special Characters with Space
     columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
     },
@@ -586,6 +586,8 @@ export default {
       }else if(this.fields.report_type === "certificate_of_origin"){
         this.columnSection = false;
       }else if(this.fields.report_type === "chiles_certificate_of_origin"){
+        this.columnSection = false;
+      }else if(this.fields.report_type === "GSP"){
         this.columnSection = false;
       }else if(this.fields.report_type === "dad_transaction"){
         this.columnSection = false;

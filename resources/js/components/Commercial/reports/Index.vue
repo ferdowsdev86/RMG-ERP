@@ -6,7 +6,7 @@
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section">
                         <!-- Start :: File No. Select Box -->
-                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !== 'dad_transaction'">
+                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !== 'dad_transaction'&&fields.report_type !=='chiles_certificate_of_origin'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('file_no', 'click')" @mouseover="openNav('file_no', 'mouseover')"
                                     @mouseleave="openNav('file_no', 'mouseleave')">
@@ -30,7 +30,7 @@
                         </div>
                         <!-- End :: File No. Select Box -->
                         <!-- Start :: Bank Select Box -->
-                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin'">
+                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin'&&fields.report_type !=='chiles_certificate_of_origin'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('bank', 'click')" @mouseover="openNav('bank', 'mouseover')"
                                     @mouseleave="openNav('bank', 'mouseleave')">
@@ -39,7 +39,7 @@
                             </div>
                             <div class="col-sm-9 input-col z-index-1">
                               <div class="form-group has-float-label"  v-if="showAttributes.bank.show">
-                                  
+
                                   <v-select  v-if="fields.report_type === 'dad_transaction'" v-model="fields.bank" :options="attributes.erp_banks"
                                                     label="bank_name" :reduce="(bank) => bank.id"
                                                     placeholder="Choose Banks..."></v-select>
@@ -90,7 +90,7 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
-                            <div class="form-group has-float-label select-search-group" 
+                            <div class="form-group has-float-label select-search-group"
                                 v-if="fields.report_type === 'fund_position_summary'">
                                 <v-select v-model="fields.unit" multiple :options="['MBM', 'CEIL', 'AQL','HO']"
                                     placeholder="Choose Unit..."></v-select>
@@ -109,13 +109,13 @@
                                     </v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'certificate_of_origin'">
+                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'certificate_of_origin'||fields.report_type ==='chiles_certificate_of_origin'">
                                 <v-select v-model="fields.export_master_id" :options="attributes.export_master" label="invoice_no"
                                 :reduce="(export_master) => export_master.id" placeholder="Choose Invoice..."></v-select>
-                                     
+
                                 <label for="invoice_no">Invoice </label>
                             </div>
-                            
+
                             <div class="row mt-2" id="range-form" v-if="fields.report_type === 'export_bill_receive' || fields.report_type === 'export_bill_receive_summary'">
                                   <div class="col">
                                       <div class="form-group has-float-label">
@@ -134,7 +134,7 @@
                                       </div>
                                   </div>
                               </div>
-                             <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'certificate_of_origin'">
+                             <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !=='chiles_certificate_of_origin'">
                                   <div class="col">
                                       <div class="form-group has-float-label">
                                           <input type="date" v-model="fields.from_date" @change="setFromDate"
@@ -188,7 +188,7 @@
                               </div>
 
 
-                            
+
 
                             <div class="column_section" v-if="columnSection">
                                 <hr class="mt-2" />
@@ -326,6 +326,7 @@ export default {
         { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
         { key: "Fund Position Summary", value: "fund_position_summary" },
         { key: "Certificate Of Origin", value: "certificate_of_origin" },
+        { key: "Chile's Certificate Of Origin", value: "chiles_certificate_of_origin" },
         { key: "DAD Transaction", value: "dad_transaction" },
         { key: "GSP", value: "GSP" },
         // { key: "Fund Position Details", value: "fund_position_details" },
@@ -447,7 +448,7 @@ export default {
         // this.styles = styles;
         // this.orders = orders;
         this.supplierSection = true;
-        
+
         this.fields.columns = [
           { sl: 1, name: "file_no" },
           { sl: 2, name: "import_l_c_number" },
@@ -474,7 +475,7 @@ export default {
         // this.styles = styles;
         // this.orders = orders;
         this.files = this.attributes.export_files;
-        
+
         // this.fields.from_date = this.attributes.export_report_from_date;
         // this.fields.to_date = this.attributes.export_report_to_date;
         this.fields.columns = [
@@ -584,6 +585,8 @@ export default {
         this.columnSection = false;
       }else if(this.fields.report_type === "certificate_of_origin"){
         this.columnSection = false;
+      }else if(this.fields.report_type === "chiles_certificate_of_origin"){
+        this.columnSection = false;
       }else if(this.fields.report_type === "dad_transaction"){
         this.columnSection = false;
         this.supplierSection = false;
@@ -591,7 +594,7 @@ export default {
       if (this.fields.report_type !== "export_bill_receive"){
         this.availableColumn = this.fields.columns;
       }
-        
+
     },
     setFromDate()
     {

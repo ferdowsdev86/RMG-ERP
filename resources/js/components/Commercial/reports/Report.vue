@@ -1231,210 +1231,9 @@
             </div>
         </div>
         <!-- End :: Bank Advise Monitoring Report -->
-        <!-- Start :: Certificate Of Origin Report -->
         <!-- Start :: GSP -->
         <div v-else-if="fields.report_type === 'GSP'">
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="panel">
-                        <div class="panel-body" id="report-section">
-                            <div class="headline">
-                                <div class="row">
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 50%; float: left"
-                                    >
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-primary hidden-print"
-                                            @click="printGSP()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="las la-print"></i>
-                                        </button>
-                                    </div>
-                                    <div
-                                        class="col-sm-6"
-                                        style="width: 50%; float: left"
-                                    >
-                                        <h4
-                                            style="
-                                                margin: 15px 10px 30px 10px;
-
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
-                                            "
-                                        >
-                                            {{ reportName }} Report
-                                        </h4>
-                                    </div>
-                                </div>
-                            </div>
-                            <div
-                                class="report-gsp-fixed"
-                                v-on:scroll="onScroll"
-                                id="printArea"
-                            >
-                                <table
-                                    class="table table-borderless unitAddress"
-                                    style="width: 35%"
-                                >
-                                    <tr>
-                                        <th>CUTTING EDGE INDUSTRIES LTD.</th>
-                                        <th style="width: 25%">EPB REGN</th>
-                                    </tr>
-                                    <tr>
-                                        <th>1612, DAHIN SALNA, SALNA BAZAR,</th>
-                                        <th style="width: 25%">NO.BD05326</th>
-                                    </tr>
-                                    <tr>
-                                        <th>
-                                            GAZIPUR SAAR, GAZIPUR, BANGLADESH
-                                        </th>
-                                    </tr>
-                                </table>
-
-                                <table
-                                    class="table table-borderless issuedAddress"
-                                    style="width: 10%"
-                                >
-                                    <tr>
-                                        <th>BANGLADESH</th>
-                                    </tr>
-                                </table>
-
-                                <table
-                                    class="table table-borderless consignedAddress"
-                                    style="width: 50%"
-                                >
-                                    <tr>
-                                        <th>
-                                            H&M Hennes & Mauritz Pty Ltd level
-                                            4, <br />
-                                            414 Kent Street Sydney NSW 200
-                                            Australia
-                                        </th>
-                                    </tr>
-                                </table>
-
-                                <table
-                                    class="table table-borderless transportAddress"
-                                    style="width: 50%"
-                                >
-                                    <tr>
-                                        <th>CHITTAGONG BY SEA</th>
-                                    </tr>
-                                    <tr>
-                                        <th>
-                                            B/L NO: CGP7018421
-                                            &nbsp;&nbsp;&nbsp;&nbsp; SAILING
-                                            DT.23-AUG-22
-                                        </th>
-                                    </tr>
-                                    <tr>
-                                        <th>F/VESSEL: CAPE SYROS V-024E</th>
-                                    </tr>
-                                </table>
-
-                                <table
-                                    class="table table-borderless tableAddress"
-                                    style="width: 100%"
-                                >
-                                    <tr>
-                                        <th
-                                            style="width: 30%; text-align: left"
-                                        >
-                                            <P>01</P><P>(ONE)</P> <br />
-                                            <br />
-                                            <P>TO: H&M JP JPW171</P>
-                                            <P>ORDER NO.:103100/5767</P>
-                                            <P>SIZE:</P>
-                                            <P>COLOUR :</P>
-                                            <P>NO. OF PCS IN CRTN :</P>
-                                            <P>CRTN NO.:</P>
-                                            <P>CRTN MSRMMNT:</P>
-                                        </th>
-
-                                        <th style="width: 32%">
-                                            <P>1 CTN</P>
-                                            <br />
-                                            <P>MENS 100% COTTON WOVEN SHIRT</P>
-                                            <br />
-                                            <P>AS PER ORDER NO.:103100/5767</P>
-                                            <P>CAT NO. 8</P>
-                                            <br />
-                                            <br />
-                                            <P>AS PER ORDER NO.:103100/5767</P>
-                                            <P>CAT NO. 8</P>
-                                            <P>AS PER ORDER NO.:103100/5767</P>
-                                            <P>CAT NO. 8</P>
-                                            <br />
-                                            <P>BGMEA REG NO. : 4477</P>
-                                            <P>BIN NO. : 18101016106</P>
-                                            <P>S/B NO.:C 1485099</P>
-                                            <P>DT : 20-09-2019</P>
-                                        </th>
-                                        <th
-                                            style="
-                                                width: 12%;
-                                                text-align: center;
-                                            "
-                                        >
-                                            <p>"W"</p>
-                                            <p>62.05</p>
-                                        </th>
-                                        <th
-                                            style="
-                                                width: 12%;
-                                                text-align: center;
-                                            "
-                                        >
-                                            <p style="text-align: center">
-                                                287
-                                            </p>
-                                            (TWO HUNDRED <br />EIGHTY SEVEN)
-                                        </th>
-                                        <th
-                                            style="
-                                                width: 12%;
-                                                text-align: center;
-                                            "
-                                        >
-                                            452223133 <br />DT.2022-08-10
-                                        </th>
-                                    </tr>
-                                </table>
-
-                                <table
-                                    class="table table-borderless declarationAddress"
-                                    style="width: 10%"
-                                >
-                                    <tr>
-                                        <th>BANGLADESH</th>
-                                    </tr>
-                                </table>
-
-                                <table
-                                    class="table table-borderless declarationdateddress"
-                                    style="width: 20%"
-                                >
-                                    <tr>
-                                        <th>
-                                            <P>AUSTRALIA</P>
-                                            <P>DHAKA, 20-AUG-2022</P>
-                                        </th>
-                                    </tr>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <gsp-report :data="getData.data" :fields="fields"></gsp-report>
         </div>
         <!-- End :: GSP -->
         <!-- Start :: Certificate Of Origin Report -->
@@ -2684,8 +2483,12 @@
 </template>
 <script>
 import moment from "moment";
+import GspReport from "./GspReport";
 export default {
     name: "filterReport",
+    components: {
+        GspReport
+    },
     data() {
         return {
             base_url: window.location.origin,
@@ -2714,6 +2517,7 @@ export default {
                 "certificate_of_origin",
                 "chiles_certificate_of_origin",
                 "dad_transaction",
+                "GSP",
             ],
             previous_balance: 0,
             current_balance: 0,
@@ -2797,21 +2601,19 @@ export default {
             this.current_balance = 0;
             this.deposit_balance = 0;
             this.withdrawl_balance = 0;
-            axios
-                .get("/commercial/reports/builder/data", {
+            axios.get("/commercial/reports/builder/data", {
                     params: self.fields,
                 })
                 .then((response) => {
                     self.resultData = [];
                     if (response.data.type === "success") {
                         setTimeout(function () {
+                            self.availableColumnChagne();
                             self.getData = response.data;
-                            // self.resultData = response.data.data.slice(0, self.dataLimit);
                             self.resultData = response.data.data;
-                            // console.log(response);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
-                            self.availableColumnChagne();
+                            
                             if (
                                 self.staticReports.includes(
                                     self.getData.input.report_type

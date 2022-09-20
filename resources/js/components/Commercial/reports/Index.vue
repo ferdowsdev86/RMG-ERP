@@ -109,7 +109,7 @@
                                     </v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
-                            <div class="form-group has-float-label select-search-group" v-if="fields.report_type === 'certificate_of_origin'||fields.report_type ==='chiles_certificate_of_origin'||fields.report_type ==='GSP'">
+                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'certificate_of_origin'||fields.report_type ==='chiles_certificate_of_origin'||fields.report_type ==='GSP'">
                                 <v-select v-model="fields.export_master_id" :options="attributes.export_master" label="invoice_no"
                                 :reduce="(export_master) => export_master.id" placeholder="Choose Invoice..."></v-select>
 

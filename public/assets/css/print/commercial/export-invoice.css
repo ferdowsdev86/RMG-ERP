@@ -3,7 +3,7 @@
         font-family: Poppins, sans-serif;color:black;
         /* font-weight: 400; */
     }
-    .address{ font-size: 6.5pt !important;}
+    .address{ font-size: 7pt !important;}
     .print-hide,.hidden-print{display: none;}
     .show-print{visibility:visible;}
     table {
@@ -20,10 +20,10 @@
         border: 1px solid black;
     }
     .custom-table td{
-        font-size: 6.5pt !important;
+        font-size: 7pt !important;
     }
     .pt-6{
-        font-size: 6.5pt !important;
+        font-size: 7pt !important;
     }
 }
 

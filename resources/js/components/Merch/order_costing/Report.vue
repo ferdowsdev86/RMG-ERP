@@ -693,7 +693,7 @@
 		                    </div>
 		                    <div class="col-sm-3 pl-0">
 		                        <div class="submit-invoice invoice-save-btn pull-right">
-		                            <button type="button" class="btn btn-outline-success" @click="updateModal"> <i class="fa fa-check"></i> Update &nbsp; </button> 
+		                            <button type="button" class="btn btn-outline-success" @click="updateModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
 		                        </div>
 		                    </div>
 		                	
@@ -967,7 +967,7 @@
 	            let k = this.selectedKey;
 	            let itemBom = this.categtoryType.bom;
 	            this.fields[itemBom][k] = suggestion.item;
-	            this.calculateTotal();
+	            // this.calculateTotal();
 	            return suggestion.item.item_name;
 	        },
 	        
@@ -1009,6 +1009,9 @@
 	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
 	            }
 	            this[type].total_value = parseFloat(totalPrice * this[type].required_qty).toFixed(4);
+	            if(type == 'upItem'){
+	            	this.calculateCatTotal(this.categtoryType.bom);
+	            }
 	            // this.calculateTotal();
 	            // this.summaryChange();
 	        },
@@ -1241,7 +1244,9 @@
             	this.categtoryType.name = cat;
             	this.categtoryType.key = k;
             	let bomItem = this.fields[this.categtoryType.bom][k];
-            	this.upItem = JSON.parse(JSON.stringify(bomItem));
+            	this.upItem = {};
+            	// this.upItem = JSON.parse(JSON.stringify(bomItem));
+            	this.upItem = bomItem;
             	// this.availColumn.fob = bomItem.precost_fob > 0?true:false;
             	
             	this.getTypeItems = [];

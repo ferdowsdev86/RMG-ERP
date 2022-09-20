@@ -327,6 +327,7 @@ export default {
         { key: "Fund Position Summary", value: "fund_position_summary" },
         { key: "Certificate Of Origin", value: "certificate_of_origin" },
         { key: "DAD Transaction", value: "dad_transaction" },
+        { key: "GSP", value: "GSP" },
         // { key: "Fund Position Details", value: "fund_position_details" },
       ],
     };

@@ -22557,6 +22557,9 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }, {
         key: "DAD Transaction",
         value: "dad_transaction"
+      }, {
+        key: "GSP",
+        value: "GSP"
       } // { key: "Fund Position Details", value: "fund_position_details" },
       ]
     };
@@ -23408,6 +23411,13 @@ __webpack_require__.r(__webpack_exports__);
         styles: [base_url + "/assets/css/print/commercial/dad-report.css"]
       });
       print.render(document.getElementById("printDad"));
+    },
+    printGSP: function printGSP() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/gsp-print-report.css"]
+      });
+      print.render(document.getElementById("printArea"));
     }
   },
   mounted: function mounted() {
@@ -26229,7 +26239,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields = {
         country_id: "",
         dc_code: ""
-      }, this.modalType = 'Add';
+      }, this.tags = [], this.modalType = 'Add';
       this.modalTitle = "Add DS Code";
       this.dialog = true;
     },
@@ -26307,6 +26317,7 @@ __webpack_require__.r(__webpack_exports__);
             country_id: "",
             dc_code: ""
           };
+          _this3.tags = [];
           _this3.dialog = false;
         }
 
@@ -80112,7 +80123,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-8 border-right border-info",
     staticStyle: {
-      height: "350px"
+      height: "400px"
     }
   }, [_c("div", {
     staticClass: "d-flex justify-content-between",
@@ -80147,7 +80158,7 @@ var render = function render() {
   })])]), _vm._v(" "), _c("div", {
     staticClass: "table-responsive",
     staticStyle: {
-      height: "350px"
+      height: "400px"
     }
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover text-center"
@@ -101816,9 +101827,89 @@ var render = function render() {
       background: "#a5d6a7",
       "text-align": "right"
     }
-  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.grand_total_balance) + parseFloat(_vm.resultData.grand_total_receive) - parseFloat(_vm.resultData.grand_total_due)) + " k")])])])]], 2)])])])])])])]) : _vm.fields.report_type === "certificate_of_origin" ? _c("div", [_vm.loader ? _c("div", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.grand_total_balance) + parseFloat(_vm.resultData.grand_total_receive) - parseFloat(_vm.resultData.grand_total_due)) + " k")])])])]], 2)])])])])])])]) : _vm.fields.report_type === "GSP" ? _c("div", [_c("div", {
     staticClass: "row"
-  }, [_vm._m(56)]) : _c("div", {
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body",
+    attrs: {
+      id: "report-section"
+    }
+  }, [_c("div", {
+    staticClass: "headline"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-3",
+    staticStyle: {
+      width: "50%",
+      "float": "left"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printGSP();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "col-sm-6",
+    staticStyle: {
+      width: "50%",
+      "float": "left"
+    }
+  }, [_c("h4", {
+    staticStyle: {
+      margin: "15px 10px 30px 10px",
+      "font-weight": "bold",
+      "text-align": "center",
+      "text-transform": "capitalize"
+    }
+  }, [_vm._v("\n                                        " + _vm._s(_vm.reportName) + " Report\n                                    ")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "report-gsp-fixed",
+    attrs: {
+      id: "printArea"
+    },
+    on: {
+      scroll: _vm.onScroll
+    }
+  }, [_vm._m(56), _vm._v(" "), _vm._m(57), _vm._v(" "), _vm._m(58), _vm._v(" "), _vm._m(59), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless tableAddress",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tr", [_c("th", {
+    staticStyle: {
+      width: "30%",
+      "text-align": "left"
+    }
+  }, [_c("P", [_vm._v("01")]), _c("P", [_vm._v("(ONE)")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("P", [_vm._v("TO: H&M JP JPW171")]), _vm._v(" "), _c("P", [_vm._v("ORDER NO.:103100/5767")]), _vm._v(" "), _c("P", [_vm._v("SIZE:")]), _vm._v(" "), _c("P", [_vm._v("COLOUR :")]), _vm._v(" "), _c("P", [_vm._v("NO. OF PCS IN CRTN :")]), _vm._v(" "), _c("P", [_vm._v("CRTN NO.:")]), _vm._v(" "), _c("P", [_vm._v("CRTN MSRMMNT:")])], 1), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "32%"
+    }
+  }, [_c("P", [_vm._v("1 CTN")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("P", [_vm._v("MENS 100% COTTON WOVEN SHIRT")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("P", [_vm._v("AS PER ORDER NO.:103100/5767")]), _vm._v(" "), _c("P", [_vm._v("CAT NO. 8")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("P", [_vm._v("AS PER ORDER NO.:103100/5767")]), _vm._v(" "), _c("P", [_vm._v("CAT NO. 8")]), _vm._v(" "), _c("P", [_vm._v("AS PER ORDER NO.:103100/5767")]), _vm._v(" "), _c("P", [_vm._v("CAT NO. 8")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("P", [_vm._v("BGMEA REG NO. : 4477")]), _vm._v(" "), _c("P", [_vm._v("BIN NO. : 18101016106")]), _vm._v(" "), _c("P", [_vm._v("S/B NO.:C 1485099")]), _vm._v(" "), _c("P", [_vm._v("DT : 20-09-2019")])], 1), _vm._v(" "), _vm._m(60), _vm._v(" "), _vm._m(61), _vm._v(" "), _vm._m(62)])]), _vm._v(" "), _vm._m(63), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless declarationdateddress",
+    staticStyle: {
+      width: "20%"
+    }
+  }, [_c("tr", [_c("th", [_c("P", [_vm._v("AUSTRALIA")]), _vm._v(" "), _c("P", [_vm._v("DHAKA, 20-AUG-2022")])], 1)])])])])])])])]) : _vm.fields.report_type === "certificate_of_origin" ? _c("div", [_vm.loader ? _c("div", {
+    staticClass: "row"
+  }, [_vm._m(64)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"
@@ -101906,7 +101997,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(57), _vm._v(" "), _c("tbody", [_vm._l(_vm.resultData.po_info, function (po) {
+  }, [_vm._m(65), _vm._v(" "), _c("tbody", [_vm._l(_vm.resultData.po_info, function (po) {
     return _c("tr", [_c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.cartons) + " CTNS")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.material))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty) + " PCS")]), _vm._v(" "), _c("td", [_vm._v("US$ " + _vm._s(po.po_value))])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-right"
@@ -101917,7 +102008,7 @@ var render = function render() {
     }
   }, [_c("tbody", [_c("tr", [_c("td", {
     staticClass: "text-right"
-  }), _vm._v(" "), _c("td", [_vm._v(_vm._s(this.total_carton) + " CTNS")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(this.total_po) + " PCS")]), _vm._v(" "), _c("td", [_vm._v("US$ " + _vm._s(this.total_value))])])])])])]), _vm._v(" "), _vm._m(58), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("td", [_vm._v(_vm._s(this.total_carton) + " CTNS")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(this.total_po) + " PCS")]), _vm._v(" "), _c("td", [_vm._v("US$ " + _vm._s(this.total_value))])])])])])]), _vm._v(" "), _vm._m(66), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-3"
@@ -101966,7 +102057,7 @@ var render = function render() {
     }
   }, [_vm._v(_vm._s(_vm.resultData.bl_date) + " ")])])])])])])])])]) : _vm.fields.report_type === "dad_transaction" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(59)]) : _c("div", {
+  }, [_vm._m(67)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"
@@ -102106,7 +102197,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(60), _vm._v(" "), _c("tbody", [Object.keys(_vm.resultData.transactions).length > 0 ? [_vm._l(_vm.resultData.transactions, function (transaction, date) {
+  }, [_vm._m(68), _vm._v(" "), _c("tbody", [Object.keys(_vm.resultData.transactions).length > 0 ? [_vm._l(_vm.resultData.transactions, function (transaction, date) {
     return [_vm._l(transaction.items, function (item, key) {
       return _c("tr", {
         key: date + "_" + key
@@ -102144,7 +102235,7 @@ var render = function render() {
         colspan: "5"
       }
     }, [_c("b", [_vm._v(_vm._s(parseFloat(transaction.balance).toFixed(2)))])])])];
-  }), _vm._v(" "), _c("tr", [_vm._m(61), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_vm._m(69), _vm._v(" "), _c("td", {
     staticStyle: {
       border: "1px solid black"
     }
@@ -102163,9 +102254,9 @@ var render = function render() {
       "text-align": "right",
       border: "1px solid black"
     }
-  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.current_balance).toFixed(2)))])])])] : [_vm._m(62)]], 2)])])])])])])]) : _c("div", [_vm.loader ? _c("div", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.current_balance).toFixed(2)))])])])] : [_vm._m(70)]], 2)])])])])])])]) : _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(63)]) : _c("div", {
+  }, [_vm._m(71)]) : _c("div", {
     staticClass: "row"
   }, [_vm.availableColumnSection ? _c("div", {
     staticClass: "pr-0",
@@ -102179,7 +102270,7 @@ var render = function render() {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "form-group mb-2 report-section-fixed"
-  }, [_vm._m(64), _vm._v(" "), _c("hr", {
+  }, [_vm._m(72), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availcolumn, function (column) {
     return _c("div", {
@@ -102269,7 +102360,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-bars"
-  })]), _vm._v(" "), _vm._m(65), _vm._v(" "), _c("a", {
+  })]), _vm._v(" "), _vm._m(73), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     attrs: {
       href: _vm.urldata,
@@ -102974,6 +103065,98 @@ var staticRenderFns = [function () {
       colspan: "2"
     }
   }, [_c("b", [_vm._v("GRAND TOTAL")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticClass: "table table-borderless unitAddress",
+    staticStyle: {
+      width: "35%"
+    }
+  }, [_c("tr", [_c("th", [_vm._v("CUTTING EDGE INDUSTRIES LTD.")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_vm._v("EPB REGN")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("1612, DAHIN SALNA, SALNA BAZAR,")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_vm._v("NO.BD05326")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("GAZIPUR SAAR, GAZIPUR, BANGLADESH")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticClass: "table table-borderless issuedAddress",
+    staticStyle: {
+      width: "10%"
+    }
+  }, [_c("tr", [_c("th", [_vm._v("BANGLADESH")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticClass: "table table-borderless consignedAddress",
+    staticStyle: {
+      width: "50%"
+    }
+  }, [_c("tr", [_c("th", [_vm._v("H&M Hennes & Mauritz Pty Ltd level 4, "), _c("br"), _vm._v(" 414 Kent Street Sydney NSW 200 Australia")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticClass: "table table-borderless transportAddress",
+    staticStyle: {
+      width: "50%"
+    }
+  }, [_c("tr", [_c("th", [_vm._v("CHITTAGONG BY SEA")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("B/L NO: CGP7018421      SAILING DT.23-AUG-22")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("F/VESSEL: CAPE SYROS V-024E")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("th", {
+    staticStyle: {
+      width: "12%",
+      "text-align": "center"
+    }
+  }, [_c("p", [_vm._v('"W"')]), _vm._v(" "), _c("p", [_vm._v("62.05")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("th", {
+    staticStyle: {
+      width: "12%",
+      "text-align": "center"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      "text-align": "center"
+    }
+  }, [_vm._v("287")]), _vm._v(" (TWO HUNDRED "), _c("br"), _vm._v("EIGHTY SEVEN) ")]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("th", {
+    staticStyle: {
+      width: "12%",
+      "text-align": "center"
+    }
+  }, [_vm._v("452223133 "), _c("br"), _vm._v("DT.2022-08-10 ")]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("table", {
+    staticClass: "table table-borderless declarationAddress",
+    staticStyle: {
+      width: "10%"
+    }
+  }, [_c("tr", [_c("th", [_vm._v("BANGLADESH")])])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -352971,8 +353154,8 @@ Vue.component('store-loan-stock-list', __webpack_require__(/*! ./../components/S
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

@@ -9,8 +9,7 @@
                             <div class="row">
                                 <div
                                     class="col-sm-3"
-                                    style="width: 50%; float: left"
-                                >
+                                    style="width: 50%; float: left">
                                     <button
                                         type="button"
                                         class="btn btn-sm btn-primary hidden-print"
@@ -19,164 +18,139 @@
                                         data-placement="top"
                                         title=""
                                         data-original-title="Print Report"
-                                        style="font-size: 14px"
-                                    >
+                                        style="font-size: 14px">
                                         <i class="las la-print"></i>
                                     </button>
                                 </div>
-                                <!-- <div
-                                    class="col-sm-6"
-                                    style="width: 50%; float: left"
-                                >
-                                    <h4
-                                        style="
-                                            margin: 15px 10px 30px 10px;
-
-                                            font-weight: bold;
-                                            text-align: center;
-                                            text-transform: capitalize;
-                                        "
-                                    >
-                                        {{ reportName }} Report
-                                    </h4>
-                                </div> -->
+                                
                             </div>
                         </div>
                         <h4 class="text-center">GSP Report</h4>
                         <hr>
-                        <div
-                            class="report-gsp-fixed"
+                        <div class="report-gsp-fixed"
                             id="printArea">
-                            <table
-                                class="table table-borderless unitAddress"
-                                style="width: 35%">
+                            <table class="table table-borderless unitAddress"
+                                style="width: 30%;margin-left:42px;margin-top:10px;">
                                 <tr>
-                                    <th>CUTTING EDGE INDUSTRIES LTD.</th>
+                                    <th>{{ data.unit_name }}</th>
                                     <th style="width: 25%">EPB REGN</th>
                                 </tr>
                                 <tr>
-                                    <th>1612, DAHIN SALNA, SALNA BAZAR,</th>
+                                    <th>{{ data.unit_address }}</th>
                                     <th style="width: 25%">NO.BD05326</th>
-                                </tr>
-                                <tr>
-                                    <th>
-                                        GAZIPUR SAAR, GAZIPUR, BANGLADESH
-                                    </th>
                                 </tr>
                             </table>
 
                             <table
                                 class="table table-borderless issuedAddress"
-                                style="width: 10%">
+                                style="width: 5%;margin-left:42px;">
                                 <tr>
                                     <th>BANGLADESH</th>
                                 </tr>
                             </table>
 
-                            <table
-                                class="table table-borderless consignedAddress"
-                                style="width: 50%">
+                            <table class="table table-borderless consignedAddress"
+                                style="width: 45%;margin-left:42px;">
                                 <tr>
-                                    <th>
-                                        {{ data.b_name }} <br />
-                                        414 Kent Street Sydney NSW 200
-                                        Australia
+                                    <th >
+                                        {{ data.address }}
                                     </th>
                                 </tr>
                             </table>
 
                             <table
                                 class="table table-borderless transportAddress"
-                                style="width: 50%"
-                            >
+                                style="width: 45%;margin-left:42px;">
                                 <tr>
-                                    <th>CHITTAGONG BY SEA</th>
+                                    <th>{{ data.port_of_loading }} BY {{ data.ship_name }}</th>
                                 </tr>
                                 <tr>
                                     <th>
-                                        B/L NO: CGP7018421
+                                        B/L NO: {{ data.bl_no }}
                                         &nbsp;&nbsp;&nbsp;&nbsp; SAILING
-                                        DT.23-AUG-22
+                                        DT.{{ data.vessel_sail }}
                                     </th>
                                 </tr>
                                 <tr>
-                                    <th>F/VESSEL: CAPE SYROS V-024E</th>
+                                    <th>F/VESSEL: {{ data.feeder_vessel }}</th>
                                 </tr>
                             </table>
 
-                            <table
-                                class="table table-borderless tableAddress"
-                                style="width: 100%"
-                            >
-                                <tr>
-                                    <th
-                                        style="width: 30%; text-align: left"
-                                    >
-                                        <P>01</P><P>(ONE)</P> <br />
+                            <table class="table table-borderless tableAddress"
+                                style="width: 95%;margin-left:42px;">
+                                <tr v-for="(item, k) in data.po_info">
+                                    <th style="width: 20%; text-align: left; text-transform: uppercase">
+                                        <p>{{ k+1 }}</p><p style="text-transform: uppercase">({{ item.sl_word }})</p> <br />
                                         <br />
-                                        <P>TO: H&M JP JPW171</P>
-                                        <P>ORDER NO.:103100/5767</P>
-                                        <P>SIZE:</P>
-                                        <P>COLOUR :</P>
-                                        <P>NO. OF PCS IN CRTN :</P>
-                                        <P>CRTN NO.:</P>
-                                        <P>CRTN MSRMMNT:</P>
+                                        
                                     </th>
 
-                                    <th style="width: 32%">
-                                        <P>1 CTN</P>
+                                    <th style="width: 30%">
+                                        <p>{{ item.carton_qty }} CTN</p>
                                         <br />
-                                        <P>MENS 100% COTTON WOVEN SHIRT</P>
+                                        <p>{{ item.garment_description }}</p>
                                         <br />
-                                        <P>AS PER ORDER NO.:103100/5767</P>
-                                        <P>CAT NO. 8</P>
-                                        <br />
-                                        <br />
-                                        <P>AS PER ORDER NO.:103100/5767</P>
-                                        <P>CAT NO. 8</P>
-                                        <P>AS PER ORDER NO.:103100/5767</P>
-                                        <P>CAT NO. 8</P>
-                                        <br />
-                                        <P>BGMEA REG NO. : 4477</P>
-                                        <P>BIN NO. : 18101016106</P>
-                                        <P>S/B NO.:C 1485099</P>
-                                        <P>DT : 20-09-2019</P>
+                                        <p>AS PER ORDER NO.:{{ item.po_no }}</p>
+                                        <p>CAT NO. {{ item.cat_no }}</p>
+                                        
                                     </th>
-                                    <th
-                                        style="
-                                            width: 12%;
-                                            text-align: center;
-                                        "
-                                    >
+                                    <th style="width: 12%; text-align: center;">
                                         <p>"W"</p>
-                                        <p>62.05</p>
+                                        <p>{{ item.hs_code }}</p>
                                     </th>
-                                    <th
-                                        style="
-                                            width: 12%;
-                                            text-align: center;
-                                        "
-                                    >
+                                    <th style="width: 12%; text-align: center;">
                                         <p style="text-align: center">
-                                            287
+                                            {{ item .inv_qty }}
                                         </p>
-                                        (TWO HUNDRED <br />EIGHTY SEVEN)
+                                        &nbsp; ({{ item.qty_word }})
+                                        <br /> PCS ONLY.
                                     </th>
-                                    <th
-                                        style="
-                                            width: 12%;
-                                            text-align: center;
-                                        "
-                                    >
-                                        452223133 <br />DT.2022-08-10
+                                    <th style="width: 12%; text-align: center;">
+                                        
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th style="width: 20%; text-align: left">
+                                        <br />
+                                        <br />
+                                        <p>TO: {{ data.dc_code }}</p>
+                                        <p>ORDER NO.:{{ data.po_no }}</p>
+                                        <p>SIZE:</p>
+                                        <p>COLOUR :</p>
+                                        <p>NO. OF PCS IN CRTN :</p>
+                                        <p>CRTN NO.:</p>
+                                        <p>CRTN MSRMMNT:</p>
+                                    </th>
+
+                                    <th style="width: 30%">
+                                        
+                                        <br />
+                                        <br />
+                                        <p>CONTRACT NO.:{{ data.lc_contract_no }}</p>
+                                        <p>DT. {{ data.contract_issue_date }}</p>
+                                        <p>EXP NO. : {{ data.exp_no }}</p>
+                                        <p>DT. {{ data.exp_date }}</p>
+                                        <br />
+                                        <p>BGMEA REG NO. : 4477</p>
+                                        <p>BIN NO. : 18101016106</p>
+                                        <p>S/B NO.:{{ data.shipping_bill_no }}</p>
+                                        <p>DT : {{ data.shipping_bill_date }}</p>
+                                    </th>
+                                    <th>
+                                        
+                                    </th>
+                                    <th>
+                                        
+                                    </th>
+                                    <th style="width: 12%; text-align: center; position: relative; bottom: 60px;">
+                                        {{ data.invoice_no }} <br />DT.{{ data.invoice_date }}
                                     </th>
                                 </tr>
                             </table>
 
                             <table
                                 class="table table-borderless declarationAddress"
-                                style="width: 10%"
-                            >
+                                style="width: 10%">
                                 <tr>
                                     <th>BANGLADESH</th>
                                 </tr>
@@ -188,8 +162,8 @@
                             >
                                 <tr>
                                     <th>
-                                        <P>AUSTRALIA</P>
-                                        <P>DHAKA, 20-AUG-2022</P>
+                                        <p>{{ data.country_name }}</p>
+                                        <p>DHAKA, {{ data.current_date }}</p>
                                     </th>
                                 </tr>
                             </table>

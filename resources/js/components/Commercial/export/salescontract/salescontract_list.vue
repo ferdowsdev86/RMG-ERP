@@ -363,8 +363,8 @@ export default {
                     divider: true,
                 },
                 {
-                    text: "Buyer",
-                    value: "b_name",
+                    text: "File No",
+                    value: "file_no",
                     align: "center",
 
                     filterable: true,
@@ -373,6 +373,14 @@ export default {
                 {
                     text: "Unit",
                     value: "hr_unit_name",
+                    align: "center",
+
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Buyer",
+                    value: "b_name",
                     align: "center",
 
                     filterable: true,

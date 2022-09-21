@@ -19,7 +19,7 @@ class BuyerNotifyContactsController extends Controller
     {
        $data['notifyContact'] = MrNotifyPartyContact::with('notify_party')->orderBy('id', 'desc')->get();
        $data['notifyParty'] = MrBuyerNotifyParty::get();
-       return view('merch.setup.buyer_notify_contact',compact('data'));
+       return view('commercial.setup.buyer_notify_contact',compact('data'));
     }
 
     /**

@@ -19,7 +19,7 @@ class PortController extends Controller
     {
         $data['country'] = Country::get();
         $data['port'] = Port::with('country')->orderBy('id', 'desc')->get();
-       return view('general_setting.port',compact('data'));
+       return view('commercial.setup.port',compact('data'));
     }
 
     /**
@@ -57,7 +57,7 @@ class PortController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mr_port')->where([['port_name',$request->port_name],['cnt_id',$request->cnt_id]])->exists())
+            if(DB::table('mr_port')->where([['port_name',$request->port_name],['cnt_id',$request->cnt_id]])->whereNull('deleted_at')->exists())
             {
                 $data["message"] = "This recoad already used!";
                 return $data;

@@ -1119,11 +1119,13 @@ export default {
                             this.inputField.po_size_qty[po_id] =
                                 response.data.value;
 
-                            // Object.values(
-                            //     this.inputField.po_size_qty[po_id]
-                            // ).forEach(function (val) {
-                            //     val.packing_qty = val.qty;
-                            // });
+                            if (this.selected_buyer_id == 68) {
+                                Object.values(
+                                    this.inputField.po_size_qty[po_id]
+                                ).forEach(function (val) {
+                                    val.packing_qty = val.qty;
+                                });
+                            }
                             this.selectedModel = Object.values(
                                 response.data.value
                             );

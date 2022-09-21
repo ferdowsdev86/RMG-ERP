@@ -334,7 +334,7 @@
                         </li>
                     @endif
                     
-                    @if(auth()->user()->canany(['Buyer Notify Party', 'Buyer Notify Party List']) || $user->hasRole('Super Admin'))
+                 {{--   @if(auth()->user()->canany(['Buyer Notify Party', 'Buyer Notify Party List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='buyer_notify_party') active @endif">
                             <a href="{{ url('merch/setup/buyer_notify_party') }}"><i class="las la-folder-plus"></i>Buyer Notify Party</a>
                         </li>
@@ -344,7 +344,7 @@
                         <li class="@if($segment2 == 'setup' && $segment3=='buyer_notify_contact') active @endif">
                             <a href="{{ url('merch/setup/buyer_notify_contact') }}"><i class="las la-folder-plus"></i>Notify Party Contacts</a>
                         </li>
-                    @endif
+                    @endif --}}
 
                     @if(auth()->user()->canany(['Buyer Agent Manage', 'Buyer Agent List']) || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'setup' && $segment3=='agent') active @endif">

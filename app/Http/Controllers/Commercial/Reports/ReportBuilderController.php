@@ -123,6 +123,16 @@ class ReportBuilderController extends Controller
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'GSP') {
+                $data = $this->getGspReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'chiles_certificate_of_origin') {
+                $data = $this->getchiles_certificate_of_originReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
             }  elseif ($input['report_type'] == 'dad_transaction') {
                 $data = $this->dad_transaction_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -941,6 +951,190 @@ class ReportBuilderController extends Controller
             return $data;
     }
 
+    public function getGspReport($input){
+        $id = $input['export_master_id'];
+        $unit = unit_by_id();
+        $country = country_by_id();
+        $data = DB::table('mbmcomm.export_master as a')
+            ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->leftJoin('mr_buyer_notify_parties as n','a.notify_party_id','=','n.id')
+            ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
+            ->select(
+                'a.cm_sales_contract_id',
+                'a.invoice_no',
+                'a.invoice_date',
+                'a.exp_no',
+                'a.exp_date',
+                'a.garment_description',
+                'a.fcr_no',
+                'a.voyage',
+                'a.bl_no',
+                'a.bl_date',
+                'a.ship_mode_id',
+                'a.mother_vessel as vessel_name',
+                'a.port_of_loading',
+                'a.vessel_sail',
+                'a.country_id',
+                'a.shipping_bill_no',
+                'a.shipping_bill_date',
+                'b.lc_contract_no',
+                'b.contract_issue_date',
+                'b.hr_unit_id',
+                'n.address',
+                'dc.dc_code'
+            )
+            ->where('a.id', $id)
+            ->first();
+        $data->ship_name = DB::table('mbmcomm.setup_shipping_mode')->where('id', $data->ship_mode_id)->pluck('shipping_mode_name')->first()??'';
+        $data->unit_name = $unit[$data->hr_unit_id]['hr_unit_name']??'';
+        $data->unit_address = $unit[$data->hr_unit_id]['hr_unit_address']??'';
+        $data->country_name = $country[$data->country_id]->cnt_name??'';
+        $data->current_date = date('d-m-Y');
+        // dd($data);
+        $unitId = $data->hr_unit_id;
+        $export_po = DB::table('mbmcomm.export_child_po_info as a')
+            ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
+            ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
+            ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
+            ->select(
+                'a.gross_weight',
+                'a.carton_qty',
+                'a.inv_qty',
+                'a.hs_code_id',
+                'a.cat_no',
+                'a.net_net_weight',
+                'a.cbm',
+                'a.garment_description',
+                'a.value as po_value',
+                'c.stl_no as material',
+                'd.po_no',
+                )
+            ->where('a.export_master_id',$id)
+            ->get();
+
+        $getHsCode = DB::table('mbmcomm.garment_hs_code')
+            ->select('id', 'hs_code')
+            ->orderBy('id', 'asc')
+            ->get();
+        $export_po = collect($export_po)->map(function($q, $k)use($unitId){
+            if($unitId == 47){
+                $q->po_no = str_replace('-', '/', $q->po_no);
+            }
+            $q->hs_code = "";
+            if ($q->hs_code_id) {
+                $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id', explode(',', $q->hs_code_id))->get())->pluck('hs_code')->all();
+                $q->hs_code = rtrim(implode(', ', $hs_codes), ',');
+            }
+            $sl = (int)$k+1;
+            $q->sl_word = convert_number_to_words($sl,'USD');
+            $q->qty_word = convert_number_to_words($q->inv_qty,'USD');
+            return $q;
+        });
+        $data->po_no = implode(',', array_column($export_po->toArray(), 'po_no'));
+        $data->po_info = $export_po;
+        return $data;
+    }
+    public function getchiles_certificate_of_originReport($input){
+        $id = $input['export_master_id'];
+        $unit = unit_by_id();
+        $country = country_by_id();
+        $data = DB::table('mbmcomm.export_master as a')
+            ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->leftJoin('mr_buyer_notify_parties as n','a.notify_party_id','=','n.id')
+            ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
+            ->select(
+                'a.cm_sales_contract_id',
+                'a.invoice_no',
+                'a.invoice_date',
+                'a.exp_no',
+                'a.exp_date',
+                'a.garment_description',
+                'a.fcr_no',
+                'a.voyage',
+                'a.bl_no',
+                'a.bl_date',
+                'a.ship_mode_id',
+                'a.mother_vessel as vessel_name',
+                'a.port_of_loading',
+                'a.vessel_sail',
+                'a.country_id',
+                'a.shipping_bill_no',
+                'a.shipping_bill_date',
+                'b.lc_contract_no',
+                'b.contract_issue_date',
+                'b.hr_unit_id',
+                'n.address',
+                'dc.dc_code'
+            )
+            ->where('a.id', $id)
+            ->first();
+        $data->ship_name = DB::table('mbmcomm.setup_shipping_mode')->where('id', $data->ship_mode_id)->pluck('shipping_mode_name')->first()??'';
+        $data->unit_name = $unit[$data->hr_unit_id]['hr_unit_name']??'';
+        $data->unit_address = $unit[$data->hr_unit_id]['hr_unit_address']??'';
+        $data->country_name = $country[$data->country_id]->cnt_name??'';
+        $data->current_date = date('d-m-Y');
+        // dd($data);
+        $unitId = $data->hr_unit_id;
+        $export_po = DB::table('mbmcomm.export_child_po_info as a')
+            ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
+            ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
+            ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
+            ->leftJoin('mr_material_color as e','d.clr_id','=','e.clr_id')
+
+            ->select(
+                'a.gross_weight',
+                'a.carton_qty',
+                'a.inv_qty',
+                'a.hs_code_id',
+                'a.cat_no',
+                'a.net_net_weight',
+                'a.cbm',
+                'a.garment_description',
+                'a.value as po_value',
+                'c.stl_no as material',
+                'd.po_no',
+                'e.clr_name'
+                )
+            ->where('a.export_master_id',$id)
+            ->get();
+
+        $getHsCode = DB::table('mbmcomm.garment_hs_code')
+            ->select('id', 'hs_code')
+            ->orderBy('id', 'asc')
+            ->get();
+        $export_po = collect($export_po)->map(function($q, $k)use($unitId){
+            if($unitId == 47){
+                $q->po_no = str_replace('-', '/', $q->po_no);
+            }
+            $q->hs_code = "";
+            if ($q->hs_code_id) {
+                $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id', explode(',', $q->hs_code_id))->get())->pluck('hs_code')->all();
+                $q->hs_code = rtrim(implode(', ', $hs_codes), ',');
+            }
+            $sl = (int)$k+1;
+            $q->sl_word = convert_number_to_words($sl,'USD');
+            $q->qty_word = convert_number_to_words($q->inv_qty,'USD');
+            return $q;
+        });
+        $data->po_no = implode(',', array_column($export_po->toArray(), 'po_no'));
+        $data->po_info = $export_po;
+        $data->total_gross_weight = $export_po->sum('gross_weight')??null;
+        $data->total_inv_qty = $export_po->sum('inv_qty')??null;
+        $data->total_carton_qty = $export_po->sum('carton_qty')??null;
+        $data->garment_descriptions = $export_po->where('garment_description', '!=', null)->pluck('garment_description')->unique()??null;
+        $data->po_nos = $export_po->where('po_no', '!=', null)->pluck('po_no')->unique()??null;
+        $data->clr_names = $export_po->where('clr_name', '!=', null)->pluck('clr_name')->unique()??null;
+        $hs_codes=[];
+        foreach($export_po as $exp_po){
+            $hs_c = explode(',',$exp_po->hs_code);
+            foreach($hs_c as $hs_code){
+                $hs_codes[] = $hs_code;
+            }
+        }
+        $data->hs_codes = array_unique($hs_codes)??null;
+
+        return $data;
+    }
 
     public function dad_transaction_report($input)
     {

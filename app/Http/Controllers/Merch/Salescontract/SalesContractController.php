@@ -1268,7 +1268,7 @@ class SalesContractController extends Controller
             ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
             ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'o.order_id')
             ->leftJoin('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
-            ->orderBy('order_delivery_date', 'ASC')
+            ->orderBy('order_delivery_date', 'DESC')
             ->where('co.cm_sales_contract_id',$id)
             ->where('scm.amend_no', 0)
             ->whereNotNull('m.po_no')
@@ -1287,7 +1287,7 @@ class SalesContractController extends Controller
                 $p->contract_value = $p->order_qty * $p->contract_fob;
                 return $p;
             });
-            // dd($latest_date_of_shipment,$expiry_date_of_shipment,$sales_order);
+            // dd($sales_order);
 
 
             $sales->total_qty = collect($sales_order)->sum('order_qty');

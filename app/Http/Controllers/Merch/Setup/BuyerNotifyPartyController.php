@@ -26,7 +26,7 @@ class BuyerNotifyPartyController extends Controller
 
         $data['buyers'] = Buyer::orderBy('b_id', 'desc')->get();
         $data['countries'] = Country::select('cnt_name', 'cnt_id')->orderBy('cnt_name','asc')->get();
-        return view('merch.setup.buyer_notify_party',compact('data'));
+        return view('commercial.setup.buyer_notify_party',compact('data'));
     }
 
     /**

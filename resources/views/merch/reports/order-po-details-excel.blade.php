@@ -1,45 +1,48 @@
 <table class="table table-bordered table-responsive" border="1">
+    <thead>
+        <tr>
+            <th style="font-weight: bold; font-size:13px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="23"> Order Po Details</th>
+            
+        </tr>
+        <tr>
+            
+            <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="5">Total Order: {{ $total_order ?? '' }}</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="5">Total PO:{{ $total_po ?? '' }}</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total CM:{{ $total_cm ?? '' }}</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total Wash:{{ $total_wash ?? '' }}</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total FOB:{{ $total_fob ?? '' }}</th>
+            
+        </tr>
+        <tr>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Unit </th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order No </th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">File No </th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Month</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Year</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Buyer</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Brand</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Style</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Season</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order Quantity</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Ex-Factory Date</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Pcd Date</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">CM</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Wash CM</th>
+            @if (count($wash_columns) > 0)
+            @foreach ($wash_columns as $value)
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">{{ ucwords(str_replace('_',' ',$value)) }}</th>
+            @endforeach
+            @endif
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total FOB</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Number</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Color</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Ex-Factory Date</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Quantity</th>
+            <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total Po</th>
+        </tr>
 
-    <tr>
-        <th style="font-weight: bold; font-size:13px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="23"> Order Po Details</th>
-        
-    </tr>
-    <tr>
-        
-        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="5">Total Order: {{ $total_order ?? '' }}</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="5">Total PO:{{ $total_po ?? '' }}</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total CM:{{ $total_cm ?? '' }}</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total Wash:{{ $total_wash ?? '' }}</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black; background:#d9d9d9;text-align:center;" colspan="4">Total FOB:{{ $total_fob ?? '' }}</th>
-        
-    </tr>
-    <tr>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Unit </th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order No </th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">File No </th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Month</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Year</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Buyer</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Brand</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Style</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Season</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Order Quantity</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Ex-Factory Date</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Pcd Date</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">CM</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Wash CM</th>
-        @if (count($wash_columns) > 0)
-        @foreach ($wash_columns as $value)
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">{{ ucwords(str_replace('_',' ',$value)) }}</th>
-        @endforeach
-        @endif
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total FOB</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Number</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Color</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Ex-Factory Date</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Po Quantity</th>
-        <th style="font-weight: bold; font-size:11px;border:1px solid black;">Total Po</th>
-    </tr>
+    </thead>
+    
 
 
     <tbody>

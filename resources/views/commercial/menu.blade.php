@@ -435,7 +435,7 @@ $segment5 = request()->segment(5);
 
         <li class="@if ($segment2 == 'query') active @endif"><a href="{{ url('commercial/query') }}"><i class="las la-folder-plus"></i>Query</a></li>
         <li class="@if ($segment2 == 'shipment') active @endif"><a href="{{ url('commercial/shipment') }}"><i class="las la-folder-plus"></i>Shipment Tracking</a></li> --}}
-            <li class="menu-level @if ($segment2 == 'setup') active @endif">
+            <li class="menu-level @if ($segment2 == 'setup' || $segment1 == 'country_dc_code'|| $segment1 == 'port') active @endif">
                 <a href="#setup" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
                         class="las la-tshirt"></i><span>Setup</span><i
                         class="las la-angle-right iq-arrow-right"></i></a>
@@ -498,10 +498,24 @@ $segment5 = request()->segment(5);
                             Charge</a></li>
                     <li class="@if ($segment2 == 'setup' && $segment3 == 'epz') active @endif"><a
                             href="{{ url('commercial/setup/epz') }}"><i class="las la-folder-plus"></i>EPZ</a></li>
-                    <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a>
+                    <li class="@if ($segment2 == 'setup' && $segment3 == 'warehouse_address') active @endif"><a
+                            href="{{ url('commercial/setup/warehouse_address') }}"><i class="las la-folder-plus"></i>Warehouse Address</a></li>
+
+                    <li class="@if ($segment2 == 'setup' && $segment3 == 'buyer_notify_party') active @endif"><a
+                         href="{{ url('merch/setup/buyer_notify_party') }}"><i class="las la-folder-plus"></i>Buyer Notify Party</a></li>
+                    <li class="@if ($segment2 == 'setup' && $segment3 == 'buyer_notify_contact') active @endif"><a
+                        href="{{ url('merch/setup/buyer_notify_contact') }}"><i class="las la-folder-plus"></i>Notify Party Contacts</a></li>
+
+                    <li class="@if ($segment1 == 'country_dc_code') active @endif"><a
+                        href="{{ url('country_dc_code') }}"><i class="las la-folder-plus"></i>Country DC Code</a></li>
+                    <li class="@if ($segment1 == 'port') active @endif"><a
+                        href="{{ url('port') }}"><i class="las la-folder-plus"></i>Port</a></li>
+                    
+                            <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a>
                     </li>
                 </ul>
             </li>
         @endif
+ 
     </ul>
 </nav>

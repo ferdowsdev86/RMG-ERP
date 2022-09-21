@@ -383,7 +383,7 @@ export default {
                 dc_code: ""
            
             },
-
+            this.tags=[],
            
             this.modalType = 'Add';
             this.modalTitle = `Add DS Code`;
@@ -467,6 +467,7 @@ export default {
                                 country_id: "",
                                  dc_code: ""
                             };
+                            this.tags=[];
                             this.dialog = false; 
 
                         }

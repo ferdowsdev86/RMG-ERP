@@ -2054,7 +2054,7 @@ class OrderPoBookingController extends Controller
                     $season_info[] =  $getSeason[$style_info[$i]->mr_season_se_id]->se_name . '-' .$style_info[$i]->stl_year;
                 }
                 $season = array_unique($season_info);
-                $season = implode(',',$season);;
+                $season = implode(',',$season);
 
             }else{
                 $season =  $getSeason[$style_info->first()->mr_season_se_id]->se_name . '-'. $style_info->first()->stl_year;

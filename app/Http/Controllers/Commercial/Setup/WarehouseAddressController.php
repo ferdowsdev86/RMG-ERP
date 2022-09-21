@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Http\Controllers\commercial\setup;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Merch\Country;
+use App\Models\Commercial\Setup\WarehouseAddress;
+use Validator,DB;
+
+class WarehouseAddressController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        //
+        $data['country']= Country::get();
+        $data['warehouseAddress'] = WarehouseAddress::with('country')->orderByDesc('id')->get();
+        return view('commercial.setup.warehouse', compact('data'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
+    {
+        //
+        $input = $request->all();
+
+        $data['status'] = false;
+
+        $validator = Validator::make($request->all(), [
+            "country_id" => "required",
+            
+           
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return $data;
+        }
+
+        DB::beginTransaction();
+        try {
+            $getId = array();
+
+            
+                foreach($request->tags as $x => $val) 
+                 {
+
+                    if(DB::table('mbmcomm.cm_warehouse_address')->where('country_id',$request->country_id)->where('warehouse_address',$val['text'])->whereNull('deleted_at')->exists())
+                    {
+                        continue;
+                    }
+                    else{
+                        $warehouseAddress = new WarehouseAddress();
+                        $warehouseAddress->country_id = $request->country_id;
+                        $warehouseAddress->warehouse_address = $val['text'];
+                        $warehouseAddress->created_by = auth()->user()->id;
+                        $warehouseAddress->save();
+                        $getId[] = $warehouseAddress->id;
+                    }
+
+       
+                 }
+       
+
+            $data['status'] = true;
+            $data['message'] = 'Data Saved Successfully';
+
+          
+            $data["value"] = WarehouseAddress::with('country')
+            ->whereIn('id', $getId)
+            ->where('country_id', $request->country_id)
+            ->get();
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $id)
+    {
+        //
+        $input = $request->all();
+        $data['status'] = false;
+
+        $validator = Validator::make($request->all(), [
+            "country_id" => "required",
+            "warehouse_address" => "required",
+          
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $message) {
+                $data["message"][] = $message;
+            }
+            return $data;
+        }
+        else{
+            if(DB::table('mbmcomm.cm_warehouse_address')->where([['country_id',$request->country_id],['warehouse_address',$request->warehouse_address],['id','<>',$id]])->whereNull('deleted_at')->exists())
+            {
+                $data["message"] = "This record already used!";
+                return $data;
+            }
+        }
+
+      
+        DB::beginTransaction();
+        try {
+
+            $warehouseAddress = WarehouseAddress::find($id);
+            $warehouseAddress->update(collect($request->all())->except(['id','index'])->merge([
+                'updated_by'=>auth()->user()->id
+            ])->all());
+
+            $data['status'] = true;
+            $data['message'] = 'Data Update Successfully';
+            
+            $data["value"] = WarehouseAddress::with('country')->findOrFail($id);
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        //
+        $data["type"] = "error";
+        try {
+            $warehouseAddress = WarehouseAddress::findOrFail($id);
+            $warehouseAddress->delete();
+            $data["type"] = "success";
+            $data["message"] = "Successfully Deleted";
+            return response($data);
+        } catch (\Exception $e) {
+            $data["message"] = $e->getMessage();
+            return response($data);
+        }
+    }
+}

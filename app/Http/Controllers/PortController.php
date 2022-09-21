@@ -19,7 +19,7 @@ class PortController extends Controller
     {
         $data['country'] = Country::get();
         $data['port'] = Port::with('country')->orderBy('id', 'desc')->get();
-       return view('general_setting.port',compact('data'));
+       return view('commercial.setup.port',compact('data'));
     }
 
     /**

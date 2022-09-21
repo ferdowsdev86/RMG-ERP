@@ -15,8 +15,8 @@ $segment2 = request()->segment(2);
                <span>Global Setting</span><i class="las la-angle-right iq-arrow-right"></i></a>
             <ul id="global_setting" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                 <li class="@if($segment1 == 'bank_account') active @endif"><a href="{{ url('bank_account') }}"><i class="las la-folder-plus"></i>Bank Account</a></li>
-                <li class="@if($segment1 == 'port') active @endif"><a href="{{ url('port') }}"><i class="las la-folder-plus"></i>Port</a></li>
-                <li class="@if($segment1 == 'country_dc_code') active @endif"><a href="{{ url('country_dc_code') }}"><i class="las la-folder-plus"></i>Country DC Code</a></li>
+               {{-- <li class="@if($segment1 == 'port') active @endif"><a href="{{ url('port') }}"><i class="las la-folder-plus"></i>Port</a></li>
+                <li class="@if($segment1 == 'country_dc_code') active @endif"><a href="{{ url('country_dc_code') }}"><i class="las la-folder-plus"></i>Country DC Code</a></li> --}}
             </ul>
         </li>      
     </ul>

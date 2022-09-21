@@ -75,7 +75,9 @@
                                                 data-original-title="Excel Download"
                                                 style="font-size: 14px"
                                             >
-                                                <i class="fa fa-file-excel-o"></i>
+                                                <i
+                                                    class="fa fa-file-excel-o"
+                                                ></i>
                                             </button>
                                         </div>
                                         <div
@@ -95,158 +97,474 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- End :: Certificate Of Origin Report -->
+            <!-- Start :: Chiles Certificate Of Origin Report -->
+            <div
+                v-else-if="
+                    fields.report_type === 'chiles_certificate_of_origin'
+                "
+            >
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                @click="printchCoO()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+                                        </div>
+                                        <div
+                                            class="col-sm-6"
+                                            style="width: 50%; float: left"
+                                        >
+                                            <h4
+                                                style="
+                                                    margin: 15px 10px 30px 10px;
+
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div
-                                    class="report-section-fixed"
+                                    class="report-section-fixed m-0 p-0"
                                     v-on:scroll="onScroll"
+                                    id="printArea"
                                 >
                                     <table
-                                        class="table table-bordered table-hover table-head"
-                                        border="1"
-                                        cellpadding="5"
+                                        style="
+                                            margin-top: 2in;
+                                            margin-left: 0.75in;
+                                            width: 6.8in;
+                                        "
                                     >
-                                        <tbody>
-                                            <tr v-if="resultData.length === 0">
-                                                <td colspan="12">
-                                                    <p class="text-center">
-                                                        No Data Found!
-                                                    </p>
-                                                </td>
-                                            </tr>
-                                            <template v-else>
+                                        <tr
+                                            style="
+                                                height: 1.125in;
+                                                vertical-align: baseline;
+                                            "
+                                        >
+                                            <td
+                                                colspan="4"
+                                                style="padding-top: 0.25in"
+                                            >
+                                                under development
+                                            </td>
+                                        </tr>
+                                        <tr
+                                            style="
+                                                height: 1in;
+                                                vertical-align: baseline;
+                                            "
+                                        >
+                                            <td
+                                                colspan="4"
+                                                style="padding-top: 0.25in"
+                                            >
+                                                under development
+                                            </td>
+                                        </tr>
+                                        <tr
+                                            style="
+                                                height: 0.629in;
+                                                vertical-align: baseline;
+                                            "
+                                        >
+                                            <td colspan="4"></td>
+                                        </tr>
+                                        <tr
+                                            style="
+                                                height: 1.75in;
+                                                vertical-align: baseline;
+                                            "
+                                        >
+                                            <td
+                                                style="
+                                                    width: 2.9in;
+                                                    font-size: 8px;
+                                                "
+                                            >
                                                 <template
                                                     v-for="(
-                                                        file, key
-                                                    ) in resultData"
+                                                        po, po_index
+                                                    ) in resultData.po_info"
                                                 >
-                                                    <tr :key="key + '1'">
-                                                        <td colspan="3">
-                                                            <b
-                                                                >File No.:
-                                                                {{ file.fno }}</b
-                                                            >
-                                                        </td>
-                                                        <td colspan="9">
-                                                            <b>Sales Contracts: </b>
-                                                            {{
-                                                                file.sales_contracts
-                                                            }}
-                                                        </td>
-                                                    </tr>
-                                                    <tr :key="key + '2'">
-                                                        <td class="text-center">
-                                                            <b>L/C Number</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>Supplier</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>Bank</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>Item</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>Fab Qty</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>Inv No.</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>Pkg</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>MOD</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>UP</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>Accept Date</b>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <b>Due Date</b>
-                                                        </td>
-                                                        <td class="text-right">
-                                                            <b>Value</b>
-                                                        </td>
-                                                    </tr>
+                                                    <p
+                                                        style="
+                                                            text-align: center;
+                                                            font-size: 8px;
+                                                        "
+                                                    >
+                                                        {{ po.carton_qty }}
+                                                    </p>
+                                                    {{
+                                                        resultData.garment_description
+                                                    }}
+                                                    <br />
+                                                    PO NO : {{ po.po_no }}
+                                                </template>
+                                                under development
+                                            </td>
+                                            <td style="width: 1.26in">
+                                                under development
+                                            </td>
+                                            <td style="width: 1.25in">
+                                                under development
+                                            </td>
+                                            <td>under development</td>
+                                        </tr>
+                                        <tr
+                                            style="
+                                                height: 0.75in;
+                                                vertical-align: baseline;
+                                            "
+                                        >
+                                            <td
+                                                colspan="4"
+                                                style="padding-top: 0.25in"
+                                            >
+                                                under development
+                                            </td>
+                                        </tr>
+                                        <tr
+                                            style="
+                                                height: 3.28in;
+                                                vertical-align: baseline;
+                                            "
+                                        >
+                                            <td colspan="2">
+                                                <p
+                                                    style="
+                                                        padding-top: 1.022in;
+                                                        padding-left: 1.125in;
+                                                    "
+                                                >
+                                                    under development
+                                                </p>
+                                                <p
+                                                    style="
+                                                        padding-top: 0.45in;
+                                                        padding-left: 1in;
+                                                    "
+                                                >
+                                                    under development
+                                                </p>
+                                            </td>
+                                            <td colspan="2"></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Chiles Certificate Of Origin Report -->
+
+            <!-- Start :: DAD Transaction Report -->
+            <div v-else-if="fields.report_type === 'dad_transaction'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12">
+                        <div class="panel">
+                            <div class="panel-body" id="printDad">
+                                <div class="headline">
+                                    <div
+                                        class="report-section-fixed"
+                                        v-on:scroll="onScroll"
+                                    >
+                                        <table
+                                            class="table table-bordered table-hover table-head"
+                                            border="1"
+                                            cellpadding="5"
+                                        >
+                                            <tbody>
+                                                <tr
+                                                    v-if="
+                                                        resultData.length === 0
+                                                    "
+                                                >
+                                                    <td colspan="12">
+                                                        <p class="text-center">
+                                                            No Data Found!
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <template v-else>
                                                     <template
                                                         v-for="(
-                                                            item, lckey
-                                                        ) in file.items"
+                                                            file, key
+                                                        ) in resultData"
                                                     >
-                                                        <tr
-                                                            :key="
-                                                                key +
-                                                                lckey +
-                                                                item.ilc_nbr
-                                                            "
-                                                        >
-                                                            <td>
-                                                                {{ item.ilc_nbr }}
+                                                        <tr :key="key + '1'">
+                                                            <td colspan="3">
+                                                                <b
+                                                                    >File No.:
+                                                                    {{
+                                                                        file.fno
+                                                                    }}</b
+                                                                >
                                                             </td>
-                                                            <td>
-                                                                {{ item.supplier }}
-                                                            </td>
-                                                            <td>{{ item.bnk }}</td>
-                                                            <td>{{ item.item }}</td>
-                                                            <td class="text-center">
-                                                                {{ item.fab_qty }}
-                                                            </td>
-                                                            <td>
-                                                                {{ item.inv_no }}
-                                                            </td>
-                                                            <td class="text-center">
-                                                                {{ item.pkg }}
-                                                            </td>
-                                                            <td class="text-center">
-                                                                {{ item.s_mode }}
-                                                            </td>
-                                                            <td class="text-center">
-                                                                {{ item.up }}
-                                                            </td>
-                                                            <td class="text-center">
+                                                            <td colspan="9">
+                                                                <b
+                                                                    >Sales
+                                                                    Contracts:
+                                                                </b>
                                                                 {{
-                                                                    dateFormat(
-                                                                        item.acpdt
-                                                                    )
-                                                                }}
-                                                            </td>
-                                                            <td class="text-center">
-                                                                {{
-                                                                    dateFormat(
-                                                                        item.duedt
-                                                                    )
-                                                                }}
-                                                            </td>
-                                                            <td class="text-right">
-                                                                {{
-                                                                    parseFloat(
-                                                                        item.value
-                                                                    ).toFixed(2)
+                                                                    file.sales_contracts
                                                                 }}
                                                             </td>
                                                         </tr>
+                                                        <tr :key="key + '2'">
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b
+                                                                    >L/C
+                                                                    Number</b
+                                                                >
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b>Supplier</b>
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b>Bank</b>
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b>Item</b>
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b>Fab Qty</b>
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b>Inv No.</b>
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b>Pkg</b>
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b>MOD</b>
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b>UP</b>
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b
+                                                                    >Accept
+                                                                    Date</b
+                                                                >
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                <b>Due Date</b>
+                                                            </td>
+                                                            <td
+                                                                class="text-right"
+                                                            >
+                                                                <b>Value</b>
+                                                            </td>
+                                                        </tr>
+                                                        <template
+                                                            v-for="(
+                                                                item, lckey
+                                                            ) in file.items"
+                                                        >
+                                                            <tr
+                                                                :key="
+                                                                    key +
+                                                                    lckey +
+                                                                    item.ilc_nbr
+                                                                "
+                                                            >
+                                                                <td>
+                                                                    {{
+                                                                        item.ilc_nbr
+                                                                    }}
+                                                                </td>
+                                                                <td>
+                                                                    {{
+                                                                        item.supplier
+                                                                    }}
+                                                                </td>
+                                                                <td>
+                                                                    {{
+                                                                        item.bnk
+                                                                    }}
+                                                                </td>
+                                                                <td>
+                                                                    {{
+                                                                        item.item
+                                                                    }}
+                                                                </td>
+                                                                <td
+                                                                    class="text-center"
+                                                                >
+                                                                    {{
+                                                                        item.fab_qty
+                                                                    }}
+                                                                </td>
+                                                                <td>
+                                                                    {{
+                                                                        item.inv_no
+                                                                    }}
+                                                                </td>
+                                                                <td
+                                                                    class="text-center"
+                                                                >
+                                                                    {{
+                                                                        item.pkg
+                                                                    }}
+                                                                </td>
+                                                                <td
+                                                                    class="text-center"
+                                                                >
+                                                                    {{
+                                                                        item.s_mode
+                                                                    }}
+                                                                </td>
+                                                                <td
+                                                                    class="text-center"
+                                                                >
+                                                                    {{
+                                                                        item.up
+                                                                    }}
+                                                                </td>
+                                                                <td
+                                                                    class="text-center"
+                                                                >
+                                                                    {{
+                                                                        dateFormat(
+                                                                            item.acpdt
+                                                                        )
+                                                                    }}
+                                                                </td>
+                                                                <td
+                                                                    class="text-center"
+                                                                >
+                                                                    {{
+                                                                        dateFormat(
+                                                                            item.duedt
+                                                                        )
+                                                                    }}
+                                                                </td>
+                                                                <td
+                                                                    class="text-right"
+                                                                >
+                                                                    {{
+                                                                        parseFloat(
+                                                                            item.value
+                                                                        ).toFixed(
+                                                                            2
+                                                                        )
+                                                                    }}
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+                                                        <tr
+                                                            :key="key + '4'"
+                                                            class="bg-secondary text-white"
+                                                        >
+                                                            <td colspan="11">
+                                                                <b>Total Due</b>
+                                                            </td>
+                                                            <td
+                                                                class="text-right"
+                                                            >
+                                                                <b>{{
+                                                                    parseFloat(
+                                                                        file.total_value
+                                                                    ).toFixed(2)
+                                                                }}</b>
+                                                            </td>
+                                                        </tr>
                                                     </template>
-                                                    <tr
-                                                        :key="key + '4'"
-                                                        class="bg-secondary text-white"
-                                                    >
-                                                        <td colspan="11">
-                                                            <b>Total Due</b>
-                                                        </td>
-                                                        <td class="text-right">
-                                                            <b>{{
-                                                                parseFloat(
-                                                                    file.total_value
-                                                                ).toFixed(2)
-                                                            }}</b>
-                                                        </td>
-                                                    </tr>
                                                 </template>
-                                            </template>
-                                        </tbody>
-                                    </table>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -256,7 +574,9 @@
             <!-- End :: Import Due Summary Report -->
 
             <!-- Start :: Export Due Summary Report -->
-            <div v-else-if="fields.report_type === 'export_bill_receive_summary'">
+            <div
+                v-else-if="fields.report_type === 'export_bill_receive_summary'"
+            >
                 <div class="row" v-if="loader">
                     <div class="col">
                         <div class="panel">
@@ -309,7 +629,9 @@
                                                 data-original-title="Excel Download"
                                                 style="font-size: 14px"
                                             >
-                                                <i class="fa fa-file-excel-o"></i>
+                                                <i
+                                                    class="fa fa-file-excel-o"
+                                                ></i>
                                             </button>
                                         </div>
                                         <div
@@ -356,19 +678,25 @@
                                                         <td colspan="5">
                                                             <b
                                                                 >File No.:
-                                                                {{ file.fno }}</b
+                                                                {{
+                                                                    file.fno
+                                                                }}</b
                                                             >
                                                         </td>
                                                         <td colspan="4">
                                                             <b
                                                                 >Buyer:
-                                                                {{ file.buyer }}</b
+                                                                {{
+                                                                    file.buyer
+                                                                }}</b
                                                             >
                                                         </td>
                                                         <td colspan="5">
                                                             <b
                                                                 >Bank:
-                                                                {{ file.bank }}</b
+                                                                {{
+                                                                    file.bank
+                                                                }}</b
                                                             >
                                                         </td>
                                                     </tr>
@@ -407,10 +735,16 @@
                                                             <b>Ship Bill No.</b>
                                                         </td>
                                                         <td class="text-center">
-                                                            <b>Ship Bill Date</b>
+                                                            <b
+                                                                >Ship Bill
+                                                                Date</b
+                                                            >
                                                         </td>
                                                         <td class="text-center">
-                                                            <b>Exp Estimate Date</b>
+                                                            <b
+                                                                >Exp Estimate
+                                                                Date</b
+                                                            >
                                                         </td>
                                                         <td class="text-center">
                                                             <b>Value</b>
@@ -441,55 +775,77 @@
                                                             <td>
                                                                 {{ item.expno }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{
                                                                     dateFormat(
                                                                         item.expdt
                                                                     )
                                                                 }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{ item.elcno }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{ item.qcat }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{ item.item }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{ item.pkg }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{ item.qty }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{
                                                                     dateFormat(
                                                                         item.vsl_sail
                                                                     )
                                                                 }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{
                                                                     item.ship_bill_no
                                                                 }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{
                                                                     dateFormat(
                                                                         item.ship_bill_dt
                                                                     )
                                                                 }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{
                                                                     dateFormat(
                                                                         item.expected_estimate_date
                                                                     )
                                                                 }}
                                                             </td>
-                                                            <td class="text-right">
+                                                            <td
+                                                                class="text-right"
+                                                            >
                                                                 {{
                                                                     parseFloat(
                                                                         item.value
@@ -579,7 +935,9 @@
                                                 data-original-title="Excel Download"
                                                 style="font-size: 14px"
                                             >
-                                                <i class="fa fa-file-excel-o"></i>
+                                                <i
+                                                    class="fa fa-file-excel-o"
+                                                ></i>
                                             </button>
                                         </div>
                                         <div
@@ -626,7 +984,9 @@
                                                         <td colspan="12">
                                                             <b
                                                                 >File No.:
-                                                                {{ file.fno }}</b
+                                                                {{
+                                                                    file.fno
+                                                                }}</b
                                                             >
                                                         </td>
                                                         <!-- <td colspan="7"><b>Sales Contracts: </b> {{file.sales_contracts}}</td> -->
@@ -682,49 +1042,77 @@
                                                             "
                                                         >
                                                             <td>
-                                                                {{ item.ilc_nbr }}
+                                                                {{
+                                                                    item.ilc_nbr
+                                                                }}
                                                             </td>
                                                             <td>
-                                                                {{ item.supplier }}
-                                                            </td>
-                                                            <td>{{ item.item }}</td>
-                                                            <td class="text-center">
-                                                                {{ item.fab_qty }}
+                                                                {{
+                                                                    item.supplier
+                                                                }}
                                                             </td>
                                                             <td>
-                                                                {{ item.inv_no }}
+                                                                {{ item.item }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                {{
+                                                                    item.fab_qty
+                                                                }}
+                                                            </td>
+                                                            <td>
+                                                                {{
+                                                                    item.inv_no
+                                                                }}
+                                                            </td>
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{ item.pkg }}
                                                             </td>
-                                                            <td class="text-center">
-                                                                {{ item.s_mode }}
+                                                            <td
+                                                                class="text-center"
+                                                            >
+                                                                {{
+                                                                    item.s_mode
+                                                                }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{ item.up }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{
                                                                     dateFormat(
                                                                         item.nnddt
                                                                     )
                                                                 }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{
                                                                     dateFormat(
                                                                         item.acpdt
                                                                     )
                                                                 }}
                                                             </td>
-                                                            <td class="text-center">
+                                                            <td
+                                                                class="text-center"
+                                                            >
                                                                 {{
                                                                     dateFormat(
                                                                         item.duedt
                                                                     )
                                                                 }}
                                                             </td>
-                                                            <td class="text-right">
+                                                            <td
+                                                                class="text-right"
+                                                            >
                                                                 {{
                                                                     parseFloat(
                                                                         item.value
@@ -814,7 +1202,9 @@
                                                 data-original-title="Excel Download"
                                                 style="font-size: 14px"
                                             >
-                                                <i class="fa fa-file-excel-o"></i>
+                                                <i
+                                                    class="fa fa-file-excel-o"
+                                                ></i>
                                             </button>
                                         </div>
                                         <div
@@ -845,7 +1235,10 @@
                                     >
                                         <tbody>
                                             <tr
-                                                v-if="resultData.banks.length === 0"
+                                                v-if="
+                                                    resultData.banks.length ===
+                                                    0
+                                                "
                                             >
                                                 <td colspan="10">
                                                     <p class="text-center">
@@ -867,7 +1260,9 @@
                                                                 color: white;
                                                             "
                                                         >
-                                                            <b>{{ bank.name }}</b>
+                                                            <b>{{
+                                                                bank.name
+                                                            }}</b>
                                                         </td>
                                                     </tr>
                                                     <tr :key="bankey + '1'">
@@ -930,11 +1325,16 @@
                                                             "
                                                         >
                                                             <td
-                                                                v-if="fileKey === 0"
+                                                                v-if="
+                                                                    fileKey ===
+                                                                    0
+                                                                "
                                                                 :rowspan="
                                                                     unit.files
-                                                                        .length > 0
-                                                                        ? unit.files
+                                                                        .length >
+                                                                    0
+                                                                        ? unit
+                                                                              .files
                                                                               .length
                                                                         : 1
                                                                 "
@@ -942,7 +1342,9 @@
                                                                     text-align: center;
                                                                 "
                                                             >
-                                                                {{ unit.unit_name }}
+                                                                {{
+                                                                    unit.unit_name
+                                                                }}
                                                             </td>
                                                             <td
                                                                 style="
@@ -1019,7 +1421,8 @@
                                                                     >{{
                                                                         unit.unit_name
                                                                     }}
-                                                                    UNIT TOTAL</b
+                                                                    UNIT
+                                                                    TOTAL</b
                                                                 >
                                                             </td>
                                                             <td
@@ -1171,7 +1574,9 @@
                                                 <tr>
                                                     <td
                                                         colspan="2"
-                                                        style="background: #a5d6a7"
+                                                        style="
+                                                            background: #a5d6a7;
+                                                        "
                                                     >
                                                         <b>GRAND TOTAL</b>
                                                     </td>
@@ -1350,14 +1755,17 @@
                                                         class="table table-borderless"
                                                         style="width: 100%"
                                                         v-if="
-                                                            resultData.cnt_id != 142
+                                                            resultData.cnt_id !=
+                                                            142
                                                         "
                                                     >
                                                         <thead>
                                                             <tr>
                                                                 <th></th>
                                                                 <th></th>
-                                                                <th>MATERIAL</th>
+                                                                <th>
+                                                                    MATERIAL
+                                                                </th>
                                                                 <th>PO NO</th>
                                                                 <th>QTY</th>
                                                                 <th>Value</th>
@@ -1369,7 +1777,9 @@
                                                             >
                                                                 <td></td>
                                                                 <td>
-                                                                    {{ po.cartons }}
+                                                                    {{
+                                                                        po.cartons
+                                                                    }}
                                                                     CTNS
                                                                 </td>
                                                                 <td>
@@ -1378,10 +1788,14 @@
                                                                     }}
                                                                 </td>
                                                                 <td>
-                                                                    {{ po.po_no }}
+                                                                    {{
+                                                                        po.po_no
+                                                                    }}
                                                                 </td>
                                                                 <td>
-                                                                    {{ po.po_qty }}
+                                                                    {{
+                                                                        po.po_qty
+                                                                    }}
                                                                     PCS
                                                                 </td>
                                                                 <td>
@@ -1463,7 +1877,9 @@
                                             </div>
                                             <div
                                                 class="row"
-                                                style="margin-top: 20px !important"
+                                                style="
+                                                    margin-top: 20px !important;
+                                                "
                                             >
                                                 <div class="col-3"></div>
                                                 <div class="col-9">
@@ -1475,9 +1891,13 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col-3">
-                                                    <h6 class="">SHIPPING MARK:</h6>
+                                                    <h6 class="">
+                                                        SHIPPING MARK:
+                                                    </h6>
                                                     <h6 class="text-uppercase">
-                                                        {{ resultData.cnt_name }}
+                                                        {{
+                                                            resultData.cnt_name
+                                                        }}
                                                     </h6>
                                                     <h6 class="">C/NO:</h6>
                                                     <h6 class="">
@@ -1515,7 +1935,9 @@
                                                                 {{
                                                                     resultData.city
                                                                 }}
-                                                                {{ resultData.zip }}
+                                                                {{
+                                                                    resultData.zip
+                                                                }}
                                                             </h6>
                                                             <h6 class="">
                                                                 {{
@@ -1545,7 +1967,9 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td>CONTRACT NO:</td>
+                                                            <td>
+                                                                CONTRACT NO:
+                                                            </td>
                                                             <td>
                                                                 {{
                                                                     resultData.lc_contract_no
@@ -1600,8 +2024,12 @@
                                                         font-size: 8pt !important;
                                                         color: #000 !important;
                                                     "
-                                                    >{{ resultData.vessel_name }}
-                                                    {{ resultData.voyage }}</span
+                                                    >{{
+                                                        resultData.vessel_name
+                                                    }}
+                                                    {{
+                                                        resultData.voyage
+                                                    }}</span
                                                 >
                                             </p>
                                             <p
@@ -1621,7 +2049,11 @@
             </div>
             <!-- End :: Certificate Of Origin Report -->
             <!-- Start :: Chiles Certificate Of Origin Report -->
-            <div v-else-if="fields.report_type === 'chiles_certificate_of_origin'">
+            <div
+                v-else-if="
+                    fields.report_type === 'chiles_certificate_of_origin'
+                "
+            >
                 <div class="row" v-if="loader">
                     <div class="col">
                         <div class="panel">
@@ -1801,7 +2233,10 @@
                                     >
                                         <table
                                             class="table table-borderless"
-                                            style="width: 100%; margin-bottom: 0"
+                                            style="
+                                                width: 100%;
+                                                margin-bottom: 0;
+                                            "
                                         >
                                             <thead>
                                                 <tr>
@@ -1816,7 +2251,9 @@
                                                             data-placement="top"
                                                             title=""
                                                             data-original-title="Print Report"
-                                                            style="font-size: 14px"
+                                                            style="
+                                                                font-size: 14px;
+                                                            "
                                                         >
                                                             <i
                                                                 class="las la-print"
@@ -1830,7 +2267,9 @@
                                                             data-placement="top"
                                                             title=""
                                                             data-original-title="Excel Download"
-                                                            style="font-size: 14px"
+                                                            style="
+                                                                font-size: 14px;
+                                                            "
                                                         >
                                                             <i
                                                                 class="fa fa-file-excel-o"
@@ -1840,7 +2279,9 @@
 
                                                     <td
                                                         width="50%"
-                                                        style="text-align: center"
+                                                        style="
+                                                            text-align: center;
+                                                        "
                                                     >
                                                         <h4
                                                             class="report-title"
@@ -1855,24 +2296,34 @@
                                                             {{ reportName }}
                                                         </h4>
                                                         <p
-                                                            v-if="resultData.unit"
+                                                            v-if="
+                                                                resultData.unit
+                                                            "
                                                             class="font10pt"
                                                             style="
                                                                 margin: 0;
                                                                 font-weight: bold;
                                                             "
                                                         >
-                                                            {{ resultData.unit }}
+                                                            {{
+                                                                resultData.unit
+                                                            }}
                                                         </p>
                                                         <p
-                                                            v-if="resultData.bank"
+                                                            v-if="
+                                                                resultData.bank
+                                                            "
                                                             class="font10pt"
                                                             style="margin: 0"
                                                         >
-                                                            {{ resultData.bank }}
+                                                            {{
+                                                                resultData.bank
+                                                            }}
                                                         </p>
                                                         <p
-                                                            v-if="resultData.date"
+                                                            v-if="
+                                                                resultData.date
+                                                            "
                                                             class="font10pt"
                                                             style="
                                                                 margin: 0;
@@ -1885,13 +2336,15 @@
                                                                 "
                                                                 >Date:
                                                             </span>
-                                                            {{ resultData.date }}
+                                                            {{
+                                                                resultData.date
+                                                            }}
                                                         </p>
                                                         <p
                                                             class="font10pt"
                                                             style="
-                                                                margin: 5px auto 0
-                                                                    auto;
+                                                                margin: 5px auto
+                                                                    0 auto;
                                                                 border-top: double
                                                                     black;
                                                                 color: black;
@@ -1899,7 +2352,8 @@
                                                                 font-style: italic;
                                                             "
                                                         >
-                                                            (Amount in US Dollars)
+                                                            (Amount in US
+                                                            Dollars)
                                                         </p>
                                                     </td>
 
@@ -1922,7 +2376,9 @@
                                                     </td>
                                                     <td
                                                         id="count-page"
-                                                        style="text-align: right"
+                                                        style="
+                                                            text-align: right;
+                                                        "
                                                     ></td>
                                                 </tr>
                                             </thead>
@@ -1954,7 +2410,10 @@
                                                         border: 1px solid black;
                                                     "
                                                 >
-                                                    <b>Transaction Particulars</b>
+                                                    <b
+                                                        >Transaction
+                                                        Particulars</b
+                                                    >
                                                 </td>
                                                 <td
                                                     class="text-center"
@@ -2011,11 +2470,14 @@
                                                     >
                                                         <td
                                                             :rowspan="
-                                                                transaction.items
+                                                                transaction
+                                                                    .items
                                                                     .length
                                                             "
                                                             v-if="
-                                                                parseInt(key) === 0
+                                                                parseInt(
+                                                                    key
+                                                                ) === 0
                                                             "
                                                             style="
                                                                 vertical-align: top !important;
@@ -2025,7 +2487,9 @@
                                                             {{ date }}
                                                         </td>
                                                         <td>
-                                                            {{ item.particular }}
+                                                            {{
+                                                                item.particular
+                                                            }}
                                                         </td>
                                                         <td
                                                             style="
@@ -2038,7 +2502,9 @@
                                                                 ) > 0
                                                                     ? parseFloat(
                                                                           item.amount
-                                                                      ).toFixed(2)
+                                                                      ).toFixed(
+                                                                          2
+                                                                      )
                                                                     : ""
                                                             }}
                                                         </td>
@@ -2056,7 +2522,9 @@
                                                                           Math.abs(
                                                                               item.amount
                                                                           )
-                                                                      ).toFixed(2)
+                                                                      ).toFixed(
+                                                                          2
+                                                                      )
                                                                     : ""
                                                             }}
                                                         </td>
@@ -2066,15 +2534,20 @@
                                                                 text-align: right;
                                                             "
                                                             :rowspan="
-                                                                transaction.items
+                                                                transaction
+                                                                    .items
                                                                     .length
                                                             "
                                                             v-if="
-                                                                parseInt(key) === 0
+                                                                parseInt(
+                                                                    key
+                                                                ) === 0
                                                             "
                                                         ></td>
                                                     </tr>
-                                                    <tr :key="date + '_balance'">
+                                                    <tr
+                                                        :key="date + '_balance'"
+                                                    >
                                                         <!-- <td colspan="6"></td> -->
                                                         <td
                                                             style="
@@ -2094,9 +2567,10 @@
                                                     <td
                                                         style="
                                                             text-align: center;
-                                                            border: 1px solid black;
-                                                            border-right: 1px solid
-                                                                white;
+                                                            border: 1px solid
+                                                                black;
+                                                            border-right: 1px
+                                                                solid white;
                                                         "
                                                     >
                                                         <b>Total</b>
@@ -2107,7 +2581,8 @@
                                                     <td
                                                         style="
                                                             text-align: right;
-                                                            border: 1px solid black;
+                                                            border: 1px solid
+                                                                black;
                                                         "
                                                     >
                                                         <b>{{
@@ -2120,7 +2595,8 @@
                                                     <td
                                                         style="
                                                             text-align: right;
-                                                            border: 1px solid black;
+                                                            border: 1px solid
+                                                                black;
                                                         "
                                                     >
                                                         <b>{{
@@ -2135,7 +2611,8 @@
                                                     <td
                                                         style="
                                                             text-align: right;
-                                                            border: 1px solid black;
+                                                            border: 1px solid
+                                                                black;
                                                         "
                                                     >
                                                         <b>{{
@@ -2191,12 +2668,16 @@
                 <div v-else class="row">
                     <div
                         class="pr-0"
-                        :class="availableColumnSection === true ? 'col-md-2' : ''"
+                        :class="
+                            availableColumnSection === true ? 'col-md-2' : ''
+                        "
                         v-if="availableColumnSection"
                     >
                         <div class="panel" style="height: 98%">
                             <div class="panel-body">
-                                <div class="form-group mb-2 report-section-fixed">
+                                <div
+                                    class="form-group mb-2 report-section-fixed"
+                                >
                                     <label for="" class="m-0 fwb"
                                         ><h5>Available Column</h5></label
                                     >
@@ -2277,7 +2758,9 @@
                                                 data-placement="top"
                                                 title=""
                                                 data-original-title="Excel Download"
-                                                ><i class="fa fa-file-excel-o"></i
+                                                ><i
+                                                    class="fa fa-file-excel-o"
+                                                ></i
                                             ></a>
                                         </div>
                                         <div
@@ -2302,7 +2785,10 @@
                                                 style="text-align: center"
                                             >
                                                 Total Order
-                                                <b>: {{ getData.total_order }}</b>
+                                                <b
+                                                    >:
+                                                    {{ getData.total_order }}</b
+                                                >
                                             </h5>
                                         </div>
                                         <div
@@ -2326,7 +2812,8 @@
                                                 </div>
                                                 <div
                                                     v-if="
-                                                        getData.input.date_type ===
+                                                        getData.input
+                                                            .date_type ===
                                                         'month'
                                                     "
                                                     class="col-md-4 text-center"
@@ -2345,7 +2832,8 @@
                                                         v-if="
                                                             getData.input
                                                                 .from_date &&
-                                                            getData.input.to_date
+                                                            getData.input
+                                                                .to_date
                                                         "
                                                     >
                                                         <b>From: </b
@@ -2379,7 +2867,8 @@
                                                 </div>
                                                 <div
                                                     v-if="
-                                                        getData.input.date_type ===
+                                                        getData.input
+                                                            .date_type ===
                                                         'month'
                                                     "
                                                     class="col-md-4 text-right"
@@ -2452,7 +2941,9 @@
                                                     <span
                                                         v-html="columnName(col)"
                                                     ></span>
-                                                    <span class="dataTables_filter">
+                                                    <span
+                                                        class="dataTables_filter"
+                                                    >
                                                         <i
                                                             :class="
                                                                 sort.field ===
@@ -2484,7 +2975,9 @@
                                             </tr>
                                             <tr v-if="resultData.length === 0">
                                                 <td
-                                                    :colspan="fields.columns.length"
+                                                    :colspan="
+                                                        fields.columns.length
+                                                    "
                                                 >
                                                     <p class="text-center">
                                                         No Data Found!
@@ -2509,7 +3002,7 @@ import GspReport from "./GspReport";
 export default {
     name: "filterReport",
     components: {
-        GspReport
+        GspReport,
     },
     data() {
         return {
@@ -2623,7 +3116,8 @@ export default {
             this.current_balance = 0;
             this.deposit_balance = 0;
             this.withdrawl_balance = 0;
-            axios.get("/commercial/reports/builder/data", {
+            axios
+                .get("/commercial/reports/builder/data", {
                     params: self.fields,
                 })
                 .then((response) => {
@@ -2635,7 +3129,7 @@ export default {
                             self.resultData = response.data.data;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
-                            
+
                             if (
                                 self.staticReports.includes(
                                     self.getData.input.report_type

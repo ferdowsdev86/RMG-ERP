@@ -975,6 +975,7 @@ class ReportBuilderController extends Controller
                 'b.lc_contract_no',
                 'b.contract_issue_date',
                 'b.hr_unit_id',
+                'b.mr_buyer_b_id',
                 'n.address',
                 'dc.dc_code'
             )
@@ -986,7 +987,7 @@ class ReportBuilderController extends Controller
         $data->country_name = $country[$data->country_id]->cnt_name??'';
         $data->current_date = date('d-m-Y');
         // dd($data);
-        $unitId = $data->hr_unit_id;
+        $buyerId = $data->mr_buyer_b_id;
         $export_po = DB::table('mbmcomm.export_child_po_info as a')
             ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
             ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
@@ -1010,8 +1011,8 @@ class ReportBuilderController extends Controller
             ->select('id', 'hs_code')
             ->orderBy('id', 'asc')
             ->get();
-        $export_po = collect($export_po)->map(function($q, $k)use($unitId){
-            if($unitId == 47){
+        $export_po = collect($export_po)->map(function($q, $k)use($buyerId){
+            if($buyerId == 47){
                 $q->po_no = str_replace('-', '/', $q->po_no);
             }
             $q->hs_code = "";

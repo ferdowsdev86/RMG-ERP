@@ -181,19 +181,33 @@
                                             margin-top: 2in;
                                             margin-left: 0.75in;
                                             width: 6.8in;
+                                            font-weight: 600;
                                         "
                                     >
                                         <tr
                                             style="
-                                                height: 1.125in;
+                                                height: 0.925in;
                                                 vertical-align: baseline;
                                             "
                                         >
                                             <td
                                                 colspan="4"
-                                                style="padding-top: 0.25in"
+                                                style="font-size: 10px"
                                             >
-                                                under development
+                                                <p
+                                                    style="
+                                                        padding-left: 2in;
+                                                        font-size: 10px;
+                                                    "
+                                                >
+                                                    EPB REG NO : BD05326
+                                                    <br />
+                                                    {{ resultData.unit_name }}
+                                                    <br />
+                                                    {{
+                                                        resultData.unit_address
+                                                    }}
+                                                </p>
                                             </td>
                                         </tr>
                                         <tr
@@ -204,14 +218,17 @@
                                         >
                                             <td
                                                 colspan="4"
-                                                style="padding-top: 0.25in"
+                                                style="
+                                                    padding-top: 0.35in;
+                                                    font-size: 10px;
+                                                "
                                             >
-                                                under development
+                                                {{ resultData.address }}
                                             </td>
                                         </tr>
                                         <tr
                                             style="
-                                                height: 0.629in;
+                                                height: 0.829in;
                                                 vertical-align: baseline;
                                             "
                                         >
@@ -225,8 +242,8 @@
                                         >
                                             <td
                                                 style="
-                                                    width: 2.9in;
-                                                    font-size: 8px;
+                                                    width: 3in;
+                                                    font-size: 10px;
                                                 "
                                             >
                                                 <template
@@ -237,26 +254,94 @@
                                                     <p
                                                         style="
                                                             text-align: center;
-                                                            font-size: 8px;
+                                                            font-size: 10px;
                                                         "
                                                     >
-                                                        {{ po.carton_qty }}
+                                                        {{ po.carton_qty }} CTNS
                                                     </p>
-                                                    {{
-                                                        resultData.garment_description
-                                                    }}
+                                                    {{ po.garment_description }}
                                                     <br />
-                                                    PO NO : {{ po.po_no }}
+                                                    PO NO : {{ po.po_no }}<br />
+                                                    INVOICE NO :
+                                                    {{ resultData.invoice_no }}
+                                                    DT.
+                                                    {{ resultData.invoice_date
+                                                    }}<br />EXP NO. :
+                                                    {{ resultData.exp_no }} DT.
+                                                    {{ resultData.exp_date
+                                                    }}<br />CONTRACT NO.:{{
+                                                        resultData.lc_contract_no
+                                                    }}
+                                                    DT.
+                                                    {{
+                                                        resultData.contract_issue_date
+                                                    }}<br />
+                                                    BL NO:
+                                                    {{ resultData.bl_no }} DT.
+                                                    {{ resultData.bl_date }}
+                                                    <br />
+                                                    VESSEL:
+                                                    {{
+                                                        resultData.feeder_vessel
+                                                    }}
                                                 </template>
-                                                under development
                                             </td>
                                             <td style="width: 1.26in">
-                                                under development
+                                                <template
+                                                    v-for="(
+                                                        po, po_index
+                                                    ) in resultData.po_info"
+                                                >
+                                                    <p
+                                                        style="
+                                                            font-size: 10px;
+                                                            padding-left: 13px;
+                                                        "
+                                                    >
+                                                        <br />
+                                                        <br />
+                                                        <br />
+                                                        {{ po.hs_code }}
+                                                    </p>
+                                                </template>
                                             </td>
-                                            <td style="width: 1.25in">
-                                                under development
+                                            <td
+                                                style="
+                                                    font-size: 10px;
+                                                    padding-left: 12px;
+                                                    width: 1.26in;
+                                                "
+                                            >
+                                                <br />
+                                                "B"
+                                                <br />
+                                                <br />
+
+                                                48%
                                             </td>
-                                            <td>under development</td>
+                                            <td
+                                                style="
+                                                    font-size: 10px;
+                                                    padding-left: 18px;
+                                                "
+                                            >
+                                                <template
+                                                    v-for="(
+                                                        po, po_index
+                                                    ) in resultData.po_info"
+                                                >
+                                                    <br />
+                                                    {{ po.inv_qty }} PCS
+                                                    <br />
+                                                    <br />
+
+                                                    G.W.:
+                                                    {{
+                                                        resultData.gross_weight
+                                                    }}
+                                                    KG
+                                                </template>
+                                            </td>
                                         </tr>
                                         <tr
                                             style="
@@ -266,9 +351,12 @@
                                         >
                                             <td
                                                 colspan="4"
-                                                style="padding-top: 0.25in"
+                                                style="
+                                                    padding-top: 0.25in;
+                                                    padding-left: 1.5in;
+                                                "
                                             >
-                                                under development
+                                                AS PER INVOICE
                                             </td>
                                         </tr>
                                         <tr
@@ -280,19 +368,22 @@
                                             <td colspan="2">
                                                 <p
                                                     style="
-                                                        padding-top: 1.022in;
+                                                        padding-top: 1.002in;
                                                         padding-left: 1.125in;
                                                     "
                                                 >
-                                                    under development
+                                                    BANGLADESH
                                                 </p>
                                                 <p
                                                     style="
-                                                        padding-top: 0.45in;
+                                                        padding-top: 0.35in;
                                                         padding-left: 1in;
                                                     "
                                                 >
-                                                    under development
+                                                    DHAKA,
+                                                    {{
+                                                        resultData.current_date
+                                                    }}
                                                 </p>
                                             </td>
                                             <td colspan="2"></td>

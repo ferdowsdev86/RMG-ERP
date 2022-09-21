@@ -76,9 +76,13 @@ class PackingController extends Controller
                 $export_child_po_info_id = $export_child_po_info->export_child_po_info_id ?? null;
                 $mr_purchase_order = DB::table('mr_purchase_order')->where('po_id', $key)->first();
                 $mr_order_entry_order_id = $mr_purchase_order->mr_order_entry_order_id ?? null;
+                $found_master_id = false;
                 if ($export_child_po_info_id) {
                     $total_discount = ((float) $export_child_po_info->pli_discount) + ((float) $export_child_po_info->spl_discount);
                     $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
+                    if (isset($export_po->export_master_id) && $export_po->export_master_id != '0') {
+                        $found_master_id = true;
+                    }
                     $total_value_calc = $total_packing_qty * $export_po->unit_price ?? 0;
                     $total_value_calc = $total_value_calc - (($total_value_calc * $total_discount / 100) ?? 0);
 
@@ -130,6 +134,11 @@ class PackingController extends Controller
                     $export_status = 1;
                     $packing_status = 3;
                 }
+                $export_qty = $total_packing_qty;
+                if ($found_master_id == false) {
+                    $export_status = 3;
+                    $export_qty = 0;
+                }
                 DB::table('mr_purchase_order')
                     ->where('po_id', $key)
                     ->update([
@@ -143,7 +152,7 @@ class PackingController extends Controller
                         'other_weight' => $value['carton_information']['other_weight'] ?? null,
                         'packing_status' => $packing_status,
                         'export_status' => $export_status,
-                        'export_qty' => $total_packing_qty,
+                        'export_qty' => $export_qty,
                     ]);
                 //insert or update packing info
                 foreach ($value['size_information'] as $size_info) {
@@ -331,10 +340,12 @@ class PackingController extends Controller
                 $mr_purchase_order = DB::table('mr_purchase_order')->where('po_id', $packing_info['po_id'])->first();
                 $mr_order_entry_order_id = $mr_purchase_order->mr_order_entry_order_id ?? null;
                 $lock_status = 0;
+                $found_master_id = false;
                 if ($export_child_po_info_id) {
                     $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
                     $total_value_calc = $total_packing_qty * $export_po->unit_price ?? 0;
                     if (isset($export_po->export_master_id) && $export_po->export_master_id != '0') {
+                        $found_master_id = true;
                         $export_child_po_info = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
                         $total_discount = ((float) $export_child_po_info->pli_discount) + ((float) $export_child_po_info->spl_discount);
 
@@ -394,6 +405,11 @@ class PackingController extends Controller
                     $export_status = 1;
                     $packing_status = 3;
                 }
+                $export_qty = $total_packing_qty;
+                if ($found_master_id == false) {
+                    $export_status = 3;
+                    $export_qty = 0;
+                }
                 DB::table('mr_purchase_order')
                     ->where('po_id', $packing_info['po_id'])
                     ->update([
@@ -407,7 +423,7 @@ class PackingController extends Controller
                         'other_weight' => $packing_info['other_weight'] ?? null,
                         'packing_status' => $packing_status,
                         'export_status' => $export_status,
-                        'export_qty' => $total_packing_qty,
+                        'export_qty' => $export_qty,
                     ]);
 
                 //insert or update packing info

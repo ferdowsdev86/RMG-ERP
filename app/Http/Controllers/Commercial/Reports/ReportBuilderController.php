@@ -118,12 +118,12 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'certificate_of_origin'||$input['report_type'] == 'chiles_certificate_of_origin') {
+            } elseif ($input['report_type'] == 'certificate_of_origin') {
                 $data = $this->certificate_of_origin($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'GSP') {
+            } elseif ($input['report_type'] == 'GSP'||$input['report_type'] == 'chiles_certificate_of_origin') {
                 $data = $this->getGspReport($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
@@ -992,6 +992,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
             ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
             ->select(
+                'a.gross_weight',
                 'a.carton_qty',
                 'a.inv_qty',
                 'a.hs_code_id',
@@ -1005,7 +1006,7 @@ class ReportBuilderController extends Controller
                 )
             ->where('a.export_master_id',$id)
             ->get();
-        
+
         $getHsCode = DB::table('mbmcomm.garment_hs_code')
             ->select('id', 'hs_code')
             ->orderBy('id', 'asc')

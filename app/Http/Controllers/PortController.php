@@ -57,7 +57,7 @@ class PortController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mr_port')->where([['port_name',$request->port_name],['cnt_id',$request->cnt_id]])->exists())
+            if(DB::table('mr_port')->where([['port_name',$request->port_name],['cnt_id',$request->cnt_id]])->whereNull('deleted_at')->exists())
             {
                 $data["message"] = "This recoad already used!";
                 return $data;

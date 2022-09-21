@@ -201,7 +201,6 @@ class VesselBookingController extends Controller
 
             $po = DB::table('mr_purchase_order AS a')
             ->leftJoin('mr_order_entry AS b', 'a.mr_order_entry_order_id', 'b.order_id')
-            ->join('mr_order_entry AS u', 'a.mr_order_entry_order_id', 'u.order_id')
             ->join('mr_season AS se', 'b.mr_season_se_id', 'se.se_id')
             ->join('mr_style AS stl', 'b.mr_style_stl_id', 'stl.stl_id')
             ->select([
@@ -209,8 +208,6 @@ class VesselBookingController extends Controller
                 'se.se_name',
                 'stl.stl_no',
                 'b.order_code',
-                'u.mr_buyer_b_id',
-               
             ])
             ->where('b.unit_id', $request->unit)
             ->where('a.vessel_book',0)

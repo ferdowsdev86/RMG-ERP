@@ -71,7 +71,7 @@ class CountryDCCodeController extends Controller
                 foreach($request->tags as $x => $val) 
                  {
 
-                    if(DB::table('country_dc_code')->where('country_id',$request->country_id)->where('dc_code',$val['text'])->exists())
+                    if(DB::table('country_dc_code')->where('country_id',$request->country_id)->where('dc_code',$val['text'])->whereNull('deleted_at')->exists())
                     {
                         continue;
                     }
@@ -153,7 +153,7 @@ class CountryDCCodeController extends Controller
             return $data;
         }
         else{
-            if(DB::table('country_dc_code')->where([['country_id',$request->country_id],['dc_code',$request->dc_code],['id','<>',$id]])->exists())
+            if(DB::table('country_dc_code')->where([['country_id',$request->country_id],['dc_code',$request->dc_code],['id','<>',$id]])->whereNull('deleted_at')->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;

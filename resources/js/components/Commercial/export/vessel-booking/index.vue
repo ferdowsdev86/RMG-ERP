@@ -523,7 +523,7 @@
                                             <div class="panel-body ">
                                                 
                                                 <div class="row">
-                                                        <div class="col-8 border-right border-info" style="height: 400px">
+                                                        <div class="col-9 border-right border-info" style="height: 400px">
                                                           
                                                         <div
                                                             class="d-flex justify-content-between"
@@ -555,6 +555,8 @@
                                                                 <th scope="col" style="background-color: #e5faff;">Order</th>
                                                                 <th scope="col" style="background-color: #e5faff;">Country</th>
                                                                 <th scope="col" style="background-color: #e5faff;">Color</th>
+                                                                <th scope="col" style="background-color: #e5faff;">Date</th>
+                                                                <th scope="col" style="background-color: #e5faff;" v-if="inputField.buyer==49" >Store Location</th>
                                                                 <th scope="col" style="background-color: #e5faff;">PO NO</th>
                                                                 <th scope="col" style="background-color: #e5faff;">PO Qty</th>
                                                                  <th scope="col" style="width: 5% !important; background-color: #e5faff;"></th>     
@@ -572,6 +574,8 @@
                                                             <td>{{ po.order_code}}</td>
                                                             <td>{{ po.po_delivery_country !=null?data.getCountry[po.po_delivery_country]:'' }}</td>
                                                             <td>{{ po.clr_id !=null?data.getColor[po.clr_id]:'' }}</td>
+                                                            <td>{{ po.po_ex_fty}}</td>
+                                                            <td  v-if="inputField.buyer==49">{{ po.country_address?po.country_address.split(",")[1]:''}}</td>
                                                             <td>{{ po.po_no }}</td>
                                                             <td>{{ po.po_qty }}</td>
                                                             <td>
@@ -588,13 +592,16 @@
                 
                                                             </tr>
                                                             <tr v-if="po_data.length == 0">
-                                                            <td colspan="7" >No Record Found</td>
+                                                            <td colspan="9"  v-if="inputField.buyer==49" >No Record Found</td>
+                                                            <td colspan="9" v-else >No Record Found</td>
+                                                         
+                                                           
                                                             </tr>
                                                         </tbody>
                                                     </table>
                                                 </div>
                                             </div>
-                                            <div class="col-4 text-center">
+                                            <div class="col-3 text-center">
                                                <form  enctype="multipart/form-data">
                                                  <div class="row">
                                                                 <div class="col-12 pb-0">

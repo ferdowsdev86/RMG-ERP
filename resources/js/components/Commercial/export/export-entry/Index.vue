@@ -349,7 +349,7 @@
                                                                     v-model="
                                                                         fields.elc_date
                                                                     " autocomplete="off" readonly />
-                                                                <label for="elc_date">ELC
+                                                                <label for="elc_date">Contract Issue
                                                                     Date</label>
                                                                 <small v-if="
                                                                         errors.elc_date
@@ -1390,7 +1390,7 @@
                                                 SL
                                             </th>
                                             <th class="text-center sticky-head">ELC No.</th>
-                                            <th class="text-center sticky-head">ELC Date</th>
+                                            <th class="text-center sticky-head">Contract Issue Date</th>
                                             <th class="text-center sticky-head">Buyer</th>
                                             <th class="text-center sticky-head">Bank</th>
                                             <th class="text-center sticky-head"></th>

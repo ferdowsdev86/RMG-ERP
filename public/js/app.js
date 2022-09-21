@@ -67716,7 +67716,7 @@ var render = function render() {
     attrs: {
       "for": "elc_date"
     }
-  }, [_vm._v("ELC\n                                                                Date")]), _vm._v(" "), _vm.errors.elc_date ? _c("small", {
+  }, [_vm._v("Contract Issue\n                                                                Date")]), _vm._v(" "), _vm.errors.elc_date ? _c("small", {
     staticClass: "text-danger"
   }, [_vm._v(_vm._s(_vm.errors.elc_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 col-sm-4 px-1 pt-0 pb-3"
@@ -70278,7 +70278,7 @@ var staticRenderFns = [function () {
     staticClass: "text-center sticky-head"
   }, [_vm._v("ELC No.")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head"
-  }, [_vm._v("ELC Date")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Contract Issue Date")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head"
   }, [_vm._v("Buyer")]), _vm._v(" "), _c("th", {
     staticClass: "text-center sticky-head"
@@ -70526,7 +70526,6 @@ var render = function render() {
     }
   }, [_c("b", [_vm._v("\n                                                  " + _vm._s(_vm.item.hr_unit_name) + " "), _c("br"), _vm._v("\n                                                  " + _vm._s(_vm.item.hr_unit_address)), _c("br"), _vm._v("\n                                                  " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                              ")])])]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "text-transform": "uppercase",
       padding: "5px 0"
     },
     attrs: {
@@ -70686,7 +70685,7 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.b_name))]), _c("br"), _vm._v(" "), _vm.item.address ? _c("b", [_vm._v(_vm._s(_vm.item.address) + ", " + _vm._s(_vm.item.city) + " - " + _vm._s(_vm.item.zip))]) : _vm._e(), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.cnt_name))])])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.address))])])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -70699,7 +70698,7 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.np_name))]), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.np_address))])])])])] : _vm._e(), _vm._v(" "), _vm.item.delivery_address && _vm.item.notify_party_contacts.length > 0 ? [_c("tr", [_c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.np_address))])])])])] : _vm._e(), _vm._v(" "), _vm.item.delivery_address && _vm.item.notify_party_contacts.length > 0 ? [_c("tr", [_c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -70712,7 +70711,7 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.b_name))]), _c("br"), _vm._v(" "), _vm.item.address ? _c("b", [_vm._v(_vm._s(_vm.item.address) + ", " + _vm._s(_vm.item.city) + " - " + _vm._s(_vm.item.zip))]) : _vm._e(), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.cnt_name))])])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.address))])])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -70740,7 +70739,7 @@ var render = function render() {
         margin: "0",
         "margin-bottom": "5px"
       }
-    }, [_c("b", [_vm._v(_vm._s(party.name))]), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(party.address))])])];
+    }, [_c("b", [_vm._v(_vm._s(party.address))])])];
   })], 2)]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
       "text-transform": "uppercase",
@@ -70754,7 +70753,7 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.np_name))]), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.np_address))])])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.np_address))])])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -70781,11 +70780,11 @@ var render = function render() {
       margin: "0",
       "margin-bottom": "10px"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.b_name))]), _c("br"), _vm._v(" "), _vm.item.address ? _c("b", [_vm._v(_vm._s(_vm.item.address) + ", " + _vm._s(_vm.item.city) + " - " + _vm._s(_vm.item.zip))]) : _vm._e(), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.cnt_name))])]), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("p", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.address))])]), _vm._v(" "), _vm._m(14), _vm._v(" "), _c("p", {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.np_name))]), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.np_address))])])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.np_address))])])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -70812,11 +70811,11 @@ var render = function render() {
       margin: "0",
       "margin-bottom": "10px"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.b_name))]), _c("br"), _vm._v(" "), _vm.item.address ? _c("b", [_vm._v(_vm._s(_vm.item.address) + ", " + _vm._s(_vm.item.city) + " - " + _vm._s(_vm.item.zip))]) : _vm._e(), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.cnt_name))])]), _vm._v(" "), _vm._m(17), _vm._v(" "), _c("p", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.address))])]), _vm._v(" "), _vm._m(17), _vm._v(" "), _c("p", {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v(_vm._s(_vm.item.np_name))]), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(_vm.item.np_address))])])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(_vm.item.np_address))])])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -70844,7 +70843,7 @@ var render = function render() {
         margin: "0",
         "margin-bottom": "5px"
       }
-    }, [_c("b", [_vm._v(_vm._s(party.name))]), _c("br"), _vm._v(" "), _c("b", [_vm._v(_vm._s(party.address))])])];
+    }, [_c("b", [_vm._v(_vm._s(party.address))])])];
   })], 2)])] : _vm._e()]], 2)]), _vm._v(" "), _c("table", {
     staticClass: "table table-bordered custom-table",
     attrs: {

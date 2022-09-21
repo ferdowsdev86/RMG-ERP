@@ -102433,7 +102433,7 @@ var render = function render() {
   }, [_c("table", {
     staticStyle: {
       "margin-top": "2in",
-      "margin-left": "0.75in",
+      "margin-left": "0.55in",
       width: "6.8in",
       "font-weight": "600"
     }
@@ -102451,10 +102451,10 @@ var render = function render() {
     }
   }, [_c("p", {
     staticStyle: {
-      "padding-left": "2in",
+      "padding-left": "1.9in",
       "font-size": "10px"
     }
-  }, [_vm._v("\n                                                EPB REG NO : BD05326\n                                                "), _c("br"), _vm._v("\n                                                " + _vm._s(_vm.resultData.unit_name) + "\n                                                "), _c("br"), _vm._v("\n                                                " + _vm._s(_vm.resultData.unit_address) + "\n                                            ")])])]), _vm._v(" "), _c("tr", {
+  }, [_vm._v("\n                                                EPB REG NO : BD05326\n                                            ")]), _vm._v("\n                                            " + _vm._s(_vm.resultData.unit_name) + "\n                                            "), _c("br"), _vm._v("\n                                            " + _vm._s(_vm.resultData.unit_address) + "\n                                        ")])]), _vm._v(" "), _c("tr", {
     staticStyle: {
       height: "1in",
       "vertical-align": "baseline"
@@ -102475,34 +102475,62 @@ var render = function render() {
   }, [_c("td", {
     staticStyle: {
       width: "3in",
-      "font-size": "10px"
+      "font-size": "8px",
+      "line-height": "1"
     }
-  }, [_vm._l(_vm.resultData.po_info, function (po, po_index) {
-    return [_c("p", {
-      staticStyle: {
-        "text-align": "center",
-        "font-size": "10px"
-      }
-    }, [_vm._v("\n                                                    " + _vm._s(po.carton_qty) + " CTNS\n                                                ")]), _vm._v("\n                                                " + _vm._s(po.garment_description) + "\n                                                "), _c("br"), _vm._v("\n                                                PO NO : " + _vm._s(po.po_no)), _c("br"), _vm._v("\n                                                INVOICE NO :\n                                                " + _vm._s(_vm.resultData.invoice_no) + "\n                                                DT.\n                                                " + _vm._s(_vm.resultData.invoice_date)), _c("br"), _vm._v("EXP NO. :\n                                                " + _vm._s(_vm.resultData.exp_no) + " DT.\n                                                " + _vm._s(_vm.resultData.exp_date)), _c("br"), _vm._v("CONTRACT NO.:" + _vm._s(_vm.resultData.lc_contract_no) + "\n                                                DT.\n                                                " + _vm._s(_vm.resultData.contract_issue_date)), _c("br"), _vm._v("\n                                                BL NO:\n                                                " + _vm._s(_vm.resultData.bl_no) + " DT.\n                                                " + _vm._s(_vm.resultData.bl_date) + "\n                                                "), _c("br"), _vm._v("\n                                                VESSEL:\n                                                " + _vm._s(_vm.resultData.feeder_vessel) + "\n                                            ")];
-  })], 2), _vm._v(" "), _c("td", {
+  }, [_c("p", {
     staticStyle: {
-      width: "1.26in"
+      "text-align": "center",
+      "font-size": "8px"
     }
-  }, [_vm._l(_vm.resultData.po_info, function (po, po_index) {
-    return [_c("p", {
+  }, [_vm._v("\n                                                " + _vm._s(_vm.resultData.total_carton_qty) + "\n                                                CTNS\n                                            ")]), _vm._v(" "), _vm._l(Object.values(_vm.resultData.garment_descriptions), function (gd, gd_key) {
+    return _c("p", {
+      key: gd_key,
+      staticStyle: {
+        "font-size": "8px"
+      }
+    }, [_vm._v("\n                                                " + _vm._s(gd) + "\n                                                "), gd_key != Object.keys(_vm.resultData.garment_descriptions).length - 2 && gd_key + 1 != Object.keys(_vm.resultData.garment_descriptions).length ? _c("span", [_vm._v(",\n                                                ")]) : _c("span", [Object.keys(_vm.resultData.garment_descriptions).length != 1 && gd_key + 1 != Object.keys(_vm.resultData.garment_descriptions).length ? _c("span", [_vm._v("\n                                                        &\n                                                    ")]) : _vm._e()])]);
+  }), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "8px"
+    }
+  }, [_vm._v("\n                                                STYLE NO :\n                                                "), _vm._l(Object.values(_vm.resultData.clr_names), function (clr_name, cl_key) {
+    return _c("span", {
+      key: cl_key,
+      staticStyle: {
+        "font-size": "8px"
+      }
+    }, [_vm._v("\n                                                    " + _vm._s(clr_name) + "\n                                                    "), cl_key != Object.keys(_vm.resultData.clr_names).length - 2 && cl_key + 1 != Object.keys(_vm.resultData.clr_names).length ? _c("span", [_vm._v(",\n                                                    ")]) : _c("span", [Object.keys(_vm.resultData.clr_names).length != 1 && cl_key + 1 != Object.keys(_vm.resultData.clr_names).length ? _c("span", [_vm._v("\n                                                            &\n                                                        ")]) : _vm._e()])]);
+  })], 2), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "8px"
+    }
+  }, [_vm._v("\n                                                PO NO :\n                                                "), _vm._l(Object.values(_vm.resultData.po_nos), function (po_no, PO_key) {
+    return _c("span", {
+      key: PO_key,
+      staticStyle: {
+        "font-size": "8px"
+      }
+    }, [_vm._v("\n                                                    " + _vm._s(po_no) + "\n                                                    "), PO_key != Object.keys(_vm.resultData.po_nos).length - 2 && PO_key + 1 != Object.keys(_vm.resultData.po_nos).length ? _c("span", [_vm._v(",\n                                                    ")]) : _c("span", [Object.keys(_vm.resultData.po_nos).length != 1 && PO_key + 1 != Object.keys(_vm.resultData.po_nos).length ? _c("span", [_vm._v("\n                                                            &\n                                                        ")]) : _vm._e()])]);
+  })], 2), _vm._v("\n\n                                            INVOICE NO :\n                                            " + _vm._s(_vm.resultData.invoice_no) + "\n                                            DT.\n                                            " + _vm._s(_vm.resultData.invoice_date)), _c("br"), _vm._v("EXP NO. :\n                                            " + _vm._s(_vm.resultData.exp_no) + " DT.\n                                            " + _vm._s(_vm.resultData.exp_date)), _c("br"), _vm._v("CONTRACT NO.:" + _vm._s(_vm.resultData.lc_contract_no) + "\n                                            DT.\n                                            " + _vm._s(_vm.resultData.contract_issue_date)), _c("br"), _vm._v("\n                                            BL NO:\n                                            " + _vm._s(_vm.resultData.bl_no) + " DT.\n                                            " + _vm._s(_vm.resultData.bl_date) + "\n                                            "), _c("br"), _vm._v("\n                                            VESSEL:\n                                            " + _vm._s(_vm.resultData.feeder_vessel) + "\n                                        ")], 2), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "1.26in",
+      "line-height": "1"
+    }
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm._l(Object.values(_vm.resultData.hs_codes), function (hs_code, hs_key) {
+    return _c("p", {
+      key: hs_key,
       staticStyle: {
         "font-size": "10px",
         "padding-left": "13px"
       }
-    }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n                                                    " + _vm._s(po.hs_code) + "\n                                                ")])];
+    }, [_vm._v("\n                                                " + _vm._s(hs_code) + "\n                                                "), hs_key != Object.keys(_vm.resultData.hs_codes).length - 2 && hs_key + 1 != Object.keys(_vm.resultData.hs_codes).length ? _c("span", [_vm._v(",\n                                                ")]) : _c("span", [Object.keys(_vm.resultData.hs_codes).length != 1 && hs_key + 1 != Object.keys(_vm.resultData.hs_codes).length ? _c("span", [_vm._v("\n                                                        &\n                                                    ")]) : _vm._e()])]);
   })], 2), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "10px",
       "padding-left": "18px"
     }
-  }, [_vm._l(_vm.resultData.po_info, function (po, po_index) {
-    return [_c("br"), _vm._v("\n                                                " + _vm._s(po.inv_qty) + " PCS\n                                                "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n\n                                                G.W.:\n                                                " + _vm._s(_vm.resultData.gross_weight) + "\n                                                KG\n                                            ")];
-  })], 2)]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("tr", {
+  }, [_c("br"), _vm._v("\n                                            " + _vm._s(_vm.resultData.total_inv_qty) + "\n                                            PCS\n                                            "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n\n                                            G.W.:\n                                            " + _vm._s(_vm.resultData.total_gross_weight) + "\n                                            KG\n                                        ")])]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("tr", {
     staticStyle: {
       height: "3.28in",
       "vertical-align": "baseline"
@@ -103840,7 +103868,7 @@ var staticRenderFns = [function () {
 
   return _c("tr", {
     staticStyle: {
-      height: "0.829in",
+      height: "0.729in",
       "vertical-align": "baseline"
     }
   }, [_c("td", {

@@ -214,6 +214,7 @@ class ExportDocumentController extends Controller
                 ->leftJoin('cm_sales_contract as l','a.cm_sales_contract_id','=','l.id')
                 ->leftJoin('bank as m','l.lc_open_bank_id','=','m.id')
                 ->leftJoin('bank_branch as n','l.lc_bank_branch_id','=','n.id')
+                ->leftJoin('mbmcomm.cm_warehouse_address as o','a.warehouse_address_id','=','o.id')
                 ->select(
                     'a.id',
                     'a.cm_sales_contract_id',
@@ -254,6 +255,7 @@ class ExportDocumentController extends Controller
                     'k.dc_code',
                     'm.bank_name',
                     'n.address as bank_branch_address',
+                    'o.warehouse_address',
                     )
                 ->where('a.id', $id)
                 ->first();
@@ -296,6 +298,7 @@ class ExportDocumentController extends Controller
                     'a.po_qty',
                     'a.gross_weight',
                     'a.cbm',
+                    'a.garment_description',
                     'c.stl_no as material',
                     'd.po_no',
                     'd.remarks',
@@ -304,7 +307,7 @@ class ExportDocumentController extends Controller
                 ->where('a.export_master_id',$id)
                 ->get();
 
-
+            $data['export']->po_info = $export_po;
             $hs_code = collect($export_po)
 					->pluck('hs_code')
 					->unique()
@@ -334,10 +337,12 @@ class ExportDocumentController extends Controller
             
             $data['export']->container_no = implode(',',array_column($export_child_container->all(), 'container_no'));            
 
-            $data['export']->po_info = $export_po;
-
             
-            // dd($data);
+            $garment_description = collect($export_po)->pluck('garment_description')->unique();
+            $data['export']->garment_description = $garment_description;
+
+        
+
             $data['type'] = 'success';
             // $export = $data;
             if ($request->export == 'excel') {

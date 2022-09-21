@@ -145,6 +145,22 @@
                                                         >Upload</span
                                                     >
                                                 </a>
+                                                <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    @click="
+                                                        sentToCommercial(
+                                                            item.packing_no
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="ace-icon fa fa-paper-plane bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Sent To
+                                                        Commercial</span
+                                                    >
+                                                </a>
 
                                                 <a
                                                     v-if="data.user.super_admin"
@@ -457,6 +473,19 @@ export default {
             this.inputField.selected_packing_no = packing_no;
             this.dialog_title = packing_no;
             this.dialog = true;
+        },
+        sentToCommercial(packing_no) {
+            if (confirm("Want to sent Commercial?")) {
+                axios
+                    .post(
+                        "/production/packing/sent_to_commercial/" + packing_no
+                    )
+                    .then(function (response) {
+                        if (response.data.type === "success") {
+                            $.notify(response.data.message, response.data.type);
+                        }
+                    });
+            }
         },
         onFileChange(event) {
             this.inputField.files = event.target.files;

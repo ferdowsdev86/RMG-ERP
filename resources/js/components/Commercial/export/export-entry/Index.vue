@@ -331,15 +331,8 @@
                                                                             'Add'
                                                                             ? 'background: #e9ecef;cursor:pointer;'
                                                                             : ''
-                                                                    " @click="
-                                                                        lcDataModal =
-                                                                            modalType ===
-                                                                            'Add'
-                                                                                ? true
-                                                                                : false
-                                                                    " v-model="
-                                                                        fields.elc_no
-                                                                    " autocomplete="off" readonly />
+                                                                    " @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-model="fields.elc_no"
+                                                                     autocomplete="off" readonly />
                                                                 <label for="elc_no">ELC
                                                                     No.</label>
                                                                 <small v-if="
@@ -356,7 +349,7 @@
                                                                     v-model="
                                                                         fields.elc_date
                                                                     " autocomplete="off" readonly />
-                                                                <label for="elc_date">ELC
+                                                                <label for="elc_date">Contract Issue
                                                                     Date</label>
                                                                 <small v-if="
                                                                         errors.elc_date
@@ -446,11 +439,7 @@
                                                                     ? 'col-md-2'
                                                                     : 'col-md-3'
                                                             ">
-                                                            <div class="form-group has-float-label">
-                                                                <!-- <input type="text" id="port_of_loading"
-                                                                    class="form-control" v-model="
-                                                                        fields.port_of_loading
-                                                                    " autocomplete="off" /> -->
+                                                            <div class="form-group has-required has-float-label">
                                                                  <v-select v-model="
                                                                         fields.port_of_loading
                                                                     " :options="
@@ -520,9 +509,9 @@
                                                                 <input type="text" id="fabric_description"
                                                                     class="form-control" v-model="
                                                                         fields.fabric_description
-                                                                    " autocomplete="off"  />
+                                                                    " @input="setGoodsDescription()" autocomplete="off"  />
                                                                 <label for="fabric_description">Fabric
-                                                                    Description</label>
+                                                                    Composition</label>
                                                                 <small v-if="
                                                                         errors.fabric_description
                                                                     " class="text-danger">{{
@@ -536,9 +525,9 @@
                                                                 <input type="text" id="garment_description"
                                                                     class="form-control" v-model="
                                                                         fields.garment_description
-                                                                    " autocomplete="off"  />
-                                                                <label for="garment_description">Garment
-                                                                    Description</label>
+                                                                    " @input="setGoodsDescription()" autocomplete="off"  />
+                                                                <label for="garment_description">
+                                                                    Description Of Goods</label>
                                                                 <small v-if="
                                                                         errors.garment_description
                                                                     " class="text-danger">{{
@@ -547,6 +536,7 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
+                                                        
                                                         <div class="col-md-4 col-sm-4 px-1 pt-0 pb-3">
                                                             <div class="form-group has-required has-float-label">
                                                                 <v-select v-model="
@@ -596,7 +586,7 @@
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3 col-sm-12 px-1 pt-0 pb-3">
-                                                            <div class="form-group has-required has-float-label">
+                                                            <div class="form-group has-float-label">
                                                                 <v-select v-model="
                                                                         fields.country_dccode_id
                                                                     " :options="
@@ -724,6 +714,21 @@
                                                                     " class="text-danger">{{
                                                                         errors
                                                                             .delivery_address[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-md-12 col-sm-12 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.warehouse_address_id" :options="warehouse_addresses" 
+                                                                 id="warehouse_address_id" label="warehouse_address" :reduce="(warehouse) => warehouse.id" placeholder="Select Warehouse Address">
+                                                                </v-select>
+                                                                <label for="warehouse_address_id">Warehouse Address</label>
+                                                                <small v-if="
+                                                                        errors.warehouse_address_id
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .warehouse_address_id[0]
                                                                     }}</small>
                                                             </div>
                                                         </div>
@@ -1316,13 +1321,28 @@
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-4 pt-0 pb-3">
-                                        <div class="form-group has-float-label">
+                                        <div class="form-group has-required has-float-label">
                                             <v-select v-model="editRowData.unit_id" id="unit_id" :options="units"
                                                 label="hr_unit_short_name" :reduce="
                                                     (unit) => unit.hr_unit_id
                                                 " placeholder="Select Unit">
                                             </v-select>
                                             <label for="unit_id">Production Unit</label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 col-sm-6 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="fob_date" class="form-control"
+                                                v-model="editRowData.fabric_description" autocomplete="off"  />
+                                            <label for="fob_date">Fabric Composition</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 pt-0 pb-3">
+                                        <div class="form-group has-float-label">
+                                            <input type="text" id="fob_date" class="form-control"
+                                                v-model="editRowData.garment_description" autocomplete="off"  />
+                                            <label for="fob_date">Description Of Goods</label>
                                         </div>
                                     </div>
                                 </div>
@@ -1333,10 +1353,10 @@
                                 padding: 10px 30px;
                                 text-align: right;
                             ">
-                            <!-- <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
                                 @click="editRowDataModal = false">
                                 Close
-                            </button> -->
+                            </button>
                             <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
                                 @click="updateRowData()">
                                 Save
@@ -1370,7 +1390,7 @@
                                                 SL
                                             </th>
                                             <th class="text-center sticky-head">ELC No.</th>
-                                            <th class="text-center sticky-head">ELC Date</th>
+                                            <th class="text-center sticky-head">Contract Issue Date</th>
                                             <th class="text-center sticky-head">Buyer</th>
                                             <th class="text-center sticky-head">Bank</th>
                                             <th class="text-center sticky-head"></th>
@@ -1430,7 +1450,7 @@
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
             " aria-modal="true">
-            <div role="document" class="modal-dialog modal-xl" style="width: 800px !important">
+            <div role="document" class="modal-dialog modal-xl" style="width: 900px !important">
                 <div class="modal-content">
                     <div class="modal-header row m-0">
                         <div class="col-md-12 px-0">
@@ -1829,6 +1849,7 @@ export default {
             unlock_po_id:'',
             unlock_po_no:'',
             loading_ports:[],
+            warehouse_addresses:[],
         };
     },
     props: ["attributes"],
@@ -1931,6 +1952,7 @@ export default {
                 notify_party_id: "",
                 notify_party_contact_id: [],
                 delivery_address: "",
+                warehouse_address_id: "",
                 pli_discount:0,
                 spl_discount:0,
                 total_po_qty: "",
@@ -2011,6 +2033,7 @@ export default {
             this.fields.notify_party_name = "";
             this.fields.notify_party_address = "";
             this.fields.delivery_address = "";
+            this.fields.warehouse_address_id = "";
             this.fields.total_po_qty = "";
             this.fields.total_export_qty = "";
             this.fields.total_invoice_qty = "";
@@ -2108,6 +2131,7 @@ export default {
             this.fields.notify_party_name = "";
             this.fields.notify_party_address = "";
             this.fields.delivery_address = "";
+            this.fields.warehouse_address_id = "";
             this.fields.total_po_qty = "";
             this.fields.total_export_qty = "";
             this.fields.total_invoice_qty = "";
@@ -2207,18 +2231,13 @@ export default {
                 notify_party_contact_id: [],
                 mr_port_id: data.mr_port_id,
                 country_dccode_id: data.country_dccode_id,
+                warehouse_address_id: data.warehouse_address_id,
                 delivery_address: data.delivery_address,
                 total_po_qty: parseFloat(data.total_po_qty).toFixed(2),
                 total_export_qty: parseFloat(data.total_export_qty).toFixed(2),
-                total_invoice_qty: parseFloat(data.total_invoice_qty).toFixed(
-                    2
-                ),
-                total_invoice_value: parseFloat(
-                    data.total_invoice_value
-                ).toFixed(2),
-                 total_discount_amount: parseFloat(
-                    data.total_discount_amount
-                ).toFixed(2),
+                total_invoice_qty: parseFloat(data.total_invoice_qty).toFixed(2),
+                total_invoice_value: parseFloat(data.total_invoice_value).toFixed(2),
+                total_discount_amount: parseFloat(data.total_discount_amount).toFixed(2),
                 pli_discount:data.pli_discount,
                 spl_discount:data.spl_discount,
                 po_list: [],
@@ -2267,7 +2286,18 @@ export default {
                         parseInt(cnt.cnt_id) == parseInt(this.fields.country_id)
                     );
                 })[0].country_dccodes;
-                console.log(this.country_dccodes);
+            }
+            if (
+                this.countries.filter(
+                    (cnt) =>
+                        parseInt(cnt.cnt_id) == parseInt(this.fields.country_id)
+                )[0].warehouse_addresses.length > 0
+            ) {
+                this.warehouse_addresses =  this.countries.filter((cnt) => {
+                    return (
+                        parseInt(cnt.cnt_id) == parseInt(this.fields.country_id)
+                    );
+                })[0].warehouse_addresses;
             }
 
             axios
@@ -2328,6 +2358,7 @@ export default {
                         this.filteredData[k].total_invoice_value =
                             res.data.value.total_invoice_value;
                         this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
+                        this.filteredData[k].warehouse_address_id = res.data.value.warehouse_address_id;
                         $.notify(
                             res.data.message,
                             res.data.status === true ? "success" : "error"
@@ -2391,6 +2422,8 @@ export default {
                 this.fields.po_list[index].cat_no = this.editRowData.cat_no;
                 this.fields.po_list[index].ware_id = this.editRowData.ware_id;
                 this.fields.po_list[index].unit_id = this.editRowData.unit_id;
+                this.fields.po_list[index].fabric_description = this.editRowData.fabric_description;
+                this.fields.po_list[index].garment_description = this.editRowData.garment_description;
                 this.calculateTotalValue();
                 this.editRowDataModal = false;
             }else{
@@ -2648,7 +2681,21 @@ export default {
                             parseInt(this.fields.country_id)
                         );
                     })[0].country_dccodes;
-                    console.log(this.country_dccodes);
+                }
+                if (
+                    this.countries.filter(
+                        (cnt) =>
+                            parseInt(cnt.cnt_id) ==
+                            parseInt(this.fields.country_id)
+                    )[0].warehouse_addresses.length > 0
+                ) {
+
+                    this.warehouse_addresses = this.countries.filter((cnt) => {
+                        return (
+                            parseInt(cnt.cnt_id) ==
+                            parseInt(this.fields.country_id)
+                        );
+                    })[0].warehouse_addresses;
                 }
 
                 axios
@@ -2853,6 +2900,14 @@ export default {
                     );
                 })[0].ports;
             }
+        },
+        setGoodsDescription()
+        {
+            Object.values(this.fields.po_list).forEach((item) => {
+                item.fabric_description = this.fields.fabric_description;
+                item.garment_description = this.fields.garment_description;
+            });
+            
         }
     },
 };

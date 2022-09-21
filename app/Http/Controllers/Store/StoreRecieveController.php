@@ -65,7 +65,6 @@ class StoreRecieveController extends Controller
             return $result;
         }
         $input = $request->all();
-
         // check item
         $totalItem = count($input['item_details']);
         if($input['item_details'][0]['item_id'] == ''){
@@ -114,7 +113,7 @@ class StoreRecieveController extends Controller
                     $receiveData['qty'] = $singleItem['qty'];
                     $receiveData['remaining_qty'] = $singleItem['qty'];
                     $receiveData['stock_qty'] = $singleItem['stock_qty'];
-                    $receiveData['expire_date'] = $singleItem['expire_date'];
+                    $receiveData['expire_date'] = $singleItem['expiry_data'];
                     $receiveData['invoice_id'] = $receiveId;
                     $receiveItem[] = $receiveData;
                 }

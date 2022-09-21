@@ -62,7 +62,7 @@
         </div>
 
 <FormModal v-if="FormModal" :item="formData" @hideModal="FormModal = false"  @getData="setData"/>
-<BillOfDraftModal v-if="BillOfDraftModal" :item="billOfDraftData" @hideModal="BillOfDraftModal = false" />
+<BillOfDraftModal v-if="BillOfDraftModal" :item="billOfDraftData" @hideModal="BillOfDraftModal = false" />>
     </div><!-- /.page-content -->
 </template>
 

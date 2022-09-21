@@ -7,8 +7,10 @@ use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use  Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
 
-class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize
+class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,WithEvents
 {
     use Exportable;
     public function __construct($data)
@@ -19,11 +21,50 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize
     public function view(): View
     {
         $export = $this->data;
+        // dd($export);
         return view('commercial.export.export_data.invoice-excel', compact('export'));
     }
 
-    public function headingRow(): int
+    // public function headingRow(): int
+    // {
+    //     return 10;
+    // }
+
+    public function registerEvents(): array
+
     {
-        return 10;
+        
+        return [
+
+            AfterSheet::class    => function(AfterSheet $event) {
+                $export = $this->data;
+                $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
+                $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(65);
+                if($export->mr_buyer_b_id == 47)
+                {
+                    $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
+                }else{
+                    if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
+                    {
+                        $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
+                    }elseif ($export->delivery_address && count($export->notify_party_contacts) > 0) {
+                        $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
+                        $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(80);
+                    }elseif ($export->delivery_address && count($export->notify_party_contacts) === 0) {
+                        $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
+                    }elseif (!$export->delivery_address && count($export->notify_party_contacts) > 0) {
+                        $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
+                    }
+                }
+
+                // $event->sheet->getDelegate()->getColumnDimension('A')->setWidth(50);
+
+     
+
+            },
+
+        ];
+
     }
+
 }

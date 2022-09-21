@@ -36,36 +36,67 @@
                                         <template #item.index="{ item }">
                                             {{ tableData.indexOf(item) + 1 }}
                                         </template>
-                                        <template
-                                            v-slot:item.actions="{ item }"
-                                        >
-                                          <a
-                                                type="button"
-                                                class="btn btn-sm btn-success"
-                                                style="color: white"
-                                                @click="edit(item.id)"
-                                                ><i
-                                                    class="fa fa-pencil"
+                                        <template v-slot:item.actions="{ item }"
+                                            ><div class="btn-group">
+                                                <a
+                                                    type="button"
+                                                    class="action-btn dropdown-toggle"
+                                                    data-toggle="dropdown"
+                                                    aria-haspopup="true"
+                                                    aria-expanded="false"
+                                                    title="Action"
+                                                >
+                                                    <i
+                                                        class="las la-cog action-icon-group"
+                                                    ></i>
+                                                </a>
+                                                <div class="dropdown-menu">
+                                                    <a
+                                                        @click="view(item.id)"
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        ><i
+                                                            class="ace-icon fa fa-eye bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >View</span
+                                                        >
+                                                    </a>
+                                                    <a
+                                                        @click="edit(item.id)"
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        ><i
+                                                            class="text-warning fa fa-pencil bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Edit</span
+                                                        >
+                                                    </a>
 
-                                                ></i>
-                                                <!--
-                                                @click="viewModalUpdate = true"
-
-                                                -->
-                                            </a>
-                                            <a
-                                                type="button"
-                                                class="btn btn-sm btn-warning"
-                                                style="color: white"
-                                                @click="view(item.id)"
-                                                ><i
-                                                 class="fa fa-eye"
-                                                ></i>
-                                                <!--
-                                                @click="viewModalUpdate = true"
-
-                                                -->
-                                            </a>
+                                                    <a
+                                                        type="button"
+                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                        data-toggle="tooltip"
+                                                        data-placement="top"
+                                                        title="Bill Of Draft"
+                                                        @click="
+                                                            billOfDraftReport(
+                                                                item,
+                                                                tableData.indexOf(
+                                                                    item
+                                                                )
+                                                            )
+                                                        "
+                                                        ><i
+                                                            class="text-warning fa fa-file bigger-120"
+                                                        ></i>
+                                                        <span class="text-black"
+                                                            >Bill Of Draft</span
+                                                        >
+                                                    </a>
+                                                </div>
+                                            </div>
                                         </template>
                                     </v-data-table>
                                 </div>
@@ -80,10 +111,15 @@
                         :data="shippingInfoData"
                         @hideModal="viewModalUpdate = false"
                     />
-                       <ViewModal
+                    <ViewModal
                         v-if="viewModal"
                         :data="shippingInfoData"
                         @hideModalview="viewModal = false"
+                    />
+                    <BillOfDraftModal
+                        v-if="BillOfDraftModal"
+                        :item="billOfDraftData"
+                        @hideModal="BillOfDraftModal = false"
                     />
                 </v-app>
                 <!-- </div> -->
@@ -95,17 +131,22 @@
 
 <script>
 import UpdateModal from "./ShippingInfoEntryOrUpdateModal";
+import BillOfDraftModal from "./BIllOfDraftModal";
 import ViewModal from "./ShippingInfoEntryOrViewModal";
 export default {
     name: "Shipping_List",
     components: {
-        UpdateModal,ViewModal,
+        UpdateModal,
+        BillOfDraftModal,
+        ViewModal,
     },
     data() {
         return {
             viewModalUpdate: false,
             viewModal: false,
             shippingInfoData: {},
+            BillOfDraftModal: false,
+            billOfDraftData: [],
             tableData: [],
             search: "",
             headers: [
@@ -244,9 +285,30 @@ export default {
     },
 
     methods: {
+        billOfDraftReport(data, k) {
+            try {
+                this.BillOfDraftModal = true;
+
+                var export_master_id = data.id;
+
+                axios
+                    .get(
+                        "/commercial/export/export-document/bill-of-lading/" +
+                            export_master_id
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.billOfDraftData = response.data.export;
+                            console.log(this.billOfDraftData);
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
         edit(id) {
             let self = this;
-            this.shippingInfoData=[];
+            this.shippingInfoData = [];
             try {
                 axios
                     .get("/commercial/export/shipping_info/" + id + "/edit")
@@ -260,13 +322,14 @@ export default {
                 console.log(e);
             }
         },
-          view(id) {
+        view(id) {
             let self = this;
-            this.shippingInfoData=[];
+            this.shippingInfoData = [];
             try {
                 axios
                     .get("/commercial/export/shipping_info/" + id + "/view")
                     .then((response) => {
+                       
                         if (response.data.type === "success") {
                             this.shippingInfoData = response.data;
                             self.viewModal = true;

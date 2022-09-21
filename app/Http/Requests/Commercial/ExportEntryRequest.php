@@ -28,6 +28,7 @@ class ExportEntryRequest extends CustomFormRequest
             "elc_no" => 'required',
             "notify_party_id" => 'required',
             "mr_port_id" => 'required',
+            "port_of_loading" => 'required',
         ];
         $this->messages = [
             "file_id.required" => "This is required",
@@ -41,29 +42,29 @@ class ExportEntryRequest extends CustomFormRequest
         if(request()->has('po_list'))
         {
             foreach (request()->po_list as $key => $value) {
-                $this->rules["po_list.$key.po_no"] = ['required'];
-                $this->rules["po_list.$key.order_no"] = ['required'];
-                $this->rules["po_list.$key.upx"] = ['required','numeric','gt:0'];
-                $this->rules["po_list.$key.po_qty"] = ['required','numeric','gt:0'];
-                $this->rules["po_list.$key.invoice_qty"] = ['required','numeric','gt:0'];
-                $this->rules["po_list.$key.value"] = ['required','numeric','gt:0'];
+                $this->rules["po_list.$key.po_no"]          = ['required'];
+                $this->rules["po_list.$key.order_no"]       = ['required'];
+                $this->rules["po_list.$key.upx"]            = ['required','numeric','gt:0'];
+                $this->rules["po_list.$key.po_qty"]         = ['required','numeric','gt:0'];
+                $this->rules["po_list.$key.invoice_qty"]    = ['required','numeric','gt:0'];
+                $this->rules["po_list.$key.value"]          = ['required','numeric','gt:0'];
 
                 $this->messages['po_list.'.$key.'.po_no.required']          = 'Required';
-                $this->messages['po_list.'.$key.'.order_no.required']          = 'Required';
-                $this->messages['po_list.'.$key.'.upx.required']          = 'Required';
-                $this->messages['po_list.'.$key.'.po_qty.required']          = 'Required';
-                $this->messages['po_list.'.$key.'.invoice_qty.required']          = 'Required';
+                $this->messages['po_list.'.$key.'.order_no.required']       = 'Required';
+                $this->messages['po_list.'.$key.'.upx.required']            = 'Required';
+                $this->messages['po_list.'.$key.'.po_qty.required']         = 'Required';
+                $this->messages['po_list.'.$key.'.invoice_qty.required']    = 'Required';
                 $this->messages['po_list.'.$key.'.value.required']          = 'Required';
 
-                $this->messages['po_list.'.$key.'.upx.numeric']          = 'Must numeric value';
+                $this->messages['po_list.'.$key.'.upx.numeric']             = 'Must numeric value';
                 $this->messages['po_list.'.$key.'.po_qty.numeric']          = 'Must numeric value';
-                $this->messages['po_list.'.$key.'.invoice_qty.numeric']          = 'Must numeric value';
-                $this->messages['po_list.'.$key.'.value.numeric']          = 'Must numeric value';
+                $this->messages['po_list.'.$key.'.invoice_qty.numeric']     = 'Must numeric value';
+                $this->messages['po_list.'.$key.'.value.numeric']           = 'Must numeric value';
 
-                $this->messages['po_list.'.$key.'.upx.gt']          = 'Must greater than 0';
-                $this->messages['po_list.'.$key.'.po_qty.gt']          = 'Must greater than 0';
+                $this->messages['po_list.'.$key.'.upx.gt']                  = 'Must greater than 0';
+                $this->messages['po_list.'.$key.'.po_qty.gt']               = 'Must greater than 0';
                 $this->messages['po_list.'.$key.'.invoice_qty.gt']          = 'Must greater than 0';
-                $this->messages['po_list.'.$key.'.value.gt']          = 'Must greater than 0';
+                $this->messages['po_list.'.$key.'.value.gt']                = 'Must greater than 0';
 
             }
         }

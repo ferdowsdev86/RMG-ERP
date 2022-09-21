@@ -57,12 +57,15 @@ class ExportEntryController extends Controller
         $ports = collect(DB::table('mr_port')->select('id', 'port_name', 'cnt_id')->orderBy('cnt_id', 'asc')->get())->groupBy('cnt_id')->all();
         $country_dccodes = DB::table('country_dc_code')->select('id', 'dc_code', 'country_id')->orderBy('country_id', 'asc')->get();
         $country_dccodes = !$country_dccodes->isEmpty() ? collect($country_dccodes)->groupBy('country_id')->all() : collect([]);
+        $warehouse_addresses = DB::table('mbmcomm.cm_warehouse_address')->select('id', 'warehouse_address', 'country_id')->orderBy('country_id', 'asc')->get();
+        $warehouse_addresses = !$warehouse_addresses->isEmpty() ? collect($warehouse_addresses)->groupBy('country_id')->all() : collect([]);
         $data['countries'] = collect(DB::table('mr_country')
                 ->select('cnt_id', 'cnt_name')
                 ->orderBy('cnt_id', 'asc')
-                ->get())->map(function ($q) use ($ports, $country_dccodes) {
+                ->get())->map(function ($q) use ($ports, $country_dccodes,$warehouse_addresses) {
             $q->ports = isset($ports[$q->cnt_id]) ? collect($ports[$q->cnt_id])->all() : [];
             $q->country_dccodes = isset($country_dccodes[$q->cnt_id]) ? collect($country_dccodes[$q->cnt_id])->all() : [];
+            $q->warehouse_addresses = isset($warehouse_addresses[$q->cnt_id]) ? collect($warehouse_addresses[$q->cnt_id])->all() : [];
             return $q;
         });
         return view('commercial.export.export_data.index', compact('data'));
@@ -83,7 +86,7 @@ class ExportEntryController extends Controller
                 $collection = collect($request->all())->only([
                     "invoice_no", "invoice_date", "exp_no", "exp_date", "ship_mode_id", "port_of_loading", "inco_term_id", "country_id",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
-                    "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address", "country_dccode_id",
+                    "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address", "country_dccode_id","warehouse_address_id"
                 ])->merge([
                     'cm_sales_contract_id' => $request->elc_id,
                     'buyer_address_id' => $buyer_address ? $buyer_address->id : '',
@@ -97,8 +100,7 @@ class ExportEntryController extends Controller
                         foreach ($request->po_list as $po) {
                             $po_collection = collect($po)->except([
                                 "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
-                                "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
-                                "fabric_description", "garment_description", "hs_code_id", "cnt_name",
+                                "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item","hs_code_id", "cnt_name",
                             ])->merge([
                                 "export_master_id" => $export->id,
                                 // 'dept_no_isd' => $po['isd'],
@@ -205,7 +207,7 @@ class ExportEntryController extends Controller
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.country_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
                 'byr.b_id as buyer_id', 'byr.b_name as buyer_name', 'sc.id as elc_id', 'sc.lc_contract_no as elc_no', 'sc.contract_issue_date as elc_date'
                 , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                'po.net_weight', 'po.net_net_weight', 'c.cnt_name'
+                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost'
             )
             ->get();
 
@@ -248,7 +250,7 @@ class ExportEntryController extends Controller
                 $po->n_n_weight = $export_po_details ? $export_po_details->net_net_weight : ($p ? $p->net_net_weight : '');
                 $po->ffc_code = '';
                 $po->fob_date = $p->fob_date;
-                $po->upx = $p->upx;
+                $po->upx = number_format($p->upx + ($p->additional_cost ?? 0),4,'.','');
                 $po->upx_uom = 'Pcs';
                 $po->po_qty = number_format($p->po_qty, 2, '.', '');
                 $po->order_uom = 'Pcs';
@@ -292,7 +294,7 @@ class ExportEntryController extends Controller
                 $collection = collect($request->all())->only([
                     "exp_no", "exp_date", "ship_mode_id", "inco_term_id", "country_id", "port_of_loading",
                     "fabric_description", "garment_description", "mr_port_id", "total_po_qty", "pli_discount", "spl_discount", "total_discount_amount",
-                    "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address", "country_dccode_id",
+                    "total_export_qty", "total_invoice_qty", "total_invoice_value", "item", "notify_party_id", "delivery_address", "country_dccode_id","warehouse_address_id"
                 ])->merge([
 
                     'buyer_address_id' => $buyer_address ? $buyer_address->id : '',
@@ -315,7 +317,7 @@ class ExportEntryController extends Controller
                                 $export_po->update(collect($po)->except([
                                     "po_id", "po_no", "order_id", "order_no", "n_n_weight", "upx", "upx_uom", "order_uom",
                                     "invoice_qty", "gs_upx", "unit_id", "index", "clr_id", "id", "fob_date", "isd", "item",
-                                    "fabric_description", "garment_description", "hs_code_id", "qty_changed", "cnt_name",
+                                     "hs_code_id", "qty_changed", "cnt_name",
                                 ])->merge([
                                     // 'dept_no_isd' => $po['isd'],
                                     'net_net_weight' => $po['n_n_weight'],
@@ -445,7 +447,6 @@ class ExportEntryController extends Controller
             ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
             ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
             ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
-        // ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
@@ -456,6 +457,7 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
             ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
+            ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
             ->select(
                 'a.id',
                 'a.cm_sales_contract_id',
@@ -483,6 +485,7 @@ class ExportEntryController extends Controller
                 'c.hr_unit_name',
                 'c.hr_unit_address',
                 'c.hr_unit_logo',
+                'c.hr_unit_telephone',
                 // 'd.vessel_name',
                 'e.ship_company_name',
                 'g.b_name',
@@ -499,7 +502,9 @@ class ExportEntryController extends Controller
                 'lean_bnk.bank_name as negotiating_bank',
                 'np.name as np_name',
                 'np.contact_no as np_contact_no',
-                'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination', 'ssm.shipping_mode_name', 'dc.dc_code'
+                'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination', 
+                'ssm.shipping_mode_name', 'dc.dc_code','wa.warehouse_address','a.warehouse_address_id','a.feeder_vessel',
+                DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail')
             )
             ->where('a.id', $id)
             ->first();
@@ -527,8 +532,8 @@ class ExportEntryController extends Controller
             // ->leftJoin('mbmcomm.garment_hs_code as e','a.hs_code_id','=','e.id')
                 ->select(
                     'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no',
-                    'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight',
-                    'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id'
+                    'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
+                    'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','d.remarks as pc9'
                 )
                 ->where('a.export_master_id', $id)
                 ->get())->map(function ($p) use ($export) {
@@ -541,8 +546,6 @@ class ExportEntryController extends Controller
                 ->where([['po_id', $p->po_id], ['mr_material_category_mcat_id', 1]])
                 ->first();
             $p->item = $po_details ? $po_details->item : '';
-            $p->garment_description = $export->garment_description ?? '';
-            $p->fabric_description = $export->fabric_description ?? '';
             $p->hs_code = "";
             if ($p->hs_code_id) {
                 $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id', explode(',', $p->hs_code_id))->get())->pluck('hs_code')->all();
@@ -567,7 +570,7 @@ class ExportEntryController extends Controller
             $export->hs_code = '';
         }
         if (count($order_code) > 0) {
-            $export->order_code = rtrim(implode(", ", $order_code), ',');
+            $export->order_code = str_replace('-','/',rtrim(implode(", ", $order_code), ','));
         } else {
             $export->order_code = '';
         }
@@ -576,6 +579,7 @@ class ExportEntryController extends Controller
         $export->total_cbm = collect($export_po)->sum('cbm');
         $export->total_gross_weight = collect($export_po)->sum('gross_weight');
         $export->total_net_weight = collect($export_po)->sum('net_weight');
+        $export->total_net_net_weight = collect($export_po)->sum('net_net_weight');
         $export->po_info = $export_po;
         $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD');
         $export->carton_measurement = '';
@@ -644,7 +648,6 @@ class ExportEntryController extends Controller
                 ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
                 ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
                 ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
-            // ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
                 ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
                 ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
@@ -655,6 +658,7 @@ class ExportEntryController extends Controller
                 ->leftJoin('mr_buyer_notify_parties as np', 'a.notify_party_id', '=', 'np.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'a.ship_mode_id', '=', 'ssm.id')
                 ->leftJoin('country_dc_code as dc', 'a.country_dccode_id', '=', 'dc.id')
+                ->leftJoin('mbmcomm.cm_warehouse_address as wa', 'a.warehouse_address_id', '=', 'wa.id')
                 ->select(
                     'a.id',
                     'a.cm_sales_contract_id',
@@ -682,6 +686,7 @@ class ExportEntryController extends Controller
                     'c.hr_unit_name',
                     'c.hr_unit_address',
                     'c.hr_unit_logo',
+                    'c.hr_unit_telephone',
                     // 'd.vessel_name',
                     'e.ship_company_name',
                     'g.b_name',
@@ -691,13 +696,16 @@ class ExportEntryController extends Controller
                     'f.city',
                     'f.zip',
                     'f.address',
+
                     'j.port_name',
                     'it.name as incoterm',
                     'btb_bnk.bank_name as lc_issue_bank',
                     'lean_bnk.bank_name as negotiating_bank',
                     'np.name as np_name',
                     'np.contact_no as np_contact_no',
-                    'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination', 'ssm.shipping_mode_name', 'dc.dc_code'
+                    'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination', 
+                    'ssm.shipping_mode_name', 'dc.dc_code','wa.warehouse_address','a.warehouse_address_id','a.feeder_vessel',
+                    DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail')
                 )
                 ->where('a.id', $id)
                 ->first();
@@ -725,11 +733,11 @@ class ExportEntryController extends Controller
                 // ->leftJoin('mbmcomm.garment_hs_code as e','a.hs_code_id','=','e.id')
                     ->select(
                         'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no',
-                        'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight',
-                        'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id'
+                        'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
+                        'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','d.remarks as pc9'
                     )
                     ->where('a.export_master_id', $id)
-                    ->get())->map(function ($p) {
+                    ->get())->map(function ($p) use ($export) {
                 $po_details = DB::table('mr_po_bom_costing_booking as pd')
                     ->leftjoin('mr_style as s', 'pd.mr_style_stl_id', '=', 's.stl_id')
                     ->leftjoin('mr_garment_type as g', 's.gmt_id', '=', 'g.gmt_id')
@@ -739,8 +747,6 @@ class ExportEntryController extends Controller
                     ->where([['po_id', $p->po_id], ['mr_material_category_mcat_id', 1]])
                     ->first();
                 $p->item = $po_details ? $po_details->item : '';
-                $p->garment_description = $export->garment_description ?? '';
-                $p->fabric_description = $export->fabric_description ?? '';
                 $p->hs_code = "";
                 if ($p->hs_code_id) {
                     $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id', explode(',', $p->hs_code_id))->get())->pluck('hs_code')->all();
@@ -765,7 +771,7 @@ class ExportEntryController extends Controller
                 $export->hs_code = '';
             }
             if (count($order_code) > 0) {
-                $export->order_code = rtrim(implode(", ", $order_code), ',');
+                $export->order_code = str_replace('-','/',rtrim(implode(", ", $order_code), ','));
             } else {
                 $export->order_code = '';
             }
@@ -774,6 +780,7 @@ class ExportEntryController extends Controller
             $export->total_cbm = collect($export_po)->sum('cbm');
             $export->total_gross_weight = collect($export_po)->sum('gross_weight');
             $export->total_net_weight = collect($export_po)->sum('net_weight');
+            $export->total_net_net_weight = collect($export_po)->sum('net_net_weight');
             $export->po_info = $export_po;
             $export->total_invoice_value_in_words = convert_number_to_words($export->total_invoice_value, $export->currency_name ? $export->currency_name : 'USD');
             $export->carton_measurement = '';
@@ -834,7 +841,7 @@ class ExportEntryController extends Controller
                     'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.country_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
                     'byr.b_id as buyer_id', 'byr.b_name as buyer_name', 'sc.id as elc_id', 'sc.lc_contract_no as elc_no', 'sc.contract_issue_date as elc_date'
                     , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'bb.bank_name as buyer_bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                    'po.net_weight', 'po.net_net_weight', 'c.cnt_name'
+                    'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost'
                 )
                 ->get();
 
@@ -883,7 +890,7 @@ class ExportEntryController extends Controller
                         $po->n_n_weight = $export_po_details ? $export_po_details->net_net_weight : ($p ? $p->net_net_weight : '');
                         $po->ffc_code = '';
                         $po->fob_date = $p->fob_date;
-                        $po->upx = $p->upx;
+                        $po->upx = number_format($p->upx + ($p->additional_cost ?? 0),4,'.','');
                         $po->upx_uom = 'Pcs';
                         $po->po_qty = number_format($p->po_qty, 2, '.', '');
                         $po->order_uom = 'Pcs';
@@ -947,7 +954,8 @@ class ExportEntryController extends Controller
             ->select(
                 'po.po_id', 'po.po_no', 'po.po_ex_fty as fob_date', 'po.country_fob as upx', DB::raw('(IFNULL(po.po_qty,0) - IFNULL(po.export_qty,0)) AS po_qty'),
                 'byr.b_id as buyer_id', 'byr.b_name as buyer_name', 'sc.id as elc_id', 'sc.lc_contract_no as elc_no', 'sc.contract_issue_date as elc_date'
-                , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'bb.bank_name as buyer_bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight', 'po.net_weight', 'po.net_net_weight', 'c.cnt_name'
+                , 'ord.order_id', 'ord.order_code', 'b.bank_name', 'bb.bank_name as buyer_bank_name', 'po.carton_qty', 'po.carton_size', 'po.cbm',
+                 'po.gross_weight', 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost'
             )
             ->get();
         // dd(collect($file_data)->groupBy('order_id'));
@@ -993,7 +1001,7 @@ class ExportEntryController extends Controller
                     $po->n_n_weight = $export_po_details ? $export_po_details->net_net_weight : ($p ? $p->net_net_weight : '');
                     $po->ffc_code = '';
                     $po->fob_date = $p->fob_date;
-                    $po->upx = $p->upx;
+                    $po->upx = number_format($p->upx + ($p->additional_cost ?? 0),4,'.','');
                     $po->upx_uom = 'Pcs';
                     $po->po_qty = number_format($p->po_qty, 2, '.', '');
                     $po->order_uom = 'Pcs';

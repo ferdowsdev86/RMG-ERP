@@ -95,6 +95,212 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Certificate Of Origin Report -->
+        <!-- Start :: Chiles Certificate Of Origin Report -->
+        <div v-else-if="fields.report_type === 'chiles_certificate_of_origin'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12">
+                    <div class="panel">
+                        <div class="panel-body" id="report-section">
+                            <div class="headline">
+                                <div class="row">
+                                    <div
+                                        class="col-sm-3"
+                                        style="width: 25%; float: left"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-primary hidden-print"
+                                            @click="printchCoO()"
+                                            data-toggle="tooltip"
+                                            data-placement="top"
+                                            title=""
+                                            data-original-title="Print Report"
+                                            style="font-size: 14px"
+                                        >
+                                            <i class="las la-print"></i>
+                                        </button>
+                                    </div>
+                                    <div
+                                        class="col-sm-6"
+                                        style="width: 50%; float: left"
+                                    >
+                                        <h4
+                                            style="
+                                                margin: 15px 10px 30px 10px;
+
+                                                font-weight: bold;
+                                                text-align: center;
+                                                text-transform: capitalize;
+                                            "
+                                        >
+                                            {{ reportName }} Report
+                                        </h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="report-section-fixed m-0 p-0"
+                                v-on:scroll="onScroll"
+                                id="printArea"
+                            >
+                            {{resultData}}
+                                <table
+                                    style="
+                                        margin-top: 2in;
+                                        margin-left: 0.75in;
+                                        width: 6.8in;
+                                    "
+                                >
+                                    <tr
+                                        style="
+                                            height: 1.125in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td
+                                            colspan="4"
+                                            style="padding-top: 0.25in"
+                                        >
+                                            under development
+                                        </td>
+                                    </tr>
+                                    <tr
+                                        style="
+                                            height: 1in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td
+                                            colspan="4"
+                                            style="padding-top: 0.25in"
+                                        >
+                                            under development
+                                        </td>
+                                    </tr>
+                                    <tr
+                                        style="
+                                            height: 0.629in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td colspan="4"></td>
+                                    </tr>
+                                    <tr
+                                        style="
+                                            height: 1.75in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td style="width: 2.89in">
+                                            under development
+                                        </td>
+                                        <td style="width: 1.26in">
+                                            under development
+                                        </td>
+                                        <td style="width: 1.25in">
+                                            under development
+                                        </td>
+                                        <td>under development</td>
+                                    </tr>
+                                    <tr
+                                        style="
+                                            height: 0.75in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td
+                                            colspan="4"
+                                            style="padding-top: 0.25in"
+                                        >
+                                            under development
+                                        </td>
+                                    </tr>
+                                    <tr
+                                        style="
+                                            height: 3.28in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td colspan="2">
+                                            <p
+                                                style="
+                                                    padding-top: 1.022in;
+                                                    padding-left: 1.125in;
+                                                "
+                                            >
+                                                under development
+                                            </p>
+                                            <p style="
+                                                    padding-top: 0.450in;
+                                                    padding-left: 1in;
+                                                ">under development</p>
+                                        </td>
+                                        <td colspan="2"></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End :: Chiles Certificate Of Origin Report -->
+
+        <!-- Start :: DAD Transaction Report -->
+        <div v-else-if="fields.report_type === 'dad_transaction'">
+            <div class="row" v-if="loader">
+                <div class="col">
+                    <div class="panel">
+                        <div class="panel-body pt-5">
+                            <div class="pageload report-section-fixed">
+                                <div class="animationLoading">
+                                    <div id="container-loader">
+                                        <div id="one"></div>
+                                        <div id="two"></div>
+                                        <div id="three"></div>
+                                    </div>
+                                    <div id="four"></div>
+                                    <div id="five"></div>
+                                    <div id="six"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div v-else class="row">
+                <div class="col-sm-12">
+                    <div class="panel">
+                        <div class="panel-body" id="printDad">
+                            <div class="headline">
+
                                 <div
                                     class="report-section-fixed"
                                     v-on:scroll="onScroll"
@@ -2509,7 +2715,7 @@ import GspReport from "./GspReport";
 export default {
     name: "filterReport",
     components: {
-        GspReport
+        GspReport,
     },
     data() {
         return {
@@ -2623,7 +2829,8 @@ export default {
             this.current_balance = 0;
             this.deposit_balance = 0;
             this.withdrawl_balance = 0;
-            axios.get("/commercial/reports/builder/data", {
+            axios
+                .get("/commercial/reports/builder/data", {
                     params: self.fields,
                 })
                 .then((response) => {
@@ -2635,7 +2842,7 @@ export default {
                             self.resultData = response.data.data;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
-                            
+
                             if (
                                 self.staticReports.includes(
                                     self.getData.input.report_type

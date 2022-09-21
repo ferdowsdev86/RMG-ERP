@@ -78,7 +78,7 @@
                                                 </b>
                                             </p>
                                         </td>
-                                        <td style="text-transform:uppercase;padding: 5px 0;" width="50%">
+                                        <td style="padding: 5px 0;" width="50%">
                                             <table class="table table-borderless" width="100%" style="margin:0px;">
                                                 <tbody>
                                                     <tr>
@@ -148,15 +148,16 @@
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{ parseInt(item.mr_buyer_b_id) === 47 ? 'Applicant:' : 'For Account And Risk Of:' }}</b></p>
                                                     <p style="margin:0;">
-                                                        <b>{{ item.b_name }}</b><br>
+                                                        <!-- <b>{{ item.b_name }}</b><br>
                                                         <b v-if="item.address">{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
-                                                        <b>{{ item.cnt_name }}</b>
+                                                        <b>{{ item.cnt_name }}</b> -->
+                                                        <b>{{ item.address }}</b>
                                                     </p>
                                                 </td>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                                     <p style="margin:0;">
-                                                        <b>{{ item.np_name }}</b><br>
+                                                        <!-- <b>{{ item.np_name }}</b><br> -->
                                                         <!-- <b>{{ item.np_contact_no }}</b><br> -->
                                                         <b>{{ item.np_address }}</b>
                                                         <!-- <b>{{ item.destination }}</b> -->
@@ -170,16 +171,17 @@
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
                                                     <p style="margin:0;">
-                                                        <b>{{ item.b_name }}</b><br>
+                                                        <!-- <b>{{ item.b_name }}</b><br>
                                                         <b v-if="item.address">{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
-                                                        <b>{{ item.cnt_name }}</b>
+                                                        <b>{{ item.cnt_name }}</b> -->
+                                                        <b>{{ item.address }}</b>
                                                     </p>
                                                 </td>
                                                  <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <template v-for="(party,i) in item.notify_party_contacts">
                                                         <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ i+1 }}:</b></p>
                                                         <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
-                                                            <b>{{ party.name }}</b><br>
+                                                            <!-- <b>{{ party.name }}</b><br> -->
                                                             <!-- <b>{{ party.contact_no }}</b><br> -->
                                                             <b>{{ party.address }}</b>
                                                             <!-- <b>{{ item.destination }}</b> -->
@@ -192,7 +194,7 @@
                                                  <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                                     <p style="margin:0;">
-                                                        <b>{{ item.np_name }}</b><br>
+                                                        <!-- <b>{{ item.np_name }}</b><br> -->
                                                         <!-- <b>{{ item.np_contact_no }}</b><br> -->
                                                         <b>{{ item.np_address }}</b>
                                                         <!-- <b>{{ item.destination }}</b> -->
@@ -213,13 +215,14 @@
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
                                                     <p style="margin:0;margin-bottom:10px;">
-                                                        <b>{{ item.b_name }}</b><br>
+                                                        <!-- <b>{{ item.b_name }}</b><br>
                                                         <b v-if="item.address">{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
-                                                        <b>{{ item.cnt_name }}</b>
+                                                        <b>{{ item.cnt_name }}</b> -->
+                                                        <b>{{ item.address }}</b>
                                                     </p>
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                                     <p style="margin:0;">
-                                                        <b>{{ item.np_name }}</b><br>
+                                                        <!-- <b>{{ item.np_name }}</b><br> -->
                                                         <!-- <b>{{ item.np_contact_no }}</b><br> -->
                                                         <b>{{ item.np_address }}</b>
                                                         <!-- <b>{{ item.destination }}</b> -->
@@ -239,13 +242,14 @@
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">For Account And Risk Of:</b></p>
                                                     <p style="margin:0;margin-bottom:10px;">
-                                                        <b>{{ item.b_name }}</b><br>
+                                                        <!-- <b>{{ item.b_name }}</b><br>
                                                         <b v-if="item.address">{{ item.address }}, {{ item.city }} - {{ item.zip }}</b><br>
-                                                        <b>{{ item.cnt_name }}</b>
+                                                        <b>{{ item.cnt_name }}</b> -->
+                                                        <b>{{ item.address }}</b>
                                                     </p>
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                                                     <p style="margin:0;">
-                                                        <b>{{ item.np_name }}</b><br>
+                                                        <!-- <b>{{ item.np_name }}</b><br> -->
                                                         <!-- <b>{{ item.np_contact_no }}</b><br> -->
                                                         <b>{{ item.np_address }}</b>
                                                         <!-- <b>{{ item.destination }}</b> -->
@@ -255,7 +259,7 @@
                                                     <template v-for="(party,i) in item.notify_party_contacts">
                                                         <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ i+1 }}:</b></p>
                                                         <p style="margin:0;margin-bottom:5px;" :key="i+'2'">
-                                                            <b>{{ party.name }}</b><br>
+                                                            <!-- <b>{{ party.name }}</b><br> -->
                                                             <!-- <b>{{ party.contact_no }}</b><br> -->
                                                             <b>{{ party.address }}</b>
                                                             <!-- <b>{{ item.destination }}</b> -->

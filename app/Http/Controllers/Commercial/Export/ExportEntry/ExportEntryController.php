@@ -529,11 +529,11 @@ class ExportEntryController extends Controller
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
                 ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
                 ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
-            // ->leftJoin('mbmcomm.garment_hs_code as e','a.hs_code_id','=','e.id')
+                ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
                 ->select(
                     'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no',
                     'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
-                    'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','d.remarks as pc9'
+                    'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','m.clr_name as pc9'
                 )
                 ->where('a.export_master_id', $id)
                 ->get())->map(function ($p) use ($export) {
@@ -730,11 +730,11 @@ class ExportEntryController extends Controller
                     ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
                     ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
                     ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
-                // ->leftJoin('mbmcomm.garment_hs_code as e','a.hs_code_id','=','e.id')
+                    ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
                     ->select(
                         'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no',
                         'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
-                        'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','d.remarks as pc9'
+                        'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','m.clr_name as pc9'
                     )
                     ->where('a.export_master_id', $id)
                     ->get())->map(function ($p) use ($export) {

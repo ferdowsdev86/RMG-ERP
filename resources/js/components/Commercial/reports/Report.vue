@@ -1667,6 +1667,7 @@
                                 v-on:scroll="onScroll"
                                 id="printArea"
                             >
+                            {{resultData}}
                                 <table
                                     style="
                                         margin-top: 2in;
@@ -1681,7 +1682,7 @@
                                         "
                                     >
                                         <td
-                                            rowspan="4"
+                                            colspan="4"
                                             style="padding-top: 0.25in"
                                         >
                                             under development
@@ -1694,7 +1695,7 @@
                                         "
                                     >
                                         <td
-                                            rowspan="4"
+                                            colspan="4"
                                             style="padding-top: 0.25in"
                                         >
                                             under development
@@ -1706,15 +1707,15 @@
                                             vertical-align: baseline;
                                         "
                                     >
-                                        <td rowspan="4"></td>
+                                        <td colspan="4"></td>
                                     </tr>
-                                    <!-- <tr
+                                    <tr
                                         style="
                                             height: 1.75in;
                                             vertical-align: baseline;
                                         "
                                     >
-                                        <td style="width: 2.75in">
+                                        <td style="width: 2.89in">
                                             under development
                                         </td>
                                         <td style="width: 1.26in">
@@ -1724,20 +1725,42 @@
                                             under development
                                         </td>
                                         <td>under development</td>
-                                    </tr> -->
-                                    <!-- <tr
+                                    </tr>
+                                    <tr
                                         style="
                                             height: 0.75in;
                                             vertical-align: baseline;
                                         "
                                     >
                                         <td
-                                            rowspan="4"
+                                            colspan="4"
                                             style="padding-top: 0.25in"
                                         >
                                             under development
                                         </td>
-                                    </tr> -->
+                                    </tr>
+                                    <tr
+                                        style="
+                                            height: 3.28in;
+                                            vertical-align: baseline;
+                                        "
+                                    >
+                                        <td colspan="2">
+                                            <p
+                                                style="
+                                                    padding-top: 1.022in;
+                                                    padding-left: 1.125in;
+                                                "
+                                            >
+                                                under development
+                                            </p>
+                                            <p style="
+                                                    padding-top: 0.450in;
+                                                    padding-left: 1in;
+                                                ">under development</p>
+                                        </td>
+                                        <td colspan="2"></td>
+                                    </tr>
                                 </table>
                             </div>
                         </div>
@@ -2487,7 +2510,7 @@ import GspReport from "./GspReport";
 export default {
     name: "filterReport",
     components: {
-        GspReport
+        GspReport,
     },
     data() {
         return {
@@ -2601,7 +2624,8 @@ export default {
             this.current_balance = 0;
             this.deposit_balance = 0;
             this.withdrawl_balance = 0;
-            axios.get("/commercial/reports/builder/data", {
+            axios
+                .get("/commercial/reports/builder/data", {
                     params: self.fields,
                 })
                 .then((response) => {
@@ -2613,7 +2637,7 @@ export default {
                             self.resultData = response.data.data;
                             self.loader = false;
                             self.dataCount = self.dataLimit;
-                            
+
                             if (
                                 self.staticReports.includes(
                                     self.getData.input.report_type

@@ -14745,11 +14745,13 @@ __webpack_require__.r(__webpack_exports__);
       if (typeof this.inputField.po_size_qty[po_id] == "undefined") {
         axios.get("/production/packing/entry/" + po_id + "/edit").then(function (response) {
           if (response.data.type === "success") {
-            _this3.inputField.po_size_qty[po_id] = response.data.value; // Object.values(
-            //     this.inputField.po_size_qty[po_id]
-            // ).forEach(function (val) {
-            //     val.packing_qty = val.qty;
-            // });
+            _this3.inputField.po_size_qty[po_id] = response.data.value;
+
+            if (_this3.selected_buyer_id == 68) {
+              Object.values(_this3.inputField.po_size_qty[po_id]).forEach(function (val) {
+                val.packing_qty = val.qty;
+              });
+            }
 
             _this3.selectedModel = Object.values(response.data.value); // packing_qty
 
@@ -102319,7 +102321,7 @@ var render = function render() {
     on: {
       scroll: _vm.onScroll
     }
-  }, [_vm._m(60)])])])])])]) : _vm.fields.report_type === "dad_transaction" ? _c("div", [_vm.loader ? _c("div", {
+  }, [_vm._v("\n                        " + _vm._s(_vm.resultData) + "\n                            "), _vm._m(60)])])])])])]) : _vm.fields.report_type === "dad_transaction" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
   }, [_vm._m(61)]) : _c("div", {
     staticClass: "row"
@@ -103456,7 +103458,7 @@ var staticRenderFns = [function () {
       "padding-top": "0.25in"
     },
     attrs: {
-      rowspan: "4"
+      colspan: "4"
     }
   }, [_vm._v("\n                                        under development\n                                    ")])]), _vm._v(" "), _c("tr", {
     staticStyle: {
@@ -103468,7 +103470,7 @@ var staticRenderFns = [function () {
       "padding-top": "0.25in"
     },
     attrs: {
-      rowspan: "4"
+      colspan: "4"
     }
   }, [_vm._v("\n                                        under development\n                                    ")])]), _vm._v(" "), _c("tr", {
     staticStyle: {
@@ -103477,7 +103479,59 @@ var staticRenderFns = [function () {
     }
   }, [_c("td", {
     attrs: {
-      rowspan: "4"
+      colspan: "4"
+    }
+  })]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      height: "1.75in",
+      "vertical-align": "baseline"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      width: "2.89in"
+    }
+  }, [_vm._v("\n                                        under development\n                                    ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "1.26in"
+    }
+  }, [_vm._v("\n                                        under development\n                                    ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "1.25in"
+    }
+  }, [_vm._v("\n                                        under development\n                                    ")]), _vm._v(" "), _c("td", [_vm._v("under development")])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      height: "0.75in",
+      "vertical-align": "baseline"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "padding-top": "0.25in"
+    },
+    attrs: {
+      colspan: "4"
+    }
+  }, [_vm._v("\n                                        under development\n                                    ")])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      height: "3.28in",
+      "vertical-align": "baseline"
+    }
+  }, [_c("td", {
+    attrs: {
+      colspan: "2"
+    }
+  }, [_c("p", {
+    staticStyle: {
+      "padding-top": "1.022in",
+      "padding-left": "1.125in"
+    }
+  }, [_vm._v("\n                                            under development\n                                        ")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "padding-top": "0.450in",
+      "padding-left": "1in"
+    }
+  }, [_vm._v("under development")])]), _vm._v(" "), _c("td", {
+    attrs: {
+      colspan: "2"
     }
   })])]);
 }, function () {
@@ -189345,7 +189399,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\ntable[data-v-05b00ea4],\r\nth[data-v-05b00ea4],\r\ntr[data-v-05b00ea4],\r\ntd[data-v-05b00ea4] {\r\n    border: 1px solid black;\n}\n.empty-cell[data-v-05b00ea4] {\r\n    border: none;\r\n    background: white;\n}\n.total[data-v-05b00ea4] {\r\n    background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\r\n    width: 100px !important;\n}\n.custom-control-label[data-v-05b00ea4] {\r\n    min-width: 45px;\n}\n.report-section-fixed[data-v-05b00ea4] {\r\n    height: calc(100vh - 185px);\r\n    padding-bottom: 10px;\r\n    overflow: auto;\r\n    top: 0;\n}\n#report-section table thead tr th[data-v-05b00ea4] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-05b00ea4] {\r\n    position: -webkit-sticky;\r\n    position: sticky;\r\n    top: 0;\r\n    background: white;\n}\n#printArea table thead tr th[data-v-05b00ea4] {\r\n    border-bottom: none !important;\n}\n.custom-control[data-v-05b00ea4] {\r\n    padding-top: 4px;\n}\n.table-warning[data-v-05b00ea4] {\r\n    background-color: #fff271;\n}\n.table-danger[data-v-05b00ea4] {\r\n    background-color: #ff7775;\n}\n.table-success[data-v-05b00ea4] {\r\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-05b00ea4] {\r\n        white-space: nowrap !important;\r\n        width: 80px !important;\n}\n.total[data-v-05b00ea4] {\r\n        background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\r\n        width: 100px !important;\n}\n.empty-cell[data-v-05b00ea4] {\r\n        border: none;\n}\n}\n.text-block[data-v-05b00ea4] {\r\n    white-space: nowrap;\r\n    width: 80px;\n}\n.text-block-extra[data-v-05b00ea4] {\r\n    width: 200px;\n}\n.bg-yellow[data-v-05b00ea4] {\r\n    background: yellow;\n}\n.modal[data-v-05b00ea4] {\r\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-05b00ea4] {\r\n    margin-bottom: 10px;\r\n    position: relative;\r\n    float: right;\n}\n.icon-input i[data-v-05b00ea4] {\r\n    position: absolute;\r\n    top: 0;\r\n    right: 0px;\r\n    width: 30px;\r\n    height: 35px;\r\n    background: #0796a5;\r\n    display: flex;\r\n    justify-content: center;\r\n    align-items: center;\r\n    border-radius: 0 6px 6px 0;\r\n    color: white;\n}\r\n", ""]);
+exports.push([module.i, "\ntable[data-v-05b00ea4],\nth[data-v-05b00ea4],\ntr[data-v-05b00ea4],\ntd[data-v-05b00ea4] {\n    border: 1px solid black;\n}\n.empty-cell[data-v-05b00ea4] {\n    border: none;\n    background: white;\n}\n.total[data-v-05b00ea4] {\n    background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-05b00ea4] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-05b00ea4] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-05b00ea4] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-05b00ea4] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-05b00ea4] {\n    border-bottom: none !important;\n}\n.custom-control[data-v-05b00ea4] {\n    padding-top: 4px;\n}\n.table-warning[data-v-05b00ea4] {\n    background-color: #fff271;\n}\n.table-danger[data-v-05b00ea4] {\n    background-color: #ff7775;\n}\n.table-success[data-v-05b00ea4] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-05b00ea4] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-05b00ea4] {\n        background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\n        width: 100px !important;\n}\n.empty-cell[data-v-05b00ea4] {\n        border: none;\n}\n}\n.text-block[data-v-05b00ea4] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-05b00ea4] {\n    width: 200px;\n}\n.bg-yellow[data-v-05b00ea4] {\n    background: yellow;\n}\n.modal[data-v-05b00ea4] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-05b00ea4] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-05b00ea4] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n", ""]);
 
 // exports
 

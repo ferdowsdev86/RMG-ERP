@@ -36,7 +36,7 @@ class ReportBuilderController extends Controller
     {
         $result['type'] = 'success';
         $input = $request->all();
-        
+
         try {
 
             if ($input['report_type'] == 'import_bill_due_monitoring')

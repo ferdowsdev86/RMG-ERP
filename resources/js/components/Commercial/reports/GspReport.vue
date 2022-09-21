@@ -3,6 +3,7 @@
         <div class="row">
             <div class="col-sm-12">
                 <div class="panel">
+
                     <div class="panel-body" id="report-section">
                         <div class="headline">
                             <div class="row">
@@ -41,15 +42,14 @@
                                 </div> -->
                             </div>
                         </div>
+                        <h4 class="text-center">GSP Report</h4>
+                        <hr>
                         <div
                             class="report-gsp-fixed"
-                            v-on:scroll="onScroll"
-                            id="printArea"
-                        >
+                            id="printArea">
                             <table
                                 class="table table-borderless unitAddress"
-                                style="width: 35%"
-                            >
+                                style="width: 35%">
                                 <tr>
                                     <th>CUTTING EDGE INDUSTRIES LTD.</th>
                                     <th style="width: 25%">EPB REGN</th>
@@ -67,8 +67,7 @@
 
                             <table
                                 class="table table-borderless issuedAddress"
-                                style="width: 10%"
-                            >
+                                style="width: 10%">
                                 <tr>
                                     <th>BANGLADESH</th>
                                 </tr>
@@ -76,12 +75,10 @@
 
                             <table
                                 class="table table-borderless consignedAddress"
-                                style="width: 50%"
-                            >
+                                style="width: 50%">
                                 <tr>
                                     <th>
-                                        H&M Hennes & Mauritz Pty Ltd level
-                                        4, <br />
+                                        {{ data.b_name }} <br />
                                         414 Kent Street Sydney NSW 200
                                         Australia
                                     </th>

@@ -65,13 +65,13 @@
 
     .issuedAddress{
         position: absolute;
-        top: 123px;
+        top: 127px;
         left: 500px;
     }
 
     .consignedAddress{
         position: absolute;
-        top: 150px;
+        top: 120px;
         left: 0px;
     }
     .transportAddress{
@@ -81,23 +81,22 @@
     }
     .tableAddress{
         position: absolute;
-        top: 520px;
-       left: 0px;
+        top: 460px;
+        left: 0px;
     }
     p{
     height: 5px !important;
     font-size: 10px !important;
     }
     .declarationAddress{
-       
-            position: absolute;
-            top: 967px;
-            left: 600px;
+        position: absolute;
+        top: 886px;
+        left: 555px;
        
     }
     .declarationdateddress{
         position: absolute;
-            top: 1047px;
-            left: 600px;
+        top: 956px;
+        left: 510px;
     }
 }

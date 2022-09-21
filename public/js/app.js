@@ -100793,31 +100793,96 @@ var render = function render() {
     attrs: {
       id: "printArea"
     }
-  }, [_vm._m(0), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("table", {
-    staticClass: "table table-borderless consignedAddress",
-    staticStyle: {
-      width: "50%"
-    }
-  }, [_c("tr", [_c("th", [_vm._v("\n                                    " + _vm._s(_vm.data.b_name) + " "), _c("br"), _vm._v("\n                                    414 Kent Street Sydney NSW 200\n                                    Australia\n                                ")])])]), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("table", {
-    staticClass: "table table-borderless tableAddress",
-    staticStyle: {
-      width: "100%"
-    }
-  }, [_c("tr", [_c("th", {
+  }, [_c("table", {
+    staticClass: "table table-borderless unitAddress",
     staticStyle: {
       width: "30%",
+      "margin-left": "42px",
+      "margin-top": "10px"
+    }
+  }, [_c("tr", [_c("th", [_vm._v(_vm._s(_vm.data.unit_name))]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_vm._v("EPB REGN")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v(_vm._s(_vm.data.unit_address))]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "25%"
+    }
+  }, [_vm._v("NO.BD05326")])])]), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless consignedAddress",
+    staticStyle: {
+      width: "45%",
+      "margin-left": "42px"
+    }
+  }, [_c("tr", [_c("th", [_vm._v("\n                                    " + _vm._s(_vm.data.address) + "\n                                ")])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless transportAddress",
+    staticStyle: {
+      width: "45%",
+      "margin-left": "42px"
+    }
+  }, [_c("tr", [_c("th", [_vm._v(_vm._s(_vm.data.port_of_loading) + " BY " + _vm._s(_vm.data.ship_name))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                    B/L NO: " + _vm._s(_vm.data.bl_no) + "\n                                         SAILING\n                                    DT." + _vm._s(_vm.data.vessel_sail) + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("F/VESSEL: " + _vm._s(_vm.data.feeder_vessel))])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless tableAddress",
+    staticStyle: {
+      width: "95%",
+      "margin-left": "42px"
+    }
+  }, [_vm._l(_vm.data.po_info, function (item, k) {
+    return _c("tr", [_c("th", {
+      staticStyle: {
+        width: "20%",
+        "text-align": "left",
+        "text-transform": "uppercase"
+      }
+    }, [_c("p", [_vm._v(_vm._s(k + 1))]), _c("p", {
+      staticStyle: {
+        "text-transform": "uppercase"
+      }
+    }, [_vm._v("(" + _vm._s(item.sl_word) + ")")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br")]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        width: "30%"
+      }
+    }, [_c("p", [_vm._v(_vm._s(item.carton_qty) + " CTN")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.garment_description))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("AS PER ORDER NO.:" + _vm._s(item.po_no))]), _vm._v(" "), _c("p", [_vm._v("CAT NO. " + _vm._s(item.cat_no))])]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        width: "12%",
+        "text-align": "center"
+      }
+    }, [_c("p", [_vm._v('"W"')]), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.hs_code))])]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        width: "12%",
+        "text-align": "center"
+      }
+    }, [_c("p", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v("\n                                        " + _vm._s(item.inv_qty) + "\n                                    ")]), _vm._v("\n                                      (" + _vm._s(item.qty_word) + ")\n                                    "), _c("br"), _vm._v(" PCS ONLY.\n                                ")]), _vm._v(" "), _c("th", {
+      staticStyle: {
+        width: "12%",
+        "text-align": "center"
+      }
+    })]);
+  }), _vm._v(" "), _c("tr", [_c("th", {
+    staticStyle: {
+      width: "20%",
       "text-align": "left"
     }
-  }, [_c("P", [_vm._v("01")]), _c("P", [_vm._v("(ONE)")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("P", [_vm._v("TO: H&M JP JPW171")]), _vm._v(" "), _c("P", [_vm._v("ORDER NO.:103100/5767")]), _vm._v(" "), _c("P", [_vm._v("SIZE:")]), _vm._v(" "), _c("P", [_vm._v("COLOUR :")]), _vm._v(" "), _c("P", [_vm._v("NO. OF PCS IN CRTN :")]), _vm._v(" "), _c("P", [_vm._v("CRTN NO.:")]), _vm._v(" "), _c("P", [_vm._v("CRTN MSRMMNT:")])], 1), _vm._v(" "), _c("th", {
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("TO: " + _vm._s(_vm.data.dc_code))]), _vm._v(" "), _c("p", [_vm._v("ORDER NO.:" + _vm._s(_vm.data.po_no))]), _vm._v(" "), _c("p", [_vm._v("SIZE:")]), _vm._v(" "), _c("p", [_vm._v("COLOUR :")]), _vm._v(" "), _c("p", [_vm._v("NO. OF PCS IN CRTN :")]), _vm._v(" "), _c("p", [_vm._v("CRTN NO.:")]), _vm._v(" "), _c("p", [_vm._v("CRTN MSRMMNT:")])]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "32%"
+      width: "30%"
     }
-  }, [_c("P", [_vm._v("1 CTN")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("P", [_vm._v("MENS 100% COTTON WOVEN SHIRT")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("P", [_vm._v("AS PER ORDER NO.:103100/5767")]), _vm._v(" "), _c("P", [_vm._v("CAT NO. 8")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("P", [_vm._v("AS PER ORDER NO.:103100/5767")]), _vm._v(" "), _c("P", [_vm._v("CAT NO. 8")]), _vm._v(" "), _c("P", [_vm._v("AS PER ORDER NO.:103100/5767")]), _vm._v(" "), _c("P", [_vm._v("CAT NO. 8")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("P", [_vm._v("BGMEA REG NO. : 4477")]), _vm._v(" "), _c("P", [_vm._v("BIN NO. : 18101016106")]), _vm._v(" "), _c("P", [_vm._v("S/B NO.:C 1485099")]), _vm._v(" "), _c("P", [_vm._v("DT : 20-09-2019")])], 1), _vm._v(" "), _vm._m(3), _vm._v(" "), _vm._m(4), _vm._v(" "), _vm._m(5)])]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("table", {
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("CONTRACT NO.:" + _vm._s(_vm.data.lc_contract_no))]), _vm._v(" "), _c("p", [_vm._v("DT. " + _vm._s(_vm.data.contract_issue_date))]), _vm._v(" "), _c("p", [_vm._v("EXP NO. : " + _vm._s(_vm.data.exp_no))]), _vm._v(" "), _c("p", [_vm._v("DT. " + _vm._s(_vm.data.exp_date))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("BGMEA REG NO. : 4477")]), _vm._v(" "), _c("p", [_vm._v("BIN NO. : 18101016106")]), _vm._v(" "), _c("p", [_vm._v("S/B NO.:" + _vm._s(_vm.data.shipping_bill_no))]), _vm._v(" "), _c("p", [_vm._v("DT : " + _vm._s(_vm.data.shipping_bill_date))])]), _vm._v(" "), _c("th"), _vm._v(" "), _c("th"), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "12%",
+      "text-align": "center",
+      position: "relative",
+      bottom: "60px"
+    }
+  }, [_vm._v("\n                                    " + _vm._s(_vm.data.invoice_no) + " "), _c("br"), _vm._v("DT." + _vm._s(_vm.data.invoice_date) + "\n                                ")])])], 2), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless declarationdateddress",
     staticStyle: {
       width: "20%"
     }
-  }, [_c("tr", [_c("th", [_c("P", [_vm._v("AUSTRALIA")]), _vm._v(" "), _c("P", [_vm._v("DHAKA, 20-AUG-2022")])], 1)])])])])])])])]);
+  }, [_c("tr", [_c("th", [_c("p", [_vm._v(_vm._s(_vm.data.country_name))]), _vm._v(" "), _c("p", [_vm._v("DHAKA, " + _vm._s(_vm.data.current_date))])])])])])])])])])]);
 };
 
 var staticRenderFns = [function () {
@@ -100825,73 +100890,12 @@ var staticRenderFns = [function () {
       _c = _vm._self._c;
 
   return _c("table", {
-    staticClass: "table table-borderless unitAddress",
-    staticStyle: {
-      width: "35%"
-    }
-  }, [_c("tr", [_c("th", [_vm._v("CUTTING EDGE INDUSTRIES LTD.")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      width: "25%"
-    }
-  }, [_vm._v("EPB REGN")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("1612, DAHIN SALNA, SALNA BAZAR,")]), _vm._v(" "), _c("th", {
-    staticStyle: {
-      width: "25%"
-    }
-  }, [_vm._v("NO.BD05326")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                    GAZIPUR SAAR, GAZIPUR, BANGLADESH\n                                ")])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("table", {
     staticClass: "table table-borderless issuedAddress",
     staticStyle: {
-      width: "10%"
+      width: "5%",
+      "margin-left": "42px"
     }
   }, [_c("tr", [_c("th", [_vm._v("BANGLADESH")])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("table", {
-    staticClass: "table table-borderless transportAddress",
-    staticStyle: {
-      width: "50%"
-    }
-  }, [_c("tr", [_c("th", [_vm._v("CHITTAGONG BY SEA")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                    B/L NO: CGP7018421\n                                         SAILING\n                                    DT.23-AUG-22\n                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("F/VESSEL: CAPE SYROS V-024E")])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("th", {
-    staticStyle: {
-      width: "12%",
-      "text-align": "center"
-    }
-  }, [_c("p", [_vm._v('"W"')]), _vm._v(" "), _c("p", [_vm._v("62.05")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("th", {
-    staticStyle: {
-      width: "12%",
-      "text-align": "center"
-    }
-  }, [_c("p", {
-    staticStyle: {
-      "text-align": "center"
-    }
-  }, [_vm._v("\n                                        287\n                                    ")]), _vm._v("\n                                    (TWO HUNDRED "), _c("br"), _vm._v("EIGHTY SEVEN)\n                                ")]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("th", {
-    staticStyle: {
-      width: "12%",
-      "text-align": "center"
-    }
-  }, [_vm._v("\n                                    452223133 "), _c("br"), _vm._v("DT.2022-08-10\n                                ")]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

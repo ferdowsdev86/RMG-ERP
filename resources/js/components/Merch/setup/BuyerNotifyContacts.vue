@@ -202,7 +202,7 @@
                                     <div class="col">
                                         <form  enctype="multipart/form-data">
 
-                                             <div class="row setup-content" id="address" >
+                                             <div class="row " id="address" >
                                                 <div class="col-sm-12">
                                                     <div class="col-md-12 p-0">
                                                         <div class=" text-left pb-3">
@@ -247,10 +247,9 @@
 															  <div class="col-3 p-1">
                                                                     <div class="form-group has-float-label"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="text" class="form-control"
-                                                                            :id="'address-'+index"
-                                                                             v-model="contact.address"
-                                                                            placeholder="Address" autocomplete="off" />
+                                                                        <textarea class="form-control" rows="1"
+                                                                        :id="'address-'+index"
+                                                                v-model="contact.address"></textarea>
                                                                         <label :for="'address-'+index" >Address</label>
                                                                    
                                                                     </div>
@@ -347,9 +346,10 @@
                                             <div class="col-12">
                                                     <div class="form-group has-float-label"
                                                                         style="margin-bottom: 0px">
-                                                                        <input type="text" class="form-control"
-                                                                            id="address" v-model="fieldsEdit.address"
-                                                                            placeholder="Address" autocomplete="off" />
+                                                                        <textarea class="form-control" rows="2"
+                                                                id="address"
+                                                                v-model="fieldsEdit.address"></textarea>
+                                                                      
                                                                         <label for="address">Address</label>
                                                                         
                                                                     </div>

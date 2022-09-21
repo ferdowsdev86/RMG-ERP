@@ -540,7 +540,7 @@
                                                                     id="filter_no"
                                                                     class="form-control"
                                                                     autocomplete="off"
-                                                                    placeholder="Filter"
+                                                                    placeholder="Search"
                                                                 />
                                                             </div>
                                                         </div>

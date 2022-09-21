@@ -20,7 +20,7 @@ class CountryDCCodeController extends Controller
         //
       $data['country']= Country::get();
       $data['countryDCCode'] = CountryDCCode::with('country')->orderByDesc('id')->get();
-        return view('general_setting.country_dc_code', compact('data'));
+        return view('commercial.setup.country_dc_code', compact('data'));
     }
 
     /**

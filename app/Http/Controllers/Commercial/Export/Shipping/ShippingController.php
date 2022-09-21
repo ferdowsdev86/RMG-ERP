@@ -103,11 +103,11 @@ class ShippingController extends Controller
                 ->get();
 
             $data['feederVessel'] = DB::table('mbmcomm.setup_vessel_name')
-                ->where('id', $data['value']->feeder_vessel_id)
+                ->where('id', $data['value']->feeder_vessel)
                 ->first();
 
             $data['motherVessel'] = DB::table('mbmcomm.setup_vessel_name')
-                ->where('id', $data['value']->mother_vessel_id)
+                ->where('id', $data['value']->mother_vessel)
                 ->first();
 
             $data['shipping_company'] = DB::table('mbmcomm.setup_shipping_company_name')

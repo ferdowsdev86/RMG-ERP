@@ -118,8 +118,13 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
-            } elseif ($input['report_type'] == 'certificate_of_origin') {
+            } elseif ($input['report_type'] == 'certificate_of_origin'||$input['report_type'] == 'chiles_certificate_of_origin') {
                 $data = $this->certificate_of_origin($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'GSP') {
+                $data = $this->getGspReport($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
@@ -925,6 +930,52 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
                 ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
 
+                ->select(
+                    'a.carton_qty',
+                    'a.po_qty',
+                    'a.net_net_weight',
+                    'a.cbm',
+                    'a.value as po_value',
+                    'c.stl_no as material',
+                    'd.po_no',
+                    )
+                ->where('a.export_master_id',$id)
+                ->get();
+
+            $data->po_info = $export_po;
+            return $data;
+    }
+
+    public function getGspReport($input){
+        $id = $input['export_master_id'];
+
+        $data = DB::table('mbmcomm.export_master as a')
+            ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->leftJoin('mr_buyer_notify_parties as n','a.notify_party_id','=','n.id')
+            ->select(
+                'a.cm_sales_contract_id',
+                'a.invoice_no',
+                'a.invoice_date',
+                'a.exp_no',
+                'a.exp_date',
+                'a.garment_description',
+                'a.fcr_no',
+                'a.voyage',
+                'a.bl_no',
+                'a.bl_date',
+                'a.ship_mode_id',
+                'a.mother_vessel as vessel_name',
+                'b.lc_contract_no',
+                'b.contract_issue_date',
+                'n.address'
+            )
+            ->where('a.id', $id)
+            ->first();
+
+            $export_po = DB::table('mbmcomm.export_child_po_info as a')
+                ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
+                ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
+                ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
                 ->select(
                     'a.carton_qty',
                     'a.po_qty',

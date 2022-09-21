@@ -523,7 +523,7 @@
                                             <div class="panel-body ">
                                                 
                                                 <div class="row">
-                                                        <div class="col-8 border-right border-info" style="height: 350px">
+                                                        <div class="col-8 border-right border-info" style="height: 400px">
                                                           
                                                         <div
                                                             class="d-flex justify-content-between"
@@ -544,7 +544,7 @@
                                                                 />
                                                             </div>
                                                         </div>
-                                                        <div class="table-responsive" style="height: 350px">
+                                                        <div class="table-responsive" style="height: 400px">
                                                     <table
                                                         class="table table-sm table-bordered table-hover text-center"
                                                     >

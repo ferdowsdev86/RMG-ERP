@@ -1,1241 +1,2518 @@
 <template>
     <div>
-        <!-- Start :: Import Due Summary Report -->
-        <div v-if="fields.report_type === 'import_bill_due_summary'">
-            <div class="row" v-if="loader">
-                <div class="col">
-                    <div class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading">
-                                    <div id="container-loader">
-                                        <div id="one"></div>
-                                        <div id="two"></div>
-                                        <div id="three"></div>
-                                    </div>
-                                    <div id="four"></div>
-                                    <div id="five"></div>
-                                    <div id="six"></div>
+        <div v-if="loader">
+            <div class="col">
+                <div class="panel">
+                    <div class="panel-body pt-5">
+                        <div class="pageload report-section-fixed">
+                            <div class="animationLoading">
+                                <div id="container-loader">
+                                    <div id="one"></div>
+                                    <div id="two"></div>
+                                    <div id="three"></div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-else class="row">
-                <div class="col-sm-12" id="printarea">
-                    <div class="panel">
-                        <div class="panel-body" id="report-section">
-                            <div class="headline">
-                                <div class="row">
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 25%; float: left"
-                                    >
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-primary hidden-print"
-                                            @click="printFunction()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="las la-print"></i>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-info hidden-print"
-                                            @click="excelDownload()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Excel Download"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="fa fa-file-excel-o"></i>
-                                        </button>
-                                    </div>
-                                    <div
-                                        class="col-sm-6"
-                                        style="width: 50%; float: left"
-                                    >
-                                        <h4
-                                            style="
-                                                margin: 4px 10px;
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
-                                            "
-                                        >
-                                            {{ reportName }} Report
-                                        </h4>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-section-fixed" v-on:scroll="onScroll">
-                                <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
-                                    <tbody>
-                                        <tr v-if="resultData.length === 0">
-                                            <td colspan="12">
-                                                <p class="text-center">
-                                                    No Data Found!
-                                                </p>
-                                            </td>
-                                        </tr>
-                                        <template v-else>
-                                            <template v-for="(file, key) in resultData">
-                                                <tr :key="key+'1'">
-                                                    <td colspan="3"><b>File No.: {{file.fno}}</b></td>
-                                                    <td colspan="9"><b>Sales Contracts: </b> {{file.sales_contracts}}</td>
-                                                </tr>
-                                                <tr :key="key+'2'">
-                                                    <td class="text-center"><b>L/C Number</b></td>
-                                                    <td class="text-center"><b>Supplier</b></td>
-                                                    <td class="text-center"><b>Bank</b></td>
-                                                    <td class="text-center"><b>Item</b></td>
-                                                    <td class="text-center"><b>Fab Qty</b></td>
-                                                    <td class="text-center"><b>Inv No.</b></td>
-                                                    <td class="text-center"><b>Pkg</b></td>
-                                                    <td class="text-center"><b>MOD</b></td>
-                                                    <td class="text-center"><b>UP</b></td>
-                                                    <td class="text-center"><b>Accept Date</b></td>
-                                                    <td class="text-center"><b>Due Date</b></td>
-                                                    <td class="text-right"><b>Value</b></td>
-                                                </tr>
-                                                <template v-for="(item, lckey) in file.items">
-                                                    <tr :key="key+lckey+item.ilc_nbr">
-                                                        <td>{{item.ilc_nbr}}</td>
-                                                        <td>{{item.supplier}}</td>
-                                                        <td>{{item.bnk}}</td>
-                                                        <td>{{item.item}}</td>
-                                                        <td class="text-center">{{item.fab_qty}}</td>
-                                                        <td>{{item.inv_no}}</td>
-                                                        <td class="text-center">{{item.pkg}}</td>
-                                                        <td class="text-center">{{item.s_mode}}</td>
-                                                        <td class="text-center">{{item.up}}</td>
-                                                        <td class="text-center">{{ dateFormat(item.acpdt) }}</td>
-                                                        <td class="text-center">{{dateFormat(item.duedt)}}</td>
-                                                        <td class="text-right">{{parseFloat(item.value).toFixed(2)}}</td>
-                                                    </tr>
-                                                </template>
-                                                <tr :key="key+'4'" class="bg-secondary text-white">
-                                                    <td colspan="11"><b>Total Due</b></td>
-                                                    <td class="text-right"><b>{{parseFloat(file.total_value).toFixed(2)}}</b></td>
-                                                </tr>
-                                            </template>
-                                        </template>
-                                    </tbody>
-                                </table>
+                                <div id="four"></div>
+                                <div id="five"></div>
+                                <div id="six"></div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <!-- End :: Import Due Summary Report -->
-
-        <!-- Start :: Export Due Summary Report -->
-        <div v-else-if="fields.report_type === 'export_bill_receive_summary'">
-            <div class="row" v-if="loader">
-                <div class="col">
-                    <div class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading">
-                                    <div id="container-loader">
-                                        <div id="one"></div>
-                                        <div id="two"></div>
-                                        <div id="three"></div>
+        <div v-else>
+            <!-- Start :: Import Due Summary Report -->
+            <div v-if="fields.report_type === 'import_bill_due_summary'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
                                     </div>
-                                    <div id="four"></div>
-                                    <div id="five"></div>
-                                    <div id="six"></div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div v-else class="row">
-                <div class="col-sm-12" id="printarea">
-                    <div class="panel">
-                        <div class="panel-body" id="report-section">
-                            <div class="headline">
-                                <div class="row">
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 25%; float: left"
-                                    >
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-primary hidden-print"
-                                            @click="printFunction()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                                            style="font-size: 14px"
+                <div v-else class="row">
+                    <div class="col-sm-12" id="printarea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
                                         >
-                                            <i class="las la-print"></i>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-info hidden-print"
-                                            @click="excelDownload()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Excel Download"
-                                            style="font-size: 14px"
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                @click="printFunction()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-info hidden-print"
+                                                @click="excelDownload()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Excel Download"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="fa fa-file-excel-o"></i>
+                                            </button>
+                                        </div>
+                                        <div
+                                            class="col-sm-6"
+                                            style="width: 50%; float: left"
                                         >
-                                            <i class="fa fa-file-excel-o"></i>
-                                        </button>
-                                    </div>
-                                    <div
-                                        class="col-sm-6"
-                                        style="width: 50%; float: left"
-                                    >
-                                        <h4
-                                            style="
-                                                margin: 4px 10px;
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
-                                            "
-                                        >
-                                            {{ reportName }} Report
-                                        </h4>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-section-fixed" v-on:scroll="onScroll">
-                                <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
-                                    <tbody>
-                                        <tr v-if="resultData.length === 0">
-                                            <td colspan="14">
-                                                <p class="text-center">
-                                                    No Data Found!
-                                                </p>
-                                            </td>
-                                        </tr>
-                                        <template v-else>
-                                            <template v-for="(file, key) in resultData">
-                                                <tr :key="key+'1'">
-                                                    <td colspan="5"><b>File No.: {{file.fno}}</b></td>
-                                                    <td colspan="4"><b>Buyer: {{file.buyer}}</b></td>
-                                                    <td colspan="5"><b>Bank: {{file.bank}}</b></td>
-                                                </tr>
-                                                <tr :key="key+'2'">
-                                                    <td class="text-center"><b>Inv No.</b></td>
-                                                    <td class="text-center"><b>Inv Date</b></td>
-                                                    <td class="text-center"><b>Exp No.</b></td>
-                                                    <td class="text-center"><b>Exp Date</b></td>
-                                                    <td class="text-center"><b>E L/C No.</b></td>
-                                                    <td class="text-center"><b>Q Cat</b></td>
-                                                    <td class="text-center"><b>Item</b></td>
-                                                    <td class="text-center"><b>Pkg</b></td>
-                                                    <td class="text-center"><b>Qty</b></td>
-                                                    <td class="text-center"><b>BL Date</b></td>
-                                                    <td class="text-center"><b>Ship Bill No.</b></td>
-                                                    <td class="text-center"><b>Ship Bill Date</b></td>
-                                                    <td class="text-center"><b>Exp Estimate Date</b></td>
-                                                    <td class="text-center"><b>Value</b></td>
-                                                </tr>
-                                                <template v-for="(item, lckey) in file.items">
-                                                    <tr :key="key+lckey+item.expno">
-                                                        <td>{{item.invno}}</td>
-                                                        <td>{{dateFormat(item.invdt)}}</td>
-                                                        <td>{{item.expno}}</td>
-                                                        <td class="text-center">{{dateFormat(item.expdt)}}</td>
-                                                        <td class="text-center">{{item.elcno}}</td>
-                                                        <td class="text-center">{{item.qcat}}</td>
-                                                        <td class="text-center">{{item.item}}</td>
-                                                        <td class="text-center">{{item.pkg}}</td>
-                                                        <td class="text-center">{{item.qty}}</td>
-                                                        <td class="text-center">{{ dateFormat(item.vsl_sail) }}</td>
-                                                        <td class="text-center">{{item.ship_bill_no}}</td>
-                                                        <td class="text-center">{{dateFormat(item.ship_bill_dt)}}</td>
-                                                        <td class="text-center">{{dateFormat(item.expected_estimate_date)}}</td>
-                                                        <td class="text-right">{{parseFloat(item.value).toFixed(2)}}</td>
-                                                    </tr>
-                                                </template>
-                                                <tr :key="key+'4'" class="bg-secondary text-white">
-                                                    <td colspan="13"><b>Total Due</b></td>
-                                                    <td class="text-right"><b>{{parseFloat(file.total_value).toFixed(2)}}</b></td>
-                                                </tr>
-                                            </template>
-                                        </template>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- End :: Export Due Summary Report -->
-
-        <!-- Start :: Bank Advise Monitoring Report -->
-        <div v-else-if="fields.report_type === 'bank_advise_monitoring'">
-            <div class="row" v-if="loader">
-                <div class="col">
-                    <div class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading">
-                                    <div id="container-loader">
-                                        <div id="one"></div>
-                                        <div id="two"></div>
-                                        <div id="three"></div>
-                                    </div>
-                                    <div id="four"></div>
-                                    <div id="five"></div>
-                                    <div id="six"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-else class="row">
-                <div class="col-sm-12" id="printarea">
-                    <div class="panel">
-                        <div class="panel-body" id="report-section">
-                            <div class="headline">
-                                <div class="row">
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 25%; float: left"
-                                    >
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-primary hidden-print"
-                                            @click="printFunction()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="las la-print"></i>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-info hidden-print"
-                                            @click="excelDownload()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Excel Download"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="fa fa-file-excel-o"></i>
-                                        </button>
-                                    </div>
-                                    <div
-                                        class="col-sm-6"
-                                        style="width: 50%; float: left"
-                                    >
-                                        <h4
-                                            style="
-                                                margin: 4px 10px;
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
-                                            "
-                                        >
-                                            {{ reportName }} Report
-                                        </h4>
+                                            <h4
+                                                style="
+                                                    margin: 4px 10px;
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h4>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="report-section-fixed" v-on:scroll="onScroll">
-                                <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
-                                    <tbody>
-                                        <tr v-if="resultData.length === 0">
-                                            <td colspan="10">
-                                                <p class="text-center">
-                                                    No Data Found!
-                                                </p>
-                                            </td>
-                                        </tr>
-                                        <template v-else>
-                                            <template v-for="(file, key) in resultData">
-                                                <tr :key="key+'1'">
-                                                    <td colspan="12"><b>File No.: {{file.fno}}</b></td>
-                                                    <!-- <td colspan="7"><b>Sales Contracts: </b> {{file.sales_contracts}}</td> -->
-                                                </tr>
-                                                <tr :key="key+'2'">
-                                                    <td class="text-center"><b>L/C Number</b></td>
-                                                    <td class="text-center"><b>Supplier</b></td>
-                                                    <td class="text-center"><b>Item</b></td>
-                                                    <td class="text-center"><b>Fab Qty</b></td>
-                                                    <td class="text-center"><b>Inv No.</b></td>
-                                                    <td class="text-center"><b>Pkg</b></td>
-                                                    <td class="text-center"><b>MOD</b></td>
-                                                    <td class="text-center"><b>UP</b></td>
-                                                    <td class="text-center"><b>NND Date</b></td>
-                                                    <td class="text-center"><b>Accept Date</b></td>
-                                                    <td class="text-center"><b>Due Date</b></td>
-                                                    <td class="text-right"><b>Value</b></td>
-                                                </tr>
-                                                <template v-for="(item, lckey) in file.items">
-                                                    <tr :key="key+lckey+item.ilc_nbr">
-                                                        <td>{{item.ilc_nbr}}</td>
-                                                        <td>{{item.supplier}}</td>
-                                                        <td>{{item.item}}</td>
-                                                        <td class="text-center">{{item.fab_qty}}</td>
-                                                        <td>{{item.inv_no}}</td>
-                                                        <td class="text-center">{{item.pkg}}</td>
-                                                        <td class="text-center">{{item.s_mode}}</td>
-                                                        <td class="text-center">{{item.up}}</td>
-                                                        <td class="text-center">{{ dateFormat(item.nnddt) }}</td>
-                                                        <td class="text-center">{{ dateFormat(item.acpdt) }}</td>
-                                                        <td class="text-center">{{dateFormat(item.duedt)}}</td>
-                                                        <td class="text-right">{{parseFloat(item.value).toFixed(2)}}</td>
-                                                    </tr>
-                                                </template>
-                                                <tr :key="key+'4'" class="bg-secondary text-white">
-                                                    <td colspan="11"><b>Total Due</b></td>
-                                                    <td class="text-right"><b>{{parseFloat(file.total_value).toFixed(2)}}</b></td>
-                                                </tr>
-                                            </template>
-                                        </template>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- End :: Bank Advise Monitoring Report -->
-
-        
-        <!-- Start :: Bank Advise Monitoring Report -->
-        <div v-else-if="fields.report_type === 'fund_position_summary'">
-            <div class="row" v-if="loader">
-                <div class="col">
-                    <div class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading">
-                                    <div id="container-loader">
-                                        <div id="one"></div>
-                                        <div id="two"></div>
-                                        <div id="three"></div>
-                                    </div>
-                                    <div id="four"></div>
-                                    <div id="five"></div>
-                                    <div id="six"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-else class="row">
-                <div class="col-sm-12" id="printarea">
-                    <div class="panel">
-                        <div class="panel-body" id="report-section">
-                            <div class="headline">
-                                <div class="row">
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 25%; float: left"
+                                <div
+                                    class="report-section-fixed"
+                                    v-on:scroll="onScroll"
+                                >
+                                    <table
+                                        class="table table-bordered table-hover table-head"
+                                        border="1"
+                                        cellpadding="5"
                                     >
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-primary hidden-print"
-                                            @click="printFunction()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="las la-print"></i>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-info hidden-print"
-                                            @click="excelDownload()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Excel Download"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="fa fa-file-excel-o"></i>
-                                        </button>
-                                    </div>
-                                    <div
-                                        class="col-sm-6"
-                                        style="width: 50%; float: left"
-                                    >
-                                        <h4
-                                            style="
-                                                margin: 4px 10px;
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
-                                            "
-                                        >
-                                            {{ reportName }} Report
-                                        </h4>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-section-fixed" v-on:scroll="onScroll">
-                                <table class="table table-bordered table-hover table-head" border="1" cellpadding="5">
-                                    <tbody>
-                                        <tr v-if="resultData.banks.length === 0">
-                                            <td colspan="10">
-                                                <p class="text-center">
-                                                    No Data Found!
-                                                </p>
-                                            </td>
-                                        </tr>
-                                        <template v-else>
-                                            <template v-for="(bank, bankey) in resultData.banks">
-                                                <tr :key="bankey">
-                                                    <td colspan="6" style="background-color: #6c757d !important;color:white;"><b>{{bank.name}}</b></td>
-                                                </tr>
-                                                <tr :key="bankey+'1'">
-                                                    <td style="text-align:center;"><b>Unit</b></td>
-                                                    <td style="text-align:center;"><b>File No.</b></td>
-                                                    <td style="text-align:center;"><b>BTB Opened</b></td>
-                                                    <td style="text-align:center;"><b>Export Done</b></td>
-                                                    <td style="text-align:center;"><b>DAD Balance</b></td>
-                                                    <td style="text-align:center;"><b>Total Fund</b></td>
-                                                </tr>
-                                                <template v-for="(unit, unitkey) in bank.units">
-                                                    <tr v-for="(file, fileKey) in unit.files" :key="bankey+unitkey+fileKey">
-                                                            <td v-if="fileKey === 0" :rowspan="unit.files.length > 0 ? unit.files.length : 1"  style="text-align:center;">{{ unit.unit_name }}</td>
-                                                            <td style="text-align:center;">{{ file.fno }}</td>
-                                                            <td style="text-align:right;">{{ parseFloat(file.due_amount) }} k</td>
-                                                            <td style="text-align:right;">{{ parseFloat(file.export_receive) }} k</td>
-                                                            <td style="text-align:right;">{{ parseFloat(file.bank_balance) }} k</td>
-                                                            <td style="text-align:right;">{{ (parseFloat(file.bank_balance) + parseFloat(file.export_receive) - parseFloat(file.due_amount)) }} k</td>
-                                                    </tr>
-                                                    <tr :key="bankey+unitkey+'1'+unit.unit_total_due">
-                                                        <td colspan="2"><b>{{ unit.unit_name }} UNIT TOTAL</b></td>
-                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_due) }} k</b></td>
-                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_receive) }} k</b></td>
-                                                        <td style="text-align:right;"><b>{{ parseFloat(unit.unit_total_balance) }} k</b></td>
-                                                        <td style="text-align:right;"><b>{{ (parseFloat(unit.unit_total_balance) + parseFloat(unit.unit_total_receive) - parseFloat(unit.unit_total_due)) }} k</b></td>
-                                                    </tr>
-                                                </template>
-                                                <tr :key="bankey+'2'">
-                                                    <td colspan="2" style="background:#bbdefb;"><b>{{bank.name}} BANK TOTAL</b></td>
-                                                    <td style="background:#bbdefb;text-align:right;"><b>{{ parseFloat(bank.bank_total_due) }} k</b></td>
-                                                    <td style="background:#bbdefb;text-align:right;"><b>{{ parseFloat(bank.bank_total_receive) }} k</b></td>
-                                                    <td style="background:#bbdefb;text-align:right;"><b>{{ parseFloat(bank.bank_total_balance) }} k</b></td>
-                                                    <td style="background:#bbdefb;text-align:right;"><b>{{ (parseFloat(bank.bank_total_balance) + parseFloat(bank.bank_total_receive) - parseFloat(bank.bank_total_due)) }} k</b></td>
-                                                </tr>
-                                            </template>
-                                            <tr>
-                                                    <td colspan="2" style="background:#a5d6a7;"><b>GRAND TOTAL</b></td>
-                                                    <td style="background:#a5d6a7;text-align:right;"><b>{{ parseFloat(resultData.grand_total_due) }} k</b></td>
-                                                    <td style="background:#a5d6a7;text-align:right;"><b>{{ parseFloat(resultData.grand_total_receive) }} k</b></td>
-                                                    <td style="background:#a5d6a7;text-align:right;"><b>{{ parseFloat(resultData.grand_total_balance) }} k</b></td>
-                                                    <td style="background:#a5d6a7;text-align:right;"><b>{{ (parseFloat(resultData.grand_total_balance) + parseFloat(resultData.grand_total_receive) - parseFloat(resultData.grand_total_due)) }} k</b></td>
+                                        <tbody>
+                                            <tr v-if="resultData.length === 0">
+                                                <td colspan="12">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
                                             </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- End :: Bank Advise Monitoring Report -->
-         <!-- Start :: Certificate Of Origin Report -->
-        <div v-else-if="fields.report_type === 'certificate_of_origin'">
-            <div class="row" v-if="loader">
-                <div class="col">
-                    <div class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading">
-                                    <div id="container-loader">
-                                        <div id="one"></div>
-                                        <div id="two"></div>
-                                        <div id="three"></div>
-                                    </div>
-                                    <div id="four"></div>
-                                    <div id="five"></div>
-                                    <div id="six"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-else class="row">
-                <div class="col-sm-12" >
-                    <div class="panel">
-                        <div class="panel-body" id="report-section">
-                            <div class="headline">
-                                <div class="row">
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 25%; float: left"
-                                    >
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-primary hidden-print"
-                                            @click="printCo()"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                                            style="font-size: 14px"
-                                        >
-                                            <i class="las la-print"></i>
-                                        </button>
-                                        
-                                    </div>
-                                    <div
-                                        class="col-sm-6"
-                                        style="width: 50%; float: left"
-                                    >
-                                        <h4
-                                            style="
-                                                margin: 15px 10px 30px 10px;
-                                                
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
-                                            "
-                                        >
-                                            {{ reportName }} Report
-                                        </h4>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="report-section-fixed" v-on:scroll="onScroll" id="printArea">
-                            <div class="row " style="height: 385px !important;max-height: 385px !important;">
-                                <div class="col" >
-                                    <div class="row">
-                                        <div class="col-3"></div>
-                                        <div class="col-9">
-                                            <h6 class="text-center">{{ resultData.garment_description }}</h6>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-2">
-                                            
-                                        </div>
-                                        <div class="col-10">
-                                            <table class="table table-borderless" style="width: 100%" v-if="resultData.cnt_id != 142">
-                                                    <thead>
-                                                    <tr >
-                                                        <th></th>
-                                                        <th></th>
-                                                        <th>MATERIAL</th>
-                                                        <th>PO NO</th>
-                                                        <th>QTY</th>
-                                                        <th>Value</th>
+                                            <template v-else>
+                                                <template
+                                                    v-for="(
+                                                        file, key
+                                                    ) in resultData"
+                                                >
+                                                    <tr :key="key + '1'">
+                                                        <td colspan="3">
+                                                            <b
+                                                                >File No.:
+                                                                {{ file.fno }}</b
+                                                            >
+                                                        </td>
+                                                        <td colspan="9">
+                                                            <b>Sales Contracts: </b>
+                                                            {{
+                                                                file.sales_contracts
+                                                            }}
+                                                        </td>
                                                     </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                    <tr v-for="po in resultData.po_info">
-                                                        <td></td>
-                                                        <td>{{ po.cartons }} CTNS</td>
-                                                        <td>{{ po.material }}</td>
-                                                        <td>{{ po.po_no }}</td>
-                                                        <td>{{ po.po_qty }} PCS</td>
-                                                        <td>US$ {{ po.po_value }}</td> 
+                                                    <tr :key="key + '2'">
+                                                        <td class="text-center">
+                                                            <b>L/C Number</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Supplier</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Bank</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Item</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Fab Qty</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Inv No.</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Pkg</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>MOD</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>UP</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Accept Date</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Due Date</b>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <b>Value</b>
+                                                        </td>
                                                     </tr>
-                                                    <tr >
-                                                        <td class="text-right">TOTAL:</td>
-                                                        <td>{{this.total_carton}} CTNS</td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td>{{this.total_po}} PCS</td>
-                                                        <td>US$ {{this.total_value}}</td>
-                                                    </tr>
-                                                   
-                                                    </tbody>
-                                                </table>
-                                                <table class="table table-borderless" style="width: 100%" v-else>
-                                                    <tbody>
-                                                        <tr >
-                                                            <td class="text-right"></td>
-                                                            <td>{{this.total_carton}} CTNS</td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td>{{this.total_po}} PCS</td>
-                                                            <td>US$ {{this.total_value}}</td>
+                                                    <template
+                                                        v-for="(
+                                                            item, lckey
+                                                        ) in file.items"
+                                                    >
+                                                        <tr
+                                                            :key="
+                                                                key +
+                                                                lckey +
+                                                                item.ilc_nbr
+                                                            "
+                                                        >
+                                                            <td>
+                                                                {{ item.ilc_nbr }}
+                                                            </td>
+                                                            <td>
+                                                                {{ item.supplier }}
+                                                            </td>
+                                                            <td>{{ item.bnk }}</td>
+                                                            <td>{{ item.item }}</td>
+                                                            <td class="text-center">
+                                                                {{ item.fab_qty }}
+                                                            </td>
+                                                            <td>
+                                                                {{ item.inv_no }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.pkg }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.s_mode }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.up }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{
+                                                                    dateFormat(
+                                                                        item.acpdt
+                                                                    )
+                                                                }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{
+                                                                    dateFormat(
+                                                                        item.duedt
+                                                                    )
+                                                                }}
+                                                            </td>
+                                                            <td class="text-right">
+                                                                {{
+                                                                    parseFloat(
+                                                                        item.value
+                                                                    ).toFixed(2)
+                                                                }}
+                                                            </td>
                                                         </tr>
-                                                    </tbody>
-
-                                                </table>
-                                        </div>
-                                    </div>
-                                    <div class="row" style="margin-top:20px !important">
-                                        <div class="col-3"></div>
-                                        <div class="col-9">
-                                            <h6 class="text-center">COUNTRY OF ORIGIN: BANGLADESH</h6>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-3">
-                                            <h6 class="">SHIPPING MARK:</h6>
-                                            <h6 class="text-uppercase">{{resultData.cnt_name}}</h6>
-                                            <h6 class="">C/NO:</h6>
-                                            <h6 class="">MADE IN BANGLADESH</h6>
-                                        </div>
-                                        <div class="col-4">
-                                            
-                                            <div class="row">
-                                                <div class="col">
-                                                    <h6 class="">CONSIGNEE:</h6>
-                                                    <h6 class="">{{resultData.b_name}}</h6>
-                                                    <h6 class="text-uppercase">{{resultData.road}}</h6>
-                                                    <h6 class="text-uppercase">{{resultData.address}}</h6>
-                                                    <h6 class="text-uppercase">{{resultData.city}} {{resultData.zip}}</h6>
-                                                    <h6 class="">{{resultData.cnt_name}}</h6>
-                                                </div>
-                                            </div>
-                                            
-                                            
-                                        </div>
-                                        <div class="col-5">
-                                            <table class="table table-borderless" style="width: 100%">
-                                                <tr>
-                                                    <td>INVOICE NO:</td>
-                                                    <td>{{resultData.invoice_no}}</td>
-                                                    <td>Date:</td>
-                                                    <td>{{resultData.invoice_date}}</td>
-                                                </tr>
-                                                <tr><td>CONTRACT NO:</td>
-                                                    <td>{{resultData.lc_contract_no}}</td>
-                                                    <td>Date:</td>
-                                                    <td>{{resultData.contract_issue_date}}</td></tr>
-                                                <tr>
-                                                    <td>B/L NO:</td>
-                                                    <td>{{resultData.bl_no}}</td>
-                                                    <td>Date:</td>
-                                                    <td>{{resultData.bl_date}}</td>
-                                                </tr>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row port-info">
-                                <div class="col">
-                                    <p style="margin-left:300px !important;">{{resultData.port}} , {{resultData.cnt_name}}</p>
-                                            <p style="margin-left:110px !important;">CHITTAGONG , BANGLADESH <span style="margin-left:200px !important; font-size: 8pt !important;color:#000 !important;">{{resultData.vessel_name}} {{resultData.voyage}}</span> </p>
-                                            <p style="margin-left:180px !important;">{{resultData.bl_date}} </p>
-                                </div>
-                            </div>
-                            
-                            
-                                                      
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- End :: Certificate Of Origin Report -->
-
-         <!-- Start :: DAD Transaction Report -->
-        <div v-else-if="fields.report_type === 'dad_transaction'">
-            <div class="row" v-if="loader">
-                <div class="col">
-                    <div class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading">
-                                    <div id="container-loader">
-                                        <div id="one"></div>
-                                        <div id="two"></div>
-                                        <div id="three"></div>
-                                    </div>
-                                    <div id="four"></div>
-                                    <div id="five"></div>
-                                    <div id="six"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div v-else class="row">
-                <div class="col-sm-12" >
-                    <div class="panel">
-                        <div class="panel-body"  id="printDad">
-                            <div class="headline">
-                                <div class="col-md-12" style="padding:0px;width:100%;">
-                                    <table class="table table-borderless" style="width:100%;margin-bottom:0;">
-                                        <thead>
-                                            <tr>
-                                                <td width="25%">
-                                                     <button
-                                                        type="button"
-                                                        class="btn btn-sm btn-primary hidden-print"
-                                                        @click="printDadReport()"
-                                                        data-toggle="tooltip"
-                                                        data-placement="top"
-                                                        title=""
-                                                        data-original-title="Print Report"
-                                                        style="font-size: 14px"
+                                                    </template>
+                                                    <tr
+                                                        :key="key + '4'"
+                                                        class="bg-secondary text-white"
                                                     >
-                                                        <i class="las la-print"></i>
-                                                    </button>
-                                                    <a :href="urldata" target="_blank"
-                                                        
-                                                        class="btn btn-sm btn-info hidden-print"
-                                                        
-                                                        data-toggle="tooltip"
-                                                        data-placement="top"
-                                                        title=""
-                                                        data-original-title="Excel Download"
-                                                        style="font-size: 14px"
-                                                    >
-                                                        <i class="fa fa-file-excel-o"></i>
-                                                    </a>
-                                                </td>
-                                           
-                                                <td width="50%" style="text-align:center;">
-                                                    <h4 class="report-title"
-                                                        style="
-                                                            margin: 0;
-                                                            
-                                                            font-weight: bold;
-                                                            text-align: center;
-                                                            text-transform: uppercase;
-                                                        "
-                                                    >
-                                                        {{ reportName }}
-                                                    </h4>
-                                                    <p v-if="resultData.unit" class="font10pt" style="margin:0;font-weight:bold;">{{ resultData.unit }}</p>
-                                                    <p v-if="resultData.bank" class="font10pt" style="margin:0;">{{ resultData.bank }}</p>
-                                                    <p v-if="resultData.date" class="font10pt" style="margin:0;margin-bottom:5px !important;"><span style="font-weight:bold;">Date: </span> {{ resultData.date }}</p>
-                                                    <p class="font10pt" style="margin:5px auto 0 auto;border-top:double black;color:black;width:200px;font-style: italic;">(Amount in US Dollars)</p>
-                                                </td>
-                                           
-                                                <td width="25%">
-                                                    
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td colspan="2" style="text-align:left;"><p class="font10pt" style="margin:0;">Run Time: {{ resultData.run_time }}</p></td>
-                                                <td id="count-page" style="text-align:right;"></td>
-                                            </tr>
-                                        </thead>
+                                                        <td colspan="11">
+                                                            <b>Total Due</b>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <b>{{
+                                                                parseFloat(
+                                                                    file.total_value
+                                                                ).toFixed(2)
+                                                            }}</b>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </tbody>
                                     </table>
                                 </div>
                             </div>
-                            <div  v-on:scroll="onScroll">
-                                 <table class="table table-borderless" style="width:100%;">
-                                    <thead>
-                                        <tr>
-                                            <td class="text-center" style="padding:2px;text-align:center;border:1px solid black;"><b>Date</b></td>
-                                            <td class="text-center" style="padding:2px;text-align:center;border:1px solid black;"><b>Transaction Particulars</b></td>
-                                            <td class="text-center" style="padding:2px;text-align:center;border:1px solid black;"><b>Deposit</b></td>
-                                            <!-- <th  style="width:15px;padding:2px;" ></th> -->
-                                            <td class="text-center" style="padding:2px;text-align:center;border:1px solid black;"><b>Withdrawl</b></td>
-                                            <!-- <th style="width:15px;padding:2px;"></th> -->
-                                            <td class="text-center" style="padding:2px;text-align:center;border:1px solid black;"><b>Balance</b></td>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        
-                                        <template v-if="Object.keys(resultData.transactions).length > 0">
-                                            <template v-for="(transaction,date) in resultData.transactions">
-                                                <tr v-for="(item,key) in transaction.items" :key="date+'_'+key">
-                                                    <td :rowspan="transaction.items.length" v-if="parseInt(key) === 0" style="vertical-align: top !important;text-align:center;">{{ date }}</td>
-                                                    <td>{{ item.particular }}</td>
-                                                    <td style="text-align:right;">{{ parseFloat(item.amount) > 0 ? parseFloat(item.amount).toFixed(2) : '' }}</td>
-                                                    <!-- <td style="width:15px;"></td> -->
-                                                    <td style="text-align:right;">{{ parseFloat(item.amount) < 0 ? parseFloat(Math.abs(item.amount)).toFixed(2) : '' }}</td>
-                                                    <!-- <td style="width:15px;"></td> -->
-                                                    <td style="text-align:right;" :rowspan="transaction.items.length" v-if="parseInt(key) === 0"></td>
-                                                </tr>
-                                                <tr :key="date+'_balance'">
-                                                    <!-- <td colspan="6"></td> -->
-                                                    <td style="text-align:right;" colspan="5"><b>{{ parseFloat(transaction.balance).toFixed(2) }}</b></td>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Import Due Summary Report -->
+
+            <!-- Start :: Export Due Summary Report -->
+            <div v-else-if="fields.report_type === 'export_bill_receive_summary'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12" id="printarea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                @click="printFunction()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-info hidden-print"
+                                                @click="excelDownload()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Excel Download"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="fa fa-file-excel-o"></i>
+                                            </button>
+                                        </div>
+                                        <div
+                                            class="col-sm-6"
+                                            style="width: 50%; float: left"
+                                        >
+                                            <h4
+                                                style="
+                                                    margin: 4px 10px;
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    class="report-section-fixed"
+                                    v-on:scroll="onScroll"
+                                >
+                                    <table
+                                        class="table table-bordered table-hover table-head"
+                                        border="1"
+                                        cellpadding="5"
+                                    >
+                                        <tbody>
+                                            <tr v-if="resultData.length === 0">
+                                                <td colspan="14">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <template v-else>
+                                                <template
+                                                    v-for="(
+                                                        file, key
+                                                    ) in resultData"
+                                                >
+                                                    <tr :key="key + '1'">
+                                                        <td colspan="5">
+                                                            <b
+                                                                >File No.:
+                                                                {{ file.fno }}</b
+                                                            >
+                                                        </td>
+                                                        <td colspan="4">
+                                                            <b
+                                                                >Buyer:
+                                                                {{ file.buyer }}</b
+                                                            >
+                                                        </td>
+                                                        <td colspan="5">
+                                                            <b
+                                                                >Bank:
+                                                                {{ file.bank }}</b
+                                                            >
+                                                        </td>
+                                                    </tr>
+                                                    <tr :key="key + '2'">
+                                                        <td class="text-center">
+                                                            <b>Inv No.</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Inv Date</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Exp No.</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Exp Date</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>E L/C No.</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Q Cat</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Item</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Pkg</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Qty</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>BL Date</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Ship Bill No.</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Ship Bill Date</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Exp Estimate Date</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Value</b>
+                                                        </td>
+                                                    </tr>
+                                                    <template
+                                                        v-for="(
+                                                            item, lckey
+                                                        ) in file.items"
+                                                    >
+                                                        <tr
+                                                            :key="
+                                                                key +
+                                                                lckey +
+                                                                item.expno
+                                                            "
+                                                        >
+                                                            <td>
+                                                                {{ item.invno }}
+                                                            </td>
+                                                            <td>
+                                                                {{
+                                                                    dateFormat(
+                                                                        item.invdt
+                                                                    )
+                                                                }}
+                                                            </td>
+                                                            <td>
+                                                                {{ item.expno }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{
+                                                                    dateFormat(
+                                                                        item.expdt
+                                                                    )
+                                                                }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.elcno }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.qcat }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.item }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.pkg }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.qty }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{
+                                                                    dateFormat(
+                                                                        item.vsl_sail
+                                                                    )
+                                                                }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{
+                                                                    item.ship_bill_no
+                                                                }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{
+                                                                    dateFormat(
+                                                                        item.ship_bill_dt
+                                                                    )
+                                                                }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{
+                                                                    dateFormat(
+                                                                        item.expected_estimate_date
+                                                                    )
+                                                                }}
+                                                            </td>
+                                                            <td class="text-right">
+                                                                {{
+                                                                    parseFloat(
+                                                                        item.value
+                                                                    ).toFixed(2)
+                                                                }}
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+                                                    <tr
+                                                        :key="key + '4'"
+                                                        class="bg-secondary text-white"
+                                                    >
+                                                        <td colspan="13">
+                                                            <b>Total Due</b>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <b>{{
+                                                                parseFloat(
+                                                                    file.total_value
+                                                                ).toFixed(2)
+                                                            }}</b>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Export Due Summary Report -->
+
+            <!-- Start :: Bank Advise Monitoring Report -->
+            <div v-else-if="fields.report_type === 'bank_advise_monitoring'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12" id="printarea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                @click="printFunction()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-info hidden-print"
+                                                @click="excelDownload()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Excel Download"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="fa fa-file-excel-o"></i>
+                                            </button>
+                                        </div>
+                                        <div
+                                            class="col-sm-6"
+                                            style="width: 50%; float: left"
+                                        >
+                                            <h4
+                                                style="
+                                                    margin: 4px 10px;
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    class="report-section-fixed"
+                                    v-on:scroll="onScroll"
+                                >
+                                    <table
+                                        class="table table-bordered table-hover table-head"
+                                        border="1"
+                                        cellpadding="5"
+                                    >
+                                        <tbody>
+                                            <tr v-if="resultData.length === 0">
+                                                <td colspan="10">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <template v-else>
+                                                <template
+                                                    v-for="(
+                                                        file, key
+                                                    ) in resultData"
+                                                >
+                                                    <tr :key="key + '1'">
+                                                        <td colspan="12">
+                                                            <b
+                                                                >File No.:
+                                                                {{ file.fno }}</b
+                                                            >
+                                                        </td>
+                                                        <!-- <td colspan="7"><b>Sales Contracts: </b> {{file.sales_contracts}}</td> -->
+                                                    </tr>
+                                                    <tr :key="key + '2'">
+                                                        <td class="text-center">
+                                                            <b>L/C Number</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Supplier</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Item</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Fab Qty</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Inv No.</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Pkg</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>MOD</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>UP</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>NND Date</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Accept Date</b>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <b>Due Date</b>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <b>Value</b>
+                                                        </td>
+                                                    </tr>
+                                                    <template
+                                                        v-for="(
+                                                            item, lckey
+                                                        ) in file.items"
+                                                    >
+                                                        <tr
+                                                            :key="
+                                                                key +
+                                                                lckey +
+                                                                item.ilc_nbr
+                                                            "
+                                                        >
+                                                            <td>
+                                                                {{ item.ilc_nbr }}
+                                                            </td>
+                                                            <td>
+                                                                {{ item.supplier }}
+                                                            </td>
+                                                            <td>{{ item.item }}</td>
+                                                            <td class="text-center">
+                                                                {{ item.fab_qty }}
+                                                            </td>
+                                                            <td>
+                                                                {{ item.inv_no }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.pkg }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.s_mode }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{ item.up }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{
+                                                                    dateFormat(
+                                                                        item.nnddt
+                                                                    )
+                                                                }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{
+                                                                    dateFormat(
+                                                                        item.acpdt
+                                                                    )
+                                                                }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                {{
+                                                                    dateFormat(
+                                                                        item.duedt
+                                                                    )
+                                                                }}
+                                                            </td>
+                                                            <td class="text-right">
+                                                                {{
+                                                                    parseFloat(
+                                                                        item.value
+                                                                    ).toFixed(2)
+                                                                }}
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+                                                    <tr
+                                                        :key="key + '4'"
+                                                        class="bg-secondary text-white"
+                                                    >
+                                                        <td colspan="11">
+                                                            <b>Total Due</b>
+                                                        </td>
+                                                        <td class="text-right">
+                                                            <b>{{
+                                                                parseFloat(
+                                                                    file.total_value
+                                                                ).toFixed(2)
+                                                            }}</b>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Bank Advise Monitoring Report -->
+
+            <!-- Start :: Bank Advise Monitoring Report -->
+            <div v-else-if="fields.report_type === 'fund_position_summary'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12" id="printarea">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                @click="printFunction()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-info hidden-print"
+                                                @click="excelDownload()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Excel Download"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="fa fa-file-excel-o"></i>
+                                            </button>
+                                        </div>
+                                        <div
+                                            class="col-sm-6"
+                                            style="width: 50%; float: left"
+                                        >
+                                            <h4
+                                                style="
+                                                    margin: 4px 10px;
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div
+                                    class="report-section-fixed"
+                                    v-on:scroll="onScroll"
+                                >
+                                    <table
+                                        class="table table-bordered table-hover table-head"
+                                        border="1"
+                                        cellpadding="5"
+                                    >
+                                        <tbody>
+                                            <tr
+                                                v-if="resultData.banks.length === 0"
+                                            >
+                                                <td colspan="10">
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <template v-else>
+                                                <template
+                                                    v-for="(
+                                                        bank, bankey
+                                                    ) in resultData.banks"
+                                                >
+                                                    <tr :key="bankey">
+                                                        <td
+                                                            colspan="6"
+                                                            style="
+                                                                background-color: #6c757d !important;
+                                                                color: white;
+                                                            "
+                                                        >
+                                                            <b>{{ bank.name }}</b>
+                                                        </td>
+                                                    </tr>
+                                                    <tr :key="bankey + '1'">
+                                                        <td
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                        >
+                                                            <b>Unit</b>
+                                                        </td>
+                                                        <td
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                        >
+                                                            <b>File No.</b>
+                                                        </td>
+                                                        <td
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                        >
+                                                            <b>BTB Opened</b>
+                                                        </td>
+                                                        <td
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                        >
+                                                            <b>Export Done</b>
+                                                        </td>
+                                                        <td
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                        >
+                                                            <b>DAD Balance</b>
+                                                        </td>
+                                                        <td
+                                                            style="
+                                                                text-align: center;
+                                                            "
+                                                        >
+                                                            <b>Total Fund</b>
+                                                        </td>
+                                                    </tr>
+                                                    <template
+                                                        v-for="(
+                                                            unit, unitkey
+                                                        ) in bank.units"
+                                                    >
+                                                        <tr
+                                                            v-for="(
+                                                                file, fileKey
+                                                            ) in unit.files"
+                                                            :key="
+                                                                bankey +
+                                                                unitkey +
+                                                                fileKey
+                                                            "
+                                                        >
+                                                            <td
+                                                                v-if="fileKey === 0"
+                                                                :rowspan="
+                                                                    unit.files
+                                                                        .length > 0
+                                                                        ? unit.files
+                                                                              .length
+                                                                        : 1
+                                                                "
+                                                                style="
+                                                                    text-align: center;
+                                                                "
+                                                            >
+                                                                {{ unit.unit_name }}
+                                                            </td>
+                                                            <td
+                                                                style="
+                                                                    text-align: center;
+                                                                "
+                                                            >
+                                                                {{ file.fno }}
+                                                            </td>
+                                                            <td
+                                                                style="
+                                                                    text-align: right;
+                                                                "
+                                                            >
+                                                                {{
+                                                                    parseFloat(
+                                                                        file.due_amount
+                                                                    )
+                                                                }}
+                                                                k
+                                                            </td>
+                                                            <td
+                                                                style="
+                                                                    text-align: right;
+                                                                "
+                                                            >
+                                                                {{
+                                                                    parseFloat(
+                                                                        file.export_receive
+                                                                    )
+                                                                }}
+                                                                k
+                                                            </td>
+                                                            <td
+                                                                style="
+                                                                    text-align: right;
+                                                                "
+                                                            >
+                                                                {{
+                                                                    parseFloat(
+                                                                        file.bank_balance
+                                                                    )
+                                                                }}
+                                                                k
+                                                            </td>
+                                                            <td
+                                                                style="
+                                                                    text-align: right;
+                                                                "
+                                                            >
+                                                                {{
+                                                                    parseFloat(
+                                                                        file.bank_balance
+                                                                    ) +
+                                                                    parseFloat(
+                                                                        file.export_receive
+                                                                    ) -
+                                                                    parseFloat(
+                                                                        file.due_amount
+                                                                    )
+                                                                }}
+                                                                k
+                                                            </td>
+                                                        </tr>
+                                                        <tr
+                                                            :key="
+                                                                bankey +
+                                                                unitkey +
+                                                                '1' +
+                                                                unit.unit_total_due
+                                                            "
+                                                        >
+                                                            <td colspan="2">
+                                                                <b
+                                                                    >{{
+                                                                        unit.unit_name
+                                                                    }}
+                                                                    UNIT TOTAL</b
+                                                                >
+                                                            </td>
+                                                            <td
+                                                                style="
+                                                                    text-align: right;
+                                                                "
+                                                            >
+                                                                <b
+                                                                    >{{
+                                                                        parseFloat(
+                                                                            unit.unit_total_due
+                                                                        )
+                                                                    }}
+                                                                    k</b
+                                                                >
+                                                            </td>
+                                                            <td
+                                                                style="
+                                                                    text-align: right;
+                                                                "
+                                                            >
+                                                                <b
+                                                                    >{{
+                                                                        parseFloat(
+                                                                            unit.unit_total_receive
+                                                                        )
+                                                                    }}
+                                                                    k</b
+                                                                >
+                                                            </td>
+                                                            <td
+                                                                style="
+                                                                    text-align: right;
+                                                                "
+                                                            >
+                                                                <b
+                                                                    >{{
+                                                                        parseFloat(
+                                                                            unit.unit_total_balance
+                                                                        )
+                                                                    }}
+                                                                    k</b
+                                                                >
+                                                            </td>
+                                                            <td
+                                                                style="
+                                                                    text-align: right;
+                                                                "
+                                                            >
+                                                                <b
+                                                                    >{{
+                                                                        parseFloat(
+                                                                            unit.unit_total_balance
+                                                                        ) +
+                                                                        parseFloat(
+                                                                            unit.unit_total_receive
+                                                                        ) -
+                                                                        parseFloat(
+                                                                            unit.unit_total_due
+                                                                        )
+                                                                    }}
+                                                                    k</b
+                                                                >
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+                                                    <tr :key="bankey + '2'">
+                                                        <td
+                                                            colspan="2"
+                                                            style="
+                                                                background: #bbdefb;
+                                                            "
+                                                        >
+                                                            <b
+                                                                >{{
+                                                                    bank.name
+                                                                }}
+                                                                BANK TOTAL</b
+                                                            >
+                                                        </td>
+                                                        <td
+                                                            style="
+                                                                background: #bbdefb;
+                                                                text-align: right;
+                                                            "
+                                                        >
+                                                            <b
+                                                                >{{
+                                                                    parseFloat(
+                                                                        bank.bank_total_due
+                                                                    )
+                                                                }}
+                                                                k</b
+                                                            >
+                                                        </td>
+                                                        <td
+                                                            style="
+                                                                background: #bbdefb;
+                                                                text-align: right;
+                                                            "
+                                                        >
+                                                            <b
+                                                                >{{
+                                                                    parseFloat(
+                                                                        bank.bank_total_receive
+                                                                    )
+                                                                }}
+                                                                k</b
+                                                            >
+                                                        </td>
+                                                        <td
+                                                            style="
+                                                                background: #bbdefb;
+                                                                text-align: right;
+                                                            "
+                                                        >
+                                                            <b
+                                                                >{{
+                                                                    parseFloat(
+                                                                        bank.bank_total_balance
+                                                                    )
+                                                                }}
+                                                                k</b
+                                                            >
+                                                        </td>
+                                                        <td
+                                                            style="
+                                                                background: #bbdefb;
+                                                                text-align: right;
+                                                            "
+                                                        >
+                                                            <b
+                                                                >{{
+                                                                    parseFloat(
+                                                                        bank.bank_total_balance
+                                                                    ) +
+                                                                    parseFloat(
+                                                                        bank.bank_total_receive
+                                                                    ) -
+                                                                    parseFloat(
+                                                                        bank.bank_total_due
+                                                                    )
+                                                                }}
+                                                                k</b
+                                                            >
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <tr>
+                                                    <td
+                                                        colspan="2"
+                                                        style="background: #a5d6a7"
+                                                    >
+                                                        <b>GRAND TOTAL</b>
+                                                    </td>
+                                                    <td
+                                                        style="
+                                                            background: #a5d6a7;
+                                                            text-align: right;
+                                                        "
+                                                    >
+                                                        <b
+                                                            >{{
+                                                                parseFloat(
+                                                                    resultData.grand_total_due
+                                                                )
+                                                            }}
+                                                            k</b
+                                                        >
+                                                    </td>
+                                                    <td
+                                                        style="
+                                                            background: #a5d6a7;
+                                                            text-align: right;
+                                                        "
+                                                    >
+                                                        <b
+                                                            >{{
+                                                                parseFloat(
+                                                                    resultData.grand_total_receive
+                                                                )
+                                                            }}
+                                                            k</b
+                                                        >
+                                                    </td>
+                                                    <td
+                                                        style="
+                                                            background: #a5d6a7;
+                                                            text-align: right;
+                                                        "
+                                                    >
+                                                        <b
+                                                            >{{
+                                                                parseFloat(
+                                                                    resultData.grand_total_balance
+                                                                )
+                                                            }}
+                                                            k</b
+                                                        >
+                                                    </td>
+                                                    <td
+                                                        style="
+                                                            background: #a5d6a7;
+                                                            text-align: right;
+                                                        "
+                                                    >
+                                                        <b
+                                                            >{{
+                                                                parseFloat(
+                                                                    resultData.grand_total_balance
+                                                                ) +
+                                                                parseFloat(
+                                                                    resultData.grand_total_receive
+                                                                ) -
+                                                                parseFloat(
+                                                                    resultData.grand_total_due
+                                                                )
+                                                            }}
+                                                            k</b
+                                                        >
+                                                    </td>
                                                 </tr>
                                             </template>
-                                            <tr>
-                                                <td style="text-align:center;border:1px solid black;border-right:1px solid white;"><b>Total</b></td>
-                                                <td style="border:1px solid black;border-left 1px solid white;"></td>
-                                                <td style="text-align:right;border:1px solid black;"><b>{{ parseFloat(resultData.total_deposit).toFixed(2) }}</b></td>
-                                                <!-- <td style="width:15px;"></td> -->
-                                                <td style="text-align:right;border:1px solid black;"><b>{{ parseFloat(Math.abs(resultData.total_withdrawl)).toFixed(2) }}</b></td>
-                                                <!-- <td style="width:15px;"></td> -->
-                                                <td style="text-align:right;border:1px solid black;"><b>{{ parseFloat(resultData.current_balance).toFixed(2) }}</b></td>
-                                            </tr>
-                                        </template>
-                                        <template v-else>
-                                            <tr><td colspan="7" class="text-danger text-center">No Data Available</td></tr>
-                                        </template>
-                                        
-                                    </tbody>
-                                 </table>                   
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- End :: Certificate Of Origin Report -->
-
-
-        <!-- Start :: Dynamic Report Builder (Arman)-->
-        <div v-else>
-            <div class="row" v-if="loader">
-                <div class="col">
-                    <div class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading">
-                                    <div id="container-loader">
-                                        <div id="one"></div>
-                                        <div id="two"></div>
-                                        <div id="three"></div>
-                                    </div>
-                                    <div id="four"></div>
-                                    <div id="five"></div>
-                                    <div id="six"></div>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div v-else class="row">
-                <div
-                    class="pr-0"
-                    :class="availableColumnSection === true ? 'col-md-2' : ''"
-                    v-if="availableColumnSection"
-                >
-                    <div class="panel" style="height: 98%">
-                        <div class="panel-body">
-                            <div class="form-group mb-2 report-section-fixed">
-                                <label for="" class="m-0 fwb"
-                                    ><h5>Available Column</h5></label
-                                >
-                                <hr class="mt-2" />
+            <!-- End :: Bank Advise Monitoring Report -->
+            <!-- Start :: GSP -->
+            <div v-else-if="fields.report_type === 'GSP'">
+                <gsp-report :data="getData.data" :fields="fields"></gsp-report>
+            </div>
+            <!-- End :: GSP -->
+            <!-- Start :: Certificate Of Origin Report -->
+            <div v-else-if="fields.report_type === 'certificate_of_origin'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                @click="printCo()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+                                        </div>
+                                        <div
+                                            class="col-sm-6"
+                                            style="width: 50%; float: left"
+                                        >
+                                            <h4
+                                                style="
+                                                    margin: 15px 10px 30px 10px;
+
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h4>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div
-                                    class="custom-control custom-checkbox custom-checkbox-color-check"
-                                    v-for="column in availcolumn"
-                                    :key="column.sl"
+                                    class="report-section-fixed"
+                                    v-on:scroll="onScroll"
+                                    id="printArea"
                                 >
-                                    <input
-                                        type="checkbox"
-                                        v-model="fields.columns"
-                                        :value="column"
-                                        :id="column.sl"
-                                        checked="checked"
-                                        class="custom-control-input bg-primary sta"
-                                        @change="availableColumnChagne"
-                                    />
-                                    <label
-                                        :for="column.sl"
-                                        class="custom-control-label capitalize"
-                                        v-html="columnName(column)"
-                                    ></label>
+                                    <div
+                                        class="row"
+                                        style="
+                                            height: 385px !important;
+                                            max-height: 385px !important;
+                                        "
+                                    >
+                                        <div class="col">
+                                            <div class="row">
+                                                <div class="col-3"></div>
+                                                <div class="col-9">
+                                                    <h6 class="text-center">
+                                                        {{
+                                                            resultData.garment_description
+                                                        }}
+                                                    </h6>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-2"></div>
+                                                <div class="col-10">
+                                                    <table
+                                                        class="table table-borderless"
+                                                        style="width: 100%"
+                                                        v-if="
+                                                            resultData.cnt_id != 142
+                                                        "
+                                                    >
+                                                        <thead>
+                                                            <tr>
+                                                                <th></th>
+                                                                <th></th>
+                                                                <th>MATERIAL</th>
+                                                                <th>PO NO</th>
+                                                                <th>QTY</th>
+                                                                <th>Value</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr
+                                                                v-for="po in resultData.po_info"
+                                                            >
+                                                                <td></td>
+                                                                <td>
+                                                                    {{ po.cartons }}
+                                                                    CTNS
+                                                                </td>
+                                                                <td>
+                                                                    {{
+                                                                        po.material
+                                                                    }}
+                                                                </td>
+                                                                <td>
+                                                                    {{ po.po_no }}
+                                                                </td>
+                                                                <td>
+                                                                    {{ po.po_qty }}
+                                                                    PCS
+                                                                </td>
+                                                                <td>
+                                                                    US$
+                                                                    {{
+                                                                        po.po_value
+                                                                    }}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td
+                                                                    class="text-right"
+                                                                >
+                                                                    TOTAL:
+                                                                </td>
+                                                                <td>
+                                                                    {{
+                                                                        this
+                                                                            .total_carton
+                                                                    }}
+                                                                    CTNS
+                                                                </td>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <td>
+                                                                    {{
+                                                                        this
+                                                                            .total_po
+                                                                    }}
+                                                                    PCS
+                                                                </td>
+                                                                <td>
+                                                                    US$
+                                                                    {{
+                                                                        this
+                                                                            .total_value
+                                                                    }}
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                    <table
+                                                        class="table table-borderless"
+                                                        style="width: 100%"
+                                                        v-else
+                                                    >
+                                                        <tbody>
+                                                            <tr>
+                                                                <td
+                                                                    class="text-right"
+                                                                ></td>
+                                                                <td>
+                                                                    {{
+                                                                        this
+                                                                            .total_carton
+                                                                    }}
+                                                                    CTNS
+                                                                </td>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <td>
+                                                                    {{
+                                                                        this
+                                                                            .total_po
+                                                                    }}
+                                                                    PCS
+                                                                </td>
+                                                                <td>
+                                                                    US$
+                                                                    {{
+                                                                        this
+                                                                            .total_value
+                                                                    }}
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div
+                                                class="row"
+                                                style="margin-top: 20px !important"
+                                            >
+                                                <div class="col-3"></div>
+                                                <div class="col-9">
+                                                    <h6 class="text-center">
+                                                        COUNTRY OF ORIGIN:
+                                                        BANGLADESH
+                                                    </h6>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-3">
+                                                    <h6 class="">SHIPPING MARK:</h6>
+                                                    <h6 class="text-uppercase">
+                                                        {{ resultData.cnt_name }}
+                                                    </h6>
+                                                    <h6 class="">C/NO:</h6>
+                                                    <h6 class="">
+                                                        MADE IN BANGLADESH
+                                                    </h6>
+                                                </div>
+                                                <div class="col-4">
+                                                    <div class="row">
+                                                        <div class="col">
+                                                            <h6 class="">
+                                                                CONSIGNEE:
+                                                            </h6>
+                                                            <h6 class="">
+                                                                {{
+                                                                    resultData.b_name
+                                                                }}
+                                                            </h6>
+                                                            <h6
+                                                                class="text-uppercase"
+                                                            >
+                                                                {{
+                                                                    resultData.road
+                                                                }}
+                                                            </h6>
+                                                            <h6
+                                                                class="text-uppercase"
+                                                            >
+                                                                {{
+                                                                    resultData.address
+                                                                }}
+                                                            </h6>
+                                                            <h6
+                                                                class="text-uppercase"
+                                                            >
+                                                                {{
+                                                                    resultData.city
+                                                                }}
+                                                                {{ resultData.zip }}
+                                                            </h6>
+                                                            <h6 class="">
+                                                                {{
+                                                                    resultData.cnt_name
+                                                                }}
+                                                            </h6>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-5">
+                                                    <table
+                                                        class="table table-borderless"
+                                                        style="width: 100%"
+                                                    >
+                                                        <tr>
+                                                            <td>INVOICE NO:</td>
+                                                            <td>
+                                                                {{
+                                                                    resultData.invoice_no
+                                                                }}
+                                                            </td>
+                                                            <td>Date:</td>
+                                                            <td>
+                                                                {{
+                                                                    resultData.invoice_date
+                                                                }}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>CONTRACT NO:</td>
+                                                            <td>
+                                                                {{
+                                                                    resultData.lc_contract_no
+                                                                }}
+                                                            </td>
+                                                            <td>Date:</td>
+                                                            <td>
+                                                                {{
+                                                                    resultData.contract_issue_date
+                                                                }}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>B/L NO:</td>
+                                                            <td>
+                                                                {{
+                                                                    resultData.bl_no
+                                                                }}
+                                                            </td>
+                                                            <td>Date:</td>
+                                                            <td>
+                                                                {{
+                                                                    resultData.bl_date
+                                                                }}
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row port-info">
+                                        <div class="col">
+                                            <p
+                                                style="
+                                                    margin-left: 300px !important;
+                                                "
+                                            >
+                                                {{ resultData.port }} ,
+                                                {{ resultData.cnt_name }}
+                                            </p>
+                                            <p
+                                                style="
+                                                    margin-left: 110px !important;
+                                                "
+                                            >
+                                                CHITTAGONG , BANGLADESH
+                                                <span
+                                                    style="
+                                                        margin-left: 200px !important;
+                                                        font-size: 8pt !important;
+                                                        color: #000 !important;
+                                                    "
+                                                    >{{ resultData.vessel_name }}
+                                                    {{ resultData.voyage }}</span
+                                                >
+                                            </p>
+                                            <p
+                                                style="
+                                                    margin-left: 180px !important;
+                                                "
+                                            >
+                                                {{ resultData.bl_date }}
+                                            </p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div
-                    :class="
-                        availableColumnSection === true
-                            ? 'col-md-10'
-                            : 'col-md-12'
-                    "
-                >
-                    <div class="panel">
-                        <div class="panel-body" id="report-section">
-                            <div class="headline">
-                                <div class="row">
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 25%; float: left"
-                                    >
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-success hidden-print"
-                                            @click="
-                                                availableColumnSection =
-                                                    !availableColumnSection
-                                            "
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Available Column"
-                                            style="font-size: 14px"
+            </div>
+            <!-- End :: Certificate Of Origin Report -->
+            <!-- Start :: Chiles Certificate Of Origin Report -->
+            <div v-else-if="fields.report_type === 'chiles_certificate_of_origin'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12">
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
                                         >
-                                            <i class="las la-bars"></i>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-primary hidden-print"
-                                            onclick="printDiv('report-section')"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Print Report"
-                                            style="font-size: 14px"
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                @click="printchCoO()"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+                                        </div>
+                                        <div
+                                            class="col-sm-6"
+                                            style="width: 50%; float: left"
                                         >
-                                            <i class="las la-print"></i>
-                                        </button>
+                                            <h4
+                                                style="
+                                                    margin: 15px 10px 30px 10px;
 
-                                        <a
-                                            :href="urldata"
-                                            target="_blank"
-                                            class="btn btn-sm btn-info hidden-print"
-                                            id="excel"
-                                            data-toggle="tooltip"
-                                            data-placement="top"
-                                            title=""
-                                            data-original-title="Excel Download"
-                                            ><i class="fa fa-file-excel-o"></i
-                                        ></a>
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h4>
+                                        </div>
                                     </div>
-                                    <div
-                                        class="col-sm-6"
-                                        style="width: 50%; float: left"
+                                </div>
+                                <div
+                                    class="report-section-fixed m-0 p-0"
+                                    v-on:scroll="onScroll"
+                                    id="printArea"
+                                >
+                                    <table
+                                        style="
+                                            margin-top: 2in;
+                                            margin-left: 0.75in;
+                                            width: 6.8in;
+                                        "
                                     >
-                                        <h4
+                                        <tr
                                             style="
-                                                margin: 4px 10px;
-                                                font-weight: bold;
-                                                text-align: center;
-                                                text-transform: capitalize;
+                                                height: 1.125in;
+                                                vertical-align: baseline;
                                             "
                                         >
-                                            {{ reportName }} Report
-                                        </h4>
-                                        <h5
-                                            v-if="
-                                                fields.report_type ===
-                                                'order_details'
+                                            <td
+                                                rowspan="4"
+                                                style="padding-top: 0.25in"
+                                            >
+                                                under development
+                                            </td>
+                                        </tr>
+                                        <tr
+                                            style="
+                                                height: 1in;
+                                                vertical-align: baseline;
                                             "
-                                            style="text-align: center"
                                         >
-                                            Total Order
-                                            <b>: {{ getData.total_order }}</b>
-                                        </h5>
+                                            <td
+                                                rowspan="4"
+                                                style="padding-top: 0.25in"
+                                            >
+                                                under development
+                                            </td>
+                                        </tr>
+                                        <tr
+                                            style="
+                                                height: 0.629in;
+                                                vertical-align: baseline;
+                                            "
+                                        >
+                                            <td rowspan="4"></td>
+                                        </tr>
+                                        <!-- <tr
+                                            style="
+                                                height: 1.75in;
+                                                vertical-align: baseline;
+                                            "
+                                        >
+                                            <td style="width: 2.75in">
+                                                under development
+                                            </td>
+                                            <td style="width: 1.26in">
+                                                under development
+                                            </td>
+                                            <td style="width: 1.25in">
+                                                under development
+                                            </td>
+                                            <td>under development</td>
+                                        </tr> -->
+                                        <!-- <tr
+                                            style="
+                                                height: 0.75in;
+                                                vertical-align: baseline;
+                                            "
+                                        >
+                                            <td
+                                                rowspan="4"
+                                                style="padding-top: 0.25in"
+                                            >
+                                                under development
+                                            </td>
+                                        </tr> -->
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Chiles Certificate Of Origin Report -->
+
+            <!-- Start :: DAD Transaction Report -->
+            <div v-else-if="fields.report_type === 'dad_transaction'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
                                     </div>
-                                    <div
-                                        class="col-sm-3"
-                                        style="width: 25%; float: left"
-                                    ></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12">
+                        <div class="panel">
+                            <div class="panel-body" id="printDad">
+                                <div class="headline">
                                     <div
                                         class="col-md-12"
-                                        v-if="
-                                            fields.report_type ===
-                                            'shipment_schedule'
-                                        "
+                                        style="padding: 0px; width: 100%"
                                     >
-                                        <div class="row">
-                                            <div class="col-md-4 text-left">
-                                                <b>Unit: </b>
-                                                <b v-if="getData.unit">{{
-                                                    getData.unit
-                                                }}</b>
-                                                <b v-else>ALL Unit</b>
-                                            </div>
-                                            <div
-                                                v-if="
-                                                    getData.input.date_type ===
-                                                    'month'
-                                                "
-                                                class="col-md-4 text-center"
-                                            >
-                                                <b>Month: </b
-                                                ><b v-if="getData.month">{{
-                                                    getData.month
-                                                }}</b
-                                                ><b v-else>ALL Month</b>
-                                            </div>
-                                            <div
-                                                v-else
-                                                class="col-md-4 text-center"
-                                            >
-                                                <template
-                                                    v-if="
-                                                        getData.input
-                                                            .from_date &&
-                                                        getData.input.to_date
-                                                    "
-                                                >
-                                                    <b>From: </b
-                                                    ><b
-                                                        v-if="
-                                                            getData.input
-                                                                .from_date
-                                                        "
-                                                        >{{
-                                                            getData.input
-                                                                .from_date
-                                                        }}
-                                                        , </b
-                                                    ><b v-else>
-                                                        &nbsp;&nbsp;&nbsp;&nbsp;,
-                                                    </b>
-                                                    <b>To: </b
-                                                    ><b
-                                                        v-if="
-                                                            getData.input
-                                                                .to_date
-                                                        "
-                                                        >{{
-                                                            getData.input
-                                                                .to_date
-                                                        }}</b
-                                                    ><b v-else
-                                                        >&nbsp;&nbsp;&nbsp;&nbsp;</b
-                                                    >
-                                                </template>
-                                            </div>
-                                            <div
-                                                v-if="
-                                                    getData.input.date_type ===
-                                                    'month'
-                                                "
-                                                class="col-md-4 text-right"
-                                            >
-                                                <b>Year: </b
-                                                ><b v-if="getData.year">{{
-                                                    getData.year
-                                                }}</b
-                                                ><b v-else>ALL</b>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div
-                                        class="col-sm-12 mb-3"
-                                        v-if="
-                                            fields.report_type ===
-                                                'style_details' ||
-                                            fields.report_type ===
-                                                'production_status' ||
-                                            fields.report_type ===
-                                                'order_details' ||
-                                            fields.report_type ===
-                                                'shipment_schedule'
-                                        "
-                                    >
-                                        <div class="icon-input">
-                                            <input
-                                                class="form-control float-right"
-                                                style="width: 250px"
-                                                type="text"
-                                                v-model="searchValue"
-                                                @input="
-                                                    setSearchBoxTextToUrlParam
-                                                "
-                                            />
-                                            <i class="fa fa-search"></i>
-                                        </div>
+                                        <table
+                                            class="table table-borderless"
+                                            style="width: 100%; margin-bottom: 0"
+                                        >
+                                            <thead>
+                                                <tr>
+                                                    <td width="25%">
+                                                        <button
+                                                            type="button"
+                                                            class="btn btn-sm btn-primary hidden-print"
+                                                            @click="
+                                                                printDadReport()
+                                                            "
+                                                            data-toggle="tooltip"
+                                                            data-placement="top"
+                                                            title=""
+                                                            data-original-title="Print Report"
+                                                            style="font-size: 14px"
+                                                        >
+                                                            <i
+                                                                class="las la-print"
+                                                            ></i>
+                                                        </button>
+                                                        <a
+                                                            :href="urldata"
+                                                            target="_blank"
+                                                            class="btn btn-sm btn-info hidden-print"
+                                                            data-toggle="tooltip"
+                                                            data-placement="top"
+                                                            title=""
+                                                            data-original-title="Excel Download"
+                                                            style="font-size: 14px"
+                                                        >
+                                                            <i
+                                                                class="fa fa-file-excel-o"
+                                                            ></i>
+                                                        </a>
+                                                    </td>
 
-                                        <!-- <input type="text" v-model="searchValue" @input="setSearchBoxTextToUrlParam" class="form-control float-right" style="width:250px;" /> -->
+                                                    <td
+                                                        width="50%"
+                                                        style="text-align: center"
+                                                    >
+                                                        <h4
+                                                            class="report-title"
+                                                            style="
+                                                                margin: 0;
+
+                                                                font-weight: bold;
+                                                                text-align: center;
+                                                                text-transform: uppercase;
+                                                            "
+                                                        >
+                                                            {{ reportName }}
+                                                        </h4>
+                                                        <p
+                                                            v-if="resultData.unit"
+                                                            class="font10pt"
+                                                            style="
+                                                                margin: 0;
+                                                                font-weight: bold;
+                                                            "
+                                                        >
+                                                            {{ resultData.unit }}
+                                                        </p>
+                                                        <p
+                                                            v-if="resultData.bank"
+                                                            class="font10pt"
+                                                            style="margin: 0"
+                                                        >
+                                                            {{ resultData.bank }}
+                                                        </p>
+                                                        <p
+                                                            v-if="resultData.date"
+                                                            class="font10pt"
+                                                            style="
+                                                                margin: 0;
+                                                                margin-bottom: 5px !important;
+                                                            "
+                                                        >
+                                                            <span
+                                                                style="
+                                                                    font-weight: bold;
+                                                                "
+                                                                >Date:
+                                                            </span>
+                                                            {{ resultData.date }}
+                                                        </p>
+                                                        <p
+                                                            class="font10pt"
+                                                            style="
+                                                                margin: 5px auto 0
+                                                                    auto;
+                                                                border-top: double
+                                                                    black;
+                                                                color: black;
+                                                                width: 200px;
+                                                                font-style: italic;
+                                                            "
+                                                        >
+                                                            (Amount in US Dollars)
+                                                        </p>
+                                                    </td>
+
+                                                    <td width="25%"></td>
+                                                </tr>
+                                                <tr>
+                                                    <td
+                                                        colspan="2"
+                                                        style="text-align: left"
+                                                    >
+                                                        <p
+                                                            class="font10pt"
+                                                            style="margin: 0"
+                                                        >
+                                                            Run Time:
+                                                            {{
+                                                                resultData.run_time
+                                                            }}
+                                                        </p>
+                                                    </td>
+                                                    <td
+                                                        id="count-page"
+                                                        style="text-align: right"
+                                                    ></td>
+                                                </tr>
+                                            </thead>
+                                        </table>
                                     </div>
                                 </div>
-                            </div>
-
-                            <div
-                                class="report-section-fixed"
-                                v-on:scroll="onScroll"
-                            >
-                                <table
-                                    class="table table-bordered table-hover table-head"
-                                    style="
-                                        width: 100%;
-                                        border: 0 !important;
-                                        margin-bottom: 0;
-                                        font-size: 14px;
-                                        text-align: left;
-                                    "
-                                    border="1"
-                                    cellpadding="5"
-                                >
-                                    <thead>
-                                        <tr>
-                                            <th
-                                                v-for="(
-                                                    col, key
-                                                ) in columnSequence"
-                                                :key="key"
-                                                class="capitalize cursor-pointer text-center"
-                                                @click="sortBy(col.name)"
+                                <div v-on:scroll="onScroll">
+                                    <table
+                                        class="table table-borderless"
+                                        style="width: 100%"
+                                    >
+                                        <thead>
+                                            <tr>
+                                                <td
+                                                    class="text-center"
+                                                    style="
+                                                        padding: 2px;
+                                                        text-align: center;
+                                                        border: 1px solid black;
+                                                    "
+                                                >
+                                                    <b>Date</b>
+                                                </td>
+                                                <td
+                                                    class="text-center"
+                                                    style="
+                                                        padding: 2px;
+                                                        text-align: center;
+                                                        border: 1px solid black;
+                                                    "
+                                                >
+                                                    <b>Transaction Particulars</b>
+                                                </td>
+                                                <td
+                                                    class="text-center"
+                                                    style="
+                                                        padding: 2px;
+                                                        text-align: center;
+                                                        border: 1px solid black;
+                                                    "
+                                                >
+                                                    <b>Deposit</b>
+                                                </td>
+                                                <!-- <th  style="width:15px;padding:2px;" ></th> -->
+                                                <td
+                                                    class="text-center"
+                                                    style="
+                                                        padding: 2px;
+                                                        text-align: center;
+                                                        border: 1px solid black;
+                                                    "
+                                                >
+                                                    <b>Withdrawl</b>
+                                                </td>
+                                                <!-- <th style="width:15px;padding:2px;"></th> -->
+                                                <td
+                                                    class="text-center"
+                                                    style="
+                                                        padding: 2px;
+                                                        text-align: center;
+                                                        border: 1px solid black;
+                                                    "
+                                                >
+                                                    <b>Balance</b>
+                                                </td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template
+                                                v-if="
+                                                    Object.keys(
+                                                        resultData.transactions
+                                                    ).length > 0
+                                                "
                                             >
-                                                <span
-                                                    v-html="columnName(col)"
-                                                ></span>
-                                                <span class="dataTables_filter">
-                                                    <i
-                                                        :class="
-                                                            sort.field ===
-                                                                col.name &&
-                                                            sort.desc
-                                                                ? 'las la-sort-amount-down'
-                                                                : 'las la-sort-amount-up'
+                                                <template
+                                                    v-for="(
+                                                        transaction, date
+                                                    ) in resultData.transactions"
+                                                >
+                                                    <tr
+                                                        v-for="(
+                                                            item, key
+                                                        ) in transaction.items"
+                                                        :key="date + '_' + key"
+                                                    >
+                                                        <td
+                                                            :rowspan="
+                                                                transaction.items
+                                                                    .length
+                                                            "
+                                                            v-if="
+                                                                parseInt(key) === 0
+                                                            "
+                                                            style="
+                                                                vertical-align: top !important;
+                                                                text-align: center;
+                                                            "
+                                                        >
+                                                            {{ date }}
+                                                        </td>
+                                                        <td>
+                                                            {{ item.particular }}
+                                                        </td>
+                                                        <td
+                                                            style="
+                                                                text-align: right;
+                                                            "
+                                                        >
+                                                            {{
+                                                                parseFloat(
+                                                                    item.amount
+                                                                ) > 0
+                                                                    ? parseFloat(
+                                                                          item.amount
+                                                                      ).toFixed(2)
+                                                                    : ""
+                                                            }}
+                                                        </td>
+                                                        <!-- <td style="width:15px;"></td> -->
+                                                        <td
+                                                            style="
+                                                                text-align: right;
+                                                            "
+                                                        >
+                                                            {{
+                                                                parseFloat(
+                                                                    item.amount
+                                                                ) < 0
+                                                                    ? parseFloat(
+                                                                          Math.abs(
+                                                                              item.amount
+                                                                          )
+                                                                      ).toFixed(2)
+                                                                    : ""
+                                                            }}
+                                                        </td>
+                                                        <!-- <td style="width:15px;"></td> -->
+                                                        <td
+                                                            style="
+                                                                text-align: right;
+                                                            "
+                                                            :rowspan="
+                                                                transaction.items
+                                                                    .length
+                                                            "
+                                                            v-if="
+                                                                parseInt(key) === 0
+                                                            "
+                                                        ></td>
+                                                    </tr>
+                                                    <tr :key="date + '_balance'">
+                                                        <!-- <td colspan="6"></td> -->
+                                                        <td
+                                                            style="
+                                                                text-align: right;
+                                                            "
+                                                            colspan="5"
+                                                        >
+                                                            <b>{{
+                                                                parseFloat(
+                                                                    transaction.balance
+                                                                ).toFixed(2)
+                                                            }}</b>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                                <tr>
+                                                    <td
+                                                        style="
+                                                            text-align: center;
+                                                            border: 1px solid black;
+                                                            border-right: 1px solid
+                                                                white;
                                                         "
-                                                    ></i>
-                                                </span>
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr
-                                            v-for="(d, key) in sortedData"
-                                            :key="key"
-                                        >
-                                            <td
-                                                v-for="(
-                                                    col, key2
-                                                ) in columnSequence"
-                                                :key="key2"
-                                            >
-                                                <p>
-                                                    {{ d[col.name] }}
-                                                </p>
-                                            </td>
-                                        </tr>
-                                        <tr v-if="resultData.length === 0">
-                                            <td
-                                                :colspan="fields.columns.length"
-                                            >
-                                                <p class="text-center">
-                                                    No Data Found!
-                                                </p>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                                    >
+                                                        <b>Total</b>
+                                                    </td>
+                                                    <td
+                                                        style="border:1px solid black;border-left 1px solid white;"
+                                                    ></td>
+                                                    <td
+                                                        style="
+                                                            text-align: right;
+                                                            border: 1px solid black;
+                                                        "
+                                                    >
+                                                        <b>{{
+                                                            parseFloat(
+                                                                resultData.total_deposit
+                                                            ).toFixed(2)
+                                                        }}</b>
+                                                    </td>
+                                                    <!-- <td style="width:15px;"></td> -->
+                                                    <td
+                                                        style="
+                                                            text-align: right;
+                                                            border: 1px solid black;
+                                                        "
+                                                    >
+                                                        <b>{{
+                                                            parseFloat(
+                                                                Math.abs(
+                                                                    resultData.total_withdrawl
+                                                                )
+                                                            ).toFixed(2)
+                                                        }}</b>
+                                                    </td>
+                                                    <!-- <td style="width:15px;"></td> -->
+                                                    <td
+                                                        style="
+                                                            text-align: right;
+                                                            border: 1px solid black;
+                                                        "
+                                                    >
+                                                        <b>{{
+                                                            parseFloat(
+                                                                resultData.current_balance
+                                                            ).toFixed(2)
+                                                        }}</b>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            <template v-else>
+                                                <tr>
+                                                    <td
+                                                        colspan="7"
+                                                        class="text-danger text-center"
+                                                    >
+                                                        No Data Available
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+            <!-- End :: Certificate Of Origin Report -->
+
+            <!-- Start :: Dynamic Report Builder (Arman)-->
+            <div v-else>
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div
+                        class="pr-0"
+                        :class="availableColumnSection === true ? 'col-md-2' : ''"
+                        v-if="availableColumnSection"
+                    >
+                        <div class="panel" style="height: 98%">
+                            <div class="panel-body">
+                                <div class="form-group mb-2 report-section-fixed">
+                                    <label for="" class="m-0 fwb"
+                                        ><h5>Available Column</h5></label
+                                    >
+                                    <hr class="mt-2" />
+                                    <div
+                                        class="custom-control custom-checkbox custom-checkbox-color-check"
+                                        v-for="column in availcolumn"
+                                        :key="column.sl"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            v-model="fields.columns"
+                                            :value="column"
+                                            :id="column.sl"
+                                            checked="checked"
+                                            class="custom-control-input bg-primary sta"
+                                            @change="availableColumnChagne"
+                                        />
+                                        <label
+                                            :for="column.sl"
+                                            class="custom-control-label capitalize"
+                                            v-html="columnName(column)"
+                                        ></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        :class="
+                            availableColumnSection === true
+                                ? 'col-md-10'
+                                : 'col-md-12'
+                        "
+                    >
+                        <div class="panel">
+                            <div class="panel-body" id="report-section">
+                                <div class="headline">
+                                    <div class="row">
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-success hidden-print"
+                                                @click="
+                                                    availableColumnSection =
+                                                        !availableColumnSection
+                                                "
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Available Column"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-bars"></i>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-primary hidden-print"
+                                                onclick="printDiv('report-section')"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Print Report"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="las la-print"></i>
+                                            </button>
+
+                                            <a
+                                                :href="urldata"
+                                                target="_blank"
+                                                class="btn btn-sm btn-info hidden-print"
+                                                id="excel"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Excel Download"
+                                                ><i class="fa fa-file-excel-o"></i
+                                            ></a>
+                                        </div>
+                                        <div
+                                            class="col-sm-6"
+                                            style="width: 50%; float: left"
+                                        >
+                                            <h4
+                                                style="
+                                                    margin: 4px 10px;
+                                                    font-weight: bold;
+                                                    text-align: center;
+                                                    text-transform: capitalize;
+                                                "
+                                            >
+                                                {{ reportName }} Report
+                                            </h4>
+                                            <h5
+                                                v-if="
+                                                    fields.report_type ===
+                                                    'order_details'
+                                                "
+                                                style="text-align: center"
+                                            >
+                                                Total Order
+                                                <b>: {{ getData.total_order }}</b>
+                                            </h5>
+                                        </div>
+                                        <div
+                                            class="col-sm-3"
+                                            style="width: 25%; float: left"
+                                        ></div>
+                                        <div
+                                            class="col-md-12"
+                                            v-if="
+                                                fields.report_type ===
+                                                'shipment_schedule'
+                                            "
+                                        >
+                                            <div class="row">
+                                                <div class="col-md-4 text-left">
+                                                    <b>Unit: </b>
+                                                    <b v-if="getData.unit">{{
+                                                        getData.unit
+                                                    }}</b>
+                                                    <b v-else>ALL Unit</b>
+                                                </div>
+                                                <div
+                                                    v-if="
+                                                        getData.input.date_type ===
+                                                        'month'
+                                                    "
+                                                    class="col-md-4 text-center"
+                                                >
+                                                    <b>Month: </b
+                                                    ><b v-if="getData.month">{{
+                                                        getData.month
+                                                    }}</b
+                                                    ><b v-else>ALL Month</b>
+                                                </div>
+                                                <div
+                                                    v-else
+                                                    class="col-md-4 text-center"
+                                                >
+                                                    <template
+                                                        v-if="
+                                                            getData.input
+                                                                .from_date &&
+                                                            getData.input.to_date
+                                                        "
+                                                    >
+                                                        <b>From: </b
+                                                        ><b
+                                                            v-if="
+                                                                getData.input
+                                                                    .from_date
+                                                            "
+                                                            >{{
+                                                                getData.input
+                                                                    .from_date
+                                                            }}
+                                                            , </b
+                                                        ><b v-else>
+                                                            &nbsp;&nbsp;&nbsp;&nbsp;,
+                                                        </b>
+                                                        <b>To: </b
+                                                        ><b
+                                                            v-if="
+                                                                getData.input
+                                                                    .to_date
+                                                            "
+                                                            >{{
+                                                                getData.input
+                                                                    .to_date
+                                                            }}</b
+                                                        ><b v-else
+                                                            >&nbsp;&nbsp;&nbsp;&nbsp;</b
+                                                        >
+                                                    </template>
+                                                </div>
+                                                <div
+                                                    v-if="
+                                                        getData.input.date_type ===
+                                                        'month'
+                                                    "
+                                                    class="col-md-4 text-right"
+                                                >
+                                                    <b>Year: </b
+                                                    ><b v-if="getData.year">{{
+                                                        getData.year
+                                                    }}</b
+                                                    ><b v-else>ALL</b>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div
+                                            class="col-sm-12 mb-3"
+                                            v-if="
+                                                fields.report_type ===
+                                                    'style_details' ||
+                                                fields.report_type ===
+                                                    'production_status' ||
+                                                fields.report_type ===
+                                                    'order_details' ||
+                                                fields.report_type ===
+                                                    'shipment_schedule'
+                                            "
+                                        >
+                                            <div class="icon-input">
+                                                <input
+                                                    class="form-control float-right"
+                                                    style="width: 250px"
+                                                    type="text"
+                                                    v-model="searchValue"
+                                                    @input="
+                                                        setSearchBoxTextToUrlParam
+                                                    "
+                                                />
+                                                <i class="fa fa-search"></i>
+                                            </div>
+
+                                            <!-- <input type="text" v-model="searchValue" @input="setSearchBoxTextToUrlParam" class="form-control float-right" style="width:250px;" /> -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="report-section-fixed"
+                                    v-on:scroll="onScroll"
+                                >
+                                    <table
+                                        class="table table-bordered table-hover table-head"
+                                        style="
+                                            width: 100%;
+                                            border: 0 !important;
+                                            margin-bottom: 0;
+                                            font-size: 14px;
+                                            text-align: left;
+                                        "
+                                        border="1"
+                                        cellpadding="5"
+                                    >
+                                        <thead>
+                                            <tr>
+                                                <th
+                                                    v-for="(
+                                                        col, key
+                                                    ) in columnSequence"
+                                                    :key="key"
+                                                    class="capitalize cursor-pointer text-center"
+                                                    @click="sortBy(col.name)"
+                                                >
+                                                    <span
+                                                        v-html="columnName(col)"
+                                                    ></span>
+                                                    <span class="dataTables_filter">
+                                                        <i
+                                                            :class="
+                                                                sort.field ===
+                                                                    col.name &&
+                                                                sort.desc
+                                                                    ? 'las la-sort-amount-down'
+                                                                    : 'las la-sort-amount-up'
+                                                            "
+                                                        ></i>
+                                                    </span>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr
+                                                v-for="(d, key) in sortedData"
+                                                :key="key"
+                                            >
+                                                <td
+                                                    v-for="(
+                                                        col, key2
+                                                    ) in columnSequence"
+                                                    :key="key2"
+                                                >
+                                                    <p>
+                                                        {{ d[col.name] }}
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                            <tr v-if="resultData.length === 0">
+                                                <td
+                                                    :colspan="fields.columns.length"
+                                                >
+                                                    <p class="text-center">
+                                                        No Data Found!
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End :: Dynamic Report Builder-->
         </div>
-        <!-- End :: Dynamic Report Builder-->
     </div>
 </template>
 <script>
 import moment from "moment";
+import GspReport from "./GspReport";
 export default {
     name: "filterReport",
+    components: {
+        GspReport
+    },
     data() {
         return {
-            
-        
-     
             base_url: window.location.origin,
             loader: true,
             availableColumnSection: false,
@@ -1247,9 +2524,9 @@ export default {
                 desc: false,
             },
             searchValue: "",
-            total_carton:"", 
-            total_po:"", 
-            total_value:"", 
+            total_carton: "",
+            total_po: "",
+            total_value: "",
             dataCount: 0,
             dataLimit: 100,
             clientHeight: 0,
@@ -1260,13 +2537,15 @@ export default {
                 "bank_advise_monitoring",
                 "fund_position_summary",
                 "certificate_of_origin",
-                "dad_transaction"
+                "chiles_certificate_of_origin",
+                "dad_transaction",
+                "GSP",
             ],
-            previous_balance:0,
-            current_balance:0,
-            deposit_balance:0,
-            withdrawl_balance:0,
-            count:0
+            previous_balance: 0,
+            current_balance: 0,
+            deposit_balance: 0,
+            withdrawl_balance: 0,
+            count: 0,
         };
     },
     props: ["attributes", "fields", "availcolumn"],
@@ -1325,7 +2604,6 @@ export default {
         reportName() {
             return this.fields.report_type.replace(/(?:_)/g, " ");
         },
-        
     },
 
     methods: {
@@ -1345,32 +2623,41 @@ export default {
             this.current_balance = 0;
             this.deposit_balance = 0;
             this.withdrawl_balance = 0;
-            axios
-                .get("/commercial/reports/builder/data", {
+            axios.get("/commercial/reports/builder/data", {
                     params: self.fields,
                 })
                 .then((response) => {
                     self.resultData = [];
                     if (response.data.type === "success") {
                         setTimeout(function () {
+                            self.availableColumnChagne();
                             self.getData = response.data;
-                            // self.resultData = response.data.data.slice(0, self.dataLimit);
                             self.resultData = response.data.data;
-                            // console.log(response);
                             self.loader = false;
                             self.dataCount = self.dataLimit;
-                            self.availableColumnChagne();
-                            if (self.staticReports.includes(self.getData.input.report_type)
+                            
+                            if (
+                                self.staticReports.includes(
+                                    self.getData.input.report_type
+                                )
                             ) {
                                 //Check report name exist
                                 $(".app-loader").hide();
                             }
-                            if(self.getData.input.report_type === 'certificate_of_origin'){
+                            if (
+                                self.getData.input.report_type ===
+                                "certificate_of_origin"
+                            ) {
                                 console.log(self.resultData);
                                 self.calculateTotalCartons(self.resultData);
                             }
-                            if(self.getData.input.report_type === 'dad_transaction'){
-                                this.previous_balance = parseFloat(self.resultData.previous_balance).toFixed(2);
+                            if (
+                                self.getData.input.report_type ===
+                                "dad_transaction"
+                            ) {
+                                this.previous_balance = parseFloat(
+                                    self.resultData.previous_balance
+                                ).toFixed(2);
                             }
                         }, 1000);
                     } else {
@@ -1462,16 +2749,16 @@ export default {
             //     this.infinityScroll();
             // }
         },
-        dateFormat(date = null)
-        {
-            let formatedDate = '';
-            if(date)
-            {
-                var datePart = date.match(/\d+/g), year = datePart[0], month = datePart[1], day = datePart[2];
-                formatedDate = day+'-'+month+'-'+year;
+        dateFormat(date = null) {
+            let formatedDate = "";
+            if (date) {
+                var datePart = date.match(/\d+/g),
+                    year = datePart[0],
+                    month = datePart[1],
+                    day = datePart[2];
+                formatedDate = day + "-" + month + "-" + year;
             }
             return formatedDate;
-            
         },
 
         printFunction() {
@@ -1499,15 +2786,24 @@ export default {
         printCo() {
             var base_url = window.location.origin;
             var print = new SimplePrint({
-            styles: [
-            base_url + "/assets/css/bootstrap-5-2-0.css",
-            base_url + "/assets/css/print/commercial/certificate-of-origin.css",
-            ],
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url +
+                        "/assets/css/print/commercial/certificate-of-origin.css",
+                ],
             });
 
             print.render(document.getElementById("printArea"));
 
             // window.print(document.getElementById("printArea"));
+        },
+        printchCoO() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [base_url + "/assets/css/bootstrap-5-2-0.css"],
+            });
+
+            print.render(document.getElementById("printArea"));
         },
         excelDownload() {
             var url =
@@ -1517,44 +2813,56 @@ export default {
             return false;
         },
 
-        calculateTotalCartons (data) {
+        calculateTotalCartons(data) {
             let sum_carton_value = 0;
             let sum_pcs_value = 0;
             let sum_price_value = 0;
-            if (typeof data.po_info !== 'undefined') {
+            if (typeof data.po_info !== "undefined") {
                 Object.values(data.po_info).forEach((item) => {
-                    sum_carton_value += item.cartons ? parseInt(item.cartons) : 0;
-
+                    sum_carton_value += item.cartons
+                        ? parseInt(item.cartons)
+                        : 0;
                 });
                 Object.values(data.po_info).forEach((item) => {
                     sum_pcs_value += item.po_qty ? parseInt(item.po_qty) : 0;
-
                 });
                 Object.values(data.po_info).forEach((item) => {
-                    sum_price_value += item.po_value ? parseFloat(item.po_value) : 0;
-
+                    sum_price_value += item.po_value
+                        ? parseFloat(item.po_value)
+                        : 0;
                 });
             }
-            
+
             this.total_carton = sum_carton_value;
             this.total_po = sum_pcs_value;
             this.total_value = sum_price_value;
 
-            console.log(data)
+            console.log(data);
         },
 
-        printDadReport()
-        {
+        printDadReport() {
             var base_url = window.location.origin;
             var print = new SimplePrint({
-            styles: [
-                base_url + "/assets/css/print/commercial/dad-report.css",
-            ],
+                styles: [
+                    base_url + "/assets/css/print/commercial/dad-report.css",
+                ],
             });
 
             print.render(document.getElementById("printDad"));
-        }
+        },
 
+        printGSP() {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url +
+                        "/assets/css/print/commercial/gsp-print-report.css",
+                ],
+            });
+
+            print.render(document.getElementById("printArea"));
+        },
     },
     mounted() {
         this.loader = true;
@@ -1563,6 +2871,12 @@ export default {
 };
 </script>
 <style scoped>
+table,
+th,
+tr,
+td {
+    border: 1px solid black;
+}
 .empty-cell {
     border: none;
     background: white;
@@ -1589,14 +2903,13 @@ export default {
     top: 0;
     border-bottom: 1px solid #ccc;
 }
-.sticky-head{
+.sticky-head {
     position: sticky;
     top: 0;
-    background:white;
+    background: white;
 }
 
 #printArea table thead tr th {
-
     border-bottom: none !important;
 }
 .custom-control {
@@ -1658,6 +2971,4 @@ export default {
     border-radius: 0 6px 6px 0;
     color: white;
 }
-
-
 </style>

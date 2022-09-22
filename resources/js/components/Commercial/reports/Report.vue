@@ -3535,7 +3535,11 @@ export default {
         printchCoO() {
             var base_url = window.location.origin;
             var print = new SimplePrint({
-                styles: [base_url + "/assets/css/bootstrap-5-2-0.css"],
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url +
+                        "/assets/css/print/commercial/chile_certificate-of-origin.css",
+                ],
             });
 
             print.render(document.getElementById("printArea"));

@@ -1287,7 +1287,7 @@ class SalesContractController extends Controller
                 $p->contract_value = $p->order_qty * $p->contract_fob;
                 return $p;
             });
-            // dd($latest_date_of_shipment,$expiry_date_of_shipment,$sales_order);
+
 
 
             $sales->total_qty = collect($sales_order)->sum('order_qty');

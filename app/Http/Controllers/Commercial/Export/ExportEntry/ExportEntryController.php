@@ -582,6 +582,7 @@ class ExportEntryController extends Controller
             ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
             ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
             ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+        // ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
@@ -941,6 +942,7 @@ class ExportEntryController extends Controller
             
         }
 
+
         $export_po = collect(DB::table('mbmcomm.export_child_po_info as a')
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
                 ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
@@ -1027,6 +1029,7 @@ class ExportEntryController extends Controller
             if ($type == 'pdf') {
                 return PDF::loadView('commercial.export.export_data.invoice-pdf', compact('export'))->download('Export-Invoice-' . $export->invoice_no . '.pdf');
             }
+
         } catch (\Throwable $th) {
             return response()->json($th->getMessage());
         }

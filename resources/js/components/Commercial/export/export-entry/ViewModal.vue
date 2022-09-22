@@ -44,10 +44,11 @@
                                     style="font-size: 14px"
                                 >
                                     <i class="fa fa-file-pdf-o"></i>
+
                                 </a> -->
                             </div>
                         </div>
-                       
+
                     </div>
                     <div class="modal-body">
                         <div style="width:100%" id="printArea" v-if="parseInt(item.mr_buyer_b_id) === 49">
@@ -251,7 +252,7 @@
                                                 </tbody>
                                             </table>
                                         </td>
-                                        
+
                                     </tr>
                                     <tr>
                                         <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%">
@@ -314,7 +315,7 @@
                                                 </td>
                                             </tr>
                                         </template>
-                                        
+
                                         <template v-if="item.delivery_address && item.notify_party_contacts.length > 0">
                                             <tr>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
@@ -337,7 +338,7 @@
                                                         </p>
                                                     </template>
                                                 </td>
-                                               
+
                                             </tr>
                                             <tr>
                                                  <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
@@ -355,10 +356,10 @@
                                                         <b>{{ item.delivery_address }}</b><br>
                                                     </p>
                                                 </td>
-                                               
+
                                             </tr>
                                         </template>
-                                    
+
                                         <template v-if="item.delivery_address && item.notify_party_contacts.length === 0">
                                             <tr>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
@@ -370,7 +371,7 @@
                                                         <b>{{ item.address }}</b>
                                                     </p>
                                                 </td>
-                                                
+
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%" rowspan="2">
                                                     <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Delivery Address:</b></p>
                                                     <p style="margin:0;">
@@ -390,7 +391,7 @@
                                                 </td>
                                             </tr>
                                         </template>
-                                        
+
                                         <template v-if="!item.delivery_address && item.notify_party_contacts.length > 0">
                                             <tr>
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
@@ -402,7 +403,7 @@
                                                         <b>{{ item.address }}</b>
                                                     </p>
                                                 </td>
-                                                
+
                                                 <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%" rowspan="2">
                                                     <template v-for="(party,i) in item.notify_party_contacts">
                                                         <p :key="i+'1'" style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Also Notify Party {{ i+1 }}:</b></p>
@@ -428,7 +429,7 @@
                                             </tr>
                                         </template>
                                     </template>
-                                    
+
                                 </tbody>
                             </table>
 
@@ -463,7 +464,7 @@
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Unit Price <br> Fob/Pc </b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Amount <br> Fob {{ item.currency_name }} </b></td>
                                         </tr>
-                                        
+
                                         <template v-for="(po,i) in item.po_info">
                                             <tr v-for="(sg,k) in po.size_group"  :key="i+'_'+k">
                                                 <td style="text-align:center;" class="pt-6" v-if="parseInt(k) === 0" :rowspan="po.size_group.length">{{ po.po_no }}</td>
@@ -480,7 +481,7 @@
                                                 <td style="text-align:right;padding-right:3px;" class="pt-6">{{ item.currency_symbol }} {{ parseFloat(parseInt(sg.size) * parseFloat(po.unit_price)).toFixed(2) }}</td>
                                             </tr>
                                         </template>
-                                        
+
 
                                         <tr>
                                             <td style="text-align:right;" colspan="4"><b>TOTAL</b></td>
@@ -491,10 +492,10 @@
                                             <td></td>
                                             <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
                                         </tr>
-                                        
+
                                         <tr>
                                             <td colspan="10" style="text-transform:uppercase;text-align:center;">
-                                                <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b> 
+                                                <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -513,7 +514,7 @@
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Unit Price <br> Fob/Pc </b></td>
                                             <td width="15%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>Amount <br> Fob {{ item.currency_name }} </b></td>
                                         </tr>
-                                        
+
                                         <tr v-for="(po,i) in item.po_info" :key="i">
                                             <td style="text-align:center;" class="pt-6">{{ po.po_no }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47 ">{{ parseInt(item.mr_buyer_b_id) === 68 ? po.pc9 : po.stl_no }}</td>
@@ -528,7 +529,7 @@
                                         </tr>
 
                                         <tr>
-                                            
+
                                             <td style="text-align:right;" :colspan="parseInt(item.mr_buyer_b_id) === 47 ? '4' : '5'"><b>TOTAL</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_ctn_qty) }}</b></td>
                                             <td style="text-align:center;"><b>{{ parseInt(item.total_invoice_qty) }}</b></td>
@@ -536,19 +537,19 @@
                                             <td></td>
                                             <td style="text-align:right;padding-right:3px;"><b>{{ item.currency_symbol }} {{ parseFloat(item.total_invoice_value).toFixed(2) }}</b></td>
                                         </tr>
-                                        
+
                                         <tr>
                                             <td colspan="9" style="text-transform:uppercase;text-align:center;">
-                                                <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b> 
+                                                <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b>
                                             </td>
                                         </tr>
                                     </tbody>
                                 </template>
-                                
+
                             </table>
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
-                                   
+
                                     <tr>
                                         <td width="20%" style="text-align:left;padding-top:5px;padding-left:5px;text-transform:uppercase;border-bottom:0px;border-right:0px;border-top:0px;"><b>Total Gross Weight</b></td>
                                         <td style="text-align:left;padding-top:5px;text-transform:uppercase;border-bottom:0px;border-left:0px;border-top:0px;"><b>: {{ parseFloat(item.total_gross_weight).toFixed(2) }} KG</b></td>
@@ -624,8 +625,16 @@
                                     <td class="text-center">{{item.files.length+1}}</td>
                                     <td class="text-center"> <i class="fa fa-file-pdf-o text-danger fa-3x"></i></td>
                                     <td class="text-left">VGM</td>
-                                    <td class="text-center"><a target='_blank' :href="`/commercial/export/export-document/vgm-download/${item.id}`"  class="btn btn-sm btn-success"><i
+                                    <td class="text-center"><a target='_blank' :href="`/commercial/export/export-document/vgm-download/${item.id}?type=vgm`"  class="btn btn-sm btn-success"><i
                                                         class="ace-icon fa fa-download bigger-120"
+                                                    ></i></a></td>
+                                </tr>
+                                <tr :key="item.files.length+1">
+                                    <td class="text-center">{{item.files.length+2}}</td>
+                                    <td class="text-center"> <i class="fa fa-file-pdf-o text-danger fa-3x"></i></td>
+                                    <td class="text-left">VGM APL</td>
+                                    <td class="text-center"><a target='_blank' :href="`/commercial/export/export-document/vgm-download/${item.id}?type=apl_vgm`"  class="btn btn-sm btn-success"><i
+                                                     class="ace-icon fa fa-download bigger-120"
                                                     ></i></a></td>
                                 </tr>
                             </tbody>
@@ -645,10 +654,10 @@ export default {
     data(){
         return {
             alphabets:['A','B','C','D','E','F','G','H','I']
-        } 
+        }
     },
     created(){
-        // console.log(this.item);    
+        // console.log(this.item);
     },
     methods: {
         printReport(){
@@ -671,8 +680,8 @@ export default {
         },
 
     },
-   
-    
+
+
 }
 </script>
 

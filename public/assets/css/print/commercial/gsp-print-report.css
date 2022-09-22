@@ -62,11 +62,27 @@
         top: 30px;
         left: 5px;
     }
+    .unitTopExIn{
+        top: 115px;
+    }
+
+    .unitTopExKor{
+        top: 50px;
+        left: -10px;
+    }
 
     .issuedAddress{
         position: absolute;
         top: 127px;
-        left: 500px;
+        left: 508px;
+    }
+    .issuedTopExIn{
+        top: 180px;
+    }
+    
+    .issuedTopExKor{
+        top: 145px;
+        left: 460px;
     }
 
     .consignedAddress{
@@ -74,14 +90,30 @@
         top: 120px;
         left: 0px;
     }
+    .consignedTopExIn{
+        top: 242px;
+        left: 8px;
+    }
+    .consignedTopExKor{
+        top: 165px;
+        left: -10px;
+    }
     .transportAddress{
         position: absolute;
-        top: 280px;
+        top: 240px;
         left: 0px;
+    }
+    .transportTopExIn{
+        top: 335px;
+        left: 8px;
+    }
+    .transportTopExKor{
+        top: 280px;
+        left: -10px;
     }
     .tableAddress{
         position: absolute;
-        top: 460px;
+        top: 480px;
         left: 0px;
     }
     p{
@@ -94,9 +126,92 @@
         left: 555px;
        
     }
+    .declarationLeftAddress{
+        position: absolute;
+        top: 812px;
+        left: 160px;
+       
+    }
+    .declarationLeftAddressKor{
+        position: absolute;
+        top: 770px;
+        left: 142px;
+       
+    }
     .declarationdateddress{
         position: absolute;
         top: 956px;
         left: 510px;
+    }
+    .declarationdLeftateddress{
+        position: absolute;
+        top: 882px;
+        left: 150px;
+    }
+    /*.th-ind-first{
+        width: 2.5% !important;
+    }
+    .th-ind-sec{
+        width: 4% !important;
+    }
+    .th-ind-thir{
+        width: 6% !important;
+    }
+    .th-ind-thir p{
+        font-size:9px !important;
+    }
+    .th-ind-fou{
+        width: 3% !important;
+    }
+    .th-ind-ex{
+        width: 6% !important;
+    }
+    .th-ind-lat{
+        width: 10% !important;
+    }
+    .th-ind-six{
+        width: 7% !important;
+    }*/
+    .th-ind-first{
+        width: 0.3in !important;
+    }
+    .th-ind-sec{
+        width: 0.6in !important;
+    }
+    .th-ind-thir{
+        width: 0.8in !important;
+    }
+
+    /*.th-ind-thir p{
+        margin: 0in 0.2in !important;
+    }*/
+    .th-ind-thir p{
+        font-size:9px !important;
+    }
+    .th-ind-fou{
+        width: 0.7in !important;
+    }
+    .th-ko-fou{
+        width: 0.5in !important;
+    }
+    .th-ind-fi{
+        width: 0.6in !important;
+    }
+    .th-ko-fi{
+        width: 0.5in !important;
+    }
+    .th-ko-fi p{
+        margin: 0.05in 0.08in !important;
+    }
+    .th-ind-six{
+        width: 0.7in !important;
+    }
+    .th-ind-sev{
+        width: 0.7in !important;
+        
+        text-align: left;
+    }
+    .th-ind-sev p{
+        margin-left: -0.17in !important;
     }
 }

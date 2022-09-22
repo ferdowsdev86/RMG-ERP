@@ -56,14 +56,16 @@
                         <td colspan="5" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;border:1px solid black;">
                             <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">NEGOTIATING BANK:</b></p>
                             <p style="font-size:10px;margin:0;"> {{  strtoupper($export->negotiating_bank) }}</p>
-                            <p style="font-size:10px;margin:0;"> {{ strtoupper($export->lc_bank_branch_name) }}</p>
                             <p style="font-size:10px;margin:0;">{{ strtoupper($export->lc_bank_branch_address) }}</p>
+                            <p style="font-size:10px;margin:0;"> {{ strtoupper($export->lc_bank_branch_name) }}</p>
+                            
                         </td>
                         <td colspan="5" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;border:1px solid black;">
                             <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">{{ $export->lc_contract_type === 'Contract' ? 'CONTRACT' : 'L/C' }} ISSUING BANK:</b></p>
                             <p style="font-size:10px;margin:0;"> {{ strtoupper($export->lc_issue_bank) }}</p>
-                            <p style="font-size:10px;margin:0;"> {{ strtoupper($export->buyer_bank_branch_name) }}</p>
                             <p style="font-size:10px;margin:0;">{{ strtoupper($export->buyer_bank_branch_address) }}</p>
+                            <p style="font-size:10px;margin:0;"> {{ strtoupper($export->buyer_bank_branch_name) }}</p>
+                            
                         </td>
                     </tr>
 
@@ -89,7 +91,7 @@
                     </tr>
                     <tr>
                         <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Final Destination : {{ $export->destination }}</b></td>
-                        <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Shipment To : {{ $export->port_name }}</b></td>
+                        <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Port Of Discharge : {{ $export->port_name }}</b></td>
                         <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Feeder VSL : {{ $export->feeder_vessel }}</b></td>
                         <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Sailing On/Or About : {{ $export->vessel_sail }}</b></td>
                     </tr>
@@ -288,14 +290,16 @@
                         <td colspan="4" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;border:1px solid black;">
                             <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">NEGOTIATING BANK:</b></p>
                             <p style="font-size:10px;margin:0;"> {{  strtoupper($export->negotiating_bank) }}</p>
-                            <p style="font-size:10px;margin:0;"> {{ strtoupper($export->lc_bank_branch_name) }}</p>
                             <p style="font-size:10px;margin:0;">{{ strtoupper($export->lc_bank_branch_address) }}</p>
+                            <p style="font-size:10px;margin:0;"> {{ strtoupper($export->lc_bank_branch_name) }}</p>
+                            
                         </td>
                         <td colspan="5" style="font-size:10px;text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;border:1px solid black;">
                             <p style="font-size:10px;margin:0;margin-bottom:2px;"><b style="font-size:10px;text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;text-transform:uppercase;">{{ $export->lc_contract_type === 'Contract' ? 'CONTRACT' : 'L/C' }} ISSUING BANK:</b></p>
                             <p style="font-size:10px;margin:0;"> {{ strtoupper($export->lc_issue_bank) }}</p>
-                            <p style="font-size:10px;margin:0;"> {{ strtoupper($export->buyer_bank_branch_name) }}</p>
                             <p style="font-size:10px;margin:0;">{{ strtoupper($export->buyer_bank_branch_address) }}</p>
+                            <p style="font-size:10px;margin:0;"> {{ strtoupper($export->buyer_bank_branch_name) }}</p>
+                            
                         </td>
                     </tr>
 
@@ -426,7 +430,7 @@
                     </tr>
                     <tr>
                         <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Final Destination : {{ $export->destination }}</b></td>
-                        <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Shipment To : {{ $export->port_name }}</b></td>
+                        <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Port Of Discharge : {{ $export->port_name }}</b></td>
                         <td colspan="3" style="font-size:10px;text-align:left;border:1px solid black;"><b>Feeder VSL : {{ $export->feeder_vessel }}</b></td>
                         <td colspan="2" style="font-size:10px;text-align:left;border:1px solid black;"><b>Sailing On/Or About : {{ $export->vessel_sail }}</b></td>
                     </tr>

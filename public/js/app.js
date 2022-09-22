@@ -14785,13 +14785,11 @@ __webpack_require__.r(__webpack_exports__);
       this.po_data.splice(index, 1);
     },
     getPoSizeqty: function getPoSizeqty(index) {
-      this.selected_po_index = index;
+      this.selected_po_index = index; // if (this.buyer_id == 68) {
+      //     this.dialog = true;
+      // } else {
 
-      if (this.buyer_id == 68) {
-        this.dialog = true;
-      } else {
-        this.all_dialog = true;
-      }
+      this.all_dialog = true; // }
     },
     done: function done() {
       var overed_qty = false;
@@ -15049,13 +15047,11 @@ __webpack_require__.r(__webpack_exports__);
       if (typeof this.inputField.po_size_qty[po_id] == "undefined") {
         axios.get("/production/packing/entry/" + po_id + "/edit").then(function (response) {
           if (response.data.type === "success") {
-            _this3.inputField.po_size_qty[po_id] = response.data.value;
+            _this3.inputField.po_size_qty[po_id] = response.data.value; // if (this.selected_buyer_id == 68) {
 
-            if (_this3.selected_buyer_id == 68) {
-              Object.values(_this3.inputField.po_size_qty[po_id]).forEach(function (val) {
-                val.packing_qty = val.qty;
-              });
-            }
+            Object.values(_this3.inputField.po_size_qty[po_id]).forEach(function (val) {
+              val.packing_qty = val.qty;
+            }); // }
 
             _this3.selectedModel = Object.values(response.data.value); // packing_qty
 
@@ -15066,21 +15062,18 @@ __webpack_require__.r(__webpack_exports__);
               net_weight: _this3.po_data[index].net_weight,
               gross_weight: _this3.po_data[index].gross_weight,
               net_net_weight: _this3.po_data[index].net_net_weight
-            };
+            }; // if (this.selected_buyer_id == 68) {
+            //     this.dialog = true;
+            // } else {
 
-            if (_this3.selected_buyer_id == 68) {
-              _this3.dialog = true;
-            } else {
-              _this3.all_dialog = true;
-            }
+            _this3.all_dialog = true; // }
           }
         });
       } else {
-        if (this.selected_buyer_id == 68) {
-          this.dialog = true;
-        } else {
-          this.all_dialog = true;
-        }
+        // if (this.selected_buyer_id == 68) {
+        //     this.dialog = true;
+        // } else {
+        this.all_dialog = true; // }
       }
     },
     done: function done() {

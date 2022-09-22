@@ -613,7 +613,7 @@ class PackingController extends Controller
             'packing_no',
             DB::raw('sum(packing_qty) as total_packing_qty'),
 
-        ])->get();
+        ])->orderBy('id','desc')->get();
         return view('commercial.export.packing.list', compact('data'));
     }
 

@@ -29,8 +29,7 @@
                         <hr>
                         <div class="report-gsp-fixed"
                             id="printArea">
-                            <table class="table table-borderless unitAddress"
-                                style="width: 30%;margin-left:42px;margin-top:10px;">
+                            <table class="table table-borderless unitAddress" :class="data.country_name === 'india'?'unitTopExIn':data.country_name === 'korea'?'unitTopExKor':''" style="width: 30%;margin-left:42px;margin-top:10px;">
                                 <tr>
                                     <th>{{ data.unit_name }}</th>
                                     <th style="width: 25%">EPB REGN</th>
@@ -41,16 +40,13 @@
                                 </tr>
                             </table>
 
-                            <table
-                                class="table table-borderless issuedAddress"
-                                style="width: 5%;margin-left:42px;">
+                            <table class="table table-borderless issuedAddress" :class="data.country_name === 'india'?'issuedTopExIn':data.country_name === 'korea'?'issuedTopExKor':''" style="width: 5%;margin-left:42px;">
                                 <tr>
                                     <th>BANGLADESH</th>
                                 </tr>
                             </table>
 
-                            <table class="table table-borderless consignedAddress"
-                                style="width: 45%;margin-left:42px;">
+                            <table class="table table-borderless consignedAddress" :class="data.country_name === 'india'?'consignedTopExIn':data.country_name === 'korea'?'consignedTopExKor':''" style="width: 45%;margin-left:42px;">
                                 <tr>
                                     <th >
                                         {{ data.address }}
@@ -58,45 +54,132 @@
                                 </tr>
                             </table>
 
-                            <table
-                                class="table table-borderless transportAddress"
-                                style="width: 45%;margin-left:42px;">
+                            <table class="table table-borderless transportAddress" :class="data.country_name === 'india'?'transportTopExIn':data.country_name === 'korea'?'transportTopExKor':''" style="width: 45%;margin-left:42px;">
                                 <tr>
                                     <th>{{ data.port_of_loading }} BY {{ data.ship_name }}</th>
                                 </tr>
                                 <tr>
                                     <th>
                                         B/L NO: {{ data.bl_no }}
-                                        &nbsp;&nbsp;&nbsp;&nbsp; SAILING
+                                        &nbsp;&nbsp;  <span v-if="data.country_name === 'australia' || data.country_name === 'korea' || data.country_name === 'india'">ON BOARD</span>
+                                        <span v-else>SAILING</span>
                                         DT.{{ data.vessel_sail }}
                                     </th>
                                 </tr>
                                 <tr>
                                     <th>F/VESSEL: {{ data.feeder_vessel }}</th>
                                 </tr>
+                                <tr v-if="data.mr_buyer_b_id === '68'">
+                                    <th>CONTAINER NO: {{ data.container_no }}</th>
+                                </tr>
                             </table>
 
-                            <table class="table table-borderless tableAddress"
+                            <table v-if="data.country_name === 'india' || data.country_name ==='korea'" class="table table-borderless tableAddress"
+                                style="width: 95%;margin-left:42px;">
+                                <tr v-for="(item, k) in data.po_info">
+                                    <th class="th-ind-first" style="text-align: left; text-transform: uppercase">
+                                        <p>{{ item.hs_code }}</p> 
+                                        <br />
+                                        <br />
+
+                                    </th>
+                                    <th class="th-ind-sec" style="text-align: left; text-transform: uppercase">
+                                        <p>{{ item.carton_qty }} <span v-if="item.carton_qty > 1">CTNS</span><span v-else>CTN</span></p>
+                                        <br />
+                                    </th>
+                                    <th class="th-ind-thir" style="position:relative; text-align: left; text-transform: uppercase ">
+                                        
+                                        <p>{{ item.garment_description }}</p>
+                                        <br />
+                                        
+                                        <p >ORDER:{{ item.po_no }}</p>
+                                        
+                                    </th>
+                                    <th :class="data.country_name === 'korea'?'th-ko-fou':'th-ind-fou'"style="text-align: center;">
+                                        "B" <br> 48 %
+                                    </th>
+                                    <th :class="data.country_name === 'korea'?'th-ko-fi':'th-ind-fi'" style="text-align: center;">
+                                        <p style="text-align: center">
+                                            {{ item .inv_qty }}
+                                        </p>
+                                        &nbsp; ({{ item.qty_word }})
+                                        <br /> PCS ONLY.
+                                        <div v-if="data.country_name === 'korea'">
+                                            <br>
+                                            <p style="text-align: center">
+                                                N. WEIGHT: <br> {{ data.net_weight }} KG
+                                            </p>
+                                        </div>
+                                    </th>
+                                    <th class="th-ind-six" style="text-align: center;">
+                                        
+                                    </th>
+                                    <th v-if="data.country_name === 'india'" class="th-ind-sev">
+                                        <p>US$ {{ item.po_value }} <br />(US DOLLARS <br>{{ item.value_word }})</p>
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th></th>
+                                    <th></th>
+
+                                    <th class="th-ind-thir2">
+                                        
+                                        <p>CONTRACT NO.:<br> {{ data.lc_contract_no }}</p><br>
+                                        <p>DT. {{ data.contract_issue_date }}</p>
+                                        <p>EXP NO. : <br>{{ data.exp_no }}</p><br>
+                                        <p>DT. {{ data.exp_date }}</p>
+                                        
+                                    </th>
+                                    <th>
+                                        
+                                    </th>
+                                    <th>
+                                        
+                                    </th>
+                                    <th class="th-ind-six" style=" text-align: center; position: relative; bottom: 60px;">
+                                        {{ data.invoice_no }} <br />DT.{{ data.invoice_date }}
+                                    </th>
+                                    <th v-if="data.country_name === 'india'">
+                                        
+                                    </th>
+                                </tr>
+                            </table>
+                            <table v-else class="table table-borderless tableAddress"
                                 style="width: 95%;margin-left:42px;">
                                 <tr v-for="(item, k) in data.po_info">
                                     <th style="width: 20%; text-align: left; text-transform: uppercase">
-                                        <p>{{ k+1 }}</p><p style="text-transform: uppercase">({{ item.sl_word }})</p> <br />
+                                        <div v-if="data.country_name === 'korea' || data.country_name === 'india'">
+                                            <p>{{ item.hs_code }}</p> 
+                                        </div>
+                                        <div v-else>
+                                            <p>{{ k+1 }}</p><p style="text-transform: uppercase">({{ item.sl_word }})</p> 
+                                        </div>
                                         <br />
-                                        
+                                        <br />
                                     </th>
 
                                     <th style="width: 30%">
-                                        <p>{{ item.carton_qty }} CTN</p>
+                                        <p>{{ item.carton_qty }} <span v-if="item.carton_qty > 1">CTNS</span><span v-else>CTN</span></p>
                                         <br />
                                         <p>{{ item.garment_description }}</p>
                                         <br />
-                                        <p>AS PER ORDER NO.:{{ item.po_no }}</p>
-                                        <p>CAT NO. {{ item.cat_no }}</p>
+                                        <p v-if="data.mr_buyer_b_id==='68'">
+                                            P.O. NO.:{{ item.po_no }}
+                                            <br>
+                                            STYLE NO: {{ item.material }}
+                                        </p>
+                                        <p v-else>AS PER ORDER NO.:{{ item.po_no }}</p>
+                                        <p>CAT NO. : {{ item.cat_no }}</p>
                                         
                                     </th>
                                     <th style="width: 12%; text-align: center;">
-                                        <p>"W"</p>
-                                        <p>{{ item.hs_code }}</p>
+                                        <div v-if="data.country_name === 'korea' || data.country_name === 'india'">
+                                            "B" <br> 48 %
+                                        </div>
+                                        <div v-else>
+                                            <p>"W"</p>
+                                            <p>{{ item.hs_code }}</p>
+                                        </div>
                                     </th>
                                     <th style="width: 12%; text-align: center;">
                                         <p style="text-align: center">
@@ -104,6 +187,12 @@
                                         </p>
                                         &nbsp; ({{ item.qty_word }})
                                         <br /> PCS ONLY.
+                                        <div v-if="data.country_name === 'korea'">
+                                            <br>
+                                            <p style="text-align: center">
+                                                N. WEIGHT: <br> {{ data.net_weight }} KG
+                                            </p>
+                                        </div>
                                     </th>
                                     <th style="width: 12%; text-align: center;">
                                         
@@ -113,17 +202,26 @@
                                     <th style="width: 20%; text-align: left">
                                         <br />
                                         <br />
-                                        <p>TO: {{ data.dc_code }}</p>
-                                        <p>ORDER NO.:{{ data.po_no }}</p>
-                                        <p>SIZE:</p>
-                                        <p>COLOUR :</p>
-                                        <p>NO. OF PCS IN CRTN :</p>
-                                        <p>CRTN NO.:</p>
-                                        <p>CRTN MSRMMNT:</p>
+                                        <div v-if="data.mr_buyer_b_id === '68'" style="margin-left:15px;">
+                                            <p>LOT NO.</p>
+                                            <p style="text-transform:uppercase">TO: {{ data.warehouse_name }}</p>
+                                            <p><u>SIDE MARK</u></p>
+                                            <p>G.W.:</p>
+                                            <p>N.W. :</p>
+                                            <p>MEAS :</p>
+                                        </div>
+                                        <div v-else>
+                                            <p>TO: {{ data.dc_code }}</p>
+                                            <p>ORDER NO.:{{ data.po_no }}</p>
+                                            <p>SIZE: </p>
+                                            <p>COLOUR :</p>
+                                            <p>NO. OF PCS IN CRTN :</p>
+                                            <p>CRTN NO.:</p>
+                                            <p>CRTN MSRMMNT:</p>
+                                        </div>
                                     </th>
 
                                     <th style="width: 30%">
-                                        
                                         <br />
                                         <br />
                                         <p>CONTRACT NO.:{{ data.lc_contract_no }}</p>
@@ -148,21 +246,17 @@
                                 </tr>
                             </table>
 
-                            <table
-                                class="table table-borderless declarationAddress"
-                                style="width: 10%">
+                            <table class="table table-borderless "
+                                style="width: 10%" :class="data.country_name !== 'india'?data.country_name !== 'korea' ?'declarationdateddress':'declarationLeftAddressKor':'declarationLeftAddress'">
                                 <tr>
                                     <th>BANGLADESH</th>
                                 </tr>
                             </table>
 
-                            <table
-                                class="table table-borderless declarationdateddress"
-                                style="width: 20%"
-                            >
+                            <table class="table table-borderless" :class="(data.country_name !== 'korea' && data.country_name !== 'india')?'declarationdateddress':'declarationdLeftateddress'" style="width: 20%">
                                 <tr>
                                     <th>
-                                        <p>{{ data.country_name }}</p>
+                                        <p style="text-transform:uppercase">{{ data.country_name }}</p>
                                         <p>DHAKA, {{ data.current_date }}</p>
                                     </th>
                                 </tr>

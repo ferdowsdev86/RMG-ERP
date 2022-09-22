@@ -100795,6 +100795,7 @@ var render = function render() {
     }
   }, [_c("table", {
     staticClass: "table table-borderless unitAddress",
+    "class": _vm.data.country_name === "india" ? "unitTopExIn" : _vm.data.country_name === "korea" ? "unitTopExKor" : "",
     staticStyle: {
       width: "30%",
       "margin-left": "42px",
@@ -100808,19 +100809,89 @@ var render = function render() {
     staticStyle: {
       width: "25%"
     }
-  }, [_vm._v("NO.BD05326")])])]), _vm._v(" "), _vm._m(0), _vm._v(" "), _c("table", {
+  }, [_vm._v("NO.BD05326")])])]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless issuedAddress",
+    "class": _vm.data.country_name === "india" ? "issuedTopExIn" : _vm.data.country_name === "korea" ? "issuedTopExKor" : "",
+    staticStyle: {
+      width: "5%",
+      "margin-left": "42px"
+    }
+  }, [_vm._m(0)]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless consignedAddress",
+    "class": _vm.data.country_name === "india" ? "consignedTopExIn" : _vm.data.country_name === "korea" ? "consignedTopExKor" : "",
     staticStyle: {
       width: "45%",
       "margin-left": "42px"
     }
   }, [_c("tr", [_c("th", [_vm._v("\n                                    " + _vm._s(_vm.data.address) + "\n                                ")])])]), _vm._v(" "), _c("table", {
     staticClass: "table table-borderless transportAddress",
+    "class": _vm.data.country_name === "india" ? "transportTopExIn" : _vm.data.country_name === "korea" ? "transportTopExKor" : "",
     staticStyle: {
       width: "45%",
       "margin-left": "42px"
     }
-  }, [_c("tr", [_c("th", [_vm._v(_vm._s(_vm.data.port_of_loading) + " BY " + _vm._s(_vm.data.ship_name))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                    B/L NO: " + _vm._s(_vm.data.bl_no) + "\n                                         SAILING\n                                    DT." + _vm._s(_vm.data.vessel_sail) + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("F/VESSEL: " + _vm._s(_vm.data.feeder_vessel))])])]), _vm._v(" "), _c("table", {
+  }, [_c("tr", [_c("th", [_vm._v(_vm._s(_vm.data.port_of_loading) + " BY " + _vm._s(_vm.data.ship_name))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                    B/L NO: " + _vm._s(_vm.data.bl_no) + "\n                                        "), _vm.data.country_name === "australia" || _vm.data.country_name === "korea" || _vm.data.country_name === "india" ? _c("span", [_vm._v("ON BOARD")]) : _c("span", [_vm._v("SAILING")]), _vm._v("\n                                    DT." + _vm._s(_vm.data.vessel_sail) + "\n                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("F/VESSEL: " + _vm._s(_vm.data.feeder_vessel))])]), _vm._v(" "), _vm.data.mr_buyer_b_id === "68" ? _c("tr", [_c("th", [_vm._v("CONTAINER NO: " + _vm._s(_vm.data.container_no))])]) : _vm._e()]), _vm._v(" "), _vm.data.country_name === "india" || _vm.data.country_name === "korea" ? _c("table", {
+    staticClass: "table table-borderless tableAddress",
+    staticStyle: {
+      width: "95%",
+      "margin-left": "42px"
+    }
+  }, [_vm._l(_vm.data.po_info, function (item, k) {
+    return _c("tr", [_c("th", {
+      staticClass: "th-ind-first",
+      staticStyle: {
+        "text-align": "left",
+        "text-transform": "uppercase"
+      }
+    }, [_c("p", [_vm._v(_vm._s(item.hs_code))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br")]), _vm._v(" "), _c("th", {
+      staticClass: "th-ind-sec",
+      staticStyle: {
+        "text-align": "left",
+        "text-transform": "uppercase"
+      }
+    }, [_c("p", [_vm._v(_vm._s(item.carton_qty) + " "), item.carton_qty > 1 ? _c("span", [_vm._v("CTNS")]) : _c("span", [_vm._v("CTN")])]), _vm._v(" "), _c("br")]), _vm._v(" "), _c("th", {
+      staticClass: "th-ind-thir",
+      staticStyle: {
+        position: "relative",
+        "text-align": "left",
+        "text-transform": "uppercase"
+      }
+    }, [_c("p", [_vm._v(_vm._s(item.garment_description))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("ORDER:" + _vm._s(item.po_no))])]), _vm._v(" "), _c("th", {
+      "class": _vm.data.country_name === "korea" ? "th-ko-fou" : "th-ind-fou",
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v('\n                                    "B" '), _c("br"), _vm._v(" 48 %\n                                ")]), _vm._v(" "), _c("th", {
+      "class": _vm.data.country_name === "korea" ? "th-ko-fi" : "th-ind-fi",
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_c("p", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v("\n                                        " + _vm._s(item.inv_qty) + "\n                                    ")]), _vm._v("\n                                      (" + _vm._s(item.qty_word) + ")\n                                    "), _c("br"), _vm._v(" PCS ONLY.\n                                    "), _vm.data.country_name === "korea" ? _c("div", [_c("br"), _vm._v(" "), _c("p", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v("\n                                            N. WEIGHT: "), _c("br"), _vm._v(" " + _vm._s(_vm.data.net_weight) + " KG\n                                        ")])]) : _vm._e()]), _vm._v(" "), _c("th", {
+      staticClass: "th-ind-six",
+      staticStyle: {
+        "text-align": "center"
+      }
+    }), _vm._v(" "), _vm.data.country_name === "india" ? _c("th", {
+      staticClass: "th-ind-sev"
+    }, [_c("p", [_vm._v("US$ " + _vm._s(item.po_value) + " "), _c("br"), _vm._v("(US DOLLARS "), _c("br"), _vm._v(_vm._s(item.value_word) + ")")])]) : _vm._e()]);
+  }), _vm._v(" "), _c("tr", [_c("th"), _vm._v(" "), _c("th"), _vm._v(" "), _c("th", {
+    staticClass: "th-ind-thir2"
+  }, [_c("p", [_vm._v("CONTRACT NO.:"), _c("br"), _vm._v(" " + _vm._s(_vm.data.lc_contract_no))]), _c("br"), _vm._v(" "), _c("p", [_vm._v("DT. " + _vm._s(_vm.data.contract_issue_date))]), _vm._v(" "), _c("p", [_vm._v("EXP NO. : "), _c("br"), _vm._v(_vm._s(_vm.data.exp_no))]), _c("br"), _vm._v(" "), _c("p", [_vm._v("DT. " + _vm._s(_vm.data.exp_date))])]), _vm._v(" "), _c("th"), _vm._v(" "), _c("th"), _vm._v(" "), _c("th", {
+    staticClass: "th-ind-six",
+    staticStyle: {
+      "text-align": "center",
+      position: "relative",
+      bottom: "60px"
+    }
+  }, [_vm._v("\n                                    " + _vm._s(_vm.data.invoice_no) + " "), _c("br"), _vm._v("DT." + _vm._s(_vm.data.invoice_date) + "\n                                ")]), _vm._v(" "), _vm.data.country_name === "india" ? _c("th") : _vm._e()])], 2) : _c("table", {
     staticClass: "table table-borderless tableAddress",
     staticStyle: {
       width: "95%",
@@ -100833,20 +100904,20 @@ var render = function render() {
         "text-align": "left",
         "text-transform": "uppercase"
       }
-    }, [_c("p", [_vm._v(_vm._s(k + 1))]), _c("p", {
+    }, [_vm.data.country_name === "korea" || _vm.data.country_name === "india" ? _c("div", [_c("p", [_vm._v(_vm._s(item.hs_code))])]) : _c("div", [_c("p", [_vm._v(_vm._s(k + 1))]), _c("p", {
       staticStyle: {
         "text-transform": "uppercase"
       }
-    }, [_vm._v("(" + _vm._s(item.sl_word) + ")")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br")]), _vm._v(" "), _c("th", {
+    }, [_vm._v("(" + _vm._s(item.sl_word) + ")")])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br")]), _vm._v(" "), _c("th", {
       staticStyle: {
         width: "30%"
       }
-    }, [_c("p", [_vm._v(_vm._s(item.carton_qty) + " CTN")]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.garment_description))]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("AS PER ORDER NO.:" + _vm._s(item.po_no))]), _vm._v(" "), _c("p", [_vm._v("CAT NO. " + _vm._s(item.cat_no))])]), _vm._v(" "), _c("th", {
+    }, [_c("p", [_vm._v(_vm._s(item.carton_qty) + " "), item.carton_qty > 1 ? _c("span", [_vm._v("CTNS")]) : _c("span", [_vm._v("CTN")])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.garment_description))]), _vm._v(" "), _c("br"), _vm._v(" "), _vm.data.mr_buyer_b_id === "68" ? _c("p", [_vm._v("\n                                        P.O. NO.:" + _vm._s(item.po_no) + "\n                                        "), _c("br"), _vm._v("\n                                        STYLE NO: " + _vm._s(item.material) + "\n                                    ")]) : _c("p", [_vm._v("AS PER ORDER NO.:" + _vm._s(item.po_no))]), _vm._v(" "), _c("p", [_vm._v("CAT NO. : " + _vm._s(item.cat_no))])]), _vm._v(" "), _c("th", {
       staticStyle: {
         width: "12%",
         "text-align": "center"
       }
-    }, [_c("p", [_vm._v('"W"')]), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.hs_code))])]), _vm._v(" "), _c("th", {
+    }, [_vm.data.country_name === "korea" || _vm.data.country_name === "india" ? _c("div", [_vm._v('\n                                        "B" '), _c("br"), _vm._v(" 48 %\n                                    ")]) : _c("div", [_c("p", [_vm._v('"W"')]), _vm._v(" "), _c("p", [_vm._v(_vm._s(item.hs_code))])])]), _vm._v(" "), _c("th", {
       staticStyle: {
         width: "12%",
         "text-align": "center"
@@ -100855,7 +100926,11 @@ var render = function render() {
       staticStyle: {
         "text-align": "center"
       }
-    }, [_vm._v("\n                                        " + _vm._s(item.inv_qty) + "\n                                    ")]), _vm._v("\n                                      (" + _vm._s(item.qty_word) + ")\n                                    "), _c("br"), _vm._v(" PCS ONLY.\n                                ")]), _vm._v(" "), _c("th", {
+    }, [_vm._v("\n                                        " + _vm._s(item.inv_qty) + "\n                                    ")]), _vm._v("\n                                      (" + _vm._s(item.qty_word) + ")\n                                    "), _c("br"), _vm._v(" PCS ONLY.\n                                    "), _vm.data.country_name === "korea" ? _c("div", [_c("br"), _vm._v(" "), _c("p", {
+      staticStyle: {
+        "text-align": "center"
+      }
+    }, [_vm._v("\n                                            N. WEIGHT: "), _c("br"), _vm._v(" " + _vm._s(_vm.data.net_weight) + " KG\n                                        ")])]) : _vm._e()]), _vm._v(" "), _c("th", {
       staticStyle: {
         width: "12%",
         "text-align": "center"
@@ -100866,7 +100941,15 @@ var render = function render() {
       width: "20%",
       "text-align": "left"
     }
-  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", [_vm._v("TO: " + _vm._s(_vm.data.dc_code))]), _vm._v(" "), _c("p", [_vm._v("ORDER NO.:" + _vm._s(_vm.data.po_no))]), _vm._v(" "), _c("p", [_vm._v("SIZE:")]), _vm._v(" "), _c("p", [_vm._v("COLOUR :")]), _vm._v(" "), _c("p", [_vm._v("NO. OF PCS IN CRTN :")]), _vm._v(" "), _c("p", [_vm._v("CRTN NO.:")]), _vm._v(" "), _c("p", [_vm._v("CRTN MSRMMNT:")])]), _vm._v(" "), _c("th", {
+  }, [_c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _vm.data.mr_buyer_b_id === "68" ? _c("div", {
+    staticStyle: {
+      "margin-left": "15px"
+    }
+  }, [_c("p", [_vm._v("LOT NO.")]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v("TO: " + _vm._s(_vm.data.warehouse_name))]), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("p", [_vm._v("G.W.:")]), _vm._v(" "), _c("p", [_vm._v("N.W. :")]), _vm._v(" "), _c("p", [_vm._v("MEAS :")])]) : _c("div", [_c("p", [_vm._v("TO: " + _vm._s(_vm.data.dc_code))]), _vm._v(" "), _c("p", [_vm._v("ORDER NO.:" + _vm._s(_vm.data.po_no))]), _vm._v(" "), _c("p", [_vm._v("SIZE: ")]), _vm._v(" "), _c("p", [_vm._v("COLOUR :")]), _vm._v(" "), _c("p", [_vm._v("NO. OF PCS IN CRTN :")]), _vm._v(" "), _c("p", [_vm._v("CRTN NO.:")]), _vm._v(" "), _c("p", [_vm._v("CRTN MSRMMNT:")])])]), _vm._v(" "), _c("th", {
     staticStyle: {
       width: "30%"
     }
@@ -100877,35 +100960,40 @@ var render = function render() {
       position: "relative",
       bottom: "60px"
     }
-  }, [_vm._v("\n                                    " + _vm._s(_vm.data.invoice_no) + " "), _c("br"), _vm._v("DT." + _vm._s(_vm.data.invoice_date) + "\n                                ")])])], 2), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("table", {
-    staticClass: "table table-borderless declarationdateddress",
+  }, [_vm._v("\n                                    " + _vm._s(_vm.data.invoice_no) + " "), _c("br"), _vm._v("DT." + _vm._s(_vm.data.invoice_date) + "\n                                ")])])], 2), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless",
+    "class": _vm.data.country_name !== "india" ? _vm.data.country_name !== "korea" ? "declarationdateddress" : "declarationLeftAddressKor" : "declarationLeftAddress",
+    staticStyle: {
+      width: "10%"
+    }
+  }, [_vm._m(2)]), _vm._v(" "), _c("table", {
+    staticClass: "table table-borderless",
+    "class": _vm.data.country_name !== "korea" && _vm.data.country_name !== "india" ? "declarationdateddress" : "declarationdLeftateddress",
     staticStyle: {
       width: "20%"
     }
-  }, [_c("tr", [_c("th", [_c("p", [_vm._v(_vm._s(_vm.data.country_name))]), _vm._v(" "), _c("p", [_vm._v("DHAKA, " + _vm._s(_vm.data.current_date))])])])])])])])])])]);
+  }, [_c("tr", [_c("th", [_c("p", {
+    staticStyle: {
+      "text-transform": "uppercase"
+    }
+  }, [_vm._v(_vm._s(_vm.data.country_name))]), _vm._v(" "), _c("p", [_vm._v("DHAKA, " + _vm._s(_vm.data.current_date))])])])])])])])])])]);
 };
 
 var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("table", {
-    staticClass: "table table-borderless issuedAddress",
-    staticStyle: {
-      width: "5%",
-      "margin-left": "42px"
-    }
-  }, [_c("tr", [_c("th", [_vm._v("BANGLADESH")])])]);
+  return _c("tr", [_c("th", [_vm._v("BANGLADESH")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("table", {
-    staticClass: "table table-borderless declarationAddress",
-    staticStyle: {
-      width: "10%"
-    }
-  }, [_c("tr", [_c("th", [_vm._v("BANGLADESH")])])]);
+  return _c("p", [_c("u", [_vm._v("SIDE MARK")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("th", [_vm._v("BANGLADESH")])]);
 }];
 render._withStripped = true;
 

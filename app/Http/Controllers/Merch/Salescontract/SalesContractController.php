@@ -1693,7 +1693,6 @@ class SalesContractController extends Controller
             {
                 $sales->update([
                     'buyer_status' => 1,
-                    'contract_issue_date' => date('Y-m-d'),
                     'approved_by' => auth()->user()->id,
                     'mr_buyer_contact_id' => $buyer_contact ? $buyer_contact->bcont_id : null
                 ]);

@@ -1118,7 +1118,6 @@ export default {
             try{
                 axios.put('/commercial/export/vessel_booking/'+this.fields.id, this.editField.details)
                      .then(response => {
-
                         var k = this.fields.index;
                         if(response.data.status === true){
                             console.log(response.data);

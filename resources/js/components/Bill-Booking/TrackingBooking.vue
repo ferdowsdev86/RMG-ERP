@@ -202,7 +202,7 @@
                         <div class="container">
                             <div class="row" v-if="modalType == 'Add'" v-for="(tracking_booking,i) in fields.tracking_booking" :key="i">
                                
-                            <div class="col-2">
+                            <div class="col">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px">
                                     <v-select v-model="tracking_booking.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="unit_id=>unit_id.hr_unit_id"  :id="'unit_id-'+i">
@@ -210,8 +210,18 @@
                                     <label :for="'unit_id-'+i">Unit</label>
                                 </div>
                             </div>
+
+                            <div class="col">
+                                <div class="form-group has-float-label has-required"
+                                    style="margin-bottom: 0px">
+                                    <input type="date" class="form-control"
+                                    :id="'booking_date-'+i" v-model="tracking_booking.booking_date"
+                                        placeholder="booking date" autocomplete="off" />
+                                    <label :for="'booking_date-'+i">Booking Date</label>
+                                </div>
+                            </div>
                      
-                            <div class="col-2">
+                            <div class="col">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px">
                                     <input type="text" class="form-control"
@@ -221,16 +231,17 @@
                                 </div>
                             </div>
 
-                            <div class="col-2">
+                            <div class="col">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px">
-                                    <input type="date" class="form-control"
-                                    :id="'booking_date-'+i" v-model="tracking_booking.booking_date"
-                                        placeholder="booking date" autocomplete="off" />
-                                    <label :for="'booking_date-'+i">Booking Date</label>
+                                    <input type="text" class="form-control"
+                                    :id="'vehicle_sl-'+i" v-model="tracking_booking.vehicle_sl"
+                                        placeholder="vehicle_sl" autocomplete="off" readonly/>
+                                    <label :for="'vehicle_sl-'+i">Vehicle SL.</label>
                                 </div>
                             </div>
-                            <div class="col-2">
+
+                            <div class="col">
                                 <div class="form-group has-float-label"
                                     style="margin-bottom: 0px">
                                     <input type="text" class="form-control"
@@ -239,7 +250,7 @@
                                     <label :for="'destination-'+i">Destination</label>
                                </div>
                             </div>
-                            <div class="col-1">
+                            <div class="col">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px">
                                     <input type="number" class="form-control"
@@ -248,7 +259,7 @@
                                     <label :for="'amount-'+i">Amount</label>         
                                 </div>
                             </div>
-                            <div class="col-2">
+                            <div class="col">
                                 <div class="form-group has-float-label "
                                     style="margin-bottom: 0px">
                                     <div class="form-group has-float-label "
@@ -285,17 +296,7 @@
                                        <label :for="'unit_id'">Unit</label>
                                    </div>
                                </div>
-                        
-                               <div class="col-2">
-                                   <div class="form-group has-float-label has-required"
-                                       style="margin-bottom: 0px">
-                                       <input type="text" class="form-control"
-                                        :id="'transport_name'+i" v-model="fieldsEdit.transport_name"
-                                        placeholder="transport_name" autocomplete="off" />
-                                       <label :for="'transport_name'">Transport Name</label>
-                                   </div>
-                               </div>
-   
+
                                <div class="col-2">
                                    <div class="form-group has-float-label has-required"
                                        style="margin-bottom: 0px">
@@ -305,6 +306,28 @@
                                        <label :for="'booking_date'">Booking Date</label>
                                    </div>
                                </div>
+                        
+                               <div class="col-2">
+                                   <div class="form-group has-float-label has-required"
+                                       style="margin-bottom: 0px">
+                                       <input type="text" class="form-control"
+                                        :id="'transport_name'" v-model="fieldsEdit.transport_name"
+                                        placeholder="transport_name" autocomplete="off" />
+                                       <label :for="'transport_name'">Transport Name</label>
+                                   </div>
+                               </div>
+
+                               <div class="col-2">
+                                   <div class="form-group has-float-label has-required"
+                                       style="margin-bottom: 0px">
+                                       <input type="text" class="form-control"
+                                        :id="'vehicle_sl'" v-model="fieldsEdit.vehicle_sl"
+                                        placeholder="vehicle_sl" autocomplete="off" readonly />
+                                       <label :for="'vehicle_sl'">Vehicle SL.</label>
+                                   </div>
+                               </div>
+   
+                           
                                <div class="col-2">
                                    <div class="form-group has-float-label has-required"
                                        style="margin-bottom: 0px">
@@ -372,13 +395,14 @@ export default {
             modalTitle:'',
             fields: {
                 tracking_booking: [
-                    {unit_id:'',transport_name:'',booking_date:'',destination:'',amount:'',remarks:''}
+                    {unit_id:'',transport_name:'',booking_date:'',vehicle_sl:'',destination:'',amount:'',remarks:''}
                                  ]
             },
              fieldsEdit:{
                id:'',
                unit_id:'',
                transport_name:'',
+               vehicle_sl:'',
                booking_date:'',
                destination:'',
                amount:'',
@@ -500,7 +524,7 @@ export default {
         {
             this.fields= {
             tracking_booking: [
-                {unit_id:'',transport_name:'',booking_date:'',destination:'',amount:'',remarks:''}
+            {unit_id:'',transport_name:'',booking_date:'',vehicle_sl:'',destination:'',amount:'',remarks:''}
                              ]
             };
             this.trackingBookingDialog = true;
@@ -549,7 +573,7 @@ export default {
         },
         addTrackingBookingRow()
         {
-            this.fields.tracking_booking.push({unit_id:'',transport_name:'',booking_date:'',destination:'',amount:'',remarks:''});
+            this.fields.tracking_booking.push( {unit_id:'',transport_name:'',booking_date:'',vehicle_sl:'',destination:'',amount:'',remarks:''});
         },
         removeTrackingBookingRow(index)
         {
@@ -569,6 +593,7 @@ export default {
                             this.filteredData[k].unit_id = response.data.value.unit_id;
                             this.filteredData[k].transport_name = response.data.value.transport_name;
                             this.filteredData[k].booking_date = response.data.value.booking_date;
+                            this.filteredData[k].vehicle_sl = response.data.value.vehicle_sl;
                             this.filteredData[k].unit  = response.data.value.unit;
                             this.filteredData[k].destination  = response.data.value.destination;
                             this.filteredData[k].amount  = response.data.value.amount;
@@ -613,6 +638,22 @@ export default {
                    })
                   
         },
+        file_check(data){
+     
+     axios.get('/commercial/setup/previous_file_check/'+data)
+         .then((response) => {
+            console.log(response.data);
+
+
+            
+         })
+         .catch((error) => {
+             console.log(error);
+         });
+
+   
+
+      }
        
     }
 

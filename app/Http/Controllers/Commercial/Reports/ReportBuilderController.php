@@ -898,10 +898,14 @@ class ReportBuilderController extends Controller
 
         $data = DB::table('mbmcomm.export_master as a')
             ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->leftJoin('mr_buyer_notify_parties as l','a.notify_party_id','=','l.id')
             ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
-            ->leftJoin('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
-            ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
+            ->leftJoin('mr_buyer as g','l.mr_buyer_id','=','g.b_id')
+            ->leftJoin('mr_country as h','l.country_id','=','h.cnt_id')
             ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
+            ->leftJoin('country_dc_code as k','a.country_dccode_id','=','k.id')
+            
+            ->leftJoin('hr_unit as m','b.hr_unit_id','=','m.hr_unit_id')
             ->select(
                 'a.cm_sales_contract_id',
                 'a.invoice_no',
@@ -915,6 +919,8 @@ class ReportBuilderController extends Controller
                 'a.bl_date',
                 'a.ship_mode_id',
                 'a.mother_vessel as vessel_name',
+                'a.port_of_loading',
+                'a.vessel_sail',
                 'b.lc_contract_no',
                 'b.contract_issue_date',
                 'g.b_name',
@@ -926,6 +932,10 @@ class ReportBuilderController extends Controller
                 'f.zip',
                 'f.address',
                 'j.port_name',
+                'k.dc_code',
+                'l.address as notify_address',
+                'm.hr_unit_name',
+                'm.hr_unit_address',
                 )
             ->where('a.id', $id)
             ->first();
@@ -951,7 +961,7 @@ class ReportBuilderController extends Controller
                     $q->po_no=str_replace('-', '/', $q->po_no);
                     return $q;
                 });
-
+            $data->po_no = $export_po->first()->po_no;
             $data->po_info = $export_po;
             return $data;
     }

@@ -45,6 +45,9 @@
                                 >
                                     <i class="fa fa-file-pdf-o"></i>
                                 </a>
+
+                               
+
                             </div>
                         </div>
                        
@@ -421,8 +424,16 @@
                                     <td class="text-center">{{item.files.length+1}}</td>
                                     <td class="text-center"> <i class="fa fa-file-pdf-o text-danger fa-3x"></i></td>
                                     <td class="text-left">VGM</td>
-                                    <td class="text-center"><a target='_blank' :href="`/commercial/export/export-document/vgm-download/${item.id}`"  class="btn btn-sm btn-success"><i
+                                    <td class="text-center"><a target='_blank' :href="`/commercial/export/export-document/vgm-download/${item.id}?type=vgm`"  class="btn btn-sm btn-success"><i
                                                         class="ace-icon fa fa-download bigger-120"
+                                                    ></i></a></td>
+                                </tr>
+                                <tr :key="item.files.length+1">
+                                    <td class="text-center">{{item.files.length+2}}</td>
+                                    <td class="text-center"> <i class="fa fa-file-pdf-o text-danger fa-3x"></i></td>
+                                    <td class="text-left">VGM APL</td>
+                                    <td class="text-center"><a target='_blank' :href="`/commercial/export/export-document/vgm-download/${item.id}?type=apl_vgm`"  class="btn btn-sm btn-success"><i
+                                                     class="ace-icon fa fa-download bigger-120"
                                                     ></i></a></td>
                                 </tr>
                             </tbody>

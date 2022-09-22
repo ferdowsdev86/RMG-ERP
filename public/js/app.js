@@ -71931,7 +71931,23 @@ var render = function render() {
     staticClass: "btn btn-sm btn-success",
     attrs: {
       target: "_blank",
-      href: "/commercial/export/export-document/vgm-download/".concat(_vm.item.id)
+      href: "/commercial/export/export-document/vgm-download/".concat(_vm.item.id, "?type=vgm")
+    }
+  }, [_c("i", {
+    staticClass: "ace-icon fa fa-download bigger-120"
+  })])])]), _vm._v(" "), _c("tr", {
+    key: _vm.item.files.length + 1
+  }, [_c("td", {
+    staticClass: "text-center"
+  }, [_vm._v(_vm._s(_vm.item.files.length + 2))]), _vm._v(" "), _vm._m(44), _vm._v(" "), _c("td", {
+    staticClass: "text-left"
+  }, [_vm._v("VGM APL")]), _vm._v(" "), _c("td", {
+    staticClass: "text-center"
+  }, [_c("a", {
+    staticClass: "btn btn-sm btn-success",
+    attrs: {
+      target: "_blank",
+      href: "/commercial/export/export-document/vgm-download/".concat(_vm.item.id, "?type=apl_vgm")
     }
   }, [_c("i", {
     staticClass: "ace-icon fa fa-download bigger-120"
@@ -72516,6 +72532,15 @@ var staticRenderFns = [function () {
   }, [_vm._v("File Name")]), _vm._v(" "), _c("th", {
     staticClass: "text-center"
   }, [_vm._v("Action")])])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("i", {
+    staticClass: "fa fa-file-pdf-o text-danger fa-3x"
+  })]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

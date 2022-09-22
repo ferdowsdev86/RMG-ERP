@@ -333,11 +333,10 @@ class ExportDocumentController extends Controller
         }
     }
 
-    public function verifiedGrossMassDownload($id)
+    public function verifiedGrossMassDownload($id, Request $request)
     {
 
-
-            $data = DB::table('mbmcomm.export_master as a')
+                  $data = DB::table('mbmcomm.export_master as a')
                 ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
                 ->leftJoin('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
@@ -364,17 +363,35 @@ class ExportDocumentController extends Controller
                 ->first();
 
                 $export_po = DB::table('mbmcomm.export_child_po_info as a')
+                ->leftJoin('mr_purchase_order as b', 'a.mr_purchase_order_id', 'b.po_id')
+                ->leftJoin('mbmcomm.cm_vessel_booking_details as c', 'b.po_id', 'c.po_id')
+
                 ->select(
                     'a.carton_qty',
-                    'a.gross_weight'
+                    'a.gross_weight',
+                    'b.po_no',
+                    'c.booking_no'
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
+                $currentDate = date('d-M-y');
                 $total_cartons = collect($export_po)->sum('carton_qty');
                 $gross_weight = collect($export_po)->sum('gross_weight');
 
             // return view('commercial.export.export_document.verified_gross_mass', compact('data','total_cartons','gross_weight'));
-            return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
+          //  return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
+
+
+            if($request['type'] == 'apl_vgm'){
+              
+                $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data','export_po', 'currentDate'))->download('apl_vgm.pdf');
+              }
+              if($request['type'] == 'vgm'){
+               
+                return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
+              }
+              
+    
 
     }
 }

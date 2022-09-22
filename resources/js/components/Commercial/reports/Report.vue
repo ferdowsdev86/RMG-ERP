@@ -179,21 +179,32 @@
                                     <table
                                         style="
                                             margin-top: 2in;
-                                            margin-left: 0.75in;
+                                            margin-left: 0.55in;
                                             width: 6.8in;
+                                            font-weight: 600;
                                         "
                                     >
                                         <tr
                                             style="
-                                                height: 1.125in;
+                                                height: 0.925in;
                                                 vertical-align: baseline;
                                             "
                                         >
                                             <td
                                                 colspan="4"
-                                                style="padding-top: 0.25in"
+                                                style="font-size: 10px"
                                             >
-                                                under development
+                                                <p
+                                                    style="
+                                                        padding-left: 1.9in;
+                                                        font-size: 10px;
+                                                    "
+                                                >
+                                                    EPB REG NO : BD05326
+                                                </p>
+                                                {{ resultData.unit_name }}
+                                                <br />
+                                                {{ resultData.unit_address }}
                                             </td>
                                         </tr>
                                         <tr
@@ -204,14 +215,17 @@
                                         >
                                             <td
                                                 colspan="4"
-                                                style="padding-top: 0.25in"
+                                                style="
+                                                    padding-top: 0.35in;
+                                                    font-size: 10px;
+                                                "
                                             >
-                                                under development
+                                                {{ resultData.address }}
                                             </td>
                                         </tr>
                                         <tr
                                             style="
-                                                height: 0.629in;
+                                                height: 0.729in;
                                                 vertical-align: baseline;
                                             "
                                         >
@@ -225,38 +239,259 @@
                                         >
                                             <td
                                                 style="
-                                                    width: 2.9in;
+                                                    width: 3in;
                                                     font-size: 8px;
+                                                    line-height: 1;
                                                 "
                                             >
-                                                <template
-                                                    v-for="(
-                                                        po, po_index
-                                                    ) in resultData.po_info"
+                                                <p
+                                                    style="
+                                                        text-align: center;
+                                                        font-size: 8px;
+                                                    "
                                                 >
-                                                    <p
-                                                        style="
-                                                            text-align: center;
-                                                            font-size: 8px;
-                                                        "
-                                                    >
-                                                        {{ po.carton_qty }}
-                                                    </p>
                                                     {{
-                                                        resultData.garment_description
+                                                        resultData.total_carton_qty
                                                     }}
-                                                    <br />
-                                                    PO NO : {{ po.po_no }}
-                                                </template>
-                                                under development
+                                                    CTNS
+                                                </p>
+                                                <p
+                                                    v-for="(
+                                                        gd, gd_key
+                                                    ) in Object.values(
+                                                        resultData.garment_descriptions
+                                                    )"
+                                                    :key="gd_key"
+                                                    style="font-size: 8px"
+                                                >
+                                                    {{ gd }}
+                                                    <span
+                                                        v-if="
+                                                            gd_key !=
+                                                                Object.keys(
+                                                                    resultData.garment_descriptions
+                                                                ).length -
+                                                                    2 &&
+                                                            gd_key + 1 !=
+                                                                Object.keys(
+                                                                    resultData.garment_descriptions
+                                                                ).length
+                                                        "
+                                                        >,
+                                                    </span>
+                                                    <span v-else>
+                                                        <span
+                                                            v-if="
+                                                                Object.keys(
+                                                                    resultData.garment_descriptions
+                                                                ).length != 1 &&
+                                                                gd_key + 1 !=
+                                                                    Object.keys(
+                                                                        resultData.garment_descriptions
+                                                                    ).length
+                                                            "
+                                                        >
+                                                            &
+                                                        </span>
+                                                    </span>
+                                                </p>
+                                                <p style="font-size: 8px">
+                                                    STYLE NO :
+                                                    <span
+                                                        v-for="(
+                                                            clr_name, cl_key
+                                                        ) in Object.values(
+                                                            resultData.clr_names
+                                                        )"
+                                                        :key="cl_key"
+                                                        style="font-size: 8px"
+                                                    >
+                                                        {{ clr_name }}
+                                                        <span
+                                                            v-if="
+                                                                cl_key !=
+                                                                    Object.keys(
+                                                                        resultData.clr_names
+                                                                    ).length -
+                                                                        2 &&
+                                                                cl_key + 1 !=
+                                                                    Object.keys(
+                                                                        resultData.clr_names
+                                                                    ).length
+                                                            "
+                                                            >,
+                                                        </span>
+                                                        <span v-else
+                                                            ><span
+                                                                v-if="
+                                                                    Object.keys(
+                                                                        resultData.clr_names
+                                                                    ).length !=
+                                                                        1 &&
+                                                                    cl_key +
+                                                                        1 !=
+                                                                        Object.keys(
+                                                                            resultData.clr_names
+                                                                        ).length
+                                                                "
+                                                            >
+                                                                &
+                                                            </span>
+                                                        </span>
+                                                    </span>
+                                                </p>
+                                                <p style="font-size: 8px">
+                                                    PO NO :
+                                                    <span
+                                                        v-for="(
+                                                            po_no, PO_key
+                                                        ) in Object.values(
+                                                            resultData.po_nos
+                                                        )"
+                                                        :key="PO_key"
+                                                        style="font-size: 8px"
+                                                    >
+                                                        {{ po_no }}
+                                                        <span
+                                                            v-if="
+                                                                PO_key !=
+                                                                    Object.keys(
+                                                                        resultData.po_nos
+                                                                    ).length -
+                                                                        2 &&
+                                                                PO_key + 1 !=
+                                                                    Object.keys(
+                                                                        resultData.po_nos
+                                                                    ).length
+                                                            "
+                                                            >,
+                                                        </span>
+                                                        <span v-else
+                                                            ><span
+                                                                v-if="
+                                                                    Object.keys(
+                                                                        resultData.po_nos
+                                                                    ).length !=
+                                                                        1 &&
+                                                                    PO_key +
+                                                                        1 !=
+                                                                        Object.keys(
+                                                                            resultData.po_nos
+                                                                        ).length
+                                                                "
+                                                            >
+                                                                &
+                                                            </span>
+                                                        </span>
+                                                    </span>
+                                                </p>
+
+                                                INVOICE NO :
+                                                {{ resultData.invoice_no }}
+                                                DT.
+                                                {{ resultData.invoice_date
+                                                }}<br />EXP NO. :
+                                                {{ resultData.exp_no }} DT.
+                                                {{ resultData.exp_date
+                                                }}<br />CONTRACT NO.:{{
+                                                    resultData.lc_contract_no
+                                                }}
+                                                DT.
+                                                {{
+                                                    resultData.contract_issue_date
+                                                }}<br />
+                                                BL NO:
+                                                {{ resultData.bl_no }} DT.
+                                                {{ resultData.bl_date }}
+                                                <br />
+                                                VESSEL:
+                                                {{ resultData.feeder_vessel }}
                                             </td>
-                                            <td style="width: 1.26in">
-                                                under development
+                                            <td
+                                                style="
+                                                    width: 1.26in;
+                                                    line-height: 1;
+                                                "
+                                            >
+                                                <br />
+                                                <br />
+                                                <br />
+                                                <p
+                                                    v-for="(
+                                                        hs_code, hs_key
+                                                    ) in Object.values(
+                                                        resultData.hs_codes
+                                                    )"
+                                                    :key="hs_key"
+                                                    style="
+                                                        font-size: 10px;
+                                                        padding-left: 13px;
+                                                    "
+                                                >
+                                                    {{ hs_code }}
+                                                    <span
+                                                        v-if="
+                                                            hs_key !=
+                                                                Object.keys(
+                                                                    resultData.hs_codes
+                                                                ).length -
+                                                                    2 &&
+                                                            hs_key + 1 !=
+                                                                Object.keys(
+                                                                    resultData.hs_codes
+                                                                ).length
+                                                        "
+                                                        >,
+                                                    </span>
+                                                    <span v-else
+                                                        ><span
+                                                            v-if="
+                                                                Object.keys(
+                                                                    resultData.hs_codes
+                                                                ).length != 1 &&
+                                                                hs_key + 1 !=
+                                                                    Object.keys(
+                                                                        resultData.hs_codes
+                                                                    ).length
+                                                            "
+                                                        >
+                                                            &
+                                                        </span>
+                                                    </span>
+                                                </p>
                                             </td>
-                                            <td style="width: 1.25in">
-                                                under development
+                                            <td
+                                                style="
+                                                    font-size: 10px;
+                                                    padding-left: 12px;
+                                                    width: 1.26in;
+                                                "
+                                            >
+                                                <br />
+                                                "B"
+                                                <br />
+                                                <br />
+
+                                                48%
                                             </td>
-                                            <td>under development</td>
+                                            <td
+                                                style="
+                                                    font-size: 10px;
+                                                    padding-left: 18px;
+                                                "
+                                            >
+                                                <br />
+                                                {{ resultData.total_inv_qty }}
+                                                PCS
+                                                <br />
+                                                <br />
+
+                                                G.W.:
+                                                {{
+                                                    resultData.total_gross_weight
+                                                }}
+                                                KG
+                                            </td>
                                         </tr>
                                         <tr
                                             style="
@@ -266,9 +501,12 @@
                                         >
                                             <td
                                                 colspan="4"
-                                                style="padding-top: 0.25in"
+                                                style="
+                                                    padding-top: 0.25in;
+                                                    padding-left: 1.5in;
+                                                "
                                             >
-                                                under development
+                                                AS PER INVOICE
                                             </td>
                                         </tr>
                                         <tr
@@ -280,19 +518,22 @@
                                             <td colspan="2">
                                                 <p
                                                     style="
-                                                        padding-top: 1.022in;
+                                                        padding-top: 1.002in;
                                                         padding-left: 1.125in;
                                                     "
                                                 >
-                                                    under development
+                                                    BANGLADESH
                                                 </p>
                                                 <p
                                                     style="
-                                                        padding-top: 0.45in;
+                                                        padding-top: 0.35in;
                                                         padding-left: 1in;
                                                     "
                                                 >
-                                                    under development
+                                                    DHAKA,
+                                                    {{
+                                                        resultData.current_date
+                                                    }}
                                                 </p>
                                             </td>
                                             <td colspan="2"></td>

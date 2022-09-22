@@ -6,6 +6,8 @@ use PDF;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\Commercial\BillOfLadingExport;
 
 class ExportDocumentController extends Controller
 {
@@ -195,10 +197,9 @@ class ExportDocumentController extends Controller
         //
     }
 
-    public function billOfLading($id)
+    public function billOfLading(Request $request,$id)
     {
-        // dd($id);
-
+        
         $data['type'] = 'error';
         try {
             $data['export'] = DB::table('mbmcomm.export_master as a')
@@ -213,7 +214,9 @@ class ExportDocumentController extends Controller
                 ->leftJoin('cm_sales_contract as l','a.cm_sales_contract_id','=','l.id')
                 ->leftJoin('bank as m','l.lc_open_bank_id','=','m.id')
                 ->leftJoin('bank_branch as n','l.lc_bank_branch_id','=','n.id')
+                ->leftJoin('mbmcomm.cm_warehouse_address as o','a.warehouse_address_id','=','o.id')
                 ->select(
+                    'a.id',
                     'a.cm_sales_contract_id',
                     'a.invoice_no',
                     'a.invoice_date',
@@ -233,7 +236,9 @@ class ExportDocumentController extends Controller
                     'a.staffing_location',
                     'a.feeder_mode',
                     'a.vessel_sail',
+                    'a.delivery_address',
                     'a.bl_no',
+                    'a.port_of_loading',
                     'b.lc_contract_no',
                     'b.contract_issue_date',
                     'c.hr_unit_name',
@@ -250,6 +255,7 @@ class ExportDocumentController extends Controller
                     'k.dc_code',
                     'm.bank_name',
                     'n.address as bank_branch_address',
+                    'o.warehouse_address',
                     )
                 ->where('a.id', $id)
                 ->first();
@@ -290,16 +296,18 @@ class ExportDocumentController extends Controller
                 ->select(
                     'a.carton_qty',
                     'a.po_qty',
-                    'a.net_net_weight',
+                    'a.gross_weight',
                     'a.cbm',
+                    'a.garment_description',
                     'c.stl_no as material',
                     'd.po_no',
+                    'd.remarks',
                     'e.hs_code',
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
 
-
+            $data['export']->po_info = $export_po;
             $hs_code = collect($export_po)
 					->pluck('hs_code')
 					->unique()
@@ -320,12 +328,29 @@ class ExportDocumentController extends Controller
                 $data['export']->po_no  = $po_no = implode("",$po_no);
             }
 
-            $data['export']->po_info = $export_po;
+            $export_child_container = DB::table('mbmcomm.export_child_container as a')
+                ->select(
+                    'a.*'
+                    )
+                ->where('a.export_master_id',$id)
+                ->get();
+            
+            $data['export']->container_no = implode(',',array_column($export_child_container->all(), 'container_no'));            
 
             
+            $garment_description = collect($export_po)->pluck('garment_description')->unique();
+            $data['export']->garment_description = $garment_description;
 
-            // dd($data);
+        
+
             $data['type'] = 'success';
+            // $export = $data;
+            if ($request->export == 'excel') {
+                $filename = 'Bill_of_lading';
+                $filename .= '.xlsx';
+                // return view('commercial.export.export_document.bill_of_lading_excel', compact('export'));
+                return Excel::download(new BillOfLadingExport($data), $filename);
+            }
             return response()->json($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

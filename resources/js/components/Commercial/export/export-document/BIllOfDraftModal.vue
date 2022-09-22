@@ -94,6 +94,18 @@
                                   <p>BANGLADESH</p>
                                 </div>
                               </div>
+                              <div v-if="item.b_id == 68" class="row">
+                                <div class="col b-bottom-1">
+                                  <p>
+                                    SHIP TO ADDRESS
+                                  </p>
+                                </div>
+                              </div>
+                              <div v-if="item.b_id == 68" class="row " >
+                                    <div class="col b-bottom-1">
+                                      <p class="text-uppercase">{{item.delivery_address}}</p>
+                                    </div>
+                              </div>
                               <div class="row">
                                 <div class="col b-bottom-1">
                                   <p>
@@ -118,8 +130,7 @@
                               <div class="row">
                                 <div class="col b-bottom-1">
                                   <template>
-                                    <p v-if="item.b_id==47" class="">CARRIER BL NO: {{item.bl_no}}</p>
-                                    <p v-else class="">CARRIER BL NO: </p>
+                                    <p class="">CARRIER BL NO: {{item.bl_no}}</p>
                                   </template>
                                   
                                 </div>
@@ -147,9 +158,7 @@
                                       <tr>
                                         <td>INVOICE DATE:</td>
                                         <td>
-                                          &nbsp;&nbsp;&nbsp;{{
-                                            item.invoice_date
-                                          }}
+                                          &nbsp;&nbsp;&nbsp;{{ item.invoice_date | moment("DD-MM-YYYY") }}
                                         </td>
                                       </tr>
                                       <tr>
@@ -161,7 +170,7 @@
                                       <tr>
                                         <td>EXP DATE:</td>
                                         <td>
-                                          &nbsp;&nbsp;&nbsp;{{ item.exp_date }}
+                                          &nbsp;&nbsp;&nbsp;{{ item.exp_date | moment("DD-MM-YYYY") }}
                                         </td>
                                       </tr>
                                       <tr>
@@ -175,9 +184,7 @@
                                       <tr>
                                         <td>CONT DATE:</td>
                                         <td>
-                                          &nbsp;&nbsp;&nbsp;{{
-                                            item.contract_issue_date
-                                          }}
+                                          &nbsp;&nbsp;&nbsp;{{ item.contract_issue_date | moment("DD-MM-YYYY") }}
                                         </td>
                                       </tr>
                                       <tr v-if="item.b_id != 47">
@@ -191,9 +198,7 @@
                                       <tr v-if="item.b_id != 47">
                                         <td>SHIPPING BILL DATE:</td>
                                         <td>
-                                          &nbsp;&nbsp;&nbsp;{{
-                                            item.shipping_bill_date
-                                          }}
+                                          &nbsp;&nbsp;&nbsp;{{ item.shipping_bill_date | moment("DD-MM-YYYY") }}
                                         </td>
                                       </tr>
                                     </tbody>
@@ -244,7 +249,7 @@
                               <div class="row">
                                 <div class="col ">
                                   <h6>PORT OF DISCHARGE:</h6>
-                                  <h6 class="text-uppercase">{{item.port_name}}</h6>
+                                  <h6 class="text-uppercase">{{item.port_name}}, {{item.cnt_name}}</h6>
                                 </div>
                               </div>
                             </div>
@@ -256,21 +261,20 @@
                               <div class="row">
                                 <div class="col b-bottom-1">
                                   <h6>PLACE OF RECEIPT:</h6>
-                                  <h6 v-if="item.ship_mode_id == 2">CHITTAGONG</h6>
-                                  <h6 v-else class="height-18-px p-height-14-px"></h6>
+                                  <h6>{{item.port_of_loading}}</h6>
                                 </div>
                               </div>
                               <div class="row">
                                 <div class="col b-bottom-1">
                                   <h6>PORT OF LOADING:</h6>
-                                  <h6 v-if="item.ship_mode_id == 2">CHITTAGONG</h6>
-                                  <h6 v-else class="height-18-px p-height-13-px"> </h6>
+                                  <h6>{{item.port_of_loading}}</h6>
+                                  
                                 </div>
                               </div>
                               <div class="row">
                                 <div class="col">
                                   <h6>PLACE OF DELIVERY:</h6>
-                                  <h6 class="text-uppercase">{{item.port_name}}</h6>
+                                  <h6 class="text-uppercase">{{item.port_name}}, {{item.cnt_name}}</h6>
                                 </div>
                               </div>
                             </div>
@@ -386,8 +390,7 @@
                               <div v-if="item.b_id != 47" class="row">
                                 <div class="col">
                                   <h6 class="">MAIN MARK:</h6>
-                                  <h6 class="">LSCI</h6>
-                                  <h6 class="text-uppercase">{{item.port_name}}</h6>
+                                  <h6 class="text-uppercase">{{item.cnt_name}}</h6>
                                   <h6 class="">C/NO:</h6>
                                   <h6 class="">MADE IN BANGLADESH</h6>
                                 </div>
@@ -411,7 +414,7 @@
                             <div class="col">
                               <div class="row">
                                 <div class="col">
-                                  <h5 class="">
+                                  <h5 class="text-center">
                                     <b>{{ item.garment_description }}</b>
                                   </h5>
                                 </div>
@@ -447,7 +450,7 @@
                                     </tbody>
                                     <tbody v-else>
                                       <tr v-for="po in item.po_info">
-                                        <td>{{ po.material }}</td>
+                                        <td>{{ po.remarks }}</td>
                                         <td>{{ po.po_no }}</td>
                                         <td>{{ po.po_qty }} PCS</td>
                                         <td>{{ po.carton_qty }} CTNS</td>
@@ -460,7 +463,7 @@
                               </div>
                               <div class="row">
                                 <div class="col">
-                                  <h6 class="">
+                                  <h6 class="text-center">
                                     FABRIC: {{item.fabric_description}}
                                   </h6>
                                   
@@ -493,7 +496,7 @@
                             <div class="col">
                               <div class="row">
                                 <div class="col">
-                                  <h6 class="">{{this.net_net_weight}}</h6>
+                                  <h6 class="">{{this.gross_weight}}</h6>
                                 </div>
                               </div>
                             </div>
@@ -582,7 +585,9 @@
                       <div class="row b-left-right-bottom-1 print-height-40">
                         <div class="col-4 b-right-1">
                           <div class="row">
-                            <div class="col"></div>
+                            <div class="col">
+                              <h6>{{item.container_no}}</h6>
+                            </div>
                           </div>
                         </div>
                         <div class="col-2 b-right-1">
@@ -605,7 +610,7 @@
                         <div class="col-1 b-right-1">
                           <div class="row">
                             <div class="col">
-                              <h6>{{this.net_net_weight}}</h6>
+                              <h6>{{this.gross_weight}}</h6>
                             </div>
                           </div>
                         </div>
@@ -631,7 +636,8 @@
                       <div class="row b-left-right-bottom-1">
                         <div class="col">
                           <h6 class="">SHIPPED ON BOARD</h6>
-                          <h6 class="">Date: {{item.vessel_sail}}</h6>
+                          <h6 class="">Date: {{ item.vessel_sail | moment("DD-MM-YYYY") }}</h6>
+                          
                         </div>
                       </div>
                     </div>
@@ -657,6 +663,14 @@
             >
               <i class="fa fa-print"></i> Print
             </button>
+            <a
+              type="button"
+              class="btn btn-success btn-sm"
+              :href="'/commercial/export/export-document/bill-of-lading/'+item.id+'?export=excel'"
+              tabindex="0"
+            >
+              <i class="fa fa-file-excel-o"></i> Excel
+            </a>
           </div>
         </div>
       </div>
@@ -672,7 +686,7 @@ export default {
     return {base_url: window.location.origin,
       filterFileNo: "",
       total_carton: "",
-      net_net_weight: "",
+      gross_weight: "",
       shipping_logo: "",
       cbm: "",
       total_qty: "",
@@ -718,7 +732,7 @@ export default {
 
           });
           Object.values(this.item.po_info).forEach((item) => {
-              sum_weight_value += item.net_net_weight ? parseFloat(item.net_net_weight) : 0;
+              sum_weight_value += item.gross_weight ? parseFloat(item.gross_weight) : 0;
 
           });
           Object.values(this.item.po_info).forEach((item) => {
@@ -732,10 +746,64 @@ export default {
       }
 
       this.total_carton = sum_carton_value;
-      this.net_net_weight = sum_weight_value;
+      this.gross_weight = sum_weight_value;
       this.cbm = sum_cbm_value;
       this.total_qty = sum_qty;
     },
+    excelDownload() {
+            // step-1
+            // var result =
+            //     "data:application/vnd.ms-excel," +
+            //     encodeURIComponent($("#printarea").html());
+            // var link = document.createElement("a");
+            // document.body.appendChild(link);
+            // link.download = "download.xls"; //You need to change file_name here.
+            // link.href = result;
+            // link.click();
+            // step-2
+            // var myWindow = window.open(
+            //     "data:application/vnd.ms-excel," + $("#printarea").html()
+            // );
+            // myWindow.document.title = "mywindow";
+            // e.preventDefault();
+            // step-3
+            // var url =
+            //     "data:application/vnd.ms-excel," +
+            //     encodeURIComponent($("#printarea").html());
+            // location.href = url;
+            // return false;
+
+            // step-4
+            var tab_text =
+                '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
+            tab_text =
+                tab_text +
+                "<head><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>";
+            tab_text = tab_text + "<x:Name>Test Sheet</x:Name>";
+            tab_text =
+                tab_text +
+                "<x:WorksheetOptions><x:Panes></x:Panes></x:WorksheetOptions></x:ExcelWorksheet>";
+            tab_text =
+                tab_text +
+                "</x:ExcelWorksheets></x:ExcelWorkbook></xml></head><body>";
+            tab_text = tab_text + "<table border='1px'>";
+            var exportTable = $("#printArea").clone();
+            exportTable.find("input").each(function (index, elem) {
+                $(elem).remove();
+            });
+            tab_text = tab_text + exportTable.html();
+            tab_text = tab_text + "</table></body></html>";
+            var fileName =
+                name + "_" + parseInt(Math.random() * 10000000000) + ".xlsx";
+
+            //Save the file
+            var blob = new Blob([tab_text], {
+                type: "application/vnd.ms-excel;charset=utf-8",
+            });
+
+            var link = window.URL.createObjectURL(blob);
+            window.location = link;
+        }
 
   },
 };

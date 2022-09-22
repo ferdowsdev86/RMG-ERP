@@ -1012,6 +1012,7 @@ class ExportEntryController extends Controller
             if ($type == 'pdf') {
                 return PDF::loadView('commercial.export.export_data.invoice-pdf', compact('export'))->download('Export-Invoice-' . $export->invoice_no . '.pdf');
             }
+
         } catch (\Throwable $th) {
             return response()->json($th->getMessage());
         }

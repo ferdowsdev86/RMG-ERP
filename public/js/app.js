@@ -14671,7 +14671,7 @@ __webpack_require__.r(__webpack_exports__);
       alphabets: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']
     };
   },
-  created: function created() {// console.log(this.item);    
+  created: function created() {// console.log(this.item);
   },
   methods: {
     printReport: function printReport() {
@@ -23766,7 +23766,7 @@ __webpack_require__.r(__webpack_exports__);
     printchCoO: function printchCoO() {
       var base_url = window.location.origin;
       var print = new SimplePrint({
-        styles: [base_url + "/assets/css/bootstrap-5-2-0.css"]
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/chile_certificate-of-origin.css"]
       });
       print.render(document.getElementById("printArea"));
     },
@@ -68131,7 +68131,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-file-excel-o"
-  })]), _vm._v(" "), _vm._v("\n>>>>>>> ae24023bc77f56943229c576ca55e4857a82e09c\n                            ")])])]), _vm._v(" "), _c("div", {
+  })])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-body"
   }, [_c("div", {
     staticStyle: {
@@ -68212,7 +68212,7 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_c("b", [_vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_name) + " "), _c("br"), _vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_address)), _c("br"), _vm._v("\n                                                    " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                                ")])])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v("\n                                                  " + _vm._s(_vm.item.hr_unit_name) + " "), _c("br"), _vm._v("\n                                                  " + _vm._s(_vm.item.hr_unit_address)), _c("br"), _vm._v("\n                                                  " + _vm._s(_vm.item.hr_unit_telephone) + "\n                                              ")])])]), _vm._v(" "), _c("td", {
     staticStyle: {
       padding: "5px 0"
     },
@@ -187186,7 +187186,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../../node_module
 
 
 // module
-exports.push([module.i, "\n.modal-header[data-v-13d5c8da] {\r\n  position: -webkit-sticky;\r\n  position: sticky;\r\n  top: 0;\r\n  background-color: inherit;\r\n  z-index: 1055;\n}\ntable[data-v-13d5c8da] {\r\n    margin:0 !important;\r\n    color: black !important;\n}\n.table-bordered[data-v-13d5c8da]{\r\n    border: 0px !important;\n}\n.table-bordered th[data-v-13d5c8da], .table-bordered td[data-v-13d5c8da]{\r\n    border: 1px solid black;\n}\r\n", ""]);
+exports.push([module.i, "\n.modal-header[data-v-13d5c8da] {\n  position: -webkit-sticky;\n  position: sticky;\n  top: 0;\n  background-color: inherit;\n  z-index: 1055;\n}\ntable[data-v-13d5c8da] {\n    margin:0 !important;\n    color: black !important;\n}\n.table-bordered[data-v-13d5c8da]{\n    border: 0px !important;\n}\n.table-bordered th[data-v-13d5c8da], .table-bordered td[data-v-13d5c8da]{\n    border: 1px solid black;\n}\n", ""]);
 
 // exports
 

@@ -99,7 +99,7 @@
         <table class="table table-bordered finish-goods" style="width:100%;">
             <thead>
                 <tr>
-                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Container Number</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">PO Number</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Carrier CSO# <br> or APLL BKG#</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">VGM Weight (KGS)</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Method (1 or 2)</th>

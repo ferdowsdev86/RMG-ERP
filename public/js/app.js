@@ -7446,6 +7446,7 @@ __webpack_require__.r(__webpack_exports__);
           unit_id: '',
           transport_name: '',
           booking_date: '',
+          vehicle_sl: '',
           destination: '',
           amount: '',
           remarks: ''
@@ -7455,6 +7456,7 @@ __webpack_require__.r(__webpack_exports__);
         id: '',
         unit_id: '',
         transport_name: '',
+        vehicle_sl: '',
         booking_date: '',
         destination: '',
         amount: '',
@@ -7589,6 +7591,7 @@ __webpack_require__.r(__webpack_exports__);
           unit_id: '',
           transport_name: '',
           booking_date: '',
+          vehicle_sl: '',
           destination: '',
           amount: '',
           remarks: ''
@@ -7641,6 +7644,7 @@ __webpack_require__.r(__webpack_exports__);
         unit_id: '',
         transport_name: '',
         booking_date: '',
+        vehicle_sl: '',
         destination: '',
         amount: '',
         remarks: ''
@@ -7664,6 +7668,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].unit_id = response.data.value.unit_id;
             _this2.filteredData[k].transport_name = response.data.value.transport_name;
             _this2.filteredData[k].booking_date = response.data.value.booking_date;
+            _this2.filteredData[k].vehicle_sl = response.data.value.vehicle_sl;
             _this2.filteredData[k].unit = response.data.value.unit;
             _this2.filteredData[k].destination = response.data.value.destination;
             _this2.filteredData[k].amount = response.data.value.amount;
@@ -7711,6 +7716,13 @@ __webpack_require__.r(__webpack_exports__);
           }]
         };
         $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+      });
+    },
+    file_check: function file_check(data) {
+      axios.get('/commercial/setup/previous_file_check/' + data).then(function (response) {
+        console.log(response.data);
+      })["catch"](function (error) {
+        console.log(error);
       });
     }
   }
@@ -52620,7 +52632,7 @@ var render = function render() {
       key: i,
       staticClass: "row"
     }, [_c("div", {
-      staticClass: "col-2"
+      staticClass: "col"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
       staticStyle: {
@@ -52647,42 +52659,7 @@ var render = function render() {
         "for": "unit_id-" + i
       }
     }, [_vm._v("Unit")])], 1)]), _vm._v(" "), _c("div", {
-      staticClass: "col-2"
-    }, [_c("div", {
-      staticClass: "form-group has-float-label has-required",
-      staticStyle: {
-        "margin-bottom": "0px"
-      }
-    }, [_c("input", {
-      directives: [{
-        name: "model",
-        rawName: "v-model",
-        value: tracking_booking.transport_name,
-        expression: "tracking_booking.transport_name"
-      }],
-      staticClass: "form-control",
-      attrs: {
-        type: "text",
-        id: "transport_name-" + i,
-        placeholder: "transport_name",
-        autocomplete: "off"
-      },
-      domProps: {
-        value: tracking_booking.transport_name
-      },
-      on: {
-        input: function input($event) {
-          if ($event.target.composing) return;
-
-          _vm.$set(tracking_booking, "transport_name", $event.target.value);
-        }
-      }
-    }), _vm._v(" "), _c("label", {
-      attrs: {
-        "for": "transport_name-" + i
-      }
-    }, [_vm._v("Transport Name")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-2"
+      staticClass: "col"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
       staticStyle: {
@@ -52717,7 +52694,78 @@ var render = function render() {
         "for": "booking_date-" + i
       }
     }, [_vm._v("Booking Date")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-2"
+      staticClass: "col"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label has-required",
+      staticStyle: {
+        "margin-bottom": "0px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: tracking_booking.transport_name,
+        expression: "tracking_booking.transport_name"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "transport_name-" + i,
+        placeholder: "transport_name",
+        autocomplete: "off"
+      },
+      domProps: {
+        value: tracking_booking.transport_name
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(tracking_booking, "transport_name", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "transport_name-" + i
+      }
+    }, [_vm._v("Transport Name")])])]), _vm._v(" "), _c("div", {
+      staticClass: "col"
+    }, [_c("div", {
+      staticClass: "form-group has-float-label has-required",
+      staticStyle: {
+        "margin-bottom": "0px"
+      }
+    }, [_c("input", {
+      directives: [{
+        name: "model",
+        rawName: "v-model",
+        value: tracking_booking.vehicle_sl,
+        expression: "tracking_booking.vehicle_sl"
+      }],
+      staticClass: "form-control",
+      attrs: {
+        type: "text",
+        id: "vehicle_sl-" + i,
+        placeholder: "vehicle_sl",
+        autocomplete: "off",
+        readonly: ""
+      },
+      domProps: {
+        value: tracking_booking.vehicle_sl
+      },
+      on: {
+        input: function input($event) {
+          if ($event.target.composing) return;
+
+          _vm.$set(tracking_booking, "vehicle_sl", $event.target.value);
+        }
+      }
+    }), _vm._v(" "), _c("label", {
+      attrs: {
+        "for": "vehicle_sl-" + i
+      }
+    }, [_vm._v("Vehicle SL.")])])]), _vm._v(" "), _c("div", {
+      staticClass: "col"
     }, [_c("div", {
       staticClass: "form-group has-float-label",
       staticStyle: {
@@ -52752,7 +52800,7 @@ var render = function render() {
         "for": "destination-" + i
       }
     }, [_vm._v("Destination")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-1"
+      staticClass: "col"
     }, [_c("div", {
       staticClass: "form-group has-float-label has-required",
       staticStyle: {
@@ -52787,7 +52835,7 @@ var render = function render() {
         "for": "amount-" + i
       }
     }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-2"
+      staticClass: "col"
     }, [_c("div", {
       staticClass: "form-group has-float-label",
       staticStyle: {
@@ -52889,13 +52937,48 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.fieldsEdit.booking_date,
+      expression: "fieldsEdit.booking_date"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "booking_date",
+      placeholder: "booking date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fieldsEdit.booking_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fieldsEdit, "booking_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "booking_date"
+    }
+  }, [_vm._v("Booking Date")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-2"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label has-required",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.fieldsEdit.transport_name,
       expression: "fieldsEdit.transport_name"
     }],
     staticClass: "form-control",
     attrs: {
       type: "text",
-      id: "transport_name" + _vm.i,
+      id: "transport_name",
       placeholder: "transport_name",
       autocomplete: "off"
     },
@@ -52924,31 +53007,32 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fieldsEdit.booking_date,
-      expression: "fieldsEdit.booking_date"
+      value: _vm.fieldsEdit.vehicle_sl,
+      expression: "fieldsEdit.vehicle_sl"
     }],
     staticClass: "form-control",
     attrs: {
-      type: "date",
-      id: "booking_date",
-      placeholder: "booking date",
-      autocomplete: "off"
+      type: "text",
+      id: "vehicle_sl",
+      placeholder: "vehicle_sl",
+      autocomplete: "off",
+      readonly: ""
     },
     domProps: {
-      value: _vm.fieldsEdit.booking_date
+      value: _vm.fieldsEdit.vehicle_sl
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.fieldsEdit, "booking_date", $event.target.value);
+        _vm.$set(_vm.fieldsEdit, "vehicle_sl", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "booking_date"
+      "for": "vehicle_sl"
     }
-  }, [_vm._v("Booking Date")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Vehicle SL.")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",

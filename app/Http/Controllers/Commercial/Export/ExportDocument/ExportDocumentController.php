@@ -6,6 +6,8 @@ use PDF;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\Commercial\BillOfLadingExport;
 
 class ExportDocumentController extends Controller
 {
@@ -195,10 +197,9 @@ class ExportDocumentController extends Controller
         //
     }
 
-    public function billOfLading($id)
+    public function billOfLading(Request $request,$id)
     {
-        // dd($id);
-
+        
         $data['type'] = 'error';
         try {
             $data['export'] = DB::table('mbmcomm.export_master as a')
@@ -213,7 +214,9 @@ class ExportDocumentController extends Controller
                 ->leftJoin('cm_sales_contract as l','a.cm_sales_contract_id','=','l.id')
                 ->leftJoin('bank as m','l.lc_open_bank_id','=','m.id')
                 ->leftJoin('bank_branch as n','l.lc_bank_branch_id','=','n.id')
+                ->leftJoin('mbmcomm.cm_warehouse_address as o','a.warehouse_address_id','=','o.id')
                 ->select(
+                    'a.id',
                     'a.cm_sales_contract_id',
                     'a.invoice_no',
                     'a.invoice_date',
@@ -233,7 +236,9 @@ class ExportDocumentController extends Controller
                     'a.staffing_location',
                     'a.feeder_mode',
                     'a.vessel_sail',
+                    'a.delivery_address',
                     'a.bl_no',
+                    'a.port_of_loading',
                     'b.lc_contract_no',
                     'b.contract_issue_date',
                     'c.hr_unit_name',
@@ -250,6 +255,7 @@ class ExportDocumentController extends Controller
                     'k.dc_code',
                     'm.bank_name',
                     'n.address as bank_branch_address',
+                    'o.warehouse_address',
                     )
                 ->where('a.id', $id)
                 ->first();
@@ -290,16 +296,18 @@ class ExportDocumentController extends Controller
                 ->select(
                     'a.carton_qty',
                     'a.po_qty',
-                    'a.net_net_weight',
+                    'a.gross_weight',
                     'a.cbm',
+                    'a.garment_description',
                     'c.stl_no as material',
                     'd.po_no',
+                    'd.remarks',
                     'e.hs_code',
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
 
-
+            $data['export']->po_info = $export_po;
             $hs_code = collect($export_po)
 					->pluck('hs_code')
 					->unique()
@@ -320,12 +328,29 @@ class ExportDocumentController extends Controller
                 $data['export']->po_no  = $po_no = implode("",$po_no);
             }
 
-            $data['export']->po_info = $export_po;
+            $export_child_container = DB::table('mbmcomm.export_child_container as a')
+                ->select(
+                    'a.*'
+                    )
+                ->where('a.export_master_id',$id)
+                ->get();
+            
+            $data['export']->container_no = implode(',',array_column($export_child_container->all(), 'container_no'));            
 
             
+            $garment_description = collect($export_po)->pluck('garment_description')->unique();
+            $data['export']->garment_description = $garment_description;
 
-            // dd($data);
+        
+
             $data['type'] = 'success';
+            // $export = $data;
+            if ($request->export == 'excel') {
+                $filename = 'Bill_of_lading';
+                $filename .= '.xlsx';
+                // return view('commercial.export.export_document.bill_of_lading_excel', compact('export'));
+                return Excel::download(new BillOfLadingExport($data), $filename);
+            }
             return response()->json($data);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -333,11 +358,10 @@ class ExportDocumentController extends Controller
         }
     }
 
-    public function verifiedGrossMassDownload($id)
+    public function verifiedGrossMassDownload($id, Request $request)
     {
 
-
-            $data = DB::table('mbmcomm.export_master as a')
+                  $data = DB::table('mbmcomm.export_master as a')
                 ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
                 ->leftJoin('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
@@ -364,17 +388,35 @@ class ExportDocumentController extends Controller
                 ->first();
 
                 $export_po = DB::table('mbmcomm.export_child_po_info as a')
+                ->leftJoin('mr_purchase_order as b', 'a.mr_purchase_order_id', 'b.po_id')
+                ->leftJoin('mbmcomm.cm_vessel_booking_details as c', 'b.po_id', 'c.po_id')
+
                 ->select(
                     'a.carton_qty',
-                    'a.gross_weight'
+                    'a.gross_weight',
+                    'b.po_no',
+                    'c.booking_no'
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
+                $currentDate = date('d-M-y');
                 $total_cartons = collect($export_po)->sum('carton_qty');
                 $gross_weight = collect($export_po)->sum('gross_weight');
 
             // return view('commercial.export.export_document.verified_gross_mass', compact('data','total_cartons','gross_weight'));
-            return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
+          //  return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
+
+
+            if($request['type'] == 'apl_vgm'){
+              
+                $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data','export_po', 'currentDate'))->download('apl_vgm.pdf');
+              }
+              if($request['type'] == 'vgm'){
+               
+                return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
+              }
+              
+    
 
     }
 }

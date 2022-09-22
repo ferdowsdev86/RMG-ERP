@@ -38,22 +38,22 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
 
             AfterSheet::class    => function(AfterSheet $event) {
                 $export = $this->data;
-                $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
-                $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(65);
+                // $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(65);
+                $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
                 if($export->mr_buyer_b_id == 47)
                 {
-                    $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
+                    $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
                 }else{
                     if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
                     {
-                        $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
+                        $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
                     }elseif ($export->delivery_address && count($export->notify_party_contacts) > 0) {
-                        $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
-                        $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(80);
+                        $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
+                        $event->sheet->getDelegate()->getRowDimension('11')->setRowHeight(80);
                     }elseif ($export->delivery_address && count($export->notify_party_contacts) === 0) {
-                        $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
+                        $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
                     }elseif (!$export->delivery_address && count($export->notify_party_contacts) > 0) {
-                        $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(80);
+                        $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
                     }
                 }
 

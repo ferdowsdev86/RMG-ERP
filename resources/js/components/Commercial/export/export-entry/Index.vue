@@ -978,6 +978,13 @@
                                                                             <i class="ace-icon fa fa-lock">
                                                                             </i>
                                                                         </button>
+                                                                        <button v-if="parseInt(fields.buyer_id) === 47"  type="button" data-toggle="tooltip"
+                                                                            data-placement="top" title="PO Size Group"
+                                                                            data-original-title="PO Size Group"
+                                                                            class="btn btn-xs btn-success ml-2" @click="poSizeGroup(i,po_list)">
+                                                                            <i class="ace-icon fa fa-sitemap">
+                                                                            </i>
+                                                                        </button>
 
                                                                     </td>
                                                                 </tr>
@@ -1375,7 +1382,7 @@
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
             " aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg">
+            <div role="document" class="modal-dialog modal-lg" style="width:800px !important;">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">ELC List</h4>
@@ -1563,6 +1570,79 @@
             </div>
         </div>
 
+        <!-- PO Size Group Modal -->
+        <div id="splTrack-modal" v-if="poGroupSizeModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
+            class="modal fade show" style="
+                display: block;
+                padding-left: 0px;
+                background: rgba(0, 0, 0, 0.5);
+                overflow: scroll;
+            " aria-modal="true">
+            <div role="document" class="modal-dialog modal-xl" style="width: 900px !important">
+                <div class="modal-content">
+                    <div class="modal-header row m-0">
+                        <div class="col-md-12 px-0">
+                            <h4 class="modal-title text-primary">
+                                PO No. {{ po_size_group.po_no }} Size Group
+                            </h4>
+                        </div>
+                        
+                        
+                    </div>
+                    <form id="sampleModal">
+                        <div class="modal-body" style="
+                                padding: 0px;
+                               height: 50vh;overflow: scroll;
+                            ">
+                            <div class="container">
+                                <div class="row m-0 p-0" v-show="po_size_group.size_group.length" v-for="(size_group,i) in po_size_group.size_group" :key="i">
+                                    <div class="col-md-4">
+                                        <div class="form-group has-float-label">
+                                            <input class="form-control float-right" style="width: 250px" type="text"
+                                                v-model="size_group.group_name" :id="`group_name_${i}`" />
+                                            <label :for="`group_name_${i}`">Group Name</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6" >
+                                        <div class="form-group has-float-label">
+                                            <v-select v-model="size_group.size" multiple  :options="po_size_group.size_list" label="size_name" :reduce="
+                                                    (size) => size.size_id"  :id="`size_id_${i}`" placeholder="Search PO Size ...">
+                                            </v-select>
+                                            <label :for="`size_id_${i}`">Size</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label" v-if="parseInt(i) === 0">
+                                            <button type="button" class="btn btn-success btn-sm" @click="addMoreSizeGroup(po_size_group)"><i class="fa fa-plus-circle"></i></button>
+                                        </div>
+                                        <div class="form-group has-float-label" v-if="parseInt(i) !== 0">
+                                            <button type="button" class="btn btn-danger btn-sm" @click="removeSizeGroup(i,po_size_group)"><i class="fa fa-minus-circle"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+                        <div style="
+                                border-top: 1px solid #d7dbda;
+                                padding: 10px;
+                                text-align: right;
+                            ">
+                            <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                @click="poGroupSizeModal = false">
+                                Close
+                            </button>
+                            <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                @click="savePoSizeGroup()">
+                                Save
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+
         <!-- File Upload Modal -->
         <div id="splTrack-modal" v-if="uploadFileModal" tabindex="-1" role="dialog" aria-labelledby="sizeLabel"
             class="modal fade show" style="
@@ -1683,6 +1763,7 @@ export default {
             uploadFileModal: false,
             showLockConfirm: false,
             showUnlockPOConfirm: false,
+            poGroupSizeModal: false,
             searchValue: "",
             fields: {},
             files: [],
@@ -1850,6 +1931,8 @@ export default {
             unlock_po_no:'',
             loading_ports:[],
             warehouse_addresses:[],
+            po_size_group:{},
+            po_index:"",
         };
     },
     props: ["attributes"],
@@ -1924,6 +2007,8 @@ export default {
             this.contacts = [];
             this.checkedLC = "";
             this.checkedParty = "";
+            this.po_size_group={};
+            this.po_index="";
             this.fields = {
                 id: "",
                 file_id: "",
@@ -1960,7 +2045,9 @@ export default {
                 total_invoice_qty: "",
                 total_invoice_value: "",
                 total_discount_amount: "",
+                size_group_status:0,
                 po_list: [],
+
             };
             this.dialog = true;
             this.modalType = "Add";
@@ -2000,6 +2087,8 @@ export default {
             this.po_list = [];
             this.ports = [];
             this.country_dccodes = [];
+            this.po_size_group={};
+            this.po_index="";
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
@@ -2041,7 +2130,7 @@ export default {
             this.fields.total_discount_amount= "";
             this.fields.pli_discount=0;
             this.fields.spl_discount=0;
-            
+            this.fields.size_group_status = 0;
             axios
                 .get(
                     `/commercial/export/export-entry/po_information/${this.po_id}`
@@ -2102,6 +2191,8 @@ export default {
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
+            this.po_size_group={};
+            this.po_index="";
             this.checkedLC = "";
             this.checkedParty = "";
             this.fields.po_list = [];
@@ -2139,6 +2230,7 @@ export default {
             this.fields.total_discount_amount= "";
             this.fields.pli_discount=0;
             this.fields.spl_discount=0;
+            this.fields.size_group_status=0;
             
             axios
                 .get(
@@ -2240,6 +2332,7 @@ export default {
                 total_discount_amount: parseFloat(data.total_discount_amount).toFixed(2),
                 pli_discount:data.pli_discount,
                 spl_discount:data.spl_discount,
+                size_group_status:data.size_group_status,
                 po_list: [],
             };
 
@@ -2359,6 +2452,7 @@ export default {
                             res.data.value.total_invoice_value;
                         this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
                         this.filteredData[k].warehouse_address_id = res.data.value.warehouse_address_id;
+                        this.filteredData[k].size_group_status = res.data.value.size_group_status;
                         $.notify(
                             res.data.message,
                             res.data.status === true ? "success" : "error"
@@ -2907,8 +3001,39 @@ export default {
                 item.fabric_description = this.fields.fabric_description;
                 item.garment_description = this.fields.garment_description;
             });
+        },
+        poSizeGroup(i,po_list)
+        {
+            this.po_size_group = [];
+            this.po_index = i;
+            this.po_size_group = po_list;
+            this.poGroupSizeModal=true;
+        },
+        addMoreSizeGroup(po_size_group)
+        {
+            po_size_group.size_group.push({group_name:"",size:[]});
+        },
+        removeSizeGroup(i,po_size_group)
+        {
+            if (po_size_group.size_group.length > 1) {
+                po_size_group.size_group.splice(i, 1); 
+            }
+        },
+        savePoSizeGroup()
+        {
+            if(this.po_size_group.size_group[0].group_name && this.po_size_group.size_group[0].size.length > 0)
+            {
+                this.fields.po_list[this.po_index].size_group = this.po_size_group.size_group;
+                this.fields.size_group_status = 1;
+                this.po_size_group = [];
+                this.po_index = "";
+                this.poGroupSizeModal = false;
+            }else{
+                $.notify('Please enter group name and select po size!','error');
+            }
             
         }
+
     },
 };
 </script>

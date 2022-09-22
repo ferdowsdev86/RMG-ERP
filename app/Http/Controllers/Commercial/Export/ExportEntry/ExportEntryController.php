@@ -374,8 +374,8 @@ class ExportEntryController extends Controller
                         "size"  =>  [] 
                     ];
                     $po->size_list = isset($po_sizes[$p->po_id]) ? $po_sizes[$p->po_id] : [];
-                    return $po;
                 }
+                return $po;
             }))->sortBy('order_id')->values()->all();
         }
 
@@ -581,6 +581,7 @@ class ExportEntryController extends Controller
             ->leftJoin('bank_branch as bbb', 'b.buyer_bank_branch_id', '=', 'bbb.id')
             ->leftJoin('bank_branch as lbb', 'b.lc_bank_branch_id', '=', 'lbb.id')
             ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+        // ->leftJoin('mbmcomm.setup_vessel_name as d','a.feeder_vessel_id','=','d.id')
             ->leftJoin('mbmcomm.setup_shipping_company_name as e', 'a.shipping_company_id', '=', 'e.id')
             ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
             ->leftJoin('buyer_addresses as f', 'a.buyer_address_id', '=', 'f.id')
@@ -923,6 +924,7 @@ class ExportEntryController extends Controller
             }
             
         }
+
 
         $export_po = collect(DB::table('mbmcomm.export_child_po_info as a')
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')

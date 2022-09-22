@@ -977,21 +977,27 @@ class ReportBuilderController extends Controller
                 'a.country_id',
                 'a.shipping_bill_no',
                 'a.shipping_bill_date',
+                'a.warehouse_address_id',
                 'b.lc_contract_no',
                 'b.contract_issue_date',
                 'b.hr_unit_id',
+                'b.mr_buyer_b_id',
                 'n.address',
                 'dc.dc_code'
             )
             ->where('a.id', $id)
             ->first();
+        $data->country_id = 384;//99;
+        $warehouseName = DB::table('mbmcomm.cm_warehouse_address')->where('id', $data->warehouse_address_id)->pluck('warehouse_address')->first()??'';
+
         $data->ship_name = DB::table('mbmcomm.setup_shipping_mode')->where('id', $data->ship_mode_id)->pluck('shipping_mode_name')->first()??'';
         $data->unit_name = $unit[$data->hr_unit_id]['hr_unit_name']??'';
         $data->unit_address = $unit[$data->hr_unit_id]['hr_unit_address']??'';
-        $data->country_name = $country[$data->country_id]->cnt_name??'';
+        $data->country_name = strtolower($country[$data->country_id]->cnt_name)??'';
         $data->current_date = date('d-m-Y');
+        $data->warehouse_name = $warehouseName != null?$warehouseName:$data->country_name;
         // dd($data);
-        $unitId = $data->hr_unit_id;
+        $buyerId = $data->mr_buyer_b_id;
         $export_po = DB::table('mbmcomm.export_child_po_info as a')
             ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
             ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
@@ -1006,18 +1012,25 @@ class ReportBuilderController extends Controller
                 'a.cbm',
                 'a.garment_description',
                 'a.value as po_value',
+                'a.net_weight',
                 'c.stl_no as material',
                 'd.po_no',
                 )
             ->where('a.export_master_id',$id)
             ->get();
 
+        $exportContainer = DB::table('mbmcomm.export_child_container')
+            ->where('export_master_id', $id)
+            ->pluck('container_no')
+            ->toArray();
+        $data->container_no = implode(', ', $exportContainer);
+
         $getHsCode = DB::table('mbmcomm.garment_hs_code')
             ->select('id', 'hs_code')
             ->orderBy('id', 'asc')
             ->get();
-        $export_po = collect($export_po)->map(function($q, $k)use($unitId){
-            if($unitId == 47){
+        $export_po = collect($export_po)->map(function($q, $k)use($buyerId){
+            if($buyerId == 47){
                 $q->po_no = str_replace('-', '/', $q->po_no);
             }
             $q->hs_code = "";
@@ -1028,9 +1041,11 @@ class ReportBuilderController extends Controller
             $sl = (int)$k+1;
             $q->sl_word = convert_number_to_words($sl,'USD');
             $q->qty_word = convert_number_to_words($q->inv_qty,'USD');
+            $q->value_word = convert_number_to_words($q->po_value,'USD');
             return $q;
         });
         $data->po_no = implode(',', array_column($export_po->toArray(), 'po_no'));
+        $data->net_weight = $export_po->sum('net_weight')??0;
         $data->po_info = $export_po;
         return $data;
     }

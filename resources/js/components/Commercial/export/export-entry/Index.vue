@@ -687,7 +687,7 @@
                                                                             party
                                                                         ) =>
                                                                             party.id
-                                                                    " placeholder="Select Notify Party">
+                                                                    " placeholder="Select Also Notify Party">
                                                                 </v-select>
                                                                 <label for="notify_party_contact_id">Also Notify
                                                                     Party</label>
@@ -792,7 +792,7 @@
                                                                     <th class="text-center">
                                                                         Value $
                                                                     </th>
-                                                                    <th class="text-center">
+                                                                    <th class="text-center" style="width: 120px;">
                                                                         Action
                                                                     </th>
                                                                 </tr>
@@ -943,7 +943,7 @@
                                                                         <button v-if="
                                                                                 po_list.po_id
                                                                             " type="button"
-                                                                            class="btn btn-xs btn-primary text-white mr-2"
+                                                                            class="btn btn-xs btn-primary text-white mr-1"
                                                                             data-toggle="tooltip" data-placement="top"
                                                                             title="Edit" @click="
                                                                                 editRow(
@@ -981,7 +981,7 @@
                                                                         <button v-if="parseInt(fields.buyer_id) === 47"  type="button" data-toggle="tooltip"
                                                                             data-placement="top" title="PO Size Group"
                                                                             data-original-title="PO Size Group"
-                                                                            class="btn btn-xs btn-success ml-2" @click="poSizeGroup(i,po_list)">
+                                                                            class="btn btn-xs btn-success ml-1" @click="poSizeGroup(i,po_list)">
                                                                             <i class="ace-icon fa fa-sitemap">
                                                                             </i>
                                                                         </button>
@@ -3092,6 +3092,10 @@ export default {
 }
 #amendment_section td {
     vertical-align: middle !important;
+}
+#amendment_section th,
+#amendment_section td {
+    font-size:11px;
 }
 #amendment_section th,
 #charge_section td {

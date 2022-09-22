@@ -317,6 +317,7 @@ class ExportEntryController extends Controller
                     $po_sizes = collect($po_sizes)->groupBy('po_id')->all();
                 }
             }
+
             $data->po_list = collect($data->po_list)->merge(collect($elc_po_list)->map(function ($p) use ($export_invoice,$po_sizes){
                 $po_details = DB::table('mr_po_bom_costing_booking as pd')
                     ->leftjoin('mr_style as s', 'pd.mr_style_stl_id', '=', 's.stl_id')
@@ -638,6 +639,14 @@ class ExportEntryController extends Controller
             )
             ->where('a.id', $id)
             ->first();
+        if(empty($export->address))
+        {
+            $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$export->mr_buyer_b_id)->orderBy('id','asc')->first();
+            if($buyer_address)
+            {
+                $export->address = $buyer_address->address;
+            }
+        }
 
         $notify_party_contact_id = $export->notify_party_contact_id ? explode(",", $export->notify_party_contact_id) : [];
 
@@ -883,6 +892,14 @@ class ExportEntryController extends Controller
             )
             ->where('a.id', $id)
             ->first();
+        if(empty($export->address))
+        {
+            $buyer_address = DB::table('buyer_addresses')->where('mr_buyer_id',$export->mr_buyer_b_id)->orderBy('id','asc')->first();
+            if($buyer_address)
+            {
+                $export->address = $buyer_address->address;
+            }
+        }
 
         $notify_party_contact_id = $export->notify_party_contact_id ? explode(",", $export->notify_party_contact_id) : [];
         $notify_party_contacts = DB::table('mr_notify_party_contacts as a')

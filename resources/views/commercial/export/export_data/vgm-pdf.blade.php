@@ -91,10 +91,8 @@
         SHIPPER VGM FROM FOR SOLAS
         </td>
            </tr>
-         
         </table>
-     
-  
+
         <h6 style=" margin-bottom:3px;">VGM Weight</h6>
         <table class="table table-bordered finish-goods" style="width:100%;">
             <thead>

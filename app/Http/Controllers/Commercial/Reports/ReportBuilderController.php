@@ -987,7 +987,7 @@ class ReportBuilderController extends Controller
             )
             ->where('a.id', $id)
             ->first();
-        $data->country_id = 384;//99;
+        //$data->country_id = 384;//99;
         $warehouseName = DB::table('mbmcomm.cm_warehouse_address')->where('id', $data->warehouse_address_id)->pluck('warehouse_address')->first()??'';
 
         $data->ship_name = DB::table('mbmcomm.setup_shipping_mode')->where('id', $data->ship_mode_id)->pluck('shipping_mode_name')->first()??'';

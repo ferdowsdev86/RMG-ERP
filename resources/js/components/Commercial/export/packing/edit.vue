@@ -951,11 +951,11 @@ export default {
         },
         getPoSizeqty(index) {
             this.selected_po_index = index;
-            if (this.buyer_id == 68) {
-                this.dialog = true;
-            } else {
-                this.all_dialog = true;
-            }
+            // if (this.buyer_id == 68) {
+            //     this.dialog = true;
+            // } else {
+            this.all_dialog = true;
+            // }
         },
         done() {
             let overed_qty = false;

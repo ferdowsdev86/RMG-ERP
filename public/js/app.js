@@ -100462,8 +100462,8 @@ var render = function render() {
   }, [_vm.resultData.b_id == 47 ? _c("div", {
     staticClass: "row",
     staticStyle: {
-      height: "385px !important",
-      "max-height": "385px !important"
+      height: "380px !important",
+      "max-height": "380px !important"
     }
   }, [_c("div", {
     staticClass: "col"
@@ -100600,7 +100600,7 @@ var render = function render() {
     staticStyle: {
       "margin-left": "110px !important"
     }
-  }, [_vm._v("\n                                            " + _vm._s(_vm.resultData.port_of_loading) + "\n                                            "), _c("span", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.resultData.port_of_loading) + " , BANGLADESH\n                                            "), _c("span", {
     staticStyle: {
       "margin-left": "200px !important",
       "font-size": "8pt !important",

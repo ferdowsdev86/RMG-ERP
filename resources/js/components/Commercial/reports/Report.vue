@@ -1975,8 +1975,8 @@
                                     v-if="resultData.b_id == 47"
                                         class="row"
                                         style="
-                                            height: 385px !important;
-                                            max-height: 385px !important;
+                                            height: 380px !important;
+                                            max-height: 380px !important;
                                         "
                                     >
                                         <div class="col">
@@ -2460,7 +2460,7 @@
                                                     margin-left: 110px !important;
                                                 "
                                             >
-                                                {{resultData.port_of_loading}}
+                                                {{resultData.port_of_loading}} , BANGLADESH
                                                 <span
                                                     style="
                                                         margin-left: 200px !important;

@@ -1464,7 +1464,8 @@ class SalesContractController extends Controller
                 "m.mr_order_entry_order_id as order_id",
                 "m.po_qty",
                 "m.po_ex_fty as order_delivery_date",
-                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
+                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description',
+                "o.mr_style_stl_id"
             ])
             ->leftJoin('mr_purchase_order AS m', 'm.mr_order_entry_order_id', '=', 'co.mr_order_entry_order_id')
             ->leftJoin('mr_order_entry AS o', 'o.order_id', '=', 'co.mr_order_entry_order_id')
@@ -1474,6 +1475,15 @@ class SalesContractController extends Controller
             ->where('cm_sales_contract_id',$id)
             ->whereNotNull('m.po_no')
             ->get();
+            
+            
+            $description_with_po = collect($sales_order)->groupBy('stl_description')->map(function($q){
+                return implode(', ',collect($q)->map(function($p){
+                    return explode('-',$p->order_code)[0];
+                })->unique()->all());
+                
+            })
+            ->all();
 
             $order_delivery_date = collect($sales_order)->pluck('order_delivery_date')->values();
             $latest_date_of_shipment =date('Y-m-d',strTotime($order_delivery_date->last())) ;
@@ -1504,9 +1514,11 @@ class SalesContractController extends Controller
         $replace_key = ['{LC_CONTRACT_NO}','{CURRENCY_NAME}','{CURRENCY_CODE}','{CONTRACT_VALUE}','{CONTRACT_DATE}','{EXPIRY_DATE}','{SHIPMENT_DATE}','{UNIT_NAME}'];
         $replace_key_value = [$sales->lc_contract_no,'USD','$',number_format($sales->total_value,2,'.',','),date('F j, Y',strtotime($sales->contract_issue_date)),$sales->last_order_delivery_date,$sales->shipment_date,$sales->mr_unit->hr_unit_name];
         $orderDept = array_keys($sales_order->toArray());
+        
         $orders = [];
         $depts = [];
         foreach ($orderDept as $value) {
+            // foreach()
             $order_dep = explode('-', $value);
             if(count($order_dep) > 0){
                 $depts[] = $order_dep[1];
@@ -1516,14 +1528,14 @@ class SalesContractController extends Controller
 
         $details['order_no'] = implode(',', array_unique($orders));
         $details['depts_no'] = implode(',', array_unique($depts));
-        $details['description'] = array_unique(array_column($sales_order->toArray(), 'stl_description'));
+        $details['description'] = $description_with_po;
         $details['unit_price'] = array_unique(array_column($sales_order->toArray(), 'agent_fob'));
         $details['value'] = array_unique(array_column($sales_order->toArray(), 'contract_value'));
 
         // dd($sales, $sales_order, $details);
        
         if($sales->mr_buyer->b_id==47){
-            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm-amend', compact('sales','sales_order', 'details', 'lastAmend'));
+            $pdf = PDF::loadView('merch.salescontract.report-pdf-hm-amend', compact('sales','sales_order', 'details', 'lastAmend','description_with_po'));
             return $pdf->stream('sales-contract-amendment'.$sales->lc_contract_no.'.pdf');
         } 
        

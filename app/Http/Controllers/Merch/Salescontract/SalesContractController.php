@@ -686,6 +686,10 @@ class SalesContractController extends Controller
 											<center><i class=\"ace-icon fa fa-pencil icon-color-costing\"></i></center>
 
 											</a>
+											<a href=" . url('merch/sales_contract/sales_contract_view/' . $data->id) . " class=\"dropdown-item btn btn-xs btn-secondary\" data-toggle=\"tooltip\" title=\"View\">
+											<center><i class=\"ace-icon fa fa-eye icon-color-costing\"></i></center>
+
+											</a>
 
 
 										</div>

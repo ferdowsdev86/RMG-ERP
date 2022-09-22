@@ -918,6 +918,7 @@ class ReportBuilderController extends Controller
                 'b.lc_contract_no',
                 'b.contract_issue_date',
                 'g.b_name',
+                'g.b_id',
                 'h.cnt_name',
                 'h.cnt_id',
                 'f.road',
@@ -946,6 +947,10 @@ class ReportBuilderController extends Controller
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
+                $export_po->map(function($q, $k){
+                    $q->po_no=str_replace('-', '/', $q->po_no);
+                    return $q;
+                });
 
             $data->po_info = $export_po;
             return $data;

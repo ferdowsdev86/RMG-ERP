@@ -184,4 +184,10 @@ class TrackingBookingController extends Controller
             return response($trackingBooking);
         }
     }
+    public function vechileSl(Request $request)
+    {
+     $data =  DB::table('tracking_booking')->where('unit_id',$request->unit_id)->where('booking_date',$request->booking_date)->orderByDesc('id')->first();
+     return response()->json($data);
+     
+    }
 }

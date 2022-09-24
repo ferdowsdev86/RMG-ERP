@@ -515,8 +515,6 @@ export default {
                  else{
                   this.fields.file_no="AB"+(parseInt(result)+1);
                  }
-       
-
        }
     else{
 

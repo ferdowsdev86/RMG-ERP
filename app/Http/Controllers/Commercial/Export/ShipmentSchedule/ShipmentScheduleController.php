@@ -80,7 +80,7 @@ class ShipmentScheduleController extends Controller
                 'd.b_name as buyer','b.mr_buyer_b_id as b_id',
                 'c.stl_no as style',
                 'a.po_no',
-                'cnt.cnt_name as country',
+                'cnt.cnt_name as country','a.country_address',
                 'a.po_qty',
                 'mc.clr_name as color_name',
                 'f.br_name as brand',
@@ -159,6 +159,7 @@ class ShipmentScheduleController extends Controller
                 $data['total_fob'] = $poData->total_fob;
                 $data['unit'] = $poData->unit;
             }
+
             
             if ($request->has('excel') && $request->excel == 'download') {
                 $data['type'] = 'success';

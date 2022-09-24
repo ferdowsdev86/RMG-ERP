@@ -163,9 +163,32 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-12">
+                    <div class="col-4">
+                        <div class="form-group  has-float-label">
+                            <input
+                                type="text"
+                                v-model="inputField.ud_no"
+                                class="form-control"
+                                autocomplete="off"
+                                placeholder="Enter UD No."
+                            />
+
+                            <label for="country">UD NO.</label>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-group  has-float-label">
+                            <input
+                                type="date"
+                                v-model="inputField.ud_date"
+                                class="form-control"
+                                autocomplete="off"
+                            />
+
+                            <label for="country">UD Date</label>
+                        </div>
+                    </div>
+                    <div class="col-4">
                         <div class="submit-invoice invoice-save-btn pull-right">
                             <button
                                 type="button"
@@ -177,6 +200,8 @@
                         </div>
                     </div>
                 </div>
+                 
+
             </div>
         </div>
     </div>
@@ -226,6 +251,9 @@ export default {
 
         this.inputField.value = this.resultData.sales.initial_value;
         this.inputField.currency = this.resultData.sales.currency_id? parseInt(this.resultData.sales.currency_id):'';
+
+        this.inputField.ud_no = this.resultData.sales.ud_no;
+        this.inputField.ud_date = this.resultData.sales.ud_date;
     },
     created() {
         this.resultData = this.data;

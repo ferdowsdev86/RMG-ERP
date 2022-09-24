@@ -971,9 +971,18 @@ class SalesContractController extends Controller
         DB::beginTransaction();
         try {
             DB::table('cm_sales_contract')->where('id', $request->id)
-                ->update(['lc_bank_branch_id' => $request->lc_bank_branch_id, 'buyer_bank_branch_id' => $request->buyer_bank_branch_id, 'file_no_id' => $request->file, 'btb_bank_id' => $request->buyer_bank, 'lc_open_bank_id' => $request->supplier_bank, 'initial_value' => $request->value, 'currency_id' => $request->currency]);
+                ->update(['lc_bank_branch_id' => $request->lc_bank_branch_id, 
+                'buyer_bank_branch_id' => $request->buyer_bank_branch_id, 
+                'file_no_id' => $request->file, 
+                'btb_bank_id' => $request->buyer_bank,
+                 'lc_open_bank_id' => $request->supplier_bank,
+                  'initial_value' => $request->value,
+                   'currency_id' => $request->currency,
+                   'ud_no' => $request->ud_no,
+                   'ud_date' => $request->ud_date,
+                ]);
 
-            $this->logFileWrite("Sales Contract bank info Save", $request->id);
+            $this->logFileWrite("Data has been updated successfully", $request->id);
 
             DB::commit();
             $data['type'] = 'success';

@@ -68453,7 +68453,7 @@ var render = function render() {
       "vertical-align": "top"
     },
     attrs: {
-      colspan: "6"
+      colspan: "5"
     }
   }, [_vm._m(14), _vm._v(" "), _vm._l(_vm.item.po_garment_description, function (gm_desc, i) {
     return _c("p", {
@@ -68468,7 +68468,7 @@ var render = function render() {
       "vertical-align": "top"
     },
     attrs: {
-      colspan: "5"
+      colspan: "6"
     }
   }, _vm._l(_vm.item.po_fabric_description, function (fb_desc, i) {
     return _c("p", {

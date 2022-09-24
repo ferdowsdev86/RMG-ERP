@@ -60,6 +60,8 @@ class ExportEntryController extends Controller
         $country_dccodes = !$country_dccodes->isEmpty() ? collect($country_dccodes)->groupBy('country_id')->all() : collect([]);
         $warehouse_addresses = DB::table('mbmcomm.cm_warehouse_address')->select('id', 'warehouse_address', 'country_id')->orderBy('country_id', 'asc')->get();
         $warehouse_addresses = !$warehouse_addresses->isEmpty() ? collect($warehouse_addresses)->groupBy('country_id')->all() : collect([]);
+        $shipping_documents = DB::table('mbmcomm.cm_shipping_documents')->select('id', 'documents_address', 'country_id')->orderBy('country_id', 'asc')->get();
+        $shipping_documents = !$shipping_documents->isEmpty() ? collect($shipping_documents)->groupBy('country_id')->all() : collect([]);
         $data['countries'] = collect(DB::table('mr_country')
                 ->select('cnt_id', 'cnt_name')
                 ->orderBy('cnt_id', 'asc')
@@ -67,6 +69,7 @@ class ExportEntryController extends Controller
             $q->ports = isset($ports[$q->cnt_id]) ? collect($ports[$q->cnt_id])->all() : [];
             $q->country_dccodes = isset($country_dccodes[$q->cnt_id]) ? collect($country_dccodes[$q->cnt_id])->all() : [];
             $q->warehouse_addresses = isset($warehouse_addresses[$q->cnt_id]) ? collect($warehouse_addresses[$q->cnt_id])->all() : [];
+            $q->shipping_documents = isset($shipping_documents[$q->cnt_id]) ? collect($shipping_documents[$q->cnt_id])->all() : [];
             return $q;
         });
         return view('commercial.export.export_data.index', compact('data'));

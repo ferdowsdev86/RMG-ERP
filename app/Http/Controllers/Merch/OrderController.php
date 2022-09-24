@@ -387,7 +387,7 @@ class OrderController extends Controller
      */
     public function update(Request $request, $id)
     {
-        
+        // dd($request->all());
         $input = $request->all();
         $data['type'] = 'error';
         $yearMonth = explode('-', $input['ord_year_month']);
@@ -1024,17 +1024,18 @@ class OrderController extends Controller
                 'res_year' => $request->year,
 
             ])->first();
-
+            $data = [];
             if (!empty($reservation)) {
                 // $changedQty = OrderEntry::getQuantityOfApprovalOrder($res_id); // quantiy of those order what is waitng for approval
-                $res_id = $reservation['id'];
+                $data['res_id'] = $reservation['id'];
                 // $getRes = Reservation::getReservationIdWiseReservation($res_id);
-                $getOrd = OrderEntry::getResIdWiseOrder($res_id);
-                $resQty = (($reservation->res_quantity ?? 0) - $getOrd->sum);
+                $getOrd = OrderEntry::getResIdWiseOrder($data['res_id']);
+                $data['resQty'] = (($reservation->res_quantity ?? 0) - $getOrd->sum);
+                // $data['resQty']
             } else {
-                $resQty = 0;
+                $data['resQty'] = 0;
             }
-            return Response::json($resQty);
+            return Response::json($data);
 
         }
 

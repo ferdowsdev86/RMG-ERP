@@ -65,14 +65,14 @@ class OrderController extends Controller
             //$unitList = unit_by_id();
             $unitList = collect(unit_by_id())->pluck('hr_unit_name', 'hr_unit_id')->toArray();
             $buyerList = buyer_by_id();
-            $reservation = Reservation::getReservationForOrder((array) $style);
-            // dd($reservation);
-            if ($reservation != null) {
-                $order = OrderEntry::getResIdWiseOrder($reservation->id);
-                $orderQty = $order->sum ?? 0; // dd($reservation->id);
-                $reservation->resbalance = $reservation->res_quantity - $orderQty;
-            }
-            //  dd($style);
+            // $reservation = Reservation::getReservationForOrder((array) $style);
+            // dd($request->stl_id);
+            // if ($reservation != null) {
+            //     $order = OrderEntry::getResIdWiseOrder($reservation->id);
+            //     $orderQty = $order->sum ?? 0; // dd($reservation->id);
+            //     $reservation->resbalance = $reservation->res_quantity - $orderQty;
+            // }
+            // //  dd($reservation);
 
             // $reservation_month =Reservation::getReservationForOrderEntyr((array)$style)->pluck('res_month');
             // $reservationMonth = collect($reservation_month->toArray())->map(function($q){
@@ -87,7 +87,7 @@ class OrderController extends Controller
             //       // dd($reservation);
             //   }
 
-            return view('merch.order.create', compact('style', 'season', 'productType', 'brand', 'unitList', 'buyerList', 'reservation'));
+            return view('merch.order.create', compact('style', 'season', 'productType', 'brand', 'unitList', 'buyerList'));
         }
 
         return view('merch.order.create');
@@ -122,33 +122,23 @@ class OrderController extends Controller
         DB::beginTransaction();
         try {
 
-            // if($input['res_id'] == '0'){
             $resYearMonth = explode('-', $input['res_year_month']);
             $input['res_month'] = $resYearMonth[1];
             $input['res_year'] = $resYearMonth[0];
             $order = OrderEntry::getResIdWiseOrder($input['res_id']);
             $orderQty = $order->sum ?? 0;
             $input['res_quantity'] = $input['res_quantity'] + $orderQty;
-            // dd($input['res_quantity']);
             // check reservation exists
             $getRes = Reservation::checkReservationExists($input);
+            // dd($input);
             if ($getRes == true) {
                 $up = Reservation::findOrFail($input['res_id']);
                 $up->update($input);
-                // return 'hi';
-                // $data['message'] = "Reservation already exists.";
-                // return response()->json($data);
             } else {
                 // create reservation
 
                 $input['res_id'] = Reservation::create($input)->id;
             }
-            // $up = Reservation::findOrFail($id);
-            // $up->update($input);
-
-            // update or create
-
-            // }
             // check & create order base on mr_style_stl_id
             if ($input['mr_style_stl_id'] == null || $input['mr_style_stl_id'] == '') {
                 DB::rollback();
@@ -397,7 +387,7 @@ class OrderController extends Controller
      */
     public function update(Request $request, $id)
     {
-        
+        // dd($request->all());
         $input = $request->all();
         $data['type'] = 'error';
         $yearMonth = explode('-', $input['ord_year_month']);
@@ -829,15 +819,15 @@ class OrderController extends Controller
 
     public function monthReservatiionCheck(Request $request)
     {
-        //dd($request->all());
+        // dd($request->all());
         //   $style_info = Style::getStyleIdWiseStyleInfo($request->stl_id, ['stl_id', 'stl_no', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'unit_id', 'stl_product_name']);
         $style_info = Style::getStyleIdWiseStyleInfo($request->stl_id, ['stl_id', 'stl_no', 'prd_type_id', 'mr_season_se_id', 'stl_year', 'mr_brand_br_id', 'mr_buyer_b_id', 'stl_product_name']);
         $style_info->mnthyr = $request->mnthyr;
         $style_info->unit_id = $request->unit;
         // dd($style_info);
 
-        $reservation = Reservation::getReservationForOrderEntyr((array) $style_info);
-        //dd($reservation );
+        $reservation = Reservation::getReservationForOrderEntry((array) $style_info);
+        // dd($reservation );
         if ($reservation != null) {
             $order = OrderEntry::getResIdWiseOrder($reservation->id);
             $orderQty = $order->sum ?? 0;
@@ -1034,17 +1024,18 @@ class OrderController extends Controller
                 'res_year' => $request->year,
 
             ])->first();
-
+            $data = [];
             if (!empty($reservation)) {
                 // $changedQty = OrderEntry::getQuantityOfApprovalOrder($res_id); // quantiy of those order what is waitng for approval
-                $res_id = $reservation['id'];
+                $data['res_id'] = $reservation['id'];
                 // $getRes = Reservation::getReservationIdWiseReservation($res_id);
-                $getOrd = OrderEntry::getResIdWiseOrder($res_id);
-                $resQty = (($reservation->res_quantity ?? 0) - $getOrd->sum);
+                $getOrd = OrderEntry::getResIdWiseOrder($data['res_id']);
+                $data['resQty'] = (($reservation->res_quantity ?? 0) - $getOrd->sum);
+                // $data['resQty']
             } else {
-                $resQty = 0;
+                $data['resQty'] = 0;
             }
-            return Response::json($resQty);
+            return Response::json($data);
 
         }
 

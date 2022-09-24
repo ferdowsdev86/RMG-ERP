@@ -57,7 +57,7 @@ class Reservation extends Model
         // date('m')
     }
 
-     public static function getReservationForOrderEntyr($value)
+     public static function getReservationForOrderEntry($value)
     {
         // dd($value);
         return Reservation::where('b_id', $value['mr_buyer_b_id'])

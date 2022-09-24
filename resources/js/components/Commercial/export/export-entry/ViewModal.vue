@@ -73,8 +73,8 @@
                                       
                                     <tr>
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>U/D NO.</b></td>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: </b></td>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>Date: </b></td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: </b>{{ item.ud_no }}</td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>Date: </b> {{ item.ud_date }}</td>
                                     </tr>
                                     <tr>
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ item.lc_contract_type === 'Contract' ?  'Contract No.':'L/C No.' }}</b></td>
@@ -149,11 +149,11 @@
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td style="text-transform:uppercase;vertical-align: top;" colspan="6">
+                                        <td style="text-transform:uppercase;vertical-align: top;" colspan="5">
                                             <p><b>Description OF GOODS &/or Services</b></p>
                                             <p style="margin:0;" v-for="(gm_desc,i) in item.po_garment_description" :key="i">{{ gm_desc }}</p>
                                         </td>
-                                        <td style="text-transform:uppercase;vertical-align: top;" colspan="5">
+                                        <td style="text-transform:uppercase;vertical-align: top;" colspan="6">
                                             <p v-for="(fb_desc,i) in item.po_fabric_description" :key="i">{{ fb_desc }}</p>
                                         </td>
                                     </tr>
@@ -233,7 +233,7 @@
                                         </td>
                                         <td style="text-transform:uppercase;padding: 5px;vertical-align: top;">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Original Shipping Documents:</b></p>
-                                            <p style="margin:0;"></p>
+                                            <p style="margin:0;" v-html="item.documents_address"></p>
                                         </td>
                                         <td style="text-transform:uppercase;padding: 5px;vertical-align: top;">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>

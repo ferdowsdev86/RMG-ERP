@@ -333,7 +333,7 @@
                                                                             : ''
                                                                     " @click="lcDataModal = (modalType === 'Add' && lc_list.length) ? true : false" v-model="fields.elc_no"
                                                                      autocomplete="off" readonly />
-                                                                <label for="elc_no">ELC
+                                                                <label for="elc_no">ELC/Contract
                                                                     No.</label>
                                                                 <small v-if="
                                                                         errors.elc_no
@@ -349,7 +349,7 @@
                                                                     v-model="
                                                                         fields.elc_date
                                                                     " autocomplete="off" readonly />
-                                                                <label for="elc_date">Contract Issue
+                                                                <label for="elc_date">Elc/Contract
                                                                     Date</label>
                                                                 <small v-if="
                                                                         errors.elc_date
@@ -365,7 +365,7 @@
                                                                     v-model="
                                                                         fields.bank
                                                                     " autocomplete="off" readonly />
-                                                                <label for="bank">ELC Open
+                                                                <label for="bank">ELC/Contract Open
                                                                     Bank</label>
                                                                 <small v-if="
                                                                         errors.bank
@@ -637,7 +637,28 @@
                                                                     }}</small>
                                                             </div>
                                                         </div>
-                                                        
+                                                         <div class="col-md-5 col-sm-12 px-1 pt-0 pb-3">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="
+                                                                        fields.cm_shipping_documents_id
+                                                                    " :options="
+                                                                        shipping_documents
+                                                                    " id="cm_shipping_documents_id" label="documents_address" :reduce="
+                                                                        (
+                                                                            shipping_document
+                                                                        ) =>
+                                                                            shipping_document.id
+                                                                    " placeholder="Select Decode">
+                                                                </v-select>
+                                                                <label for="cm_shipping_documents_id">Original Shipping Documents</label>
+                                                                <small v-if="
+                                                                        errors.cm_shipping_documents_id
+                                                                    " class="text-danger">{{
+                                                                        errors
+                                                                            .cm_shipping_documents_id[0]
+                                                                    }}</small>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1455,7 +1476,7 @@
                 background: rgba(0, 0, 0, 0.5);
                 overflow: scroll;
             " aria-modal="true">
-            <div role="document" class="modal-dialog modal-xl" style="width: 900px !important">
+            <div role="document" class="modal-dialog modal-xl" style="width: 1050px !important">
                 <div class="modal-content">
                     <div class="modal-header row m-0">
                         <div class="col-md-12 px-0">
@@ -1493,7 +1514,9 @@
                                             </th>
                                             <th class="text-center sticky-head">PO No.</th>
                                             <th class="text-center sticky-head">Order No.</th>
+                                            <th class="text-center sticky-head">Style No.</th>
                                             <th class="text-center sticky-head">Country</th>
+                                            <th class="text-center sticky-head">Color</th>
                                             <th class="text-center sticky-head">Fob Date</th>
                                             <th class="text-center sticky-head">UPX $</th>
                                             <th class="text-center sticky-head"></th>
@@ -1519,8 +1542,14 @@
                                             <td class="text-left">
                                                 {{ po.order_no }}
                                             </td>
+                                            <td class="text-left">
+                                                {{ po.stl_no }}
+                                            </td>
                                             <td class="text-center">
                                                 {{ po.cnt_name }}
+                                            </td>
+                                            <td class="text-center">
+                                                {{ po.clr_name }}
                                             </td>
                                             <td class="text-center">
                                                 {{ po.fob_date }}
@@ -1772,6 +1801,7 @@ export default {
             countries: [],
             ports: [],
             country_dccodes: [],
+            shipping_documents: [],
             po_list: [],
             pos: [],
             po_id: "",
@@ -2000,6 +2030,7 @@ export default {
             this.po_list = [];
             this.ports = [];
             this.country_dccodes = [];
+            this.shipping_documents = [];
             this.checkedPO = [];
             this.parties = [];
             this.contacts = [];
@@ -2025,6 +2056,7 @@ export default {
                 country_id: "",
                 mr_port_id: "",
                 country_dccode_id:"",
+                cm_shipping_documents_id:"",
                 elc_id: "",
                 elc_no: "",
                 elc_date: "",
@@ -2085,6 +2117,7 @@ export default {
             this.po_list = [];
             this.ports = [];
             this.country_dccodes = [];
+            this.shipping_documents = [];
             this.po_size_group={};
             this.po_index="";
             this.checkedPO = [];
@@ -2115,6 +2148,8 @@ export default {
             this.fields.item = "";
             this.fields.fabric_description = "";
             this.fields.garment_description = "";
+            this.fields.country_dccode_id = "";
+            this.fields.cm_shipping_documents_id = "";
             this.fields.notify_party_id = "";
             this.fields.notify_party_contact_id = [];
             this.fields.notify_party_name = "";
@@ -2185,6 +2220,7 @@ export default {
             this.lc_list = [];
             this.ports = [];
             this.country_dccodes = [];
+            this.shipping_documents = [];
             this.po_list = [];
             this.checkedPO = [];
             this.parties = [];
@@ -2208,6 +2244,7 @@ export default {
             this.fields.country_id = "";
             this.fields.mr_port_id = "";
             this.fields.country_dccode_id = "";
+            this.fields.cm_shipping_documents_id = "";
             this.fields.elc_id = "";
             this.fields.elc_no = "";
             this.fields.elc_date = "";
@@ -2292,6 +2329,7 @@ export default {
             this.po_list = [];
             this.ports = [];
             this.country_dccodes = [];
+            this.shipping_documents = [];
             this.checkedPO = [];
             this.parties = [];
             this.checkedLC = data.cm_sales_contract_id;
@@ -2321,6 +2359,7 @@ export default {
                 notify_party_contact_id: [],
                 mr_port_id: data.mr_port_id,
                 country_dccode_id: data.country_dccode_id,
+                cm_shipping_documents_id: data.cm_shipping_documents_id,
                 warehouse_address_id: data.warehouse_address_id,
                 delivery_address: data.delivery_address,
                 total_po_qty: parseFloat(data.total_po_qty).toFixed(2),
@@ -2377,6 +2416,18 @@ export default {
                         parseInt(cnt.cnt_id) == parseInt(this.fields.country_id)
                     );
                 })[0].country_dccodes;
+            }
+            if (
+                this.countries.filter(
+                    (cnt) =>
+                        parseInt(cnt.cnt_id) == parseInt(this.fields.country_id)
+                )[0].shipping_documents.length > 0
+            ) {
+                this.shipping_documents =  this.countries.filter((cnt) => {
+                    return (
+                        parseInt(cnt.cnt_id) == parseInt(this.fields.country_id)
+                    );
+                })[0].shipping_documents;
             }
             if (
                 this.countries.filter(
@@ -2451,6 +2502,9 @@ export default {
                         this.filteredData[k].port_of_loading = res.data.value.port_of_loading;
                         this.filteredData[k].warehouse_address_id = res.data.value.warehouse_address_id;
                         this.filteredData[k].size_group_status = res.data.value.size_group_status;
+                        this.filteredData[k].country_dccode_id = res.data.value.country_dccode_id;
+                        this.filteredData[k].cm_shipping_documents_id = res.data.value.cm_shipping_documents_id;
+
                         $.notify(
                             res.data.message,
                             res.data.status === true ? "success" : "error"
@@ -2739,6 +2793,7 @@ export default {
             if (this.fields.buyer) {
                 this.ports = [];
                 this.country_dccodes = [];
+                this.shipping_documents = [];
                 this.parties = [];
                 this.fields.mr_port_id = "";
                 this.fields.country_dccode_id = "";
@@ -2773,6 +2828,21 @@ export default {
                             parseInt(this.fields.country_id)
                         );
                     })[0].country_dccodes;
+                }
+                if (
+                    this.countries.filter(
+                        (cnt) =>
+                            parseInt(cnt.cnt_id) ==
+                            parseInt(this.fields.country_id)
+                    )[0].shipping_documents.length > 0
+                ) {
+
+                    this.shipping_documents = this.countries.filter((cnt) => {
+                        return (
+                            parseInt(cnt.cnt_id) ==
+                            parseInt(this.fields.country_id)
+                        );
+                    })[0].shipping_documents;
                 }
                 if (
                     this.countries.filter(

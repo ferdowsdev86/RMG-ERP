@@ -73,8 +73,8 @@
                                       
                                     <tr>
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>U/D NO.</b></td>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: </b></td>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>Date: </b></td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: </b>{{ item.ud_no }}</td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>Date: </b> {{ item.ud_date }}</td>
                                     </tr>
                                     <tr>
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ item.lc_contract_type === 'Contract' ?  'Contract No.':'L/C No.' }}</b></td>
@@ -233,7 +233,7 @@
                                         </td>
                                         <td style="text-transform:uppercase;padding: 5px;vertical-align: top;">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Original Shipping Documents:</b></p>
-                                            <p style="margin:0;"></p>
+                                            <p style="margin:0;" v-html="item.documents_address"></p>
                                         </td>
                                         <td style="text-transform:uppercase;padding: 5px;vertical-align: top;">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>

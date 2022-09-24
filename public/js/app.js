@@ -68337,7 +68337,20 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_vm._v(_vm._s(_vm.item.incoterm) + ", DHAKA "), _c("br"), _vm._v("ADVANCE TT (SELF-BILLING)")])])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.item.incoterm) + ", DHAKA "), _c("br"), _vm._v("ADVANCE TT (SELF-BILLING)")])])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "vertical-align": "top !important",
+      padding: "5px"
+    },
+    attrs: {
+      width: "25%"
+    }
+  }, [_vm._m(8), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    }
+  }, [_vm._v(_vm._s(parseInt(_vm.item.ship_mode_id) === 2 ? "TRUCK" : ""))])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -68350,7 +68363,7 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_vm._v(_vm._s(_vm.item.port_of_loading))])]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(parseInt(_vm.item.ship_mode_id) === 2 ? _vm.item.port_of_loading : ""))])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -69655,16 +69668,7 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("td", {
-    staticStyle: {
-      "text-transform": "uppercase",
-      "vertical-align": "top !important",
-      padding: "5px"
-    },
-    attrs: {
-      width: "25%"
-    }
-  }, [_c("p", {
+  return _c("p", {
     staticStyle: {
       margin: "0",
       "margin-bottom": "2px"
@@ -69673,11 +69677,7 @@ var staticRenderFns = [function () {
     staticStyle: {
       margin: "0"
     }
-  }, [_vm._v("PRE-CARRIAGE BY:")])]), _vm._v(" "), _c("p", {
-    staticStyle: {
-      margin: "0"
-    }
-  }, [_vm._v("TRUCK")])]);
+  }, [_vm._v("PRE-CARRIAGE BY:")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;

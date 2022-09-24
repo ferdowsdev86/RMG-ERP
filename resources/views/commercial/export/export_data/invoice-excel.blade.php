@@ -20,8 +20,7 @@
         @if($export->mr_buyer_b_id == 49)
         <table class="table table-borderless">
             <tbody>
-                <tr> <td style="text-transform:uppercase;text-align:center;padding-top:0;margin-top:0;border:1px solid white;font-size:16px;" colspan="11"><b>COMMERCIAL INVOICE</b></td></tr>
-                <tr><td colspan="10" style="border:1px solid white;"></td></tr>
+                <tr> <td style="text-transform:uppercase;text-align:center;padding-top:0;margin-top:0;border:1px solid black;font-size:16px;" colspan="11"><b>COMMERCIAL INVOICE</b></td></tr>
                 <tr>
                     <td colspan="5" rowspan="4" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;border:1px solid black;font-size:10px;">
                         <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;text-transform:uppercase;">EXPORTER:</b></p>
@@ -33,30 +32,84 @@
                     </td>
                     <td style="font-size:10px;text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;text-transform:uppercase;border:1px solid black;border-right:1px solid white;"><b>INVOICE NO.</b></td>
                     <td colspan="3" style="font-size:10px;text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>: </b> {{ $export->invoice_no }}</td>
-                    <td style="font-size:10px;text-align:right;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;text-transform:uppercase;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>DATE</b></td>
-                    <td style="font-size:10px;text-align:right;border-top:0px;border-right:0px;border-left:0px;padding: 0 5px;border:1px solid black;border-left:1px solid white;"><b>: </b>{{ $export->invoice_date }}</td>
+                    <td style="font-size:10px;text-align:left;border-top:0px;border-left:0px;border-right:0px;padding: 0 5px;text-transform:uppercase;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>DATE</b></td>
+                    <td style="font-size:10px;text-align:left;border-top:0px;border-right:0px;border-left:0px;padding: 0 5px;border:1px solid black;border-left:1px solid white;"><b>: </b>{{ $export->invoice_date }}</td>
                 </tr>
 
                 <tr>
                     <td style="font-size:10px;text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;text-transform:uppercase;border:1px solid black;border-right:1px solid white;"><b>U/D NO.</b></td>
                     <td colspan="3" style="font-size:10px;text-align:left;border-left:0px;border-right:0px;padding: 5px;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>: </b> </td>
-                    <td style="font-size:10px;text-align:right;border-left:0px;border-right:0px;padding: 5px;text-transform:uppercase;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>DATE</b></td>
-                    <td style="font-size:10px;text-align:right;border-right:0px;border-right:0px;border-left:0px;padding: 5px;border:1px solid black;border-left:1px solid white;"><b>: </b> </td>
+                    <td style="font-size:10px;text-align:left;border-left:0px;border-right:0px;padding: 5px;text-transform:uppercase;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>DATE</b></td>
+                    <td style="font-size:10px;text-align:left;border-right:0px;border-right:0px;border-left:0px;padding: 5px;border:1px solid black;border-left:1px solid white;"><b>: </b> </td>
                 </tr>
                 <tr>
                     <td style="font-size:10px;text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;text-transform:uppercase;border:1px solid black;border-right:1px solid white;"><b>{{ $export->lc_contract_type === 'Contract' ? 'CONTRACT' : 'L/C' }} NO.</b></td>
                     <td colspan="3" style="font-size:10px;text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>: </b>{{ $export->lc_contract_no }}</td>
-                    <td style="font-size:10px;text-align:right;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;text-transform:uppercase;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>DATE</b></td>
-                    <td style="font-size:10px;text-align:right;border-bottom:0px;border-right:0px;border-left:0px;padding: 0 5px;border:1px solid black;border-left:1px solid white;"><b>: </b>{{ $export->contract_issue_date }}</td>
+                    <td style="font-size:10px;text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;text-transform:uppercase;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>DATE</b></td>
+                    <td style="font-size:10px;text-align:left;border-bottom:0px;border-right:0px;border-left:0px;padding: 0 5px;border:1px solid black;border-left:1px solid white;"><b>: </b>{{ $export->contract_issue_date }}</td>
                 </tr>
                 <tr>
                     <td style="font-size:10px;text-align:left;border-left:0px;border-left:0px;border-right:0px;padding: 5px;text-transform:uppercase;border:1px solid black;border-right:1px solid white;"><b>EXP NO.</b></td>
                     <td colspan="3" style="font-size:10px;text-align:left;border-left:0px;border-right:0px;padding: 5px;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>: </b>{{ $export->exp_no }}</td>
-                    <td style="font-size:10px;text-align:right;border-left:0px;border-right:0px;padding: 5px;text-transform:uppercase;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>DATE</b></td>
-                    <td style="font-size:10px;text-align:right;border-right:0px;border-right:0px;border-left:0px;padding: 5px;border:1px solid black;border-left:1px solid white;"><b>: </b>{{ $export->exp_date }}</td>
+                    <td style="font-size:10px;text-align:left;border-left:0px;border-right:0px;padding: 5px;text-transform:uppercase;border:1px solid black;border-left:1px solid white;border-right:1px solid white;"><b>DATE</b></td>
+                    <td style="font-size:10px;text-align:left;border-right:0px;border-right:0px;border-left:0px;padding: 5px;border:1px solid black;border-left:1px solid white;"><b>: </b>{{ $export->exp_date }}</td>
                 </tr>
                 
+                <tr>
+                    <td style="border:1px solid black;font-size:10px;" rowspan="2" colspan="5">
+                        <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">INVOICE ADDRESS & CONSIGNEE ADDRESS:</b></p>
+                        <p style="margin:0;">{!! $export->address !!}</p>
+                    </td>
+                    <td style="border:1px solid black;font-size:10px;" colspan="6">
+                        <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">COUNTRY OF ORIGIN OF GOODS:</b></p>
+                        <p style="margin:0;">BANGLADESH</p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border:1px solid black;font-size:10px;" colspan="6">
+                        <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">TERMS OF DELIVERY AND PAYMENT:</b></p>
+                        <p style="margin:0;">{{ $export->incoterm }}, DHAKA <br>ADVANCE TT (SELF-BILLING)</p>
+                    </td>
+                </tr>
 
+                <tr>
+                    <td style="border:1px solid black;font-size:10px;" colspan="2">
+                        <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">PRE-CARRIAGE BY:</b></p>
+                        <p style="margin:0;">{{ $export->ship_mode_id == 2 ? 'TRUCK' : '' }}</p>
+                    </td>
+                    <td style="border:1px solid black;font-size:10px;" colspan="3">
+                        <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">PLACE OF RECEIPT BY PRE-CARRIER:</b></p>
+                        <p style="margin:0;">{{ $export->ship_mode_id == 2 ? $export->port_of_loading : '' }}</p>
+                    </td>
+                    <td style="border:1px solid black;font-size:10px;" colspan="6" rowspan="3">
+                        <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">CORRESPONDING BANK:</b></p>
+                        <p style="margin:0;">
+                            {{ $export->lc_issue_bank }}<br>
+                            {{ $export->buyer_bank_branch_address }}<br>
+                            {{ $export->buyer_bank_branch_name }}
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border:1px solid black;font-size:10px;" colspan="2">
+                        <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">VESSEL NO:</b>{{ $export->feeder_vessel }}</p>
+                        <p style="margin:0;">BY {{ $export->shipping_mode_name }}</p>
+                    </td>
+                    <td style="border:1px solid black;font-size:10px;" colspan="3">
+                        <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">PORT OF LOADING:</b></p>
+                        <p style="margin:0;">{{ $export->port_of_loading }}</p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border:1px solid black;font-size:10px;" colspan="2">
+                        <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">PORT OF DISCHARGE:</b></p>
+                        <p style="margin:0;">{{ $export->port_name }}</p>
+                    </td>
+                    <td style="border:1px solid black;font-size:10px;" colspan="3">
+                        <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">FINAL DESTINATION:</b></p>
+                        <p style="margin:0;">{{ $export->destination }}</p>
+                    </td>
+                </tr>
             </tbody>
         </table>
         @else

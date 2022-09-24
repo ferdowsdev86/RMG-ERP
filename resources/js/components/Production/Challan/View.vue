@@ -121,7 +121,7 @@
                                     "
                                 >
                                     To Address : <br />
-                                    {{ resultData.master_data.destination }}
+                                    {{ resultData.master_data.to_address }}
                                 </td>
                             </tr>
                         </table>
@@ -181,6 +181,12 @@
                                 <td>
                                     Vechicle No :
                                     {{ resultData.master_data.vehicle_no }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="3">
+                                    Destination :
+                                    {{ resultData.master_data.destination }}
                                 </td>
                             </tr>
                         </table>

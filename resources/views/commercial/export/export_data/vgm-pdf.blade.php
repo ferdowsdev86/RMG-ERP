@@ -91,15 +91,13 @@
         SHIPPER VGM FROM FOR SOLAS
         </td>
            </tr>
-         
         </table>
-     
-  
+
         <h6 style=" margin-bottom:3px;">VGM Weight</h6>
         <table class="table table-bordered finish-goods" style="width:100%;">
             <thead>
                 <tr>
-                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Container Number</th>
+                    <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">PO Number</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Carrier CSO# <br> or APLL BKG#</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">VGM Weight (KGS)</th>
                     <th style="font-size:8px; text-align: center;  width:10%; border:1px solid black;">Method (1 or 2)</th>

@@ -70264,20 +70264,7 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_vm._v(_vm._s(_vm.item.incoterm) + ", DHAKA "), _c("br"), _vm._v("ADVANCE TT (SELF-BILLING)")])])]), _vm._v(" "), _c("tr", [_c("td", {
-    staticStyle: {
-      "text-transform": "uppercase",
-      "vertical-align": "top !important",
-      padding: "5px"
-    },
-    attrs: {
-      width: "25%"
-    }
-  }, [_vm._m(8), _vm._v(" "), _c("p", {
-    staticStyle: {
-      margin: "0"
-    }
-  }, [_vm._v(_vm._s(parseInt(_vm.item.ship_mode_id) === 2 ? "TRUCK" : ""))])]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.item.incoterm) + ", DHAKA "), _c("br"), _vm._v("ADVANCE TT (SELF-BILLING)")])])]), _vm._v(" "), _c("tr", [_vm._m(8), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -70290,7 +70277,7 @@ var render = function render() {
     staticStyle: {
       margin: "0"
     }
-  }, [_vm._v(_vm._s(parseInt(_vm.item.ship_mode_id) === 2 ? _vm.item.port_of_loading : ""))])]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.item.port_of_loading))])]), _vm._v(" "), _c("td", {
     staticStyle: {
       "text-transform": "uppercase",
       "vertical-align": "top !important",
@@ -71593,7 +71580,16 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("p", {
+  return _c("td", {
+    staticStyle: {
+      "text-transform": "uppercase",
+      "vertical-align": "top !important",
+      padding: "5px"
+    },
+    attrs: {
+      width: "25%"
+    }
+  }, [_c("p", {
     staticStyle: {
       margin: "0",
       "margin-bottom": "2px"
@@ -71602,7 +71598,11 @@ var staticRenderFns = [function () {
     staticStyle: {
       margin: "0"
     }
-  }, [_vm._v("PRE-CARRIAGE BY:")])]);
+  }, [_vm._v("PRE-CARRIAGE BY:")])]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      margin: "0"
+    }
+  }, [_vm._v("TRUCK")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -77661,7 +77661,7 @@ var render = function render() {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.country))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
-    }, [_vm._v(_vm._s(item.country_address ? item.country_address.split(", ")[1] : ""))]), _vm._v(" "), _c("td", {
+    }, [_vm._v(_vm._s(parseInt(item.buyer_id) === 49 ? item.country_address ? item.country_address.split(", ")[1] : "" : ""))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
     }, [_vm._v(_vm._s(item.po_qty))]), _vm._v(" "), _c("td", {
       staticClass: "text-center"
@@ -77742,7 +77742,9 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("thead", [_c("tr", [_c("th", {
+  return _c("thead", [_c("tr", {
+    staticClass: "bg-primary"
+  }, [_c("th", {
     staticClass: "text-center",
     attrs: {
       scope: "col"

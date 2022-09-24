@@ -282,7 +282,7 @@
                     <div class="col-md-12" id="printArea">
                         <table class="table table-hover table-bordered table-striped table-sm" style="width:100%;">
                             <thead>
-                                <tr>
+                                <tr class="bg-primary">
                                     <th scope="col" class="text-center">SL</th>
                                     <th class="capitalize cursor-pointer text-center">unit</th>
                                     <th class="capitalize cursor-pointer text-center">style</th>
@@ -318,7 +318,7 @@
                                 <td class="text-center">{{ item.brand }}</td>
                                 <td class="text-center">{{ item.po_no }}</td>
                                 <td class="text-center">{{ item.country }}</td>
-                                <td class="text-center">{{ item.country_address ? item.country_address.split(", ")[1] : '' }}</td>
+                                <td class="text-center">{{ parseInt(item.buyer_id) === 49 ? (item.country_address ? item.country_address.split(", ")[1] : '') : '' }}</td>
                                 <td class="text-center">{{ item.po_qty }}</td>
                                 <td class="text-center">{{ item.color_name }}</td>
                                 <td class="text-center">{{ item.color_qty }}</td>

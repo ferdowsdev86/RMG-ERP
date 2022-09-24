@@ -112,12 +112,12 @@
                 <tr>
                     <td style="border:1px solid black;font-size:10px;" colspan="2">
                         <p style="margin:0;margin-bottom:2px;"><b>PRE-CARRIAGE BY:</b></p>
-                        <p style="margin:0;">{{ $export->ship_mode_id == 2 ? 'TRUCK' : '' }}</p>
+                        <p style="margin:0;">{{ 'TRUCK'}}</p>
                     </td>
                     <td style="border:1px solid black;font-size:10px;" colspan="3">
                         <p style="margin:0;margin-bottom:2px;"><b>PLACE OF RECEIPT BY PRE-CARRIER:</b>
                         </p>
-                        <p style="margin:0;">{{ $export->ship_mode_id == 2 ? $export->port_of_loading : '' }}</p>
+                        <p style="margin:0;">{{ $export->port_of_loading }}</p>
                     </td>
                     <td style="border:1px solid black;font-size:10px;" colspan="6" rowspan="3">
                         <p style="margin:0;margin-bottom:2px;"><b>CORRESPONDING BANK:</b></p>

@@ -108,11 +108,11 @@
                                     <tr>
                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="25%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">PRE-CARRIAGE BY:</b></p>
-                                            <p style="margin:0;">{{ parseInt(item.ship_mode_id) === 2 ? 'TRUCK' : '' }}</p>
+                                            <p style="margin:0;">TRUCK</p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="25%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">PLACE OF RECEIPT BY PRE-CARRIER:</b></p>
-                                            <p style="margin:0;">{{ parseInt(item.ship_mode_id) === 2 ? item.port_of_loading : '' }}</p>
+                                            <p style="margin:0;">{{ item.port_of_loading }}</p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;border-bottom:0px;" width="50%" colspan="3" rowspan="3">
                                             <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">CORRESPONDING BANK:</b></p>

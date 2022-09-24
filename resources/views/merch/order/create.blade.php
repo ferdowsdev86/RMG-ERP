@@ -85,14 +85,14 @@
 		      @php
 		      		// $yearMonth = date('Y-m', strtotime('+1 months'));
 		      		$yearMonth = date('Y-m');
-		      		$resYearMonth = $yearMonth;
-		      		$attr = '';
-					if($reservation != null){
-						$attr = 'readonly';
-						$resYearMonth = $reservation->res_year.'-'.$reservation->res_month;
-						$resYearMonth = $reservation->res_year;
-						$resYearMonth = date('Y-m', strtotime($resYearMonth));
-					  }
+		      		// $resYearMonth = $yearMonth;
+		      		// $attr = '';
+					// if($reservation != null){
+					// 	$attr = 'readonly';
+					// 	$resYearMonth = $reservation->res_year.'-'.$reservation->res_month;
+					// 	$resYearMonth = $reservation->res_year;
+					// 	$resYearMonth = date('Y-m', strtotime($resYearMonth));
+					//   }
            @endphp
 
          {{--   @php
@@ -111,7 +111,7 @@
 						    {{-- <input type="hidden" name="unit_id" value="{{ $style->unit_id}}"> --}}
 						    <input type="hidden" name="mr_buyer_b_id" id="buyer_id" value="{{ $style->mr_buyer_b_id}}">
 						    <input type="hidden" name="prd_type_id" id="product-type-id" value="{{ $style->prd_type_id}}">
-						    <input type="hidden" id="res_id" name="res_id" value="{{ $reservation->id??0}}">
+						    <input type="hidden" id="res_id" name="res_id" >
 						    <input type="hidden" name="mr_brand_br_id" value="{{ $style->mr_brand_br_id??0}}">
 						    <input type="hidden" name="stl_order_type" value="B">
 
@@ -161,7 +161,7 @@
 						    	<div class="col-sm-4">
 						    		<div class="form-group has-required has-float-label">
 
-						    			<input type="month" class="form-control" id="xxx" name="res_year_month" placeholder=" Month-Year" required="required" value="{{ $resYearMonth }}"autocomplete="off" min="{{ date('Y-m') }}" data-style-id="{{$style->stl_id}}" />
+						    			<input type="month" class="form-control" id="res_month" name="res_year_month" placeholder=" Month-Year" required="required" value="{{ $yearMonth }}"autocomplete="off" min="{{ date('Y-m') }}" data-style-id="{{$style->stl_id}}" />
 						    			<label for="res-year-month" > Reservation Year-Month </label>
 						    		</div>
 
@@ -178,13 +178,13 @@
 						    		<div class="row">
 						    			<div class="col">
 						    				<div class="form-group has-required has-float-label">
-						    					<input type="number" id="res-smv" name="res_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" value="{{ $reservation->res_sewing_smv??0 }}" step="any" onClick="this.select()" required min="0" {{ $attr }} />
+						    					<input type="number" id="res-smv" name="res_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" step="any" onClick="this.select()" required min="0"  />
 						    					<label for="res-smv" > Researvation SMV </label>
 						    				</div>
 						    			</div>
 						    			<div class="col">
 						    				<div class="form-group has-required has-float-label">
-						    					<input type="number" id="sah" name="res_sah" placeholder="Enter SAH" class="form-control" autocomplete="off" step="any" required readonly value="{{ $reservation->res_sah??0 }}" min="0" {{ $attr }} />
+						    					<input type="number" id="sah" name="res_sah" placeholder="Enter SAH" class="form-control" autocomplete="off" step="any" required readonly  min="0"  />
 						    					<label for="sah" > SAH </label>
 						    				</div>
 						    			</div>
@@ -228,7 +228,7 @@
 						    <div class="row">
                                 <div class="col-sm-4">
                                     <div class="form-group has-required has-float-label">
-                                        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" @if($reservation != null) min="{{ $resYearMonth }}" @endif />
+                                        <input type="month" class="form-control" id="month" name="order_year_month" placeholder=" Month-Year"required="required" value="{{ $yearMonth }}"autocomplete="off" />
                                         <label for="month" >Order Year-Month </label>
                                     </div>
                                 </div>
@@ -410,25 +410,28 @@
 	  $("#order-qty").val(res_quantity).attr('max', res_quantity);
 	});
 
-	$(document).on('change','#xxx',function(){
+	$(document).on('change','#res_month',function(){
       var x=$(this).val();
       $("#month").val(x);
 
 	});
 
-	$(document).on('change', '#xxx', function(){
+	$(document).on('change', '#res_month', function(){
 		checkResearvation();
 	});
 
 	$(document).on('change', '#unit', function(){
 		checkResearvation();
 	});
+	$(document).on('change', '#month', function(){
+		checkResearvation();
+	});
 
 
 	function checkResearvation(){
 
-		var mnthyr = $("#xxx").val();
-		var stl_id = $("#xxx").data('style-id');
+		var mnthyr = $("#res_month").val();
+		var stl_id = $("#res_month").data('style-id');
 		var unit = $("#unit").val();
 		console.log(unit);
 		$.ajax({
@@ -444,7 +447,7 @@
 
 	//  $(document).on('change', '#unit', function(){
 	// 	var mnthyr = $(this).val();
-	// 	var stl_id = $("#xxx").data('style-id');
+	// 	var stl_id = $("#res_month").data('style-id');
 	// 	var unit = $("#unit").val();
 	// 	console.log(unit);
 	// 	$.ajax({
@@ -459,22 +462,23 @@
     //  })
 
      .done(function(response) {
-     	  // dd(response);
-     	  // console.log(response);
+     	//   dd(response);
+     	  console.log(response);
      	      if(response.resbalance==0 || response.resbalance>0 ){
-     	      $("#res-quantity").val(response.resbalance).attr('readonly',false);
+			$("#res-quantity").val(response.resbalance).attr('readonly',false);
             $("#res-smv").val(response.res_sewing_smv).attr('readonly',true);
             $("#sah").val(response.res_sah).attr('readonly',true);
             $("#res_id").val(response.id);
             }else if(response.resbalance== null){
      	      $("#res-quantity").val(0).attr('readonly',false);
             $("#res-smv").val(0).attr('readonly',false);
-            $("#sah").val(0).attr('readonly',false);
+			$("#res_id").val(0);
             }
             else{
             $("#res-quantity").val(response.resbalance).attr('readonly',true);
             $("#res-smv").val(response.res_sewing_smv).attr('readonly',true);
             $("#sah").val(response.res_sah).attr('readonly',true);
+			$("#res_id").val(0);
             }
       })
 

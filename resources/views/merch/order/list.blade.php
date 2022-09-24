@@ -178,7 +178,7 @@ $(document).on('click', '.add-new', function() {
         url: "{{ url('/')}}"+url,
         success: function(response)
         {
-          // console.log(response);
+          console.log(response);
           if(response !== 'error'){
             $('#right_modal_item #content-result').html(response);
             $('.filter').select2({
@@ -223,12 +223,14 @@ $(document).on('change','#unit-name, #year-month', function(){
       },
       dataType: 'json',
       success: function(data){
-        // console.log(data)
-        if(data != 0){
-          let changedUnitResQty = parseFloat(data);
+        console.log(data)
+        if(data.resQty != 0){
+          let changedUnitResQty = parseFloat(data.resQty);
           $("#res-quantity").val(changedUnitResQty);
+          $("#res-id").val(data.res_id);
         }else{
           $("#res-quantity").val(0);
+          $("#res-id").val(0);
           $.notify("No Reservation. Please Create Reservation first!!", 'error');
         }
           

@@ -104,7 +104,7 @@ class ChallanController extends Controller
                 'created_by' => auth()->user()->id,
             ]);
             if (isset($request->tracking_id)) {
-                DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no]);
+                DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
             }
             if ($request->challan_type == 0) {
                 $pr_challan_child = [];
@@ -291,7 +291,7 @@ class ChallanController extends Controller
                 'created_by' => auth()->user()->id,
             ]);
             if (isset($request->tracking_booking_id)) {
-                DB::table('tracking_booking')->where('id', $request->tracking_booking_id)->update(['vehicle_no' => $request->vehicle_no]);
+                DB::table('tracking_booking')->where('id', $request->tracking_booking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
             }
 
             if ($request->challan_type == 0) {

@@ -798,9 +798,9 @@ class ReportBuilderController extends Controller
 
         $report_data = collect($monthlyOrder)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
-            $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
+            // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
-            $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
+            $q->total_fob = $orderFob[$q->stl_id]->orderFob ?? 0;
             $q->wash_cm = $washCost[$q->order_id]->unit_price ?? 'N/A';
             $q->wash = $washCost[$q->order_id]->unit_price ?? 0;
             $q->wash_type = '';
@@ -1066,9 +1066,10 @@ class ReportBuilderController extends Controller
             $q = (object) $q;
             $q->file_no = $oracleOrdersFile[$q->erp_id] ?? '';
             // $q->cm = $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
-            $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
+            // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->orderCM = $orderFob[$q->stl_id]->orderCM ?? 0;
             $q->orderFob = $orderFob[$q->stl_id]->orderFob ?? 0;
+            $q->total_fob = $orderFob[$q->stl_id]->orderFob ?? 0;
             $q->wash_cm = $washCost[$q->stl_id]->unit_price ?? 0;
             $q->wsh_cm = $washCost[$q->stl_id]->wash_price ?? 0;
             $q->wash_type = '';

@@ -123,8 +123,8 @@
             <tr>
                <td class="vertical-align-center">Description</td>
                <td>
-                  @foreach($details['description'] as $des)
-                     {{ $des }} <br>
+                  @foreach($details['description'] as $key => $des)
+                     {{$key.'('.$des.')' }} <br>
                   @endforeach
                </td>
                <td></td>

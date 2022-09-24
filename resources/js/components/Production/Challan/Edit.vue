@@ -70,7 +70,6 @@
                                             >Challan Type</label
                                         >
                                     </div>
-
                                     <div class="form-group has-float-label">
                                         <input
                                             type="text"
@@ -78,10 +77,29 @@
                                             v-model="inputField.transport_name"
                                             class="form-control"
                                             autocomplete="off"
-                                            placeholder="Enter Transport Name"
+                                            readonly="readonly"
                                         />
                                         <label for="transport_name"
                                             >Transport Name</label
+                                        >
+                                    </div>
+                                    <div
+                                        class="form-group has-float-label"
+                                        v-if="
+                                            inputField.challan_type != 1 &&
+                                            inputField.vehicle_sl
+                                        "
+                                    >
+                                        <input
+                                            type="text"
+                                            id="vehicle_sl"
+                                            v-model="inputField.vehicle_sl"
+                                            class="form-control"
+                                            autocomplete="off"
+                                            readonly="readonly"
+                                        />
+                                        <label for="vehicle_sl"
+                                            >Vehicle SL</label
                                         >
                                     </div>
                                     <div class="form-group has-float-label">
@@ -139,6 +157,26 @@
                                         />
                                         <label for="driver_name"
                                             >Driver Name</label
+                                        >
+                                    </div>
+                                    <div class="form-group has-float-label">
+                                        <textarea
+                                            id="destination"
+                                            v-model="inputField.destination"
+                                            placeholder="Enter Destination..."
+                                            style="
+                                                border-radius: 6px;
+                                                border: 1px solid #d7dbda;
+                                                height: 35px;
+                                                border-color: #d7dbda;
+                                                width: 100%;
+                                                padding: 5px 12px;
+                                            "
+                                            autocomplete="off"
+                                            rows="1"
+                                        ></textarea>
+                                        <label for="destination"
+                                            >Destination</label
                                         >
                                     </div>
                                 </div>
@@ -210,21 +248,22 @@
 
                                     <div class="form-group has-float-label">
                                         <textarea
-                                            id="destination"
-                                            v-model="inputField.destination"
-                                            placeholder="Enter Destination"
+                                            id="to_address"
+                                            v-model="inputField.to_address"
+                                            placeholder="Enter To Address..."
                                             style="
                                                 border-radius: 6px;
                                                 border: 1px solid #d7dbda;
                                                 height: 35px;
                                                 border-color: #d7dbda;
                                                 width: 100%;
+                                                padding: 5px 12px;
                                             "
                                             autocomplete="off"
                                             rows="1"
                                         ></textarea>
-                                        <label for="destination"
-                                            >Destination</label
+                                        <label for="to_address"
+                                            >To Address</label
                                         >
                                     </div>
                                 </div>
@@ -889,11 +928,15 @@ export default {
         return {
             resultData: null,
             challan_id: null,
+            transports: [],
+            transports_sl: [],
             inputField: {
                 unit: "",
                 buyer: "",
                 ship_mode: "",
                 challan_type: "",
+                transport_name: null,
+                tracking_id: null,
                 order: [],
             },
             dialog: false,
@@ -950,6 +993,9 @@ export default {
                 });
             }
         );
+        this.inputField.vehicle_sl = master_data.vehicle_sl;
+        this.inputField.to_address = master_data.to_address;
+        this.inputField.tracking_booking_id = master_data.tracking_booking_id;
     },
     computed: {
         filteredPoData: function () {

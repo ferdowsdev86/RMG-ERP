@@ -153,9 +153,13 @@
                                     <a  class='btn btn-xs btn-info text-white' @click="editTrackingBooking(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
                                     <a  class='btn btn-xs btn-danger text-white' @click="deleteTrackingBooking(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                     </template>
-                                    <template v-slot:item.type="{ item }">
-                                     <p v-if="item.type==1">Local</p>
-                                     <p v-if="item.type==2">Foreign</p>
+                                    <template v-slot:item.truck_unload_date="{ item }">
+                                   
+                                   
+                                    </template>
+                                    <template v-slot:item.truck_load_date="{ item }">
+                                  
+                                    
                                     </template>
                                     </v-data-table>
                                 </div>
@@ -216,7 +220,7 @@
                                     style="margin-bottom: 0px">
                                     <input type="date" class="form-control"
                                     :id="'booking_date-'+i" v-model="tracking_booking.booking_date"
-                                        placeholder="booking date" autocomplete="off" />
+                                    @input="vehicle_sl(tracking_booking,i)" placeholder="booking date" autocomplete="off" />
                                     <label :for="'booking_date-'+i">Booking Date</label>
                                 </div>
                             </div>
@@ -272,7 +276,7 @@
                                     </div>
                                 </div>
                                 
-                            <div class="col-1">
+                                 <div class="col-1">
                                     <button v-if="i !== 0" type="button" 
                                         class="btn btn-xs btn-danger text-white"
                                         @click="removeTrackingBookingRow(i)">
@@ -288,7 +292,7 @@
                             </div>
 
                            <div class="row" v-if="modalType != 'Add'">
-                               <div class="col-2">
+                               <div class="col">
                                    <div class="form-group has-float-label has-required"
                                        style="margin-bottom: 0px">
                                        <v-select v-model="fieldsEdit.unit_id" :options="unitList" label="hr_unit_short_name" :reduce="unit_id=>unit_id.hr_unit_id"  :id="'unit_id'">
@@ -297,7 +301,7 @@
                                    </div>
                                </div>
 
-                               <div class="col-2">
+                               <div class="col">
                                    <div class="form-group has-float-label has-required"
                                        style="margin-bottom: 0px">
                                        <input type="date" class="form-control"
@@ -307,7 +311,7 @@
                                    </div>
                                </div>
                         
-                               <div class="col-2">
+                               <div class="col">
                                    <div class="form-group has-float-label has-required"
                                        style="margin-bottom: 0px">
                                        <input type="text" class="form-control"
@@ -317,18 +321,18 @@
                                    </div>
                                </div>
 
-                               <div class="col-2">
+                               <div class="col">
                                    <div class="form-group has-float-label has-required"
                                        style="margin-bottom: 0px">
                                        <input type="text" class="form-control"
                                         :id="'vehicle_sl'" v-model="fieldsEdit.vehicle_sl"
-                                        placeholder="vehicle_sl" autocomplete="off" readonly />
+                                        placeholder="vehicle_sl" autocomplete="off"  />
                                        <label :for="'vehicle_sl'">Vehicle SL.</label>
                                    </div>
                                </div>
    
                            
-                               <div class="col-2">
+                               <div class="col">
                                    <div class="form-group has-float-label has-required"
                                        style="margin-bottom: 0px">
                                        <input type="text" class="form-control"
@@ -337,7 +341,7 @@
                                        <label :for="'destination'">Destination</label>
                                   </div>
                                </div>
-                               <div class="col-2">
+                               <div class="col">
                                    <div class="form-group has-float-label has-required"
                                        style="margin-bottom: 0px">
                                        <input type="number" class="form-control"
@@ -346,7 +350,7 @@
                                        <label :for="'amount'">Amount</label>         
                                    </div>
                                </div>
-                               <div class="col-2">
+                               <div class="col">
                                    <div class="form-group has-float-label has-required"
                                        style="margin-bottom: 0px">
                                        <div class="form-group has-float-label has-required"
@@ -432,6 +436,47 @@ export default {
                 {
                     text: "Transport Name",
                     value: "transport_name",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Booking Date",
+                    value: "booking_date",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Vehicle SL",
+                    value: "vehicle_sl",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Loading Date",
+                    value: "truck_load_date",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+
+                {
+                    text: "Unloading Date",
+                    value: "truck_unload_date",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Booking Date",
+                    value: "booking_date",
                     align: "center",
                 //   width: "25%",
                     filterable: true,
@@ -562,6 +607,7 @@ export default {
             this.fieldsEdit.unit_id = parseInt(data.unit_id);
             this.fieldsEdit.destination = data.destination;
             this.fieldsEdit.amount = data.amount;
+            this.fieldsEdit.vehicle_sl= data.vehicle_sl;
             this.fieldsEdit.remarks = data.remarks;
         
             this.fieldsEdit.index = k;
@@ -573,7 +619,7 @@ export default {
         },
         addTrackingBookingRow()
         {
-            this.fields.tracking_booking.push( {unit_id:'',transport_name:'',booking_date:'',vehicle_sl:'',destination:'',amount:'',remarks:''});
+            this.fields.tracking_booking.push({unit_id:'',transport_name:'',booking_date:'',vehicle_sl:'',destination:'',amount:'',remarks:''});
         },
         removeTrackingBookingRow(index)
         {
@@ -626,30 +672,63 @@ export default {
                            {
                               this.filteredData.unshift(response.data.value[i]);
                            }
-                           this.trackingBookingDialog = false;
-                        }
-                        this.fields= {
+
+                    this.fields= {
                      tracking_booking: [
-                    {unit_id:'',transport_name:'',booking_date:'',destination:'',amount:'',remarks:''}
+                     {unit_id:'',transport_name:'',booking_date:'',vehicle_sl:'',destination:'',amount:'',remarks:''}
                                  ]
                         };
+                           this.trackingBookingDialog = false;
+                        }
+                       
 
                         $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                    })
                   
         },
-        file_check(data){
-     
-     axios.get('/commercial/setup/previous_file_check/'+data)
+
+vehicle_sl(data,key){
+
+    var dataF = Object.values(this.fields.tracking_booking);
+    var filters = [{ "unit_id": data.unit_id }, { "booking_date": data.booking_date }];
+    
+
+   var matchData = filter(dataF, filters);
+
+
+   function filter(dataF, filter) {
+    return dataF.filter(function (d) {
+        return filter.every(function (f) {
+            var k = Object.keys(f)[0];
+            return d[k] === f[k];});
+                            }); }
+
+            if(matchData.length==1)
+            {
+          axios.post("tracking-booking/vechile-sl",data)
          .then((response) => {
             console.log(response.data);
 
+            if(response.data.vehicle_sl==null)
+            {
+                data.vehicle_sl = 1;
+            }
+            else
+            {
+                data.vehicle_sl = parseInt(response.data.vehicle_sl)+1;
 
-            
+            }
          })
          .catch((error) => {
              console.log(error);
          });
+            }
+
+            else
+            {
+                data.vehicle_sl =parseInt(matchData.reduce((previousSum, data) => previousSum + data.vehicle_sl, 0))+1;
+            }
+     
 
    
 

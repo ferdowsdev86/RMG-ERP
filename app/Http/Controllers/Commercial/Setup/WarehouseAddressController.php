@@ -62,23 +62,28 @@ class WarehouseAddressController extends Controller
         DB::beginTransaction();
         try {
             $getId = array();
-
+          
+            if($request->tags==null){
+                $data["message"] = "Warehouse required !!!!";
+                return $data;
+            }
             
                 foreach($request->tags as $x => $val) 
                  {
 
                     if(DB::table('mbmcomm.cm_warehouse_address')->where('country_id',$request->country_id)->where('warehouse_address',$val['text'])->whereNull('deleted_at')->exists())
                     {
-                        continue;
+                        $data["message"] = "This record already used!";
+                        return $data;
                     }
-                    else{
+
                         $warehouseAddress = new WarehouseAddress();
                         $warehouseAddress->country_id = $request->country_id;
                         $warehouseAddress->warehouse_address = $val['text'];
                         $warehouseAddress->created_by = auth()->user()->id;
                         $warehouseAddress->save();
                         $getId[] = $warehouseAddress->id;
-                    }
+                   
 
        
                  }

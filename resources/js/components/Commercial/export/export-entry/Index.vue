@@ -954,9 +954,7 @@
                                                                             <i
                                                                                 class="ace-icon fa fa-pencil bigger-120"></i>
                                                                         </button>
-                                                                        <button v-if="
-                                                                                po_list.po_id && parseInt(po_list.lock_status) === 0
-                                                                            " type="button" data-toggle="tooltip"
+                                                                        <button type="button" data-toggle="tooltip"
                                                                             data-placement="top" title="Remove"
                                                                             data-original-title="Remove"
                                                                             class="btn btn-xs btn-danger" @click="
@@ -3023,14 +3021,14 @@ export default {
         {
             if(this.po_size_group.size_group[0].group_name && this.po_size_group.size_group[0].size.length > 0)
             {
-                this.fields.po_list[this.po_index].size_group = this.po_size_group.size_group;
                 this.fields.size_group_status = 1;
-                this.po_size_group = [];
-                this.po_index = "";
-                this.poGroupSizeModal = false;
             }else{
-                $.notify('Please enter group name and select po size!','error');
+                this.fields.size_group_status = 0;
             }
+            this.fields.po_list[this.po_index].size_group = this.po_size_group.size_group;
+            this.po_size_group = [];
+            this.po_index = "";
+            this.poGroupSizeModal = false;
             
         }
 

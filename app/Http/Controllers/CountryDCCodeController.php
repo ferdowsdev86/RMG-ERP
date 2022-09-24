@@ -67,6 +67,11 @@ class CountryDCCodeController extends Controller
         try {
             $getId = array();
 
+
+            if($request->tags==null){
+                $data["message"] = "DC Code required !!!!";
+                return $data;
+            }
             
                 foreach($request->tags as $x => $val) 
                  {
@@ -83,8 +88,6 @@ class CountryDCCodeController extends Controller
                         $countryDCCode->save();
                         $getId[] = $countryDCCode->id;
                     }
-
-       
                  }
        
 

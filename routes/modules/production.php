@@ -31,7 +31,8 @@ Route::group(['prefix' => 'production'], function(){
         Route::resource('list', ChallanController::class);
 	    Route::get('getPoOrder/{unit_id}/{buyer_id}', 'ChallanController@getPoOrder');
 	    Route::get('getCatItem', 'ChallanController@getCatItem');
-
+	    Route::get('getTransport/{unit_id}/{date}', 'ChallanController@getTransport');
+	    Route::get('getTransportSl/{unit_id}/{date}/{transport_name}', 'ChallanController@getTransportSl');
     });
 });
 

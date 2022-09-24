@@ -43711,10 +43711,14 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
   props: ["data"],
   data: function data() {
     return {
+      transports: [],
+      transports_sl: [],
       resultData: null,
       inputField: {
         unit: null,
         buyer: null,
+        transport_name: null,
+        tracking_id: null,
         ship_mode: "",
         challan_type: 0,
         order: []
@@ -43745,6 +43749,12 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
   },
   methods: {
     get_challan_no: function get_challan_no() {
+      var _this2 = this;
+
+      this.transports = [];
+      this.inputField.transport_name = null;
+      this.inputField.tracking_id = null;
+
       if (this.inputField.unit) {
         if (this.inputField.challan_type == 0) {
           this.inputField.order = [];
@@ -43755,6 +43765,25 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         this.inputField.challan_no += this.resultData.challan_no;
         var d = new Date();
         this.inputField.challan_date = d.toISOString().slice(0, 10);
+        axios.get("/production/challan/getTransport/" + this.inputField.unit + "/" + this.inputField.challan_date).then(function (response) {
+          if (response.data.type === "success") {
+            _this2.transports = response.data.value;
+          }
+        });
+      }
+    },
+    get_transport_sl: function get_transport_sl() {
+      var _this3 = this;
+
+      this.transports_sl = [];
+      this.inputField.tracking_id = null;
+
+      if (this.inputField.transport_name) {
+        axios.get("/production/challan/getTransportSl/" + this.inputField.unit + "/" + this.inputField.challan_date + "/" + this.inputField.transport_name).then(function (response) {
+          if (response.data.type === "success") {
+            _this3.transports_sl = response.data.value;
+          }
+        });
       }
     },
     refreshOrder: function refreshOrder() {
@@ -43767,7 +43796,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     addOrder: function addOrder() {
-      var _this2 = this;
+      var _this4 = this;
 
       if (this.inputField.unit == null) {
         $.notify("Provide Unit First!", "error");
@@ -43777,9 +43806,9 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         if (this.order.length == 0) {
           axios.get("/production/challan/getPoOrder/" + this.inputField.unit + "/" + this.inputField.buyer).then(function (response) {
             if (response.data.type === "success") {
-              _this2.order = response.data.value;
+              _this4.order = response.data.value;
             } else {
-              _this2.order = [];
+              _this4.order = [];
             }
           });
         }
@@ -43788,7 +43817,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     done: function done() {
-      var _this3 = this;
+      var _this5 = this;
 
       var inputOrderCount = this.inputField.order.length;
       var po_id = [];
@@ -43799,11 +43828,11 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
 
         if (value.check == true) {
           if (inputOrderCount == 0) {
-            _this3.inputField.order.push(value);
+            _this5.inputField.order.push(value);
           } else {
             var match = false;
             po_id.push(value.po_id);
-            Object.entries(_this3.inputField.order).forEach(function (_ref3) {
+            Object.entries(_this5.inputField.order).forEach(function (_ref3) {
               var _ref4 = _slicedToArray(_ref3, 2),
                   inputkey = _ref4[0],
                   inputvalue = _ref4[1];
@@ -43814,7 +43843,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
             });
 
             if (!match) {
-              _this3.inputField.order.push(value);
+              _this5.inputField.order.push(value);
             }
           }
         }
@@ -43827,7 +43856,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
               ivalue = _ref6[1];
 
           if (po_id.includes(ivalue.po_id) == false) {
-            _this3.inputField.order.splice(ikey, 1);
+            _this5.inputField.order.splice(ikey, 1);
           }
         });
       }
@@ -43842,6 +43871,10 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       } else if (this.inputField.challan_type == null) {
         $.notify("Provide Challan Type First!", "error");
       } else {
+        if (this.inputField.challan_type == 1) {
+          this.inputField.tracking_id = null;
+        }
+
         try {
           axios.post("/production/challan/list", this.inputField).then(function (response) {
             $.notify(response.data.message, response.data.type);
@@ -43858,16 +43891,16 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
       }
     },
     changeChalanType: function changeChalanType() {
-      var _this4 = this;
+      var _this6 = this;
 
       this.inputField.order = [];
 
       if (this.inputField.challan_type == 1 && this.cat_item.length == 0) {
         axios.get("/production/challan/getCatItem/").then(function (response) {
           if (response.data.type === "success") {
-            _this4.cat_item = response.data.value;
+            _this6.cat_item = response.data.value;
           } else {
-            _this4.cat_item = [];
+            _this6.cat_item = [];
           }
         });
         this.inputField.order.push({
@@ -43938,11 +43971,15 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
     return {
       resultData: null,
       challan_id: null,
+      transports: [],
+      transports_sl: [],
       inputField: {
         unit: "",
         buyer: "",
         ship_mode: "",
         challan_type: "",
+        transport_name: null,
+        tracking_id: null,
         order: []
       },
       dialog: false,
@@ -44013,6 +44050,9 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         rmks: value.remarks
       });
     });
+    this.inputField.vehicle_sl = master_data.vehicle_sl;
+    this.inputField.to_address = master_data.to_address;
+    this.inputField.tracking_booking_id = master_data.tracking_booking_id;
   },
   computed: {
     filteredPoData: function filteredPoData() {
@@ -149931,7 +149971,7 @@ var render = function render() {
     }
   }, [_vm._v("Challan Type")])], 1), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
-  }, [_c("input", {
+  }, [_vm.inputField.challan_type == 1 || Object.values(_vm.transports).length == 0 ? _c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -149955,11 +149995,56 @@ var render = function render() {
         _vm.$set(_vm.inputField, "transport_name", $event.target.value);
       }
     }
+  }) : _c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "transport_name",
+      options: Object.values(_vm.transports),
+      label: "transport_name",
+      reduce: function reduce(transport_name) {
+        return transport_name.transport_name;
+      },
+      placeholder: "Select Transport Name..."
+    },
+    on: {
+      input: _vm.get_transport_sl
+    },
+    model: {
+      value: _vm.inputField.transport_name,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "transport_name", $$v);
+      },
+      expression: "inputField.transport_name"
+    }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "transport_name"
     }
-  }, [_vm._v("Transport Name")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Transport Name")])], 1), _vm._v(" "), _vm.inputField.challan_type != 1 && Object.values(_vm.transports).length != 0 ? _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("v-select", {
+    staticClass: "select-data",
+    attrs: {
+      id: "vehicle_sl",
+      options: Object.values(_vm.transports_sl),
+      label: "vehicle_sl",
+      reduce: function reduce(vehicle_sl) {
+        return vehicle_sl.id;
+      },
+      placeholder: "Select Vehicle SL..."
+    },
+    model: {
+      value: _vm.inputField.tracking_id,
+      callback: function callback($$v) {
+        _vm.$set(_vm.inputField, "tracking_id", $$v);
+      },
+      expression: "inputField.tracking_id"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "vehicle_sl"
+    }
+  }, [_vm._v("Vehicle SL")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -150071,7 +150156,44 @@ var render = function render() {
     attrs: {
       "for": "driver_name"
     }
-  }, [_vm._v("Driver Name")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Driver Name")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.destination,
+      expression: "inputField.destination"
+    }],
+    staticStyle: {
+      "border-radius": "6px",
+      border: "1px solid #d7dbda",
+      height: "35px",
+      "border-color": "#d7dbda",
+      width: "100%",
+      padding: "5px 12px"
+    },
+    attrs: {
+      id: "destination",
+      placeholder: "Enter Destination...",
+      autocomplete: "off",
+      rows: "1"
+    },
+    domProps: {
+      value: _vm.inputField.destination
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "destination", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "destination"
+    }
+  }, [_vm._v("Destination")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -150232,37 +150354,38 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.destination,
-      expression: "inputField.destination"
+      value: _vm.inputField.to_address,
+      expression: "inputField.to_address"
     }],
     staticStyle: {
       "border-radius": "6px",
       border: "1px solid #d7dbda",
       height: "35px",
       "border-color": "#d7dbda",
-      width: "100%"
+      width: "100%",
+      padding: "5px 12px"
     },
     attrs: {
-      id: "destination",
-      placeholder: "Enter Destination",
+      id: "to_address",
+      placeholder: "Enter To Address...",
       autocomplete: "off",
       rows: "1"
     },
     domProps: {
-      value: _vm.inputField.destination
+      value: _vm.inputField.to_address
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputField, "destination", $event.target.value);
+        _vm.$set(_vm.inputField, "to_address", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "destination"
+      "for": "to_address"
     }
-  }, [_vm._v("Destination")])])])]), _vm._v(" "), _c("hr", {
+  }, [_vm._v("To Address")])])])]), _vm._v(" "), _c("hr", {
     staticClass: "my-1"
   }), _vm._v(" "), _vm.inputField.challan_type == 0 ? [_c("div", {
     staticClass: "col-md-12 text-right p-0 mb-4"
@@ -151321,7 +151444,7 @@ var render = function render() {
       type: "text",
       id: "transport_name",
       autocomplete: "off",
-      placeholder: "Enter Transport Name"
+      readonly: "readonly"
     },
     domProps: {
       value: _vm.inputField.transport_name
@@ -151337,7 +151460,37 @@ var render = function render() {
     attrs: {
       "for": "transport_name"
     }
-  }, [_vm._v("Transport Name")])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Transport Name")])]), _vm._v(" "), _vm.inputField.challan_type != 1 && _vm.inputField.vehicle_sl ? _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.vehicle_sl,
+      expression: "inputField.vehicle_sl"
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "vehicle_sl",
+      autocomplete: "off",
+      readonly: "readonly"
+    },
+    domProps: {
+      value: _vm.inputField.vehicle_sl
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "vehicle_sl", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "vehicle_sl"
+    }
+  }, [_vm._v("Vehicle SL")])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -151452,7 +151605,44 @@ var render = function render() {
     attrs: {
       "for": "driver_name"
     }
-  }, [_vm._v("Driver Name")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Driver Name")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("textarea", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.destination,
+      expression: "inputField.destination"
+    }],
+    staticStyle: {
+      "border-radius": "6px",
+      border: "1px solid #d7dbda",
+      height: "35px",
+      "border-color": "#d7dbda",
+      width: "100%",
+      padding: "5px 12px"
+    },
+    attrs: {
+      id: "destination",
+      placeholder: "Enter Destination...",
+      autocomplete: "off",
+      rows: "1"
+    },
+    domProps: {
+      value: _vm.inputField.destination
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "destination", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "destination"
+    }
+  }, [_vm._v("Destination")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-3 py-2"
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -151612,37 +151802,38 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.inputField.destination,
-      expression: "inputField.destination"
+      value: _vm.inputField.to_address,
+      expression: "inputField.to_address"
     }],
     staticStyle: {
       "border-radius": "6px",
       border: "1px solid #d7dbda",
       height: "35px",
       "border-color": "#d7dbda",
-      width: "100%"
+      width: "100%",
+      padding: "5px 12px"
     },
     attrs: {
-      id: "destination",
-      placeholder: "Enter Destination",
+      id: "to_address",
+      placeholder: "Enter To Address...",
       autocomplete: "off",
       rows: "1"
     },
     domProps: {
-      value: _vm.inputField.destination
+      value: _vm.inputField.to_address
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.inputField, "destination", $event.target.value);
+        _vm.$set(_vm.inputField, "to_address", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "destination"
+      "for": "to_address"
     }
-  }, [_vm._v("Destination")])])])]), _vm._v(" "), _c("hr", {
+  }, [_vm._v("To Address")])])])]), _vm._v(" "), _c("hr", {
     staticClass: "my-1"
   }), _vm._v(" "), _vm.inputField.challan_type == 0 ? [_c("div", {
     staticClass: "col-md-12 text-right p-0 mb-4"
@@ -152822,7 +153013,7 @@ var render = function render() {
       "border-left": "1px solid",
       "padding-left": "35px"
     }
-  }, [_vm._v("\n                                To Address : "), _c("br"), _vm._v("\n                                " + _vm._s(_vm.resultData.master_data.destination) + "\n                            ")])])]), _vm._v(" "), _c("p", {
+  }, [_vm._v("\n                                To Address : "), _c("br"), _vm._v("\n                                " + _vm._s(_vm.resultData.master_data.to_address) + "\n                            ")])])]), _vm._v(" "), _c("p", {
     staticStyle: {
       "text-align": "center",
       "margin-top": "12px",
@@ -152834,7 +153025,11 @@ var render = function render() {
       display: "table",
       "line-height": "19px"
     }
-  }, [_c("tr", [_c("td", [_vm._v("\n                                Challan No :\n                                " + _vm._s(_vm.resultData.master_data.challan_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Name :\n                                " + _vm._s(_vm.resultData.master_data.driver_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Shiping Mode :\n                                " + _vm._s(_vm.resultData.master_data.shipping_mode_name) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Transport Name :\n                                " + _vm._s(_vm.resultData.master_data.transport_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Drever Licence No :\n                                " + _vm._s(_vm.resultData.master_data.licence_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Challan Date :\n                                " + _vm._s(_vm.resultData.master_data.challan_date) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Lock No :\n                                " + _vm._s(_vm.resultData.master_data.lock_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Contact No :\n                                " + _vm._s(_vm.resultData.master_data.contact) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Vechicle No :\n                                " + _vm._s(_vm.resultData.master_data.vehicle_no) + "\n                            ")])])]), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("table", {
+  }, [_c("tr", [_c("td", [_vm._v("\n                                Challan No :\n                                " + _vm._s(_vm.resultData.master_data.challan_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Name :\n                                " + _vm._s(_vm.resultData.master_data.driver_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Shiping Mode :\n                                " + _vm._s(_vm.resultData.master_data.shipping_mode_name) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Transport Name :\n                                " + _vm._s(_vm.resultData.master_data.transport_name) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Drever Licence No :\n                                " + _vm._s(_vm.resultData.master_data.licence_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Challan Date :\n                                " + _vm._s(_vm.resultData.master_data.challan_date) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                Lock No :\n                                " + _vm._s(_vm.resultData.master_data.lock_no) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Driver Contact No :\n                                " + _vm._s(_vm.resultData.master_data.contact) + "\n                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                Vechicle No :\n                                " + _vm._s(_vm.resultData.master_data.vehicle_no) + "\n                            ")])]), _vm._v(" "), _c("tr", [_c("td", {
+    attrs: {
+      colspan: "3"
+    }
+  }, [_vm._v("\n                                Destination :\n                                " + _vm._s(_vm.resultData.master_data.destination) + "\n                            ")])])]), _vm._v(" "), _vm.resultData.master_data.challan_type == 0 ? _c("table", {
     staticClass: "table table-sm table-bordered table-hover mt-2",
     staticStyle: {
       display: "table"

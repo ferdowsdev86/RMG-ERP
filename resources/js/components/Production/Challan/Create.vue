@@ -91,6 +91,11 @@
 
                                     <div class="form-group has-float-label">
                                         <input
+                                            v-if="
+                                                inputField.challan_type == 1 ||
+                                                Object.values(transports)
+                                                    .length == 0
+                                            "
                                             type="text"
                                             id="transport_name"
                                             v-model="inputField.transport_name"
@@ -98,8 +103,47 @@
                                             autocomplete="off"
                                             placeholder="Enter Transport Name"
                                         />
+                                        <v-select
+                                            v-else
+                                            id="transport_name"
+                                            class="select-data"
+                                            @input="get_transport_sl"
+                                            v-model="inputField.transport_name"
+                                            :options="Object.values(transports)"
+                                            label="transport_name"
+                                            :reduce="
+                                                (transport_name) =>
+                                                    transport_name.transport_name
+                                            "
+                                            placeholder="Select Transport Name..."
+                                        ></v-select>
                                         <label for="transport_name"
                                             >Transport Name</label
+                                        >
+                                    </div>
+                                    <div
+                                        class="form-group has-float-label"
+                                        v-if="
+                                            inputField.challan_type != 1 &&
+                                            Object.values(transports).length !=
+                                                0
+                                        "
+                                    >
+                                        <v-select
+                                            id="vehicle_sl"
+                                            class="select-data"
+                                            v-model="inputField.tracking_id"
+                                            :options="
+                                                Object.values(transports_sl)
+                                            "
+                                            label="vehicle_sl"
+                                            :reduce="
+                                                (vehicle_sl) => vehicle_sl.id
+                                            "
+                                            placeholder="Select Vehicle SL..."
+                                        ></v-select>
+                                        <label for="vehicle_sl"
+                                            >Vehicle SL</label
                                         >
                                     </div>
                                     <div class="form-group has-float-label">
@@ -163,6 +207,26 @@
                                         />
                                         <label for="driver_name"
                                             >Driver Name</label
+                                        >
+                                    </div>
+                                    <div class="form-group has-float-label">
+                                        <textarea
+                                            id="destination"
+                                            v-model="inputField.destination"
+                                            placeholder="Enter Destination..."
+                                            style="
+                                                border-radius: 6px;
+                                                border: 1px solid #d7dbda;
+                                                height: 35px;
+                                                border-color: #d7dbda;
+                                                width: 100%;
+                                                padding: 5px 12px;
+                                            "
+                                            autocomplete="off"
+                                            rows="1"
+                                        ></textarea>
+                                        <label for="destination"
+                                            >Destination</label
                                         >
                                     </div>
                                 </div>
@@ -235,21 +299,22 @@
 
                                     <div class="form-group has-float-label">
                                         <textarea
-                                            id="destination"
-                                            v-model="inputField.destination"
-                                            placeholder="Enter Destination"
+                                            id="to_address"
+                                            v-model="inputField.to_address"
+                                            placeholder="Enter To Address..."
                                             style="
                                                 border-radius: 6px;
                                                 border: 1px solid #d7dbda;
                                                 height: 35px;
                                                 border-color: #d7dbda;
                                                 width: 100%;
+                                                padding: 5px 12px;
                                             "
                                             autocomplete="off"
                                             rows="1"
                                         ></textarea>
-                                        <label for="destination"
-                                            >Destination</label
+                                        <label for="to_address"
+                                            >To Address</label
                                         >
                                     </div>
                                 </div>
@@ -917,10 +982,14 @@ export default {
     props: ["data"],
     data() {
         return {
+            transports: [],
+            transports_sl: [],
             resultData: null,
             inputField: {
                 unit: null,
                 buyer: null,
+                transport_name: null,
+                tracking_id: null,
                 ship_mode: "",
                 challan_type: 0,
                 order: [],
@@ -948,6 +1017,9 @@ export default {
     },
     methods: {
         get_challan_no() {
+            this.transports = [];
+            this.inputField.transport_name = null;
+            this.inputField.tracking_id = null;
             if (this.inputField.unit) {
                 if (this.inputField.challan_type == 0) {
                     this.inputField.order = [];
@@ -961,6 +1033,38 @@ export default {
 
                 const d = new Date();
                 this.inputField.challan_date = d.toISOString().slice(0, 10);
+                axios
+                    .get(
+                        "/production/challan/getTransport/" +
+                            this.inputField.unit +
+                            "/" +
+                            this.inputField.challan_date
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.transports = response.data.value;
+                        }
+                    });
+            }
+        },
+        get_transport_sl() {
+            this.transports_sl = [];
+            this.inputField.tracking_id = null;
+            if (this.inputField.transport_name) {
+                axios
+                    .get(
+                        "/production/challan/getTransportSl/" +
+                            this.inputField.unit +
+                            "/" +
+                            this.inputField.challan_date +
+                            "/" +
+                            this.inputField.transport_name
+                    )
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.transports_sl = response.data.value;
+                        }
+                    });
             }
         },
         refreshOrder() {
@@ -1038,6 +1142,9 @@ export default {
             } else if (this.inputField.challan_type == null) {
                 $.notify("Provide Challan Type First!", "error");
             } else {
+                if (this.inputField.challan_type == 1) {
+                    this.inputField.tracking_id=null;
+                }
                 try {
                     axios
                         .post("/production/challan/list", this.inputField)

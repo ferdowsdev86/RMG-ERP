@@ -189,9 +189,10 @@
 
                                 <div class="col">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
-                                        <input type="text" class="form-control" :id="'transport_name-'+i"
-                                            v-model="tracking_booking.transport_name" placeholder="transport_name"
-                                            autocomplete="off" />
+                                        <v-select v-model="tracking_booking.transport_name" :options="transportNameList"
+                                            label="transport_name" :reduce="transport=>transport.transport_name"
+                                            :id="'transport_name-'+i">
+                                        </v-select>
                                         <label :for="'transport_name-'+i">Transport Name</label>
                                     </div>
                                 </div>
@@ -265,9 +266,12 @@
 
                                 <div class="col">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
-                                        <input type="text" class="form-control" :id="'transport_name'"
-                                            v-model="fieldsEdit.transport_name" placeholder="transport_name"
-                                            autocomplete="off" />
+
+                                        <v-select v-model="fieldsEdit.transport_name" :options="transportNameList"
+                                            label="transport_name" :reduce="transport=>transport.transport_name"
+                                            :id="'transport_name'">
+                                        </v-select>
+                                       
                                         <label :for="'transport_name'">Transport Name</label>
                                     </div>
                                 </div>
@@ -298,7 +302,7 @@
                                     </div>
                                 </div>
                                 <div class="col">
-                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
+                                    <div class="form-group has-float-label" style="margin-bottom: 0px">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px">
                                             <textarea class="form-control" rows="1" :id="'remarks'"
                                                 v-model="fieldsEdit.remarks"></textarea>
@@ -450,6 +454,7 @@ export default {
             ],
             tableData: [],
             unitList: [],
+            transportNameList: [],
             errors: {}
         };
     },
@@ -457,6 +462,8 @@ export default {
     created() {
         this.tableData = this.attributes.trackingBooking;
         this.unitList = this.attributes.unitList;
+        this.transportNameList = this.attributes.transportName;
+      
     },
     computed: {
         filteredData() {

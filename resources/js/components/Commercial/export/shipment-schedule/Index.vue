@@ -291,6 +291,7 @@
                                     <th class="capitalize cursor-pointer text-center">brand</th>
                                     <th class="capitalize cursor-pointer text-center">po no</th>
                                     <th class="capitalize cursor-pointer text-center">country</th>
+                                    <th class="capitalize cursor-pointer text-center">Storage Location</th>
                                     <th class="capitalize cursor-pointer text-center">po qty</th>
                                     <th class="capitalize cursor-pointer text-center">color name</th>
                                     <th class="capitalize cursor-pointer text-center">color qty</th>
@@ -317,6 +318,7 @@
                                 <td class="text-center">{{ item.brand }}</td>
                                 <td class="text-center">{{ item.po_no }}</td>
                                 <td class="text-center">{{ item.country }}</td>
+                                <td class="text-center">{{ item.country_address ? item.country_address.split(", ")[1] : '' }}</td>
                                 <td class="text-center">{{ item.po_qty }}</td>
                                 <td class="text-center">{{ item.color_name }}</td>
                                 <td class="text-center">{{ item.color_qty }}</td>

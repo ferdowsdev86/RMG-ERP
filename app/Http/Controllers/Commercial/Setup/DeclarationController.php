@@ -139,6 +139,7 @@ class DeclarationController extends Controller
     public function update(Request $request, $id)
     {
         //
+       
         $input = $request->all();
         $data['status'] = false;
 
@@ -161,9 +162,10 @@ class DeclarationController extends Controller
             }
         }
 
-      
+       
         DB::beginTransaction();
         try {
+            $declaration = Declaration::find($id);
             $declaration->update(collect($request->all())->except(['id','index','Status'])->merge([
                 'updated_by'=>auth()->user()->id
             ])->all());

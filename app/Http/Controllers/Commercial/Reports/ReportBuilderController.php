@@ -26,7 +26,8 @@ class ReportBuilderController extends Controller
 
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
         $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
-        $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        // $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        $data['banks'] = [];
         $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
         return view('commercial.reports.index', compact('data'));
     }
@@ -130,6 +131,11 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             } elseif ($input['report_type'] == 'chiles_certificate_of_origin') {
                 $data = $this->getchiles_certificate_of_originReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'manufacturers_decleration') {
+                $data = $this->manufacturers_decleration($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
@@ -1163,6 +1169,64 @@ class ReportBuilderController extends Controller
         }
         $data->hs_codes = array_unique($hs_codes)??null;
 
+        return $data;
+    }
+
+    public function manufacturers_decleration($input)
+    {
+        $id = $input['export_master_id'];
+        $data = DB::table('mbmcomm.export_master as a')
+            ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
+            ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+            ->select(
+                'a.cm_sales_contract_id',
+                'a.invoice_no',
+                DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
+                'a.exp_no',
+                'a.exp_date',
+                'a.port_of_loading',
+                'a.country_id',
+                'a.total_invoice_qty',
+                'b.lc_contract_no',
+                'b.contract_issue_date',
+                'b.hr_unit_id',
+                'c.hr_unit_name',
+                'c.hr_unit_address',
+                'c.hr_unit_logo',
+                'c.hr_unit_telephone',
+                'b.mr_buyer_b_id',
+                'g.b_name',
+            )
+            ->where('a.id', $id)
+            ->first();
+        $export_po = DB::table('mbmcomm.export_child_po_info as a')
+            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+            ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+            ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
+            ->select(
+                'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no',
+                'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
+                'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','m.clr_name as pc9'
+            )
+            ->where('a.export_master_id', $id)
+            ->get();
+        $po_garment_description = collect($export_po)
+            ->pluck('garment_description')
+            ->unique()
+            ->filter()
+            ->all();
+        $po_fabric_description = collect($export_po)
+            ->pluck('fabric_description')
+            ->unique()
+            ->filter()
+            ->all();
+        $data->po_garment_description = $po_garment_description;
+        $data->po_fabric_description = $po_fabric_description;
+        $data->total_ctn_qty = collect($export_po)->sum('carton_qty');
+        $data->current_date = date('d-m-Y');
+        $data->export_po = $export_po;
         return $data;
     }
 

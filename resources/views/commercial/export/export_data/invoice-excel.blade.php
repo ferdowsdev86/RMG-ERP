@@ -55,13 +55,13 @@
                         <b>U/D NO.</b></td>
                     <td colspan="3"
                         style="font-size:10px;text-align:left;border-left:0px;border-right:0px;padding: 5px;border:1px solid black;border-left:1px solid white;border-right:1px solid white;">
-                        <b>: </b> </td>
+                        <b>: </b>{{ $export->ud_no }} </td>
                     <td
                         style="font-size:10px;text-align:left;border-left:0px;border-right:0px;padding: 5px;text-transform:uppercase;border:1px solid black;border-left:1px solid white;border-right:1px solid white;">
                         <b>DATE</b></td>
                     <td
                         style="font-size:10px;text-align:left;border-right:0px;border-right:0px;border-left:0px;padding: 5px;border:1px solid black;border-left:1px solid white;">
-                        <b>: </b> </td>
+                        <b>: </b> {{ $export->ud_date }}</td>
                 </tr>
                 <tr>
                     <td
@@ -162,28 +162,6 @@
                         @endforeach
                     </td>
                 </tr>
-                <tr>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>PO/MATERIAL</b>
-                    </td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL
-                            PACK<br>PIECES</b></td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL
-                            <br>PIECES</b></td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL CTNS</b>
-                    </td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL
-                            NET<br>WEIGHT</b></td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL
-                            GROSS<br>WEIGHT</b></td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>TOTAL<br>CBM</b>
-                    </td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>UNIT</b></td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>H.S. CODE</b></td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>RATE <br>
-                            {{ $export->currency_name }}/PK </b></td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>AMOUNT
-                            {{ $export->currency_name }} </b></td>
-                </tr>
 
                 <tr>
                     <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>PO/MATERIAL</b></td>
@@ -196,7 +174,7 @@
                     <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>UNIT</b></td>
                     <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>H.S. CODE</b></td>
                     <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>RATE <br> {{ $export->currency_name }}/PK </b></td>
-                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>AMOUNT {{ $export->currency_name }} </b></td>
+                    <td style="text-align:center;border:1px solid black;text-transform:uppercase;"><b>AMOUNT <br>{{ $export->currency_name }} </b></td>
                 </tr>
                 @foreach ($export->po_info as $po)
                 <tr>
@@ -235,14 +213,14 @@
                 </tr>
                 @if($export->country_id == 155)
                 <tr>
-                    <td colspan="11" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px; ">
+                    <td colspan="11" style="border:1px solid white;border-top:1px solid black;text-align:justify;padding:5px 5px 15px 5px; ">
                         The exporter BDREX00086 of the products covered by this documents declares that, except where otherwise clearly indicated, these products are of Bangladesh
                         preferential origin according to rules of origin of the Generalised System of Preferences of the EU and that the origin crieterion met is 'W' HS CODE {{ $export->hs_code }}
                     </td>
                 </tr>
                 @endif
                 <tr>
-                    <td colspan="2" style="padding:5px;text-transform:uppercase;vertical-align: top;border:1px solid black;">
+                    <td style="padding:5px;text-transform:uppercase;vertical-align: top;border:1px solid black;">
                         <p style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;"><b>SHIPPING MARKS</b></p>
                         <p style="margin:0;">G.S</p>
                         <p style="margin:0;">Order No. : </p>
@@ -257,7 +235,7 @@
                         <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Notify Party:</b></p>
                         <p style="margin:0;">{!! $export->np_address !!}</p>
                     </td>
-                    <td colspan="3" style="text-transform:uppercase;padding: 5px;vertical-align: top;border:1px solid black;">
+                    <td colspan="4" style="text-transform:uppercase;padding: 5px;vertical-align: top;border:1px solid black;">
                         <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Original Shipping Documents:</b></p>
                         <p style="margin:0;">{!! $export->documents_address !!}</p>
                     </td>

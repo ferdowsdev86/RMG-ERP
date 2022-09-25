@@ -6,7 +6,8 @@
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section">
                         <!-- Start :: File No. Select Box -->
-                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !== 'dad_transaction'&&fields.report_type !=='chiles_certificate_of_origin'&&fields.report_type !=='GSP'">
+                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !== 'dad_transaction' && 
+                          fields.report_type !=='chiles_certificate_of_origin' && fields.report_type !=='GSP' && fields.report_type !== 'manufacturers_decleration'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('file_no', 'click')" @mouseover="openNav('file_no', 'mouseover')"
                                     @mouseleave="openNav('file_no', 'mouseleave')">
@@ -30,7 +31,8 @@
                         </div>
                         <!-- End :: File No. Select Box -->
                         <!-- Start :: Bank Select Box -->
-                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin'&&fields.report_type !=='chiles_certificate_of_origin'&&fields.report_type !=='GSP'">
+                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !=='chiles_certificate_of_origin' && 
+                          fields.report_type !=='GSP' && fields.report_type !== 'manufacturers_decleration'">
                             <div class="col-sm-3">
                                 <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('bank', 'click')" @mouseover="openNav('bank', 'mouseover')"
                                     @mouseleave="openNav('bank', 'mouseleave')">
@@ -109,7 +111,7 @@
                                     </v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
-                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'certificate_of_origin'||fields.report_type ==='chiles_certificate_of_origin'||fields.report_type ==='GSP'">
+                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'certificate_of_origin'||fields.report_type ==='chiles_certificate_of_origin'||fields.report_type ==='GSP' || fields.report_type === 'manufacturers_decleration'">
                                 <v-select v-model="fields.export_master_id" :options="attributes.export_master" label="invoice_no"
                                 :reduce="(export_master) => export_master.id" placeholder="Choose Invoice..."></v-select>
 
@@ -134,7 +136,8 @@
                                       </div>
                                   </div>
                               </div>
-                             <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !=='chiles_certificate_of_origin' && fields.report_type !=='GSP'">
+                             <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !=='chiles_certificate_of_origin' && fields.report_type !=='GSP'
+                                && fields.report_type !== 'manufacturers_decleration'">
                                   <div class="col">
                                       <div class="form-group has-float-label">
                                           <input type="date" v-model="fields.from_date" @change="setFromDate"
@@ -325,10 +328,11 @@ export default {
         { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
         { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
         { key: "Fund Position Summary", value: "fund_position_summary" },
+        { key: "DAD Transaction", value: "dad_transaction" },
         { key: "Certificate Of Origin", value: "certificate_of_origin" },
         { key: "Chile's Certificate Of Origin", value: "chiles_certificate_of_origin" },
-        { key: "DAD Transaction", value: "dad_transaction" },
         { key: "GSP", value: "GSP" },
+        { key: "Manufacturer's Decleration", value: "manufacturers_decleration" },
         // { key: "Fund Position Details", value: "fund_position_details" },
       ],
     };
@@ -391,6 +395,17 @@ export default {
         {
           flag = false;
           $.notify('Bank Field Is Required!','error');
+        }else{
+          flag = true;
+        }
+      }
+      if(this.fields.report_type === 'certificate_of_origin' || this.fields.report_type ==='chiles_certificate_of_origin' || 
+      this.fields.report_type ==='GSP' || this.fields.report_type === 'manufacturers_decleration')
+      {
+        if(!this.fields.export_master_id)
+        {
+          flag = false;
+          $.notify('Invoice No. Is Required!','error');
         }else{
           flag = true;
         }
@@ -588,6 +603,8 @@ export default {
       }else if(this.fields.report_type === "chiles_certificate_of_origin"){
         this.columnSection = false;
       }else if(this.fields.report_type === "GSP"){
+        this.columnSection = false;
+      }else if(this.fields.report_type === "manufacturers_decleration"){
         this.columnSection = false;
       }else if(this.fields.report_type === "dad_transaction"){
         this.columnSection = false;

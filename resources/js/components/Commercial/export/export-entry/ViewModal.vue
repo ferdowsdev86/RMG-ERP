@@ -149,12 +149,16 @@
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td style="text-transform:uppercase;vertical-align: top;" colspan="5">
-                                            <p><b>Description OF GOODS &/or Services</b></p>
+                                        <td style="text-transform:uppercase;vertical-align: top;border-bottom:1px solid white;" colspan="5"><p style="margin:0;"><b>Description OF GOODS &/or Services</b></p></td>
+                                        <td colspan="6" style="border-bottom:1px solid white;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-transform:uppercase;vertical-align: top;border-top:1px solid white;" colspan="5">
+                                            
                                             <p style="margin:0;" v-for="(gm_desc,i) in item.po_garment_description" :key="i">{{ gm_desc }}</p>
                                         </td>
-                                        <td style="text-transform:uppercase;vertical-align: top;" colspan="6">
-                                            <p v-for="(fb_desc,i) in item.po_fabric_description" :key="i">{{ fb_desc }}</p>
+                                        <td style="text-transform:uppercase;vertical-align: top;border-top:1px solid white;" colspan="6">
+                                            <p v-for="(fb_desc,i) in item.po_fabric_description" :key="i" style="margin:0;">{{ fb_desc }}</p>
                                         </td>
                                     </tr>
                                     <tr>

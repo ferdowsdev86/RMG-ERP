@@ -73,7 +73,7 @@
                                                 <th class="border-right-none">Contract Value</th>
                                                 <td class="border-left-none">: {{$total_value}}</td>
                                                 <th class="border-right-none"> Contract Issue Date</th>
-                                                <td>: 12/06/2022</td>
+                                                <td>: {{$sales->contract_issue_date ? date('d-m-Y',strtotime($sales->contract_issue_date)):''}}</td>
                                             </tr>
                                             {{-- <tr class="border-bottom-none">
                                                 <th class="border-right-none">Supplier</th>
@@ -106,7 +106,7 @@
                                 <th style="border:none !important;" width="25%">Ammend No:&nbsp;{{$order->amend_no}}</th>
                                 <th style="border:none !important;" width="25%">Contract Qty:&nbsp;{{$order->contract_qty}}</th>
                                 <th style="border:none !important;" width="25%">Contract Value:&nbsp; {{$order->contract_qty}}</th>
-                                <th style="border:none !important;" width="25%">Amend Date:&nbsp;{{$order->elc_amend_date}}</th>
+                                <th style="border:none !important;" width="25%">Amend Date:&nbsp;{{$sales->contract_issue_date ? date('d-m-Y',strtotime($order->elc_amend_date)):''}}</th>
                             </tr>
                         </table>
                     </div>

@@ -56,3 +56,7 @@ Vue.component('epz-setup', require('./../components/Commercial/Setup/EPZ.vue').d
 Vue.component('payment-planning-list', require('./../components/Commercial/Bank/PaymentPlanning/List.vue').default);
 Vue.component('bank-advice', require('./../components/Commercial/Bank/BankAdvice/Index.vue').default);
 Vue.component('warehouse-setup', require('./../components/Commercial/Setup/Warehouse.vue').default);
+Vue.component('shipping-documents', require('./../components/Commercial/Setup/ShippingDocument.vue').default);
+Vue.component('unit-setup', require('./../components/Commercial/Setup/UnitSetup.vue').default);
+Vue.component('declaration-setup', require('./../components/Commercial/Setup/DeclarationSetup.vue').default);
+

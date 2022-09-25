@@ -134,6 +134,11 @@ class ReportBuilderController extends Controller
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'manufacturers_decleration') {
+                $data = $this->manufacturers_decleration($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
             }  elseif ($input['report_type'] == 'dad_transaction') {
                 $data = $this->dad_transaction_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -899,10 +904,14 @@ class ReportBuilderController extends Controller
 
         $data = DB::table('mbmcomm.export_master as a')
             ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->leftJoin('mr_buyer_notify_parties as l','a.notify_party_id','=','l.id')
             ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
-            ->leftJoin('mr_buyer as g','f.mr_buyer_id','=','g.b_id')
-            ->leftJoin('mr_country as h','f.country_id','=','h.cnt_id')
+            ->leftJoin('mr_buyer as g','l.mr_buyer_id','=','g.b_id')
+            ->leftJoin('mr_country as h','l.country_id','=','h.cnt_id')
             ->leftJoin('mr_port as j','a.mr_port_id','=','j.id')
+            ->leftJoin('country_dc_code as k','a.country_dccode_id','=','k.id')
+            
+            ->leftJoin('hr_unit as m','b.hr_unit_id','=','m.hr_unit_id')
             ->select(
                 'a.cm_sales_contract_id',
                 'a.invoice_no',
@@ -916,9 +925,12 @@ class ReportBuilderController extends Controller
                 'a.bl_date',
                 'a.ship_mode_id',
                 'a.mother_vessel as vessel_name',
+                'a.port_of_loading',
+                'a.vessel_sail',
                 'b.lc_contract_no',
                 'b.contract_issue_date',
                 'g.b_name',
+                'g.b_id',
                 'h.cnt_name',
                 'h.cnt_id',
                 'f.road',
@@ -926,6 +938,10 @@ class ReportBuilderController extends Controller
                 'f.zip',
                 'f.address',
                 'j.port_name',
+                'k.dc_code',
+                'l.address as notify_address',
+                'm.hr_unit_name',
+                'm.hr_unit_address',
                 )
             ->where('a.id', $id)
             ->first();
@@ -947,7 +963,11 @@ class ReportBuilderController extends Controller
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
-
+                $export_po->map(function($q, $k){
+                    $q->po_no=str_replace('-', '/', $q->po_no);
+                    return $q;
+                });
+            $data->po_no = $export_po->first()->po_no;
             $data->po_info = $export_po;
             return $data;
     }
@@ -1212,6 +1232,64 @@ class ReportBuilderController extends Controller
         }
         $data->hs_codes = array_unique($hs_codes)??null;
 
+        return $data;
+    }
+
+    public function manufacturers_decleration($input)
+    {
+        $id = $input['export_master_id'];
+        $data = DB::table('mbmcomm.export_master as a')
+            ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+            ->leftJoin('mr_buyer as g', 'b.mr_buyer_b_id', '=', 'g.b_id')
+            ->leftJoin('hr_unit as c', 'b.hr_unit_id', '=', 'c.hr_unit_id')
+            ->select(
+                'a.cm_sales_contract_id',
+                'a.invoice_no',
+                DB::raw('DATE_FORMAT(a.invoice_date,"%d-%m-%Y") as invoice_date'),
+                'a.exp_no',
+                'a.exp_date',
+                'a.port_of_loading',
+                'a.country_id',
+                'a.total_invoice_qty',
+                'b.lc_contract_no',
+                'b.contract_issue_date',
+                'b.hr_unit_id',
+                'c.hr_unit_name',
+                'c.hr_unit_address',
+                'c.hr_unit_logo',
+                'c.hr_unit_telephone',
+                'b.mr_buyer_b_id',
+                'g.b_name',
+            )
+            ->where('a.id', $id)
+            ->first();
+        $export_po = DB::table('mbmcomm.export_child_po_info as a')
+            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
+            ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+            ->leftJoin('mr_material_color as m','d.clr_id','=','m.clr_id')
+            ->select(
+                'a.id', 'a.mr_purchase_order_id as po_id', 'd.po_no', 'b.order_code', 'c.stl_no',
+                'a.inv_qty', 'a.unit_price', 'a.cbm', 'a.gross_weight', 'a.net_weight','a.net_net_weight',
+                'a.carton_qty', 'a.value', 'd.carton_size', 'a.hs_code_id','a.fabric_description','a.garment_description','m.clr_name as pc9'
+            )
+            ->where('a.export_master_id', $id)
+            ->get();
+        $po_garment_description = collect($export_po)
+            ->pluck('garment_description')
+            ->unique()
+            ->filter()
+            ->all();
+        $po_fabric_description = collect($export_po)
+            ->pluck('fabric_description')
+            ->unique()
+            ->filter()
+            ->all();
+        $data->po_garment_description = $po_garment_description;
+        $data->po_fabric_description = $po_fabric_description;
+        $data->total_ctn_qty = collect($export_po)->sum('carton_qty');
+        $data->current_date = date('d-m-Y');
+        $data->export_po = $export_po;
         return $data;
     }
 

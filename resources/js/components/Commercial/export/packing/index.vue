@@ -1119,13 +1119,13 @@ export default {
                             this.inputField.po_size_qty[po_id] =
                                 response.data.value;
 
-                            if (this.selected_buyer_id == 68) {
-                                Object.values(
-                                    this.inputField.po_size_qty[po_id]
-                                ).forEach(function (val) {
-                                    val.packing_qty = val.qty;
-                                });
-                            }
+                            // if (this.selected_buyer_id == 68) {
+                            Object.values(
+                                this.inputField.po_size_qty[po_id]
+                            ).forEach(function (val) {
+                                val.packing_qty = val.qty;
+                            });
+                            // }
                             this.selectedModel = Object.values(
                                 response.data.value
                             );
@@ -1139,19 +1139,19 @@ export default {
                                 net_net_weight:
                                     this.po_data[index].net_net_weight,
                             };
-                            if (this.selected_buyer_id == 68) {
-                                this.dialog = true;
-                            } else {
-                                this.all_dialog = true;
-                            }
+                            // if (this.selected_buyer_id == 68) {
+                            //     this.dialog = true;
+                            // } else {
+                            this.all_dialog = true;
+                            // }
                         }
                     });
             } else {
-                if (this.selected_buyer_id == 68) {
-                    this.dialog = true;
-                } else {
-                    this.all_dialog = true;
-                }
+                // if (this.selected_buyer_id == 68) {
+                //     this.dialog = true;
+                // } else {
+                this.all_dialog = true;
+                // }
             }
         },
         done() {

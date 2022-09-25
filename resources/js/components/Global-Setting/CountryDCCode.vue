@@ -215,7 +215,7 @@
                                                 </div>
 
                                          <div class="col-6" v-if="modalType =='Add'">
-                                                    <div class="form-group has-float-label v-tag-custom-style">
+                                                    <div class="form-group has-float-label v-tag-custom-style has-required">
                                     <vue-tags-input
                                     v-model="fields.dc_code"
                                       :tags="tags"
@@ -235,7 +235,7 @@
                                                                     </div>
                                                 </div>
                                          <div class="col-6" v-if="modalType == 'Update'">
-                                                    <div class="form-group has-float-label v-tag-custom-style">
+                                                    <div class="form-group has-float-label v-tag-custom-style has-required">
                                                         <input type="text" class="form-control"
                                                                             :id="'dc_code'"
                                                                              v-model="fieldsEdit.dc_code"

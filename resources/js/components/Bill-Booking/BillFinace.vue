@@ -235,7 +235,7 @@
                                 </div>
                                 
                                 <div class="col-1 text-right mr-0 pr-1">
-                                    <b class="text-success" >Pass </b>
+                                    <b class="text-success" >Paid</b>
                                     </div>
 
                                     <div class="col-1 mt-1 ml-0 pl-0">
@@ -248,7 +248,7 @@
                                     </div>
 
                            <div class="col-1 text-right mr-0 pr-1">
-                            <b class="text-danger">Fail </b>
+                            <b class="text-danger">Fail</b>
                              </div>
 
                             <div class="col-1 mt-1 ml-0 pl-0">

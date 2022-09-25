@@ -77,6 +77,7 @@ class PackingController extends Controller
                 $mr_purchase_order = DB::table('mr_purchase_order')->where('po_id', $key)->first();
                 $mr_order_entry_order_id = $mr_purchase_order->mr_order_entry_order_id ?? null;
                 $found_master_id = false;
+                $export_lock_status = 0;
                 if ($export_child_po_info_id) {
                     $total_discount = ((float) $export_child_po_info->pli_discount) + ((float) $export_child_po_info->spl_discount);
                     $export_po = DB::table('mbmcomm.export_child_po_info')->where('id', $export_child_po_info_id)->first();
@@ -103,7 +104,7 @@ class PackingController extends Controller
                         'size' => $value['carton_information']['carton_size'],
                         'po_qty' => $mr_purchase_order->po_qty ?? null,
                         'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
-                        'lock_status' => 1,
+                        'lock_status' => $export_lock_status,
                     ]);
                 } else {
                     $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
@@ -119,7 +120,7 @@ class PackingController extends Controller
                         'mr_order_entry_order_id' => $mr_order_entry_order_id,
                         'po_qty' => $mr_purchase_order->po_qty ?? null,
                         'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
-                        'lock_status' => 1,
+                        'lock_status' => $export_lock_status,
                     ]);
                 }
 
@@ -374,7 +375,7 @@ class PackingController extends Controller
                         'size' => $packing_info['carton_size'],
                         'po_qty' => $mr_purchase_order->po_qty ?? null,
                         'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
-                        'lock_status' => 1,
+                        'lock_status' => $lock_status,
                     ]);
                 } else {
                     $export_child_po_info_id = DB::table('mbmcomm.export_child_po_info')->insertGetId([
@@ -390,7 +391,7 @@ class PackingController extends Controller
                         'mr_order_entry_order_id' => $mr_order_entry_order_id,
                         'po_qty' => $mr_purchase_order->po_qty ?? null,
                         'clr_code' => $getColor[$mr_purchase_order->clr_id] ?? null,
-                        'lock_status' => 1,
+                        'lock_status' => $lock_status,
                     ]);
                 }
 
@@ -613,7 +614,7 @@ class PackingController extends Controller
             'packing_no',
             DB::raw('sum(packing_qty) as total_packing_qty'),
 
-        ])->get();
+        ])->orderBy('id', 'desc')->get();
         return view('commercial.export.packing.list', compact('data'));
     }
 
@@ -883,6 +884,12 @@ class PackingController extends Controller
             DB::table('mbm_production.pr_po_packing')
                 ->where('packing_no', $packing_no)
                 ->update(['lock_status' => 1]);
+            //1
+            $po_packing = DB::table('mbm_production.pr_po_packing')
+                ->where('packing_no', $packing_no)
+                ->get();
+            $export_child_po_info_ids = $po_packing->pluck('export_child_po_info_id');
+            DB::table('mbmcomm.export_child_po_info')->whereIn('id', $export_child_po_info_ids)->whereNotIn('export_master_id', [null, 0])->update(['lock_status' => 1]);
 
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully Sent to Commercial';

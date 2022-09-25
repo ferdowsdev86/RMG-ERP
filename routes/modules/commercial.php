@@ -289,5 +289,8 @@ Route::resource('commercial/setup/shipping_company', 'Commercial\Setup\ShppingCo
 Route::resource('commercial/setup/lc_charge', 'Commercial\Setup\LCChargeController');
 Route::resource('commercial/setup/epz', 'Commercial\Setup\EPZController');
 Route::resource('commercial/setup/warehouse_address', 'Commercial\Setup\WarehouseAddressController');
+Route::resource('commercial/setup/shipping_document', 'Commercial\Setup\ShippingDocumentController');
+Route::resource('commercial/setup/unit_setup', 'Commercial\Setup\UnitSetupController');
+Route::resource('commercial/setup/declaration_setup', 'Commercial\Setup\DeclarationController');
 
 // });

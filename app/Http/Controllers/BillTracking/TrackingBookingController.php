@@ -58,6 +58,7 @@ class TrackingBookingController extends Controller
                         "transport_name" => 'required',
                         "booking_date" => 'required',
                         "amount" => 'required',
+                        "vehicle_sl" => 'required',
                     ]);
             
                     if ($validator->fails()) {
@@ -72,6 +73,7 @@ class TrackingBookingController extends Controller
                 $trackingBooking->transport_name = $val['transport_name'];
                 $trackingBooking->booking_date = $val['booking_date'];;
                 $trackingBooking->destination = $val['destination'];
+                $trackingBooking->vehicle_sl = $val['vehicle_sl'];
                 $trackingBooking->amount = $val['amount'];;
                 $trackingBooking->remarks = $val['remarks'];
                 $trackingBooking->created_by = auth()->user()->id;
@@ -183,5 +185,11 @@ class TrackingBookingController extends Controller
             $trackingBooking["message"] = $e->getMessage();
             return response($trackingBooking);
         }
+    }
+    public function vechileSl(Request $request)
+    {
+     $data =  DB::table('tracking_booking')->where('unit_id',$request->unit_id)->where('booking_date',$request->booking_date)->orderByDesc('id')->first();
+     return response()->json($data);
+     
     }
 }

@@ -9,5 +9,9 @@ Route::patch('bill-receive/statusChange/{id}', 'BillTracking\BillReceiveControll
 Route::patch('bill-audit/statusChange/{id}', 'BillTracking\BillAuditController@billRecieve');
 Route::patch('bill-finace/statusChange/{id}', 'BillTracking\BillFinaceController@billRecieve');
 
+Route::post('tracking-booking/vechile-sl', 'BillTracking\TrackingBookingController@vechileSl');
+
+//setup
+Route::resource('bill_tracking/setup/transport_name', 'BillTracking\Setup\TransportNameController');
 
 

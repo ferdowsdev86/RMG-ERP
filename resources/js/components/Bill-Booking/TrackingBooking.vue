@@ -407,6 +407,13 @@ export default {
                     //   width: "25%",
                     filterable: true,
                     divider: true,
+                },  {
+                    text: "Vehicle No",
+                    value: "vehicle_no",
+                    align: "center",
+                    //   width: "25%",
+                    filterable: true,
+                    divider: true,
                 },
                 {
                     text: "Loading Date",

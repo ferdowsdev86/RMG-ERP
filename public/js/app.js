@@ -7705,6 +7705,13 @@ __webpack_require__.r(__webpack_exports__);
         filterable: true,
         divider: true
       }, {
+        text: "Vehicle No",
+        value: "vehicle_no",
+        align: "center",
+        //   width: "25%",
+        filterable: true,
+        divider: true
+      }, {
         text: "Loading Date",
         value: "truck_load_date",
         align: "center",

@@ -17,7 +17,6 @@ class TransportNameController extends Controller
     public function index()
     {
         //
-
         $data['transportName'] = TransportName::orderByDesc('id')->get();
         return view('bill-tracking.setup.transport_setup',compact('data'));
     }
@@ -134,7 +133,7 @@ class TransportNameController extends Controller
                    return $data;
                }
            }
-           
+
            DB::beginTransaction();
            try {
    

@@ -161,8 +161,7 @@ class DeclarationController extends Controller
                 return $data;
             }
         }
-
-       
+        
         DB::beginTransaction();
         try {
             $declaration = Declaration::find($id);

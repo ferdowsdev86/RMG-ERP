@@ -629,6 +629,7 @@ class ExportEntryController extends Controller
                 'a.total_invoice_qty',
                 'a.total_invoice_value',
                 'b.lc_contract_no', DB::raw('DATE_FORMAT(b.contract_issue_date,"%d-%m-%Y") as contract_issue_date'), 'b.lc_contract_type',
+                'b.hr_unit_id',
                 'c.hr_unit_name',
                 'c.hr_unit_address',
                 'c.hr_unit_logo',
@@ -707,6 +708,24 @@ class ExportEntryController extends Controller
             
         }
 
+        $decleration = DB::table('mbmcomm.cm_declaration')
+        ->where(['buyer_id'=>$export->mr_buyer_b_id,'country_id'=>$export->country_id])
+        ->first();
+        $export->decleration  = false;
+        if($decleration)
+        {
+            
+            $decleration_data = DB::table('mbmcomm.cm_unit_setup')
+            ->select('rex_no',DB::raw('DATE_FORMAT(rex_date,"%d-%m-%Y") as rex_date'))
+            ->where(['unit_id'=>$export->hr_unit_id])
+            ->first();
+            if($decleration_data)
+            {
+                $export->decleration  = true;
+                $export->decleration_data = $decleration_data;
+            }
+        }
+
         $export_po = collect(DB::table('mbmcomm.export_child_po_info as a')
                 ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
                 ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
@@ -719,15 +738,6 @@ class ExportEntryController extends Controller
                 )
                 ->where('a.export_master_id', $id)
                 ->get())->map(function ($p) use ($export,$size_group) {
-                    // $po_details = DB::table('mr_po_bom_costing_booking as pd')
-                    //     ->leftjoin('mr_style as s', 'pd.mr_style_stl_id', '=', 's.stl_id')
-                    //     ->leftjoin('mr_garment_type as g', 's.gmt_id', '=', 'g.gmt_id')
-                    //     ->leftJoin('mr_article as a', 'pd.mr_article_id', '=', 'a.id')
-                    //     ->select('g.gmt_name as item', 's.stl_garment_description', 's.gender',
-                    //         'a.composition as fabric_description')
-                    //     ->where([['po_id', $p->po_id], ['mr_material_category_mcat_id', 1]])
-                    //     ->first();
-                    // $p->item = $po_details ? $po_details->item : '';
                     $p->hs_code = "";
                     if ($p->hs_code_id) {
                         $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id', explode(',', $p->hs_code_id))->get())->pluck('hs_code')->all();
@@ -914,6 +924,7 @@ class ExportEntryController extends Controller
                     'a.total_invoice_qty',
                     'a.total_invoice_value',
                     'b.lc_contract_no', DB::raw('DATE_FORMAT(b.contract_issue_date,"%d-%m-%Y") as contract_issue_date'), 'b.lc_contract_type',
+                    'b.hr_unit_id',
                     'c.hr_unit_name',
                     'c.hr_unit_address',
                     'c.hr_unit_logo',
@@ -935,7 +946,7 @@ class ExportEntryController extends Controller
                     'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination', 
                     'ssm.shipping_mode_name', 'dc.dc_code','wa.warehouse_address','a.warehouse_address_id','a.feeder_vessel',
                     DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail'),'a.size_group_status','a.country_id',
-                    'b.ud_no', DB::raw('DATE_FORMAT(b.ud_date,"%d-%m-%Y") as ud_date'),'sd.documents_address'
+                    'b.ud_no',DB::raw('DATE_FORMAT(b.ud_date,"%d-%m-%Y") as ud_date'),'sd.documents_address'
                 )
                 ->where('a.id', $id)
                 ->first();
@@ -992,6 +1003,24 @@ class ExportEntryController extends Controller
                 
             }
 
+            $decleration = DB::table('mbmcomm.cm_declaration')
+            ->where(['buyer_id'=>$export->mr_buyer_b_id,'country_id'=>$export->country_id])
+            ->first();
+            $export->decleration  = false;
+            if($decleration)
+            {
+                
+                $decleration_data = DB::table('mbmcomm.cm_unit_setup')
+                ->select('rex_no',DB::raw('DATE_FORMAT(rex_date,"%d-%m-%Y") as rex_date'))
+                ->where(['unit_id'=>$export->hr_unit_id])
+                ->first();
+                if($decleration_data)
+                {
+                    $export->decleration  = true;
+                    $export->decleration_data = $decleration_data;
+                }
+            }
+
             $export_po = collect(DB::table('mbmcomm.export_child_po_info as a')
                     ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
                     ->join('mr_style as c', 'b.mr_style_stl_id', '=', 'c.stl_id')
@@ -1004,15 +1033,6 @@ class ExportEntryController extends Controller
                     )
                     ->where('a.export_master_id', $id)
                     ->get())->map(function ($p) use ($export,$size_group) {
-                        // $po_details = DB::table('mr_po_bom_costing_booking as pd')
-                        //     ->leftjoin('mr_style as s', 'pd.mr_style_stl_id', '=', 's.stl_id')
-                        //     ->leftjoin('mr_garment_type as g', 's.gmt_id', '=', 'g.gmt_id')
-                        //     ->leftJoin('mr_article as a', 'pd.mr_article_id', '=', 'a.id')
-                        //     ->select('g.gmt_name as item', 's.stl_garment_description', 's.gender',
-                        //         'a.composition as fabric_description')
-                        //     ->where([['po_id', $p->po_id], ['mr_material_category_mcat_id', 1]])
-                        //     ->first();
-                        // $p->item = $po_details ? $po_details->item : '';
                         $p->hs_code = "";
                         if ($p->hs_code_id) {
                             $hs_codes = collect(DB::table('mbmcomm.garment_hs_code')->whereIn('id', explode(',', $p->hs_code_id))->get())->pluck('hs_code')->all();

@@ -973,6 +973,7 @@ class ReportBuilderController extends Controller
     }
 
     public function getGspReport($input){
+
         $id = $input['export_master_id'];
         $unit = unit_by_id();
         $country = country_by_id();
@@ -1009,7 +1010,7 @@ class ReportBuilderController extends Controller
             )
             ->where('a.id', $id)
             ->first();
-        $data->country_id = 99;//384;//99;
+        // $data->country_id = 384;//384;//99;
         $warehouseName = DB::table('mbmcomm.cm_warehouse_address')->where('id', $data->warehouse_address_id)->pluck('warehouse_address')->first()??'';
 
         $data->ship_name = DB::table('mbmcomm.setup_shipping_mode')->where('id', $data->ship_mode_id)->pluck('shipping_mode_name')->first()??'';
@@ -1019,6 +1020,7 @@ class ReportBuilderController extends Controller
         $data->current_date = date('d-m-Y');
         $data->warehouse_name = $warehouseName != null?$warehouseName:$data->country_name;
         // dd($data);
+        $data->setup = DB::table('mbmcomm.cm_unit_setup')->where('unit_id', $data->hr_unit_id)->first();
         $buyerId = $data->mr_buyer_b_id;
         $size_group = [];
         if($data->size_group_status == 1 && $data->mr_buyer_b_id == 47)

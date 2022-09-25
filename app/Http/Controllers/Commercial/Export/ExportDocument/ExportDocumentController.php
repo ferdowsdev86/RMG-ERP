@@ -403,7 +403,7 @@ class ExportDocumentController extends Controller
                 $total_cartons = collect($export_po)->sum('carton_qty');
                 $gross_weight = collect($export_po)->sum('gross_weight');
 
-            // return view('commercial.export.export_document.verified_gross_mass', compact('data','total_cartons','gross_weight'));
+            // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));
           //  return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
 
 
@@ -412,7 +412,7 @@ class ExportDocumentController extends Controller
                 $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data','export_po', 'currentDate'))->download('apl_vgm.pdf');
               }
               if($request['type'] == 'vgm'){
-               
+                // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));
                 return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
               }
               

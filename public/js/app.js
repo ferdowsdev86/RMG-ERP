@@ -7667,16 +7667,6 @@ __webpack_require__.r(__webpack_exports__);
         amount: '',
         remarks: ''
       },
-      transportList: [{
-        'key': 1,
-        'value': 'Road'
-      }, {
-        'key': 2,
-        'value': 'Sea'
-      }, {
-        'key': 3,
-        'value': 'Air'
-      }],
       search: "",
       headers: [{
         text: "SL",
@@ -63757,7 +63747,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.hs_code[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -63898,7 +63888,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.hs_code[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -358373,8 +358363,8 @@ Vue.component('store-loan-stock-list', __webpack_require__(/*! ./../components/S
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! D:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\js\app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! C:\xampp\htdocs\erpdev\resources\sass\app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

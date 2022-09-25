@@ -202,7 +202,7 @@
                                                                     </div>
                                                 </div>   
                                                  <div class="col-6"> 
-                                                              <div class="form-group has-float-label has-required"
+                                                              <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
                                                     id="swift_code" v-model="fields.product_code"
@@ -257,7 +257,7 @@
                                                                     </div>
                                                 </div>   
                                                  <div class="col-6"> 
-                                                              <div class="form-group has-float-label has-required"
+                                                              <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
                                                 <input type="text" class="form-control"
                                                     id="swift_code" v-model="fieldsEdit.product_code"

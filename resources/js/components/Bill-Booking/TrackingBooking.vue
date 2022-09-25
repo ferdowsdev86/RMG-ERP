@@ -364,7 +364,6 @@ export default {
                 amount: '',
                 remarks: ''
             },
-            transportList: [{ 'key': 1, 'value': 'Road' }, { 'key': 2, 'value': 'Sea' }, { 'key': 3, 'value': 'Air' }],
             search: "",
             headers: [
                 {

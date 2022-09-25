@@ -50,7 +50,7 @@ class DeclarationController extends Controller
         $data['status'] = false;
     
         $validator = Validator::make($request->all(), [
-            "country_id" => "required",
+        
             "buyer_id" => "required"
         ]);
 
@@ -61,26 +61,44 @@ class DeclarationController extends Controller
             return $data;
         }
 
-        if(DB::table('mbmcomm.cm_declaration')->where([['country_id',$request->country_id],['buyer_id',$request->buyer_id]])->whereNull('deleted_at')->exists())
-        {
-            $data["message"] = "This record already used!";
-            return $data;
-        }
+      
 
         DB::beginTransaction();
         try {
+
+            $getId = array();
+
+            if($request->country_id==null){
+                $data["message"] = "Country required !!!!";
+                return $data;
+            }
+
+            foreach($request->country_id as $x => $val) 
+            {
+            
+               if(DB::table('mbmcomm.cm_declaration')->where([['country_id',$val],['buyer_id',$request->buyer_id]])->whereNull('deleted_at')->exists())
+               {
+                   continue;
+               }
+               else{
                 $declaration = new Declaration();
-                $declaration->country_id = $request->country_id;
+                $declaration->country_id = $val;
                 $declaration->buyer_id = $request->buyer_id;
-                $declaration->status = $request->status;
+                $declaration->status = 1;
                 $declaration->save();
+                $getId[] = $declaration->id;
+               }
+            }
+        
 
             $data['status'] = true;
             $data['message'] = 'Data Saved Successfully';
 
           
-            $data["value"] = Declaration::with(['country','buyer'])->findOrFail($declaration->id);
-
+            $data["value"] = Declaration::with(['country','buyer'])
+            ->whereIn('id', $getId)
+            ->where('buyer_id', $request->buyer_id)
+            ->get();
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -146,16 +164,14 @@ class DeclarationController extends Controller
       
         DB::beginTransaction();
         try {
-
-            $unitSetup = Declaration::with(['country','buyer'])->find($id);
-            $unitSetup->update(collect($request->all())->except(['id','index'])->merge([
+            $declaration->update(collect($request->all())->except(['id','index','Status'])->merge([
                 'updated_by'=>auth()->user()->id
             ])->all());
 
             $data['status'] = true;
             $data['message'] = 'Data Update Successfully';
             
-            $data["value"] = Declaration::with('unit')->findOrFail($id);
+            $data["value"] = Declaration::with(['country','buyer'])->findOrFail($id);
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

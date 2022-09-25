@@ -317,7 +317,7 @@
                                          </div> 
                                     </div>
                                     <div class="col-12" >
-                                            <div class="form-group has-float-label has-required"
+                                            <div class="form-group has-float-label"
                                                 style="margin-bottom: 0px">
                                                 <input type="date" class="form-control"
                                                     id="rex_date" v-model="fieldsEdit.rex_date"

@@ -50,7 +50,7 @@ class UnitSetupController extends Controller
                 "bgmea_reg_no" => "required",
                 "bin_no" => "required",
                 "rex_no" => "required",
-                "rex_date" => "required"
+               
             ]);
     
             if ($validator->fails()) {
@@ -133,7 +133,7 @@ class UnitSetupController extends Controller
             "bgmea_reg_no" => "required",
             "bin_no" => "required",
             "rex_no" => "required",
-            "rex_date" => "required"
+           
           ]);
   
           if ($validator->fails()) {

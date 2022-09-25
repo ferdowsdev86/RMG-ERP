@@ -10998,7 +10998,7 @@ __webpack_require__.r(__webpack_exports__);
 
       return (_item$type = item.type) === null || _item$type === void 0 ? void 0 : _item$type.toLowerCase().includes(this.filterTypeInput.toLowerCase());
     },
-    addUnitSetup: function addUnitSetup() {
+    addDeclaration: function addDeclaration() {
       this.fields = {
         country_id: '',
         buyer_id: '',
@@ -11007,10 +11007,9 @@ __webpack_require__.r(__webpack_exports__);
       this.modalTitle = "Add Declaration Setup";
       this.dialog = true;
     },
-    deleteUnitSetup: function deleteUnitSetup(data, k) {
+    deleteDeclaration: function deleteDeclaration(data, k) {
       this.dialogDelete = true;
       this.fieldsEdit.id = data.id;
-      this.fieldsEdit.epb_regn = data.epb_regn;
       this.fieldsEdit.index = k;
     },
     deleteConfirm: function deleteConfirm() {
@@ -11032,12 +11031,10 @@ __webpack_require__.r(__webpack_exports__);
         console.log(e);
       }
     },
-    editUnitSetup: function editUnitSetup(data, k) {
+    editDeclaration: function editDeclaration(data, k) {
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.country_id = parseInt(data.country_id);
       this.fieldsEdit.buyer_id = parseInt(data.buyer_id);
-      this.fieldsEdit.country = data.country;
-      this.fieldsEdit.buyer = data.buyer;
       this.fieldsEdit.index = k;
       this.modalType = 'Update';
       this.modalTitle = "Edit Declaration Setup";
@@ -11076,7 +11073,9 @@ __webpack_require__.r(__webpack_exports__);
 
       axios.post("/commercial/setup/declaration_setup", this.fields).then(function (response) {
         if (response.data.status === true) {
-          _this3.filteredData.unshift(response.data.value);
+          for (var i = 0; i < Object.values(response.data.value).length; i++) {
+            _this3.filteredData.unshift(response.data.value[i]);
+          }
 
           _this3.fields = {
             country_id: '',
@@ -62196,7 +62195,7 @@ var render = function render() {
   }, [_c("button", {
     staticClass: "btn btn-primary btn-sm",
     on: {
-      click: _vm.addUnitSetup
+      click: _vm.addDeclaration
     }
   }, [_c("i", {
     staticClass: "las la-plus-circle"
@@ -62479,7 +62478,7 @@ var render = function render() {
           staticClass: "btn btn-xs btn-info text-white",
           on: {
             click: function click($event) {
-              _vm.editUnitSetup(item, _vm.tableData.indexOf(item));
+              _vm.editDeclaration(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {
@@ -62488,7 +62487,7 @@ var render = function render() {
           staticClass: "btn btn-xs btn-danger text-white",
           on: {
             click: function click($event) {
-              _vm.deleteUnitSetup(item, _vm.tableData.indexOf(item));
+              _vm.deleteDeclaration(item, _vm.tableData.indexOf(item));
             }
           }
         }, [_c("i", {
@@ -62590,34 +62589,8 @@ var render = function render() {
     }
   }, [_c("v-select", {
     attrs: {
-      options: _vm.buyerList,
-      label: "b_shortname",
-      reduce: function reduce(buyer) {
-        return buyer.b_id;
-      },
-      id: "buyer"
-    },
-    model: {
-      value: _vm.fields.buyer_id,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "buyer_id", $$v);
-      },
-      expression: "fields.buyer_id"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "buyer"
-    }
-  }, [_vm._v("Buyer")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-12"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
-    staticStyle: {
-      "margin-bottom": "0px"
-    }
-  }, [_c("v-select", {
-    attrs: {
       options: _vm.countryList,
+      multiple: "",
       label: "cnt_name",
       reduce: function reduce(country) {
         return country.cnt_id;
@@ -62638,35 +62611,6 @@ var render = function render() {
   }, [_vm._v("Country")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
-    staticClass: "form-group has-float-label",
-    staticStyle: {
-      "margin-bottom": "0px"
-    }
-  }, [_c("v-select", {
-    attrs: {
-      options: _vm.types,
-      label: "value",
-      reduce: function reduce(status) {
-        return status.key;
-      },
-      id: "status"
-    },
-    model: {
-      value: _vm.fields.status,
-      callback: function callback($$v) {
-        _vm.$set(_vm.fields, "status", $$v);
-      },
-      expression: "fields.status"
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "status"
-    }
-  }, [_vm._v("Status")])], 1)])]) : _vm._e(), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-12"
-  }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
       "margin-bottom": "0px"
@@ -62681,17 +62625,19 @@ var render = function render() {
       id: "buyer"
     },
     model: {
-      value: _vm.fieldsEdit.buyer_id,
+      value: _vm.fields.buyer_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.fieldsEdit, "buyer_id", $$v);
+        _vm.$set(_vm.fields, "buyer_id", $$v);
       },
-      expression: "fieldsEdit.buyer_id"
+      expression: "fields.buyer_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
       "for": "buyer"
     }
-  }, [_vm._v("Buyer")])], 1)]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Buyer")])], 1)])]) : _vm._e(), _vm._v(" "), _vm.modalType == "Update" ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -62721,31 +62667,31 @@ var render = function render() {
   }, [_vm._v("Country")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
-    staticClass: "form-group has-float-label",
+    staticClass: "form-group has-float-label has-required",
     staticStyle: {
       "margin-bottom": "0px"
     }
   }, [_c("v-select", {
     attrs: {
-      options: _vm.types,
-      label: "value",
-      reduce: function reduce(status) {
-        return status.key;
+      options: _vm.buyerList,
+      label: "b_shortname",
+      reduce: function reduce(buyer) {
+        return buyer.b_id;
       },
-      id: "status"
+      id: "buyer"
     },
     model: {
-      value: _vm.fieldsEdit.status,
+      value: _vm.fieldsEdit.buyer_id,
       callback: function callback($$v) {
-        _vm.$set(_vm.fieldsEdit, "status", $$v);
+        _vm.$set(_vm.fieldsEdit, "buyer_id", $$v);
       },
-      expression: "fieldsEdit.status"
+      expression: "fieldsEdit.buyer_id"
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "status"
+      "for": "buyer"
     }
-  }, [_vm._v("Status")])], 1)])]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Buyer")])], 1)])]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -68439,7 +68385,7 @@ var render = function render() {
   }, [_vm._v("Rex No")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }

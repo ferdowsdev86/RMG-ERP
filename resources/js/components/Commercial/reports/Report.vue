@@ -2188,7 +2188,8 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td>B/L NO:</td>
+                                                            <td v-if="resultData.ship_mode_id == 1">HAWB NO:</td>
+                                                            <td v-if="resultData.ship_mode_id == 2">B/L NO:</td>
                                                             <td>
                                                                 {{
                                                                     resultData.bl_no
@@ -2591,7 +2592,8 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td>B/L NO:</td>
+                                                            <td v-if="resultData.ship_mode_id == 1">HAWB NO:</td>
+                                                            <td v-if="resultData.ship_mode_id == 2">B/L NO:</td>
                                                             <td>
                                                                 {{
                                                                     resultData.bl_no

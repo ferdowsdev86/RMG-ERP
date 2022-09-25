@@ -242,6 +242,26 @@
                                                
                                          </div> 
                                     </div>
+                                    <div class="col-12" >
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="rex_no" v-model="fields.rex_no"
+                                                    placeholder="Rex No" autocomplete="off" />
+                                                    <label for="rex_no">Rex No</label>
+                                               
+                                         </div> 
+                                    </div>
+                                    <div class="col-12" >
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px">
+                                                <input type="date" class="form-control"
+                                                    id="rex_date" v-model="fields.rex_date"
+                                                    placeholder="Rex Date" autocomplete="off" />
+                                                    <label for="rex_date">Rex Date</label>
+                                               
+                                         </div> 
+                                    </div>
                                 </div>
                                         <div class="row" v-if="modalType == 'Update'">
                                             
@@ -286,6 +306,27 @@
                                          </div> 
                                     </div>
 
+                                    <div class="col-12" >
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px">
+                                                <input type="text" class="form-control"
+                                                    id="rex_no" v-model="fieldsEdit.rex_no"
+                                                    placeholder="Rex No" autocomplete="off" />
+                                                    <label for="rex_no">Rex No</label>
+                                               
+                                         </div> 
+                                    </div>
+                                    <div class="col-12" >
+                                            <div class="form-group has-float-label has-required"
+                                                style="margin-bottom: 0px">
+                                                <input type="date" class="form-control"
+                                                    id="rex_date" v-model="fieldsEdit.rex_date"
+                                                    placeholder="Rex Date" autocomplete="off" />
+                                                    <label for="rex_date">Rex Date</label>
+                                               
+                                         </div> 
+                                    </div>
+
                                             </div>
                                         
                                     </div>
@@ -322,13 +363,17 @@ export default {
                 unit_id:'',
                 epb_regn:'',
                 bgmea_reg_no:'',
-                bin_no:''
+                bin_no:'',
+                rex_no:'',
+                rex_date:''
             },
              fieldsEdit:{
                 unit_id:'',
                 epb_regn:'',
                 bgmea_reg_no:'',
-                bin_no:''
+                bin_no:'',
+                rex_no:'',
+                rex_date:''
             },
            
             search: "",
@@ -369,6 +414,22 @@ export default {
                 {
                     text: "Bin NO",
                     value: "bin_no",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Rex NO",
+                    value: "rex_no",
+                    align: "center",
+                //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Rex Date",
+                    value: "rex_date",
                     align: "center",
                 //   width: "25%",
                     filterable: true,
@@ -440,7 +501,9 @@ export default {
                 unit_id:'',
                 epb_regn:'',
                 bgmea_reg_no:'',
-                bin_no:''
+                bin_no:'',
+                rex_no:'',
+                rex_date:''
             },
           
             this.modalType = 'Add';
@@ -515,7 +578,9 @@ export default {
                                 unit_id: '',
                                 epb_regn:'',
                                 bgmea_reg_no:'',
-                                bin_no:''
+                                bin_no:'',
+                                rex_no:'',
+                                rex_date:''
                             };
                           }
                        this.dialog= false;
@@ -541,7 +606,9 @@ export default {
                                 unit_id:'',
                                 epb_regn:'',
                                 bgmea_reg_no:'',
-                                bin_no:''
+                                bin_no:'',
+                                rex_no:'',
+                                rex_date:''
                                         };
                          
                             this.dialog = false; 

@@ -26,7 +26,8 @@ class ReportBuilderController extends Controller
 
         $data['units'] = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get();
         $data['erp_banks'] = DB::table('bank')->select('id','bank_name')->get();
-        $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        // $data['banks'] = DB::connection('oracle')->table('DAD')->select('bnk')->whereNotNull('bnk')->distinct('bnk')->get();
+        $data['banks'] = [];
         $data['export_master'] = DB::table('mbmcomm.export_master')->select('invoice_no','id')->whereNotNull('invoice_no')->get();
         return view('commercial.reports.index', compact('data'));
     }
@@ -911,8 +912,7 @@ class ReportBuilderController extends Controller
                 'a.invoice_no',
                 'a.invoice_date',
                 'a.exp_no',
-                'a.exp_date',
-                'a.garment_description',
+                'a.exp_date',                
                 'a.fcr_no',
                 'a.voyage',
                 'a.bl_no',
@@ -952,7 +952,9 @@ class ReportBuilderController extends Controller
                     'a.net_net_weight',
                     'a.cbm',
                     'a.value as po_value',
-                    'c.stl_no as material',
+                    'a.garment_description',
+                    'c.stl_no',
+                    'd.remarks as material',
                     'd.po_no',
                     )
                 ->where('a.export_master_id',$id)
@@ -961,7 +963,18 @@ class ReportBuilderController extends Controller
                     $q->po_no=str_replace('-', '/', $q->po_no);
                     return $q;
                 });
-            $data->po_no = $export_po->first()->po_no;
+            $po_no = collect($export_po)->pluck('po_no')->unique();
+            $po_no = implode(", ",$po_no->toArray());
+            $data->po_no = $po_no;
+            $style_no = collect($export_po)->map(function($q){
+                return collect (explode('-',$q->stl_no))->first();
+            })->all();
+                        
+            $style_no = implode(", ",$style_no);
+            $data->style_no = $style_no;
+            $garment_description = collect($export_po)->pluck('garment_description')->unique();
+            $garment_description = implode(", ",$garment_description->toArray());
+            $data->garment_description = $garment_description;
             $data->po_info = $export_po;
             return $data;
     }

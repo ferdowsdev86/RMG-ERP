@@ -71,7 +71,7 @@
 
 		    </div>
 		    <div class="row">
-                <div class="col-sm-4">
+                	<div class="col-sm-4">
 		    		<div class="form-group has-required has-float-label">
 				        <input type="month" class="form-control" id="year-month" name="ord_year_month" placeholder=" Month-Year"required="required" value="{{ date('Y-m', strtotime($yearMonth)) }}"autocomplete="off" />
 				        <label for="year-month" > Year-Month </label>
@@ -90,13 +90,28 @@
 				    </div>
 		    	</div>
 		    </div>
-		    @if($order->unit_change_status != 1)
-		    <div class="form-group">
-		        <button class="btn btn-outline-success pull-right" type="button" id="itemBtn">
-		            <i class="fa fa-save"></i> Update
-		        </button>
+		    <div class="row">
+                	<div class="col-sm-4">
+		    		<div class="form-group has-float-label has-required select-search-group">
+    					<select name="order_type" id="ord-type" class="form-control" required>
+    						<option value="1" @if($order->order_type == 1) selected @endif>Bulk</option>
+    						<option value="2" @if($order->order_type == 2) selected @endif>Sample</option>
+    					</select>
+    					<label for="ord-type" > Order Type </label>
+    				</div>
+		    	</div>
+		    	<div class="col-sm-8">
+		    		@if($order->unit_change_status != 1)
+				    <div class="form-group">
+				        <button class="btn btn-outline-success pull-right" type="button" id="itemBtn">
+				            <i class="fa fa-save"></i> Update
+				        </button>
+				    </div>
+				@endif
+		    	</div>
+		    	
 		    </div>
-			@endif
+		    	
 		</form>
 	</div>
 </div>

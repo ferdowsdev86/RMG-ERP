@@ -116,6 +116,16 @@
         top: 480px;
         left: 0px;
     }
+    .tableAddressInKo{
+        position: absolute;
+        top: 460px;
+        left: 0px;
+    }
+    .tableAddressLev{
+        position: absolute;
+        top: 448px;
+        left: 0px;
+    }
     p{
     height: 5px !important;
     font-size: 10px !important;
@@ -128,25 +138,30 @@
     }
     .declarationLeftAddress{
         position: absolute;
-        top: 812px;
+        top: 810px;
         left: 160px;
        
     }
     .declarationLeftAddressKor{
         position: absolute;
-        top: 770px;
+        top: 765px;
         left: 142px;
        
     }
     .declarationdateddress{
         position: absolute;
-        top: 956px;
-        left: 510px;
+        top: 968px;
+        left: 440px;
     }
     .declarationdLeftateddress{
         position: absolute;
-        top: 882px;
-        left: 150px;
+        top: 905px;
+        left: 95px;
+    }
+    .declarationdateddressInd{
+        position: absolute;
+        top: 890px;
+        left: 95px;
     }
     /*.th-ind-first{
         width: 2.5% !important;
@@ -175,13 +190,21 @@
     .th-ind-first{
         width: 0.3in !important;
     }
+    .th-lev-first{
+        width: 0.3in !important;
+    }
     .th-ind-sec{
         width: 0.6in !important;
+    }
+    .th-lev-sec{
+        width: 0.7in !important;
     }
     .th-ind-thir{
         width: 0.8in !important;
     }
-
+    .th-lev-thir{
+        width: 0.8in !important;
+    }
     /*.th-ind-thir p{
         margin: 0in 0.2in !important;
     }*/

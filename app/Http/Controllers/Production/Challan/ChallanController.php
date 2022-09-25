@@ -441,7 +441,7 @@ class ChallanController extends Controller
     public function getTransport($unit_id, $date)
     {
         try {
-            $data['value'] = DB::table('tracking_booking')->where('unit_id', $unit_id)->where('booking_date', $date)->groupBy('transport_name')->get();
+            $data['value'] = DB::table('tracking_booking')->where('truck_load_date', null)->where('unit_id', $unit_id)->where('booking_date', $date)->groupBy('transport_name')->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
@@ -455,7 +455,7 @@ class ChallanController extends Controller
     public function getTransportSl($unit_id, $date, $transport_name)
     {
         try {
-            $data['value'] = DB::table('tracking_booking')->where('unit_id', $unit_id)->where('booking_date', $date)->where('transport_name', $transport_name)->get();
+            $data['value'] = DB::table('tracking_booking')->where('truck_load_date', null)->where('unit_id', $unit_id)->where('booking_date', $date)->where('transport_name', $transport_name)->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

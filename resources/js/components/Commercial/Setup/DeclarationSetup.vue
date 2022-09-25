@@ -3,7 +3,7 @@
         <div class="col-sm-12">
             <div class="panel panel-info">
                 <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" @click="addUnitSetup"><i class="las la-plus-circle"></i> Add New</button>
+                    <button class="btn btn-primary btn-sm" @click="addDeclaration"><i class="las la-plus-circle"></i> Add New</button>
                 </div>
                 <v-app>
                     <v-main>
@@ -150,8 +150,8 @@
                                         {{ tableData.indexOf(item) +1 }}
                                     </template>
                                     <template v-slot:item.actions="{ item }">  
-                                    <a  class='btn btn-xs btn-info text-white' @click="editUnitSetup(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
-                                    <a  class='btn btn-xs btn-danger text-white' @click="deleteUnitSetup(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
+                                    <a  class='btn btn-xs btn-info text-white' @click="editDeclaration(item, tableData.indexOf(item))" ><i class="ace-icon fa fa-pencil bigger-120"></i></a>
+                                    <a  class='btn btn-xs btn-danger text-white' @click="deleteDeclaration(item, tableData.indexOf(item))" ><i class="fa fa-trash"></i></a>
                                  
                                     </template>
                                   
@@ -205,30 +205,32 @@
                                         <div class="col-12" >
                                                     <div class="form-group has-float-label has-required"
                                                         style="margin-bottom: 0px">
-                                                            <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="buyer=>buyer.b_id" id="buyer">
-                                                        </v-select>
-                                                        <label for="buyer">Buyer</label>
-                                                    </div>
-                                        </div>
-                                        <div class="col-12" >
-                                                    <div class="form-group has-float-label has-required"
-                                                        style="margin-bottom: 0px">
-                                                            <v-select v-model="fields.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country">
+                                                            <v-select v-model="fields.country_id" :options="countryList" multiple label="cnt_name" :reduce="country=>country.cnt_id" id="country">
                                                         </v-select>
                                                         <label for="country">Country</label>
                                                     </div>
                                         </div>
                                         <div class="col-12" >
-                                                    <div class="form-group has-float-label"
+                                                    <div class="form-group has-float-label has-required"
                                                         style="margin-bottom: 0px">
-                                                            <v-select v-model="fields.status" :options="types" label="value" :reduce="status=>status.key" id="status">
+                                                            <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="buyer=>buyer.b_id" id="buyer">
                                                         </v-select>
-                                                        <label for="status">Status</label>
+                                                        <label for="buyer">Buyer</label>
                                                     </div>
                                         </div>
+                                     
+                                     
                                 
                                 </div>
                                         <div class="row" v-if="modalType == 'Update'">
+                                            <div class="col-12" >
+                                                    <div class="form-group has-float-label has-required"
+                                                        style="margin-bottom: 0px">
+                                                            <v-select v-model="fieldsEdit.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country">
+                                                        </v-select>
+                                                        <label for="country">Country</label>
+                                                    </div>
+                                        </div>
                                             
                                             <div class="col-12" >
                                                     <div class="form-group has-float-label has-required"
@@ -238,22 +240,8 @@
                                                         <label for="buyer">Buyer</label>
                                                     </div>
                                         </div>
-                                        <div class="col-12" >
-                                                    <div class="form-group has-float-label has-required"
-                                                        style="margin-bottom: 0px">
-                                                            <v-select v-model="fieldsEdit.country_id" :options="countryList" label="cnt_name" :reduce="country=>country.cnt_id" id="country">
-                                                        </v-select>
-                                                        <label for="country">Country</label>
-                                                    </div>
-                                        </div>
-                                        <div class="col-12" >
-                                                    <div class="form-group has-float-label"
-                                                        style="margin-bottom: 0px">
-                                                            <v-select v-model="fieldsEdit.status" :options="types" label="value" :reduce="status=>status.key" id="status">
-                                                        </v-select>
-                                                        <label for="status">Status</label>
-                                                    </div>
-                                        </div>
+                                       
+                                     
                             
 
                                             </div>
@@ -388,7 +376,7 @@ export default {
         filterType(item) {
             return item.type?.toLowerCase().includes(this.filterTypeInput.toLowerCase());
         },
-        addUnitSetup()
+        addDeclaration()
         {
             this. fields={
                 country_id:'',
@@ -400,10 +388,9 @@ export default {
             this.modalTitle = `Add Declaration Setup`;
             this.dialog = true;
         },
-        deleteUnitSetup(data, k){
+        deleteDeclaration(data, k){
             this.dialogDelete = true
             this.fieldsEdit.id = data.id;
-            this.fieldsEdit.epb_regn = data.epb_regn;
             this.fieldsEdit.index = k;
         },
         deleteConfirm(){
@@ -423,12 +410,10 @@ export default {
             }
         },
 
-          editUnitSetup(data, k){
+          editDeclaration(data, k){
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.country_id = parseInt(data.country_id);
             this.fieldsEdit.buyer_id = parseInt(data.buyer_id);
-            this.fieldsEdit.country = data.country;
-            this.fieldsEdit.buyer = data.buyer;
             this.fieldsEdit.index = k;
             this.modalType = 'Update';
             this.modalTitle = `Edit Declaration Setup`;
@@ -469,7 +454,10 @@ export default {
                    .then((response) => {
                         if(response.data.status === true)
                         {
-                        this.filteredData.unshift(response.data.value);
+                            for (let i = 0; i < Object.values(response.data.value).length; i++) 
+                            {
+                              this.filteredData.unshift(response.data.value[i]);
+                            }
                         this.fields= {
                             country_id:'',
                             buyer_id:'',

@@ -1060,25 +1060,6 @@ class ReportBuilderController extends Controller
         }
 
 
-            // $export_po = DB::table('mbmcomm.export_child_po_info as a')
-            //     ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
-            //     ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
-            //     ->leftJoin('mr_purchase_order as d','a.mr_purchase_order_id','=','d.po_id')
-
-            //     ->select(
-            //         'a.carton_qty',
-            //         'a.inv_qty as po_qty',
-            //         'a.net_net_weight',
-            //         'a.cbm',
-            //         'a.value as po_value',
-            //         'a.garment_description',
-            //         'c.stl_no',
-            //         'd.remarks as material',
-            //         'd.po_no',
-            //         )
-            //     ->where('a.export_master_id',$id)
-            //     ->get();
-
                 $export_po = DB::table('mbmcomm.export_child_po_info as a')
             ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
             ->leftJoin('mr_style as c','b.mr_style_stl_id','=','c.stl_id')
@@ -1103,10 +1084,7 @@ class ReportBuilderController extends Controller
                 )
             ->where('a.export_master_id',$id)
             ->get();
-                // $export_po->map(function($q, $k){
-                //     $q->po_no=str_replace('-', '/', $q->po_no);
-                //     return $q;
-                // });
+
             $po_no = collect($export_po)->pluck('po_no')->unique();
             $po_no = implode(", ",$po_no->toArray());
             $data->po_no = $po_no;

@@ -27,7 +27,15 @@ class PoRepository implements PoInterface
     public function poAutoInsert($params, $otherInfo)
     {
         $result['type'] = 'error';
-        $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($params['summery']);
+        // check buyer
+        $buyerId = DB::table('mr_order_entry')
+            ->where('order_id', $params['summery']['order_id'])
+            ->pluck('mr_buyer_b_id')->first();
+        if((int)$buyerId == 49){
+            $getPo = PurchaseOrder::getPOCheckOrderUniqueWiseExists($params['summery']);
+        }else{
+            $getPo = PurchaseOrder::getPOCheckUniqueWiseExists($params['summery']);
+        }
         $remark = $params['summery']['remarks']??'';
         if ($getPo == true) {
             $result['message'] = "PO Already Exists - " . $params['summery']['po_no'] . '-' . $params['summery']['country_address'] . ' - ' . $remark;

@@ -105756,7 +105756,21 @@ var render = function render() {
     staticClass: "col-2"
   }), _vm._v(" "), _c("div", {
     staticClass: "col-10"
-  }, [_c("table", {
+  }, [_vm.resultData.size_group_status == 1 ? _c("table", {
+    staticClass: "table table-borderless",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", _vm._l(_vm.resultData.po_info, function (po) {
+    return _c("tr", [_c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.carton_qty) + "\n                                                                CTNS\n                                                            ")]), _vm._v(" "), _c("td", [_c("table", {
+      staticClass: "table table-borderless",
+      staticStyle: {
+        width: "100%"
+      }
+    }, [_c("tbody", [_vm._l(po.size_group, function (size) {
+      return _c("tr", [_c("td", [_vm._v(_vm._s(size.group_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(size.size))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(size.size_value))])]);
+    }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", [_vm._v("US$" + _vm._s(po.po_value))])])], 2)])])]);
+  }), 0)]) : _c("table", {
     staticClass: "table table-borderless",
     staticStyle: {
       width: "100%"

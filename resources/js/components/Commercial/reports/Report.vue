@@ -1991,7 +1991,46 @@
                                             <div class="row">
                                                 <div class="col-2"></div>
                                                 <div class="col-10">
-                                                    <table
+                                                    <table v-if="resultData.size_group_status == 1"
+                                                        class="table table-borderless"
+                                                        style="width: 100%"
+                                                        
+                                                    >
+                                                        <tbody>
+                                                            <tr
+                                                                v-for="po in resultData.po_info"
+                                                            >
+                                                                <td></td>
+                                                                <td>
+                                                                    {{
+                                                                        po.carton_qty
+                                                                    }}
+                                                                    CTNS
+                                                                </td>
+                                                                
+                                                                <td>
+                                                                    <table class="table table-borderless"
+                                                        style="width: 100%">
+                                                                        <tbody>
+                                                                            <tr v-for="size in po.size_group">
+                                                                                <td>{{size.group_name}}</td>
+                                                                                <td>{{size.size}}</td>
+                                                                                <td>{{size.size_value}}</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td></td>
+                                                                                <td>{{po.po_qty}}</td>
+                                                                                <td>US${{po.po_value}}</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </td>
+                                                                
+                                                            </tr>
+                                                            
+                                                        </tbody>
+                                                    </table>
+                                                    <table v-else
                                                         class="table table-borderless"
                                                         style="width: 100%"
                                                         

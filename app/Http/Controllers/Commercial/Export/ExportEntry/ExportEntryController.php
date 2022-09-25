@@ -650,7 +650,7 @@ class ExportEntryController extends Controller
                 'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination', 
                 'ssm.shipping_mode_name', 'dc.dc_code','wa.warehouse_address','a.warehouse_address_id','a.feeder_vessel',
                 DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail'),'a.size_group_status','a.country_id',
-                'b.ud_no','b.ud_date','sd.documents_address'
+                'b.ud_no',DB::raw('DATE_FORMAT(b.ud_date,"%d-%m-%Y") as ud_date'),'sd.documents_address'
             )
             ->where('a.id', $id)
             ->first();
@@ -755,19 +755,23 @@ class ExportEntryController extends Controller
         $hs_code = collect($export_po)
             ->pluck('hs_code')
             ->unique()
+            ->filter()
             ->all();
         $order_code = collect($export_po)
             ->pluck('po_no')
             ->unique()
+            ->filter()
             ->all();
 
         $po_garment_description = collect($export_po)
             ->pluck('garment_description')
             ->unique()
+            ->filter()
             ->all();
         $po_fabric_description = collect($export_po)
             ->pluck('fabric_description')
             ->unique()
+            ->filter()
             ->all();
         $export->po_garment_description = $po_garment_description;
         $export->po_fabric_description = $po_fabric_description;
@@ -781,6 +785,7 @@ class ExportEntryController extends Controller
             })
             ->pluck('hs_code')
             ->unique()
+            ->filter()
             ->all();
             $export->hs_code = count($hs_code) > 2 ? rtrim(implode(", ", $hs_code), ',') : rtrim(implode(" & ", $hs_code), '&');
         }else{
@@ -930,7 +935,7 @@ class ExportEntryController extends Controller
                     'np.address as np_address', 'cr.currency_name', 'cr.currency_symbol', 'des.cnt_name as destination', 
                     'ssm.shipping_mode_name', 'dc.dc_code','wa.warehouse_address','a.warehouse_address_id','a.feeder_vessel',
                     DB::raw('DATE_FORMAT(a.vessel_sail,"%d-%m-%Y") as vessel_sail'),'a.size_group_status','a.country_id',
-                    'b.ud_no','b.ud_date','sd.documents_address'
+                    'b.ud_no', DB::raw('DATE_FORMAT(b.ud_date,"%d-%m-%Y") as ud_date'),'sd.documents_address'
                 )
                 ->where('a.id', $id)
                 ->first();
@@ -1035,19 +1040,23 @@ class ExportEntryController extends Controller
             $hs_code = collect($export_po)
                 ->pluck('hs_code')
                 ->unique()
+                ->filter()
                 ->all();
             $order_code = collect($export_po)
                 ->pluck('po_no')
                 ->unique()
+                ->filter()
                 ->all();
 
             $po_garment_description = collect($export_po)
                 ->pluck('garment_description')
                 ->unique()
+                ->filter()
                 ->all();
             $po_fabric_description = collect($export_po)
                 ->pluck('fabric_description')
                 ->unique()
+                ->filter()
                 ->all();
             $export->po_garment_description = $po_garment_description;
             $export->po_fabric_description = $po_fabric_description;
@@ -1061,6 +1070,7 @@ class ExportEntryController extends Controller
                 })
                 ->pluck('hs_code')
                 ->unique()
+                ->filter()
                 ->all();
                 $export->hs_code = count($hs_code) > 2 ? rtrim(implode(", ", $hs_code), ',') : rtrim(implode(" & ", $hs_code), '&');
             }else{

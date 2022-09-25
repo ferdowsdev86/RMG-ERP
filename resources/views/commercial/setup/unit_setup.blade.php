@@ -1,5 +1,5 @@
 @extends('commercial.layout')
-@section('title', 'Shipping Documents')
+@section('title', 'Unit Wise Setup')
 @section('main-content')
 <div class="main-content">
     <div class="main-content-inner">
@@ -12,7 +12,7 @@
                 <li>
                     <a href="#"> Setup </a>
                 </li>
-                <li class="active">Unit Setup</li>
+                <li class="active">Unit Wise Setup</li>
             </ul><!-- /.breadcrumb --> 
         </div>
         @include('inc/message')

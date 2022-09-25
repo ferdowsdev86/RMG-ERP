@@ -73,8 +73,8 @@
                                       
                                     <tr>
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>U/D NO.</b></td>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: </b></td>
-                                        <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>Date: </b></td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>: </b>{{ item.ud_no }}</td>
+                                        <td style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>Date: </b> {{ item.ud_date }}</td>
                                     </tr>
                                     <tr>
                                         <td style="text-align:left;border-bottom:0px;border-left:0px;border-right:0px;padding: 0 5px;"><b>{{ item.lc_contract_type === 'Contract' ?  'Contract No.':'L/C No.' }}</b></td>
@@ -108,11 +108,11 @@
                                     <tr>
                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="25%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">PRE-CARRIAGE BY:</b></p>
-                                            <p style="margin:0;">{{ parseInt(item.ship_mode_id) === 2 ? 'TRUCK' : '' }}</p>
+                                            <p style="margin:0;">TRUCK</p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="25%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">PLACE OF RECEIPT BY PRE-CARRIER:</b></p>
-                                            <p style="margin:0;">{{ parseInt(item.ship_mode_id) === 2 ? item.port_of_loading : '' }}</p>
+                                            <p style="margin:0;">{{ item.port_of_loading }}</p>
                                         </td>
                                         <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;border-bottom:0px;" width="50%" colspan="3" rowspan="3">
                                             <p style="margin:0;margin-bottom:2px;"><b style="margin:0;">CORRESPONDING BANK:</b></p>
@@ -149,12 +149,16 @@
                             <table class="table table-bordered custom-table" width="100%">
                                 <tbody>
                                     <tr>
-                                        <td style="text-transform:uppercase;vertical-align: top;" colspan="6">
-                                            <p><b>Description OF GOODS &/or Services</b></p>
+                                        <td style="text-transform:uppercase;vertical-align: top;border-bottom:1px solid white;" colspan="5"><p style="margin:0;"><b>Description OF GOODS &/or Services</b></p></td>
+                                        <td colspan="6" style="border-bottom:1px solid white;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-transform:uppercase;vertical-align: top;border-top:1px solid white;" colspan="5">
+                                            
                                             <p style="margin:0;" v-for="(gm_desc,i) in item.po_garment_description" :key="i">{{ gm_desc }}</p>
                                         </td>
-                                        <td style="text-transform:uppercase;vertical-align: top;" colspan="5">
-                                            <p v-for="(fb_desc,i) in item.po_fabric_description" :key="i">{{ fb_desc }}</p>
+                                        <td style="text-transform:uppercase;vertical-align: top;border-top:1px solid white;" colspan="6">
+                                            <p v-for="(fb_desc,i) in item.po_fabric_description" :key="i" style="margin:0;">{{ fb_desc }}</p>
                                         </td>
                                     </tr>
                                     <tr>
@@ -204,10 +208,24 @@
                                             <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b> 
                                         </td>
                                     </tr>
-                                    <tr v-if="parseInt(item.country_id) === 155">
-                                        <td colspan="11" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px; ">
-                                            The exporter BDREX00086 of the products covered by this documents declares that, except where otherwise clearly indicated, these products are of Bangladesh
-                                            preferential origin according to rules of origin of the Generalised System of Preferences of the EU and that the origin crieterion met is 'W' HS CODE {{ item.hs_code }}
+                                    <tr v-if="item.decleration">
+                                        <td colspan="11" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px; text-transform:uppercase;">
+                                           <p v-if="parseInt(item.hr_unit_id) === 2">
+                                                The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
+                                                this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                            <p v-if="parseInt(item.hr_unit_id) === 1">
+                                                The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                                indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union 
+                                                and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                            <p v-if="parseInt(item.hr_unit_id) === 3">
+                                                The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                                indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that 
+                                                the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                       
                                         </td>
                                     </tr>
                                 </tbody>
@@ -233,7 +251,7 @@
                                         </td>
                                         <td style="text-transform:uppercase;padding: 5px;vertical-align: top;">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Original Shipping Documents:</b></p>
-                                            <p style="margin:0;"></p>
+                                            <p style="margin:0;" v-html="item.documents_address"></p>
                                         </td>
                                         <td style="text-transform:uppercase;padding: 5px;vertical-align: top;">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">Advising Bank:</b></p>
@@ -638,6 +656,26 @@
                                             <p style="margin:0;"><b>COUNTRY OF ORIGIN:</b> </p>
                                             <p style="margin:0;"><b>TOTAL NET WEIGHT:</b> </p>
                                             <p style="margin:0;"><b>TOTAL GROSS WEIGHT:</b> </p>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="item.decleration">
+                                        <td colspan="11" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
+                                            <p v-if="parseInt(item.hr_unit_id) === 2">
+                                                <b>DECLARATION :</b><br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
+                                                this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                            <p v-if="parseInt(item.hr_unit_id) === 1">
+                                                <b>DECLARATION :</b><br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                                indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union 
+                                                and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                            <p v-if="parseInt(item.hr_unit_id) === 3">
+                                                <b>DECLARATION :</b><br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                                indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that 
+                                                the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                        
                                         </td>
                                     </tr>
                                 </tbody>

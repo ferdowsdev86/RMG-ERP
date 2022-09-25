@@ -42,10 +42,24 @@ class ExportInvoiceExport implements FromView, WithHeadingRow, ShouldAutoSize,Wi
                 $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(65);
                 if($export->mr_buyer_b_id == 47)
                 {
-                    // $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
+                    $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
                 }elseif($export->mr_buyer_b_id == 49)
                 {
-                    $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(80);
+                    $event->sheet->getDelegate()->getRowDimension('6')->setRowHeight(50);
+                    $event->sheet->getDelegate()->getRowDimension('7')->setRowHeight(50);
+                    $event->sheet->getDelegate()->getRowDimension('8')->setRowHeight(50);
+                    $event->sheet->getDelegate()->getRowDimension('9')->setRowHeight(50);
+                    $event->sheet->getDelegate()->getRowDimension('10')->setRowHeight(50);
+                    $event->sheet->getDelegate()->getRowDimension('11')->setRowHeight(80);
+                    $count_po = 12 + count($export->po_info) + 2;
+                    if($export->country_id == 155)
+                    {
+                        $event->sheet->getDelegate()->getRowDimension($count_po + 1)->setRowHeight(60);
+                        $event->sheet->getDelegate()->getRowDimension($count_po + 2)->setRowHeight(120);
+                    }else{
+                        $event->sheet->getDelegate()->getRowDimension($count_po + 1)->setRowHeight(120);
+                    }
+
                 }else{
                     if(!$export->delivery_address && count($export->notify_party_contacts) == 0)
                     {

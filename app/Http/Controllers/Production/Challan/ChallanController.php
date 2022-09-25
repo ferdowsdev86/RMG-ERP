@@ -104,7 +104,7 @@ class ChallanController extends Controller
                 'created_by' => auth()->user()->id,
             ]);
             if (isset($request->tracking_id)) {
-                DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no]);
+                DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
             }
             if ($request->challan_type == 0) {
                 $pr_challan_child = [];
@@ -291,7 +291,7 @@ class ChallanController extends Controller
                 'created_by' => auth()->user()->id,
             ]);
             if (isset($request->tracking_booking_id)) {
-                DB::table('tracking_booking')->where('id', $request->tracking_booking_id)->update(['vehicle_no' => $request->vehicle_no]);
+                DB::table('tracking_booking')->where('id', $request->tracking_booking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
             }
 
             if ($request->challan_type == 0) {
@@ -382,6 +382,10 @@ class ChallanController extends Controller
     {
         DB::beginTransaction();
         try {
+            $tracking_booking_id = DB::table('mbm_production.pr_challan_master')->where('id', $id)->first()->tracking_booking_id ?? null;
+            if (isset($tracking_booking_id)) {
+                DB::table('tracking_booking')->where('id', $tracking_booking_id)->update(['vehicle_no' => null, 'truck_load_date' => null]);
+            }
             DB::table('mbm_production.pr_challan_master')->where('id', $id)->delete();
             DB::table('mbm_production.pr_challan_child')->where('pr_challan_master_id', $id)->delete();
             DB::table('mbm_production.pr_challan_child_general')->where('pr_challan_master_id', $id)->delete();

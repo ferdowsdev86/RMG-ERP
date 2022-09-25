@@ -58,6 +58,7 @@ class TrackingBookingController extends Controller
                         "transport_name" => 'required',
                         "booking_date" => 'required',
                         "amount" => 'required',
+                        "vehicle_sl" => 'required',
                     ]);
             
                     if ($validator->fails()) {
@@ -72,6 +73,7 @@ class TrackingBookingController extends Controller
                 $trackingBooking->transport_name = $val['transport_name'];
                 $trackingBooking->booking_date = $val['booking_date'];;
                 $trackingBooking->destination = $val['destination'];
+                $trackingBooking->vehicle_sl = $val['vehicle_sl'];
                 $trackingBooking->amount = $val['amount'];;
                 $trackingBooking->remarks = $val['remarks'];
                 $trackingBooking->created_by = auth()->user()->id;

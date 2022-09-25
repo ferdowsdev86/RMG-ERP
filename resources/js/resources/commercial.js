@@ -58,3 +58,5 @@ Vue.component('bank-advice', require('./../components/Commercial/Bank/BankAdvice
 Vue.component('warehouse-setup', require('./../components/Commercial/Setup/Warehouse.vue').default);
 Vue.component('shipping-documents', require('./../components/Commercial/Setup/ShippingDocument.vue').default);
 Vue.component('unit-setup', require('./../components/Commercial/Setup/UnitSetup.vue').default);
+Vue.component('declaration-setup', require('./../components/Commercial/Setup/DeclarationSetup.vue').default);
+

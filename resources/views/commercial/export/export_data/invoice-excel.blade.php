@@ -207,15 +207,27 @@
                 </tr>
                 
                 <tr>
-                    <td colspan="11" style="text-transform:uppercase;text-align:center;border:1px solid black;">
-                        <b>INVOICE VALUE IN WORDS: {{ $export->total_invoice_value_in_words }}</b> 
+                    <td colspan="11" style="text-transform:uppercase;text-align:center;border:1px solid black;font-weight:bold;">
+                        INVOICE VALUE IN WORDS: {{ strtoupper($export->total_invoice_value_in_words) }}
                     </td>
                 </tr>
-                @if($export->country_id == 155)
+                @if($export->decleration == true)
                 <tr>
                     <td colspan="11" style="border:1px solid white;border-top:1px solid black;text-align:justify;padding:5px 5px 15px 5px; ">
-                        The exporter BDREX00086 of the products covered by this documents declares that, except where otherwise clearly indicated, these products are of Bangladesh
-                        preferential origin according to rules of origin of the Generalised System of Preferences of the EU and that the origin crieterion met is 'W' HS CODE {{ $export->hs_code }}
+                        @if ($export->hr_unit_id == 1)
+                            The Exporter "MBM GARMENTS LTD." having the REX number "{{ $export->decleration_data->rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                            indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union 
+                            and that the origin criterion in "W" HS CODE {{ $export->hs_code }}
+                        @elseif ($export->hr_unit_id == 2)
+                            The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ $export->decleration_data->rex_no }}" dt. {{ $export->decleration_data->rex_date }} of the products covered by
+                            this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
+                            to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ $export->hs_code }}
+                        @elseif ($export->hr_unit_id == 3)
+                            The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ $export->decleration_data->rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                            indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that 
+                            the origin criterion in "W" HS CODE {{ $export->hs_code }}
+                        @endif
+                       
                     </td>
                 </tr>
                 @endif
@@ -385,8 +397,8 @@
                             <td style="font-size:10px;text-align:right;border:1px solid black;"><b>{{ $export->currency_symbol }} {{ number_format($export->total_invoice_value,2,'.',',') }}</b></td>
                         </tr>
                         <tr>
-                            <td colspan="10" style="font-size:10px;text-transform:uppercase;text-align:center;border:1px solid black;">
-                                <b>INVOICE VALUE IN WORDS: {{ strtoupper($export->total_invoice_value_in_words) }}</b>
+                            <td colspan="10" style="font-size:10px;text-transform:uppercase;text-align:center;border:1px solid black;font-weight:bold;">
+                                INVOICE VALUE IN WORDS: {{ strtoupper($export->total_invoice_value_in_words) }}
                             </td>
                         </tr>
 
@@ -484,6 +496,29 @@
                                 <p><b>TOTAL GROSS WEIGHT:</b> </p>
                             </td>
                         </tr>
+                        @if($export->decleration == true)
+                        <tr>
+                            <td colspan="10" style="border:1px solid white;border-top:1px solid black;text-align:justify;padding:5px 5px 15px 5px; ">
+                                @if ($export->hr_unit_id == 1)
+                                    <b>DECLARATION :</b><br>
+                                    The Exporter "MBM GARMENTS LTD." having the REX number "{{ $export->decleration_data->rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                    indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union 
+                                    and that the origin criterion in "W" HS CODE {{ $export->hs_code }}
+                                @elseif ($export->hr_unit_id == 2)
+                                    <b>DECLARATION :</b><br>
+                                    The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ $export->decleration_data->rex_no }}" dt. {{ $export->decleration_data->rex_date }} of the products covered by
+                                    this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
+                                    to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ $export->hs_code }}
+                                @elseif ($export->hr_unit_id == 3)
+                                    <b>DECLARATION :</b><br>
+                                    The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ $export->decleration_data->rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                    indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that 
+                                    the origin criterion in "W" HS CODE {{ $export->hs_code }}
+                                @endif
+                            
+                            </td>
+                        </tr>
+                        @endif
                     </tbody>
                 </table>
             @else
@@ -832,7 +867,29 @@
                         </tr>
                         
                         @endif
-                    
+                        @if($export->decleration == true)
+                        <tr>
+                            <td colspan="9" style="border:1px solid white;border-top:1px solid black;text-align:justify;padding:5px 5px 15px 5px; ">
+                                @if ($export->hr_unit_id == 1)
+                                    <b>DECLARATION :</b><br>
+                                    The Exporter "MBM GARMENTS LTD." having the REX number "{{ $export->decleration_data->rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                    indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union 
+                                    and that the origin criterion in "W" HS CODE {{ $export->hs_code }}
+                                @elseif ($export->hr_unit_id == 2)
+                                    <b>DECLARATION :</b><br>
+                                    The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ $export->decleration_data->rex_no }}" dt. {{ $export->decleration_data->rex_date }} of the products covered by
+                                    this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
+                                    to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ $export->hs_code }}
+                                @elseif ($export->hr_unit_id == 3)
+                                    <b>DECLARATION :</b><br>
+                                    The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ $export->decleration_data->rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                    indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that 
+                                    the origin criterion in "W" HS CODE {{ $export->hs_code }}
+                                @endif
+                            
+                            </td>
+                        </tr>
+                        @endif
                     </tbody>
                 </table>
             @endif

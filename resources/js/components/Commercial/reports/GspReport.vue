@@ -36,7 +36,7 @@
                                 </tr>
                                 <tr>
                                     <th>{{ data.unit_address }}</th>
-                                    <th style="width: 25%">NO.BD05326</th>
+                                    <th style="width: 25%">NO.{{ data.setup !== null?data.setup.epb_regn:'' }}</th>
                                 </tr>
                             </table>
 
@@ -137,34 +137,79 @@
                                         <th class="th-lev-thir" style="position:relative; text-align: left; text-transform: uppercase ">
                                             <p>{{ item.garment_description }}</p>
                                             <br />
-                                            
                                             <p >ORDER:{{ item.po_no }}</p>
-                                            
                                         </th>
                                         <th :class="data.country_name === 'korea'?'th-ko-fou':'th-ind-fou'" style="text-align: center;">
                                             <p>"B" <br> 48 %</p>
                                         </th>
                                         <th :class="data.country_name === 'korea'?'th-ko-fi':'th-ind-fi'" style="text-align: center;">
-                                            
                                             <p style="text-align: center">
                                                 {{ item .inv_qty }}
                                             </p>
-                                            &nbsp; ({{ item.qty_word }})
-                                            <br /> PCS ONLY.
                                             
-                                            
-                                            <div v-if="data.country_name === 'korea'">
+                                            <div v-if="parseInt(data.po_info.length) < 2">
+                                                <p style="text-align: center">
+                                                    &nbsp; ({{ item.qty_word }})
+                                                    <br /> PCS ONLY.  
+                                                </p>
+                                            </div>
+                                            <div v-if="data.country_name === 'korea' && parseInt(data.po_info.length) < 2">
                                                 
                                                 <p style="text-align: center">
                                                     N. WEIGHT: <br> {{ data.net_weight }} KG
                                                 </p>
                                             </div>
                                         </th>
-                                        <th class="th-ind-six" style="text-align: center;">
-                                            
+                                        <th class="th-ind-six" style="text-align: center;"> 
                                         </th>
                                         <th v-if="data.country_name === 'india'" class="th-ind-sev">
-                                            <p>US$ {{ item.po_value }} <br />(US DOLLARS <br>{{ item.value_word }})</p>
+                                            <p>US$ {{ item.po_value }} </p>
+                                            <div v-if="parseInt(data.po_info.length) < 2">
+                                                <br />
+                                                <p>(US DOLLARS <br>{{ item.value_word }})</p>
+                                            </div>
+
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th class="th-lev-first"></th>
+                                        <th class="th-lev-sec"></th>
+                                        <th class="th-lev-thir">
+                                            <p>CONTRACT NO.:<br> {{ data.lc_contract_no }}</p><br>
+                                            <p>DT. {{ data.contract_issue_date }}</p>
+                                            <p>EXP NO. : <br>{{ data.exp_no }}</p><br>
+                                            <p>DT. {{ data.exp_date }}</p>
+                                        </th>
+                                        <th>
+                                        </th>
+                                        <th style="width:10%">
+                                            <div v-if="parseInt(data.po_info.length) > 1">
+                                                <p style="border-top: 1px solid #ccc; text-align:center">
+                                                    {{ data.t_qty }}
+                                                </p>
+                                                <p style="text-align:center">
+                                                    ({{ data.t_qty_word }})
+                                                    <br /> PCS ONLY.
+                                                </p>
+                                                <br>
+                                                <p v-if="data.country_name === 'korea'" style="text-align: center">
+                                                    N. W:{{ data.net_weight }} KG
+                                                </p>
+                                            </div>
+                                        </th>
+                                        <th style=" text-align: center; position: relative;">
+                                            {{ data.invoice_no }} <br />DT.{{ data.invoice_date }}
+                                        </th>
+                                        <th v-if="data.country_name === 'india'">
+                                            <div v-if="parseInt(data.po_info.length) > 1">
+                                                <p style="border-top: 1px solid #ccc; text-align:center">
+                                                    {{ data.t_vales }}
+                                                </p>
+                                                <p style="text-align:center">
+                                                    ({{ data.t_qty_word }})
+                                                    <br /> PCS ONLY.
+                                                </p>
+                                            </div>
                                         </th>
                                     </tr>
                                 </template>
@@ -231,7 +276,7 @@
                                     </tr>
                                 </template>
                                 
-                                <tr>
+                                <tr v-if="data.mr_buyer_b_id !== '68'">
                                     <th></th>
                                     <th></th>
 
@@ -445,8 +490,8 @@
                                         <p>EXP NO. : {{ data.exp_no }}</p>
                                         <p>DT. {{ data.exp_date }}</p>
                                         <br />
-                                        <p>BGMEA REG NO. : 4477</p>
-                                        <p>BIN NO. : 18101016106</p>
+                                        <p>BGMEA REG NO. : {{ data.setup !== null?data.setup.bgmea_reg_no:'' }}</p>
+                                        <p>BIN NO. : {{ data.setup !== null?data.setup.bin_no:'' }}</p>
                                         <p>S/B NO.:{{ data.shipping_bill_no }}</p>
                                         <p>DT : {{ data.shipping_bill_date }}</p>
                                     </th>

@@ -517,7 +517,9 @@ $segment5 = request()->segment(5);
                             <li class="@if ($segment2 == 'setup' && $segment3 == 'unit_setup') active @endif"><a
                             href="{{ url('commercial/setup/unit_setup') }}"><i class="las la-folder-plus"></i>Unit Setup</a></li>
                             
-                    
+                            <li class="@if ($segment2 == 'setup' && $segment3 == 'declaration_setup') active @endif"><a
+                            href="{{ url('commercial/setup/declaration_setup') }}"><i class="las la-folder-plus"></i>Declaration Setup</a></li>
+                            
                             <li><a href="{{ url('commercial/setup/setup') }}"><i class="las la-folder-plus"></i>Setup</a>
                     </li>
                 </ul>

@@ -417,7 +417,6 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-
                 {
                     text: "Unloading Date",
                     value: "truck_unload_date",

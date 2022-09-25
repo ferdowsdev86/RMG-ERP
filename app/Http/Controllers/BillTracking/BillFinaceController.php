@@ -94,7 +94,7 @@ class BillFinaceController extends Controller
           if($request->status==1){
             $billReceiveHistory->receive_status = 2;
             $billReceiveHistory->status =1;
-            $billReceiveHistory->comment = "Pass";
+            $billReceiveHistory->comment = "Paid";
           }
           if($request->status==5){
             $billReceiveHistory->receive_status = 0;

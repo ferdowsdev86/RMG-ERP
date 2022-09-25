@@ -11,5 +11,7 @@ Route::patch('bill-finace/statusChange/{id}', 'BillTracking\BillFinaceController
 
 Route::post('tracking-booking/vechile-sl', 'BillTracking\TrackingBookingController@vechileSl');
 
+//setup
+Route::resource('bill_tracking/setup/transport_name', 'BillTracking\Setup\TransportNameController');
 
 

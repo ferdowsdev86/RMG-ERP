@@ -44,8 +44,6 @@ class GarmentHSCodeController extends Controller
 
         $validator = Validator::make($request->all(), [
             "hs_code" => "required",
-            "product_code" => "required",
-           
         ]);
 
         if ($validator->fails()) {

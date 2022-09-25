@@ -15,7 +15,9 @@
                                 fields.report_type !==
                                     'chiles_certificate_of_origin' &&
                                 fields.report_type !== 'GSP' &&
-                                fields.report_type !== 'B255E'
+                                fields.report_type !== 'B255E' &&
+                                fields.report_type !==
+                                    'manufacturers_decleration'
                             "
                         >
                             <div class="col-sm-3">
@@ -75,6 +77,7 @@
                         </div>
                         <!-- End :: File No. Select Box -->
                         <!-- Start :: Bank Select Box -->
+
                         <div
                             class="row"
                             v-if="
@@ -83,7 +86,9 @@
                                 fields.report_type !==
                                     'chiles_certificate_of_origin' &&
                                 fields.report_type !== 'GSP' &&
-                                fields.report_type !== 'B255E'
+                                fields.report_type !== 'B255E' &&
+                                fields.report_type !==
+                                    'manufacturers_decleration'
                             "
                         >
                             <div class="col-sm-3">
@@ -226,6 +231,7 @@
                                 </v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
+
                             <div
                                 class="form-group has-float-label select-search-group has-required"
                                 v-if="
@@ -234,7 +240,9 @@
                                     fields.report_type ===
                                         'chiles_certificate_of_origin' ||
                                     fields.report_type === 'GSP' ||
-                                    fields.report_type === 'B255E'
+                                    fields.report_type === 'B255E' ||
+                                    fields.report_type ===
+                                        'manufacturers_decleration'
                                 "
                             >
                                 <v-select
@@ -249,7 +257,6 @@
 
                                 <label for="invoice_no">Invoice </label>
                             </div>
-
                             <div
                                 class="row mt-2"
                                 id="range-form"
@@ -302,7 +309,9 @@
                                     fields.report_type !==
                                         'chiles_certificate_of_origin' &&
                                     fields.report_type !== 'GSP' &&
-                                    fields.report_type !== 'B255E'
+                                    fields.report_type !== 'B255E' &&
+                                    fields.report_type !==
+                                        'manufacturers_decleration'
                                 "
                             >
                                 <div class="col">
@@ -609,6 +618,10 @@ export default {
                 { key: "DAD Transaction", value: "dad_transaction" },
                 { key: "GSP", value: "GSP" },
                 { key: "B255E", value: "B255E" },
+                {
+                    key: "Manufacturer's Decleration",
+                    value: "manufacturers_decleration",
+                },
                 // { key: "Fund Position Details", value: "fund_position_details" },
             ],
         };
@@ -657,6 +670,7 @@ export default {
             }
         },
         //Available Columns Name Replace Special Characters with Space
+        //Available Columns Name Replace Special Characters with Space
         columnName(text) {
             return text.name.replace(/(?:_)/g, " ");
         },
@@ -671,6 +685,20 @@ export default {
                 } else if (!this.fields.bank) {
                     flag = false;
                     $.notify("Bank Field Is Required!", "error");
+                } else {
+                    flag = true;
+                }
+            }
+            if (
+                this.fields.report_type === "certificate_of_origin" ||
+                this.fields.report_type === "chiles_certificate_of_origin" ||
+                this.fields.report_type === "GSP" ||
+                this.fields.report_type === "manufacturers_decleration" ||
+                this.fields.report_type === "B255E"
+            ) {
+                if (!this.fields.export_master_id) {
+                    flag = false;
+                    $.notify("Invoice No. Is Required!", "error");
                 } else {
                     flag = true;
                 }
@@ -871,11 +899,15 @@ export default {
                 this.columnSection = false;
             } else if (this.fields.report_type === "GSP") {
                 this.columnSection = false;
+            } else if (this.fields.report_type === "B255E") {
+                this.columnSection = false;
+            } else if (
+                this.fields.report_type === "manufacturers_decleration"
+            ) {
+                this.columnSection = false;
             } else if (this.fields.report_type === "dad_transaction") {
                 this.columnSection = false;
                 this.supplierSection = false;
-            } else if (this.fields.report_type === "B255E") {
-                this.columnSection = false;
             }
             if (this.fields.report_type !== "export_bill_receive") {
                 this.availableColumn = this.fields.columns;
@@ -989,6 +1021,7 @@ export default {
                 });
         },
     },
+
     mounted() {
         // this.fields.year = this.attributes.year;
         // this.fields.year_month    = this.attributes.yearMonth;

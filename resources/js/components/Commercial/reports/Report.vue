@@ -2676,6 +2676,15 @@
             </div>
             <!-- End :: Chiles Certificate Of Origin Report -->
 
+            <!-- Start :: Manufacturer's Report -->
+            <div v-else-if="fields.report_type === 'manufacturers_decleration'">
+                <manufacturer-report
+                    :data="getData.data"
+                    :fields="fields"
+                ></manufacturer-report>
+            </div>
+            <!-- End :: Manufacturer's Report -->
+
             <!-- Start :: DAD Transaction Report -->
             <div v-else-if="fields.report_type === 'dad_transaction'">
                 <div class="row" v-if="loader">
@@ -3117,6 +3126,7 @@
                     </div>
                 </div>
             </div>
+
             <!-- End :: Certificate Of Origin Report -->
             <!-- Start :: B255E -->
             <div v-else-if="fields.report_type === 'B255E'">
@@ -3126,6 +3136,7 @@
                 ></B255E-report>
             </div>
             <!-- End :: B255E -->
+
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
                 <div class="row" v-if="loader">
@@ -3482,11 +3493,14 @@
 <script>
 import moment from "moment";
 import GspReport from "./GspReport";
+import ManufacturerReport from "./ManufacturerReport";
+
 import B255EReport from "./B255EReport";
 export default {
     name: "filterReport",
     components: {
         GspReport,
+        ManufacturerReport,
         B255EReport,
     },
     data() {
@@ -3518,7 +3532,8 @@ export default {
                 "chiles_certificate_of_origin",
                 "dad_transaction",
                 "GSP",
-                "B255E"
+                "B255E",
+                "manufacturers_decleration",
             ],
             previous_balance: 0,
             current_balance: 0,

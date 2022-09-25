@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Merch\Supplier;
 use App\Models\BillTracking\TrackingBooking;
+use App\Models\BillTracking\Setup\TransportName;
 use Illuminate\Support\Facades\DB;
 use App\Models\Hr\Unit;
 use Validator;
@@ -19,6 +20,7 @@ class TrackingBookingController extends Controller
      */
     public function index()
     {
+        $data['transportName'] = TransportName::get();
         $data['trackingBooking'] = TrackingBooking::with('unit')->orderBy('id', 'desc')->get();
         $data['unitList'] = Unit::get();
         return view('bill-tracking.tracking_booking',compact('data'));
@@ -58,6 +60,7 @@ class TrackingBookingController extends Controller
                         "transport_name" => 'required',
                         "booking_date" => 'required',
                         "amount" => 'required',
+                        "vehicle_sl" => 'required',
                     ]);
             
                     if ($validator->fails()) {
@@ -72,6 +75,7 @@ class TrackingBookingController extends Controller
                 $trackingBooking->transport_name = $val['transport_name'];
                 $trackingBooking->booking_date = $val['booking_date'];;
                 $trackingBooking->destination = $val['destination'];
+                $trackingBooking->vehicle_sl = $val['vehicle_sl'];
                 $trackingBooking->amount = $val['amount'];;
                 $trackingBooking->remarks = $val['remarks'];
                 $trackingBooking->created_by = auth()->user()->id;

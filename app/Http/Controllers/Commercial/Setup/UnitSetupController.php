@@ -131,7 +131,9 @@ class UnitSetupController extends Controller
             "unit_id" => "required",
             "epb_regn" => "required",
             "bgmea_reg_no" => "required",
-            "bin_no" => "required"
+            "bin_no" => "required",
+            "rex_no" => "required",
+            "rex_date" => "required"
           ]);
   
           if ($validator->fails()) {
@@ -141,7 +143,7 @@ class UnitSetupController extends Controller
               return $data;
           }
           else{
-              if(DB::table('mbmcomm.cm_unit_setup')->where([['unit_id',$request->unit_id],['epb_regn',$request->epb_regn],['bgmea_reg_no',$request->bgmea_reg_no],['bin_no',$request->bin_no]])->whereNull('deleted_at')->exists())
+              if(DB::table('mbmcomm.cm_unit_setup')->where([['unit_id',$request->unit_id],['epb_regn',$request->epb_regn],['bgmea_reg_no',$request->bgmea_reg_no],['bin_no',$request->bin_no],['rex_no',$request->rex_no],['rex_date',$request->rex_date]])->whereNull('deleted_at')->exists())
               {
                   $data["message"] = "This record already used!";
                   return $data;

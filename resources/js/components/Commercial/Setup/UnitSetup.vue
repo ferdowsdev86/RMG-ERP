@@ -553,6 +553,8 @@ export default {
             this.fieldsEdit.epb_regn = data.epb_regn;
             this.fieldsEdit.bgmea_reg_no = data.bgmea_reg_no;
             this.fieldsEdit.bin_no = data.bin_no;
+            this.fieldsEdit.rex_no = data.rex_no;
+            this.fieldsEdit.rex_date = data.rex_date;
             this.fieldsEdit.index = k;
             this.modalType = 'Update';
             this.modalTitle = `Edit Unit Wise Setup`;
@@ -573,6 +575,8 @@ export default {
                             this.filteredData[k].epb_regn = response.data.value.epb_regn;
                             this.filteredData[k].bgmea_reg_no  = response.data.value.bgmea_reg_no;
                             this.filteredData[k].bin_no  = response.data.value.bin_no ;
+                            this.filteredData[k].rex_no  = response.data.value.rex_no;
+                            this.filteredData[k].rex_date  = response.data.value.rex_date ;
 
                             this.fieldsEdit={
                                 unit_id: '',

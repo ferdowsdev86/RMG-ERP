@@ -13161,6 +13161,8 @@ __webpack_require__.r(__webpack_exports__);
       this.fieldsEdit.epb_regn = data.epb_regn;
       this.fieldsEdit.bgmea_reg_no = data.bgmea_reg_no;
       this.fieldsEdit.bin_no = data.bin_no;
+      this.fieldsEdit.rex_no = data.rex_no;
+      this.fieldsEdit.rex_date = data.rex_date;
       this.fieldsEdit.index = k;
       this.modalType = 'Update';
       this.modalTitle = "Edit Unit Wise Setup";
@@ -13180,6 +13182,8 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].epb_regn = response.data.value.epb_regn;
             _this2.filteredData[k].bgmea_reg_no = response.data.value.bgmea_reg_no;
             _this2.filteredData[k].bin_no = response.data.value.bin_no;
+            _this2.filteredData[k].rex_no = response.data.value.rex_no;
+            _this2.filteredData[k].rex_date = response.data.value.rex_date;
             _this2.fieldsEdit = {
               unit_id: '',
               epb_regn: '',

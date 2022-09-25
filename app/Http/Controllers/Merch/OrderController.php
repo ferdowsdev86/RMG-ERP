@@ -429,6 +429,7 @@ class OrderController extends Controller
                 'pcd' => $input['pcd'],
                 'unit_change_status' => $input['unit_change_status'],
                 'changed_unit_id' => $input['hr_unit_id'],
+                'order_type' => $input['order_type'],
                 'updated_by' => auth()->user()->id,
             ]);
             // dd($id);

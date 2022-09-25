@@ -179,7 +179,7 @@
 						    			<div class="col">
 						    				<div class="form-group has-required has-float-label">
 						    					<input type="number" id="res-smv" name="res_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" step="any" onClick="this.select()" required min="0"  />
-						    					<label for="res-smv" > Researvation SMV </label>
+						    					<label for="res-smv" > Reservation SMV </label>
 						    				</div>
 						    			</div>
 						    			<div class="col">
@@ -218,6 +218,15 @@
 						    				<div class="form-group has-required has-float-label">
 						    					<input type="number" id="stl-smv" name="stl_sewing_smv" placeholder="Enter Sewing SMV " class="form-control sah_cal" autocomplete="off" value="{{ $style->stl_smv??'' }}" readonly />
 						    					<label for="stl-smv" > Style SMV </label>
+						    				</div>
+						    			</div>
+						    			<div class="col">
+						    				<div class="form-group has-float-label has-required select-search-group">
+						    					<select name="order_type" id="ord-type" class="form-control" required>
+						    						<option value="1" selected>Bulk</option>
+						    						<option value="2">Sample</option>
+						    					</select>
+						    					<label for="ord-type" > Order Type </label>
 						    				</div>
 						    			</div>
 

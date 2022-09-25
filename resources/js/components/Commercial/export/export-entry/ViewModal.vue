@@ -208,10 +208,24 @@
                                             <b>INVOICE VALUE IN WORDS: {{ item.total_invoice_value_in_words }}</b> 
                                         </td>
                                     </tr>
-                                    <tr v-if="parseInt(item.country_id) === 155">
-                                        <td colspan="11" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px; ">
-                                            The exporter BDREX00086 of the products covered by this documents declares that, except where otherwise clearly indicated, these products are of Bangladesh
-                                            preferential origin according to rules of origin of the Generalised System of Preferences of the EU and that the origin crieterion met is 'W' HS CODE {{ item.hs_code }}
+                                    <tr v-if="item.decleration">
+                                        <td colspan="11" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px; text-transform:uppercase;">
+                                           <p v-if="parseInt(item.hr_unit_id) === 2">
+                                                The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
+                                                this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                            <p v-if="parseInt(item.hr_unit_id) === 1">
+                                                The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                                indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union 
+                                                and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                            <p v-if="parseInt(item.hr_unit_id) === 3">
+                                                The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                                indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that 
+                                                the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                       
                                         </td>
                                     </tr>
                                 </tbody>
@@ -642,6 +656,26 @@
                                             <p style="margin:0;"><b>COUNTRY OF ORIGIN:</b> </p>
                                             <p style="margin:0;"><b>TOTAL NET WEIGHT:</b> </p>
                                             <p style="margin:0;"><b>TOTAL GROSS WEIGHT:</b> </p>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="item.decleration">
+                                        <td colspan="11" style="border:1px solid white;text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
+                                            <p v-if="parseInt(item.hr_unit_id) === 2">
+                                                <b>DECLARATION :</b><br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
+                                                this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
+                                                to the rules of origin of the Generalized System of Preferences of European Union and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                            <p v-if="parseInt(item.hr_unit_id) === 1">
+                                                <b>DECLARATION :</b><br>The Exporter "MBM GARMENTS LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                                indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union 
+                                                and that the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                            <p v-if="parseInt(item.hr_unit_id) === 3">
+                                                <b>DECLARATION :</b><br>The Exporter "ABSOLUTE QUALITY WEAR LTD." having the REX number "{{ item.decleration_data.rex_no }}" of the products covered by this documents declares that, except where otherwise clearly 
+                                                indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that 
+                                                the origin criterion in "W" HS CODE {{ item.hs_code }}
+                                            </p>
+                                        
                                         </td>
                                     </tr>
                                 </tbody>

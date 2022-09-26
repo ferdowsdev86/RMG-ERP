@@ -332,15 +332,6 @@
                                                                 <tr>
                                                                     <th>
                                                                         Courier
-                                                                        Date
-                                                                    </th>
-                                                                    <td>
-                                                                        {{
-                                                                            fields.negotiation_date
-                                                                        }}
-                                                                    </td>
-                                                                    <th>
-                                                                        Courier
                                                                         No
                                                                     </th>
                                                                     <td>
@@ -348,27 +339,47 @@
                                                                             fields.courier_no
                                                                         }}
                                                                     </td>
-                                                                </tr>
-                                                                <tr>
                                                                     <th>
-                                                                        Statement
+                                                                        Courier
                                                                         Date
                                                                     </th>
                                                                     <td>
                                                                         {{
-                                                                            fields.statement_date
+                                                                            fields.negotiation_date
                                                                         }}
                                                                     </td>
+                                                                 
+                                                                </tr>
+                                                                <tr>
+                                                                   
                                                                     <th>
-                                                                        Descrivation
-                                                                        Date
+                                                                    Discrepancy Date
                                                                     </th>
                                                                     <td>
                                                                         {{
                                                                             fields.description_date
                                                                         }}
                                                                     </td>
+                                                                    <th>
+                                                                       Payment Due Date
+                                                                    </th>
+                                                                    <td>
+                                                                        {{
+                                                                            fields.payment_due_date
+                                                                        }}
+                                                                    </td>
                                                                 </tr>
+                                                                <tr>
+                                                                   <th>
+                                                                       Statement
+                                                                       Date
+                                                                   </th>
+                                                                   <td>
+                                                                       {{
+                                                                           fields.statement_date
+                                                                       }}
+                                                                   </td>
+                                                               </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>
@@ -500,6 +511,38 @@
                                                         >
                                                     </div>
                                                 </div>
+                                                <div class="col-6">
+                                                    <div
+                                                        class="form-group has-float-label"
+                                                        style="
+                                                            margin-bottom: 0px;
+                                                        "
+                                                    >
+                                                        <input
+                                                            type="text"
+                                                            class="form-control"
+                                                            id="courier_no"
+                                                            v-model="
+                                                                fields.courier_no
+                                                            "
+                                                            placeholder="Courier No"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label for="courier_no"
+                                                            >Courier No</label
+                                                        >
+                                                        <small
+                                                            v-if="
+                                                                errors.courier_no
+                                                            "
+                                                            class="text-danger"
+                                                            >{{
+                                                                errors
+                                                                    .courier_no[0]
+                                                            }}</small
+                                                        >
+                                                    </div>
+                                                </div>
 
                                                 <div class="col-6">
                                                     <div
@@ -543,30 +586,68 @@
                                                         "
                                                     >
                                                         <input
-                                                            type="text"
+                                                            type="date"
                                                             class="form-control"
-                                                            id="courier_no"
+                                                            id="description_date"
                                                             v-model="
-                                                                fields.courier_no
+                                                                fields.description_date
                                                             "
-                                                            placeholder="Courier No"
+                                                            placeholder="Discrepancy Date"
                                                             autocomplete="off"
                                                         />
-                                                        <label for="courier_no"
-                                                            >Courier No</label
+                                                        <label
+                                                            for="description_date"
+                                                            >Discrepancy
+                                                            Date</label
                                                         >
                                                         <small
                                                             v-if="
-                                                                errors.courier_no
+                                                                errors.description_date
                                                             "
                                                             class="text-danger"
                                                             >{{
                                                                 errors
-                                                                    .courier_no[0]
+                                                                    .description_date[0]
                                                             }}</small
                                                         >
                                                     </div>
                                                 </div>
+
+                                                <div class="col-6">
+                                                    <div
+                                                        class="form-group has-float-label"
+                                                        style="
+                                                            margin-bottom: 0px;
+                                                        "
+                                                    >
+                                                        <input
+                                                            type="date"
+                                                            class="form-control"
+                                                            id="payment_due_date"
+                                                            v-model="
+                                                                fields.payment_due_date
+                                                            "
+                                                            placeholder="Payment Due Date"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label
+                                                            for="payment_due_date"
+                                                            >Payment Due Date</label
+                                                        >
+                                                        <small
+                                                            v-if="
+                                                                errors.description_date
+                                                            "
+                                                            class="text-danger"
+                                                            >{{
+                                                                errors
+                                                                    .description_date[0]
+                                                            }}</small
+                                                        >
+                                                    </div>
+                                                </div>
+
+                                            
                                                 <div class="col-6">
                                                     <div
                                                         class="form-group has-float-label"
@@ -605,40 +686,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-6">
-                                                    <div
-                                                        class="form-group has-float-label"
-                                                        style="
-                                                            margin-bottom: 0px;
-                                                        "
-                                                    >
-                                                        <input
-                                                            type="date"
-                                                            class="form-control"
-                                                            id="description_date"
-                                                            v-model="
-                                                                fields.description_date
-                                                            "
-                                                            placeholder="Discrepancy Date"
-                                                            autocomplete="off"
-                                                        />
-                                                        <label
-                                                            for="description_date"
-                                                            >Discrepancy
-                                                            Date</label
-                                                        >
-                                                        <small
-                                                            v-if="
-                                                                errors.description_date
-                                                            "
-                                                            class="text-danger"
-                                                            >{{
-                                                                errors
-                                                                    .description_date[0]
-                                                            }}</small
-                                                        >
-                                                    </div>
-                                                </div>
+                                               
                                             </div>
                                         </div>
                                     </div>
@@ -687,6 +735,7 @@ export default {
                 courier_no: "",
                 statement_date: "",
                 description_date: "",
+                payment_due_date: ""
             },
             search: "",
             headers: [
@@ -862,6 +911,7 @@ export default {
             this.fields.courier_no = data.courier_no;
             this.fields.statement_date = data.statement_date;
             this.fields.description_date = data.description_date;
+            this.fields.payment_due_date = data.payment_due_date;
             this.fields.index = k;
             this.dialog = true;
         },
@@ -873,6 +923,7 @@ export default {
             this.fields.courier_no = data.courier_no;
             this.fields.statement_date = data.statement_date;
             this.fields.description_date = data.description_date;
+            this.fields.payment_due_date = data.payment_due_date;
             this.fields.index = k;
             this.dialogView = true;
         },
@@ -899,7 +950,9 @@ export default {
                                 response.data.value.statement_date;
                             this.filteredData[k].description_date =
                                 response.data.value.description_date;
-
+                                this.filteredData[k].payment_due_date =
+                                response.data.value.payment_due_date;
+                             
                             this.fields = {
                                 bank_sub_date: "",
                                 bank_bill_no: "",
@@ -907,6 +960,7 @@ export default {
                                 courier_no: "",
                                 statement_date: "",
                                 description_date: "",
+                                payment_due_date: ""
                             };
                             this.dialog = false;
                         }

@@ -13898,7 +13898,8 @@ __webpack_require__.r(__webpack_exports__);
         negotiation_date: "",
         courier_no: "",
         statement_date: "",
-        description_date: ""
+        description_date: "",
+        payment_due_date: ""
       },
       search: "",
       headers: [{
@@ -14067,6 +14068,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.courier_no = data.courier_no;
       this.fields.statement_date = data.statement_date;
       this.fields.description_date = data.description_date;
+      this.fields.payment_due_date = data.payment_due_date;
       this.fields.index = k;
       this.dialog = true;
     },
@@ -14078,6 +14080,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields.courier_no = data.courier_no;
       this.fields.statement_date = data.statement_date;
       this.fields.description_date = data.description_date;
+      this.fields.payment_due_date = data.payment_due_date;
       this.fields.index = k;
       this.dialogView = true;
     },
@@ -14096,13 +14099,15 @@ __webpack_require__.r(__webpack_exports__);
             _this.filteredData[k].courier_no = response.data.value.courier_no;
             _this.filteredData[k].statement_date = response.data.value.statement_date;
             _this.filteredData[k].description_date = response.data.value.description_date;
+            _this.filteredData[k].payment_due_date = response.data.value.payment_due_date;
             _this.fields = {
               bank_sub_date: "",
               bank_bill_no: "",
               negotiation_date: "",
               courier_no: "",
               statement_date: "",
-              description_date: ""
+              description_date: "",
+              payment_due_date: ""
             };
             _this.dialog = false;
           }
@@ -41529,6 +41534,8 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
 /* harmony default export */ __webpack_exports__["default"] = ({
   name: "supplierShade",
   data: function data() {
@@ -41549,6 +41556,7 @@ __webpack_require__.r(__webpack_exports__);
         style_id: [],
         supplier_id: [],
         size: "",
+        style_reference: [],
         measurement: "",
         additional_measurement: ""
       },
@@ -41556,6 +41564,7 @@ __webpack_require__.r(__webpack_exports__);
         style_id: [],
         supplier_id: [],
         size: "",
+        style_reference: [],
         measurement: "",
         additional_measurement: ""
       },
@@ -41571,6 +41580,13 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Style",
         value: "style.stl_no",
+        align: "center",
+        //   width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Style Reference",
+        value: "style_reference",
         align: "center",
         //   width: "20%",
         filterable: true,
@@ -41683,6 +41699,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields = {
         style_id: [],
         supplier_id: [],
+        style_reference: [],
         size: "",
         measurement: "",
         additional_measurement: ''
@@ -41695,6 +41712,7 @@ __webpack_require__.r(__webpack_exports__);
       this.fields = {
         style_id: [],
         supplier_id: [],
+        style_reference: [],
         size: "",
         measurement: "",
         additional_measurement: ''
@@ -41724,10 +41742,11 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     editSizeMeasurement: function editSizeMeasurement(data, k) {
-      this.fieldsEdit.style_id = data.style_id != null ? parseInt(data.style_id) : null;
+      this.fieldsEdit.style_id = data.style_id;
       this.fieldsEdit.supplier_id = data.supplier_id != null ? parseInt(data.supplier_id) : null;
       this.fieldsEdit.id = data.id;
       this.fieldsEdit.size = data.size;
+      this.fieldsEdit.style_reference = data.style_reference != null ? data.style_reference : null;
       this.fieldsEdit.measurement = data.measurement;
       this.fieldsEdit.additional_measurement = data.additional_measurement;
       this.fieldsEdit.index = k;
@@ -41751,6 +41770,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.filteredData[k].additional_measurement = response.data.value.additional_measurement;
             _this2.filteredData[k].supplier = response.data.value.supplier;
             _this2.filteredData[k].style = response.data.value.style;
+            _this2.filteredData[k].style_reference = response.data.value.style_reference;
             _this2.filteredData[k].supplier_id = response.data.value.supplier_id;
             _this2.filteredData[k].style_id = response.data.value.style_id;
             _this2.fieldsEdit = {
@@ -41758,6 +41778,7 @@ __webpack_require__.r(__webpack_exports__);
               supplier_id: [],
               size: "",
               measurement: "",
+              style_reference: "",
               additional_measurement: ''
             };
           }
@@ -41783,21 +41804,23 @@ __webpack_require__.r(__webpack_exports__);
         console.log(response.data.value);
 
         if (response.data.status === true) {
+          var _this3$fields;
+
           for (var i = 0; i < Object.values(response.data.value).length; i++) {
             _this3.filteredData.unshift(response.data.value[i]);
           }
 
-          _this3.fields = {
+          _this3.fields = (_this3$fields = {
             style_id: [],
             supplier_id: [],
+            style_reference: [],
             size: "",
-            measurement: "",
-            additional_measurement: ""
-          };
+            measurement: ""
+          }, _defineProperty(_this3$fields, "style_reference", ""), _defineProperty(_this3$fields, "additional_measurement", ""), _this3$fields);
           _this3.dialogExcel = false;
         }
 
-        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
+        window.location.reload(); //$.notify(response.data.message,response.data.status === true ? 'success' : 'error');
       });
     },
     save: function save() {
@@ -41814,6 +41837,7 @@ __webpack_require__.r(__webpack_exports__);
             supplier_id: [],
             size: "",
             measurement: "",
+            style_reference: "",
             additional_measurement: ""
           };
           _this4.dialog = false;
@@ -69889,7 +69913,7 @@ var render = function render() {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover"
-  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("\n                                                                    Bank\n                                                                    Submission\n                                                                    Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.bank_sub_date) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                    Bank\n                                                                    Bill No\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.bank_bill_no) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                    Courier\n                                                                    Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.negotiation_date) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                    Courier\n                                                                    No\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.courier_no) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                    Statement\n                                                                    Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.statement_date) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                    Descrivation\n                                                                    Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.description_date) + "\n                                                                ")])])])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("th", [_vm._v("\n                                                                    Bank\n                                                                    Submission\n                                                                    Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.bank_sub_date) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                    Bank\n                                                                    Bill No\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.bank_bill_no) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                    Courier\n                                                                    No\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.courier_no) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                    Courier\n                                                                    Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.negotiation_date) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                Discrepancy Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.description_date) + "\n                                                                ")]), _vm._v(" "), _c("th", [_vm._v("\n                                                                   Payment Due Date\n                                                                ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                    " + _vm._s(_vm.fields.payment_due_date) + "\n                                                                ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("\n                                                                   Statement\n                                                                   Date\n                                                               ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                   " + _vm._s(_vm.fields.statement_date) + "\n                                                               ")])])])])])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-danger btn-sm text-white mr-2",
@@ -70041,6 +70065,43 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.fields.courier_no,
+      expression: "\n                                                            fields.courier_no\n                                                        "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "courier_no",
+      placeholder: "Courier No",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.courier_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "courier_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "courier_no"
+    }
+  }, [_vm._v("Courier No")]), _vm._v(" "), _vm.errors.courier_no ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.courier_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.fields.negotiation_date,
       expression: "\n                                                            fields.negotiation_date\n                                                        "
     }],
@@ -70078,33 +70139,70 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
-      value: _vm.fields.courier_no,
-      expression: "\n                                                            fields.courier_no\n                                                        "
+      value: _vm.fields.description_date,
+      expression: "\n                                                            fields.description_date\n                                                        "
     }],
     staticClass: "form-control",
     attrs: {
-      type: "text",
-      id: "courier_no",
-      placeholder: "Courier No",
+      type: "date",
+      id: "description_date",
+      placeholder: "Discrepancy Date",
       autocomplete: "off"
     },
     domProps: {
-      value: _vm.fields.courier_no
+      value: _vm.fields.description_date
     },
     on: {
       input: function input($event) {
         if ($event.target.composing) return;
 
-        _vm.$set(_vm.fields, "courier_no", $event.target.value);
+        _vm.$set(_vm.fields, "description_date", $event.target.value);
       }
     }
   }), _vm._v(" "), _c("label", {
     attrs: {
-      "for": "courier_no"
+      "for": "description_date"
     }
-  }, [_vm._v("Courier No")]), _vm._v(" "), _vm.errors.courier_no ? _c("small", {
+  }, [_vm._v("Discrepancy\n                                                        Date")]), _vm._v(" "), _vm.errors.description_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.courier_no[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.description_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.fields.payment_due_date,
+      expression: "\n                                                            fields.payment_due_date\n                                                        "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "payment_due_date",
+      placeholder: "Payment Due Date",
+      autocomplete: "off"
+    },
+    domProps: {
+      value: _vm.fields.payment_due_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.fields, "payment_due_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "payment_due_date"
+    }
+  }, [_vm._v("Payment Due Date")]), _vm._v(" "), _vm.errors.description_date ? _c("small", {
+    staticClass: "text-danger"
+  }, [_vm._v(_vm._s(_vm.errors.description_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -70144,44 +70242,7 @@ var render = function render() {
     }
   }, [_vm._v("Statement\n                                                        Date")]), _vm._v(" "), _vm.errors.statement_date ? _c("small", {
     staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.statement_date[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label",
-    staticStyle: {
-      "margin-bottom": "0px"
-    }
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.fields.description_date,
-      expression: "\n                                                            fields.description_date\n                                                        "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "description_date",
-      placeholder: "Discrepancy Date",
-      autocomplete: "off"
-    },
-    domProps: {
-      value: _vm.fields.description_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.fields, "description_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "description_date"
-    }
-  }, [_vm._v("Discrepancy\n                                                        Date")]), _vm._v(" "), _vm.errors.description_date ? _c("small", {
-    staticClass: "text-danger"
-  }, [_vm._v(_vm._s(_vm.errors.description_date[0]))]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(_vm._s(_vm.errors.statement_date[0]))]) : _vm._e()])])])])]), _vm._v(" "), _c("div", {
     staticClass: "modal-footer"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
@@ -146812,7 +146873,7 @@ var render = function render() {
     attrs: {
       multiple: "",
       options: _vm.attributes.style,
-      label: "stl_no",
+      label: "full_name",
       reduce: function reduce(style) {
         return style.stl_id;
       },
@@ -146830,6 +146891,34 @@ var render = function render() {
       "for": "style"
     }
   }, [_vm._v("Style")])], 1)]), _vm._v(" "), _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      multiple: "",
+      options: _vm.attributes.style_reference,
+      label: "stl_product_name",
+      reduce: function reduce(style) {
+        return style.stl_product_name;
+      },
+      id: "style_reference"
+    },
+    model: {
+      value: _vm.fields.style_reference,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fields, "style_reference", $$v);
+      },
+      expression: "fields.style_reference"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "style"
+    }
+  }, [_vm._v("Style Referance")])], 1)]), _vm._v(" "), _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -146974,7 +147063,7 @@ var render = function render() {
   }, [_c("v-select", {
     attrs: {
       options: _vm.attributes.style,
-      label: "stl_no",
+      label: "full_name",
       reduce: function reduce(style) {
         return style.stl_id;
       },
@@ -146991,7 +147080,34 @@ var render = function render() {
     attrs: {
       "for": "style"
     }
-  }, [_vm._v("Style")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fieldsEdit.supplier_id ? _c("div", {
+  }, [_vm._v("Style")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fieldsEdit.style_reference ? _c("div", {
+    staticClass: "col-12"
+  }, [_c("div", {
+    staticClass: "form-group has-float-label",
+    staticStyle: {
+      "margin-bottom": "0px"
+    }
+  }, [_c("v-select", {
+    attrs: {
+      options: _vm.attributes.style_reference,
+      label: "stl_product_name",
+      reduce: function reduce(style_r) {
+        return style_r.stl_product_name;
+      },
+      id: "style_reference"
+    },
+    model: {
+      value: _vm.fieldsEdit.style_reference,
+      callback: function callback($$v) {
+        _vm.$set(_vm.fieldsEdit, "style_reference", $$v);
+      },
+      expression: "fieldsEdit.style_reference"
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "style"
+    }
+  }, [_vm._v("Style Referance")])], 1)]) : _vm._e(), _vm._v(" "), _vm.fieldsEdit.supplier_id ? _c("div", {
     staticClass: "col-12"
   }, [_c("div", {
     staticClass: "form-group has-float-label",

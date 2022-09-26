@@ -541,22 +541,30 @@ class OrderBookingController extends Controller
                                     $ps->size_length = $bdetails ? $bdetails->size_length : '';
                                 }else{
 
-                                    if($booking_master->mr_buyer_b_id == 68)
+                                    
+                                    $style_reference = DB::table('mr_style')->where('stl_id',$bd->mr_style_stl_id)->value('stl_product_name');
+                                    if($style_reference)
                                     {
-                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                                        $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                                        if(!$measurement)
+                                        {
+                                            $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                                        }
+                                        if(!$measurement)
+                                        {
+                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                                        }
                                         if($bd->item_name == 'Hidden Zipper')
                                         {
                                             $ps->size_length = $measurement ? $measurement->additional_measurement : '';
                                         }else{
                                             $ps->size_length = $measurement ? $measurement->measurement : '';
                                         }
-                                        
                                     }else{
-                                        $supplier_id = $booking_supplier_id;
                                         $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                                         if(!$measurement)
                                         {
-                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                                         }
                                         if($bd->item_name == 'Hidden Zipper')
                                         {
@@ -1235,7 +1243,7 @@ class OrderBookingController extends Controller
             ->get()
             ->groupBy('supplier_id', true);
         $size_measurements = DB::table('mr_size_measurements')->get();
-   
+
         $booking_supplier_id = json_decode(json_encode($request->booking_supplier_id), FALSE);
         $booking_buyer_id = json_decode(json_encode($request->buyer_id), FALSE);
         
@@ -1331,8 +1339,9 @@ class OrderBookingController extends Controller
                                 return $op;
                             });
                         }
-                        // dd($orderPo);
+                        
                         if(in_array($bd->depends_on, [2,3]) && count($getPo) > 0){
+                            
                             $poId = array_column($orderPo->toArray(), 'po_id');
                             $poSizeData = collect($poSizes)->whereIn('po_id', $poId)->map(function($pza)use($getSize){
                                 $pza->size_name = $getSize[$pza->mr_product_size_id]->mr_product_pallete_name;
@@ -1343,25 +1352,34 @@ class OrderBookingController extends Controller
                                 $ps = (object)[];
                                 $pzs = array_values($q->toArray());
                                 $ps->size_name = $k;
+                               
                                 if(!$size_measurements->isEmpty())
                                 {
-                                    $supplier_id = $booking_supplier_id == $bd->mr_supplier_sup_id ? $bd->mr_supplier_sup_id : $booking_supplier_id;
                                     
-                                    if($booking_buyer_id == 68)
+                                    $style_reference = DB::table('mr_style')->where('stl_id',$bd->mr_style_stl_id)->value('stl_product_name');
+                                    
+                                    if($style_reference)
                                     {
-                                        $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                                        $measurement = $k ? collect($size_measurements)->where('style_reference',$style_reference)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                                        if(!$measurement)
+                                        {
+                                            $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                                        }
+                                        if(!$measurement)
+                                        {
+                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                                        }
                                         if($bd->item_name == 'Hidden Zipper')
                                         {
                                             $ps->size_length = $measurement ? $measurement->additional_measurement : '';
                                         }else{
                                             $ps->size_length = $measurement ? $measurement->measurement : '';
                                         }
-                                        
                                     }else{
                                         $measurement = $k ? collect($size_measurements)->where('style_id',$bd->mr_style_stl_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                                         if(!$measurement)
                                         {
-                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                                            $measurement = $k ? collect($size_measurements)->where('supplier_id',$booking_supplier_id)->where('size',preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                                         }
                                         if($bd->item_name == 'Hidden Zipper')
                                         {
@@ -1370,6 +1388,8 @@ class OrderBookingController extends Controller
                                             $ps->size_length = $measurement ? $measurement->measurement : '';
                                         }
                                     }
+                                        
+                                    
                                     
                                 }else{
                                     $ps->size_length = '';

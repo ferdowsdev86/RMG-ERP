@@ -289,6 +289,7 @@ class SizeMeasurementController extends Controller
                     $sizeMeasurement->size = $getData[2];
                     $sizeMeasurement->measurement = $getData[3];
                     $sizeMeasurement->additional_measurement = $getData[4];
+                    $sizeMeasurement->style_reference = $getData[5];
                     $sizeMeasurement->created_by = auth()->user()->id;
                     $sizeMeasurement->created_at = date('Y-m-d H:i:s');
                     $sizeMeasurement->save();

@@ -364,7 +364,6 @@ export default {
                 amount: '',
                 remarks: ''
             },
-            transportList: [{ 'key': 1, 'value': 'Road' }, { 'key': 2, 'value': 'Sea' }, { 'key': 3, 'value': 'Air' }],
             search: "",
             headers: [
                 {
@@ -404,6 +403,13 @@ export default {
                 {
                     text: "Vehicle SL",
                     value: "vehicle_sl",
+                    align: "center",
+                    //   width: "25%",
+                    filterable: true,
+                    divider: true,
+                },  {
+                    text: "Vehicle No",
+                    value: "vehicle_no",
                     align: "center",
                     //   width: "25%",
                     filterable: true,

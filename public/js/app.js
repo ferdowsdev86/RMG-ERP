@@ -6374,10 +6374,10 @@ module.exports = {
 /*!*****************************************!*\
   !*** ./node_modules/axios/package.json ***!
   \*****************************************/
-/*! exports provided: name, version, description, main, scripts, repository, keywords, author, license, bugs, homepage, devDependencies, browser, jsdelivr, unpkg, typings, dependencies, bundlesize, default */
+/*! exports provided: _from, _id, _inBundle, _integrity, _location, _phantomChildren, _requested, _requiredBy, _resolved, _shasum, _spec, _where, author, browser, bugs, bundleDependencies, bundlesize, dependencies, deprecated, description, devDependencies, homepage, jsdelivr, keywords, license, main, name, repository, scripts, typings, unpkg, version, default */
 /***/ (function(module) {
 
-module.exports = JSON.parse("{\"name\":\"axios\",\"version\":\"0.21.4\",\"description\":\"Promise based HTTP client for the browser and node.js\",\"main\":\"index.js\",\"scripts\":{\"test\":\"grunt test\",\"start\":\"node ./sandbox/server.js\",\"build\":\"NODE_ENV=production grunt build\",\"preversion\":\"npm test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\",\"postversion\":\"git push && git push --tags\",\"examples\":\"node ./examples/server.js\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"fix\":\"eslint --fix lib/**/*.js\"},\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/axios/axios.git\"},\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"author\":\"Matt Zabriskie\",\"license\":\"MIT\",\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"homepage\":\"https://axios-http.com\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"jsdelivr\":\"dist/axios.min.js\",\"unpkg\":\"dist/axios.min.js\",\"typings\":\"./index.d.ts\",\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}]}");
+module.exports = JSON.parse("{\"_from\":\"axios@0.21.4\",\"_id\":\"axios@0.21.4\",\"_inBundle\":false,\"_integrity\":\"sha512-ut5vewkiu8jjGBdqpM44XxjuCjq9LAKeHVmoVfHVzy8eHgxxq8SbAVQNovDA8mVi05kP0Ea/n/UzcSHcTJQfNg==\",\"_location\":\"/axios\",\"_phantomChildren\":{},\"_requested\":{\"type\":\"version\",\"registry\":true,\"raw\":\"axios@0.21.4\",\"name\":\"axios\",\"escapedName\":\"axios\",\"rawSpec\":\"0.21.4\",\"saveSpec\":null,\"fetchSpec\":\"0.21.4\"},\"_requiredBy\":[\"#DEV:/\",\"#USER\"],\"_resolved\":\"https://registry.npmjs.org/axios/-/axios-0.21.4.tgz\",\"_shasum\":\"c67b90dc0568e5c1cf2b0b858c43ba28e2eda575\",\"_spec\":\"axios@0.21.4\",\"_where\":\"/home/mahfuz/project/office/github/commercial_erp\",\"author\":{\"name\":\"Matt Zabriskie\"},\"browser\":{\"./lib/adapters/http.js\":\"./lib/adapters/xhr.js\"},\"bugs\":{\"url\":\"https://github.com/axios/axios/issues\"},\"bundleDependencies\":false,\"bundlesize\":[{\"path\":\"./dist/axios.min.js\",\"threshold\":\"5kB\"}],\"dependencies\":{\"follow-redirects\":\"^1.14.0\"},\"deprecated\":false,\"description\":\"Promise based HTTP client for the browser and node.js\",\"devDependencies\":{\"coveralls\":\"^3.0.0\",\"es6-promise\":\"^4.2.4\",\"grunt\":\"^1.3.0\",\"grunt-banner\":\"^0.6.0\",\"grunt-cli\":\"^1.2.0\",\"grunt-contrib-clean\":\"^1.1.0\",\"grunt-contrib-watch\":\"^1.0.0\",\"grunt-eslint\":\"^23.0.0\",\"grunt-karma\":\"^4.0.0\",\"grunt-mocha-test\":\"^0.13.3\",\"grunt-ts\":\"^6.0.0-beta.19\",\"grunt-webpack\":\"^4.0.2\",\"istanbul-instrumenter-loader\":\"^1.0.0\",\"jasmine-core\":\"^2.4.1\",\"karma\":\"^6.3.2\",\"karma-chrome-launcher\":\"^3.1.0\",\"karma-firefox-launcher\":\"^2.1.0\",\"karma-jasmine\":\"^1.1.1\",\"karma-jasmine-ajax\":\"^0.1.13\",\"karma-safari-launcher\":\"^1.0.0\",\"karma-sauce-launcher\":\"^4.3.6\",\"karma-sinon\":\"^1.0.5\",\"karma-sourcemap-loader\":\"^0.3.8\",\"karma-webpack\":\"^4.0.2\",\"load-grunt-tasks\":\"^3.5.2\",\"minimist\":\"^1.2.0\",\"mocha\":\"^8.2.1\",\"sinon\":\"^4.5.0\",\"terser-webpack-plugin\":\"^4.2.3\",\"typescript\":\"^4.0.5\",\"url-search-params\":\"^0.10.0\",\"webpack\":\"^4.44.2\",\"webpack-dev-server\":\"^3.11.0\"},\"homepage\":\"https://axios-http.com\",\"jsdelivr\":\"dist/axios.min.js\",\"keywords\":[\"xhr\",\"http\",\"ajax\",\"promise\",\"node\"],\"license\":\"MIT\",\"main\":\"index.js\",\"name\":\"axios\",\"repository\":{\"type\":\"git\",\"url\":\"git+https://github.com/axios/axios.git\"},\"scripts\":{\"build\":\"NODE_ENV=production grunt build\",\"coveralls\":\"cat coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js\",\"examples\":\"node ./examples/server.js\",\"fix\":\"eslint --fix lib/**/*.js\",\"postversion\":\"git push && git push --tags\",\"preversion\":\"npm test\",\"start\":\"node ./sandbox/server.js\",\"test\":\"grunt test\",\"version\":\"npm run build && grunt version && git add -A dist && git add CHANGELOG.md bower.json package.json\"},\"typings\":\"./index.d.ts\",\"unpkg\":\"dist/axios.min.js\",\"version\":\"0.21.4\"}");
 
 /***/ }),
 
@@ -7667,16 +7667,6 @@ __webpack_require__.r(__webpack_exports__);
         amount: '',
         remarks: ''
       },
-      transportList: [{
-        'key': 1,
-        'value': 'Road'
-      }, {
-        'key': 2,
-        'value': 'Sea'
-      }, {
-        'key': 3,
-        'value': 'Air'
-      }],
       search: "",
       headers: [{
         text: "SL",
@@ -7710,6 +7700,13 @@ __webpack_require__.r(__webpack_exports__);
       }, {
         text: "Vehicle SL",
         value: "vehicle_sl",
+        align: "center",
+        //   width: "25%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Vehicle No",
+        value: "vehicle_no",
         align: "center",
         //   width: "25%",
         filterable: true,
@@ -23745,6 +23742,76 @@ function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len 
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=script&lang=js&":
+/*!*****************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=script&lang=js& ***!
+  \*****************************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! moment */ "./node_modules/moment/moment.js");
+/* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  name: "filterGspReport",
+  data: function data() {
+    return {
+      base_url: window.location.origin
+    };
+  },
+  props: ["data", "fields"],
+  methods: {
+    onScroll: function onScroll(event) {},
+    printFunction: function printFunction() {
+      var printWindow = window.open("", "PRINT", "height=600,width=800");
+      printWindow.document.write("<html><head><title>" + document.title + "</title>");
+      printWindow.document.write("</head><body >"); //   printWindow.document.write("<h1 style='text-align:center;'>" + document.title + "</h1>");
+      // printWindow.document.write("<style>.row{border: 1px solid #dee2e6!important;}</style>");
+
+      printWindow.document.write(document.getElementById("printarea").innerHTML);
+      printWindow.document.write("</body></html>");
+      printWindow.document.close(); // IE >= 10
+
+      printWindow.focus(); //  IE >= 10*/
+
+      printWindow.print();
+      printWindow.close();
+      return true;
+    },
+    printCo: function printCo() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/certificate-of-origin.css"]
+      });
+      print.render(document.getElementById("printArea")); // window.print(document.getElementById("printArea"));
+    },
+    printchCoO: function printchCoO() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    },
+    excelDownload: function excelDownload() {
+      var url = "data:application/vnd.ms-excel," + encodeURIComponent($("#printarea").html());
+      location.href = url;
+      return false;
+    },
+    printB255E: function printB255E() {
+      var base_url = window.location.origin;
+      var print = new SimplePrint({
+        styles: [base_url + "/assets/css/bootstrap-5-2-0.css", base_url + "/assets/css/print/commercial/B255E-print-report.css"]
+      });
+      print.render(document.getElementById("printArea"));
+    }
+  },
+  mounted: function mounted() {}
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/GspReport.vue?vue&type=script&lang=js&":
 /*!***************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/reports/GspReport.vue?vue&type=script&lang=js& ***!
@@ -23992,17 +24059,20 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         key: "Fund Position Summary",
         value: "fund_position_summary"
       }, {
-        key: "DAD Transaction",
-        value: "dad_transaction"
-      }, {
         key: "Certificate Of Origin",
         value: "certificate_of_origin"
       }, {
         key: "Chile's Certificate Of Origin",
         value: "chiles_certificate_of_origin"
       }, {
+        key: "DAD Transaction",
+        value: "dad_transaction"
+      }, {
         key: "GSP",
         value: "GSP"
+      }, {
+        key: "B255E",
+        value: "B255E"
       }, {
         key: "Manufacturer's Decleration",
         value: "manufacturers_decleration"
@@ -24050,6 +24120,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       }
     },
     //Available Columns Name Replace Special Characters with Space
+    //Available Columns Name Replace Special Characters with Space
     columnName: function columnName(text) {
       return text.name.replace(/(?:_)/g, " ");
     },
@@ -24060,19 +24131,19 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       if (this.fields.report_type === "dad_transaction") {
         if (!this.fields.unit) {
           flag = false;
-          $.notify('Unit Field Is Required!', 'error');
+          $.notify("Unit Field Is Required!", "error");
         } else if (!this.fields.bank) {
           flag = false;
-          $.notify('Bank Field Is Required!', 'error');
+          $.notify("Bank Field Is Required!", "error");
         } else {
           flag = true;
         }
       }
 
-      if (this.fields.report_type === 'certificate_of_origin' || this.fields.report_type === 'chiles_certificate_of_origin' || this.fields.report_type === 'GSP' || this.fields.report_type === 'manufacturers_decleration') {
+      if (this.fields.report_type === "certificate_of_origin" || this.fields.report_type === "chiles_certificate_of_origin" || this.fields.report_type === "GSP" || this.fields.report_type === "manufacturers_decleration" || this.fields.report_type === "B255E") {
         if (!this.fields.export_master_id) {
           flag = false;
-          $.notify('Invoice No. Is Required!', 'error');
+          $.notify("Invoice No. Is Required!", "error");
         } else {
           flag = true;
         }
@@ -24468,6 +24539,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
         this.columnSection = false;
       } else if (this.fields.report_type === "GSP") {
         this.columnSection = false;
+      } else if (this.fields.report_type === "B255E") {
+        this.columnSection = false;
       } else if (this.fields.report_type === "manufacturers_decleration") {
         this.columnSection = false;
       } else if (this.fields.report_type === "dad_transaction") {
@@ -24487,7 +24560,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     setToDate: function setToDate() {
       if (this.fields.from_date && this.fields.to_date) {
         if (Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date)) {
-          $.notify('To date must be greater than or equal from date', 'error');
+          $.notify("To date must be greater than or equal from date", "error");
         }
       }
     },
@@ -24499,7 +24572,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     setToDueDate: function setToDueDate() {
       if (this.fields.from_due_date && this.fields.to_due_date) {
         if (Date.parse(this.fields.to_due_date) < Date.parse(this.fields.from_due_date)) {
-          $.notify('To date must be greater than or equal from due date', 'error');
+          $.notify("To date must be greater than or equal from due date", "error");
         }
       }
     },
@@ -24511,7 +24584,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
     setToBillDate: function setToBillDate() {
       if (this.fields.from_bill_date && this.fields.to_bill_date) {
         if (Date.parse(this.fields.to_bill_date) < Date.parse(this.fields.from_bill_date)) {
-          $.notify('To date must be greater than or equal from bill date', 'error');
+          $.notify("To date must be greater than or equal from bill date", "error");
         }
       }
     },
@@ -24521,8 +24594,8 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
           // get only two digits
       month = datePart[1],
           day = datePart[2];
-      console.log(month + '/' + day + '/' + year);
-      return month + '/' + day + '/' + year;
+      console.log(month + "/" + day + "/" + year);
+      return month + "/" + day + "/" + year;
     },
     onSearchSupplier: function onSearchSupplier(search, loading) {
       var _this = this;
@@ -24541,12 +24614,12 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       var _this2 = this;
 
       loading(true);
-      var type = 'eoracle';
+      var type = "eoracle";
 
       if (this.fields.report_type === "import_bill_due_monitoring" || this.fields.report_type === "import_bill_due_summary" || this.fields.report_type === "bank_advise_monitoring" || this.fields.report_type === "fund_position_summary") {
-        type = 'ioracle';
-      } else if (this.fields.report_type === 'dad_transaction') {
-        type = 'erp';
+        type = "ioracle";
+      } else if (this.fields.report_type === "dad_transaction") {
+        type = "erp";
       }
 
       axios.get("/commercial/reports/file-list/".concat(type, "?search_text=").concat(search)).then(function (response) {
@@ -24572,7 +24645,7 @@ vue_router__WEBPACK_IMPORTED_MODULE_0__["default"].prototype.push = function pus
       this.reportChange(); // this.filter();
       // console.log(this.fields);
     } else {
-      this.fields.report_type = this.getType[0]['value'];
+      this.fields.report_type = this.getType[0]["value"];
       this.reportChange();
     } // this.supplier_list();
     // this.import_file_list();
@@ -24630,6 +24703,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var moment__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(moment__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var _GspReport__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./GspReport */ "./resources/js/components/Commercial/reports/GspReport.vue");
 /* harmony import */ var _ManufacturerReport__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ManufacturerReport */ "./resources/js/components/Commercial/reports/ManufacturerReport.vue");
+/* harmony import */ var _B255EReport__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./B255EReport */ "./resources/js/components/Commercial/reports/B255EReport.vue");
+
 
 
 
@@ -24637,7 +24712,8 @@ __webpack_require__.r(__webpack_exports__);
   name: "filterReport",
   components: {
     GspReport: _GspReport__WEBPACK_IMPORTED_MODULE_1__["default"],
-    ManufacturerReport: _ManufacturerReport__WEBPACK_IMPORTED_MODULE_2__["default"]
+    ManufacturerReport: _ManufacturerReport__WEBPACK_IMPORTED_MODULE_2__["default"],
+    B255EReport: _B255EReport__WEBPACK_IMPORTED_MODULE_3__["default"]
   },
   data: function data() {
     return {
@@ -24659,7 +24735,7 @@ __webpack_require__.r(__webpack_exports__);
       dataLimit: 100,
       clientHeight: 0,
       urldata: "",
-      staticReports: ["import_bill_due_summary", "export_bill_receive_summary", "bank_advise_monitoring", "fund_position_summary", "certificate_of_origin", "chiles_certificate_of_origin", "dad_transaction", "GSP", "manufacturers_decleration"],
+      staticReports: ["import_bill_due_summary", "export_bill_receive_summary", "bank_advise_monitoring", "fund_position_summary", "certificate_of_origin", "chiles_certificate_of_origin", "dad_transaction", "GSP", "B255E", "manufacturers_decleration"],
       previous_balance: 0,
       current_balance: 0,
       deposit_balance: 0,
@@ -24899,7 +24975,7 @@ __webpack_require__.r(__webpack_exports__);
 
       if (typeof data.po_info !== "undefined") {
         Object.values(data.po_info).forEach(function (item) {
-          sum_carton_value += item.cartons ? parseInt(item.cartons) : 0;
+          sum_carton_value += item.carton_qty ? parseInt(item.carton_qty) : 0;
         });
         Object.values(data.po_info).forEach(function (item) {
           sum_pcs_value += item.po_qty ? parseInt(item.po_qty) : 0;
@@ -63757,7 +63833,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.hs_code[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -63898,7 +63974,7 @@ var render = function render() {
   }, [_vm._v(_vm._s(_vm.errors.hs_code[0]))]) : _vm._e()])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("div", {
-    staticClass: "form-group has-float-label has-required",
+    staticClass: "form-group has-float-label",
     staticStyle: {
       "margin-bottom": "0px"
     }
@@ -80288,24 +80364,7 @@ var render = function render() {
           staticClass: "text-warning fa fa-pencil bigger-120"
         }), _vm._v(" "), _c("span", {
           staticClass: "text-black"
-        }, [_vm._v("Edit")])]), _vm._v(" "), _c("a", {
-          staticClass: "dropdown-item btn btn-sm btn-secondary hidden-print",
-          attrs: {
-            type: "button",
-            "data-toggle": "tooltip",
-            "data-placement": "top",
-            title: "Bill Of Draft"
-          },
-          on: {
-            click: function click($event) {
-              _vm.billOfDraftReport(item, _vm.tableData.indexOf(item));
-            }
-          }
-        }, [_c("i", {
-          staticClass: "text-warning fa fa-file bigger-120"
-        }), _vm._v(" "), _c("span", {
-          staticClass: "text-black"
-        }, [_vm._v("Bill Of Draft")])])])])];
+        }, [_vm._v("Edit")])])])])];
       }
     }])
   })], 1)])], 1)], 1), _vm._v(" "), _vm.viewModalUpdate ? _c("UpdateModal", {
@@ -103414,6 +103473,462 @@ render._withStripped = true;
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=template&id=513c64c2&scoped=true&":
+/*!***************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=template&id=513c64c2&scoped=true& ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-12"
+  }, [_c("div", {
+    staticClass: "panel"
+  }, [_c("div", {
+    staticClass: "panel-body",
+    attrs: {
+      id: "report-section"
+    }
+  }, [_c("div", {
+    staticClass: "headline"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-sm-3",
+    staticStyle: {
+      width: "50%",
+      "float": "left"
+    }
+  }, [_c("button", {
+    staticClass: "btn btn-sm btn-primary hidden-print",
+    staticStyle: {
+      "font-size": "14px"
+    },
+    attrs: {
+      type: "button",
+      "data-toggle": "tooltip",
+      "data-placement": "top",
+      title: "",
+      "data-original-title": "Print Report"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.printB255E();
+      }
+    }
+  }, [_c("i", {
+    staticClass: "las la-print"
+  })])])])]), _vm._v(" "), _c("h4", {
+    staticClass: "text-center"
+  }, [_vm._v("B255E Report")]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+    staticClass: "report-gsp-fixed",
+    attrs: {
+      id: "printArea"
+    }
+  }, [_c("div", {
+    staticStyle: {
+      border: "2px solid black",
+      margin: "1in 0.75in"
+    }
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "mb-1"
+  }, [_c("div", {
+    staticClass: "row",
+    staticStyle: {
+      "margin-left": "16px"
+    }
+  }, [_c("div", {
+    staticClass: "col-6"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6",
+    staticStyle: {
+      "font-size": "10px"
+    }
+  }, [_c("span", {
+    staticStyle: {
+      "text-transform": "capitalize",
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                    " + _vm._s(_vm.data.country_name) + "\n                                                ")]), _vm._v("\n                                                Customs"), _c("br"), _vm._v("\n                                                and Revenue Agency\n                                            ")]), _vm._v(" "), _c("div", {
+    staticClass: "col-6",
+    staticStyle: {
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                Agence des douanes "), _c("br"), _vm._v("\n                                                et du revenu du\n                                                "), _c("span", {
+    staticStyle: {
+      "text-transform": "capitalize",
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                    " + _vm._s(_vm.data.country_name) + "\n                                                ")])])])])]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "text-align": "center",
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                    CERTIFICATE OF ORIGIN\n                                ")]), _vm._v(" "), _c("P", {
+    staticStyle: {
+      "text-align": "center",
+      "font-size": "10px"
+    }
+  }, [_vm._v("Textile and Apparel Goods Origination\n                                    in a Least Developed Country")])], 1), _vm._v(" "), _c("div", {
+    staticStyle: {
+      margin: "0 20px"
+    }
+  }, [_c("p", {
+    staticClass: "m-0 p-0",
+    staticStyle: {
+      "font-size": "8px"
+    }
+  }, [_vm._v("\n                                    Please print or type\n                                ")]), _vm._v(" "), _c("div", {
+    staticStyle: {
+      border: "1px solid black"
+    }
+  }, [_c("table", {
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tr", [_c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "8px"
+    }
+  }, [_vm._v("\n                                                1.Exporter's business name\n                                                ,address and country\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "8px",
+      "border-left": "1px solid"
+    }
+  }, [_vm._v("\n                                                2.Business name and address\n                                                of importer in\n                                                "), _c("span", {
+    staticStyle: {
+      "text-transform": "lowercase",
+      "font-size": "8px"
+    }
+  }, [_vm._v("\n                                                    " + _vm._s(_vm.data.country_name) + "\n                                                ")])])]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid"
+    }
+  }, [_c("td", {
+    staticClass: "pb-3",
+    staticStyle: {
+      width: "50%",
+      "vertical-align": "baseline",
+      "font-weight": "600",
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.data.unit_name) + " "), _c("br"), _vm._v("\n                                                " + _vm._s(_vm.data.unit_address) + "\n                                            ")]), _vm._v(" "), _c("td", {
+    staticClass: "pb-3",
+    staticStyle: {
+      width: "50%",
+      "border-left": "1px solid",
+      "font-weight": "600",
+      "vertical-align": "baseline",
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.data.address) + "\n                                            ")])]), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid"
+    }
+  }, [_c("td", {
+    staticClass: "pb-3",
+    staticStyle: {
+      width: "100%",
+      "font-weight": "600",
+      "font-size": "12px"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("\n                                                " + _vm._s(_vm.data.port_of_loading) + "\n                                                BY " + _vm._s(_vm.data.ship_name)), _c("br"), _vm._v("\n                                                F.VESSEL :\n                                                " + _vm._s(_vm.data.feeder_vessel) + "\n                                                "), _c("br"), _vm._v("\n                                                BL NO. " + _vm._s(_vm.data.bl_no) + " DT.\n                                                " + _vm._s(_vm.data.bl_date) + "\n                                            ")])])]), _vm._v(" "), _c("table", {
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_vm._m(2), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid"
+    }
+  }, [_vm._m(3), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "border-left": "1px solid",
+      "vertical-align": "baseline"
+    }
+  }, [_c("span", {
+    staticStyle: {
+      "font-weight": "700"
+    }
+  }, [_vm._v(_vm._s(_vm.data.total_carton_qty) + "\n                                                    CARTONS =\n                                                    " + _vm._s(_vm.data.total_inv_qty) + "\n                                                    PCS OF ")]), _c("br"), _vm._v(" "), _vm._l(Object.values(_vm.data.garment_descriptions), function (gd, gd_key) {
+    return _c("p", {
+      key: gd_key,
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v("\n                                                    " + _vm._s(gd) + "\n                                                    "), gd_key != Object.keys(_vm.data.garment_descriptions).length - 2 && gd_key + 1 != Object.keys(_vm.data.garment_descriptions).length ? _c("span", {
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v(",\n                                                    ")]) : _c("span", [Object.keys(_vm.data.garment_descriptions).length != 1 && gd_key + 1 != Object.keys(_vm.data.garment_descriptions).length ? _c("span", {
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v("\n                                                            &\n                                                        ")]) : _vm._e()])]);
+  }), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                    ORDER NO :\n                                                    "), _vm._l(Object.values(_vm.data.po_nos), function (po_no, PO_key) {
+    return _c("span", {
+      key: PO_key,
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v("\n                                                        " + _vm._s(po_no) + "\n                                                        "), PO_key != Object.keys(_vm.data.po_nos).length - 2 && PO_key + 1 != Object.keys(_vm.data.po_nos).length ? _c("span", {
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v(",\n                                                        ")]) : _c("span", [Object.keys(_vm.data.po_nos).length != 1 && PO_key + 1 != Object.keys(_vm.data.po_nos).length ? _c("span", {
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v("\n                                                                &\n                                                            ")]) : _vm._e()])]);
+  })], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                    STYLE NO :\n                                                    "), _vm._l(Object.values(_vm.data.clr_names), function (clr_name, cl_key) {
+    return _c("span", {
+      key: cl_key,
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v("\n                                                        " + _vm._s(clr_name) + "\n                                                        "), cl_key != Object.keys(_vm.data.clr_names).length - 2 && cl_key + 1 != Object.keys(_vm.data.clr_names).length ? _c("span", {
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v(",\n                                                        ")]) : _c("span", [Object.keys(_vm.data.clr_names).length != 1 && cl_key + 1 != Object.keys(_vm.data.clr_names).length ? _c("span", {
+      staticStyle: {
+        "font-size": "10px"
+      }
+    }, [_vm._v("\n                                                                &\n                                                            ")]) : _vm._e()])]);
+  })], 2), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                    CONT NO:" + _vm._s(_vm.data.lc_contract_no) + "\n                                                    DT:" + _vm._s(_vm.data.contract_issue_date) + "\n                                                ")]), _vm._v(" "), _c("br")], 2), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "border-left": "1px solid",
+      "font-size": "12px",
+      "vertical-align": "baseline"
+    }
+  }, [_c("br"), _c("br"), _vm._v(_vm._s(_vm.data.invoice_no) + "\n                                                "), _c("br"), _vm._v("\n                                                " + _vm._s(_vm.data.invoice_date) + "\n                                            ")])])]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("table", {
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                Name:\n                                                "), _c("Span", {
+    staticStyle: {
+      "font-weight": "600",
+      "padding-left": "50px"
+    }
+  }, [_vm._v("Mr. Abu Zahed")])], 1), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "10px",
+      "border-left": "1px solid"
+    }
+  }, [_vm._v("\n                                                Position in the company\n                                                "), _c("Span", {
+    staticStyle: {
+      "font-weight": "600",
+      "padding-left": "50px"
+    }
+  }, [_vm._v("Sr. Manager\n                                                    (Commercial)")])], 1)]), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "10px"
+    }
+  }, [_vm._v("\n                                                Telephone number:\n                                                "), _c("Span", {
+    staticStyle: {
+      "font-weight": "600",
+      "padding-left": "50px"
+    }
+  }, [_vm._v("880 9611411411 (Ext.\n                                                    143)")])], 1), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "10px",
+      "border-left": "1px solid"
+    }
+  }, [_vm._v("\n                                                Facsimile number\n                                            ")])]), _vm._v(" "), _vm._m(6), _vm._v(" "), _c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid",
+      height: "0.5in"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "10px",
+      "text-align": "center",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                                Signature\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      width: "50%",
+      "font-size": "10px",
+      "text-align": "center",
+      "vertical-align": "baseline"
+    }
+  }, [_vm._v("\n                                                Date (dd/mm/yyyy)\n                                                "), _c("br"), _vm._v(_vm._s(_vm.data.current_date) + "\n                                            ")])])])]), _vm._v(" "), _c("p", {
+    staticStyle: {
+      "font-size": "12px",
+      "font-weight": "600"
+    }
+  }, [_vm._v("\n                                    B255E\n                                ")])])])])])])])])]);
+};
+
+var staticRenderFns = [function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticClass: "mb-3",
+    staticStyle: {
+      "text-align": "center",
+      "font-weight": "600",
+      "border-bottom": "1px solid black",
+      "font-size": "12px"
+    }
+  }, [_vm._v("\n                                TEXTILE AND APPAREL GOODS ORIGINATING IN A\n                                LEAST DEVELOPED "), _c("br"), _vm._v("\n                                COUNTRY (LDC) CERTIFICATE OF ORIGIN\n                            ")]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", [_c("td", {
+    staticStyle: {
+      width: "100%",
+      "font-size": "8px"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  }, [_vm._v("\n                                                3.Means of transport and\n                                                route (if Known)\n                                            ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      "font-size": "8px",
+      "text-align": "center"
+    }
+  }, [_vm._v("\n                                                4.Markings and number of\n                                                packages\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px",
+      "text-align": "center",
+      "border-left": "1px solid"
+    }
+  }, [_vm._v("\n                                                5.Description of good(s)\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px",
+      "text-align": "center",
+      "border-left": "1px solid"
+    }
+  }, [_vm._v("\n                                                6.Preference criterion\n                                            ")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px",
+      "text-align": "center",
+      "border-left": "1px solid"
+    }
+  }, [_vm._v("\n                                                7.Number and date of\n                                                invoices\n                                            ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "font-size": "10px",
+      "vertical-align": "baseline"
+    }
+  }, [_c("br"), _c("br"), _vm._v("GS"), _c("br"), _vm._v("\n                                                ORDER NO "), _c("br"), _vm._v("\n                                                STYLE NO "), _c("br"), _vm._v("\n                                                MONTREAL\n                                                "), _c("br"), _vm._v("C/NO\n                                            ")]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticStyle: {
+      "border-left": "1px solid",
+      "vertical-align": "baseline",
+      "text-align": "center",
+      "font-size": "12px"
+    }
+  }, [_c("br"), _c("br"), _vm._v('"E"\n                                            ')]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("div", {
+    staticStyle: {
+      "font-size": "8px",
+      "border-bottom": "1px solid black"
+    }
+  }, [_vm._v("\n                                        8.As the exporter, I hereby\n                                        declarethat the above details and\n                                        statements are correct namely:\n                                        "), _c("br"), _c("br"), _vm._v("\n                                        1. all the goods were produced in\n                                        "), _c("span", {
+    staticStyle: {
+      padding: "0px 115px",
+      "border-bottom": "1px solid",
+      "font-weight": "600"
+    }
+  }, [_vm._v("BANGLADESH")]), _vm._v("\n                                        and\n                                        "), _c("p", {
+    staticStyle: {
+      "font-size": "8px",
+      "margin-left": "335px"
+    }
+  }, [_vm._v("\n                                            (name of country)\n                                        ")]), _vm._v("\n                                        2.the goods comply with the\n                                        requirements specified for those\n                                        goods in the general preferential\n                                        Tariff and least Developed Tariff\n                                        Rules of Origin.\n                                    ")]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("tr", {
+    staticStyle: {
+      "border-bottom": "1px solid"
+    }
+  }, [_c("td", {
+    staticStyle: {
+      height: "0.75in"
+    },
+    attrs: {
+      colspan: "2"
+    }
+  })]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/GspReport.vue?vue&type=template&id=6273d064&scoped=true&":
 /*!*************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/reports/GspReport.vue?vue&type=template&id=6273d064&scoped=true& ***!
@@ -103998,7 +104513,7 @@ var render = function render() {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-8 report-top-section"
-  }, [_vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "dad_transaction" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "manufacturers_decleration" ? _c("div", {
+  }, [_vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "dad_transaction" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-3"
@@ -104042,7 +104557,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("Type To Search File No. ...")])], 2) : _c("v-select", {
+  }, [_vm._v("Type To Search File No.\n                                        ...")])], 2) : _c("v-select", {
     attrs: {
       multiple: "",
       options: _vm.files,
@@ -104065,7 +104580,7 @@ var render = function render() {
     }
   }, [_c("template", {
     slot: "no-options"
-  }, [_vm._v("Type To Search File No. ...")])], 2)], 1) : _vm._e()])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "manufacturers_decleration" ? _c("div", {
+  }, [_vm._v("Type To Search File No.\n                                        ...")])], 2)], 1) : _vm._e()])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-3"
@@ -104219,7 +104734,7 @@ var render = function render() {
     attrs: {
       "for": "supplier"
     }
-  }, [_vm._v("Supplier")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "certificate_of_origin" || _vm.fields.report_type === "chiles_certificate_of_origin" || _vm.fields.report_type === "GSP" || _vm.fields.report_type === "manufacturers_decleration" ? _c("div", {
+  }, [_vm._v("Supplier")])], 1) : _vm._e(), _vm._v(" "), _vm.fields.report_type === "certificate_of_origin" || _vm.fields.report_type === "chiles_certificate_of_origin" || _vm.fields.report_type === "GSP" || _vm.fields.report_type === "B255E" || _vm.fields.report_type === "manufacturers_decleration" ? _c("div", {
     staticClass: "form-group has-float-label select-search-group has-required"
   }, [_c("v-select", {
     attrs: {
@@ -104312,7 +104827,7 @@ var render = function render() {
     attrs: {
       "for": "to_bill_date"
     }
-  }, [_vm._v("To Bill Date")])])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "manufacturers_decleration" ? _c("div", {
+  }, [_vm._v("To Bill Date")])])])]) : _vm._e(), _vm._v(" "), _vm.fields.report_type !== "certificate_of_origin" && _vm.fields.report_type !== "chiles_certificate_of_origin" && _vm.fields.report_type !== "GSP" && _vm.fields.report_type !== "B255E" && _vm.fields.report_type !== "manufacturers_decleration" ? _c("div", {
     staticClass: "row mt-2",
     attrs: {
       id: "range-form"
@@ -104474,7 +104989,7 @@ var render = function render() {
     staticClass: "column_section"
   }, [_c("hr", {
     staticClass: "mt-2"
-  }), _vm._v(" "), _c("v-expansion-panels", [_c("v-expansion-panel", [_c("v-expansion-panel-header", [_vm._v("Available Column")]), _vm._v(" "), _c("v-expansion-panel-content", _vm._l(_vm.availableColumn, function (column) {
+  }), _vm._v(" "), _c("v-expansion-panels", [_c("v-expansion-panel", [_c("v-expansion-panel-header", [_vm._v("Available\n                                        Column")]), _vm._v(" "), _c("v-expansion-panel-content", _vm._l(_vm.availableColumn, function (column) {
     return _c("div", {
       key: column.sl,
       staticClass: "custom-control custom-checkbox custom-checkbox-color-check pl-2"
@@ -104971,9 +105486,57 @@ var render = function render() {
       "text-align": "center",
       "text-transform": "capitalize"
     }
-  }, [_vm._v("\n                                            " + _vm._s(_vm.reportName) + " Report\n                                        ")])])])])])])])])]) : _vm.fields.report_type === "chiles_certificate_of_origin" ? _c("div", [_vm.loader ? _c("div", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.reportName) + " Report\n                                        ")])])])]), _vm._v(" "), _c("div", {
+    staticClass: "report-section-fixed",
+    on: {
+      scroll: _vm.onScroll
+    }
+  }, [_c("table", {
+    staticClass: "table table-bordered table-hover table-head",
+    attrs: {
+      border: "1",
+      cellpadding: "5"
+    }
+  }, [_c("tbody", [_vm.resultData.length === 0 ? _c("tr", [_vm._m(2)]) : [_vm._l(_vm.resultData, function (file, key) {
+    return [_c("tr", {
+      key: key + "1"
+    }, [_c("td", {
+      attrs: {
+        colspan: "3"
+      }
+    }, [_c("b", [_vm._v("File No.: " + _vm._s(file.fno))])]), _vm._v(" "), _c("td", {
+      attrs: {
+        colspan: "9"
+      }
+    }, [_c("b", [_vm._v("Sales Contracts: ")]), _vm._v(" " + _vm._s(file.sales_contracts))])]), _vm._v(" "), _c("tr", {
+      key: key + "2"
+    }, [_vm._m(3, true), _vm._v(" "), _vm._m(4, true), _vm._v(" "), _vm._m(5, true), _vm._v(" "), _vm._m(6, true), _vm._v(" "), _vm._m(7, true), _vm._v(" "), _vm._m(8, true), _vm._v(" "), _vm._m(9, true), _vm._v(" "), _vm._m(10, true), _vm._v(" "), _vm._m(11, true), _vm._v(" "), _vm._m(12, true), _vm._v(" "), _vm._m(13, true), _vm._v(" "), _vm._m(14, true)]), _vm._v(" "), _vm._l(file.items, function (item, lckey) {
+      return [_c("tr", {
+        key: key + lckey + item.ilc_nbr
+      }, [_c("td", [_vm._v(_vm._s(item.ilc_nbr))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.supplier))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.bnk))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(item.fab_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.inv_no))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(item.pkg))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(item.s_mode))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(item.up))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(_vm.dateFormat(item.acpdt)))]), _vm._v(" "), _c("td", {
+        staticClass: "text-center"
+      }, [_vm._v(_vm._s(_vm.dateFormat(item.duedt)))]), _vm._v(" "), _c("td", {
+        staticClass: "text-right"
+      }, [_vm._v(_vm._s(parseFloat(item.value).toFixed(2)))])])];
+    }), _vm._v(" "), _c("tr", {
+      key: key + "4",
+      staticClass: "bg-secondary text-white"
+    }, [_vm._m(15, true), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(file.total_value).toFixed(2)))])])])];
+  })]], 2)])])])])])])]) : _vm.fields.report_type === "chiles_certificate_of_origin" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(2)]) : _c("div", {
+  }, [_vm._m(16)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"
@@ -105071,7 +105634,7 @@ var render = function render() {
     attrs: {
       colspan: "4"
     }
-  }, [_vm._v("\n                                            " + _vm._s(_vm.resultData.address) + "\n                                        ")])]), _vm._v(" "), _vm._m(3), _vm._v(" "), _c("tr", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm.resultData.address) + "\n                                        ")])]), _vm._v(" "), _vm._m(17), _vm._v(" "), _c("tr", {
     staticStyle: {
       height: "1.75in",
       "vertical-align": "baseline"
@@ -105087,7 +105650,7 @@ var render = function render() {
       "text-align": "center",
       "font-size": "8px"
     }
-  }, [_vm._v("\n                                                " + _vm._s(_vm.resultData.total_carton_qty) + "\n                                                CTNS\n                                            ")]), _vm._v(" "), _vm._l(Object.values(_vm.resultData.garment_descriptions), function (gd, gd_key) {
+  }, [_vm._v("\n                                                " + _vm._s(_vm.resultData.total_carton) + "\n                                                CTNS\n                                            ")]), _vm._v(" "), _vm._l(Object.values(_vm.resultData.garment_descriptions), function (gd, gd_key) {
     return _c("p", {
       key: gd_key,
       staticStyle: {
@@ -105129,12 +105692,12 @@ var render = function render() {
         "padding-left": "13px"
       }
     }, [_vm._v("\n                                                " + _vm._s(hs_code) + "\n                                                "), hs_key != Object.keys(_vm.resultData.hs_codes).length - 2 && hs_key + 1 != Object.keys(_vm.resultData.hs_codes).length ? _c("span", [_vm._v(",\n                                                ")]) : _c("span", [Object.keys(_vm.resultData.hs_codes).length != 1 && hs_key + 1 != Object.keys(_vm.resultData.hs_codes).length ? _c("span", [_vm._v("\n                                                        &\n                                                    ")]) : _vm._e()])]);
-  })], 2), _vm._v(" "), _vm._m(4), _vm._v(" "), _c("td", {
+  })], 2), _vm._v(" "), _vm._m(18), _vm._v(" "), _c("td", {
     staticStyle: {
       "font-size": "10px",
       "padding-left": "18px"
     }
-  }, [_c("br"), _vm._v("\n                                            " + _vm._s(_vm.resultData.total_inv_qty) + "\n                                            PCS\n                                            "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n\n                                            G.W.:\n                                            " + _vm._s(_vm.resultData.total_gross_weight) + "\n                                            KG\n                                        ")])]), _vm._v(" "), _vm._m(5), _vm._v(" "), _c("tr", {
+  }, [_c("br"), _vm._v("\n                                            " + _vm._s(_vm.resultData.total_inv_qty) + "\n                                            PCS\n                                            "), _c("br"), _vm._v(" "), _c("br"), _vm._v("\n\n                                            G.W.:\n                                            " + _vm._s(_vm.resultData.total_gross_weight) + "\n                                            KG\n                                        ")])]), _vm._v(" "), _vm._m(19), _vm._v(" "), _c("tr", {
     staticStyle: {
       height: "3.28in",
       "vertical-align": "baseline"
@@ -105157,72 +105720,9 @@ var render = function render() {
     attrs: {
       colspan: "2"
     }
-  })])])])])])])])]) : _vm.fields.report_type === "dad_transaction" ? _c("div", [_vm.loader ? _c("div", {
+  })])])])])])])])]) : _vm.fields.report_type === "export_bill_receive_summary" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(6)]) : _c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-sm-12"
-  }, [_c("div", {
-    staticClass: "panel"
-  }, [_c("div", {
-    staticClass: "panel-body",
-    attrs: {
-      id: "printDad"
-    }
-  }, [_c("div", {
-    staticClass: "headline"
-  }, [_c("div", {
-    staticClass: "report-section-fixed",
-    on: {
-      scroll: _vm.onScroll
-    }
-  }, [_c("table", {
-    staticClass: "table table-bordered table-hover table-head",
-    attrs: {
-      border: "1",
-      cellpadding: "5"
-    }
-  }, [_c("tbody", [_vm.resultData.length === 0 ? _c("tr", [_vm._m(7)]) : [_vm._l(_vm.resultData, function (file, key) {
-    return [_c("tr", {
-      key: key + "1"
-    }, [_c("td", {
-      attrs: {
-        colspan: "3"
-      }
-    }, [_c("b", [_vm._v("File No.:\n                                                                " + _vm._s(file.fno))])]), _vm._v(" "), _c("td", {
-      attrs: {
-        colspan: "9"
-      }
-    }, [_c("b", [_vm._v("Sales\n                                                                Contracts:\n                                                            ")]), _vm._v("\n                                                            " + _vm._s(file.sales_contracts) + "\n                                                        ")])]), _vm._v(" "), _c("tr", {
-      key: key + "2"
-    }, [_vm._m(8, true), _vm._v(" "), _vm._m(9, true), _vm._v(" "), _vm._m(10, true), _vm._v(" "), _vm._m(11, true), _vm._v(" "), _vm._m(12, true), _vm._v(" "), _vm._m(13, true), _vm._v(" "), _vm._m(14, true), _vm._v(" "), _vm._m(15, true), _vm._v(" "), _vm._m(16, true), _vm._v(" "), _vm._m(17, true), _vm._v(" "), _vm._m(18, true), _vm._v(" "), _vm._m(19, true)]), _vm._v(" "), _vm._l(file.items, function (item, lckey) {
-      return [_c("tr", {
-        key: key + lckey + item.ilc_nbr
-      }, [_c("td", [_vm._v("\n                                                                " + _vm._s(item.ilc_nbr) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(item.supplier) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(item.bnk) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(item.item) + "\n                                                            ")]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [_vm._v("\n                                                                " + _vm._s(item.fab_qty) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(item.inv_no) + "\n                                                            ")]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [_vm._v("\n                                                                " + _vm._s(item.pkg) + "\n                                                            ")]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [_vm._v("\n                                                                " + _vm._s(item.s_mode) + "\n                                                            ")]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [_vm._v("\n                                                                " + _vm._s(item.up) + "\n                                                            ")]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [_vm._v("\n                                                                " + _vm._s(_vm.dateFormat(item.acpdt)) + "\n                                                            ")]), _vm._v(" "), _c("td", {
-        staticClass: "text-center"
-      }, [_vm._v("\n                                                                " + _vm._s(_vm.dateFormat(item.duedt)) + "\n                                                            ")]), _vm._v(" "), _c("td", {
-        staticClass: "text-right"
-      }, [_vm._v("\n                                                                " + _vm._s(parseFloat(item.value).toFixed(2)) + "\n                                                            ")])])];
-    }), _vm._v(" "), _c("tr", {
-      key: key + "4",
-      staticClass: "bg-secondary text-white"
-    }, [_vm._m(20, true), _vm._v(" "), _c("td", {
-      staticClass: "text-right"
-    }, [_c("b", [_vm._v(_vm._s(parseFloat(file.total_value).toFixed(2)))])])])];
-  })]], 2)])])])])])])])]) : _vm.fields.report_type === "export_bill_receive_summary" ? _c("div", [_vm.loader ? _c("div", {
-    staticClass: "row"
-  }, [_vm._m(21)]) : _c("div", {
+  }, [_vm._m(20)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12",
@@ -105308,58 +105808,58 @@ var render = function render() {
       border: "1",
       cellpadding: "5"
     }
-  }, [_c("tbody", [_vm.resultData.length === 0 ? _c("tr", [_vm._m(22)]) : [_vm._l(_vm.resultData, function (file, key) {
+  }, [_c("tbody", [_vm.resultData.length === 0 ? _c("tr", [_vm._m(21)]) : [_vm._l(_vm.resultData, function (file, key) {
     return [_c("tr", {
       key: key + "1"
     }, [_c("td", {
       attrs: {
         colspan: "5"
       }
-    }, [_c("b", [_vm._v("File No.:\n                                                            " + _vm._s(file.fno))])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v("File No.: " + _vm._s(file.fno))])]), _vm._v(" "), _c("td", {
       attrs: {
         colspan: "4"
       }
-    }, [_c("b", [_vm._v("Buyer:\n                                                            " + _vm._s(file.buyer))])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v("Buyer: " + _vm._s(file.buyer))])]), _vm._v(" "), _c("td", {
       attrs: {
         colspan: "5"
       }
-    }, [_c("b", [_vm._v("Bank:\n                                                            " + _vm._s(file.bank))])])]), _vm._v(" "), _c("tr", {
+    }, [_c("b", [_vm._v("Bank: " + _vm._s(file.bank))])])]), _vm._v(" "), _c("tr", {
       key: key + "2"
-    }, [_vm._m(23, true), _vm._v(" "), _vm._m(24, true), _vm._v(" "), _vm._m(25, true), _vm._v(" "), _vm._m(26, true), _vm._v(" "), _vm._m(27, true), _vm._v(" "), _vm._m(28, true), _vm._v(" "), _vm._m(29, true), _vm._v(" "), _vm._m(30, true), _vm._v(" "), _vm._m(31, true), _vm._v(" "), _vm._m(32, true), _vm._v(" "), _vm._m(33, true), _vm._v(" "), _vm._m(34, true), _vm._v(" "), _vm._m(35, true), _vm._v(" "), _vm._m(36, true)]), _vm._v(" "), _vm._l(file.items, function (item, lckey) {
+    }, [_vm._m(22, true), _vm._v(" "), _vm._m(23, true), _vm._v(" "), _vm._m(24, true), _vm._v(" "), _vm._m(25, true), _vm._v(" "), _vm._m(26, true), _vm._v(" "), _vm._m(27, true), _vm._v(" "), _vm._m(28, true), _vm._v(" "), _vm._m(29, true), _vm._v(" "), _vm._m(30, true), _vm._v(" "), _vm._m(31, true), _vm._v(" "), _vm._m(32, true), _vm._v(" "), _vm._m(33, true), _vm._v(" "), _vm._m(34, true), _vm._v(" "), _vm._m(35, true)]), _vm._v(" "), _vm._l(file.items, function (item, lckey) {
       return [_c("tr", {
         key: key + lckey + item.expno
-      }, [_c("td", [_vm._v("\n                                                            " + _vm._s(item.invno) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(item.invdt)) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(item.expno) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_c("td", [_vm._v(_vm._s(item.invno))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.dateFormat(item.invdt)))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.expno))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(item.expdt)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(_vm.dateFormat(item.expdt)))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(item.elcno) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.elcno))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(item.qcat) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.qcat))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(item.item) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.item))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(item.pkg) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.pkg))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(item.qty) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.qty))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(item.vsl_sail)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(_vm.dateFormat(item.vsl_sail)))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(item.ship_bill_no) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.ship_bill_no))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(item.ship_bill_dt)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(_vm.dateFormat(item.ship_bill_dt)))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(item.expected_estimate_date)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(_vm.dateFormat(item.expected_estimate_date)))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
-      }, [_vm._v("\n                                                            " + _vm._s(parseFloat(item.value).toFixed(2)) + "\n                                                        ")])])];
+      }, [_vm._v(_vm._s(parseFloat(item.value).toFixed(2)))])])];
     }), _vm._v(" "), _c("tr", {
       key: key + "4",
       staticClass: "bg-secondary text-white"
-    }, [_vm._m(37, true), _vm._v(" "), _c("td", {
+    }, [_vm._m(36, true), _vm._v(" "), _c("td", {
       staticClass: "text-right"
     }, [_c("b", [_vm._v(_vm._s(parseFloat(file.total_value).toFixed(2)))])])])];
   })]], 2)])])])])])])]) : _vm.fields.report_type === "bank_advise_monitoring" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(38)]) : _c("div", {
+  }, [_vm._m(37)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12",
@@ -105445,44 +105945,44 @@ var render = function render() {
       border: "1",
       cellpadding: "5"
     }
-  }, [_c("tbody", [_vm.resultData.length === 0 ? _c("tr", [_vm._m(39)]) : [_vm._l(_vm.resultData, function (file, key) {
+  }, [_c("tbody", [_vm.resultData.length === 0 ? _c("tr", [_vm._m(38)]) : [_vm._l(_vm.resultData, function (file, key) {
     return [_c("tr", {
       key: key + "1"
     }, [_c("td", {
       attrs: {
         colspan: "12"
       }
-    }, [_c("b", [_vm._v("File No.:\n                                                            " + _vm._s(file.fno))])])]), _vm._v(" "), _c("tr", {
+    }, [_c("b", [_vm._v("File No.: " + _vm._s(file.fno))])])]), _vm._v(" "), _c("tr", {
       key: key + "2"
-    }, [_vm._m(40, true), _vm._v(" "), _vm._m(41, true), _vm._v(" "), _vm._m(42, true), _vm._v(" "), _vm._m(43, true), _vm._v(" "), _vm._m(44, true), _vm._v(" "), _vm._m(45, true), _vm._v(" "), _vm._m(46, true), _vm._v(" "), _vm._m(47, true), _vm._v(" "), _vm._m(48, true), _vm._v(" "), _vm._m(49, true), _vm._v(" "), _vm._m(50, true), _vm._v(" "), _vm._m(51, true)]), _vm._v(" "), _vm._l(file.items, function (item, lckey) {
+    }, [_vm._m(39, true), _vm._v(" "), _vm._m(40, true), _vm._v(" "), _vm._m(41, true), _vm._v(" "), _vm._m(42, true), _vm._v(" "), _vm._m(43, true), _vm._v(" "), _vm._m(44, true), _vm._v(" "), _vm._m(45, true), _vm._v(" "), _vm._m(46, true), _vm._v(" "), _vm._m(47, true), _vm._v(" "), _vm._m(48, true), _vm._v(" "), _vm._m(49, true), _vm._v(" "), _vm._m(50, true)]), _vm._v(" "), _vm._l(file.items, function (item, lckey) {
       return [_c("tr", {
         key: key + lckey + item.ilc_nbr
-      }, [_c("td", [_vm._v("\n                                                            " + _vm._s(item.ilc_nbr) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(item.supplier) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(item.item) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_c("td", [_vm._v(_vm._s(item.ilc_nbr))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.supplier))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.item))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(item.fab_qty) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(item.inv_no) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.fab_qty))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.inv_no))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(item.pkg) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.pkg))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(item.s_mode) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.s_mode))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(item.up) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(item.up))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(item.nnddt)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(_vm.dateFormat(item.nnddt)))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(item.acpdt)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(_vm.dateFormat(item.acpdt)))]), _vm._v(" "), _c("td", {
         staticClass: "text-center"
-      }, [_vm._v("\n                                                            " + _vm._s(_vm.dateFormat(item.duedt)) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+      }, [_vm._v(_vm._s(_vm.dateFormat(item.duedt)))]), _vm._v(" "), _c("td", {
         staticClass: "text-right"
-      }, [_vm._v("\n                                                            " + _vm._s(parseFloat(item.value).toFixed(2)) + "\n                                                        ")])])];
+      }, [_vm._v(_vm._s(parseFloat(item.value).toFixed(2)))])])];
     }), _vm._v(" "), _c("tr", {
       key: key + "4",
       staticClass: "bg-secondary text-white"
-    }, [_vm._m(52, true), _vm._v(" "), _c("td", {
+    }, [_vm._m(51, true), _vm._v(" "), _c("td", {
       staticClass: "text-right"
     }, [_c("b", [_vm._v(_vm._s(parseFloat(file.total_value).toFixed(2)))])])])];
   })]], 2)])])])])])])]) : _vm.fields.report_type === "fund_position_summary" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(53)]) : _c("div", {
+  }, [_vm._m(52)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12",
@@ -105568,7 +106068,7 @@ var render = function render() {
       border: "1",
       cellpadding: "5"
     }
-  }, [_c("tbody", [_vm.resultData.banks.length === 0 ? _c("tr", [_vm._m(54)]) : [_vm._l(_vm.resultData.banks, function (bank, bankey) {
+  }, [_c("tbody", [_vm.resultData.banks.length === 0 ? _c("tr", [_vm._m(53)]) : [_vm._l(_vm.resultData.banks, function (bank, bankey) {
     return [_c("tr", {
       key: bankey
     }, [_c("td", {
@@ -105581,7 +106081,7 @@ var render = function render() {
       }
     }, [_c("b", [_vm._v(_vm._s(bank.name))])])]), _vm._v(" "), _c("tr", {
       key: bankey + "1"
-    }, [_vm._m(55, true), _vm._v(" "), _vm._m(56, true), _vm._v(" "), _vm._m(57, true), _vm._v(" "), _vm._m(58, true), _vm._v(" "), _vm._m(59, true), _vm._v(" "), _vm._m(60, true)]), _vm._v(" "), _vm._l(bank.units, function (unit, unitkey) {
+    }, [_vm._m(54, true), _vm._v(" "), _vm._m(55, true), _vm._v(" "), _vm._m(56, true), _vm._v(" "), _vm._m(57, true), _vm._v(" "), _vm._m(58, true), _vm._v(" "), _vm._m(59, true)]), _vm._v(" "), _vm._l(bank.units, function (unit, unitkey) {
       return [_vm._l(unit.files, function (file, fileKey) {
         return _c("tr", {
           key: bankey + unitkey + fileKey
@@ -105592,50 +106092,50 @@ var render = function render() {
           attrs: {
             rowspan: unit.files.length > 0 ? unit.files.length : 1
           }
-        }, [_vm._v("\n                                                            " + _vm._s(unit.unit_name) + "\n                                                        ")]) : _vm._e(), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(unit.unit_name))]) : _vm._e(), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "center"
           }
-        }, [_vm._v("\n                                                            " + _vm._s(file.fno) + "\n                                                        ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(file.fno))]), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "right"
           }
-        }, [_vm._v("\n                                                            " + _vm._s(parseFloat(file.due_amount)) + "\n                                                            k\n                                                        ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(parseFloat(file.due_amount)) + " k")]), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "right"
           }
-        }, [_vm._v("\n                                                            " + _vm._s(parseFloat(file.export_receive)) + "\n                                                            k\n                                                        ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(parseFloat(file.export_receive)) + " k")]), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "right"
           }
-        }, [_vm._v("\n                                                            " + _vm._s(parseFloat(file.bank_balance)) + "\n                                                            k\n                                                        ")]), _vm._v(" "), _c("td", {
+        }, [_vm._v(_vm._s(parseFloat(file.bank_balance)) + " k")]), _vm._v(" "), _c("td", {
           staticStyle: {
             "text-align": "right"
           }
-        }, [_vm._v("\n                                                            " + _vm._s(parseFloat(file.bank_balance) + parseFloat(file.export_receive) - parseFloat(file.due_amount)) + "\n                                                            k\n                                                        ")])]);
+        }, [_vm._v(_vm._s(parseFloat(file.bank_balance) + parseFloat(file.export_receive) - parseFloat(file.due_amount)) + " k")])]);
       }), _vm._v(" "), _c("tr", {
         key: bankey + unitkey + "1" + unit.unit_total_due
       }, [_c("td", {
         attrs: {
           colspan: "2"
         }
-      }, [_c("b", [_vm._v(_vm._s(unit.unit_name) + "\n                                                                UNIT\n                                                                TOTAL")])]), _vm._v(" "), _c("td", {
+      }, [_c("b", [_vm._v(_vm._s(unit.unit_name) + " UNIT TOTAL")])]), _vm._v(" "), _c("td", {
         staticStyle: {
           "text-align": "right"
         }
-      }, [_c("b", [_vm._v(_vm._s(parseFloat(unit.unit_total_due)) + "\n                                                                k")])]), _vm._v(" "), _c("td", {
+      }, [_c("b", [_vm._v(_vm._s(parseFloat(unit.unit_total_due)) + " k")])]), _vm._v(" "), _c("td", {
         staticStyle: {
           "text-align": "right"
         }
-      }, [_c("b", [_vm._v(_vm._s(parseFloat(unit.unit_total_receive)) + "\n                                                                k")])]), _vm._v(" "), _c("td", {
+      }, [_c("b", [_vm._v(_vm._s(parseFloat(unit.unit_total_receive)) + " k")])]), _vm._v(" "), _c("td", {
         staticStyle: {
           "text-align": "right"
         }
-      }, [_c("b", [_vm._v(_vm._s(parseFloat(unit.unit_total_balance)) + "\n                                                                k")])]), _vm._v(" "), _c("td", {
+      }, [_c("b", [_vm._v(_vm._s(parseFloat(unit.unit_total_balance)) + " k")])]), _vm._v(" "), _c("td", {
         staticStyle: {
           "text-align": "right"
         }
-      }, [_c("b", [_vm._v(_vm._s(parseFloat(unit.unit_total_balance) + parseFloat(unit.unit_total_receive) - parseFloat(unit.unit_total_due)) + "\n                                                                k")])])])];
+      }, [_c("b", [_vm._v(_vm._s(parseFloat(unit.unit_total_balance) + parseFloat(unit.unit_total_receive) - parseFloat(unit.unit_total_due)) + " k")])])])];
     }), _vm._v(" "), _c("tr", {
       key: bankey + "2"
     }, [_c("td", {
@@ -105645,55 +106145,55 @@ var render = function render() {
       attrs: {
         colspan: "2"
       }
-    }, [_c("b", [_vm._v(_vm._s(bank.name) + "\n                                                            BANK TOTAL")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(bank.name) + " BANK TOTAL")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         background: "#bbdefb",
         "text-align": "right"
       }
-    }, [_c("b", [_vm._v(_vm._s(parseFloat(bank.bank_total_due)) + "\n                                                            k")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(bank.bank_total_due)) + " k")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         background: "#bbdefb",
         "text-align": "right"
       }
-    }, [_c("b", [_vm._v(_vm._s(parseFloat(bank.bank_total_receive)) + "\n                                                            k")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(bank.bank_total_receive)) + " k")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         background: "#bbdefb",
         "text-align": "right"
       }
-    }, [_c("b", [_vm._v(_vm._s(parseFloat(bank.bank_total_balance)) + "\n                                                            k")])]), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(bank.bank_total_balance)) + " k")])]), _vm._v(" "), _c("td", {
       staticStyle: {
         background: "#bbdefb",
         "text-align": "right"
       }
-    }, [_c("b", [_vm._v(_vm._s(parseFloat(bank.bank_total_balance) + parseFloat(bank.bank_total_receive) - parseFloat(bank.bank_total_due)) + "\n                                                            k")])])])];
-  }), _vm._v(" "), _c("tr", [_vm._m(61), _vm._v(" "), _c("td", {
+    }, [_c("b", [_vm._v(_vm._s(parseFloat(bank.bank_total_balance) + parseFloat(bank.bank_total_receive) - parseFloat(bank.bank_total_due)) + " k")])])])];
+  }), _vm._v(" "), _c("tr", [_vm._m(60), _vm._v(" "), _c("td", {
     staticStyle: {
       background: "#a5d6a7",
       "text-align": "right"
     }
-  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.grand_total_due)) + "\n                                                        k")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.grand_total_due)) + " k")])]), _vm._v(" "), _c("td", {
     staticStyle: {
       background: "#a5d6a7",
       "text-align": "right"
     }
-  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.grand_total_receive)) + "\n                                                        k")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.grand_total_receive)) + " k")])]), _vm._v(" "), _c("td", {
     staticStyle: {
       background: "#a5d6a7",
       "text-align": "right"
     }
-  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.grand_total_balance)) + "\n                                                        k")])]), _vm._v(" "), _c("td", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.grand_total_balance)) + " k")])]), _vm._v(" "), _c("td", {
     staticStyle: {
       background: "#a5d6a7",
       "text-align": "right"
     }
-  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.grand_total_balance) + parseFloat(_vm.resultData.grand_total_receive) - parseFloat(_vm.resultData.grand_total_due)) + "\n                                                        k")])])])]], 2)])])])])])])]) : _vm.fields.report_type === "GSP" ? _c("div", [_c("gsp-report", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.grand_total_balance) + parseFloat(_vm.resultData.grand_total_receive) - parseFloat(_vm.resultData.grand_total_due)) + " k")])])])]], 2)])])])])])])]) : _vm.fields.report_type === "GSP" ? _c("div", [_c("gsp-report", {
     attrs: {
       data: _vm.getData.data,
       fields: _vm.fields
     }
   })], 1) : _vm.fields.report_type === "certificate_of_origin" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(62)]) : _c("div", {
+  }, [_vm._m(61)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"
@@ -105757,8 +106257,8 @@ var render = function render() {
   }, [_vm.resultData.b_id == 47 ? _c("div", {
     staticClass: "row",
     staticStyle: {
-      height: "380px !important",
-      "max-height": "380px !important"
+      height: "370px !important",
+      "max-height": "370px !important"
     }
   }, [_c("div", {
     staticClass: "col"
@@ -105770,20 +106270,34 @@ var render = function render() {
     staticClass: "col-9"
   }, [_c("h6", {
     staticClass: "text-center"
-  }, [_vm._v("\n                                                    " + _vm._s(_vm.resultData.garment_description) + "\n                                                ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" \n                                                " + _vm._s(_vm.resultData.garment_description) + "\n                                                ")])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-2"
   }), _vm._v(" "), _c("div", {
     staticClass: "col-10"
-  }, [_vm.resultData.cnt_id != 142 ? _c("table", {
+  }, [_vm.resultData.size_group_status == 1 ? _c("table", {
     staticClass: "table table-borderless",
     staticStyle: {
       width: "100%"
     }
   }, [_c("tbody", _vm._l(_vm.resultData.po_info, function (po) {
-    return _c("tr", [_c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.cartons) + "\n                                                                CTNS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                ORDER NO: " + _vm._s(po.po_no) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.po_qty) + "\n                                                                PCS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                US$\n                                                                " + _vm._s(po.po_value) + "\n                                                            ")])]);
-  }), 0)]) : _vm._e()])]), _vm._v(" "), _c("div", {
+    return _c("tr", [_c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.carton_qty) + "\n                                                                CTNS\n                                                            ")]), _vm._v(" "), _c("td", [_c("table", {
+      staticClass: "table table-borderless",
+      staticStyle: {
+        width: "100%"
+      }
+    }, [_c("tbody", [_vm._l(po.size_group, function (size) {
+      return _c("tr", [_c("td", [_vm._v(_vm._s(size.group_name))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(size.size))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(size.size_value))])]);
+    }), _vm._v(" "), _c("tr", [_c("td"), _vm._v(" "), _c("td", [_vm._v(_vm._s(po.po_qty))]), _vm._v(" "), _c("td", [_vm._v("US$" + _vm._s(po.po_value))])])], 2)])])]);
+  }), 0)]) : _c("table", {
+    staticClass: "table table-borderless",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", _vm._l(_vm.resultData.po_info, function (po) {
+    return _c("tr", [_c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.carton_qty) + "\n                                                                CTNS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                ORDER NO:\n                                                                " + _vm._s(po.po_no) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.po_qty) + "\n                                                                PCS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                US$\n                                                                " + _vm._s(po.po_value) + "\n                                                            ")])]);
+  }), 0)])])]), _vm._v(" "), _c("div", {
     staticClass: "row",
     staticStyle: {
       "margin-top": "20px !important"
@@ -105795,14 +106309,20 @@ var render = function render() {
   }, [_vm._v("1. EPORTER'S NAME AND ADDRESS:")]), _vm._v(" "), _c("h6", {
     staticClass: "text-left text-uppercase"
   }, [_vm._v(_vm._s(_vm.resultData.hr_unit_name))]), _vm._v(" "), _c("h6", {
-    staticClass: "text-left text-uppercase"
-  }, [_vm._v(_vm._s(_vm.resultData.hr_unit_address))])]), _vm._v(" "), _c("div", {
+    staticClass: "text-left text-uppercase",
+    domProps: {
+      innerHTML: _vm._s(_vm.resultData.hr_unit_address)
+    }
+  })]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("h6", {
     staticClass: "text-left text-uppercase"
   }, [_vm._v("2. CONSIGNEE:")]), _vm._v(" "), _c("h6", {
-    staticClass: "text-left text-uppercase"
-  }, [_vm._v(_vm._s(_vm.resultData.notify_address))])])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
+    staticClass: "text-left text-uppercase",
+    domProps: {
+      innerHTML: _vm._s(_vm.resultData.notify_address)
+    }
+  })])]), _vm._v(" "), _c("br"), _vm._v(" "), _c("br"), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-6"
@@ -105811,18 +106331,92 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_c("tr", [_c("td", [_vm._v("TO")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            :" + _vm._s(_vm.resultData.dc_code) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                                            ORDER NO\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            :" + _vm._s(_vm.resultData.po_no) + "\n                                                        ")])]), _vm._v(" "), _vm._m(63), _vm._v(" "), _vm._m(64), _vm._v(" "), _vm._m(65), _vm._v(" "), _vm._m(66), _vm._v(" "), _vm._m(67)])])]), _vm._v(" "), _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("td", [_vm._v("TO")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                :" + _vm._s(_vm.resultData.dc_code) + "\n                                                            ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                                                ORDER NO\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                :" + _vm._s(_vm.resultData.po_no) + "\n                                                            ")])]), _vm._v(" "), _vm._m(62), _vm._v(" "), _vm._m(63), _vm._v(" "), _vm._m(64), _vm._v(" "), _vm._m(65), _vm._v(" "), _vm._m(66)])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6"
   }, [_c("table", {
     staticClass: "table table-borderless",
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tbody", [_c("tr", [_c("td", [_vm._v("INVOICE NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.invoice_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.invoice_date, "DD-MM-YYYY")) + " \n                                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                                            CONTRACT NO:\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.lc_contract_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.contract_issue_date, "DD-MM-YYYY")) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("B/L NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.bl_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("Date:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.bl_date, "DD-MM-YYYY")) + "\n                                                        ")])])])])])])])]) : _c("div", {
+  }, [_c("tbody", [_c("tr", [_c("td", [_vm._v("INVOICE NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.invoice_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.invoice_date, "DD-MM-YYYY")) + " \n                                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                                            CONTRACT NO:\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.lc_contract_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.contract_issue_date, "DD-MM-YYYY")) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_vm.resultData.ship_mode_id == 1 ? _c("td", [_vm._v("HAWB NO:")]) : _vm._e(), _vm._v(" "), _vm.resultData.ship_mode_id == 2 ? _c("td", [_vm._v("B/L NO:")]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.bl_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.bl_date, "DD-MM-YYYY")) + "\n                                                        ")])])])])])])])]) : _vm.resultData.b_id == 49 ? _c("div", {
     staticClass: "row",
     staticStyle: {
-      height: "385px !important",
-      "max-height": "385px !important"
+      height: "370px !important",
+      "max-height": "370px !important"
+    }
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-2"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-10"
+  }, [_c("table", {
+    staticClass: "table table-borderless",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    staticClass: "text-right"
+  }), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(this.total_carton) + "\n                                                                CTNS\n                                                            ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(this.total_po) + "\n                                                                PCS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                US$\n                                                                " + _vm._s(this.total_value) + "\n                                                            ")])])])])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-4"
+  }, [_vm._m(67), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_vm._v("G.S")]), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_vm._v("ORDER NO.")]), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_vm._v("STYLE NO.")]), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_vm._v(_vm._s(_vm.resultData.cnt_name))]), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_vm._v("C/NO.")])]), _vm._v(" "), _c("div", {
+    staticClass: "col-8"
+  }, [_c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_vm._v(_vm._s(_vm.resultData.garment_description))]), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_vm._v(_vm._s(_vm.resultData.po_no))]), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_vm._v(_vm._s(_vm.resultData.style_no))])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_vm._m(68), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_vm._v(_vm._s(_vm.resultData.hr_unit_name))]), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase",
+    domProps: {
+      innerHTML: _vm._s(_vm.resultData.hr_unit_address)
+    }
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col"
+  }, [_vm._m(69), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase",
+    domProps: {
+      innerHTML: _vm._s(_vm.resultData.notify_address)
+    }
+  })])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-6"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-6"
+  }, [_c("table", {
+    staticClass: "table table-borderless",
+    staticStyle: {
+      width: "100%"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", [_vm._v("INVOICE NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.invoice_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.invoice_date, "DD-MM-YYYY")) + " \n                                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                                            CONTRACT NO:\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.lc_contract_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.contract_issue_date, "DD-MM-YYYY")) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("EXP NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.exp_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.exp_date, "DD-MM-YYYY")) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_vm.resultData.ship_mode_id == 1 ? _c("td", [_vm._v("HAWB NO:")]) : _vm._e(), _vm._v(" "), _vm.resultData.ship_mode_id == 2 ? _c("td", [_vm._v("BL NO:")]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.bl_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.bl_date, "DD-MM-YYYY")) + "\n                                                        ")])])])])])])])]) : _vm.resultData.b_id == 68 ? _c("div", {
+    staticClass: "row",
+    staticStyle: {
+      height: "370px !important",
+      "max-height": "370px !important"
     }
   }, [_c("div", {
     staticClass: "col"
@@ -105832,9 +106426,11 @@ var render = function render() {
     staticClass: "col-3"
   }), _vm._v(" "), _c("div", {
     staticClass: "col-9"
+  }, [_c("div", {
+    staticClass: "col-9"
   }, [_c("h6", {
     staticClass: "text-center"
-  }, [_vm._v("\n                                                    " + _vm._s(_vm.resultData.garment_description) + "\n                                                ")])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v(" \n                                                " + _vm._s(_vm.resultData.garment_description) + "\n                                                ")])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-2"
@@ -105845,8 +106441,8 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(68), _vm._v(" "), _c("tbody", [_vm._l(_vm.resultData.po_info, function (po) {
-    return _c("tr", [_c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.cartons) + "\n                                                                CTNS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.material) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.po_no) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.po_qty) + "\n                                                                PCS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                US$\n                                                                " + _vm._s(po.po_value) + "\n                                                            ")])]);
+  }, [_vm._m(70), _vm._v(" "), _c("tbody", [_vm._l(_vm.resultData.po_info, function (po) {
+    return _c("tr", [_c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.carton_qty) + "\n                                                                CTNS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.material) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.po_no) + "\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(po.po_qty) + "\n                                                                PCS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                US$\n                                                                " + _vm._s(po.po_value) + "\n                                                            ")])]);
   }), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "text-right"
   }, [_vm._v("\n                                                                TOTAL:\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(this.total_carton) + "\n                                                                CTNS\n                                                            ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(this.total_po) + "\n                                                                PCS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                US$\n                                                                " + _vm._s(this.total_value) + "\n                                                            ")])])], 2)]) : _c("table", {
@@ -105856,58 +106452,77 @@ var render = function render() {
     }
   }, [_c("tbody", [_c("tr", [_c("td", {
     staticClass: "text-right"
-  }), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(this.total_carton) + "\n                                                                CTNS\n                                                            ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(this.total_po) + "\n                                                                PCS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                US$\n                                                                " + _vm._s(this.total_value) + "\n                                                            ")])])])])])]), _vm._v(" "), _vm._m(69), _vm._v(" "), _c("div", {
-    staticClass: "row"
+  }), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(this.total_carton) + "\n                                                                CTNS\n                                                            ")]), _vm._v(" "), _c("td"), _vm._v(" "), _c("td"), _vm._v(" "), _c("td", [_vm._v("\n                                                                " + _vm._s(this.total_po) + "\n                                                                PCS\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                                US$\n                                                                " + _vm._s(this.total_value) + "\n                                                            ")])])])])])]), _vm._v(" "), _vm._m(71), _vm._v(" "), _c("div", {
+    staticClass: "row",
+    staticStyle: {
+      "margin-top": "10px !important"
+    }
   }, [_c("div", {
-    staticClass: "col-3"
+    staticClass: "col-6"
   }, [_c("h6", {}, [_vm._v("\n                                                    SHIPPING MARK:\n                                                ")]), _vm._v(" "), _c("h6", {
     staticClass: "text-uppercase"
   }, [_vm._v("\n                                                    " + _vm._s(_vm.resultData.cnt_name) + "\n                                                ")]), _vm._v(" "), _c("h6", {}, [_vm._v("C/NO:")]), _vm._v(" "), _c("h6", {}, [_vm._v("\n                                                    MADE IN BANGLADESH\n                                                ")])]), _vm._v(" "), _c("div", {
-    staticClass: "col-4"
+    staticClass: "col-6"
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col"
-  }, [_c("h6", {}, [_vm._v("\n                                                            CONSIGNEE:\n                                                        ")]), _vm._v(" "), _c("h6", {}, [_vm._v("\n                                                            " + _vm._s(_vm.resultData.b_name) + "\n                                                        ")]), _vm._v(" "), _c("h6", {
-    staticClass: "text-uppercase"
-  }, [_vm._v("\n                                                            " + _vm._s(_vm.resultData.road) + "\n                                                        ")]), _vm._v(" "), _c("h6", {
-    staticClass: "text-uppercase"
-  }, [_vm._v("\n                                                            " + _vm._s(_vm.resultData.address) + "\n                                                        ")]), _vm._v(" "), _c("h6", {
-    staticClass: "text-uppercase"
-  }, [_vm._v("\n                                                            " + _vm._s(_vm.resultData.city) + "\n                                                            " + _vm._s(_vm.resultData.zip) + "\n                                                        ")]), _vm._v(" "), _c("h6", {}, [_vm._v("\n                                                            " + _vm._s(_vm.resultData.cnt_name) + "\n                                                        ")])])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-5"
+  }, [_c("h6", {}, [_vm._v("\n                                                            CONSIGNEE:\n                                                        ")]), _vm._v(" "), _c("h6", {
+    staticClass: "text-left text-uppercase",
+    domProps: {
+      innerHTML: _vm._s(_vm.resultData.notify_address)
+    }
+  })])])])]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-3"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-9"
   }, [_c("table", {
     staticClass: "table table-borderless",
     staticStyle: {
       width: "100%"
     }
-  }, [_c("tr", [_c("td", [_vm._v("INVOICE NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.invoice_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("Date:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.invoice_date) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                                            CONTRACT NO:\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.lc_contract_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("Date:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.contract_issue_date) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("B/L NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.bl_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("Date:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.bl_date) + "\n                                                        ")])])])])])])]), _vm._v(" "), _c("div", {
+  }, [_c("tr", [_c("td", [_vm._v("INVOICE NO:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.invoice_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.invoice_date, "DD-MM-YYYY")) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_c("td", [_vm._v("\n                                                            CONTRACT NO:\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.lc_contract_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.contract_issue_date, "DD-MM-YYYY")) + "\n                                                        ")])]), _vm._v(" "), _c("tr", [_vm.resultData.ship_mode_id == 1 ? _c("td", [_vm._v("HAWB NO:")]) : _vm._e(), _vm._v(" "), _vm.resultData.ship_mode_id == 2 ? _c("td", [_vm._v("B/L NO:")]) : _vm._e(), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm.resultData.bl_no) + "\n                                                        ")]), _vm._v(" "), _c("td", [_vm._v("DT:")]), _vm._v(" "), _c("td", [_vm._v("\n                                                            " + _vm._s(_vm._f("moment")(_vm.resultData.bl_date, "DD-MM-YYYY")) + "\n                                                        ")])])])])])])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "row port-info"
   }, [_c("div", {
     staticClass: "col"
   }, [_c("p", {
     staticClass: "text-uppercase",
     staticStyle: {
-      "margin-left": "300px !important"
+      "margin-left": "300px !important",
+      "margin-top": "5px !important"
     }
   }, [_vm._v("\n                                            " + _vm._s(_vm.resultData.port_name) + " ,\n                                            " + _vm._s(_vm.resultData.cnt_name) + "\n                                        ")]), _vm._v(" "), _c("p", {
     staticClass: "text-uppercase",
     staticStyle: {
       "margin-left": "110px !important"
     }
-  }, [_vm._v("\n                                            " + _vm._s(_vm.resultData.port_of_loading) + " , BANGLADESH\n                                            "), _c("span", {
+  }, [_c("span", {
+    staticStyle: {
+      "margin-top": "10px !important"
+    }
+  }, [_vm._v("\n                                            " + _vm._s(_vm.resultData.port_of_loading) + " , BANGLADESH\n                                        ")]), _vm._v(" "), _vm.resultData.ship_mode_id == 2 ? _c("span", {
     staticStyle: {
       "margin-left": "200px !important",
       "font-size": "8pt !important",
-      color: "#000 !important"
+      color: "#000 !important",
+      "margin-top": "10px !important"
     }
-  }, [_vm._v(_vm._s(_vm.resultData.vessel_name) + "\n                                                ")])]), _vm._v(" "), _c("p", {
+  }, [_vm._v(_vm._s(_vm.resultData.vessel_name) + "\n                                                ")]) : _vm._e(), _vm._v(" "), _vm.resultData.ship_mode_id == 1 ? _c("span", {
+    staticStyle: {
+      "margin-left": "200px !important",
+      "font-size": "8pt !important",
+      color: "#000 !important",
+      "margin-top": "10px !important"
+    }
+  }, [_vm._v("BY AIR\n                                                ")]) : _vm._e()]), _vm._v(" "), _c("p", {
     staticStyle: {
       "margin-left": "180px !important"
     }
-  }, [_vm._v("\n                                        " + _vm._s(_vm._f("moment")(_vm.resultData.vessel_sail, "DD-MM-YYYY")) + " \n                                        ")])])])])])])])])]) : _vm.fields.report_type === "chiles_certificate_of_origin" ? _c("div", [_vm.loader ? _c("div", {
+  }, [_vm._v("\n                                            " + _vm._s(_vm._f("moment")(_vm.resultData.vessel_sail, "DD-MM-YYYY")) + "\n                                        ")])])])])])])])])]) : _vm.fields.report_type === "chiles_certificate_of_origin" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(70)]) : _c("div", {
+  }, [_vm._m(72)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"
@@ -105968,14 +106583,14 @@ var render = function render() {
     on: {
       scroll: _vm.onScroll
     }
-  }, [_vm._m(71)])])])])])]) : _vm.fields.report_type === "manufacturers_decleration" ? _c("div", [_c("manufacturer-report", {
+  }, [_vm._m(73)])])])])])]) : _vm.fields.report_type === "manufacturers_decleration" ? _c("div", [_c("manufacturer-report", {
     attrs: {
       data: _vm.getData.data,
       fields: _vm.fields
     }
   })], 1) : _vm.fields.report_type === "dad_transaction" ? _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(72)]) : _c("div", {
+  }, [_vm._m(74)]) : _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-sm-12"
@@ -106115,7 +106730,7 @@ var render = function render() {
     staticStyle: {
       width: "100%"
     }
-  }, [_vm._m(73), _vm._v(" "), _c("tbody", [Object.keys(_vm.resultData.transactions).length > 0 ? [_vm._l(_vm.resultData.transactions, function (transaction, date) {
+  }, [_vm._m(75), _vm._v(" "), _c("tbody", [Object.keys(_vm.resultData.transactions).length > 0 ? [_vm._l(_vm.resultData.transactions, function (transaction, date) {
     return [_vm._l(transaction.items, function (item, key) {
       return _c("tr", {
         key: date + "_" + key
@@ -106153,7 +106768,7 @@ var render = function render() {
         colspan: "5"
       }
     }, [_c("b", [_vm._v(_vm._s(parseFloat(transaction.balance).toFixed(2)))])])])];
-  }), _vm._v(" "), _c("tr", [_vm._m(74), _vm._v(" "), _c("td", {
+  }), _vm._v(" "), _c("tr", [_vm._m(76), _vm._v(" "), _c("td", {
     staticStyle: {
       border: "1px solid black"
     }
@@ -106172,9 +106787,14 @@ var render = function render() {
       "text-align": "right",
       border: "1px solid"
     }
-  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.current_balance).toFixed(2)))])])])] : [_vm._m(75)]], 2)])])])])])])]) : _c("div", [_vm.loader ? _c("div", {
+  }, [_c("b", [_vm._v(_vm._s(parseFloat(_vm.resultData.current_balance).toFixed(2)))])])])] : [_vm._m(77)]], 2)])])])])])])]) : _vm.fields.report_type === "B255E" ? _c("div", [_c("B255E-report", {
+    attrs: {
+      data: _vm.getData.data,
+      fields: _vm.fields
+    }
+  })], 1) : _c("div", [_vm.loader ? _c("div", {
     staticClass: "row"
-  }, [_vm._m(76)]) : _c("div", {
+  }, [_vm._m(78)]) : _c("div", {
     staticClass: "row"
   }, [_vm.availableColumnSection ? _c("div", {
     staticClass: "pr-0",
@@ -106188,7 +106808,7 @@ var render = function render() {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "form-group mb-2 report-section-fixed"
-  }, [_vm._m(77), _vm._v(" "), _c("hr", {
+  }, [_vm._m(79), _vm._v(" "), _c("hr", {
     staticClass: "mt-2"
   }), _vm._v(" "), _vm._l(_vm.availcolumn, function (column) {
     return _c("div", {
@@ -106278,7 +106898,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "las la-bars"
-  })]), _vm._v(" "), _vm._m(78), _vm._v(" "), _c("a", {
+  })]), _vm._v(" "), _vm._m(80), _vm._v(" "), _c("a", {
     staticClass: "btn btn-sm btn-info hidden-print",
     attrs: {
       href: _vm.urldata,
@@ -106498,6 +107118,110 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
+  return _c("td", {
+    attrs: {
+      colspan: "12"
+    }
+  }, [_c("p", {
+    staticClass: "text-center"
+  }, [_vm._v("\n                                                    No Data Found!\n                                                ")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("L/C Number")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Supplier")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Bank")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Item")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Fab Qty")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Inv No.")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Pkg")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("MOD")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("UP")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Accept Date")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-center"
+  }, [_c("b", [_vm._v("Due Date")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    staticClass: "text-right"
+  }, [_c("b", [_vm._v("Value")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("td", {
+    attrs: {
+      colspan: "11"
+    }
+  }, [_c("b", [_vm._v("Total Due")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
   return _c("div", {
     staticClass: "col"
   }, [_c("div", {
@@ -106580,153 +107304,6 @@ var staticRenderFns = [function () {
       colspan: "4"
     }
   }, [_vm._v("\n                                            AS PER INVOICE\n                                        ")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("div", {
-    staticClass: "col"
-  }, [_c("div", {
-    staticClass: "panel"
-  }, [_c("div", {
-    staticClass: "panel-body pt-5"
-  }, [_c("div", {
-    staticClass: "pageload report-section-fixed"
-  }, [_c("div", {
-    staticClass: "animationLoading"
-  }, [_c("div", {
-    attrs: {
-      id: "container-loader"
-    }
-  }, [_c("div", {
-    attrs: {
-      id: "one"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "two"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "three"
-    }
-  })]), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "four"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "five"
-    }
-  }), _vm._v(" "), _c("div", {
-    attrs: {
-      id: "six"
-    }
-  })])])])])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    attrs: {
-      colspan: "12"
-    }
-  }, [_c("p", {
-    staticClass: "text-center"
-  }, [_vm._v("\n                                                        No Data Found!\n                                                    ")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("L/C\n                                                                Number")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Supplier")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Bank")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Item")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Fab Qty")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Inv No.")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Pkg")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("MOD")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("UP")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Accept\n                                                                Date")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-center"
-  }, [_c("b", [_vm._v("Due Date")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    staticClass: "text-right"
-  }, [_c("b", [_vm._v("Value")])]);
-}, function () {
-  var _vm = this,
-      _c = _vm._self._c;
-
-  return _c("td", {
-    attrs: {
-      colspan: "11"
-    }
-  }, [_c("b", [_vm._v("Total Due")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -106864,14 +107441,14 @@ var staticRenderFns = [function () {
 
   return _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v("Ship Bill\n                                                            Date")])]);
+  }, [_c("b", [_vm._v("Ship Bill Date")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
   return _c("td", {
     staticClass: "text-center"
-  }, [_c("b", [_vm._v("Exp Estimate\n                                                            Date")])]);
+  }, [_c("b", [_vm._v("Exp Estimate Date")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -107202,27 +107779,48 @@ var staticRenderFns = [function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("tr", [_c("td", [_vm._v("SIZE")]), _vm._v(" "), _c("td", [_vm._v("\n                                                           :\n                                                        ")])]);
+  return _c("tr", [_c("td", [_vm._v("SIZE")]), _vm._v(" "), _c("td", [_vm._v(":")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("tr", [_c("td", [_vm._v("COLOUR")]), _vm._v(" "), _c("td", [_vm._v("\n                                                           :\n                                                        ")])]);
+  return _c("tr", [_c("td", [_vm._v("COLOUR")]), _vm._v(" "), _c("td", [_vm._v(":")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("tr", [_c("td", [_vm._v("NO OF PCS IN CRTN")]), _vm._v(" "), _c("td", [_vm._v("\n                                                           :\n                                                        ")])]);
+  return _c("tr", [_c("td", [_vm._v("\n                                                                NO OF PCS IN\n                                                                CRTN\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v(":")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("tr", [_c("td", [_vm._v("CRTN NO")]), _vm._v(" "), _c("td", [_vm._v("\n                                                           :\n                                                        ")])]);
+  return _c("tr", [_c("td", [_vm._v("CRTN NO")]), _vm._v(" "), _c("td", [_vm._v(":")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
 
-  return _c("tr", [_c("td", [_vm._v("CRTN MSRMNT")]), _vm._v(" "), _c("td", [_vm._v("\n                                                           :\n                                                        ")])]);
+  return _c("tr", [_c("td", [_vm._v("\n                                                                CRTN MSRMNT\n                                                            ")]), _vm._v(" "), _c("td", [_vm._v(":")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_c("u", [_vm._v("SHIPPING MARK")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_c("u", [_vm._v("SHIPPER")])]);
+}, function () {
+  var _vm = this,
+      _c = _vm._self._c;
+
+  return _c("h6", {
+    staticClass: "text-left text-uppercase"
+  }, [_c("u", [_vm._v("INVOICE ORDERS")])]);
 }, function () {
   var _vm = this,
       _c = _vm._self._c;
@@ -193392,6 +193990,25 @@ exports.push([module.i, "\n.modal-footer[data-v-cf4afae6]{\n        position: -w
 
 /***/ }),
 
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css&":
+/*!************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css& ***!
+  \************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+exports.i(__webpack_require__(/*! -!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../public/assets/css/print/commercial/B255E-print-report.css */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./public/assets/css/print/commercial/B255E-print-report.css"), "");
+
+// module
+exports.push([module.i, "\n", ""]);
+
+// exports
+
+
+/***/ }),
+
 /***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/GspReport.vue?vue&type=style&index=0&id=6273d064&scoped=true&lang=css&":
 /*!**********************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/reports/GspReport.vue?vue&type=style&index=0&id=6273d064&scoped=true&lang=css& ***!
@@ -193423,7 +194040,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\n.custom-control-label[data-v-50209348] {\n  min-width: 45px;\n}\n.sidepanel[data-v-50209348] {\n  width: auto;\n  position: absolute;\n  z-index: 1;\n  height: auto;\n  top: 0;\n  left: 0;\n  display: inline-block;\n}\n.form-control[data-v-50209348] {\n  height: 28px;\n}\n.custom-control[data-v-50209348] {\n  padding-top: 4px;\n}\n.report-top-section[data-v-50209348] {\n  border-right: 1px solid #ccc;\n}\n.input-col[data-v-50209348] {\n  z-index: 0;\n}\n.z-index-1[data-v-50209348] {\n  z-index: 1;\n}\n.z-index-2[data-v-50209348] {\n  z-index: 2;\n}\n.z-index-3[data-v-50209348] {\n  z-index: 3;\n}\n.column_section_content[data-v-50209348] {\n  height: 355px;\n  overflow: auto;\n  width: auto;\n}\n.scolumn_section_content[data-v-50209348] {\n  height: 278px;\n  overflow: auto;\n  width: auto;\n}\n.v-expansion-panel-header[data-v-50209348] {\n  background: white;\n  border: 1px solid #ccc;\n  width: 100%;\n  display: flex;\n  justify-content: space-between;\n  padding: 10px;\n}\n.form-group.required label[data-v-50209348]::after {\n  content: \"*\";\n  color: red;\n}\n", ""]);
+exports.push([module.i, "\n.custom-control-label[data-v-50209348] {\n    min-width: 45px;\n}\n.sidepanel[data-v-50209348] {\n    width: auto;\n    position: absolute;\n    z-index: 1;\n    height: auto;\n    top: 0;\n    left: 0;\n    display: inline-block;\n}\n.form-control[data-v-50209348] {\n    height: 28px;\n}\n.custom-control[data-v-50209348] {\n    padding-top: 4px;\n}\n.report-top-section[data-v-50209348] {\n    border-right: 1px solid #ccc;\n}\n.input-col[data-v-50209348] {\n    z-index: 0;\n}\n.z-index-1[data-v-50209348] {\n    z-index: 1;\n}\n.z-index-2[data-v-50209348] {\n    z-index: 2;\n}\n.z-index-3[data-v-50209348] {\n    z-index: 3;\n}\n.column_section_content[data-v-50209348] {\n    height: 355px;\n    overflow: auto;\n    width: auto;\n}\n.scolumn_section_content[data-v-50209348] {\n    height: 278px;\n    overflow: auto;\n    width: auto;\n}\n.v-expansion-panel-header[data-v-50209348] {\n    background: white;\n    border: 1px solid #ccc;\n    width: 100%;\n    display: flex;\n    justify-content: space-between;\n    padding: 10px;\n}\n.form-group.required label[data-v-50209348]::after {\n    content: \"*\";\n    color: red;\n}\n", ""]);
 
 // exports
 
@@ -193461,7 +194078,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/c
 
 
 // module
-exports.push([module.i, "\ntable[data-v-05b00ea4],\nth[data-v-05b00ea4],\ntr[data-v-05b00ea4],\ntd[data-v-05b00ea4] {\n    border: 1px solid black;\n}\n.empty-cell[data-v-05b00ea4] {\n    border: none;\n    background: white;\n}\n.total[data-v-05b00ea4] {\n    background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-05b00ea4] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-05b00ea4] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-05b00ea4] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-05b00ea4] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-05b00ea4] {\n    border-bottom: none !important;\n}\n.custom-control[data-v-05b00ea4] {\n    padding-top: 4px;\n}\n.table-warning[data-v-05b00ea4] {\n    background-color: #fff271;\n}\n.table-danger[data-v-05b00ea4] {\n    background-color: #ff7775;\n}\n.table-success[data-v-05b00ea4] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-05b00ea4] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-05b00ea4] {\n        background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\n        width: 100px !important;\n}\n.empty-cell[data-v-05b00ea4] {\n        border: none;\n}\n}\n.text-block[data-v-05b00ea4] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-05b00ea4] {\n    width: 200px;\n}\n.bg-yellow[data-v-05b00ea4] {\n    background: yellow;\n}\n.modal[data-v-05b00ea4] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-05b00ea4] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-05b00ea4] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n", ""]);
+exports.push([module.i, "\n/* table,\nth,\ntr,\ntd {\n    border: 1px solid black;\n} */\n.empty-cell[data-v-05b00ea4] {\n    border: none;\n    background: white;\n}\n.total[data-v-05b00ea4] {\n    background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\n    width: 100px !important;\n}\n.custom-control-label[data-v-05b00ea4] {\n    min-width: 45px;\n}\n.report-section-fixed[data-v-05b00ea4] {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th[data-v-05b00ea4] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head[data-v-05b00ea4] {\n    position: -webkit-sticky;\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th[data-v-05b00ea4] {\n    border-bottom: none !important;\n}\n.custom-control[data-v-05b00ea4] {\n    padding-top: 4px;\n}\n.table-warning[data-v-05b00ea4] {\n    background-color: #fff271;\n}\n.table-danger[data-v-05b00ea4] {\n    background-color: #ff7775;\n}\n.table-success[data-v-05b00ea4] {\n    background-color: #4ac223;\n}\n@media print {\n.text-block[data-v-05b00ea4] {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total[data-v-05b00ea4] {\n        background: yellow;\n}\n.delivery_date[data-v-05b00ea4] {\n        width: 100px !important;\n}\n.empty-cell[data-v-05b00ea4] {\n        border: none;\n}\n}\n.text-block[data-v-05b00ea4] {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra[data-v-05b00ea4] {\n    width: 200px;\n}\n.bg-yellow[data-v-05b00ea4] {\n    background: yellow;\n}\n.modal[data-v-05b00ea4] {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input[data-v-05b00ea4] {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i[data-v-05b00ea4] {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n", ""]);
 
 // exports
 
@@ -194982,6 +195599,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 // module
 exports.push([module.i, "\n.stock_regular {\ncolor:white !important;\nbackground:#0692a2 !important;\n}\n.text-white{\ncolor:white !important;\n}\n.elevation-2 td:nth-child(5)\n{\npadding: 0 !important;\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./public/assets/css/print/commercial/B255E-print-report.css":
+/*!****************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./public/assets/css/print/commercial/B255E-print-report.css ***!
+  \****************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, ".empty-cell {\n    border: none;\n    background: white;\n}\n.total {\n    background: yellow;\n}\n.delivery_date {\n    width: 100px !important;\n}\n.custom-control-label {\n    min-width: 45px;\n}\n.report-section-fixed {\n    height: calc(100vh - 185px);\n    padding-bottom: 10px;\n    overflow: auto;\n    top: 0;\n}\n#report-section table thead tr th {\n    position: sticky;\n    top: 0;\n    border-bottom: 1px solid #ccc;\n}\n.sticky-head {\n    position: sticky;\n    top: 0;\n    background: white;\n}\n#printArea table thead tr th {\n    border-bottom: none !important;\n}\n.custom-control {\n    padding-top: 4px;\n}\n.table-warning {\n    background-color: #fff271;\n}\n.table-danger {\n    background-color: #ff7775;\n}\n.table-success {\n    background-color: #4ac223;\n}\n@page {\n    size: A4;\n    margin: 0;\n}\n@media print {\nhtml,\n    body {\n        width: 210mm;\n        height: 297mm;\n}\n.text-block {\n        white-space: nowrap !important;\n        width: 80px !important;\n}\n.total {\n        background: yellow;\n}\n.delivery_date {\n        width: 100px !important;\n}\n.empty-cell {\n        border: none;\n}\n}\n.text-block {\n    white-space: nowrap;\n    width: 80px;\n}\n.text-block-extra {\n    width: 200px;\n}\n.bg-yellow {\n    background: yellow;\n}\n.modal {\n    background: rgba(0, 0, 0, 0.5) !important;\n}\n.icon-input {\n    margin-bottom: 10px;\n    position: relative;\n    float: right;\n}\n.icon-input i {\n    position: absolute;\n    top: 0;\n    right: 0px;\n    width: 30px;\n    height: 35px;\n    background: #0796a5;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 0 6px 6px 0;\n    color: white;\n}\n", ""]);
 
 // exports
 
@@ -269450,6 +270086,36 @@ options.transform = transform
 options.insertInto = undefined;
 
 var update = __webpack_require__(/*! ../../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css&":
+/*!****************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css& ***!
+  \****************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css& */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css&");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
 
 if(content.locals) module.exports = content.locals;
 
@@ -348663,6 +349329,93 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/Commercial/reports/B255EReport.vue":
+/*!********************************************************************!*\
+  !*** ./resources/js/components/Commercial/reports/B255EReport.vue ***!
+  \********************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _B255EReport_vue_vue_type_template_id_513c64c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./B255EReport.vue?vue&type=template&id=513c64c2&scoped=true& */ "./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=template&id=513c64c2&scoped=true&");
+/* harmony import */ var _B255EReport_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./B255EReport.vue?vue&type=script&lang=js& */ "./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport *//* harmony import */ var _B255EReport_vue_vue_type_style_index_0_id_513c64c2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css& */ "./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _B255EReport_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
+  _B255EReport_vue_vue_type_template_id_513c64c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"],
+  _B255EReport_vue_vue_type_template_id_513c64c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "513c64c2",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/Commercial/reports/B255EReport.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=script&lang=js&":
+/*!*********************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=script&lang=js& ***!
+  \*********************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_B255EReport_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib??vue-loader-options!./B255EReport.vue?vue&type=script&lang=js& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=script&lang=js&");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_B255EReport_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css&":
+/*!*****************************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css& ***!
+  \*****************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_B255EReport_vue_vue_type_style_index_0_id_513c64c2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/style-loader!../../../../../node_modules/css-loader??ref--6-1!../../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../../node_modules/postcss-loader/src??ref--6-2!../../../../../node_modules/vue-loader/lib??vue-loader-options!./B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css& */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=style&index=0&id=513c64c2&scoped=true&lang=css&");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_B255EReport_vue_vue_type_style_index_0_id_513c64c2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_B255EReport_vue_vue_type_style_index_0_id_513c64c2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_B255EReport_vue_vue_type_style_index_0_id_513c64c2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_B255EReport_vue_vue_type_style_index_0_id_513c64c2_scoped_true_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=template&id=513c64c2&scoped=true&":
+/*!***************************************************************************************************************!*\
+  !*** ./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=template&id=513c64c2&scoped=true& ***!
+  \***************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_B255EReport_vue_vue_type_template_id_513c64c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../../node_modules/babel-loader/lib??ref--4-0!../../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../../node_modules/vue-loader/lib??vue-loader-options!./B255EReport.vue?vue&type=template&id=513c64c2&scoped=true& */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/Commercial/reports/B255EReport.vue?vue&type=template&id=513c64c2&scoped=true&");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_B255EReport_vue_vue_type_template_id_513c64c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_B255EReport_vue_vue_type_template_id_513c64c2_scoped_true___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/Commercial/reports/GspReport.vue":
 /*!******************************************************************!*\
   !*** ./resources/js/components/Commercial/reports/GspReport.vue ***!
@@ -358373,8 +359126,8 @@ Vue.component('store-loan-stock-list', __webpack_require__(/*! ./../components/S
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-__webpack_require__(/*! /media/xinnah/Data/work/erpdev/resources/js/app.js */"./resources/js/app.js");
-module.exports = __webpack_require__(/*! /media/xinnah/Data/work/erpdev/resources/sass/app.scss */"./resources/sass/app.scss");
+__webpack_require__(/*! /home/mahfuz/project/office/github/erp/resources/js/app.js */"./resources/js/app.js");
+module.exports = __webpack_require__(/*! /home/mahfuz/project/office/github/erp/resources/sass/app.scss */"./resources/sass/app.scss");
 
 
 /***/ })

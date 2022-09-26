@@ -13916,90 +13916,92 @@ __webpack_require__.r(__webpack_exports__);
         align: "center",
         // width: "20%",
         filterable: true,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "Invoice No.",
-        value: "invoice_no",
-        align: "center",
-        // width: "20%",
-        filterable: true,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "Invoice Date",
-        value: "invoice_date",
-        align: "center",
-        // width: "20%",
-        filterable: true,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "Exp. No.",
-        value: "exp_no",
-        align: "center",
-        // width: "20%",
-        filterable: true,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "Exp. Date",
-        value: "exp_date",
-        align: "center",
-        // width: "20%",
-        filterable: true,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "ELC No.",
-        value: "elc_no",
-        align: "left",
-        // width: "15%",
-        filterable: true,
-        divider: true,
-        "class": "font12"
-      }, {
-        text: "ELC Date",
-        value: "elc_date",
-        align: "center",
-        // width: "15%",
-        filterable: true,
-        divider: true,
-        "class": "font12"
+        divider: true
       }, {
         text: "ELC Bank",
         value: "bank_name",
         align: "center",
-        // width: "10%",
+        width: "30%",
         filterable: true,
-        divider: true,
-        "class": "font12"
+        divider: true
       }, {
         text: "Buyer",
         value: "b_name",
         align: "center",
         // width: "10%",
         filterable: true,
-        divider: true,
-        // class:"hidden-print"
-        "class": "font12"
+        divider: true // class:"hidden-print"
+
+      }, {
+        text: "Invoice No.",
+        value: "invoice_no",
+        align: "center",
+        // width: "20%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "ELC/Contact No.",
+        value: "elc_no",
+        align: "center",
+        // width: "15%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Bank Sub Date",
+        value: "bank_sub_date",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Bank Bill No",
+        value: "bank_bill_no",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Courier No",
+        value: "courier_no",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Courier Date",
+        value: "negotiation_date",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Discrepancy Date",
+        value: "description_date",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true
+      }, {
+        text: "Payment Due Date",
+        value: "payment_due_date",
+        align: "center",
+        // width: "10%",
+        filterable: true,
+        divider: true
       }, {
         text: "Statement Date",
         value: "statement_date",
         align: "center",
         // width: "10%",
         filterable: true,
-        divider: true,
-        // class:"hidden-print"
-        "class": "font12"
+        divider: true
       }, {
         text: "Actions",
         value: "actions",
         // width: "20%",
         align: "center",
         sortable: false,
-        divider: true,
-        "class": "hidden-print font12"
+        divider: true
       }],
       tableData: [],
       errors: {}
@@ -70508,9 +70510,6 @@ var render = function render() {
       expression: "\n                                                            fields.statement_date\n                                                        "
     }],
     staticClass: "form-control",
-    staticStyle: {
-      background: "antiquewhite"
-    },
     attrs: {
       type: "date",
       id: "statement_date",

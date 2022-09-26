@@ -565,7 +565,6 @@ export default {
                                 additional_measurement:""
                             };
                             this.dialog = false; 
-
                         }
                         
                         $.notify(response.data.message,response.data.status === true ? 'success' : 'error');

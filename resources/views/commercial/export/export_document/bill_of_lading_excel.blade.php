@@ -246,6 +246,8 @@
                     <p></p>
                     <p>HS CODE:{{$export['export']->hs_code??''}}</p>
                     <p></p>
+                    <p>CUSTOM CODE: 301</p>
+                    <p></p>
                 </td>
                 <td colspan="1" rowspan="1" style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;"></td>
                 <td colspan="1" rowspan="1" style=" font-size:11px; border-right:1px solid black;border-bottom:1px solid black; background:#fff; text-align:center;"></td>

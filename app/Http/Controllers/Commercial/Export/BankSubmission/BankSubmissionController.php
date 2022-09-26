@@ -80,12 +80,7 @@ class BankSubmissionController extends Controller
     public function update(Request $request, $id)
     {
        //
-
-
-
        $data['status'] = false;
-
-
        DB::beginTransaction();
        try {
            $bankSubmission = DB::table('mbmcomm.export_master')->where('id',$id)->update(collect($request->all())->except(['id','index'])->merge([

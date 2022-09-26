@@ -304,7 +304,7 @@
                                                     "
                                                 >
                                                     {{
-                                                        resultData.total_carton_qty
+                                                        resultData.total_carton
                                                     }}
                                                     CTNS
                                                 </p>
@@ -1091,36 +1091,30 @@
                                     id="printArea"
                                 >
                                     <div
-                                    v-if="resultData.b_id == 47"
+                                        v-if="resultData.b_id == 47"
                                         class="row"
                                         style="
-                                            height: 380px !important;
-                                            max-height: 380px !important;
+                                            height: 370px !important;
+                                            max-height: 370px !important;
                                         "
                                     >
                                         <div class="col">
                                             <div class="row">
                                                 <div class="col-3"></div>
                                                 <div class="col-9">
-                                                    <h6 class="text-center">
-                                                        {{
-                                                            resultData.garment_description
-                                                        }}
+                                                    <h6 class="text-center"> 
+                                                    {{resultData.garment_description}}
                                                     </h6>
                                                 </div>
                                             </div>
                                             <div class="row">
                                                 <div class="col-2"></div>
                                                 <div class="col-10">
-                                                    <table
+                                                    <table v-if="resultData.size_group_status == 1"
                                                         class="table table-borderless"
                                                         style="width: 100%"
-                                                        v-if="
-                                                            resultData.cnt_id !=
-                                                            142
-                                                        "
-                                                    >
                                                         
+                                                    >
                                                         <tbody>
                                                             <tr
                                                                 v-for="po in resultData.po_info"
@@ -1128,13 +1122,53 @@
                                                                 <td></td>
                                                                 <td>
                                                                     {{
-                                                                        po.cartons
+                                                                        po.carton_qty
                                                                     }}
                                                                     CTNS
                                                                 </td>
                                                                 
                                                                 <td>
-                                                                    ORDER NO: {{
+                                                                    <table class="table table-borderless"
+                                                        style="width: 100%">
+                                                                        <tbody>
+                                                                            <tr v-for="size in po.size_group">
+                                                                                <td>{{size.group_name}}</td>
+                                                                                <td>{{size.size}}</td>
+                                                                                <td>{{size.size_value}}</td>
+                                                                            </tr>
+                                                                            <tr>
+                                                                                <td></td>
+                                                                                <td>{{po.po_qty}}</td>
+                                                                                <td>US${{po.po_value}}</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </td>
+                                                                
+                                                            </tr>
+                                                            
+                                                        </tbody>
+                                                    </table>
+                                                    <table v-else
+                                                        class="table table-borderless"
+                                                        style="width: 100%"
+                                                        
+                                                    >
+                                                        <tbody>
+                                                            <tr
+                                                                v-for="po in resultData.po_info"
+                                                            >
+                                                                <td></td>
+                                                                <td>
+                                                                    {{
+                                                                        po.carton_qty
+                                                                    }}
+                                                                    CTNS
+                                                                </td>
+
+                                                                <td>
+                                                                    ORDER NO:
+                                                                    {{
                                                                         po.po_no
                                                                     }}
                                                                 </td>
@@ -1151,10 +1185,8 @@
                                                                     }}
                                                                 </td>
                                                             </tr>
-                                                            
                                                         </tbody>
                                                     </table>
-                                                    
                                                 </div>
                                             </div>
                                             <div
@@ -1166,15 +1198,15 @@
                                                 <div class="col-6">
                                                     <h6 class="text-left text-uppercase">1. EPORTER'S NAME AND ADDRESS:</h6>
                                                     <h6 class="text-left text-uppercase" >{{resultData.hr_unit_name}}</h6>
-                                                    <h6 class="text-left text-uppercase" >{{resultData.hr_unit_address}}</h6>
+                                                    <h6 class="text-left text-uppercase" v-html="resultData.hr_unit_address"></h6>
                                                 </div>
                                                 <div class="col-6">
                                                     <h6 class="text-left text-uppercase">2. CONSIGNEE:</h6>
-                                                    <h6 class="text-left text-uppercase" >{{resultData.notify_address}}</h6>
+                                                    <h6 class="text-left text-uppercase" v-html="resultData.notify_address"></h6>
                                                 </div>
                                             </div>
-                                            <br>
-                                            <br>
+                                            <br />
+                                            <br />
                                             <div class="row">
                                                 <div class="col-6">
                                                     <table
@@ -1183,62 +1215,198 @@
                                                     >
                                                         <tbody>
                                                             <tr>
-                                                            <td>TO</td>
+                                                                <td>TO</td>
+                                                                <td>
+                                                                    :{{
+                                                                        resultData.dc_code
+                                                                    }}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>
+                                                                    ORDER NO
+                                                                </td>
+                                                                <td>
+                                                                    :{{
+                                                                        resultData.po_no
+                                                                    }}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>SIZE</td>
+                                                                <td>:</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>COLOUR</td>
+                                                                <td>:</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>
+                                                                    NO OF PCS IN
+                                                                    CRTN
+                                                                </td>
+                                                                <td>:</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>CRTN NO</td>
+                                                                <td>:</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>
+                                                                    CRTN MSRMNT
+                                                                </td>
+                                                                <td>:</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                <div class="col-6">
+                                                    <table
+                                                        class="table table-borderless"
+                                                        style="width: 100%"
+                                                    >
+                                                        <tbody>
+                                                            <tr>
+                                                            <td>INVOICE NO:</td>
                                                             <td>
-                                                                :{{
-                                                                    resultData.dc_code
+                                                                {{
+                                                                    resultData.invoice_no
                                                                 }}
                                                             </td>
-                                                            
+                                                            <td>DT:</td>
+                                                            <td>
+                                                                {{ resultData.invoice_date | moment("DD-MM-YYYY") }} 
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <td>
-                                                                ORDER NO
+                                                                CONTRACT NO:
                                                             </td>
                                                             <td>
-                                                                :{{
-                                                                    resultData.po_no
+                                                                {{
+                                                                    resultData.lc_contract_no
                                                                 }}
                                                             </td>
-                                                            
+                                                            <td>DT:</td>
+                                                            <td>
+                                                                {{ resultData.contract_issue_date | moment("DD-MM-YYYY") }}
+                                                            </td>
                                                         </tr>
                                                         <tr>
-                                                            <td>SIZE</td>
+                                                            <td v-if="resultData.ship_mode_id == 1">HAWB NO:</td>
+                                                            <td v-if="resultData.ship_mode_id == 2">B/L NO:</td>
                                                             <td>
-                                                               :
+                                                                {{
+                                                                    resultData.bl_no
+                                                                }}
                                                             </td>
-                                                            
-                                                        </tr>
-                                                        <tr>
-                                                            <td>COLOUR</td>
+                                                            <td>DT:</td>
                                                             <td>
-                                                               :
+                                                                {{ resultData.bl_date | moment("DD-MM-YYYY") }}
                                                             </td>
-                                                            
-                                                        </tr>
-                                                        <tr>
-                                                            <td>NO OF PCS IN CRTN</td>
-                                                            <td>
-                                                               :
-                                                            </td>
-                                                            
-                                                        </tr>
-                                                        <tr>
-                                                            <td>CRTN NO</td>
-                                                            <td>
-                                                               :
-                                                            </td>
-                                                            
-                                                        </tr>
-                                                        <tr>
-                                                            <td>CRTN MSRMNT</td>
-                                                            <td>
-                                                               :
-                                                            </td>
-                                                            
                                                         </tr>
                                                         </tbody>
                                                     </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div
+                                    v-else-if="resultData.b_id == 49"
+                                        class="row"
+                                        style="
+                                            height: 370px !important;
+                                            max-height: 370px !important;
+                                        "
+                                    >
+                                        <div class="col">
+                                            <div class="row">
+                                                <div class="col-2"></div>
+                                                <div class="col-10">
+                                                    <table
+                                                        class="table table-borderless"
+                                                        style="width: 100%"
+                                                       
+                                                    >
+                                                        
+                                                    <tbody>
+                                                            <tr>
+                                                                <td
+                                                                    class="text-right"
+                                                                ></td>
+                                                                <td>
+                                                                    {{
+                                                                        this
+                                                                            .total_carton
+                                                                    }}
+                                                                    CTNS
+                                                                </td>
+                                                                <td></td>
+                                                                <td></td>
+                                                                <td>
+                                                                    {{
+                                                                        this
+                                                                            .total_po
+                                                                    }}
+                                                                    PCS
+                                                                </td>
+                                                                <td>
+                                                                    US$
+                                                                    {{
+                                                                        this
+                                                                            .total_value
+                                                                    }}
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                    
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-4">
+                                                    <h6 class="text-left text-uppercase" ><u>SHIPPING MARK</u></h6>
+                                                    <h6 class="text-left text-uppercase">G.S</h6>
+                                                    <h6 class="text-left text-uppercase">ORDER NO.</h6>
+                                                    <h6 class="text-left text-uppercase">STYLE NO.</h6>
+                                                    <h6 class="text-left text-uppercase">{{resultData.cnt_name}}</h6>
+                                                    <h6 class="text-left text-uppercase">C/NO.</h6>
+                                                </div>
+                                                
+                                                <div class="col-8">
+                                                    <h6 class="text-left text-uppercase">{{resultData.garment_description}}</h6>
+                                                    <h6 class="text-left text-uppercase">{{resultData.po_no}}</h6>
+                                                    <h6 class="text-left text-uppercase">{{resultData.style_no}}</h6>
+                                                </div>
+                                            </div>
+                                            
+                                            
+                                            <div
+                                                class="row"
+                                                
+                                            >
+                                                <div class="col">
+                                                    <h6 class="text-left text-uppercase"><u>SHIPPER</u></h6>
+                                                    <h6 class="text-left text-uppercase" >{{resultData.hr_unit_name}}</h6>
+                                                    <h6 class="text-left text-uppercase" v-html="resultData.hr_unit_address"></h6>
+                                                </div>
+                                                
+                                            </div>
+                                            <div
+                                                class="row"
+                                                
+                                            >
+                                                
+                                                <div class="col">
+                                                    <h6 class="text-left text-uppercase"><u>INVOICE ORDERS</u></h6>
+                                                    <h6 class="text-left text-uppercase" v-html="resultData.notify_address"></h6>
+                                                </div>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    
                                                 </div>
                                                 
                                                 <div class="col-6">
@@ -1274,13 +1442,24 @@
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td>B/L NO:</td>
+                                                            <td>EXP NO:</td>
                                                             <td>
                                                                 {{
-                                                                    resultData.bl_no
+                                                                    resultData.exp_no
                                                                 }}
                                                             </td>
-                                                            <td>Date:</td>
+                                                            <td>DT:</td>
+                                                            <td>
+                                                                {{ resultData.exp_date | moment("DD-MM-YYYY") }}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td v-if="resultData.ship_mode_id == 1">HAWB NO:</td>
+                                                            <td v-if="resultData.ship_mode_id == 2">BL NO:</td>
+                                                            <td>
+                                                                {{ resultData.bl_no}}
+                                                            </td>
+                                                            <td>DT:</td>
                                                             <td>
                                                                 {{ resultData.bl_date | moment("DD-MM-YYYY") }}
                                                             </td>
@@ -1292,22 +1471,23 @@
                                         </div>
                                     </div>
                                     <div
-                                        v-else
+                                    v-else-if="resultData.b_id == 68"
                                         class="row"
                                         style="
-                                            height: 385px !important;
-                                            max-height: 385px !important;
+                                            height: 370px !important;
+                                            max-height: 370px !important;
                                         "
                                     >
                                         <div class="col">
                                             <div class="row">
                                                 <div class="col-3"></div>
                                                 <div class="col-9">
-                                                    <h6 class="text-center">
-                                                        {{
-                                                            resultData.garment_description
-                                                        }}
+                                                    <div class="col-9">
+                                                    <h6 class="text-center"> 
+                                                    {{resultData.garment_description}}
                                                     </h6>
+                                                </div>
+                                                    
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -1340,7 +1520,7 @@
                                                                 <td></td>
                                                                 <td>
                                                                     {{
-                                                                        po.cartons
+                                                                        po.carton_qty
                                                                     }}
                                                                     CTNS
                                                                 </td>
@@ -1451,8 +1631,10 @@
                                                     </h6>
                                                 </div>
                                             </div>
-                                            <div class="row">
-                                                <div class="col-3">
+                                            <div class="row" style="
+                                                    margin-top: 10px !important;
+                                                ">
+                                                <div class="col-6">
                                                     <h6 class="">
                                                         SHIPPING MARK:
                                                     </h6>
@@ -1466,50 +1648,25 @@
                                                         MADE IN BANGLADESH
                                                     </h6>
                                                 </div>
-                                                <div class="col-4">
+                                                <div class="col-6">
                                                     <div class="row">
                                                         <div class="col">
                                                             <h6 class="">
                                                                 CONSIGNEE:
                                                             </h6>
-                                                            <h6 class="">
-                                                                {{
-                                                                    resultData.b_name
-                                                                }}
-                                                            </h6>
-                                                            <h6
-                                                                class="text-uppercase"
-                                                            >
-                                                                {{
-                                                                    resultData.road
-                                                                }}
-                                                            </h6>
-                                                            <h6
-                                                                class="text-uppercase"
-                                                            >
-                                                                {{
-                                                                    resultData.address
-                                                                }}
-                                                            </h6>
-                                                            <h6
-                                                                class="text-uppercase"
-                                                            >
-                                                                {{
-                                                                    resultData.city
-                                                                }}
-                                                                {{
-                                                                    resultData.zip
-                                                                }}
-                                                            </h6>
-                                                            <h6 class="">
-                                                                {{
-                                                                    resultData.cnt_name
-                                                                }}
-                                                            </h6>
+                                                            
+                                                            <h6 class="text-left text-uppercase" v-html="resultData.notify_address"></h6>
+                                                            
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-5">
+                                                
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-3">
+                                                    
+                                                </div>
+                                                <div class="col-9">
                                                     <table
                                                         class="table table-borderless"
                                                         style="width: 100%"
@@ -1521,11 +1678,9 @@
                                                                     resultData.invoice_no
                                                                 }}
                                                             </td>
-                                                            <td>Date:</td>
+                                                            <td>DT:</td>
                                                             <td>
-                                                                {{
-                                                                    resultData.invoice_date
-                                                                }}
+                                                                {{ resultData.invoice_date | moment("DD-MM-YYYY") }}
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -1537,58 +1692,73 @@
                                                                     resultData.lc_contract_no
                                                                 }}
                                                             </td>
-                                                            <td>Date:</td>
+                                                            <td>DT:</td>
                                                             <td>
-                                                                {{
-                                                                    resultData.contract_issue_date
-                                                                }}
+                                                                {{ resultData.contract_issue_date | moment("DD-MM-YYYY") }}
                                                             </td>
                                                         </tr>
                                                         <tr>
-                                                            <td>B/L NO:</td>
+                                                            <td v-if="resultData.ship_mode_id == 1">HAWB NO:</td>
+                                                            <td v-if="resultData.ship_mode_id == 2">B/L NO:</td>
                                                             <td>
                                                                 {{
                                                                     resultData.bl_no
                                                                 }}
                                                             </td>
-                                                            <td>Date:</td>
+                                                            <td>DT:</td>
                                                             <td>
-                                                                {{
-                                                                    resultData.bl_date
-                                                                }}
+                                                                {{ resultData.bl_date | moment("DD-MM-YYYY") }}
                                                             </td>
                                                         </tr>
                                                     </table>
                                                 </div>
+                                                
                                             </div>
                                         </div>
                                     </div>
 
                                     <div class="row port-info">
                                         <div class="col">
-                                            <p class="text-uppercase"
+                                            <p
+                                                class="text-uppercase"
                                                 style="
-                                                    margin-left: 300px !important;
+                                                    margin-left: 300px !important; 
+                                                    margin-top:5px !important;
                                                 "
                                             >
                                                 {{ resultData.port_name }} ,
                                                 {{ resultData.cnt_name }}
                                             </p>
-                                            <p class="text-uppercase"
+                                            <p
+                                                class="text-uppercase"
                                                 style="
-                                                    margin-left: 110px !important;
+                                                    margin-left: 110px !important; 
                                                 "
                                             >
+                                            <span style="margin-top:10px !important;">
                                                 {{resultData.port_of_loading}} , BANGLADESH
-                                                <span
+                                            </span>
+                                                
+                                                <span v-if="resultData.ship_mode_id == 2"
                                                     style="
                                                         margin-left: 200px !important;
                                                         font-size: 8pt !important;
                                                         color: #000 !important;
+                                                        margin-top:10px !important;
                                                     "
                                                     >{{
                                                         resultData.vessel_name
                                                     }}
+                                                    </span
+                                                >
+                                                <span v-if="resultData.ship_mode_id == 1"
+                                                    style="
+                                                        margin-left: 200px !important;
+                                                        font-size: 8pt !important;
+                                                        color: #000 !important;
+                                                        margin-top:10px !important;
+                                                    "
+                                                    >BY AIR
                                                     </span
                                                 >
                                             </p>
@@ -1597,7 +1767,10 @@
                                                     margin-left: 180px !important;
                                                 "
                                             >
-                                            {{ resultData.vessel_sail | moment("DD-MM-YYYY") }} 
+                                                {{
+                                                    resultData.vessel_sail
+                                                        | moment("DD-MM-YYYY")
+                                                }}
                                             </p>
                                         </div>
                                     </div>
@@ -1760,9 +1933,12 @@
             </div>
             <!-- End :: Chiles Certificate Of Origin Report -->
 
-             <!-- Start :: Manufacturer's Report -->
+            <!-- Start :: Manufacturer's Report -->
             <div v-else-if="fields.report_type === 'manufacturers_decleration'">
-                <manufacturer-report :data="getData.data" :fields="fields"></manufacturer-report>
+                <manufacturer-report
+                    :data="getData.data"
+                    :fields="fields"
+                ></manufacturer-report>
             </div>
             <!-- End :: Manufacturer's Report -->
 
@@ -2207,7 +2383,16 @@
                     </div>
                 </div>
             </div>
-            <!-- End :: DAD Transaction Report -->
+
+            <!-- End :: Certificate Of Origin Report -->
+            <!-- Start :: B255E -->
+            <div v-else-if="fields.report_type === 'B255E'">
+                <B255E-report
+                    :data="getData.data"
+                    :fields="fields"
+                ></B255E-report>
+            </div>
+            <!-- End :: B255E -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
@@ -2566,10 +2751,14 @@
 import moment from "moment";
 import GspReport from "./GspReport";
 import ManufacturerReport from "./ManufacturerReport";
+
+import B255EReport from "./B255EReport";
 export default {
     name: "filterReport",
     components: {
-        GspReport,ManufacturerReport
+        GspReport,
+        ManufacturerReport,
+        B255EReport,
     },
     data() {
         return {
@@ -2600,7 +2789,8 @@ export default {
                 "chiles_certificate_of_origin",
                 "dad_transaction",
                 "GSP",
-                "manufacturers_decleration"
+                "B255E",
+                "manufacturers_decleration",
             ],
             previous_balance: 0,
             current_balance: 0,
@@ -2885,8 +3075,8 @@ export default {
             let sum_price_value = 0;
             if (typeof data.po_info !== "undefined") {
                 Object.values(data.po_info).forEach((item) => {
-                    sum_carton_value += item.cartons
-                        ? parseInt(item.cartons)
+                    sum_carton_value += item.carton_qty
+                        ? parseInt(item.carton_qty)
                         : 0;
                 });
                 Object.values(data.po_info).forEach((item) => {
@@ -2937,12 +3127,12 @@ export default {
 };
 </script>
 <style scoped>
-table,
+/* table,
 th,
 tr,
 td {
     border: 1px solid black;
-}
+} */
 .empty-cell {
     border: none;
     background: white;

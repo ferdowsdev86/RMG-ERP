@@ -74,7 +74,7 @@
                                                         >
                                                     </a>
 
-                                                    <a
+                                                    <!-- <a
                                                         type="button"
                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                         data-toggle="tooltip"
@@ -94,7 +94,7 @@
                                                         <span class="text-black"
                                                             >Bill Of Draft</span
                                                         >
-                                                    </a>
+                                                    </a> -->
                                                 </div>
                                             </div>
                                         </template>

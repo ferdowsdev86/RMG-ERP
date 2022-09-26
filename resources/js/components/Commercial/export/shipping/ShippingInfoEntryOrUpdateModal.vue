@@ -130,6 +130,46 @@
                                                     class="form-group has-float-label"
                                                 >
                                                     <input
+                                                        type="text"
+                                                        id="shipping_bill_no"
+                                                        placeholder="Shipping Bill No"
+                                                        class="form-control"
+                                                        v-model="
+                                                            inputField.shipping_bill_no
+                                                        "
+                                                        autocomplete="off"
+                                                        required
+                                                    />
+                                                    <label
+                                                        for="shipping_bill_no"
+                                                    >
+                                                        Shipping Bill NO
+                                                    </label>
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="date"
+                                                        id="shipping_bill_date"
+                                                        placeholder="Shipping Bill Date"
+                                                        class="form-control"
+                                                        v-model="
+                                                            inputField.shipping_bill_date
+                                                        "
+                                                        autocomplete="off"
+                                                        required
+                                                    />
+                                                    <label
+                                                        for="shipping_bill_date"
+                                                    >
+                                                        Shipping Bill Date
+                                                    </label>
+                                                </div>
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
                                                         type="date"
                                                         id="cus_noting"
                                                         class="form-control"
@@ -164,6 +204,30 @@
                                                         Assessment Date
                                                     </label>
                                                 </div>
+                                                <div
+                                                    class="custom-control custom-switch"
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        class="custom-control-input"
+                                                        v-model="
+                                                            import_fabric_from_epz
+                                                        "
+                                                        id="import_fabric_from_epz"
+                                                    />
+                                                    <label
+                                                        class="custom-control-label"
+                                                        :for="'import_fabric_from_epz'"
+                                                        @click="
+                                                            setImportFromEpz
+                                                        "
+                                                        >Import Fabric From
+                                                        Epz</label
+                                                    >
+                                                </div>
+                                            </div>
+
+                                            <div class="col-4">
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
@@ -201,70 +265,6 @@
                                                         for="exp_release_date"
                                                     >
                                                         Exp Release Date
-                                                    </label>
-                                                </div>
-                                                <div
-                                                    class="custom-control custom-switch"
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        class="custom-control-input"
-                                                        v-model="
-                                                            import_fabric_from_epz
-                                                        "
-                                                        id="import_fabric_from_epz"
-                                                    />
-                                                    <label
-                                                        class="custom-control-label"
-                                                        :for="'import_fabric_from_epz'"
-                                                        @click="
-                                                            setImportFromEpz
-                                                        "
-                                                        >Import Fabric From
-                                                        Epz</label
-                                                    >
-                                                </div>
-                                            </div>
-
-                                            <div class="col-4">
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        id="shipping_bill_no"
-                                                        placeholder="Shipping Bill No"
-                                                        class="form-control"
-                                                        v-model="
-                                                            inputField.shipping_bill_no
-                                                        "
-                                                        autocomplete="off"
-                                                        required
-                                                    />
-                                                    <label
-                                                        for="shipping_bill_no"
-                                                    >
-                                                        Shipping Bill NO
-                                                    </label>
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="date"
-                                                        id="shipping_bill_date"
-                                                        placeholder="Shipping Bill Date"
-                                                        class="form-control"
-                                                        v-model="
-                                                            inputField.shipping_bill_date
-                                                        "
-                                                        autocomplete="off"
-                                                        required
-                                                    />
-                                                    <label
-                                                        for="shipping_bill_date"
-                                                    >
-                                                        Shipping Bill Date
                                                     </label>
                                                 </div>
                                                 <div
@@ -350,6 +350,23 @@
                                         </div>
                                         <div class="row">
                                             <div class="col-3">
+                                                <div
+                                                    class="form-group has-float-label"
+                                                >
+                                                    <input
+                                                        type="text"
+                                                        id="forwarder_name"
+                                                        v-model="
+                                                            inputField.forwarder_name
+                                                        "
+                                                        class="form-control"
+                                                        autocomplete="off"
+                                                        placeholder="Enter Forwarder Name"
+                                                    />
+                                                    <label for="forwarder_name"
+                                                        >Forwarder Name</label
+                                                    >
+                                                </div>
                                                 <div
                                                     class="form-group has-float-label"
                                                 >
@@ -574,23 +591,6 @@
                                                         for="staffing_location"
                                                         >Staffing
                                                         Location</label
-                                                    >
-                                                </div>
-                                                <div
-                                                    class="form-group has-float-label"
-                                                >
-                                                    <input
-                                                        type="text"
-                                                        id="forwarder_name"
-                                                        v-model="
-                                                            inputField.forwarder_name
-                                                        "
-                                                        class="form-control"
-                                                        autocomplete="off"
-                                                        placeholder="Enter Forwarder Name"
-                                                    />
-                                                    <label for="forwarder_name"
-                                                        >Forwarder Name</label
                                                     >
                                                 </div>
                                                 <div

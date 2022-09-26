@@ -135,21 +135,21 @@
                                 <div class="col-12 ">
 								    <div class="row"  v-if="modalType === 'Add'">
 									   <div class="col-12 " >
-                                            <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                            <div class="form-group has-float-label"  style="margin-bottom: 0px">
                                                 <v-select v-model="fields.style_id" multiple :options="attributes.style" label="full_name" :reduce="style=>style.stl_id" id="style">
                                                 </v-select>
                                                 <label for="style">Style</label>
                                             </div>
                                         </div>
                                         <div class="col-12 " >
-                                            <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                            <div class="form-group has-float-label"  style="margin-bottom: 0px">
                                                 <v-select v-model="fields.style_reference" multiple :options="attributes.style_reference" label="stl_product_name" :reduce="style=>style.stl_product_name" id="style_reference">
                                                 </v-select>
                                                 <label for="style">Style Referance</label>
                                             </div>
                                         </div>
                                         <div class="col-12 " >
-                                            <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                            <div class="form-group has-float-label"  style="margin-bottom: 0px">
                                                 <v-select v-model="fields.supplier_id" multiple :options="supplierList" label="sup_name" :reduce="supplier=>supplier.sup_id" id="supplier">
                                                 </v-select>
                                                 <label for="supplier">Supplier</label>

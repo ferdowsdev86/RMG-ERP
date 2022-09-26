@@ -6,50 +6,128 @@
                     <!-- Left Side Start:: Search Input Fileds -->
                     <div class="col-sm-8 report-top-section">
                         <!-- Start :: File No. Select Box -->
-                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !== 'dad_transaction' && 
-                          fields.report_type !=='chiles_certificate_of_origin' && fields.report_type !=='GSP' && fields.report_type !== 'manufacturers_decleration'">
+                        <div
+                            class="row"
+                            v-if="
+                                fields.report_type !==
+                                    'certificate_of_origin' &&
+                                fields.report_type !== 'dad_transaction' &&
+                                fields.report_type !==
+                                    'chiles_certificate_of_origin' &&
+                                fields.report_type !== 'GSP' &&
+                                fields.report_type !== 'B255E' &&
+                                fields.report_type !==
+                                    'manufacturers_decleration'
+                            "
+                        >
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('file_no', 'click')" @mouseover="openNav('file_no', 'mouseover')"
-                                    @mouseleave="openNav('file_no', 'mouseleave')">
+                                <button
+                                    class="btn btn-sm w-100p btn-outline-primary"
+                                    @click="openNav('file_no', 'click')"
+                                    @mouseover="openNav('file_no', 'mouseover')"
+                                    @mouseleave="
+                                        openNav('file_no', 'mouseleave')
+                                    "
+                                >
                                     File No.
                                 </button>
                             </div>
                             <div class="col-sm-9 input-col z-index-2">
-                              <div class="form-group has-float-label"  v-if="showAttributes.file_no.show">
-                                  <v-select v-if="fields.report_type === 'dad_transaction'" v-model="fields.file_no" multiple :options="files" :filterable="false" @search="onSearchFile"
-                                                    label="file_no" :reduce="(file) => file.id"
-                                                    placeholder="Type To Search File No. ...">
-                                  <template slot="no-options">Type To Search File No. ...</template>
-                                  </v-select>
-                                  <v-select v-else v-model="fields.file_no" multiple :options="files" :filterable="false" @search="onSearchFile"
-                                                    label="fno" :reduce="(file) => file.fno"
-                                                    placeholder="Type To Search File No. ...">
-                                  <template slot="no-options">Type To Search File No. ...</template>
-                                  </v-select>
-                              </div>
+                                <div
+                                    class="form-group has-float-label"
+                                    v-if="showAttributes.file_no.show"
+                                >
+                                    <v-select
+                                        v-if="
+                                            fields.report_type ===
+                                            'dad_transaction'
+                                        "
+                                        v-model="fields.file_no"
+                                        multiple
+                                        :options="files"
+                                        :filterable="false"
+                                        @search="onSearchFile"
+                                        label="file_no"
+                                        :reduce="(file) => file.id"
+                                        placeholder="Type To Search File No. ..."
+                                    >
+                                        <template slot="no-options"
+                                            >Type To Search File No.
+                                            ...</template
+                                        >
+                                    </v-select>
+                                    <v-select
+                                        v-else
+                                        v-model="fields.file_no"
+                                        multiple
+                                        :options="files"
+                                        :filterable="false"
+                                        @search="onSearchFile"
+                                        label="fno"
+                                        :reduce="(file) => file.fno"
+                                        placeholder="Type To Search File No. ..."
+                                    >
+                                        <template slot="no-options"
+                                            >Type To Search File No.
+                                            ...</template
+                                        >
+                                    </v-select>
+                                </div>
                             </div>
                         </div>
                         <!-- End :: File No. Select Box -->
                         <!-- Start :: Bank Select Box -->
-                        <div class="row" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !=='chiles_certificate_of_origin' && 
-                          fields.report_type !=='GSP' && fields.report_type !== 'manufacturers_decleration'">
+
+                        <div
+                            class="row"
+                            v-if="
+                                fields.report_type !==
+                                    'certificate_of_origin' &&
+                                fields.report_type !==
+                                    'chiles_certificate_of_origin' &&
+                                fields.report_type !== 'GSP' &&
+                                fields.report_type !== 'B255E' &&
+                                fields.report_type !==
+                                    'manufacturers_decleration'
+                            "
+                        >
                             <div class="col-sm-3">
-                                <button class="btn btn-sm w-100p btn-outline-primary" @click="openNav('bank', 'click')" @mouseover="openNav('bank', 'mouseover')"
-                                    @mouseleave="openNav('bank', 'mouseleave')">
+                                <button
+                                    class="btn btn-sm w-100p btn-outline-primary"
+                                    @click="openNav('bank', 'click')"
+                                    @mouseover="openNav('bank', 'mouseover')"
+                                    @mouseleave="openNav('bank', 'mouseleave')"
+                                >
                                     Bank
                                 </button>
                             </div>
                             <div class="col-sm-9 input-col z-index-1">
-                              <div class="form-group has-float-label"  v-if="showAttributes.bank.show">
+                                <div
+                                    class="form-group has-float-label"
+                                    v-if="showAttributes.bank.show"
+                                >
+                                    <v-select
+                                        v-if="
+                                            fields.report_type ===
+                                            'dad_transaction'
+                                        "
+                                        v-model="fields.bank"
+                                        :options="attributes.erp_banks"
+                                        label="bank_name"
+                                        :reduce="(bank) => bank.id"
+                                        placeholder="Choose Banks..."
+                                    ></v-select>
 
-                                  <v-select  v-if="fields.report_type === 'dad_transaction'" v-model="fields.bank" :options="attributes.erp_banks"
-                                                    label="bank_name" :reduce="(bank) => bank.id"
-                                                    placeholder="Choose Banks..."></v-select>
-
-                                  <v-select v-else v-model="fields.bank" multiple :options="attributes.banks"
-                                                    label="bnk" :reduce="(bank) => bank.bnk"
-                                                    placeholder="Choose Banks..."></v-select>
-                              </div>
+                                    <v-select
+                                        v-else
+                                        v-model="fields.bank"
+                                        multiple
+                                        :options="attributes.banks"
+                                        label="bnk"
+                                        :reduce="(bank) => bank.bnk"
+                                        placeholder="Choose Banks..."
+                                    ></v-select>
+                                </div>
                             </div>
                         </div>
                         <!-- End :: File No. Select Box -->
@@ -79,11 +157,18 @@
                     <!-- Right Side Start:: Report Type & Table Column Selection -->
                     <div class="col-sm-4">
                         <!-- Start :: Report Type Select Box -->
-                        <div v-if="attributes.lastSegment === 'builder'"
-                            class="form-group has-float-label select-search-group capitalize" >
-                            <v-select v-model="fields.report_type" :options="getType" label="key"
-                                :reduce="(report_type) => report_type.value" placeholder="Choose report type..."
-                                @input="reportChange">
+                        <div
+                            v-if="attributes.lastSegment === 'builder'"
+                            class="form-group has-float-label select-search-group capitalize"
+                        >
+                            <v-select
+                                v-model="fields.report_type"
+                                :options="getType"
+                                label="key"
+                                :reduce="(report_type) => report_type.value"
+                                placeholder="Choose report type..."
+                                @input="reportChange"
+                            >
                             </v-select>
                             <label for="report_type">Report Type </label>
                         </div>
@@ -92,124 +177,295 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
-                            <div class="form-group has-float-label select-search-group"
-                                v-if="fields.report_type === 'fund_position_summary'">
-                                <v-select v-model="fields.unit" multiple :options="['MBM', 'CEIL', 'AQL','HO']"
-                                    placeholder="Choose Unit..."></v-select>
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="
+                                    fields.report_type ===
+                                    'fund_position_summary'
+                                "
+                            >
+                                <v-select
+                                    v-model="fields.unit"
+                                    multiple
+                                    :options="['MBM', 'CEIL', 'AQL', 'HO']"
+                                    placeholder="Choose Unit..."
+                                ></v-select>
                                 <label for="unit"> Unit </label>
                             </div>
-                            <div class="form-group has-float-label select-search-group" :class="this.fields.report_type === 'dad_transaction' ? 'has-required' : ''"
-                                v-if="fields.report_type === 'dad_transaction'">
-                                <v-select v-model="fields.unit" :options="attributes.units" label="hr_unit_short_name" :reduce="unit => unit.hr_unit_id"
-                                    placeholder="Choose Unit..."></v-select>
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                :class="
+                                    this.fields.report_type ===
+                                    'dad_transaction'
+                                        ? 'has-required'
+                                        : ''
+                                "
+                                v-if="fields.report_type === 'dad_transaction'"
+                            >
+                                <v-select
+                                    v-model="fields.unit"
+                                    :options="attributes.units"
+                                    label="hr_unit_short_name"
+                                    :reduce="(unit) => unit.hr_unit_id"
+                                    placeholder="Choose Unit..."
+                                ></v-select>
                                 <label for="unit"> Unit </label>
                             </div>
-                            <div class="form-group has-float-label select-search-group" v-if="supplierSection">
-                                <v-select v-model="fields.supplier" multiple :filterable="false" @search="onSearchSupplier" :options="suppliers" label="cod"
-                                    :reduce="(supplier) => supplier.cod" placeholder="Type To Search Supplier ...">
-                                    <template slot="no-options">Type To Search Supplier ...</template>
-                                    </v-select>
+                            <div
+                                class="form-group has-float-label select-search-group"
+                                v-if="supplierSection"
+                            >
+                                <v-select
+                                    v-model="fields.supplier"
+                                    multiple
+                                    :filterable="false"
+                                    @search="onSearchSupplier"
+                                    :options="suppliers"
+                                    label="cod"
+                                    :reduce="(supplier) => supplier.cod"
+                                    placeholder="Type To Search Supplier ..."
+                                >
+                                    <template slot="no-options"
+                                        >Type To Search Supplier ...</template
+                                    >
+                                </v-select>
                                 <label for="supplier">Supplier</label>
                             </div>
-                            <div class="form-group has-float-label select-search-group has-required" v-if="fields.report_type === 'certificate_of_origin'||fields.report_type ==='chiles_certificate_of_origin'||fields.report_type ==='GSP' || fields.report_type === 'manufacturers_decleration'">
-                                <v-select v-model="fields.export_master_id" :options="attributes.export_master" label="invoice_no"
-                                :reduce="(export_master) => export_master.id" placeholder="Choose Invoice..."></v-select>
+
+                            <div
+                                class="form-group has-float-label select-search-group has-required"
+                                v-if="
+                                    fields.report_type ===
+                                        'certificate_of_origin' ||
+                                    fields.report_type ===
+                                        'chiles_certificate_of_origin' ||
+                                    fields.report_type === 'GSP' ||
+                                    fields.report_type === 'B255E' ||
+                                    fields.report_type ===
+                                        'manufacturers_decleration'
+                                "
+                            >
+                                <v-select
+                                    v-model="fields.export_master_id"
+                                    :options="attributes.export_master"
+                                    label="invoice_no"
+                                    :reduce="
+                                        (export_master) => export_master.id
+                                    "
+                                    placeholder="Choose Invoice..."
+                                ></v-select>
 
                                 <label for="invoice_no">Invoice </label>
                             </div>
-
-                            <div class="row mt-2" id="range-form" v-if="fields.report_type === 'export_bill_receive' || fields.report_type === 'export_bill_receive_summary'">
-                                  <div class="col">
-                                      <div class="form-group has-float-label">
-                                          <input type="date" v-model="fields.from_bill_date" @change="setFromBillDate"
-                                              class="report_date datepicker form-control" id="from_due_date"
-                                              placeholder="Y-m-d"  autocomplete="off" />
-                                              <label for="from_bill_date">From Bill Date</label>
-                                      </div>
-                                  </div>
-                                  <div class="col">
-                                      <div class="form-group has-float-label">
-                                          <input type="date" v-model="fields.to_bill_date"  @change="setToBillDate"
-                                              class="report_date datepicker form-control" id="to_due_date"
-                                              placeholder="Y-m-d" autocomplete="off" />
-                                            <label for="to_bill_date">To Bill Date</label>
-                                      </div>
-                                  </div>
-                              </div>
-                             <div class="row mt-2" id="range-form" v-if="fields.report_type !== 'certificate_of_origin' && fields.report_type !=='chiles_certificate_of_origin' && fields.report_type !=='GSP'
-                                && fields.report_type !== 'manufacturers_decleration'">
-                                  <div class="col">
-                                      <div class="form-group has-float-label">
-                                          <input type="date" v-model="fields.from_date" @change="setFromDate"
-                                              class="report_date datepicker form-control" id="from_date"
-                                              placeholder="Y-m-d"  autocomplete="off" />
-                                            <template v-if="fields.report_type === 'import_bill_due_monitoring' || fields.report_type === 'import_bill_due_summary'">
-                                              <label for="from_date">From Due Date</label>
-                                            </template>
-                                            <template v-else-if="fields.report_type === 'export_bill_receive' || fields.report_type === 'export_bill_receive_summary'">
-                                              <label for="from_date">From Expected Date</label>
-                                            </template>
-                                            <template v-else>
-                                              <label for="from_date">From Date</label>
-                                            </template>
-                                      </div>
-                                  </div>
-                                  <div class="col" >
-                                      <div class="form-group has-float-label">
-                                          <input type="date" v-model="fields.to_date"  @change="setToDate"
-                                              class="report_date datepicker form-control" id="to_date"
-                                              placeholder="Y-m-d" autocomplete="off" />
-                                          <template v-if="fields.report_type === 'import_bill_due_monitoring' || fields.report_type === 'import_bill_due_summary'">
-                                            <label for="to_date">To Due Date</label>
-                                          </template>
-                                          <template v-else-if="fields.report_type === 'export_bill_receive' || fields.report_type === 'export_bill_receive_summary'">
-                                            <label for="to_date">To Expected Date</label>
-                                          </template>
-                                          <template v-else>
+                            <div
+                                class="row mt-2"
+                                id="range-form"
+                                v-if="
+                                    fields.report_type ===
+                                        'export_bill_receive' ||
+                                    fields.report_type ===
+                                        'export_bill_receive_summary'
+                                "
+                            >
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.from_bill_date"
+                                            @change="setFromBillDate"
+                                            class="report_date datepicker form-control"
+                                            id="from_due_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="from_bill_date"
+                                            >From Bill Date</label
+                                        >
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.to_bill_date"
+                                            @change="setToBillDate"
+                                            class="report_date datepicker form-control"
+                                            id="to_due_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="to_bill_date"
+                                            >To Bill Date</label
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="row mt-2"
+                                id="range-form"
+                                v-if="
+                                    fields.report_type !==
+                                        'certificate_of_origin' &&
+                                    fields.report_type !==
+                                        'chiles_certificate_of_origin' &&
+                                    fields.report_type !== 'GSP' &&
+                                    fields.report_type !== 'B255E' &&
+                                    fields.report_type !==
+                                        'manufacturers_decleration'
+                                "
+                            >
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.from_date"
+                                            @change="setFromDate"
+                                            class="report_date datepicker form-control"
+                                            id="from_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <template
+                                            v-if="
+                                                fields.report_type ===
+                                                    'import_bill_due_monitoring' ||
+                                                fields.report_type ===
+                                                    'import_bill_due_summary'
+                                            "
+                                        >
+                                            <label for="from_date"
+                                                >From Due Date</label
+                                            >
+                                        </template>
+                                        <template
+                                            v-else-if="
+                                                fields.report_type ===
+                                                    'export_bill_receive' ||
+                                                fields.report_type ===
+                                                    'export_bill_receive_summary'
+                                            "
+                                        >
+                                            <label for="from_date"
+                                                >From Expected Date</label
+                                            >
+                                        </template>
+                                        <template v-else>
+                                            <label for="from_date"
+                                                >From Date</label
+                                            >
+                                        </template>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.to_date"
+                                            @change="setToDate"
+                                            class="report_date datepicker form-control"
+                                            id="to_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <template
+                                            v-if="
+                                                fields.report_type ===
+                                                    'import_bill_due_monitoring' ||
+                                                fields.report_type ===
+                                                    'import_bill_due_summary'
+                                            "
+                                        >
+                                            <label for="to_date"
+                                                >To Due Date</label
+                                            >
+                                        </template>
+                                        <template
+                                            v-else-if="
+                                                fields.report_type ===
+                                                    'export_bill_receive' ||
+                                                fields.report_type ===
+                                                    'export_bill_receive_summary'
+                                            "
+                                        >
+                                            <label for="to_date"
+                                                >To Expected Date</label
+                                            >
+                                        </template>
+                                        <template v-else>
                                             <label for="to_date">To Date</label>
-                                          </template>
-                                      </div>
-                                  </div>
-                              </div>
-                             <div class="row mt-2" id="range-form" v-if="fields.report_type === 'import_bill_due_summary'">
-                                  <div class="col">
-                                      <div class="form-group has-float-label">
-                                          <input type="date" v-model="fields.from_due_date" @change="setFromDueDate"
-                                              class="report_date datepicker form-control" id="from_due_date"
-                                              placeholder="Y-m-d"  autocomplete="off" />
-                                              <label for="from_due_date">From Due Date</label>
-                                      </div>
-                                  </div>
-                                  <div class="col">
-                                      <div class="form-group has-float-label">
-                                          <input type="date" v-model="fields.to_due_date"  @change="setToDueDate"
-                                              class="report_date datepicker form-control" id="to_due_date"
-                                              placeholder="Y-m-d" autocomplete="off" />
-                                            <label for="to_due_date">To Due Date</label>
-                                      </div>
-                                  </div>
-                              </div>
-
-
-
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                class="row mt-2"
+                                id="range-form"
+                                v-if="
+                                    fields.report_type ===
+                                    'import_bill_due_summary'
+                                "
+                            >
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.from_due_date"
+                                            @change="setFromDueDate"
+                                            class="report_date datepicker form-control"
+                                            id="from_due_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="from_due_date"
+                                            >From Due Date</label
+                                        >
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.to_due_date"
+                                            @change="setToDueDate"
+                                            class="report_date datepicker form-control"
+                                            id="to_due_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="to_due_date"
+                                            >To Due Date</label
+                                        >
+                                    </div>
+                                </div>
+                            </div>
 
                             <div class="column_section" v-if="columnSection">
                                 <hr class="mt-2" />
                                 <v-expansion-panels>
                                     <v-expansion-panel>
-                                        <v-expansion-panel-header>Available Column</v-expansion-panel-header>
+                                        <v-expansion-panel-header
+                                            >Available
+                                            Column</v-expansion-panel-header
+                                        >
                                         <v-expansion-panel-content>
-                                            <div class="
-                                                custom-control
-                                                custom-checkbox
-                                                custom-checkbox-color-check
-                                                pl-2
-                                                " v-for="column in availableColumn" :key="column.sl">
-                                                <input type="checkbox" v-model="fields.columns" :value="column"
-                                                    :id="'top-' + column.sl" checked="checked"
-                                                    class="custom-control-input bg-primary sta" />
-                                                <label :for="'top-' + column.sl" class="custom-control-label capitalize"
-                                                    v-html="columnName(column)"></label>
+                                            <div
+                                                class="custom-control custom-checkbox custom-checkbox-color-check pl-2"
+                                                v-for="column in availableColumn"
+                                                :key="column.sl"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    v-model="fields.columns"
+                                                    :value="column"
+                                                    :id="'top-' + column.sl"
+                                                    checked="checked"
+                                                    class="custom-control-input bg-primary sta"
+                                                />
+                                                <label
+                                                    :for="'top-' + column.sl"
+                                                    class="custom-control-label capitalize"
+                                                    v-html="columnName(column)"
+                                                ></label>
                                             </div>
                                         </v-expansion-panel-content>
                                     </v-expansion-panel>
@@ -219,7 +475,11 @@
                         <!-- End :: Available Columns Checkbox -->
 
                         <div class="form-group text-center pull-right mt-5">
-                            <button type="button" class="btn btn-success" @click="filter()">
+                            <button
+                                type="button"
+                                class="btn btn-success"
+                                @click="filter()"
+                            >
                                 <i class="fa fa-search"></i> Generate
                             </button>
                         </div>
@@ -229,566 +489,618 @@
             </div>
         </div>
         <div class="report-section" id="report-section-container">
-            <router-view :key="$route.path" :attributes="attributes" :fields="fields" :availcolumn="availableColumn" v-if="reportShow">
+            <router-view
+                :key="$route.path"
+                :attributes="attributes"
+                :fields="fields"
+                :availcolumn="availableColumn"
+                v-if="reportShow"
+            >
             </router-view>
         </div>
-
     </div>
-
 </template>
 <script>
 import VueRouter from "vue-router";
 import Report from "./Report";
 const router = new VueRouter({
-  mode: "history",
-  routes: [
-    {
-      path: "?:report_type",
-      name: "filterCommercialReport",
-      component: Report,
-      props: true,
-    },
-  ],
-  linkActiveClass: "active",
+    mode: "history",
+    routes: [
+        {
+            path: "?:report_type",
+            name: "filterCommercialReport",
+            component: Report,
+            props: true,
+        },
+    ],
+    linkActiveClass: "active",
 });
 const originalPush = VueRouter.prototype.push;
 VueRouter.prototype.push = function push(location) {
-  return originalPush.call(this, location).catch((err) => err);
+    return originalPush.call(this, location).catch((err) => err);
 };
 export default {
-  name: "CommercialReport",
-  data() {
-    return {
-      base_url: window.location.origin,
-      errors: [],
-      reportShow: true,
-      monthSection: false,
-      yearSection: true,
-      supplierSection: false,
-      columnSection: true,
-      showAttributes: {
-        file_no: { show: false },
-        supplier: { show: false },
-        bank: { show: false },
-      },
-      files:[],
-      suppliers:[],
-      fields: {
-        report_type: "import_bill_due_monitoring",
-        file_no:[],
-        supplier: [],
-        bank: [],
-        unit:[],
-        export_master_id:"",
-        from_date: "",
-        to_date: "",
-        from_due_date: "",
-        to_due_date: "",
-        from_bill_date: "",
-        to_bill_date: "",
-        date_type: "year",
-        columns: [
-          { sl: 1, name: "file_no" },
-          { sl: 2, name: "import_l_c_number" },
-          { sl: 3, name: "supplier" },
-          { sl: 4, name: "value" },
-          { sl: 5, name: "item" },
-          { sl: 6, name: "fab_qty" },
-          { sl: 7, name: "inv_no" },
-          { sl: 8, name: "pkg" },
-          { sl: 9, name: "ship_date" },
-          { sl: 10, name: "f_acv_dt" },
-          { sl: 11, name: "mod" },
-          { sl: 12, name: "acpt_date" },
-          { sl: 13, name: "up" },
-          { sl: 14, name: "due_date" },
-        ],
-      },
-      availableColumn: [
-        { sl: 1, name: "file_no" },
-          { sl: 2, name: "import_l_c_number" },
-          { sl: 3, name: "supplier" },
-          { sl: 4, name: "value" },
-          { sl: 5, name: "item" },
-          { sl: 6, name: "fab_qty" },
-          { sl: 7, name: "inv_no" },
-          { sl: 8, name: "pkg" },
-          { sl: 9, name: "ship_date" },
-          { sl: 10, name: "f_acv_dt" },
-          { sl: 11, name: "mod" },
-          { sl: 12, name: "acpt_date" },
-          { sl: 13, name: "up" },
-          { sl: 14, name: "due_date" },
-      ],
-      reportWiseColumn: [],
-      getType: [
-        { key: "Import Bill Due Monitoring", value: "import_bill_due_monitoring" },
-        { key: "Import Bill Due Summary", value: "import_bill_due_summary" },
-        { key: "Export Bill Receive", value: "export_bill_receive" },
-        { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
-        { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
-        { key: "Fund Position Summary", value: "fund_position_summary" },
-        { key: "DAD Transaction", value: "dad_transaction" },
-        { key: "Certificate Of Origin", value: "certificate_of_origin" },
-        { key: "Chile's Certificate Of Origin", value: "chiles_certificate_of_origin" },
-        { key: "GSP", value: "GSP" },
-        { key: "Manufacturer's Decleration", value: "manufacturers_decleration" },
-        // { key: "Fund Position Details", value: "fund_position_details" },
-      ],
-    };
-  },
-  props: ["attributes"],
-  router,
-  computed: {
-    columnSequence() {
-      return _.orderBy(this.fields.columns, "sl", "asc");
+    name: "CommercialReport",
+    data() {
+        return {
+            base_url: window.location.origin,
+            errors: [],
+            reportShow: true,
+            monthSection: false,
+            yearSection: true,
+            supplierSection: false,
+            columnSection: true,
+            showAttributes: {
+                file_no: { show: false },
+                supplier: { show: false },
+                bank: { show: false },
+            },
+            files: [],
+            suppliers: [],
+            fields: {
+                report_type: "import_bill_due_monitoring",
+                file_no: [],
+                supplier: [],
+                bank: [],
+                unit: [],
+                export_master_id: "",
+                from_date: "",
+                to_date: "",
+                from_due_date: "",
+                to_due_date: "",
+                from_bill_date: "",
+                to_bill_date: "",
+                date_type: "year",
+                columns: [
+                    { sl: 1, name: "file_no" },
+                    { sl: 2, name: "import_l_c_number" },
+                    { sl: 3, name: "supplier" },
+                    { sl: 4, name: "value" },
+                    { sl: 5, name: "item" },
+                    { sl: 6, name: "fab_qty" },
+                    { sl: 7, name: "inv_no" },
+                    { sl: 8, name: "pkg" },
+                    { sl: 9, name: "ship_date" },
+                    { sl: 10, name: "f_acv_dt" },
+                    { sl: 11, name: "mod" },
+                    { sl: 12, name: "acpt_date" },
+                    { sl: 13, name: "up" },
+                    { sl: 14, name: "due_date" },
+                ],
+            },
+            availableColumn: [
+                { sl: 1, name: "file_no" },
+                { sl: 2, name: "import_l_c_number" },
+                { sl: 3, name: "supplier" },
+                { sl: 4, name: "value" },
+                { sl: 5, name: "item" },
+                { sl: 6, name: "fab_qty" },
+                { sl: 7, name: "inv_no" },
+                { sl: 8, name: "pkg" },
+                { sl: 9, name: "ship_date" },
+                { sl: 10, name: "f_acv_dt" },
+                { sl: 11, name: "mod" },
+                { sl: 12, name: "acpt_date" },
+                { sl: 13, name: "up" },
+                { sl: 14, name: "due_date" },
+            ],
+            reportWiseColumn: [],
+            getType: [
+                {
+                    key: "Import Bill Due Monitoring",
+                    value: "import_bill_due_monitoring",
+                },
+                {
+                    key: "Import Bill Due Summary",
+                    value: "import_bill_due_summary",
+                },
+                { key: "Export Bill Receive", value: "export_bill_receive" },
+                {
+                    key: "Export Bill Receive Summary",
+                    value: "export_bill_receive_summary",
+                },
+                {
+                    key: "Bank Advise Monitoring",
+                    value: "bank_advise_monitoring",
+                },
+                {
+                    key: "Fund Position Summary",
+                    value: "fund_position_summary",
+                },
+                {
+                    key: "Certificate Of Origin",
+                    value: "certificate_of_origin",
+                },
+                {
+                    key: "Chile's Certificate Of Origin",
+                    value: "chiles_certificate_of_origin",
+                },
+                { key: "DAD Transaction", value: "dad_transaction" },
+                { key: "GSP", value: "GSP" },
+                { key: "B255E", value: "B255E" },
+                {
+                    key: "Manufacturer's Decleration",
+                    value: "manufacturers_decleration",
+                },
+                // { key: "Fund Position Details", value: "fund_position_details" },
+            ],
+        };
     },
-  },
-  methods: {
-    //On Click, Mouse Over and Mouse Leave Show Hide Search Input Fields
-    openNav(type, category) {
-      let flag = 0;
-      let set = 0;
-      if (category === "click") {
-        flag = 1;
-      }
-      if (this.showAttributes[type].flag === 1) {
-        set = 1;
-      }
-      if (flag === 1 || set === 0) {
-        if (flag === 1 && set === 0) {
-          this.showAttributes[type].show = true;
+    props: ["attributes"],
+    router,
+    computed: {
+        columnSequence() {
+            return _.orderBy(this.fields.columns, "sl", "asc");
+        },
+    },
+    methods: {
+        //On Click, Mouse Over and Mouse Leave Show Hide Search Input Fields
+        openNav(type, category) {
+            let flag = 0;
+            let set = 0;
+            if (category === "click") {
+                flag = 1;
+            }
+            if (this.showAttributes[type].flag === 1) {
+                set = 1;
+            }
+            if (flag === 1 || set === 0) {
+                if (flag === 1 && set === 0) {
+                    this.showAttributes[type].show = true;
+                } else {
+                    if (category === "mouseover") {
+                        this.showAttributes[type].show = true;
+                    } else if (category === "mouseleave") {
+                        this.showAttributes[type].show = false;
+                    } else {
+                        this.showAttributes[type].show = this.showAttributes[
+                            type
+                        ].show
+                            ? false
+                            : true;
+                    }
+                }
+
+                if (category === "click") {
+                    this.showAttributes[type].flag = this.showAttributes[type]
+                        .show
+                        ? 1
+                        : 0;
+                }
+            }
+        },
+        //Available Columns Name Replace Special Characters with Space
+        //Available Columns Name Replace Special Characters with Space
+        columnName(text) {
+            return text.name.replace(/(?:_)/g, " ");
+        },
+
+        filter() {
+            let data = $.param(this.fields);
+            let flag = true;
+            if (this.fields.report_type === "dad_transaction") {
+                if (!this.fields.unit) {
+                    flag = false;
+                    $.notify("Unit Field Is Required!", "error");
+                } else if (!this.fields.bank) {
+                    flag = false;
+                    $.notify("Bank Field Is Required!", "error");
+                } else {
+                    flag = true;
+                }
+            }
+            if (
+                this.fields.report_type === "certificate_of_origin" ||
+                this.fields.report_type === "chiles_certificate_of_origin" ||
+                this.fields.report_type === "GSP" ||
+                this.fields.report_type === "manufacturers_decleration" ||
+                this.fields.report_type === "B255E"
+            ) {
+                if (!this.fields.export_master_id) {
+                    flag = false;
+                    $.notify("Invoice No. Is Required!", "error");
+                } else {
+                    flag = true;
+                }
+            }
+            // if (this.fields.report_type === "export_bill_receive")
+            // {
+            //   let fromDate = new Date(this.formatDate(this.fields.from_date));
+            //   let toDate = new Date(this.formatDate(this.fields.to_date));
+            //   let diff = toDate.getTime() - fromDate.getTime();
+            //   diff = diff / (1000 * 60 * 60 * 24 * 30);
+            //   if(diff > 6)
+            //   {
+            //     flag = false;
+            //     $.notify('Date difference not more than six month!');
+            //   }else{
+            //     flag = true;
+            //   }
+            // }
+            if (flag) {
+                this.reportShow = true;
+                this.$router.push({
+                    name: "filterCommercialReport",
+                    params: { report_type: data },
+                });
+            }
+        },
+        //On Change Report Type Show Available Columns Checked According to Report Types
+        reportChange() {
+            this.reportShow = false;
+            this.monthSection = false;
+            this.yearSection = false;
+            this.supplierSection = false;
+            this.columnSection = true;
+            this.files = [];
+
+            this.fields.unit = [];
+            this.fields.buyer = [];
+
+            this.fields.file_no = [];
+            this.fields.supplier = [];
+            this.fields.bank = [];
+            this.fields.unit = [];
+            this.fields.year = "";
+            this.fields.year_month = "";
+            this.fields.from_date = "";
+            this.fields.to_date = "";
+            this.fields.date_type = "year";
+
+            if (this.fields.report_type === "import_bill_due_monitoring") {
+                // this.brandSection         = true;
+                // this.productTypeSection   = true;
+                // this.garmentTypeSection   = true;
+                // this.styleSection         = true;
+                // this.yearSection          = true;
+                // this.styles = styles;
+                // this.orders = orders;
+                this.supplierSection = true;
+
+                this.fields.columns = [
+                    { sl: 1, name: "file_no" },
+                    { sl: 2, name: "import_l_c_number" },
+                    { sl: 3, name: "supplier" },
+                    { sl: 4, name: "bank" },
+                    { sl: 5, name: "value" },
+                    { sl: 6, name: "item" },
+                    { sl: 7, name: "fab_qty" },
+                    { sl: 8, name: "inv_no" },
+                    { sl: 9, name: "pkg" },
+                    { sl: 10, name: "ship_date" },
+                    { sl: 11, name: "f_acv_dt" },
+                    { sl: 12, name: "mod" },
+                    { sl: 13, name: "acpt_date" },
+                    { sl: 14, name: "up" },
+                    { sl: 15, name: "due_date" },
+                ];
+            } else if (this.fields.report_type === "export_bill_receive") {
+                // this.brandSection = true;
+                // this.styleSection = true;
+                // this.orderSection = true;
+                // this.monthSection = true;
+                // this.exFactoryDateSection = true;
+                // this.styles = styles;
+                // this.orders = orders;
+                this.files = this.attributes.export_files;
+
+                // this.fields.from_date = this.attributes.export_report_from_date;
+                // this.fields.to_date = this.attributes.export_report_to_date;
+                this.fields.columns = [
+                    { sl: 1, name: "file_no" },
+                    { sl: 2, name: "inv_no" },
+                    { sl: 3, name: "elc_no" },
+                    { sl: 4, name: "inv_dt" },
+                    { sl: 5, name: "exp_no" },
+                    { sl: 6, name: "exp_dt" },
+                    { sl: 7, name: "buyer" },
+                    { sl: 8, name: "bank" },
+                    { sl: 9, name: "value" },
+                    { sl: 10, name: "item" },
+                    { sl: 11, name: "qty" },
+                    { sl: 12, name: "pkg" },
+                    { sl: 13, name: "mode" },
+                    { sl: 14, name: "ship_bill_no" },
+                    { sl: 15, name: "ship_bill_dt" },
+                    { sl: 50, name: "bl_date" },
+                    { sl: 51, name: "expected_estimate_date" },
+                ];
+
+                this.availableColumn = [
+                    { sl: 1, name: "file_no" },
+                    { sl: 2, name: "inv_no" },
+                    { sl: 3, name: "elc_no" },
+                    { sl: 4, name: "inv_dt" },
+                    { sl: 5, name: "exp_no" },
+                    { sl: 6, name: "exp_dt" },
+                    { sl: 7, name: "buyer" },
+                    { sl: 8, name: "bank" },
+                    { sl: 9, name: "value" },
+                    { sl: 10, name: "item" },
+                    { sl: 11, name: "qty" },
+                    { sl: 12, name: "pkg" },
+                    { sl: 13, name: "mode" },
+                    { sl: 14, name: "ship_bill_no" },
+                    { sl: 15, name: "ship_bill_dt" },
+                    { sl: 16, name: "qy" },
+                    { sl: 17, name: "q_cat" },
+                    { sl: 18, name: "gdes" },
+                    { sl: 19, name: "fb_des" },
+                    { sl: 20, name: "weight" },
+                    { sl: 21, name: "cbm" },
+                    { sl: 22, name: "dest" },
+                    { sl: 23, name: "ex_fty" },
+                    { sl: 24, name: "stfg" },
+                    { sl: 25, name: "vsl1" },
+                    { sl: 26, name: "eta_bd" },
+                    { sl: 27, name: "etd_bd" },
+                    { sl: 28, name: "sco1" },
+                    { sl: 29, name: "tdn1" },
+                    { sl: 30, name: "td1dt" },
+                    { sl: 31, name: "sco2" },
+                    { sl: 32, name: "tdn2" },
+                    { sl: 33, name: "td2_dt" },
+                    { sl: 34, name: "hub" },
+                    { sl: 35, name: "vsl2" },
+                    { sl: 36, name: "etd_hub" },
+                    { sl: 37, name: "eta_dest" },
+                    { sl: 38, name: "doc2consol" },
+                    { sl: 39, name: "tdrdt" },
+                    { sl: 40, name: "icrd" },
+                    { sl: 41, name: "ds_la" },
+                    { sl: 42, name: "la_rd" },
+                    { sl: 43, name: "vrd" },
+                    { sl: 44, name: "visa_no" },
+                    { sl: 45, name: "bsd" },
+                    { sl: 46, name: "input_dt" },
+                    { sl: 47, name: "user_id" },
+                    { sl: 48, name: "cus_noting" },
+                    { sl: 49, name: "vsl_berth" },
+                    { sl: 50, name: "bl_date" },
+                    { sl: 51, name: "expected_estimate_date" },
+                    { sl: 52, name: "shp_dt" },
+                    { sl: 53, name: "shpline" },
+                    { sl: 54, name: "pb_pg_no" },
+                    { sl: 55, name: "pb_vl_no" },
+                    { sl: 56, name: "doc_sub_2_byr" },
+                    { sl: 57, name: "ex_dt" },
+                    { sl: 58, name: "cnf_bill_rcv_dt" },
+                    { sl: 59, name: "billno" },
+                    { sl: 60, name: "neg_col_dt" },
+                    { sl: 61, name: "dhl_no_bnk" },
+                    { sl: 62, name: "dhl_dt_bnk" },
+                    { sl: 63, name: "discrp_dt" },
+                    { sl: 64, name: "rdt" },
+                    { sl: 65, name: "ram" },
+                    { sl: 66, name: "exrate" },
+                    { sl: 67, name: "fc_amt" },
+                    { sl: 68, name: "st_dt" },
+                    { sl: 69, name: "epz" },
+                    { sl: 70, name: "remrks" },
+                ];
+            } else if (this.fields.report_type === "import_bill_due_summary") {
+                this.columnSection = false;
+                this.supplierSection = true;
+            } else if (
+                this.fields.report_type === "export_bill_receive_summary"
+            ) {
+                this.files = this.attributes.export_files;
+                this.columnSection = false;
+            } else if (this.fields.report_type === "bank_advise_monitoring") {
+                this.columnSection = false;
+                this.supplierSection = true;
+            } else if (this.fields.report_type === "fund_position_summary") {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "certificate_of_origin") {
+                this.columnSection = false;
+            } else if (
+                this.fields.report_type === "chiles_certificate_of_origin"
+            ) {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "GSP") {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "B255E") {
+                this.columnSection = false;
+            } else if (
+                this.fields.report_type === "manufacturers_decleration"
+            ) {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "dad_transaction") {
+                this.columnSection = false;
+                this.supplierSection = false;
+            }
+            if (this.fields.report_type !== "export_bill_receive") {
+                this.availableColumn = this.fields.columns;
+            }
+        },
+        setFromDate() {
+            if (this.fields.from_date) {
+                this.fields.to_date = this.fields.from_date;
+            }
+        },
+        setToDate() {
+            if (this.fields.from_date && this.fields.to_date) {
+                if (
+                    Date.parse(this.fields.to_date) <
+                    Date.parse(this.fields.from_date)
+                ) {
+                    $.notify(
+                        "To date must be greater than or equal from date",
+                        "error"
+                    );
+                }
+            }
+        },
+        setFromDueDate() {
+            if (this.fields.from_due_date) {
+                this.fields.to_due_date = this.fields.from_due_date;
+            }
+        },
+        setToDueDate() {
+            if (this.fields.from_due_date && this.fields.to_due_date) {
+                if (
+                    Date.parse(this.fields.to_due_date) <
+                    Date.parse(this.fields.from_due_date)
+                ) {
+                    $.notify(
+                        "To date must be greater than or equal from due date",
+                        "error"
+                    );
+                }
+            }
+        },
+        setFromBillDate() {
+            if (this.fields.from_bill_date) {
+                this.fields.to_bill_date = this.fields.from_bill_date;
+            }
+        },
+        setToBillDate() {
+            if (this.fields.from_bill_date && this.fields.to_bill_date) {
+                if (
+                    Date.parse(this.fields.to_bill_date) <
+                    Date.parse(this.fields.from_bill_date)
+                ) {
+                    $.notify(
+                        "To date must be greater than or equal from bill date",
+                        "error"
+                    );
+                }
+            }
+        },
+        formatDate(input) {
+            var datePart = input.match(/\d+/g),
+                year = datePart[0], // get only two digits
+                month = datePart[1],
+                day = datePart[2];
+            console.log(month + "/" + day + "/" + year);
+            return month + "/" + day + "/" + year;
+        },
+        onSearchSupplier(search, loading) {
+            loading(true);
+            axios
+                .get(
+                    `/commercial/reports/supplier-list/oracle?search_text=${search}`
+                )
+                .then((response) => {
+                    this.suppliers = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+                .finally(() => {
+                    loading(false);
+                });
+        },
+        onSearchFile(search, loading) {
+            loading(true);
+            let type = "eoracle";
+            if (
+                this.fields.report_type === "import_bill_due_monitoring" ||
+                this.fields.report_type === "import_bill_due_summary" ||
+                this.fields.report_type === "bank_advise_monitoring" ||
+                this.fields.report_type === "fund_position_summary"
+            ) {
+                type = "ioracle";
+            } else if (this.fields.report_type === "dad_transaction") {
+                type = "erp";
+            }
+            axios
+                .get(
+                    `/commercial/reports/file-list/${type}?search_text=${search}`
+                )
+                .then((response) => {
+                    this.files = response.data;
+                })
+                .catch((error) => {
+                    console.log(error);
+                    this.errors = true;
+                })
+                .finally(() => {
+                    loading(false);
+                });
+        },
+    },
+
+    mounted() {
+        // this.fields.year = this.attributes.year;
+        // this.fields.year_month    = this.attributes.yearMonth;
+        // this.brands               = this.attributes.brands;
+        // this.files = this.attributes.import_files;
+        // this.styles               = this.attributes.styles;
+        // this.orders               = this.attributes.orders;
+        // this.fields.ex_factory_date = this.attributes.date;
+        if (
+            this.attributes.input.report_type !== undefined &&
+            this.attributes.input.report_type !== ""
+        ) {
+            this.fields.report_type = this.attributes.input.report_type;
+            this.reportChange();
+            // this.filter();
+            // console.log(this.fields);
         } else {
-          if (category === "mouseover") {
-            this.showAttributes[type].show = true;
-          } else if (category === "mouseleave") {
-            this.showAttributes[type].show = false;
-          } else {
-            this.showAttributes[type].show = this.showAttributes[type].show
-              ? false
-              : true;
-          }
+            this.fields.report_type = this.getType[0]["value"];
+            this.reportChange();
         }
-
-        if (category === "click") {
-          this.showAttributes[type].flag = this.showAttributes[type].show
-            ? 1
-            : 0;
-        }
-      }
+        // this.supplier_list();
+        // this.import_file_list();
     },
-    //Available Columns Name Replace Special Characters with Space
-    columnName(text) {
-      return text.name.replace(/(?:_)/g, " ");
-    },
-
-    filter() {
-      let data = $.param(this.fields);
-      let flag = true;
-      if(this.fields.report_type === "dad_transaction")
-      {
-        if(!this.fields.unit)
-        {
-          flag = false;
-          $.notify('Unit Field Is Required!','error');
-        }else if(!this.fields.bank)
-        {
-          flag = false;
-          $.notify('Bank Field Is Required!','error');
-        }else{
-          flag = true;
-        }
-      }
-      if(this.fields.report_type === 'certificate_of_origin' || this.fields.report_type ==='chiles_certificate_of_origin' || 
-      this.fields.report_type ==='GSP' || this.fields.report_type === 'manufacturers_decleration')
-      {
-        if(!this.fields.export_master_id)
-        {
-          flag = false;
-          $.notify('Invoice No. Is Required!','error');
-        }else{
-          flag = true;
-        }
-      }
-      // if (this.fields.report_type === "export_bill_receive")
-      // {
-      //   let fromDate = new Date(this.formatDate(this.fields.from_date));
-      //   let toDate = new Date(this.formatDate(this.fields.to_date));
-      //   let diff = toDate.getTime() - fromDate.getTime();
-      //   diff = diff / (1000 * 60 * 60 * 24 * 30);
-      //   if(diff > 6)
-      //   {
-      //     flag = false;
-      //     $.notify('Date difference not more than six month!');
-      //   }else{
-      //     flag = true;
-      //   }
-      // }
-      if(flag){
-        this.reportShow = true;
-        this.$router.push({
-          name: "filterCommercialReport",
-          params: { report_type: data },
-        });
-      }
-    },
-    //On Change Report Type Show Available Columns Checked According to Report Types
-    reportChange() {
-      this.reportShow           = false;
-      this.monthSection         = false;
-      this.yearSection          = false;
-      this.supplierSection         = false;
-      this.columnSection = true;
-      this.files = [];
-
-      this.fields.unit = [];
-      this.fields.buyer = [];
-
-      this.fields.file_no = [];
-      this.fields.supplier = [];
-      this.fields.bank = [];
-      this.fields.unit = [];
-      this.fields.year = "";
-      this.fields.year_month = "";
-      this.fields.from_date = "";
-      this.fields.to_date = "";
-      this.fields.date_type =  "year";
-
-      if (this.fields.report_type === "import_bill_due_monitoring") {
-        // this.brandSection         = true;
-        // this.productTypeSection   = true;
-        // this.garmentTypeSection   = true;
-        // this.styleSection         = true;
-        // this.yearSection          = true;
-        // this.styles = styles;
-        // this.orders = orders;
-        this.supplierSection = true;
-
-        this.fields.columns = [
-          { sl: 1, name: "file_no" },
-          { sl: 2, name: "import_l_c_number" },
-          { sl: 3, name: "supplier" },
-          { sl: 4, name: "bank" },
-          { sl: 5, name: "value" },
-          { sl: 6, name: "item" },
-          { sl: 7, name: "fab_qty" },
-          { sl: 8, name: "inv_no" },
-          { sl: 9, name: "pkg" },
-          { sl: 10, name: "ship_date" },
-          { sl: 11, name: "f_acv_dt" },
-          { sl: 12, name: "mod" },
-          { sl: 13, name: "acpt_date" },
-          { sl: 14, name: "up" },
-          { sl: 15, name: "due_date" },
-        ];
-      } else if (this.fields.report_type === "export_bill_receive") {
-        // this.brandSection = true;
-        // this.styleSection = true;
-        // this.orderSection = true;
-        // this.monthSection = true;
-        // this.exFactoryDateSection = true;
-        // this.styles = styles;
-        // this.orders = orders;
-        this.files = this.attributes.export_files;
-
-        // this.fields.from_date = this.attributes.export_report_from_date;
-        // this.fields.to_date = this.attributes.export_report_to_date;
-        this.fields.columns = [
-          { sl: 1, name: "file_no" },
-          { sl: 2, name: "inv_no" },
-          { sl: 3, name: "elc_no" },
-          { sl: 4, name: "inv_dt" },
-          { sl: 5, name: "exp_no" },
-          { sl: 6, name: "exp_dt" },
-          { sl: 7, name: "buyer" },
-          { sl: 8, name: "bank" },
-          { sl: 9, name: "value" },
-          { sl: 10, name: "item" },
-          { sl: 11, name: "qty" },
-          { sl: 12, name: "pkg" },
-          { sl: 13, name: "mode" },
-          { sl: 14, name: "ship_bill_no" },
-          { sl: 15, name: "ship_bill_dt" },
-          { sl: 50, name: "bl_date" },
-          { sl: 51, name: "expected_estimate_date" },
-        ];
-
-        this.availableColumn = [
-
-           { sl: 1, name: "file_no" },
-          { sl: 2, name: "inv_no" },
-          { sl: 3, name: "elc_no" },
-          { sl: 4, name: "inv_dt" },
-          { sl: 5, name: "exp_no" },
-          { sl: 6, name: "exp_dt" },
-          { sl: 7, name: "buyer" },
-          { sl: 8, name: "bank" },
-          { sl: 9, name: "value" },
-          { sl: 10, name: "item" },
-          { sl: 11, name: "qty" },
-          { sl: 12, name: "pkg" },
-          { sl: 13, name: "mode" },
-          { sl: 14, name: "ship_bill_no" },
-          { sl: 15, name: "ship_bill_dt" },
-          { sl: 16, name: "qy" },
-          { sl: 17, name: "q_cat" },
-          { sl: 18, name: "gdes" },
-          { sl: 19, name: "fb_des" },
-          { sl: 20, name: "weight" },
-          { sl: 21, name: "cbm" },
-          { sl: 22, name: "dest" },
-          { sl: 23, name: "ex_fty" },
-          { sl: 24, name: "stfg" },
-          { sl: 25, name: "vsl1" },
-          { sl: 26, name: "eta_bd" },
-          { sl: 27, name: "etd_bd" },
-          { sl: 28, name: "sco1" },
-          { sl: 29, name: "tdn1" },
-          { sl: 30, name: "td1dt" },
-          { sl: 31, name: "sco2" },
-          { sl: 32, name: "tdn2" },
-          { sl: 33, name: "td2_dt" },
-          { sl: 34, name: "hub" },
-          { sl: 35, name: "vsl2" },
-          { sl: 36, name: "etd_hub" },
-          { sl: 37, name: "eta_dest" },
-          { sl: 38, name: "doc2consol" },
-          { sl: 39, name: "tdrdt" },
-          { sl: 40, name: "icrd" },
-          { sl: 41, name: "ds_la" },
-          { sl: 42, name: "la_rd" },
-          { sl: 43, name: "vrd" },
-          { sl: 44, name: "visa_no" },
-          { sl: 45, name: "bsd" },
-          { sl: 46, name: "input_dt" },
-          { sl: 47, name: "user_id" },
-          { sl: 48, name: "cus_noting" },
-          { sl: 49, name: "vsl_berth" },
-          { sl: 50, name: "bl_date" },
-          { sl: 51, name: "expected_estimate_date" },
-          { sl: 52, name: "shp_dt" },
-          { sl: 53, name: "shpline" },
-          { sl: 54, name: "pb_pg_no" },
-          { sl: 55, name: "pb_vl_no" },
-          { sl: 56, name: "doc_sub_2_byr" },
-          { sl: 57, name: "ex_dt" },
-          { sl: 58, name: "cnf_bill_rcv_dt" },
-          { sl: 59, name: "billno" },
-          { sl: 60, name: "neg_col_dt" },
-          { sl: 61, name: "dhl_no_bnk" },
-          { sl: 62, name: "dhl_dt_bnk" },
-          { sl: 63, name: "discrp_dt" },
-          { sl: 64, name: "rdt" },
-          { sl: 65, name: "ram" },
-          { sl: 66, name: "exrate" },
-          { sl: 67, name: "fc_amt" },
-          { sl: 68, name: "st_dt" },
-          { sl: 69, name: "epz" },
-          { sl: 70, name: "remrks" },
-        ]
-      } else if (this.fields.report_type === "import_bill_due_summary") {
-        this.columnSection = false;
-        this.supplierSection = true;
-      }else if (this.fields.report_type === "export_bill_receive_summary") {
-        this.files = this.attributes.export_files;
-        this.columnSection = false;
-      }else if (this.fields.report_type === "bank_advise_monitoring") {
-        this.columnSection = false;
-        this.supplierSection = true;
-      }else if(this.fields.report_type === "fund_position_summary")
-      {
-        this.columnSection = false;
-      }else if(this.fields.report_type === "certificate_of_origin"){
-        this.columnSection = false;
-      }else if(this.fields.report_type === "chiles_certificate_of_origin"){
-        this.columnSection = false;
-      }else if(this.fields.report_type === "GSP"){
-        this.columnSection = false;
-      }else if(this.fields.report_type === "manufacturers_decleration"){
-        this.columnSection = false;
-      }else if(this.fields.report_type === "dad_transaction"){
-        this.columnSection = false;
-        this.supplierSection = false;
-      }
-      if (this.fields.report_type !== "export_bill_receive"){
-        this.availableColumn = this.fields.columns;
-      }
-
-    },
-    setFromDate()
-    {
-      if(this.fields.from_date)
-      {
-          this.fields.to_date = this.fields.from_date;
-      }
-    },
-    setToDate()
-    {
-        if(this.fields.from_date && this.fields.to_date){
-            if(Date.parse(this.fields.to_date) < Date.parse(this.fields.from_date))
-            {
-                $.notify('To date must be greater than or equal from date','error');
-            }
-        }
-    },
-    setFromDueDate()
-    {
-      if(this.fields.from_due_date)
-      {
-          this.fields.to_due_date = this.fields.from_due_date;
-      }
-    },
-    setToDueDate()
-    {
-        if(this.fields.from_due_date && this.fields.to_due_date){
-            if(Date.parse(this.fields.to_due_date) < Date.parse(this.fields.from_due_date))
-            {
-                $.notify('To date must be greater than or equal from due date','error');
-            }
-        }
-    },
-    setFromBillDate()
-    {
-      if(this.fields.from_bill_date)
-      {
-          this.fields.to_bill_date = this.fields.from_bill_date;
-      }
-    },
-    setToBillDate()
-    {
-        if(this.fields.from_bill_date && this.fields.to_bill_date){
-            if(Date.parse(this.fields.to_bill_date) < Date.parse(this.fields.from_bill_date))
-            {
-                $.notify('To date must be greater than or equal from bill date','error');
-            }
-        }
-    },
-    formatDate(input) {
-      var datePart = input.match(/\d+/g),
-      year = datePart[0], // get only two digits
-      month = datePart[1], day = datePart[2];
-      console.log(month+'/'+day+'/'+year);
-      return month+'/'+day+'/'+year;
-    },
-    onSearchSupplier(search, loading)
-    {
-      loading(true);
-      axios.get(`/commercial/reports/supplier-list/oracle?search_text=${search}`)
-          .then((response) => {
-              this.suppliers = response.data;
-          })
-          .catch((error) => {
-                console.log(error);
-                this.errors = true;
-            })
-            .finally(() => {
-                loading(false);
-            });
-    },
-    onSearchFile(search, loading)
-    {
-      loading(true);
-      let type = 'eoracle';
-      if (this.fields.report_type === "import_bill_due_monitoring" || this.fields.report_type === "import_bill_due_summary"
-      || this.fields.report_type === "bank_advise_monitoring" || this.fields.report_type === "fund_position_summary") {
-        type = 'ioracle';
-      }else if(this.fields.report_type === 'dad_transaction')
-      {
-        type = 'erp';
-      }
-      axios.get(`/commercial/reports/file-list/${type}?search_text=${search}`)
-          .then((response) => {
-                this.files = response.data;
-            })
-            .catch((error) => {
-                console.log(error);
-                this.errors = true;
-            })
-            .finally(() => {
-                loading(false);
-            });
-    }
-  },
-  mounted() {
-    // this.fields.year = this.attributes.year;
-    // this.fields.year_month    = this.attributes.yearMonth;
-    // this.brands               = this.attributes.brands;
-    // this.files = this.attributes.import_files;
-    // this.styles               = this.attributes.styles;
-    // this.orders               = this.attributes.orders;
-    // this.fields.ex_factory_date = this.attributes.date;
-    if (
-      this.attributes.input.report_type !== undefined &&
-      this.attributes.input.report_type !== ""
-    ) {
-
-      this.fields.report_type = this.attributes.input.report_type;
-      this.reportChange();
-      // this.filter();
-      // console.log(this.fields);
-    }else{
-      this.fields.report_type = this.getType[0]['value'];
-      this.reportChange();
-    }
-    // this.supplier_list();
-    // this.import_file_list();
-  },
 };
 </script>
 <style scoped>
 .custom-control-label {
-  min-width: 45px;
+    min-width: 45px;
 }
 .sidepanel {
-  width: auto;
-  position: absolute;
-  z-index: 1;
-  height: auto;
-  top: 0;
-  left: 0;
-  display: inline-block;
+    width: auto;
+    position: absolute;
+    z-index: 1;
+    height: auto;
+    top: 0;
+    left: 0;
+    display: inline-block;
 }
 .form-control {
-  height: 28px;
+    height: 28px;
 }
 .custom-control {
-  padding-top: 4px;
+    padding-top: 4px;
 }
 .report-top-section {
-  border-right: 1px solid #ccc;
+    border-right: 1px solid #ccc;
 }
 .input-col {
-  z-index: 0;
+    z-index: 0;
 }
 .z-index-1 {
-  z-index: 1;
+    z-index: 1;
 }
 .z-index-2 {
-  z-index: 2;
+    z-index: 2;
 }
 .z-index-3 {
-  z-index: 3;
+    z-index: 3;
 }
 .column_section_content {
-  height: 355px;
-  overflow: auto;
-  width: auto;
+    height: 355px;
+    overflow: auto;
+    width: auto;
 }
 .scolumn_section_content {
-  height: 278px;
-  overflow: auto;
-  width: auto;
+    height: 278px;
+    overflow: auto;
+    width: auto;
 }
 .v-expansion-panel-header {
-  background: white;
-  border: 1px solid #ccc;
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  padding: 10px;
+    background: white;
+    border: 1px solid #ccc;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
 }
 .form-group.required label::after {
-  content: "*";
-  color: red;
+    content: "*";
+    color: red;
 }
 </style>

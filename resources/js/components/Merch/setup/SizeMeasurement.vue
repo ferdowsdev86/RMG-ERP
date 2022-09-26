@@ -22,7 +22,7 @@
                                     </v-card-title>
                                 </div>
                                 <div class="panel-body ">
-
+                                    
                                     <v-data-table
                                     :headers="headers"
                                     :items="filteredData"
@@ -136,9 +136,16 @@
 								    <div class="row"  v-if="modalType === 'Add'">
 									   <div class="col-12 " >
                                             <div class="form-group has-float-label" style="margin-bottom: 0px">
-                                                <v-select v-model="fields.style_id" multiple :options="attributes.style" label="stl_no" :reduce="style=>style.stl_id" id="style">
+                                                <v-select v-model="fields.style_id" multiple :options="attributes.style" label="full_name" :reduce="style=>style.stl_id" id="style">
                                                 </v-select>
                                                 <label for="style">Style</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 " >
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                                <v-select v-model="fields.style_reference" multiple :options="attributes.style_reference" label="stl_product_name" :reduce="style=>style.stl_product_name" id="style_reference">
+                                                </v-select>
+                                                <label for="style">Style Referance</label>
                                             </div>
                                         </div>
                                         <div class="col-12 " >
@@ -181,9 +188,16 @@
 
                                         <div class="col-12 "  v-if="fieldsEdit.style_id" >
                                             <div class="form-group has-float-label" style="margin-bottom: 0px">
-                                                <v-select v-model="fieldsEdit.style_id"  :options="attributes.style" label="stl_no" :reduce="style=>style.stl_id" id="style">
+                                                <v-select v-model="fieldsEdit.style_id"  :options="attributes.style" label="full_name" :reduce="style=>style.stl_id" id="style">
                                                 </v-select>
                                                 <label for="style">Style</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 "  v-if="fieldsEdit.style_reference" >
+                                            <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                                <v-select v-model="fieldsEdit.style_reference"  :options="attributes.style_reference" label="stl_product_name" :reduce="style_r=>style_r.stl_product_name" id="style_reference">
+                                                </v-select>
+                                                <label for="style">Style Referance</label>
                                             </div>
                                         </div>
                                         <div class="col-12 " v-if="fieldsEdit.supplier_id" >
@@ -257,6 +271,7 @@ export default {
                style_id:[],
                supplier_id:[],
                size:"",
+               style_reference:[],
                measurement:"",
                additional_measurement:""
             },
@@ -264,6 +279,7 @@ export default {
                style_id:[],
                supplier_id:[],
                size:"",
+               style_reference:[],
                measurement:"",
                additional_measurement:""
             },
@@ -281,6 +297,14 @@ export default {
                 {
                     text: "Style",
                     value: "style.stl_no",
+                    align: "center",
+                //   width: "20%",
+                    filterable: true,
+                    divider: true,
+                },
+                {
+                    text: "Style Reference",
+                    value: "style_reference",
                     align: "center",
                 //   width: "20%",
                     filterable: true,
@@ -393,6 +417,7 @@ export default {
            this.fields= {
                 style_id:[],
                 supplier_id:[],
+                style_reference:[],
                 size:"",
                 measurement:"",
                 additional_measurement: ''
@@ -405,6 +430,7 @@ export default {
              this.fields= {
                 style_id:[],
                 supplier_id:[],
+                style_reference:[],
                 size:"",
                 measurement:"",
                 additional_measurement: ''
@@ -432,11 +458,13 @@ export default {
                 console.log(e)
             }
         },
-        editSizeMeasurement(data, k){
-            this.fieldsEdit.style_id = data.style_id!=null ? parseInt(data.style_id):null;
+        editSizeMeasurement(data,k){
+          
+            this.fieldsEdit.style_id = data.style_id;
             this.fieldsEdit.supplier_id = data.supplier_id!=null ? parseInt(data.supplier_id):null;
             this.fieldsEdit.id = data.id;
             this.fieldsEdit.size = data.size;
+            this.fieldsEdit.style_reference = data.style_reference !=null ? data.style_reference:null;
             this.fieldsEdit.measurement= data.measurement;
             this.fieldsEdit.additional_measurement= data.additional_measurement;
             this.fieldsEdit.index = k;
@@ -461,6 +489,7 @@ export default {
                             this.filteredData[k].additional_measurement = response.data.value.additional_measurement;
                             this.filteredData[k].supplier = response.data.value.supplier;
                             this.filteredData[k].style = response.data.value.style;
+                            this.filteredData[k].style_reference = response.data.value.style_reference;
                             this.filteredData[k].supplier_id = response.data.value.supplier_id;
                             this.filteredData[k].style_id = response.data.value.style_id;
                            
@@ -469,6 +498,7 @@ export default {
                                 supplier_id:[],
                                 size:"",
                                 measurement:"",
+                                style_reference:"",
                                 additional_measurement: ''
                                     };
                         }
@@ -491,8 +521,8 @@ export default {
 
             axios.post("/merch/setup/excel_data_upload",formData, config)
                    .then((response) => {
-                    console.log(response.data.value);
-                    
+
+                        console.log(response.data.value);
                         if(response.data.status === true)
                         {
                           for (let i = 0; i < Object.values(response.data.value).length; i++) 
@@ -502,14 +532,16 @@ export default {
                            this.fields= {
                                 style_id:[],
                                 supplier_id:[],
+                                style_reference:[],
                                 size:"",
                                 measurement:"",
+                                style_reference:"",
                                 additional_measurement:""
                             };
                             this.dialogExcel= false; 
                         }
-                   
-                    $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
+                        window.location.reload();
+                    //$.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                    })
     
         },
@@ -529,10 +561,10 @@ export default {
                                 supplier_id:[],
                                 size:"",
                                 measurement:"",
+                                style_reference:"",
                                 additional_measurement:""
                             };
                             this.dialog = false; 
-
                         }
                         
                         $.notify(response.data.message,response.data.status === true ? 'success' : 'error');

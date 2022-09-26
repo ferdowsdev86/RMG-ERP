@@ -80769,6 +80769,68 @@ var render = function render() {
     directives: [{
       name: "model",
       rawName: "v-model",
+      value: _vm.inputField.shipping_bill_no,
+      expression: "\n                                                        inputField.shipping_bill_no\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "shipping_bill_no",
+      placeholder: "Shipping Bill No",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputField.shipping_bill_no
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "shipping_bill_no", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "shipping_bill_no"
+    }
+  }, [_vm._v("\n                                                    Shipping Bill NO\n                                                ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.shipping_bill_date,
+      expression: "\n                                                        inputField.shipping_bill_date\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "date",
+      id: "shipping_bill_date",
+      placeholder: "Shipping Bill Date",
+      autocomplete: "off",
+      required: ""
+    },
+    domProps: {
+      value: _vm.inputField.shipping_bill_date
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "shipping_bill_date", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "shipping_bill_date"
+    }
+  }, [_vm._v("\n                                                    Shipping Bill Date\n                                                ")])]), _vm._v(" "), _c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
       value: _vm.inputField.cus_noting,
       expression: "\n                                                        inputField.cus_noting\n                                                    "
     }],
@@ -80825,6 +80887,53 @@ var render = function render() {
       "for": "assessment_date"
     }
   }, [_vm._v("\n                                                    Assessment Date\n                                                ")])]), _vm._v(" "), _c("div", {
+    staticClass: "custom-control custom-switch"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.import_fabric_from_epz,
+      expression: "\n                                                        import_fabric_from_epz\n                                                    "
+    }],
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "checkbox",
+      id: "import_fabric_from_epz"
+    },
+    domProps: {
+      checked: Array.isArray(_vm.import_fabric_from_epz) ? _vm._i(_vm.import_fabric_from_epz, null) > -1 : _vm.import_fabric_from_epz
+    },
+    on: {
+      change: function change($event) {
+        var $$a = _vm.import_fabric_from_epz,
+            $$el = $event.target,
+            $$c = $$el.checked ? true : false;
+
+        if (Array.isArray($$a)) {
+          var $$v = null,
+              $$i = _vm._i($$a, $$v);
+
+          if ($$el.checked) {
+            $$i < 0 && (_vm.import_fabric_from_epz = $$a.concat([$$v]));
+          } else {
+            $$i > -1 && (_vm.import_fabric_from_epz = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
+          }
+        } else {
+          _vm.import_fabric_from_epz = $$c;
+        }
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "import_fabric_from_epz"
+    },
+    on: {
+      click: _vm.setImportFromEpz
+    }
+  }, [_vm._v("Import Fabric From\n                                                    Epz")])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-4"
+  }, [_c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -80887,115 +80996,6 @@ var render = function render() {
       "for": "exp_release_date"
     }
   }, [_vm._v("\n                                                    Exp Release Date\n                                                ")])]), _vm._v(" "), _c("div", {
-    staticClass: "custom-control custom-switch"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.import_fabric_from_epz,
-      expression: "\n                                                        import_fabric_from_epz\n                                                    "
-    }],
-    staticClass: "custom-control-input",
-    attrs: {
-      type: "checkbox",
-      id: "import_fabric_from_epz"
-    },
-    domProps: {
-      checked: Array.isArray(_vm.import_fabric_from_epz) ? _vm._i(_vm.import_fabric_from_epz, null) > -1 : _vm.import_fabric_from_epz
-    },
-    on: {
-      change: function change($event) {
-        var $$a = _vm.import_fabric_from_epz,
-            $$el = $event.target,
-            $$c = $$el.checked ? true : false;
-
-        if (Array.isArray($$a)) {
-          var $$v = null,
-              $$i = _vm._i($$a, $$v);
-
-          if ($$el.checked) {
-            $$i < 0 && (_vm.import_fabric_from_epz = $$a.concat([$$v]));
-          } else {
-            $$i > -1 && (_vm.import_fabric_from_epz = $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
-          }
-        } else {
-          _vm.import_fabric_from_epz = $$c;
-        }
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    staticClass: "custom-control-label",
-    attrs: {
-      "for": "import_fabric_from_epz"
-    },
-    on: {
-      click: _vm.setImportFromEpz
-    }
-  }, [_vm._v("Import Fabric From\n                                                    Epz")])])]), _vm._v(" "), _c("div", {
-    staticClass: "col-4"
-  }, [_c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.shipping_bill_no,
-      expression: "\n                                                        inputField.shipping_bill_no\n                                                    "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "shipping_bill_no",
-      placeholder: "Shipping Bill No",
-      autocomplete: "off",
-      required: ""
-    },
-    domProps: {
-      value: _vm.inputField.shipping_bill_no
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "shipping_bill_no", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "shipping_bill_no"
-    }
-  }, [_vm._v("\n                                                    Shipping Bill NO\n                                                ")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.shipping_bill_date,
-      expression: "\n                                                        inputField.shipping_bill_date\n                                                    "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "date",
-      id: "shipping_bill_date",
-      placeholder: "Shipping Bill Date",
-      autocomplete: "off",
-      required: ""
-    },
-    domProps: {
-      value: _vm.inputField.shipping_bill_date
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "shipping_bill_date", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "shipping_bill_date"
-    }
-  }, [_vm._v("\n                                                    Shipping Bill Date\n                                                ")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{
@@ -81102,6 +81102,36 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-3"
   }, [_c("div", {
+    staticClass: "form-group has-float-label"
+  }, [_c("input", {
+    directives: [{
+      name: "model",
+      rawName: "v-model",
+      value: _vm.inputField.forwarder_name,
+      expression: "\n                                                        inputField.forwarder_name\n                                                    "
+    }],
+    staticClass: "form-control",
+    attrs: {
+      type: "text",
+      id: "forwarder_name",
+      autocomplete: "off",
+      placeholder: "Enter Forwarder Name"
+    },
+    domProps: {
+      value: _vm.inputField.forwarder_name
+    },
+    on: {
+      input: function input($event) {
+        if ($event.target.composing) return;
+
+        _vm.$set(_vm.inputField, "forwarder_name", $event.target.value);
+      }
+    }
+  }), _vm._v(" "), _c("label", {
+    attrs: {
+      "for": "forwarder_name"
+    }
+  }, [_vm._v("Forwarder Name")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("v-select", {
     staticClass: "select-data",
@@ -81398,36 +81428,6 @@ var render = function render() {
       "for": "staffing_location"
     }
   }, [_vm._v("Staffing\n                                                    Location")])]), _vm._v(" "), _c("div", {
-    staticClass: "form-group has-float-label"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.inputField.forwarder_name,
-      expression: "\n                                                        inputField.forwarder_name\n                                                    "
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      id: "forwarder_name",
-      autocomplete: "off",
-      placeholder: "Enter Forwarder Name"
-    },
-    domProps: {
-      value: _vm.inputField.forwarder_name
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-
-        _vm.$set(_vm.inputField, "forwarder_name", $event.target.value);
-      }
-    }
-  }), _vm._v(" "), _c("label", {
-    attrs: {
-      "for": "forwarder_name"
-    }
-  }, [_vm._v("Forwarder Name")])]), _vm._v(" "), _c("div", {
     staticClass: "form-group has-float-label"
   }, [_c("input", {
     directives: [{

@@ -662,9 +662,7 @@
                                                             v-model="
                                                                 fields.statement_date
                                                             "
-                                                            style="
-                                                                background: antiquewhite;
-                                                            "
+                                                         
                                                             placeholder="Statement Date"
                                                             autocomplete="off"
                                                         />
@@ -755,70 +753,16 @@ export default {
                     // width: "20%",
                     filterable: true,
                     divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Invoice No.",
-                    value: "invoice_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Invoice Date",
-                    value: "invoice_date",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Exp. No.",
-                    value: "exp_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Exp. Date",
-                    value: "exp_date",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "ELC No.",
-                    value: "elc_no",
-                    align: "left",
-                    // width: "15%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "ELC Date",
-                    value: "elc_date",
-                    align: "center",
-                    // width: "15%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
+                 
                 },
                 {
                     text: "ELC Bank",
                     value: "bank_name",
                     align: "center",
-                    // width: "10%",
+                     width: "30%",
                     filterable: true,
                     divider: true,
-                    class: "font12",
+                   
                 },
                 {
                     text: "Buyer",
@@ -828,7 +772,81 @@ export default {
                     filterable: true,
                     divider: true,
                     // class:"hidden-print"
-                    class: "font12",
+                   
+                },
+                {
+                    text: "Invoice No.",
+                    value: "invoice_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                   
+                },
+                {
+                    text: "ELC/Contact No.",
+                    value: "elc_no",
+                    align: "center",
+                    // width: "15%",
+                    filterable: true,
+                    divider: true,
+                   
+                },
+                {
+                    text: "Bank Sub Date",
+                    value: "bank_sub_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                  
+                },
+                {
+                    text: "Bank Bill No",
+                    value: "bank_bill_no",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                   
+                },
+
+                {
+                    text: "Courier No",
+                    value: "courier_no",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                
+                },
+            
+                {
+                    text: "Courier Date",
+                    value: "negotiation_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                   
+                },
+                {
+                    text: "Discrepancy Date",
+                    value: "description_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                  
+                },
+                {
+                    text: "Payment Due Date",
+                    value: "payment_due_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                 
                 },
                 {
                     text: "Statement Date",
@@ -837,9 +855,9 @@ export default {
                     // width: "10%",
                     filterable: true,
                     divider: true,
-                    // class:"hidden-print"
-                    class: "font12",
+                 
                 },
+               
                 {
                     text: "Actions",
                     value: "actions",
@@ -847,7 +865,7 @@ export default {
                     align: "center",
                     sortable: false,
                     divider: true,
-                    class: "hidden-print font12",
+                  
                 },
             ],
             tableData: [],

@@ -94,6 +94,23 @@ class SizeMeasurementController extends Controller
                 return $data;
             }
 
+            if(count($input['style_id']) > 0 && count($input['supplier_id']) >0){
+                $data["message"] = "Select Either Style or Supplier  !";
+                return $data;
+            }
+
+            if(count($input['style_reference']) > 0 && count($input['supplier_id']) >0){
+                $data["message"] = "Select Either Style or Supplier  !";
+                return $data;
+            }
+
+
+            if(count($input['style_id']) > 0  && count($input['style_reference']) > 0){
+                $data["message"] = "Select Either Style or Style Referance !";
+                return $data;
+            }
+
+          
             if(count($input['style_id']) > 0){
                 foreach ($input['style_id'] as $key => $val) {
                     if(DB::table('mr_size_measurements')->where([['style_id',$val],['size',$request->size]])->whereNull('deleted_at')->exists())
@@ -116,7 +133,7 @@ class SizeMeasurementController extends Controller
                 }
             }
 
-            if(count($input['style_reference']) > 0){
+            elseif(count($input['style_reference']) > 0){
                 foreach ($input['style_reference'] as $key => $val) {
                     if(DB::table('mr_size_measurements')->where([['style_reference',$val],['size',$request->size]])->whereNull('deleted_at')->exists())
                     {
@@ -138,7 +155,7 @@ class SizeMeasurementController extends Controller
                 }
             }
 
-            if(count($input['supplier_id']) > 0){
+            else{
                 foreach($request->supplier_id as $x => $val) 
                 {
                    

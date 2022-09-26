@@ -199,11 +199,11 @@ class ExportDocumentController extends Controller
 
     public function billOfLading(Request $request,$id)
     {
-        
+
         $data['type'] = 'error';
         try {
             $data['export'] = DB::table('mbmcomm.export_master as a')
-                ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.id')
+                ->leftJoin('cm_sales_contract as b','a.cm_sales_contract_id','=','b.        id')
                 ->leftJoin('hr_unit as c','b.hr_unit_id','=','c.hr_unit_id')
                 ->leftJoin('mbmcomm.setup_shipping_company_name as e','a.shipping_company_id','=','e.id')
                 ->leftJoin('buyer_addresses as f','a.buyer_address_id','=','f.id')
@@ -277,7 +277,7 @@ class ExportDocumentController extends Controller
             $also_notify_id = explode(",",$data['export']->notify_party_contact_id);
 
             $also_notify_party = DB::table('mr_notify_party_contacts as a')
-            
+
                 ->select(
                     'a.name',
                     'a.contact_no',
@@ -286,7 +286,7 @@ class ExportDocumentController extends Controller
                     )
                 ->whereIn('id',$also_notify_id)
                 ->get();
-            $data['export']->also_notify_party = $also_notify_party;
+            $data['export']->also_notify_party = $also_not            ify_party;
 
             $export_po = DB::table('mbmcomm.export_child_po_info as a')
                 ->leftJoin('mr_order_entry as b','a.mr_order_entry_order_id','=','b.order_id')
@@ -334,22 +334,22 @@ class ExportDocumentController extends Controller
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
-            
-            $data['export']->container_no = implode(',',array_column($export_child_container->all(), 'container_no'));            
 
-            
+            $data['export']->container_no = implode(',',array_column($export_child_container->all(), 'container_no'));
+
+
             $garment_description = collect($export_po)->pluck('garment_description')->unique();
             $data['export']->garment_description = $garment_description;
 
-        
+
 
             $data['type'] = 'success';
-            // $export = $data;
+                        // $export = $data;
             if ($request->export == 'excel') {
                 $filename = 'Bill_of_lading';
-                $filename .= '.xlsx';
+                            $filename .= '.xlsx';
                 // return view('commercial.export.export_document.bill_of_lading_excel', compact('export'));
-                return Excel::download(new BillOfLadingExport($data), $filename);
+                return Excel::d        ownload(new BillOfLadingExport($data), $filename);
             }
             return response()->json($data);
         } catch (\Exception $e) {
@@ -408,15 +408,15 @@ class ExportDocumentController extends Controller
 
 
             if($request['type'] == 'apl_vgm'){
-              
+
                 $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data','export_po', 'currentDate'))->download('apl_vgm.pdf');
               }
               if($request['type'] == 'vgm'){
                 // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));
-                return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
+                return PDF::loadView('commercial.export.export_do              cument.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
               }
-              
-    
+
+
 
     }
 }

@@ -78,6 +78,11 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
 
 });
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
+    Route::group(['prefix' => 'foc', 'namespace' => 'Foc'], function () {
+        Route::resource('/', 'FocController');
+    });
+});
 
 Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {
     Route::group(['prefix' => 'payment_planning', 'namespace' => 'PaymentPlanning'], function () {

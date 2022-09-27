@@ -17,7 +17,9 @@
                                 fields.report_type !== 'GSP' &&
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
-                                    'manufacturers_decleration'
+                                    'manufacturers_decleration' &&
+                                fields.report_type !==
+                                    'ldc'
                             "
                         >
                             <div class="col-sm-3">
@@ -88,7 +90,9 @@
                                 fields.report_type !== 'GSP' &&
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
-                                    'manufacturers_decleration'
+                                    'manufacturers_decleration'&&
+                                fields.report_type !==
+                                    'ldc'
                             "
                         >
                             <div class="col-sm-3">
@@ -242,7 +246,8 @@
                                     fields.report_type === 'GSP' ||
                                     fields.report_type === 'B255E' ||
                                     fields.report_type ===
-                                        'manufacturers_decleration'
+                                        'manufacturers_decleration'||
+                                    fields.report_type === 'ldc'
                                 "
                             >
                                 <v-select
@@ -311,7 +316,9 @@
                                     fields.report_type !== 'GSP' &&
                                     fields.report_type !== 'B255E' &&
                                     fields.report_type !==
-                                        'manufacturers_decleration'
+                                        'manufacturers_decleration'&&
+                                    fields.report_type !==
+                                        'ldc'
                                 "
                             >
                                 <div class="col">
@@ -622,6 +629,10 @@ export default {
                     key: "Manufacturer's Decleration",
                     value: "manufacturers_decleration",
                 },
+                {
+                    key: "LDC",
+                    value: "ldc",
+                },
                 // { key: "Fund Position Details", value: "fund_position_details" },
             ],
         };
@@ -694,7 +705,8 @@ export default {
                 this.fields.report_type === "chiles_certificate_of_origin" ||
                 this.fields.report_type === "GSP" ||
                 this.fields.report_type === "manufacturers_decleration" ||
-                this.fields.report_type === "B255E"
+                this.fields.report_type === "B255E" ||
+                this.fields.report_type === "ldc"
             ) {
                 if (!this.fields.export_master_id) {
                     flag = false;
@@ -908,6 +920,10 @@ export default {
             } else if (this.fields.report_type === "dad_transaction") {
                 this.columnSection = false;
                 this.supplierSection = false;
+            } else if (
+                this.fields.report_type === "ldc"
+            ) {
+                this.columnSection = false;
             }
             if (this.fields.report_type !== "export_bill_receive") {
                 this.availableColumn = this.fields.columns;

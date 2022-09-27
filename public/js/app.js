@@ -45825,8 +45825,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _View__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./View */ "./resources/js/components/Production/Challan/View.vue");
 /* harmony import */ var _Create__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Create */ "./resources/js/components/Production/Challan/Create.vue");
 /* harmony import */ var _Edit__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Edit */ "./resources/js/components/Production/Challan/Edit.vue");
-var _methods;
-
 function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 
 
@@ -45840,7 +45838,9 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
     EditModal: _Edit__WEBPACK_IMPORTED_MODULE_2__["default"]
   },
   data: function data() {
-    return {
+    var _ref;
+
+    return _ref = {
       viewModal: false,
       viewData: {},
       createModal: false,
@@ -45848,73 +45848,73 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       editModal: false,
       editData: {},
       dialogUnloadingDate: false,
+      dialogView: false,
       filterPoNOInput: "",
       search: "",
       fields: {
         id: '',
         challen_no: '',
         truck_unload_date: ''
-      },
-      headers: [{
-        text: "SL",
-        align: "center",
-        sortable: false,
-        value: "index",
-        // width: "7px",
-        divider: true,
-        "class": "custom-header"
-      }, {
-        text: "Challan NO",
-        value: "challan_no",
-        align: "center",
-        // width: "20%",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Unit",
-        value: "hr_unit_short_name",
-        align: "center",
-        // width: "105px",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Buyer",
-        value: "b_name",
-        align: "center",
-        // width: "105px",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Ship Mode",
-        value: "shipping_mode_name",
-        align: "center",
-        // width: "105px",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Challan Type",
-        value: "challan_type_name",
-        align: "center",
-        // width: "105px",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Destination",
-        value: "destination",
-        align: "center",
-        // width: "105px",
-        filterable: true,
-        divider: true
-      }, {
-        text: "Actions",
-        value: "actions",
-        // width: "100px",
-        align: "center",
-        sortable: false,
-        divider: true
-      }],
-      tableData: []
-    };
+      }
+    }, _defineProperty(_ref, "viewData", {
+      id: '',
+      challen_no: '',
+      vehicle_no: '',
+      unit_id: '',
+      truck_unload_date: '',
+      transport_name: '',
+      destination: ''
+    }), _defineProperty(_ref, "headers", [{
+      text: "SL",
+      align: "center",
+      sortable: false,
+      value: "index",
+      // width: "7px",
+      divider: true,
+      "class": "custom-header"
+    }, {
+      text: "Challan NO",
+      value: "challan_no",
+      align: "center",
+      // width: "20%",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Unit",
+      value: "hr_unit_short_name",
+      align: "center",
+      // width: "105px",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Buyer",
+      value: "b_name",
+      align: "center",
+      // width: "105px",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Ship Mode",
+      value: "shipping_mode_name",
+      align: "center",
+      // width: "105px",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Challan Type",
+      value: "challan_type_name",
+      align: "center",
+      // width: "105px",
+      filterable: true,
+      divider: true
+    }, {
+      text: "Destination",
+      value: "destination",
+      align: "center",
+      // width: "105px",
+      filterable: true,
+      divider: true
+    }]), _defineProperty(_ref, "tableData", []), _ref;
   },
   props: ["data"],
   mounted: function mounted() {},
@@ -45938,93 +45938,119 @@ function _defineProperty(obj, key, value) { if (key in obj) { Object.definePrope
       }
 
       return this.tableData;
+    },
+    resultMobileViewData: function resultMobileViewData() {
+      var _this = this;
+
+      var filteredPo = this.tableData;
+
+      if (this.search && this.search.lenght != 0) {
+        filteredPo = filteredPo.filter(function (value) {
+          var _value$challan_no;
+
+          return (_value$challan_no = value.challan_no) === null || _value$challan_no === void 0 ? void 0 : _value$challan_no.toLowerCase().includes(_this.search.toLowerCase().trim());
+        });
+      }
+
+      return filteredPo;
     }
   },
-  methods: (_methods = {
+  methods: {
     unloadingDate: function unloadingDate(data, k) {
       this.dialogUnloadingDate = true;
       this.fields.challen_no = data.challan_no;
       this.fields.id = data.id;
       this.fields.index = k;
       console.log(data);
-    }
-  }, _defineProperty(_methods, "unloadingDate", function unloadingDate(data, k) {
-    this.dialogUnloadingDate = true;
-    this.fields.challen_no = data.challan_no;
-    this.fields.id = data.id;
-    this.fields.index = k;
-    console.log(data);
-  }), _defineProperty(_methods, "confirmDate", function confirmDate() {
-    var _this = this;
+    },
+    dialogViewMothod: function dialogViewMothod(data, k) {
+      this.viewData.id = data.id;
+      this.viewData.challen_no = data.challan_no;
+      this.viewData.vehicle_no = data.vehicle_no;
+      this.viewData.unit_id = data.unit_id;
+      this.viewData.transport_name = data.transport_name;
+      this.viewData.destination = data.destination;
+      this.viewData.index = k;
+      console.log(data);
+      this.dialogView = true;
+    },
+    confirmDate: function confirmDate() {
+      var _this2 = this;
 
-    axios.post("/production/challan/truck_receive_apporve", this.fields).then(function (response) {
-      if (response.data.status === true) {
-        var k = _this.fields.index;
-        _this.filteredData[k].truck_unload_date = response.data.value.truck_unload_date;
-        _this.dialogUnloadingDate = false;
-      }
-
-      $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
-    });
-  }), _defineProperty(_methods, "filterPoNO", function filterPoNO(item) {
-    var _item$po_no;
-
-    return (_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(this.filterPoNOInput.toLowerCase());
-  }), _defineProperty(_methods, "create", function create() {
-    var _this2 = this;
-
-    axios.get("/production/challan/list/create").then(function (response) {
-      if (response.data.type === "success") {
-        _this2.createData = response.data.value;
-      } else {
-        _this2.createData = [];
-      }
-
-      _this2.createModal = true;
-    });
-  }), _defineProperty(_methods, "edit", function edit(challan_id) {
-    var _this3 = this;
-
-    var self = this;
-    this.editData = [];
-
-    try {
-      axios.get("/production/challan/list/" + challan_id + "/edit").then(function (response) {
-        if (response.data.type === "success") {
-          _this3.editData = response.data;
-          self.editModal = true;
+      axios.post("/production/challan/truck_receive_apporve", this.fields).then(function (response) {
+        if (response.data.status === true) {
+          var k = _this2.fields.index;
+          _this2.filteredData[k].truck_unload_date = response.data.value.truck_unload_date;
+          _this2.dialogUnloadingDate = false;
         }
+
+        $.notify(response.data.message, response.data.status === true ? 'success' : 'error');
       });
-    } catch (e) {
-      console.log(e);
-    }
-  }), _defineProperty(_methods, "deleteChallan", function deleteChallan(challan_id, index) {
-    var _this4 = this;
+    },
+    filterPoNO: function filterPoNO(item) {
+      var _item$po_no;
 
-    if (confirm("are you sure?")) axios["delete"]("/production/challan/list/" + challan_id).then(function (resp) {
-      $.notify("SuccessFully Challan delete", "success");
+      return (_item$po_no = item.po_no) === null || _item$po_no === void 0 ? void 0 : _item$po_no.toLowerCase().includes(this.filterPoNOInput.toLowerCase());
+    },
+    create: function create() {
+      var _this3 = this;
 
-      _this4.tableData.splice(index, 1);
-    })["catch"](function (error) {
-      console.log(error);
-    });
-  }), _defineProperty(_methods, "view", function view(challan_id) {
-    var _this5 = this;
-
-    var self = this;
-    this.viewData = [];
-
-    try {
-      axios.get("/production/challan/list/" + challan_id).then(function (response) {
+      axios.get("/production/challan/list/create").then(function (response) {
         if (response.data.type === "success") {
-          _this5.viewData = response.data;
-          self.viewModal = true;
+          _this3.createData = response.data.value;
+        } else {
+          _this3.createData = [];
         }
+
+        _this3.createModal = true;
       });
-    } catch (e) {
-      console.log(e);
+    },
+    edit: function edit(challan_id) {
+      var _this4 = this;
+
+      var self = this;
+      this.editData = [];
+
+      try {
+        axios.get("/production/challan/list/" + challan_id + "/edit").then(function (response) {
+          if (response.data.type === "success") {
+            _this4.editData = response.data;
+            self.editModal = true;
+          }
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    },
+    deleteChallan: function deleteChallan(challan_id, index) {
+      var _this5 = this;
+
+      if (confirm("are you sure?")) axios["delete"]("/production/challan/list/" + challan_id).then(function (resp) {
+        $.notify("SuccessFully Challan delete", "success");
+
+        _this5.tableData.splice(index, 1);
+      })["catch"](function (error) {
+        console.log(error);
+      });
+    },
+    view: function view(challan_id) {
+      var _this6 = this;
+
+      var self = this;
+      this.viewData = [];
+
+      try {
+        axios.get("/production/challan/list/" + challan_id).then(function (response) {
+          if (response.data.type === "success") {
+            _this6.viewData = response.data;
+            self.viewModal = true;
+          }
+        });
+      } catch (e) {
+        console.log(e);
+      }
     }
-  }), _methods)
+  }
 });
 
 /***/ }),
@@ -159522,14 +159548,7 @@ var render = function render() {
     staticClass: "panel-body"
   }, [_c("div", {
     staticClass: "col-md-12 text-right"
-  }, [_c("a", {
-    staticClass: "btn btn-primary btn-sm web-view",
-    on: {
-      click: _vm.create
-    }
-  }, [_c("i", {
-    staticClass: "las la-plus-circle"
-  }), _vm._v(" Add New\n            ")])]), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
+  }), _vm._v(" "), _c("v-app", [_c("v-main", [_c("v-row", [_c("v-col", [_c("div", {
     staticClass: "panel-heading"
   }, [_c("v-card-title", {
     staticClass: "custom-header",
@@ -159557,7 +159576,11 @@ var render = function render() {
       display: "none"
     }
   }, [_c("table", {
-    staticClass: "table table-bordered text-center"
+    staticClass: "table table-bordered text-center",
+    staticStyle: {
+      width: "100%",
+      display: "table"
+    }
   }, [_c("thead", [_c("tr", [_c("th", {
     staticStyle: {
       width: "5%"
@@ -159593,14 +159616,18 @@ var render = function render() {
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("Actions")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.filteredData, function (data, k) {
+  }, [_vm._v("Actions")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.resultMobileViewData, function (data, k) {
     return _c("tr", {
       key: k
     }, [_c("th", [_vm._v(_vm._s(k + 1))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.challan_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.vehicle_no))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(data.hr_unit_short_name))]), _vm._v(" "), _c("td", [_c("a", {
       staticClass: "btn btn-xs btn-primary text-white article-update",
       attrs: {
-        type: "button",
-        href: "/store/requisition/" + data.id + "?send=requisition"
+        type: "button"
+      },
+      on: {
+        click: function click($event) {
+          _vm.dialogViewMothod(data, _vm.tableData.indexOf(data));
+        }
       }
     }, [_c("i", {
       staticClass: "ace-icon fa fa-eye"
@@ -159682,7 +159709,86 @@ var render = function render() {
     on: {
       click: _vm.confirmDate
     }
-  }, [_vm._v("OK")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1), _vm._v(" "), _vm.viewModal ? _c("ViweModal", {
+  }, [_vm._v("OK")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1), _vm._v(" "), _c("v-dialog", {
+    model: {
+      value: _vm.dialogView,
+      callback: function callback($$v) {
+        _vm.dialogView = $$v;
+      },
+      expression: "dialogView"
+    }
+  }, [_c("v-card", [_c("v-card-title", {
+    staticClass: "font-weight-bold text-center",
+    staticStyle: {
+      "font-size": "12px"
+    }
+  }, [_c("table", {
+    staticClass: "table table-bordered text-center",
+    staticStyle: {
+      width: "100%",
+      display: "table"
+    }
+  }, [_c("tbody", [_c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "8px"
+    }
+  }, [_vm._v("Challan NO :")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "7px"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.challen_no))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px"
+    }
+  }, [_vm._v("Vehicle No :")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "7px"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.vehicle_no))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px"
+    }
+  }, [_vm._v("Unit :")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "7px"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.unit_id))])]), _vm._v(" "), _c("tr", [_c("td", {
+    staticStyle: {
+      "font-size": "8px"
+    }
+  }, [_vm._v("Truck Unload Date :")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "7px"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.truck_unload_date))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px"
+    }
+  }, [_vm._v("Transport name :")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "7px"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.transport_name))]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "8px"
+    }
+  }, [_vm._v("Destination :")]), _vm._v(" "), _c("td", {
+    staticStyle: {
+      "font-size": "7px"
+    }
+  }, [_vm._v(_vm._s(_vm.viewData.destination))])])])])]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
+    staticClass: "btn btn-xs btn-danger text-white cancelButton",
+    staticStyle: {
+      "font-size": "10px!important",
+      height: "29px!important",
+      "min-width": "34px!important"
+    },
+    on: {
+      click: function click($event) {
+        _vm.dialogView = false;
+      }
+    }
+  }, [_vm._v("Cancel")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1), _vm._v(" "), _vm.viewModal ? _c("ViweModal", {
     attrs: {
       data: _vm.viewData
     },
@@ -168112,28 +168218,28 @@ var render = function render() {
     }
   }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "10%"
+      width: "20%"
     },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Requisition No")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "10%"
+      width: "20%"
     },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Requisition Date")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "10%"
+      width: "20%"
     },
     attrs: {
       scope: "col"
     }
   }, [_vm._v("Status")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "65%"
+      width: "35%"
     },
     attrs: {
       scope: "col"
@@ -168855,37 +168961,22 @@ var render = function render() {
   }, [_c("thead", [_c("tr", [_c("th", {
     staticStyle: {
       width: "5%"
-    },
-    attrs: {
-      scope: "col"
     }
   }, [_vm._v("SL")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "10%"
-    },
-    attrs: {
-      scope: "col"
+      width: "20%"
     }
   }, [_vm._v("Requisition No")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "10%"
-    },
-    attrs: {
-      scope: "col"
+      width: "20%"
     }
   }, [_vm._v("Requisition Date")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "10%"
-    },
-    attrs: {
-      scope: "col"
+      width: "20%"
     }
   }, [_vm._v("Status")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "65%"
-    },
-    attrs: {
-      scope: "col"
+      width: "35%"
     }
   }, [_vm._v("Actions")])])]), _vm._v(" "), _c("tbody", _vm._l(_vm.resultMobileViewData, function (data, k) {
     return _c("tr", {
@@ -169272,7 +169363,11 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col"
   }, [_c("table", {
-    staticClass: "table table-bordered"
+    staticClass: "table table-bordered",
+    staticStyle: {
+      width: "100%",
+      display: "table"
+    }
   }, [_vm._m(0), _vm._v(" "), _c("tbody", {
     staticClass: "text-50 text-secondary-d3"
   }, [_c("tr"), _vm._v(" "), _vm.table_length < 1 ? _c("tr", [_vm._m(1)]) : _vm._l(_vm.items, function (data, k) {

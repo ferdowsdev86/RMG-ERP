@@ -46,9 +46,15 @@ class SalesContractController extends Controller
     {
 
         $list = 1;
-        $orderList = SalesContract::where('hr_unit_id', $request->unit_id)
-            ->where('mr_buyer_b_id', $request->b_id)
-            ->get();
+        // $orderList = SalesContract::where('hr_unit_id', $request->unit_id)
+        //     ->where('mr_buyer_b_id', $request->b_id)
+        //     ->get();
+        $query = SalesContract::where('mr_buyer_b_id', $request->b_id);
+        if($request->b_id != 68){
+            $query->where('hr_unit_id', $request->unit_id);
+        }
+            
+        $orderList = $query->get();
         $order = $orderList->count();
         $list = $order + $list;
         return $list;
@@ -104,7 +110,7 @@ class SalesContractController extends Controller
 
 
         if($request->is_amend != 1){
-            $orderInfo = DB::table('mr_order_entry AS m')
+            $query = DB::table('mr_order_entry AS m')
                 ->select(
                     'm.order_code',
                     "m.order_id",
@@ -122,12 +128,15 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
                 ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
-                ->where('m.unit_id', $request->unit_id)
                 ->whereNotIn('m.order_id', DB::table('cm_sales_contract_order')
                 ->whereNotIn('cm_sales_contract_amend_id',[$amendmentId ])->pluck('mr_order_entry_order_id'))
                 // ->where('m.sales_contract_status','!=',1)
-                ->where('m.order_qty', '>', 0)
-                ->get()->keyBy('order_id');
+                ->where('m.order_qty', '>', 0);
+            if($request->buyer_id != 68){
+                $query->where('m.unit_id', $request->unit_id);
+            }
+
+            $orderInfo = $query->get()->keyBy('order_id');
 
             $orderList =  collect($orderInfo)->map(function($q) use($amendOderInfo){
                 $q->destination = $amendOderInfo[$q->order_id]->destination??'';
@@ -139,7 +148,7 @@ class SalesContractController extends Controller
 
             $list = view('merch.salescontract.order_list_amend', compact('orderList','amendOderList'))->render();
         }else{
-            $orderList = DB::table('mr_order_entry AS m')
+            $query = DB::table('mr_order_entry AS m')
                 ->select(
                     'm.order_code',
                     "m.order_id",
@@ -157,11 +166,14 @@ class SalesContractController extends Controller
                 ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
                 ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
                 ->where('m.mr_buyer_b_id', $request->buyer_id)
-                ->where('m.unit_id', $request->unit_id)
+                // ->where('m.unit_id', $request->unit_id)
                 ->where('m.sales_contract_status','!=',1)
-                ->where('m.order_qty', '>', 0)
-                ->get();
+                ->where('m.order_qty', '>', 0);
+            if($request->buyer_id != 68){
+                $query->where('m.unit_id', $request->unit_id);
+            }
 
+            $orderList = $query->get();
             $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
         }
 

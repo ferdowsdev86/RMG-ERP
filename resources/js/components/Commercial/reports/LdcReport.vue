@@ -28,7 +28,7 @@
                         <h4 class="text-center">LDC Report</h4>
                         <hr>
                         <div style="width:100%;" id="printArea">
-                            <div class="panel-body m-3">
+                            <div class="panel-body" style="margin:0px 30px">
                                 <div class="row">
                                 <div class="col">
                                     <div class="row">

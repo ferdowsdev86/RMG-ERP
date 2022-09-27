@@ -85,6 +85,10 @@
                                     </td>
                                     <td width="50%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
                                         <p><b>BUYER'S BANK</b></p>
+                                        <p><b>BANK OF AMERICA</b></p>
+                                        <p><b>9 RAFFLES PLAZA #17-00</b></p>
+                                        <p><b>REPUBLIC PLAZA</b></p>
+                                        <p><b>SINGAPORE.</b></p>
 
                                 </tr>
                                 <tr>

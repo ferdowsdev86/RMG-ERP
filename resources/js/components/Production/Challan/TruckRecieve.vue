@@ -36,6 +36,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
+                                                    
                                                     <tr 
                                                     v-for="(data, k) in resultMobileViewData" :key="k"
                                                     >

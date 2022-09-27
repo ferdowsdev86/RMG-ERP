@@ -1209,7 +1209,7 @@ class SalesContractController extends Controller
             ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
             ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
             ->whereIn('order_id',$order_ids)
-            ->where('mr_cat_item_id',23)
+            ->whereIn('mr_cat_item_id',[23,227])
             ->select('a.order_id','b.sup_name','c.art_name')
             ->get()->keyBy('order_id');
             
@@ -1386,14 +1386,14 @@ class SalesContractController extends Controller
 
             
             $order_ids = collect($sales_order)->pluck('mr_order_entry_order_id')->unique();
+            
             $fabric_info = DB::table('mr_order_bom_costing_booking as a')
             ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
             ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
             ->whereIn('order_id',$order_ids)
-            ->where('mr_cat_item_id',23)
+            ->whereIn('mr_cat_item_id',[23,227])
             ->select('a.order_id','b.sup_name','c.art_name')
             ->get()->keyBy('order_id');
-            
             $sales_order = collect($sales_order)->map(function($q) use($fabric_info){
                 
                 $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name??'';

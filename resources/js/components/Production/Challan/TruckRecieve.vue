@@ -51,8 +51,6 @@
                                                     
                                                     </td>
                                                     </tr>
-                                                  
-                                                 
                                                 </tbody>
                                                 </table>
                                                   
@@ -159,23 +157,23 @@
                                               
                                 <tbody>
                                     <tr>
-                                        <td style=" font-size: 8px;">Challan NO :</td>
-                                        <td style=" font-size: 7px;">{{viewData.challen_no}}</td>
-                                        <td style=" font-size: 8px;">Vehicle No :</td>
-                                        <td style=" font-size: 7px;">{{viewData.vehicle_no}}</td>
-                                        <td style=" font-size: 8px;" >Unit :</td>
-                                        <td style=" font-size: 7px;">{{viewData.unit_id}}</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">Challan NO :</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.challen_no}}</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">Vehicle No :</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.vehicle_no}}</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;" >Unit :</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.unit_id}}</td>
                                     </tr>
 
                                 
 
                                     <tr>
-                                    <td style=" font-size: 8px;">Truck Unload Date :</td>
-                                    <td style=" font-size: 7px;">{{viewData.truck_unload_date}}</td>
-                                    <td style=" font-size: 8px;" >Transport name :</td>
-                                    <td style=" font-size: 7px;">{{viewData.transport_name}}</td>
-                                    <td style=" font-size: 8px;">Destination :</td>
-                                    <td style=" font-size: 7px;">{{viewData.destination}}</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">Truck Unload <br>  Date :</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.truck_unload_date}}</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;" >Transport name :</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.transport_name}}</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">Destination :</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.destination}}</td>
 
                                     </tr>
                                 </tbody>
@@ -183,7 +181,7 @@
                         </v-card-title>
                                             <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn   class="btn btn-xs btn-danger text-white cancelButton"  style=" font-size: 10px!important; height: 29px!important;  min-width: 34px!important;" @click="dialogView = false">Cancel</v-btn>
+                        <v-btn   class="btn btn-xs btn-danger text-white cancelButton"  style=" font-size: 10px!important; height: 25px!important;  min-width: 30px!important;" @click="dialogView = false">Cancel</v-btn>
                        
                         <v-spacer></v-spacer>
                         </v-card-actions>

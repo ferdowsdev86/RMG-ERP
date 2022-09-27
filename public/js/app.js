@@ -45518,6 +45518,7 @@ function _arrayWithHoles(arr) { if (Array.isArray(arr)) return arr; }
         clr_name: value.clr_name,
         po_qty: value.po_qty,
         shift_qty: value.shift_qty,
+        shift_uom_id: value.shift_uom_id,
         carton_qty: value.carton_qty,
         uom: value.uom_id,
         invoice: value.invoice,
@@ -156677,7 +156678,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "px-3 w-100 table-responsive",
     staticStyle: {
-      height: "225px",
+      "max-height": "calc(100vh - 345px)",
       "z-index": "0"
     }
   }, [_c("table", {
@@ -156690,7 +156691,7 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "11"
+      colspan: "12"
     }
   }, [_vm._v("\n                                                    No Po Found\n                                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.inputField.order, function (order_item, index) {
     return _c("tr", {
@@ -156723,6 +156724,31 @@ var render = function render() {
         }
       }
     })]), _vm._v(" "), _c("td", {
+      staticClass: "p-1",
+      staticStyle: {
+        width: "85px"
+      }
+    }, [_c("v-select", {
+      staticClass: "select-data",
+      staticStyle: {
+        width: "80px"
+      },
+      attrs: {
+        options: _vm.resultData.uomList,
+        label: "measurement_short_name",
+        reduce: function reduce(measurement_short_name) {
+          return measurement_short_name.id;
+        },
+        placeholder: "UOM"
+      },
+      model: {
+        value: order_item.shift_uom_id,
+        callback: function callback($$v) {
+          _vm.$set(order_item, "shift_uom_id", $$v);
+        },
+        expression: "\n                                                            order_item.shift_uom_id\n                                                        "
+      }
+    })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{
@@ -156750,7 +156776,10 @@ var render = function render() {
         }
       }
     })]), _vm._v(" "), _c("td", {
-      staticClass: "p-1"
+      staticClass: "p-1",
+      staticStyle: {
+        width: "85px"
+      }
     }, [_c("v-select", {
       staticClass: "select-data",
       staticStyle: {
@@ -156834,7 +156863,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "px-3 w-100 table-responsive",
     staticStyle: {
-      height: "255px",
+      "max-height": "calc(100vh - 345px)",
       "z-index": "0"
     }
   }, [_c("table", {
@@ -156901,13 +156930,17 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("\n                                                    Shift Qty\n                                                ")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     staticStyle: {
       width: "62px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                    Carton Qty\n                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                    PKG Qty\n                                                ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -157158,6 +157191,31 @@ var render = function render() {
         }
       }
     })]), _vm._v(" "), _c("td", {
+      staticClass: "p-1",
+      staticStyle: {
+        width: "85px"
+      }
+    }, [_c("v-select", {
+      staticClass: "select-data",
+      staticStyle: {
+        width: "80px"
+      },
+      attrs: {
+        options: _vm.resultData.uomList,
+        label: "measurement_short_name",
+        reduce: function reduce(measurement_short_name) {
+          return measurement_short_name.id;
+        },
+        placeholder: "UOM"
+      },
+      model: {
+        value: order_item.shift_uom_id,
+        callback: function callback($$v) {
+          _vm.$set(order_item, "shift_uom_id", $$v);
+        },
+        expression: "\n                                                            order_item.shift_uom_id\n                                                        "
+      }
+    })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{
@@ -157185,7 +157243,10 @@ var render = function render() {
         }
       }
     })]), _vm._v(" "), _c("td", {
-      staticClass: "p-1"
+      staticClass: "p-1",
+      staticStyle: {
+        width: "85px"
+      }
     }, [_c("v-select", {
       staticClass: "select-data",
       staticStyle: {
@@ -157525,13 +157586,17 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v("\n                                                    Shift Qty\n                                                ")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     staticStyle: {
       width: "62px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                    Carton Qty\n                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                    PKG Qty\n                                                ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -158127,7 +158192,8 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "px-3 w-100 table-responsive",
     staticStyle: {
-      height: "225px"
+      "max-height": "calc(100vh - 345px)",
+      "z-index": "0"
     }
   }, [_c("table", {
     staticClass: "table table-sm table-bordered table-hover",
@@ -158139,7 +158205,7 @@ var render = function render() {
       "text-align": "center"
     },
     attrs: {
-      colspan: "11"
+      colspan: "12"
     }
   }, [_vm._v("\n                                                    No Po Found\n                                                ")]) : _vm._e()]), _vm._v(" "), _vm._l(_vm.inputField.order, function (order_item, index) {
     return _c("tr", {
@@ -158172,6 +158238,31 @@ var render = function render() {
         }
       }
     })]), _vm._v(" "), _c("td", {
+      staticClass: "p-1",
+      staticStyle: {
+        width: "85px"
+      }
+    }, [_c("v-select", {
+      staticClass: "select-data",
+      staticStyle: {
+        width: "80px"
+      },
+      attrs: {
+        options: _vm.resultData.uomList,
+        label: "measurement_short_name",
+        reduce: function reduce(measurement_short_name) {
+          return measurement_short_name.id;
+        },
+        placeholder: "UOM"
+      },
+      model: {
+        value: order_item.shift_uom_id,
+        callback: function callback($$v) {
+          _vm.$set(order_item, "shift_uom_id", $$v);
+        },
+        expression: "\n                                                            order_item.shift_uom_id\n                                                        "
+      }
+    })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{
@@ -158199,7 +158290,10 @@ var render = function render() {
         }
       }
     })]), _vm._v(" "), _c("td", {
-      staticClass: "p-1"
+      staticClass: "p-1",
+      staticStyle: {
+        width: "85px"
+      }
     }, [_c("v-select", {
       staticClass: "select-data",
       staticStyle: {
@@ -158283,7 +158377,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "px-3 w-100 table-responsive",
     staticStyle: {
-      height: "245px",
+      "max-height": "calc(100vh - 345px)",
       "z-index": "0"
     }
   }, [_c("table", {
@@ -158350,13 +158444,17 @@ var render = function render() {
       scope: "col"
     }
   }, [_vm._v("\n                                                    Shift Qty\n                                                ")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     staticStyle: {
       width: "62px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                    Carton Qty\n                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                    PKG Qty\n                                                ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }
@@ -158607,6 +158705,31 @@ var render = function render() {
         }
       }
     })]), _vm._v(" "), _c("td", {
+      staticClass: "p-1",
+      staticStyle: {
+        width: "85px"
+      }
+    }, [_c("v-select", {
+      staticClass: "select-data",
+      staticStyle: {
+        width: "80px"
+      },
+      attrs: {
+        options: _vm.resultData.uomList,
+        label: "measurement_short_name",
+        reduce: function reduce(measurement_short_name) {
+          return measurement_short_name.id;
+        },
+        placeholder: "UOM"
+      },
+      model: {
+        value: order_item.shift_uom_id,
+        callback: function callback($$v) {
+          _vm.$set(order_item, "shift_uom_id", $$v);
+        },
+        expression: "\n                                                            order_item.shift_uom_id\n                                                        "
+      }
+    })], 1), _vm._v(" "), _c("td", {
       staticClass: "p-1"
     }, [_c("input", {
       directives: [{
@@ -158634,7 +158757,10 @@ var render = function render() {
         }
       }
     })]), _vm._v(" "), _c("td", {
-      staticClass: "p-1"
+      staticClass: "p-1",
+      staticStyle: {
+        width: "85px"
+      }
     }, [_c("v-select", {
       staticClass: "select-data",
       staticStyle: {
@@ -158964,13 +159090,17 @@ var staticRenderFns = [function () {
       scope: "col"
     }
   }, [_vm._v("\n                                                    Shift Qty\n                                                ")]), _vm._v(" "), _c("th", {
+    attrs: {
+      scope: "col"
+    }
+  }, [_vm._v("UOM")]), _vm._v(" "), _c("th", {
     staticStyle: {
       width: "62px"
     },
     attrs: {
       scope: "col"
     }
-  }, [_vm._v("\n                                                    Carton Qty\n                                                ")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("\n                                                    PKG Qty\n                                                ")]), _vm._v(" "), _c("th", {
     attrs: {
       scope: "col"
     }

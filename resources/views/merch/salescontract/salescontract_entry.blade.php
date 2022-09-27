@@ -34,6 +34,10 @@
         background-color: inherit; /* [1] */
         z-index: 1055; /* [2] */
     }
+    .fif-width{
+        width: 15%;
+        margin-right: 5px;
+    }
 </style>
 @endpush
 
@@ -207,10 +211,30 @@
                   <i class="las la-chevron-left"></i>
               </a>
               <h5 class="modal-title right-modal-title text-center" id="modal-title-right-group">  </h5>
-              <div class="form-group has-float-label select-search-group">                         
-                <input id="orderSearch" type="text" class="text form-control" placeholder="Search Order">
-                <label for="orderSearch" >Search: </label>
-            </div>
+                <div class="form-group has-float-label select-search-group fif-width">
+                    <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order">
+                    <label for="orderSearch" >Search Order: </label>
+                </div>
+                &nbsp;
+                <div class="form-group has-float-label select-search-group fif-width">
+                    <input id="styleSearch" type="text" class="text form-control " placeholder="Search Style">
+                    <label for="styleSearch" >Search Style: </label>
+                </div>
+                <div class="form-group has-float-label select-search-group fif-width">
+                    <input id="brandSearch" type="text" class="text form-control " placeholder="Search Brand">
+                    <label for="brandSearch" >Search Brand: </label>
+                </div>
+                <div class="form-group has-float-label select-search-group fif-width">
+                    <input id="seasonSearch" type="text" class="text form-control" placeholder="Search Season">
+                    <label for="seasonSearch" >Search Season: </label>
+                </div>
+                <div class="form-group has-float-label select-search-group fif-width">
+                    <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Delivery Date">
+                    <label for="deliverySearch" >Search Delivery Date: </label>
+                </div>
+                <div class="form-group has-float-label select-search-group">
+                    <button type="button" class="btn btn-primary" id="searchFilter"><i class="fa fa-search"></i></button>
+                </div>
             
               <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
@@ -263,26 +287,51 @@
 
     $(document).ready(function(){
 
-        $("body").on("keyup", "#orderSearch", function(e) {
-        if(e.keyCode == 13){
-            var value = $(this).val().toLowerCase();
-            var value = $.trim(value);
+        /*$("body").on("keyup", "#orderSearch", function(e) {
+            if(e.keyCode == 13){
+                var value = $(this).val().toLowerCase();
+                var value = $.trim(value);
+                $('#orderListTable tr').removeAttr('class');
+                $("#orderListTable #order_info tr").filter(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                    // $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                    if($(this).text().toLowerCase().indexOf(value) > -1) {
+                        $(this).attr('class','add');
+                        var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
+                        var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
+                        if(numberOfChecked == numberOfCheckBox) {
+                            $('#checkAll').prop('checked', true);
+                        } else {
+                            $('#checkAll').prop('checked', false);
+                        }
+                    }
+                });
+            }
+        });*/
+        $(document).on('click', '#searchFilter', function(event) {
+            event.preventDefault();
+            var order = $.trim($('#orderSearch').val().toLowerCase());
+            var style = $.trim($('#styleSearch').val().toLowerCase());
+            var brand = $.trim($('#brandSearch').val().toLowerCase());
+            var season = $.trim($('#seasonSearch').val().toLowerCase());
+            var delivery = $.trim($('#deliverySearch').val().toLowerCase());
+            
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
-                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
-                if($(this).text().toLowerCase().indexOf(value) > -1) {
-                    $(this).attr('class','add');
-                    var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
-                    var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
-                    if(numberOfChecked == numberOfCheckBox) {
-                        $('#checkAll').prop('checked', true);
-                    } else {
-                        $('#checkAll').prop('checked', false);
-                    }
-                }
+                $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1);
+
+                // if($(this).text().toLowerCase().indexOf(orderNo) > -1) {
+                //     $(this).attr('class','add');
+                //     var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
+                //     var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
+                //     if(numberOfChecked == numberOfCheckBox) {
+                //         $('#checkAll').prop('checked', true);
+                //     } else {
+                //         $('#checkAll').prop('checked', false);
+                //     }
+                // }
             });
-        }
-    });
+        });
 
         var order_num=0;
 

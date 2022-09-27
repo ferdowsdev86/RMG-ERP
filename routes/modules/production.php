@@ -26,13 +26,15 @@ Route::group(['prefix' => 'production'], function(){
 	    Route::get('getPoAsSuggestion', 'PackingController@getPoAsSuggestion');
 	    Route::get('view/{packing_no}', 'PackingController@viewPacking');
         Route::post('sent_to_commercial/{packing_no}', 'PackingController@sent_to_commercial');
-    });
+    }); 
     Route::group(['prefix' => 'challan','namespace' => 'Production\Challan'], function(){
         Route::resource('list', ChallanController::class);
 	    Route::get('getPoOrder/{unit_id}/{buyer_id}', 'ChallanController@getPoOrder');
 	    Route::get('getCatItem', 'ChallanController@getCatItem');
 	    Route::get('getTransport/{unit_id}/{date}', 'ChallanController@getTransport');
 	    Route::get('getTransportSl/{unit_id}/{date}/{transport_name}', 'ChallanController@getTransportSl');
+        Route::get('truck_receive', 'ChallanController@truckReceiveList');
+        Route::post('truck_receive_apporve', 'ChallanController@truckReceiveApporve');
     });
 });
 

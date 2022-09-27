@@ -85,7 +85,7 @@
                             <div class="row mobile-view" style="display:none ;">
                                 <div class="col">
                                     <!-- <div class="table-responsive" > -->
-                                    <table class="table table-bordered ">
+                                    <table class="table table-bordered " style="width:100%; display: table;">
                                         <thead class="table-head">
                                             <tr>
                                               

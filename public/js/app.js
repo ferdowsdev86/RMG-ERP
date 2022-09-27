@@ -106020,7 +106020,10 @@ var render = function render() {
       id: "printArea"
     }
   }, [_c("div", {
-    staticClass: "panel-body m-3"
+    staticClass: "panel-body",
+    staticStyle: {
+      margin: "0px 30px"
+    }
   }, [_c("div", {
     staticClass: "row"
   }, [_c("div", {

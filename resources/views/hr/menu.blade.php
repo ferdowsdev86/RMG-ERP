@@ -638,9 +638,9 @@
             @if($user->can('Loan Setup'))
             <li class="@if($segment3 == 'loan_type') active @endif"><a  href="{{ url('hr/setup/loan_type') }}"><i class="las la-comment-dollar"></i>Loan</a></li>
             @endif
-            {{-- @if($user->can('Buyer Mode'))
-            <li class="@if($segment2 == 'buyer') active @endif"><a  href="{{ url('hr/buyer') }}"><i class="las la-comment-dollar"></i>Buyer Mode</a></li>
-            @endif --}}
+            @if($user->can('Buyer Mode'))
+            <li class="@if($segment2 == 'buyer') active @endif"><a  href="{{ url('hr/buyer') }}"><i class="las la-comment-dollar"></i>Template</a></li>
+            @endif
             @if($user->can('Hr Machine Setup'))
             <li class="@if($segment3 == 'machine_type') active @endif"><a  href="{{ url('hr/setup/machine') }}"><i class="las la-comment-dollar"></i>Machine Setup</a></li>
             @endif

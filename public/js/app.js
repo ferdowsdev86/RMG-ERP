@@ -159682,44 +159682,6 @@ var render = function render() {
     on: {
       click: _vm.confirmDate
     }
-  }, [_vm._v("OK")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1), _vm._v(" "), _c("v-dialog", {
-    attrs: {
-      "max-width": "400px"
-    },
-    model: {
-      value: _vm.dialogUnloadingDate,
-      callback: function callback($$v) {
-        _vm.dialogUnloadingDate = $$v;
-      },
-      expression: "dialogUnloadingDate"
-    }
-  }, [_c("v-card", [_c("v-card-title", {
-    staticClass: "font-weight-bold text-center",
-    staticStyle: {
-      "font-size": "12px"
-    }
-  }, [_vm._v("Unloading Process Complete " + _vm._s(_vm.fields.challen_no) + "?")]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
-    staticClass: "btn btn-xs btn-danger text-white cancelButton",
-    staticStyle: {
-      "font-size": "12px!important",
-      height: "29px!important",
-      "min-width": "34px!important"
-    },
-    on: {
-      click: function click($event) {
-        _vm.dialogUnloadingDate = false;
-      }
-    }
-  }, [_vm._v("Cancel")]), _vm._v(" "), _c("v-btn", {
-    staticClass: "btn btn-xs btn-primary text-white confirmButton",
-    staticStyle: {
-      "font-size": "12px!important",
-      height: "29px!important",
-      "min-width": "34px!important"
-    },
-    on: {
-      click: _vm.confirmDate
-    }
   }, [_vm._v("OK")]), _vm._v(" "), _c("v-spacer")], 1)], 1)], 1), _vm._v(" "), _vm.viewModal ? _c("ViweModal", {
     attrs: {
       data: _vm.viewData

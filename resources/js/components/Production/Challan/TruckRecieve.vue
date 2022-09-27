@@ -150,20 +150,7 @@
                 </v-dialog>
                 <!-- Unload modal -->
 
-                                    <!-- Unload modal -->
-                                    <v-dialog v-model="dialogUnloadingDate" max-width="400px">
-                    <v-card>
-                        <v-card-title class="font-weight-bold text-center"  style=" font-size: 12px;" >Unloading Process Complete {{fields.challen_no}}?</v-card-title>
-                        <v-card-actions>
-                        <v-spacer></v-spacer>
-
-                        <v-btn   class="btn btn-xs btn-danger text-white cancelButton"  style=" font-size: 12px!important; height: 29px!important;  min-width: 34px!important;" @click="dialogUnloadingDate = false">Cancel</v-btn>
-                        <v-btn class="btn btn-xs btn-primary text-white confirmButton"  style="font-size: 12px!important; height: 29px!important;  min-width: 34px!important; " @click="confirmDate">OK</v-btn>
-                        <v-spacer></v-spacer>
-                        </v-card-actions>
-                    </v-card>
-                </v-dialog>
-                <!-- Unload modal -->
+             
 
           
                 <!-- view -->
@@ -189,6 +176,8 @@
                 <!-- end edit -->
             </v-app>
         </div>
+
+        
     </div>
 </template>
 

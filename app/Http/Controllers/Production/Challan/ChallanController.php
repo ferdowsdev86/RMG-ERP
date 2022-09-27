@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Production\Challan;
 
 use App\Http\Controllers\Controller;
-use DB;
+use App\Models\BillTracking\TrackingBooking;
+use Validator,DB;
 use Illuminate\Http\Request;
 
 class ChallanController extends Controller
@@ -113,6 +114,7 @@ class ChallanController extends Controller
                         'pr_challan_master_id' => $pr_challan_master_id,
                         'po_id' => $order['po_id'] ?? null,
                         'shift_qty' => $order['shift_qty'] ?? null,
+                        'shift_uom_id' => $order['shift_uom_id'] ?? null,
                         'carton_qty' => $order['carton_qty'] ?? null,
                         'uom_id' => $order['uom'] ?? null,
                         'invoice' => $order['invoice'] ?? null,
@@ -135,6 +137,7 @@ class ChallanController extends Controller
                         'clr_name' => $order['clr_name'] ?? null,
                         'po_qty' => $order['po_qty'] ?? null,
                         'shift_qty' => $order['shift_qty'] ?? null,
+                        'shift_uom_id' => $order['shift_uom_id'] ?? null,
                         'carton_qty' => $order['carton_qty'] ?? null,
                         'uom_id' => $order['uom'] ?? null,
                         'invoice' => $order['invoice'] ?? null,
@@ -311,6 +314,7 @@ class ChallanController extends Controller
                             ['pr_challan_master_id' => $id, 'po_id' => $challan_info['po_id']],
                             [
                                 'shift_qty' => $challan_info['shift_qty'] ?? null,
+                                'shift_uom_id' => $challan_info['shift_uom_id'] ?? null,
                                 'carton_qty' => $challan_info['carton_qty'] ?? null,
                                 'uom_id' => $challan_info['uom_id'] ?? null,
                                 'invoice' => $challan_info['invoice'] ?? null,
@@ -346,6 +350,7 @@ class ChallanController extends Controller
                                 'clr_name' => $challan_info['clr_name'] ?? null,
                                 'po_qty' => $challan_info['po_qty'] ?? null,
                                 'shift_qty' => $challan_info['shift_qty'] ?? null,
+                                'shift_uom_id' => $challan_info['shift_uom_id'] ?? null,
                                 'carton_qty' => $challan_info['carton_qty'] ?? null,
                                 'uom_id' => $challan_info['uom'] ?? null,
                                 'invoice' => $challan_info['invoice'] ?? null,
@@ -465,4 +470,61 @@ class ChallanController extends Controller
         }
 
     }
+
+    public function truckReceiveList()
+    {
+     //return "hi";
+
+     $pr_challan_master=DB::table('mbm_production.pr_challan_master as a')
+     ->leftJoin('tracking_booking as b', 'a.tracking_booking_id', 'b.id')
+     ->select('a.*', 'b.*')
+     ->whereNotNull('a.tracking_booking_id')
+     ->orderBy('a.id', 'DESC')
+     ->get();
+
+     $unit = unit_by_id();
+     $buyer = buyer_by_id();
+     $ship_mode = DB::table('mbmcomm.setup_shipping_mode')->get();
+
+     collect($pr_challan_master)->map(function ($q, $k) use ($unit, $buyer, $ship_mode) {
+         $q->hr_unit_short_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
+         $q->b_name = $buyer[$q->mr_buyer_b_id]->b_name ?? null;
+         $q->shipping_mode_name = $ship_mode->where('id', $q->ship_mode_id)->first()->shipping_mode_name ?? null;
+         $q->challan_type_name = null;
+         if ($q->challan_type == "0") {
+             $q->challan_type_name = 'Export';
+         } elseif ($q->challan_type == "1") {
+             $q->challan_type_name = 'General';
+         }
+         return $q;
+     });
+
+     $data = $pr_challan_master;
+     return view('production.challan.truck_recieve_list', compact('data'));
+    }
+
+    public function truckReceiveApporve(Request $request)
+    {
+        $input = $request->all();
+        $data['status'] = false;
+
+        DB::beginTransaction();
+        try {
+        $trackingBooking = TrackingBooking::findOrFail($request->id);
+        $trackingBooking->truck_unload_date = date('Y-m-d');
+        $trackingBooking->updated_by = auth()->user()->id;
+        $trackingBooking->updated_at = date('Y-m-d H:i:s');
+        $trackingBooking->save();
+
+            $data['status'] = true;
+            $data['message'] = 'Unloading data Successfully Updated!';
+            $data["value"] = $trackingBooking;
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+   
 }

@@ -2,7 +2,7 @@
 	<div class="row">
         <div class="col">
           <form role="form" method="get" id="formReport">
-            <div class="iq-card" id="result-section">
+            <div class="iq-card web-view" id="result-section">
               <div class="iq-card-header d-flex mb-0">
                  <div class="iq-header-title w-100">
                     <div class="row">

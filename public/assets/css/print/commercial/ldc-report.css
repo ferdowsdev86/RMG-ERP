@@ -52,7 +52,7 @@
 
 @page {
     size: A4;
-    margin: 12px;
+    margin: 0;
 }
 
 @media print {
@@ -83,7 +83,7 @@
     .print-footer-part {
         position: fixed;
         width: inherit;
-        bottom: 0;
+        bottom: 10px;
     }
 }
 .text-block {

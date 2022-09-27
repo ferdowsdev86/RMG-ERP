@@ -113,6 +113,7 @@ class ChallanController extends Controller
                         'pr_challan_master_id' => $pr_challan_master_id,
                         'po_id' => $order['po_id'] ?? null,
                         'shift_qty' => $order['shift_qty'] ?? null,
+                        'shift_uom_id' => $order['shift_uom_id'] ?? null,
                         'carton_qty' => $order['carton_qty'] ?? null,
                         'uom_id' => $order['uom'] ?? null,
                         'invoice' => $order['invoice'] ?? null,
@@ -135,6 +136,7 @@ class ChallanController extends Controller
                         'clr_name' => $order['clr_name'] ?? null,
                         'po_qty' => $order['po_qty'] ?? null,
                         'shift_qty' => $order['shift_qty'] ?? null,
+                        'shift_uom_id' => $order['shift_uom_id'] ?? null,
                         'carton_qty' => $order['carton_qty'] ?? null,
                         'uom_id' => $order['uom'] ?? null,
                         'invoice' => $order['invoice'] ?? null,
@@ -311,6 +313,7 @@ class ChallanController extends Controller
                             ['pr_challan_master_id' => $id, 'po_id' => $challan_info['po_id']],
                             [
                                 'shift_qty' => $challan_info['shift_qty'] ?? null,
+                                'shift_uom_id' => $challan_info['shift_uom_id'] ?? null,
                                 'carton_qty' => $challan_info['carton_qty'] ?? null,
                                 'uom_id' => $challan_info['uom_id'] ?? null,
                                 'invoice' => $challan_info['invoice'] ?? null,
@@ -346,6 +349,7 @@ class ChallanController extends Controller
                                 'clr_name' => $challan_info['clr_name'] ?? null,
                                 'po_qty' => $challan_info['po_qty'] ?? null,
                                 'shift_qty' => $challan_info['shift_qty'] ?? null,
+                                'shift_uom_id' => $challan_info['shift_uom_id'] ?? null,
                                 'carton_qty' => $challan_info['carton_qty'] ?? null,
                                 'uom_id' => $challan_info['uom'] ?? null,
                                 'invoice' => $challan_info['invoice'] ?? null,
@@ -441,7 +445,7 @@ class ChallanController extends Controller
     public function getTransport($unit_id, $date)
     {
         try {
-            $data['value'] = DB::table('tracking_booking')->where('unit_id', $unit_id)->where('booking_date', $date)->groupBy('transport_name')->get();
+            $data['value'] = DB::table('tracking_booking')->where('truck_load_date', null)->where('unit_id', $unit_id)->where('booking_date', $date)->groupBy('transport_name')->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {
@@ -455,7 +459,7 @@ class ChallanController extends Controller
     public function getTransportSl($unit_id, $date, $transport_name)
     {
         try {
-            $data['value'] = DB::table('tracking_booking')->where('unit_id', $unit_id)->where('booking_date', $date)->where('transport_name', $transport_name)->get();
+            $data['value'] = DB::table('tracking_booking')->where('truck_load_date', null)->where('unit_id', $unit_id)->where('booking_date', $date)->where('transport_name', $transport_name)->get();
             $data['type'] = 'success';
             return $data;
         } catch (\Exception $e) {

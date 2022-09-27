@@ -199,7 +199,7 @@ class ExportDocumentController extends Controller
 
     public function billOfLading(Request $request,$id)
     {
-        
+
         $data['type'] = 'error';
         try {
             $data['export'] = DB::table('mbmcomm.export_master as a')
@@ -277,7 +277,7 @@ class ExportDocumentController extends Controller
             $also_notify_id = explode(",",$data['export']->notify_party_contact_id);
 
             $also_notify_party = DB::table('mr_notify_party_contacts as a')
-            
+
                 ->select(
                     'a.name',
                     'a.contact_no',
@@ -334,26 +334,26 @@ class ExportDocumentController extends Controller
                     )
                 ->where('a.export_master_id',$id)
                 ->get();
-            
-            $data['export']->container_no = implode(',',array_column($export_child_container->all(), 'container_no'));            
 
-            
+            $data['export']->container_no = implode(',',array_column($export_child_container->all(), 'container_no'));
+
+
             $garment_description = collect($export_po)->pluck('garment_description')->unique();
             $data['export']->garment_description = $garment_description;
 
-        
+
 
             $data['type'] = 'success';
-            // $export = $data;
+                        // $export = $data;
             if ($request->export == 'excel') {
                 $filename = 'Bill_of_lading';
-                $filename .= '.xlsx';
+                            $filename .= '.xlsx';
                 // return view('commercial.export.export_document.bill_of_lading_excel', compact('export'));
                 return Excel::download(new BillOfLadingExport($data), $filename);
             }
             return response()->json($data);
         } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
+                        $data['message'] = $e->getMessage();
             return response($data);
         }
     }
@@ -403,20 +403,20 @@ class ExportDocumentController extends Controller
                 $total_cartons = collect($export_po)->sum('carton_qty');
                 $gross_weight = collect($export_po)->sum('gross_weight');
 
-            // return view('commercial.export.export_document.verified_gross_mass', compact('data','total_cartons','gross_weight'));
+            // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));
           //  return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
 
 
             if($request['type'] == 'apl_vgm'){
-              
+
                 $pdf = PDF::loadView('commercial.export.export_data.vgm-pdf', compact('data','export_po', 'currentDate'))->download('apl_vgm.pdf');
               }
               if($request['type'] == 'vgm'){
-               
+                // return view('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'));
                 return PDF::loadView('commercial.export.export_document.verified_gross_mass',compact('data','total_cartons','gross_weight'))->download('vgm.pdf');
               }
-              
-    
+
+
 
     }
 }

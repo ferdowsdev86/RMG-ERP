@@ -8,27 +8,44 @@
     <title>Verified Gross Mass</title>
    
     <style>
+
+@page { margin: 120px 40px; }
+    #header { position: fixed; left: 0px; top: -100px; right: 0px; height: 120px;  text-align: center; }
+    #footer { position: fixed; left: 0px; bottom: -150px; right: 0px; height: 120px;  }
+    #footer .page:after { content: counter(page, upper-roman); }
+
+    @font-face {
+        
+        font-family: "Z003";
+        font-family: "Times New Roman";
+
+
+    }
         body{
-            font-family: "Times New Roman", Times, serif !important;
-            margin:25mm 15mm 15mm 15mm !important;
+            /* font-family: "Times New Roman", Times, serif !important; */
+            /* margin:0mm 15mm 15mm 15mm !important; */
             
         }
+        
         p{
             font-weight: bold !important;
-            font-size: 13px !important;
+            font-size: 11px !important;
             text-align: justify !important;
+            /* font-family: "Times New Roman", Times, serif !important; */
         }
         .type-of-commodity{
             font-weight: bold !important;
-            font-size: 13px !important;
+            font-size: 11px !important;
             margin-left: 50px !important;
         }
         td{
             font-weight: bold !important;
-            font-size: 13px !important;
+            font-size: 11px !important;
+            font-family: "Times New Roman", Times, serif !important;
         }
         h4{
             font-weight: bold !important;
+            font-family: "Times New Roman", Times, serif !important;
         }
         .line-height-1{
             line-height: 1.1 !important;
@@ -36,13 +53,50 @@
         .garment-description{
             margin-left: 8px !important;
         }
+        .img-right{
+            text-align: right !important;
+        }
+
+         .bb-2 {
+                border-bottom: 2px solid #000;
+                margin-bottom: 3px !important;
+            }
+
+    .bb-2 p{
+        margin-left: 5px !important;
+        font-family: "Z003" !important;
+        font-size: 13px !important;
+        }
+
+   
+      .br-2 {
+        border-right: 2px solid #000;
+        margin-top: 15px !important;
+        
+      }
+
+
+    
+        
         
     </style>
 </head>
 <body>
-    <div >
+    <div id="header">
+
         <div class="row">
             <div class="col">
+              <div class="img-right">
+              <img style="text-align:right !important; max-height: 60px;" src="{{public_path($data->hr_unit_logo??'')}}" alt="Image Not Found" />
+              </div>
+            </div>
+          </div>
+
+    </div>
+    <div id="content">
+        <div class="row">
+            <div class="col">
+                
                 <div class="row">
                     <div class="col">
                         <h4 class="text-center text-uppercase">Solas - (verified gross mass) declaration form by shipper (exporter)</h4>
@@ -50,7 +104,7 @@
                 </div>
                 <br>
                 <br>
-                <br>
+                
                 <div class="row">
                     <div class="col">
                         <p class="text-uppercase line-height-1 mb-0">shipper: {{$data->hr_unit_name??''}} </p>
@@ -107,10 +161,44 @@
                         <p>E-mail: mbmcomm@mbmdhaka.com</p>
                     </div>  
                 </div>
+                
             </div>
         </div>
         
         
+    </div>
+
+    <div id="footer">
+        <div class="row bb-2">
+                      
+            <p>{{$data->hr_unit_name??''}}</p>
+          
+        </div>
+        
+        <div class="row footer-address-section">
+            <table class="table table-borderless" style="width: 100%"> 
+                <tbody >
+                    <tr >
+                        <td width="49%" class="br-2">
+                            <div >
+                                <p >Factory:{{$data->hr_unit_name??''}}</p>
+                                <p >{{$data->hr_unit_telephone??''}}</p>
+                                <p >Email:mbmcomm@mbmdhaka.com</p>
+                            </div>
+                            
+                        </td>
+                        <td width="2%" >{{' '}}</td>
+                        
+                        <td class="padding-10" width="49%" style="text-align: left;">
+                            <p>Corporate Office: Plot: # 1358, Road # 50 (old),9 (new)</p>
+                            <p>Avenue # 11, Mirpur DOHS,Dhaka, PABX: +8809611 411 411</p>
+                            <p>Email:info@mbmdhaka.com</p></td>
+                    </tr>
+                    
+                </tbody>
+            </table>
+            
+          </div>
     </div>
 </body>
 </html>

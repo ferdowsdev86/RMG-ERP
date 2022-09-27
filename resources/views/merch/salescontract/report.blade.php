@@ -85,6 +85,10 @@
                                     </td>
                                     <td width="50%" style="border-bottom:0 !important;text-align:right;padding-bottom:0 !important;">
                                         <p><b>BUYER'S BANK</b></p>
+                                        <p><b>BANK OF AMERICA</b></p>
+                                        <p><b>9 RAFFLES PLAZA #17-00</b></p>
+                                        <p><b>REPUBLIC PLAZA</b></p>
+                                        <p><b>SINGAPORE.</b></p>
 
                                 </tr>
                                 <tr>
@@ -146,14 +150,23 @@
                                 <tr>
                                     <th>Product Code No.</th>
                                     <th>Full Garments Description</th>
+                                    @if ($sales->mr_buyer_b_id ==68)
                                     <th>FAB. Miller</th>
                                     <th>FAB. Art.</th>
+                                    @endif
+                                    
                                     <th>Quantity in pcs</th>
+                                    @if ($sales->mr_buyer_b_id ==68)
                                     <th>Destination</th>
+                                    @endif
+                                    
                                     <th>Ex-Factory Date</th>
                                     <th>FOB Price (US$)</th>
+                                    @if ($sales->mr_buyer_b_id ==68)
                                     <th>FOR RFID TAG</th>
                                     <th>FOB With RFID Price (US$)</th>
+                                    @endif
+                                    
                                     <th>Total Amount in (US$)</th>
                                 </tr>
                             </thead>
@@ -165,16 +178,30 @@
                                 @if (!$sales_order->isEmpty())
                                     @foreach ($sales_order as $item)
                                     <tr>
-                                        <td>{{ $item->stl_no }}</td>
-                                        <td>{{ $item->stl_description }}</td>
-                                        <td></td>
-                                        <td></td>
+                                        <td>{{ $item->stl_no??'' }}</td>
+                                        <td>{{ $item->stl_description??'' }}</td>
+                                        @if ($sales->mr_buyer_b_id ==68)
+                                        <td class="text-right">
+                                            {{ $item->fab_miller??'' }}
+                                        </td>
+                                        <td class="text-right">
+                                            {{ $item->fab_art??'' }}
+                                        </td>
+                                        @endif
+                                        
                                         <td class="text-right">{{ number_format($item->order_qty,2,'.',',') }}</td>
-                                        <td></td>
+                                        @if ($sales->mr_buyer_b_id ==68)
+                                        <td class="text-right">
+                                            {{ $item->destination }}
+                                        </td>
+                                        @endif
                                         <td class="text-center">{{ date('d-m-Y',strtotime($item->order_delivery_date)) }}</td>
-                                        <td class="text-right">${{ $item->contract_fob }}</td>
-                                        <td class="text-right"></td>
-                                        <td class="text-right"></td>
+                                        <td class="text-right">${{ $item->agent_fob }}</td>
+                                        
+                                        @if ($sales->mr_buyer_b_id ==68)
+                                        <td class="text-right">{{ $item->additional_cost }}</td>
+                                        <td class="text-right"> {{ $item->contract_fob }}</td>
+                                        @endif
                                         <td class="text-right">${{ number_format($item->contract_value,2,'.',',') }}</td>
                                     </tr>
                                     @endforeach

@@ -843,6 +843,7 @@
                         $('.app-loader').hide();
                         $.notify("Something wrong, please try again!", 'error');
                         console.log(error)
+                        console.log('error')
                     })
                 }else{
                     $.notify('No item choose!', 'error');

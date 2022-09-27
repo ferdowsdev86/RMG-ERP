@@ -46,15 +46,10 @@ class SalesContractController extends Controller
     {
 
         $list = 1;
-        // $orderList = SalesContract::where('hr_unit_id', $request->unit_id)
-        //     ->where('mr_buyer_b_id', $request->b_id)
-        //     ->get();
-        $query = SalesContract::where('mr_buyer_b_id', $request->b_id);
-        if($request->b_id != 68){
-            $query->where('hr_unit_id', $request->unit_id);
-        }
-            
-        $orderList = $query->get();
+        $orderList = SalesContract::where('hr_unit_id', $request->unit_id)
+            ->where('mr_buyer_b_id', $request->b_id)
+            ->get();
+
         $order = $orderList->count();
         $list = $order + $list;
         return $list;
@@ -66,31 +61,31 @@ class SalesContractController extends Controller
 
         $list = "";
 
-
-            $orderList = DB::table('mr_order_entry AS m')
-                ->select(
-                    'm.order_code',
-                    "m.order_id",
-                    "m.order_qty",
-                    "m.mr_style_stl_id",
-                    "m.order_delivery_date",
-                    "st.stl_no as style_no",
-                    "ms.se_name",
-                    "st.stl_year",
-                    "mb.br_name",
-                    "b.agent_fob"
-                )
-                ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
-                ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
-                ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
-                ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
-                ->where('m.mr_buyer_b_id', $request->buyer_id)
-                ->where('m.unit_id', $request->unit_id)
-                ->where('m.sales_contract_status','!=',1)
-                ->where('m.order_qty', '>', 0)
-                ->get();
-
-
+        $query = DB::table('mr_order_entry AS m')
+            ->select(
+                'm.order_code',
+                "m.order_id",
+                "m.order_qty",
+                "m.mr_style_stl_id",
+                "m.order_delivery_date",
+                "st.stl_no as style_no",
+                "ms.se_name",
+                "st.stl_year",
+                "mb.br_name",
+                "b.agent_fob"
+            )
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+            ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
+            ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
+            ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
+            ->where('m.mr_buyer_b_id', $request->buyer_id)
+            // ->where('m.unit_id', $request->unit_id)
+            ->where('m.sales_contract_status','!=',1)
+            ->where('m.order_qty', '>', 0);
+        if($request->buyer_id != 68){
+            $query->where('hr_unit_id', $request->unit_id);
+        }
+        $orderList = $query->get();
 
         $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
         return $list;

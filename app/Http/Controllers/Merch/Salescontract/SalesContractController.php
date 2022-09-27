@@ -1185,7 +1185,46 @@ class SalesContractController extends Controller
         $sales->buyer_address = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_addresses as a')->select('a.*','c.cnt_name as country_name')->join('mr_country as c','a.country_id','=','c.cnt_id')->where('mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
         $sales->buyer_bank = $sales ? ($sales->mr_buyer_b_id ? DB::table('buyer_bank_accounts as bb')->select('bb.*','b.bank_name','br.branch_name','br.address')->join('bank as b','bb.bank_id','=','b.id')->join('bank_branch as br','bb.bank_branch_id','=','br.id')->where('bb.mr_buyer_id',$sales->mr_buyer_b_id)->first() : '') : '';
 
-        $sales_order = DB::table('cm_sales_contract_order AS co')
+        if($sales->mr_buyer_b_id == 68)
+        {
+            $sales_order = DB::table('cm_sales_contract_order AS co')
+            ->select([
+                "co.*",
+                "m.order_code",
+                "m.order_id",
+                "m.order_qty",
+                "m.order_delivery_date",
+                "b.agent_fob",'s.stl_no','s.stl_garment_description as stl_description'
+            ])
+            ->leftJoin('mr_order_entry AS m', 'm.order_id', '=', 'co.mr_order_entry_order_id')
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+            ->leftJoin('mr_style AS s', 'm.mr_style_stl_id', '=', 's.stl_id')
+            ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
+            ->where('cm_sales_contract_id',$id)
+            ->get();
+
+            
+            $order_ids = collect($sales_order)->pluck('mr_order_entry_order_id')->unique();
+            $fabric_info = DB::table('mr_order_bom_costing_booking as a')
+            ->leftJoin('mr_supplier AS b', 'b.sup_id', '=', 'a.mr_supplier_sup_id')
+            ->leftJoin('mr_article AS c', 'c.id', '=', 'a.mr_article_id')
+            ->whereIn('order_id',$order_ids)
+            ->where('mr_cat_item_id',23)
+            ->select('a.order_id','b.sup_name','c.art_name')
+            ->get()->keyBy('order_id');
+            
+            $sales_order = collect($sales_order)->map(function($q) use($fabric_info){
+                
+                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name??'';
+                $q->fab_art =  $fabric_info[$q->mr_order_entry_order_id]->art_name??'';
+                
+                return $q;
+            });
+
+            
+
+        }else{
+            $sales_order = DB::table('cm_sales_contract_order AS co')
             ->select([
                 "co.*",
                 "m.order_code",
@@ -1200,6 +1239,9 @@ class SalesContractController extends Controller
             ->orderBy('co.cm_sales_contract_amend_id', 'ASC')
             ->where('cm_sales_contract_id',$id)
             ->get();
+
+        }
+        
         // dd(collect($sales_order)->sortByDesc('order_delivery_date')->pluck('order_delivery_date')->all());
         if($sales->mr_buyer_b_id == 47)
         {
@@ -1221,7 +1263,7 @@ class SalesContractController extends Controller
         $sales->buyer_terms_conditions_two = $sales->mr_buyer->terms_conditions_two ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_two) : '';
         $sales->buyer_terms_conditions_three = $sales->mr_buyer->terms_conditions_three ? str_replace($replace_key,$replace_key_value,$sales->mr_buyer->terms_conditions_three) : '';
 
-        return view('merch/salescontract/report',compact('sales','sales_order'));
+        return view('merch.salescontract.report',compact('sales','sales_order'));
     }
 
     public function download_report_pdf(int $id)
@@ -1351,12 +1393,15 @@ class SalesContractController extends Controller
             ->where('mr_cat_item_id',23)
             ->select('a.order_id','b.sup_name','c.art_name')
             ->get()->keyBy('order_id');
-
+            
             $sales_order = collect($sales_order)->map(function($q) use($fabric_info){
-                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name;
-                $q->fab_art = $fabric_info[$q->mr_order_entry_order_id]->art_name;
+                
+                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name??'';
+                $q->fab_art =  $fabric_info[$q->mr_order_entry_order_id]->art_name??'';
+                
                 return $q;
             });
+
             
 
         }

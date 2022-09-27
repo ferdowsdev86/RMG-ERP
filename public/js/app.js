@@ -159733,58 +159733,70 @@ var render = function render() {
     }
   }, [_c("tbody", [_c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v("Challan NO :")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "7px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v(_vm._s(_vm.viewData.challen_no))]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v("Vehicle No :")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "7px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v(_vm._s(_vm.viewData.vehicle_no))]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v("Unit :")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "7px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v(_vm._s(_vm.viewData.unit_id))])]), _vm._v(" "), _c("tr", [_c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
-  }, [_vm._v("Truck Unload Date :")]), _vm._v(" "), _c("td", {
+  }, [_vm._v("Truck Unload "), _c("br"), _vm._v("  Date :")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "7px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v(_vm._s(_vm.viewData.truck_unload_date))]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v("Transport name :")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "7px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v(_vm._s(_vm.viewData.transport_name))]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "8px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v("Destination :")]), _vm._v(" "), _c("td", {
     staticStyle: {
-      "font-size": "7px"
+      "font-size": "6px",
+      "line-height": "0.7rem"
     }
   }, [_vm._v(_vm._s(_vm.viewData.destination))])])])])]), _vm._v(" "), _c("v-card-actions", [_c("v-spacer"), _vm._v(" "), _c("v-btn", {
     staticClass: "btn btn-xs btn-danger text-white cancelButton",
     staticStyle: {
       "font-size": "10px!important",
-      height: "29px!important",
-      "min-width": "34px!important"
+      height: "25px!important",
+      "min-width": "30px!important"
     },
     on: {
       click: function click($event) {

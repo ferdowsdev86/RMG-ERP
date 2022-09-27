@@ -353,7 +353,7 @@ class ExportDocumentController extends Controller
             }
             return response()->json($data);
         } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
+                        $data['message'] = $e->getMessage();
             return response($data);
         }
     }

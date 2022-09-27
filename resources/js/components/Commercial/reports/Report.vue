@@ -1102,7 +1102,7 @@
                                             <div class="row">
                                                 <div class="col-3"></div>
                                                 <div class="col-9">
-                                                    <h6 class="text-center"> 
+                                                    <h6 class="text-center">
                                                     {{resultData.garment_description}}
                                                     </h6>
                                                 </div>
@@ -1113,7 +1113,7 @@
                                                     <table v-if="resultData.size_group_status == 1"
                                                         class="table table-borderless"
                                                         style="width: 100%"
-                                                        
+
                                                     >
                                                         <tbody>
                                                             <tr
@@ -1126,7 +1126,7 @@
                                                                     }}
                                                                     CTNS
                                                                 </td>
-                                                                
+
                                                                 <td>
                                                                     <table class="table table-borderless"
                                                         style="width: 100%">
@@ -1144,15 +1144,15 @@
                                                                         </tbody>
                                                                     </table>
                                                                 </td>
-                                                                
+
                                                             </tr>
-                                                            
+
                                                         </tbody>
                                                     </table>
                                                     <table v-else
                                                         class="table table-borderless"
                                                         style="width: 100%"
-                                                        
+
                                                     >
                                                         <tbody>
                                                             <tr
@@ -1276,7 +1276,7 @@
                                                             </td>
                                                             <td>DT:</td>
                                                             <td>
-                                                                {{ resultData.invoice_date | moment("DD-MM-YYYY") }} 
+                                                                {{ resultData.invoice_date | moment("DD-MM-YYYY") }}
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -1327,9 +1327,9 @@
                                                     <table
                                                         class="table table-borderless"
                                                         style="width: 100%"
-                                                       
+
                                                     >
-                                                        
+
                                                     <tbody>
                                                             <tr>
                                                                 <td
@@ -1361,7 +1361,7 @@
                                                             </tr>
                                                         </tbody>
                                                     </table>
-                                                    
+
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -1373,31 +1373,31 @@
                                                     <h6 class="text-left text-uppercase">{{resultData.cnt_name}}</h6>
                                                     <h6 class="text-left text-uppercase">C/NO.</h6>
                                                 </div>
-                                                
+
                                                 <div class="col-8">
                                                     <h6 class="text-left text-uppercase">{{resultData.garment_description}}</h6>
                                                     <h6 class="text-left text-uppercase">{{resultData.po_no}}</h6>
                                                     <h6 class="text-left text-uppercase">{{resultData.style_no}}</h6>
                                                 </div>
                                             </div>
-                                            
-                                            
+
+
                                             <div
                                                 class="row"
-                                                
+
                                             >
                                                 <div class="col">
                                                     <h6 class="text-left text-uppercase"><u>SHIPPER</u></h6>
                                                     <h6 class="text-left text-uppercase" >{{resultData.hr_unit_name}}</h6>
                                                     <h6 class="text-left text-uppercase" v-html="resultData.hr_unit_address"></h6>
                                                 </div>
-                                                
+
                                             </div>
                                             <div
                                                 class="row"
-                                                
+
                                             >
-                                                
+
                                                 <div class="col">
                                                     <h6 class="text-left text-uppercase"><u>INVOICE ORDERS</u></h6>
                                                     <h6 class="text-left text-uppercase" v-html="resultData.notify_address"></h6>
@@ -1406,9 +1406,9 @@
 
                                             <div class="row">
                                                 <div class="col-6">
-                                                    
+
                                                 </div>
-                                                
+
                                                 <div class="col-6">
                                                     <table
                                                         class="table table-borderless"
@@ -1424,7 +1424,7 @@
                                                             </td>
                                                             <td>DT:</td>
                                                             <td>
-                                                                {{ resultData.invoice_date | moment("DD-MM-YYYY") }} 
+                                                                {{ resultData.invoice_date | moment("DD-MM-YYYY") }}
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -1483,11 +1483,11 @@
                                                 <div class="col-3"></div>
                                                 <div class="col-9">
                                                     <div class="col-9">
-                                                    <h6 class="text-center"> 
+                                                    <h6 class="text-center">
                                                     {{resultData.garment_description}}
                                                     </h6>
                                                 </div>
-                                                    
+
                                                 </div>
                                             </div>
                                             <div class="row">
@@ -1654,17 +1654,17 @@
                                                             <h6 class="">
                                                                 CONSIGNEE:
                                                             </h6>
-                                                            
+
                                                             <h6 class="text-left text-uppercase" v-html="resultData.notify_address"></h6>
-                                                            
+
                                                         </div>
                                                     </div>
                                                 </div>
-                                                
+
                                             </div>
                                             <div class="row">
                                                 <div class="col-3">
-                                                    
+
                                                 </div>
                                                 <div class="col-9">
                                                     <table
@@ -1712,7 +1712,7 @@
                                                         </tr>
                                                     </table>
                                                 </div>
-                                                
+
                                             </div>
                                         </div>
                                     </div>
@@ -1722,7 +1722,7 @@
                                             <p
                                                 class="text-uppercase"
                                                 style="
-                                                    margin-left: 300px !important; 
+                                                    margin-left: 300px !important;
                                                     margin-top:5px !important;
                                                 "
                                             >
@@ -1732,13 +1732,13 @@
                                             <p
                                                 class="text-uppercase"
                                                 style="
-                                                    margin-left: 110px !important; 
+                                                    margin-left: 110px !important;
                                                 "
                                             >
                                             <span style="margin-top:10px !important;">
                                                 {{resultData.port_of_loading}} , BANGLADESH
                                             </span>
-                                                
+
                                                 <span v-if="resultData.ship_mode_id == 2"
                                                     style="
                                                         margin-left: 200px !important;
@@ -2393,6 +2393,14 @@
                 ></B255E-report>
             </div>
             <!-- End :: B255E -->
+            <!-- Start :: ldc Report -->
+            <div v-else-if="fields.report_type === 'ldc'">
+                <LDCReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></LDCReport>
+            </div>
+            <!-- End :: ldc Report -->
 
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
@@ -2751,14 +2759,16 @@
 import moment from "moment";
 import GspReport from "./GspReport";
 import ManufacturerReport from "./ManufacturerReport";
-
 import B255EReport from "./B255EReport";
+import LDCReport from "./LdcReport";
+
 export default {
     name: "filterReport",
     components: {
         GspReport,
         ManufacturerReport,
         B255EReport,
+        LDCReport
     },
     data() {
         return {
@@ -2791,6 +2801,7 @@ export default {
                 "GSP",
                 "B255E",
                 "manufacturers_decleration",
+                "ldc"
             ],
             previous_balance: 0,
             current_balance: 0,

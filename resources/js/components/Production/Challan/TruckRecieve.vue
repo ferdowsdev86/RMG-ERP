@@ -322,6 +322,14 @@ export default {
             this.fields.index = k;
             console.log(data);
         },
+
+        unloadingDate(data,k){
+            this.dialogUnloadingDate = true;
+            this.fields.challen_no = data.challan_no;
+            this.fields.id = data.id;
+            this.fields.index = k;
+            console.log(data);
+        },
         confirmDate(){
             axios.post("/production/challan/truck_receive_apporve",this.fields)
                    .then((response) => {
@@ -334,9 +342,6 @@ export default {
                         }
                         $.notify(response.data.message,response.data.status === true ? 'success' : 'error');
                    })
-            // this.fields.challen_no = data.challan_no;
-            // this.fields.id = data.id;
-           
         },
         filterPoNO(item) {
             return item.po_no

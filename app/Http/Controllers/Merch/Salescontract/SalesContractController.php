@@ -1351,12 +1351,15 @@ class SalesContractController extends Controller
             ->where('mr_cat_item_id',23)
             ->select('a.order_id','b.sup_name','c.art_name')
             ->get()->keyBy('order_id');
-
+            
             $sales_order = collect($sales_order)->map(function($q) use($fabric_info){
-                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name;
-                $q->fab_art = $fabric_info[$q->mr_order_entry_order_id]->art_name;
+                
+                $q->fab_miller = $fabric_info[$q->mr_order_entry_order_id]->sup_name??'';
+                $q->fab_art =  $fabric_info[$q->mr_order_entry_order_id]->art_name??'';
+                
                 return $q;
             });
+
             
 
         }

@@ -334,7 +334,7 @@
                                 <div class="row">
                                     <div
                                         class="px-3 w-100 table-responsive"
-                                        style="height: 225px; z-index: 0"
+                                        style="max-height: calc(100vh - 345px); z-index: 0"
                                     >
                                         <table
                                             class="table table-sm table-bordered table-hover"
@@ -368,11 +368,12 @@
                                                     >
                                                         Shift Qty
                                                     </th>
+                                                    <th scope="col">UOM</th>
                                                     <th
                                                         scope="col"
                                                         style="width: 62px"
                                                     >
-                                                        Carton Qty
+                                                        PKG Qty
                                                     </th>
                                                     <th scope="col">UOM</th>
                                                     <th
@@ -392,7 +393,7 @@
                                             <tbody>
                                                 <tr>
                                                     <td
-                                                        colspan="11"
+                                                        colspan="12"
                                                         style="
                                                             text-align: center;
                                                         "
@@ -448,6 +449,26 @@
                                                             autocomplete="off"
                                                         />
                                                     </td>
+                                                    <td class="p-1" style="width: 85px">
+                                                        <v-select
+                                                            style="width: 80px"
+                                                            class="select-data"
+                                                            v-model="
+                                                                order_item.shift_uom_id
+                                                            "
+                                                            :options="
+                                                                resultData.uomList
+                                                            "
+                                                            label="measurement_short_name"
+                                                            :reduce="
+                                                                (
+                                                                    measurement_short_name
+                                                                ) =>
+                                                                    measurement_short_name.id
+                                                            "
+                                                            placeholder="UOM"
+                                                        ></v-select>
+                                                    </td>
                                                     <td class="p-1">
                                                         <input
                                                             type="number"
@@ -461,7 +482,7 @@
                                                             autocomplete="off"
                                                         />
                                                     </td>
-                                                    <td class="p-1">
+                                                    <td class="p-1" style="width: 85px">
                                                         <v-select
                                                             style="width: 80px"
                                                             class="select-data"
@@ -522,7 +543,7 @@
                                 <div class="row mt-3">
                                     <div
                                         class="px-3 w-100 table-responsive"
-                                        style="height: 255px; z-index: 0"
+                                        style="max-height: calc(100vh - 345px); z-index: 0"
                                     >
                                         <table
                                             class="table table-sm table-bordered table-hover"
@@ -578,11 +599,12 @@
                                                     >
                                                         Shift Qty
                                                     </th>
+                                                    <th scope="col">UOM</th>
                                                     <th
                                                         scope="col"
                                                         style="width: 62px"
                                                     >
-                                                        Carton Qty
+                                                        PKG Qty
                                                     </th>
                                                     <th scope="col">UOM</th>
                                                     <th
@@ -741,6 +763,26 @@
                                                             autocomplete="off"
                                                         />
                                                     </td>
+                                                    <td class="p-1" style="width: 85px">
+                                                        <v-select
+                                                            style="width: 80px"
+                                                            class="select-data"
+                                                            v-model="
+                                                                order_item.shift_uom_id
+                                                            "
+                                                            :options="
+                                                                resultData.uomList
+                                                            "
+                                                            label="measurement_short_name"
+                                                            :reduce="
+                                                                (
+                                                                    measurement_short_name
+                                                                ) =>
+                                                                    measurement_short_name.id
+                                                            "
+                                                            placeholder="UOM"
+                                                        ></v-select>
+                                                    </td>
                                                     <td class="p-1">
                                                         <input
                                                             type="number"
@@ -754,7 +796,7 @@
                                                             autocomplete="off"
                                                         />
                                                     </td>
-                                                    <td class="p-1">
+                                                    <td class="p-1" style="width: 85px">
                                                         <v-select
                                                             style="width: 80px"
                                                             class="select-data"

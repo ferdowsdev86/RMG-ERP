@@ -23,7 +23,7 @@
         Order Qty
       </th>
       <th width=10%" class="">
-      Order Delivary Date
+      Order Delivery Date
       </th>
     </thead>
     <tbody id="order_info">

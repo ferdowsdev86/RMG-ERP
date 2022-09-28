@@ -59,4 +59,5 @@ Vue.component('warehouse-setup', require('./../components/Commercial/Setup/Wareh
 Vue.component('shipping-documents', require('./../components/Commercial/Setup/ShippingDocument.vue').default);
 Vue.component('unit-setup', require('./../components/Commercial/Setup/UnitSetup.vue').default);
 Vue.component('declaration-setup', require('./../components/Commercial/Setup/DeclarationSetup.vue').default);
+Vue.component('export-delivery-address', require('./../components/Commercial/Setup/ExportDeliveryAddress.vue').default);
 Vue.component('foc-list', require('./../components/Commercial/import/foc/index.vue').default);

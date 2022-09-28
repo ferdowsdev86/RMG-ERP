@@ -7,7 +7,7 @@
         aria-modal="true"
         style="display: block; background: rgba(0, 0, 0, 0.5)"
     >
-        <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" >
             <div class="modal-content">
                 <div class="modal-header">
                     <a

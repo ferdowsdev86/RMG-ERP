@@ -45,7 +45,7 @@
                                                     <td>{{data.vehicle_no}}</td>
                                                     <td>{{data.hr_unit_short_name}}</td>
                                                     <td> 
-                                                     <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="dialogViewMothod(data, tableData.indexOf(data))"><i class="ace-icon fa fa-eye"></i></a>
+                                                     <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="view(data.aid)"><i class="ace-icon fa fa-eye"></i></a>
                                                      <a v-if="data.truck_unload_date == null" class='btn btn-xs btn-success text-white' @click="unloadingDate(data, tableData.indexOf(data))"><i class="fa fa-check-square-o"></i></a>
                                                      <a v-if="data.truck_unload_date != null" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Process Completed" class='btn btn-xs btn-link text-white' ><i class="las la-check-circle text-green " style="font-size: 19px !important;"></i></a>
                                                     
@@ -221,7 +221,7 @@
 </template>
 
 <script>
-import ViweModal from "./View";
+import ViweModal from "./ViewTruckRecieve";
 import CreateModal from "./Create";
 import EditModal from "./Edit";
 
@@ -251,13 +251,7 @@ export default {
                 truck_unload_date: ''
             },
             viewData:{
-                id: '',
-                challen_no: '',
-                vehicle_no:'',
-                unit_id:'',
-                truck_unload_date: '',
-                transport_name:'',
-                destination:''
+               
             },
             headers: [
                 {
@@ -435,7 +429,9 @@ export default {
                     });
         },
         view(challan_id) {
+          
             let self = this;
+           
             this.viewData = [];
             try {
                 axios
@@ -444,7 +440,10 @@ export default {
                         if (response.data.type === "success") {
                             this.viewData = response.data;
                             self.viewModal = true;
+                            consol.log(this.viewData);
                         }
+                        consol.log(response.data);
+                       
                     });
             } catch (e) {
                 console.log(e);

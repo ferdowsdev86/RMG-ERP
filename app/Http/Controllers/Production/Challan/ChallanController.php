@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Production\Challan;
 
 use App\Http\Controllers\Controller;
-use DB;
+use App\Models\BillTracking\TrackingBooking;
+use Validator,DB;
 use Illuminate\Http\Request;
 
 class ChallanController extends Controller
@@ -33,7 +34,8 @@ class ChallanController extends Controller
             return $q;
         });
         // dd($pr_challan_master);
-        $data = $pr_challan_master;
+       $data = $pr_challan_master;
+        
         return view('production.challan.list', compact('data'));
     }
 
@@ -207,6 +209,8 @@ class ChallanController extends Controller
                 ->where('a.pr_challan_master_id', $id)
                 ->select('a.*', 'b.item_name')
                 ->get();
+
+              
             $data['value'] = $data;
             $data['type'] = 'success';
             return $data;
@@ -469,4 +473,61 @@ class ChallanController extends Controller
         }
 
     }
+
+    public function truckReceiveList()
+    {
+     //return "hi";
+
+     $pr_challan_master=DB::table('mbm_production.pr_challan_master as a')
+     ->leftJoin('tracking_booking as b', 'a.tracking_booking_id', 'b.id')
+     ->select('a.*', 'b.*','a.id as aid')
+     ->whereNotNull('a.tracking_booking_id')
+     ->orderBy('a.id', 'DESC')
+     ->get();
+
+     $unit = unit_by_id();
+     $buyer = buyer_by_id();
+     $ship_mode = DB::table('mbmcomm.setup_shipping_mode')->get();
+
+     collect($pr_challan_master)->map(function ($q, $k) use ($unit, $buyer, $ship_mode) {
+         $q->hr_unit_short_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
+         $q->b_name = $buyer[$q->mr_buyer_b_id]->b_name ?? null;
+         $q->shipping_mode_name = $ship_mode->where('id', $q->ship_mode_id)->first()->shipping_mode_name ?? null;
+         $q->challan_type_name = null;
+         if ($q->challan_type == "0") {
+             $q->challan_type_name = 'Export';
+         } elseif ($q->challan_type == "1") {
+             $q->challan_type_name = 'General';
+         }
+         return $q;
+     });
+
+     $data = $pr_challan_master;
+     return view('production.challan.truck_recieve_list', compact('data'));
+    }
+
+    public function truckReceiveApporve(Request $request)
+    {
+        $input = $request->all();
+        $data['status'] = false;
+
+        DB::beginTransaction();
+        try {
+        $trackingBooking = TrackingBooking::findOrFail($request->id);
+        $trackingBooking->truck_unload_date = date('Y-m-d');
+        $trackingBooking->updated_by = auth()->user()->id;
+        $trackingBooking->updated_at = date('Y-m-d H:i:s');
+        $trackingBooking->save();
+
+            $data['status'] = true;
+            $data['message'] = 'Unloading data Successfully Updated!';
+            $data["value"] = $trackingBooking;
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+   
 }

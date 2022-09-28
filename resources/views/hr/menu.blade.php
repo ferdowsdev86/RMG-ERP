@@ -18,6 +18,7 @@
       <li>
          <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
       </li>
+      @if(in_array(auth()->user()->id,[12,84,175,191,85,41,18]))
       <li class="{{ $segment2 == ''?'active':'' }}">
          <a href="{{ url('/hr') }}" class="iq-waves-effect"><i class="las la-users"></i><span>HR Dashboard</span></a>
       </li>
@@ -649,6 +650,7 @@
             @endif
          </ul>
       </li>
+      @endif
       @endif
    </ul>
 </nav>

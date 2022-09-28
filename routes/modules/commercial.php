@@ -76,11 +76,18 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
     Route::get('getPiInformation', 'ChalanController@getPiInformation');
     Route::get('list', 'ChalanController@showList');
     Route::get('sg-letter/{id}', 'ChalanController@sgLetter');
+    Route::get('cf-forwarding/{id}', 'ChalanController@cf_forwarding');
 
 });
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::group(['prefix' => 'foc', 'namespace' => 'Foc'], function () {
         Route::resource('/', 'FocController');
+        Route::get('show/{id}', 'FocController@show');
+        Route::get('file-list/{search_text}', 'FocController@file_list');
+        Route::get('file/{file_id}/sales-contract-list', 'FocController@file_wise_sales_contract_list');
+        Route::get('sales-contract/{sales_contract_id}/order-list', 'FocController@sales_contract_orders');
+        Route::get('certificate/{id}', 'FocController@foc_certificate');
+        Route::get('ud-certificate/{id}', 'FocController@foc_ud_certificate');
     });
 });
 

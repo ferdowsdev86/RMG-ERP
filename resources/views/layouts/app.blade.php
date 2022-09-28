@@ -89,7 +89,7 @@
                       <nav class="navbar navbar-expand-lg navbar-light p-0">
                          <div class="iq-search-bar">
                             <form action="#" class="searchbox">
-                               <a id="apps_modal_btn" data-toggle="modal" data-target="#appsModal"><input type="text" class="text search-input" placeholder="Type here to search...">
+                               <a id="apps_modal_btn" data-toggle="modal" data-target="#appsModal1"><input type="text" class="text search-input" placeholder="Type here to search...">
                                <a class="search-link" href="#"><i class="las la-search"></i></a></a>
                             </form>
                          </div>

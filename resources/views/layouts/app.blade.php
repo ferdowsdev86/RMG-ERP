@@ -130,7 +130,7 @@
                                            <h5 class="mb-0 text-white line-height">Hello {{ auth()->user()->name }}</h5>
                                            <span class="text-white font-size-12">Available</span>
                                         </div>
-                                        @if(auth()->user()->employee)
+                                        @if(auth()->user()->employee && in_array(auth()->user()->id,[12,84,175,191,85,41,18]))
                                         <a href="{{url('profile')}}" class="iq-sub-card iq-bg-primary-hover">
                                            <div class="media align-items-center">
                                               <div class="rounded iq-card-icon iq-bg-primary">

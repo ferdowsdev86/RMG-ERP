@@ -34,7 +34,8 @@ class ChallanController extends Controller
             return $q;
         });
         // dd($pr_challan_master);
-        $data = $pr_challan_master;
+       $data = $pr_challan_master;
+        
         return view('production.challan.list', compact('data'));
     }
 
@@ -208,6 +209,8 @@ class ChallanController extends Controller
                 ->where('a.pr_challan_master_id', $id)
                 ->select('a.*', 'b.item_name')
                 ->get();
+
+              
             $data['value'] = $data;
             $data['type'] = 'success';
             return $data;
@@ -477,7 +480,7 @@ class ChallanController extends Controller
 
      $pr_challan_master=DB::table('mbm_production.pr_challan_master as a')
      ->leftJoin('tracking_booking as b', 'a.tracking_booking_id', 'b.id')
-     ->select('a.*', 'b.*')
+     ->select('a.*', 'b.*','a.id as aid')
      ->whereNotNull('a.tracking_booking_id')
      ->orderBy('a.id', 'DESC')
      ->get();

@@ -56,9 +56,9 @@ $segment5 = request()->segment(5);
             </li>
         @endif
 
-        @if($user->can('Production Truck Receive'))
+        @if($user->can('Production Vehicle Receive'))
             <li class="@if($segment1=='production' && $segment2 == 'challan' && $segment3 == 'truck_receive') active @endif">
-                <a href="{{ url('/production/challan/truck_receive') }}" class="iq-waves-effect"><i class="fa fa-bus" aria-hidden="true"></i><span>Truck Receive</span></a>
+                <a href="{{ url('/production/challan/truck_receive') }}" class="iq-waves-effect"><i class="fa fa-bus" aria-hidden="true"></i><span>Vehicle Receive</span></a>
             </li>
         @endif
 

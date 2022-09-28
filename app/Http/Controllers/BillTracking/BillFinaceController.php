@@ -17,7 +17,7 @@ class BillFinaceController extends Controller
     public function index()
     {
         //
-        $data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [3])->orderBy('id', 'desc')->get();
+        $data['billReceive'] =  BillReceive::with('truck_no','bill_receive_history')->whereIn('status', [3,1])->orderBy('id', 'desc')->get();
         return view('bill-tracking.bill_finace',compact('data'));
     }
 

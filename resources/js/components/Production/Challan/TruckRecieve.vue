@@ -45,14 +45,12 @@
                                                     <td>{{data.vehicle_no}}</td>
                                                     <td>{{data.hr_unit_short_name}}</td>
                                                     <td> 
-                                                     <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="dialogViewMothod(data, tableData.indexOf(data))"><i class="ace-icon fa fa-eye"></i></a>
+                                                     <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="view(data.aid)"><i class="ace-icon fa fa-eye"></i></a>
                                                      <a v-if="data.truck_unload_date == null" class='btn btn-xs btn-success text-white' @click="unloadingDate(data, tableData.indexOf(data))"><i class="fa fa-check-square-o"></i></a>
                                                      <a v-if="data.truck_unload_date != null" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Process Completed" class='btn btn-xs btn-link text-white' ><i class="las la-check-circle text-green " style="font-size: 19px !important;"></i></a>
                                                     
                                                     </td>
                                                     </tr>
-                                                  
-                                                 
                                                 </tbody>
                                                 </table>
                                                   
@@ -159,23 +157,23 @@
                                               
                                 <tbody>
                                     <tr>
-                                        <td style=" font-size: 8px;">Challan NO :</td>
-                                        <td style=" font-size: 7px;">{{viewData.challen_no}}</td>
-                                        <td style=" font-size: 8px;">Vehicle No :</td>
-                                        <td style=" font-size: 7px;">{{viewData.vehicle_no}}</td>
-                                        <td style=" font-size: 8px;" >Unit :</td>
-                                        <td style=" font-size: 7px;">{{viewData.unit_id}}</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">Challan NO :</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.challen_no}}</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">Vehicle No :</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.vehicle_no}}</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;" >Unit :</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.unit_id}}</td>
                                     </tr>
 
                                 
 
                                     <tr>
-                                    <td style=" font-size: 8px;">Truck Unload Date :</td>
-                                    <td style=" font-size: 7px;">{{viewData.truck_unload_date}}</td>
-                                    <td style=" font-size: 8px;" >Transport name :</td>
-                                    <td style=" font-size: 7px;">{{viewData.transport_name}}</td>
-                                    <td style=" font-size: 8px;">Destination :</td>
-                                    <td style=" font-size: 7px;">{{viewData.destination}}</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">Truck Unload <br>  Date :</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.truck_unload_date}}</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;" >Transport name :</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.transport_name}}</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">Destination :</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.destination}}</td>
 
                                     </tr>
                                 </tbody>
@@ -183,7 +181,7 @@
                         </v-card-title>
                                             <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn   class="btn btn-xs btn-danger text-white cancelButton"  style=" font-size: 10px!important; height: 29px!important;  min-width: 34px!important;" @click="dialogView = false">Cancel</v-btn>
+                        <v-btn   class="btn btn-xs btn-danger text-white cancelButton"  style=" font-size: 10px!important; height: 25px!important;  min-width: 30px!important;" @click="dialogView = false">Cancel</v-btn>
                        
                         <v-spacer></v-spacer>
                         </v-card-actions>
@@ -223,7 +221,7 @@
 </template>
 
 <script>
-import ViweModal from "./View";
+import ViweModal from "./ViewTruckRecieve";
 import CreateModal from "./Create";
 import EditModal from "./Edit";
 
@@ -253,13 +251,7 @@ export default {
                 truck_unload_date: ''
             },
             viewData:{
-                id: '',
-                challen_no: '',
-                vehicle_no:'',
-                unit_id:'',
-                truck_unload_date: '',
-                transport_name:'',
-                destination:''
+               
             },
             headers: [
                 {
@@ -437,7 +429,9 @@ export default {
                     });
         },
         view(challan_id) {
+          
             let self = this;
+           
             this.viewData = [];
             try {
                 axios
@@ -446,7 +440,10 @@ export default {
                         if (response.data.type === "success") {
                             this.viewData = response.data;
                             self.viewModal = true;
+                            consol.log(this.viewData);
                         }
+                        consol.log(response.data);
+                       
                     });
             } catch (e) {
                 console.log(e);

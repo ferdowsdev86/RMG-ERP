@@ -21,9 +21,9 @@ $segment4 = request()->segment(4);
         </li>
         @endif
 
-        @if(auth()->user()->canany(['Tracking Booking']) || $user->hasRole('Super Admin'))
+        @if(auth()->user()->canany(['Vehicle Booking']) || $user->hasRole('Super Admin'))
         <li class="{{ $segment1 == 'tracking-booking'?'active':'' }}">
-            <a href="{{ url('/tracking-booking') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Tracking Booking
+            <a href="{{ url('/tracking-booking') }}" class="iq-waves-effect"><i class="lab la-opencart"></i><span>Vehicle Booking
                 </span></a>
         </li>
         @endif

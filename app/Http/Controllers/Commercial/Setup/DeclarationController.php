@@ -22,7 +22,6 @@ class DeclarationController extends Controller
 
         $data['country']= Country::get();
         $data['buyer']= Buyer::get();
-        
         $data['declaration'] = Declaration::with(['country','buyer'])->orderByDesc('id')->get();
         return view('commercial.setup.declaration', compact('data'));
        
@@ -60,9 +59,6 @@ class DeclarationController extends Controller
             }
             return $data;
         }
-
-      
-
         DB::beginTransaction();
         try {
 
@@ -155,7 +151,7 @@ class DeclarationController extends Controller
             return $data;
         }
         else{
-            if(DB::table('mbmcomm.cm_declaration')->where([['country_id',$request->country_id],['buyer_id',$request->buyer_id]])->whereNull('deleted_at')->exists())
+            if(DB::table('mbmcomm.cm_declaration')->where([['country_id',$request->country_id],['buyer_id',$request->buyer_id],['id','<>',$id]])->whereNull('deleted_at')->exists())
             {
                 $data["message"] = "This record already used!";
                 return $data;

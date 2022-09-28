@@ -162,6 +162,11 @@ class ReportBuilderController extends Controller
                 $result['data']     = $data;
                 $result['input']    = $input;
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'btb_certificate') {
+                $data = $this->getBtbCertificateReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                return response()->json($result);
             }
 
             $getData = $this->getFilterAll($input, $data);
@@ -1696,6 +1701,23 @@ class ReportBuilderController extends Controller
         return $data;
     }
 
+    public function getBtbCertificateReport($input)
+    {
+        $data['sales_contract']=DB::table('cm_sales_contract as a')
+        ->leftJoin('currencies as b', 'a.currency_id', 'b.id')
+        ->leftJoin('bank_branch as c', 'a.lc_bank_branch_id', '=', 'c.id')
+        ->leftJoin('bank as d', 'a.lc_open_bank_id', '=', 'd.id')
+        ->leftJoin('mr_buyer as e', 'a.mr_buyer_b_id', '=', 'e.b_id')
+        ->where('a.file_no_id',$input['file_no'])
+        ->select('a.*', 'b.currency_name','b.currency_symbol','c.address as bank_address','d.bank_name', 'd.short_code','e.b_shortname')
+        ->get();
+        $data['unit']=unit_by_id()[$data['sales_contract']->first()->hr_unit_id??null]??null;
+
+        return $data;
+    }
+
+
+
     public function supplier_list($type,Request $request)
     {
         if($type == 'oracle')
@@ -1721,5 +1743,28 @@ class ReportBuilderController extends Controller
         return response()->json($files);
     }
 
+    public function btb_list($file_id,Request $request)
+    {
+        $btb = DB::table('mbmcomm.btb_master as a')
+        ->leftJoin('mr_supplier as b','a.mr_supplier_id','=','b.sup_id')
+        ->select('a.*','b.sup_name')
+        ->where('a.file_id', $file_id)
+        ->get();
+        $btb_child = DB::table('mbmcomm.btb_child')->whereIn('btb_master_id', $btb->pluck('id'))->get();
+        collect($btb)->map(function($q) use($btb_child){
+            $ammend = $btb_child->where('btb_master_id', $q->id);
+            $ammend_last = $ammend->last();
+            $q->previous_value = 'NA';
+            if($ammend_last && $ammend->count()!=1){
+                if($ammend_last->amend_reason=='Decrease'){
+                    $q->previous_value =(((float)$q->total_amend_amount)??0)+(((float)$ammend_last->amount)??0);
+                }else{
+                    $q->previous_value =(((float)$q->total_amend_amount)??0)-(((float)$ammend_last->amount)??0);
+                }
+            }
+            return $q;
+        });
 
+        return response()->json($btb);
+    }
 }

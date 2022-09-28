@@ -282,7 +282,7 @@
 
 <script>
 export default {
-    name: "Shipping_Guarantee",
+    name: "BTB_Certificate",
     data() {
         return {
             date: new Date(),

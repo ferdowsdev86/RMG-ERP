@@ -15,6 +15,12 @@ class CreateCmExportDeliveryAddressTable extends Migration
     {
         Schema::create('cm_export_delivery_address', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('country_id')->nullable();
+            $table->unsignedBigInteger('port_id')->nullable();
+            $table->string('delivery_address')->nullable();
+            $table->unsignedBigInteger('created_by');
+            $table->unsignedBigInteger('updated_by')->nullable();
+
             $table->timestamps();
         });
     }

@@ -283,11 +283,11 @@
                                     <th scope="col" style=" font-size: 7px !important;">Style No</th>
                                     <th scope="col" style=" font-size: 7px !important;">Description</th>
                                     <th scope="col" style=" font-size: 7px !important;">Po NO</th>
-                                    <th scope="col"style=" font-size: 7px !important;">Color</th>
-                                    <th scope="col"style=" font-size: 7px !important;">Country</th>
-                                    <th scope="col"style=" font-size: 7px !important;">Shift Qty</th>
-                                    <th scope="col"style=" font-size: 7px !important;">Carton Qty</th>
-                                    <th scope="col"style=" font-size: 7px !important;">Remarks</th>
+                                    <th scope="col" style=" font-size: 7px !important;">Color</th>
+                                    <th scope="col" style=" font-size: 7px !important;">Country</th>
+                                    <th scope="col" style=" font-size: 7px !important;">Shift Qty</th>
+                                    <th scope="col" style=" font-size: 7px !important;">Carton Qty</th>
+                                    <th scope="col" style=" font-size: 7px !important;">Remarks</th>
                                 </tr>
                             </thead>
                             <tbody>

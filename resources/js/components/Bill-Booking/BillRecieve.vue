@@ -220,7 +220,7 @@
 
      <!-- bill Recieve modal -->
      <div id="right_modal_item" v-if="billRecieveDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-dialog modal-lg right-modal-width" style="width: 60% !important;" role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="billRecieveDialog=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -234,7 +234,7 @@
                     <div class="modal-body" style="padding-top: 0;">
                         <div class="container">
                             <div class="row" v-if="modalType == 'Add'"  >
-							<div class="col-3">
+							<div class="col-6">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     
@@ -244,38 +244,8 @@
                                </div>
                             </div>
 
-
-                            <div class="col-3">
-                                <div class="form-group has-float-label has-required"
-                                    style="margin-bottom: 0px;">
-                                    <input type="text" class="form-control"
-                                    :id="'invoice'" v-model="fields.invoice"
-                                        placeholder="Invoice" autocomplete="off" required/>
-                                    <label :for="'invoice'">Invoice</label>
-                               </div>
-                            </div>
-
-                            <div class="col-3" style="margin-bottom: 0px;">
-                                <div class="form-group has-float-label has-required"
-                                    style="margin-bottom: 0px;">
-                                    <input type="text" class="form-control"
-                                    :id="'amount'" v-model="fields.amount"
-                                        placeholder="Amount" autocomplete="off" required/>
-                                    <label :for="'amount'">Amount</label>
-                               </div>
-                            </div>
-
-                            <div class="col-3" style="margin-bottom: 0px;">
-                                <div class="form-group has-float-label " 
-                                   >
-                                    <input type="file" class="form-control"   style="line-height: 17px; margin-bottom: 0px;" @change="uploadFile" ref="file"
-                                    :id="'file_path'" autocomplete="off" required/>
-                                    <label :for="'file_path'">File</label>
-                               </div>
-                            </div>
-
-                            <div class="col-3" v-if="fields.bill_recieve_type == 'Truck Invoice'">
-                            <div class="form-group has-float-label v-tag-custom-style">
+                            <div class="col-6" >
+                            <div class="form-group has-float-label v-tag-custom-style" v-if="fields.bill_recieve_type == 'Truck Invoice'">
                                     <vue-tags-input
                                     v-model="fields.truck"
                                       :tags="tags"
@@ -285,9 +255,41 @@
                                     <label for="Truck No">Truck No</label>
                                 </div>
                             </div>
+
+
+                            <div class="col-6">
+                                <div class="form-group has-float-label has-required"
+                                    style="margin-bottom: 0px;">
+                                    <input type="text" class="form-control"
+                                    :id="'invoice'" v-model="fields.invoice"
+                                        placeholder="Invoice" autocomplete="off" required/>
+                                    <label :for="'invoice'">Invoice</label>
+                               </div>
+                            </div>
+
+                            <div class="col-6" style="margin-bottom: 0px;">
+                                <div class="form-group has-float-label has-required"
+                                    style="margin-bottom: 0px;">
+                                    <input type="text" class="form-control"
+                                    :id="'amount'" v-model="fields.amount"
+                                        placeholder="Amount" autocomplete="off" required/>
+                                    <label :for="'amount'">Amount</label>
+                               </div>
+                            </div>
+
+                            <div class="col-6" style="margin-bottom: 0px;">
+                                <div class="form-group has-float-label " 
+                                   >
+                                    <input type="file" class="form-control"   style="line-height: 17px; margin-bottom: 0px;" @change="uploadFile" ref="file"
+                                    :id="'file_path'" autocomplete="off" required/>
+                                    <label :for="'file_path'">File</label>
+                               </div>
+                            </div>
+
+                          
                           
 
-                            <div class="col-3" style="margin-top: 0px;">
+                            <div class="col-6" style="margin-top: 0px;">
                                 <div class="form-group has-float-label"
                                     style="margin-bottom: 0px">
                                     <div class="form-group has-float-label"
@@ -304,7 +306,7 @@
                             </div>
 
                            <div class="row" v-if="modalType != 'Add'">
-						          <div class="col-3">
+						          <div class="col-6">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
 
@@ -313,43 +315,10 @@
                                     <label :for="'bill_recieve_type'">Bill Type</label>
                                </div>
                             </div>
-                           
-                          
-                            <div class="col-3">
-                                <div class="form-group has-float-label has-required"
-                                    style="margin-bottom: 0px;">
-                                    <input type="text" class="form-control"
-                                    :id="'invoice'" v-model="fieldsEdit.invoice"
-                                        placeholder="Invoice" autocomplete="off" required />
-                                    <label :for="'invoice'">Invoice</label>
-                               </div>
-                            </div>
 
-                       
-                  
-                            <div class="col-3" style="margin-bottom: 0px;">
-                                <div class="form-group has-float-label has-required"
-                                    style="margin-bottom: 0px;">
-                                    <input type="text" class="form-control"
-                                    :id="'amount'" v-model="fieldsEdit.amount"
-                                        placeholder="Amount" autocomplete="off" required/>
-                                    <label :for="'amount'">Amount</label>
-                               </div>
-                            </div>
 
-                            <div class="col-3" style="margin-bottom: 0px;">
-                                <div class="form-group has-float-label" 
-                                   >
-                                    <input type="file" class="form-control"  
-                                     style="line-height: 17px; margin-bottom: 0px;"
-                                     v-on:change="uploadFile" 
-                                    :id="'file_path'" autocomplete="off" required/>
-                                    <label :for="'file_path'">File</label>
-                               </div>
-                            </div>
-
-                            <div class="col-3" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'">
-                            <div class="form-group has-float-label v-tag-custom-style">
+                            <div class="col-6" >
+                            <div class="form-group has-float-label v-tag-custom-style" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'">
                                     <vue-tags-input
                                     v-model="fields.truck"
                                       :tags="tags"
@@ -360,8 +329,46 @@
                                 </div>
                             </div>
                            
+                          
+                            <div class="col-6">
+                                <div class="form-group has-float-label has-required"
+                                    style="margin-bottom: 0px;">
+                                    <input type="text" class="form-control"
+                                    :id="'invoice'" v-model="fieldsEdit.invoice"
+                                        placeholder="Invoice" autocomplete="off" required />
+                                    <label :for="'invoice'">Invoice</label>
+                               </div>
+                            </div>
 
-                            <div class="col-3" style="margin-top: 0px;">
+                          
+
+                       
+                  
+                            <div class="col-6" style="margin-bottom: 0px;">
+                                <div class="form-group has-float-label has-required"
+                                    style="margin-bottom: 0px;">
+                                    <input type="text" class="form-control"
+                                    :id="'amount'" v-model="fieldsEdit.amount"
+                                        placeholder="Amount" autocomplete="off" required/>
+                                    <label :for="'amount'">Amount</label>
+                               </div>
+                            </div>
+
+                            <div class="col-6" style="margin-bottom: 0px;">
+                                <div class="form-group has-float-label" 
+                                   >
+                                    <input type="file" class="form-control"  
+                                     style="line-height: 17px; margin-bottom: 0px;"
+                                     v-on:change="uploadFile" 
+                                    :id="'file_path'" autocomplete="off" required/>
+                                    <label :for="'file_path'">File</label>
+                               </div>
+                            </div>
+
+                           
+                           
+
+                            <div class="col-6" style="margin-top: 0px;">
                                 <div class="form-group has-float-label"
                                     style="margin-bottom: 0px">
                                     <div class="form-group has-float-label"
@@ -376,9 +383,8 @@
                                            </div>
 
                                            <div class="col-12 text-right">
-                                            
-                                <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"><i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
-                               
+                                           <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"><i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                            
                                         </div>
                                     </div>
                                     </div>

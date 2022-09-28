@@ -2,9 +2,7 @@
     <div class="panel panel-info">
         <div class="panel-body">
             <div class="col-md-12 text-right">
-                <a class="btn btn-primary btn-sm web-view" @click="create">
-                    <i class="las la-plus-circle"></i> Add New
-                </a>
+              
             </div>
             <v-app>
                 <v-main>
@@ -27,7 +25,7 @@
 
                                
                             <div class="panel-body approval-panel-body mobile-view" style="display:none"  >
-                                                <table class="table table-bordered text-center">
+                                                <table class="table table-bordered text-center" style="width:100%; display: table;">
                                                 <thead>
                                                     <tr>
                                                     <th scope="col" style="width: 5%;">SL</th>
@@ -38,22 +36,21 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
+                                                    
                                                     <tr 
-                                                    v-for="(data, k) in filteredData" :key="k"
+                                                    v-for="(data, k) in resultMobileViewData" :key="k"
                                                     >
                                                     <th >{{k + 1}}</th>
                                                     <td>{{data.challan_no}}</td>
                                                     <td>{{data.vehicle_no}}</td>
                                                     <td>{{data.hr_unit_short_name}}</td>
                                                     <td> 
-                                                     <a type="button" class='btn btn-xs btn-primary text-white article-update' :href="'/store/requisition/'+data.id+'?send=requisition'"><i class="ace-icon fa fa-eye"></i></a>
+                                                     <a type="button" class='btn btn-xs btn-primary text-white article-update' @click="view(data.aid)"><i class="ace-icon fa fa-eye"></i></a>
                                                      <a v-if="data.truck_unload_date == null" class='btn btn-xs btn-success text-white' @click="unloadingDate(data, tableData.indexOf(data))"><i class="fa fa-check-square-o"></i></a>
                                                      <a v-if="data.truck_unload_date != null" data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Process Completed" class='btn btn-xs btn-link text-white' ><i class="las la-check-circle text-green " style="font-size: 19px !important;"></i></a>
-                                                   
+                                                    
                                                     </td>
                                                     </tr>
-                                                  
-                                                 
                                                 </tbody>
                                                 </table>
                                                   
@@ -139,9 +136,10 @@
                     <v-dialog v-model="dialogUnloadingDate" max-width="400px">
                     <v-card>
                         <v-card-title class="font-weight-bold text-center"  style=" font-size: 12px;" >Unloading Process Complete {{fields.challen_no}}?</v-card-title>
+                        
+                        
                         <v-card-actions>
                         <v-spacer></v-spacer>
-
                         <v-btn   class="btn btn-xs btn-danger text-white cancelButton"  style=" font-size: 12px!important; height: 29px!important;  min-width: 34px!important;" @click="dialogUnloadingDate = false">Cancel</v-btn>
                         <v-btn class="btn btn-xs btn-primary text-white confirmButton"  style="font-size: 12px!important; height: 29px!important;  min-width: 34px!important; " @click="confirmDate">OK</v-btn>
                         <v-spacer></v-spacer>
@@ -149,6 +147,47 @@
                     </v-card>
                 </v-dialog>
                 <!-- Unload modal -->
+
+                <!-- view modal -->
+                          <v-dialog v-model="dialogView"  >
+                    <v-card>
+
+                        <v-card-title class="font-weight-bold text-center"  style=" font-size: 12px;" >
+                <table class="table table-bordered text-center" style="width:100%; display: table;">
+                                              
+                                <tbody>
+                                    <tr>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">Challan NO :</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.challen_no}}</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">Vehicle No :</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.vehicle_no}}</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;" >Unit :</td>
+                                        <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.unit_id}}</td>
+                                    </tr>
+
+                                
+
+                                    <tr>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">Truck Unload <br>  Date :</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.truck_unload_date}}</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;" >Transport name :</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.transport_name}}</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">Destination :</td>
+                                    <td style=" font-size: 6px; line-height: 0.7rem;">{{viewData.destination}}</td>
+
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </v-card-title>
+                                            <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn   class="btn btn-xs btn-danger text-white cancelButton"  style=" font-size: 10px!important; height: 25px!important;  min-width: 30px!important;" @click="dialogView = false">Cancel</v-btn>
+                       
+                        <v-spacer></v-spacer>
+                        </v-card-actions>
+                    </v-card>
+                </v-dialog>
+                <!-- view modal -->
 
              
 
@@ -182,7 +221,7 @@
 </template>
 
 <script>
-import ViweModal from "./View";
+import ViweModal from "./ViewTruckRecieve";
 import CreateModal from "./Create";
 import EditModal from "./Edit";
 
@@ -202,6 +241,7 @@ export default {
             editModal: false,
             editData: {},
             dialogUnloadingDate: false,
+            dialogView: false,
             filterPoNOInput: "",
             search: "",
             
@@ -209,6 +249,9 @@ export default {
                 id: '',
                 challen_no: '',
                 truck_unload_date: ''
+            },
+            viewData:{
+               
             },
             headers: [
                 {
@@ -268,14 +311,7 @@ export default {
                     filterable: true,
                     divider: true,
                 },
-                {
-                    text: "Actions",
-                    value: "actions",
-                    // width: "100px",
-                    align: "center",
-                    sortable: false,
-                    divider: true,
-                },
+               
             ],
             tableData: [],
         };
@@ -302,6 +338,18 @@ export default {
             }
             return this.tableData;
         },
+        resultMobileViewData: function () {
+            let filteredPo = this.tableData;
+            if (this.search && this.search.lenght != 0) {
+                filteredPo = filteredPo.filter((value) => {  
+              return (value.challan_no
+                ?.toLowerCase()
+                .includes(this.search.toLowerCase().trim()) 
+                );
+                });
+            }
+            return filteredPo;
+        },
     },
     methods: {
         unloadingDate(data,k){
@@ -312,12 +360,16 @@ export default {
             console.log(data);
         },
 
-        unloadingDate(data,k){
-            this.dialogUnloadingDate = true;
-            this.fields.challen_no = data.challan_no;
-            this.fields.id = data.id;
-            this.fields.index = k;
+        dialogViewMothod(data,k){
+            this.viewData.id = data.id;
+            this.viewData.challen_no = data.challan_no;
+            this.viewData.vehicle_no = data.vehicle_no;
+            this.viewData.unit_id = data.unit_id;
+            this.viewData.transport_name = data.transport_name;
+            this.viewData.destination = data.destination;
+            this.viewData.index = k;
             console.log(data);
+            this.dialogView = true;
         },
         confirmDate(){
             axios.post("/production/challan/truck_receive_apporve",this.fields)
@@ -337,6 +389,7 @@ export default {
                 ?.toLowerCase()
                 .includes(this.filterPoNOInput.toLowerCase());
         },
+       
         create() {
             axios.get("/production/challan/list/create").then((response) => {
                 if (response.data.type === "success") {
@@ -376,7 +429,9 @@ export default {
                     });
         },
         view(challan_id) {
+          
             let self = this;
+           
             this.viewData = [];
             try {
                 axios
@@ -385,7 +440,10 @@ export default {
                         if (response.data.type === "success") {
                             this.viewData = response.data;
                             self.viewModal = true;
+                            consol.log(this.viewData);
                         }
+                        consol.log(response.data);
+                       
                     });
             } catch (e) {
                 console.log(e);

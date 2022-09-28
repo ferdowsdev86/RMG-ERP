@@ -304,5 +304,5 @@ Route::resource('commercial/setup/warehouse_address', 'Commercial\Setup\Warehous
 Route::resource('commercial/setup/shipping_document', 'Commercial\Setup\ShippingDocumentController');
 Route::resource('commercial/setup/unit_setup', 'Commercial\Setup\UnitSetupController');
 Route::resource('commercial/setup/declaration_setup', 'Commercial\Setup\DeclarationController');
-
+Route::resource('commercial/setup/export_delivery_address', 'Commercial\Setup\ExportDeliveryAddressController');
 // });

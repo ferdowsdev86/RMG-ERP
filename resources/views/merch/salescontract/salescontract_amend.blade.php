@@ -544,7 +544,7 @@ function check_all() {
                 var common_additional_cost= $("#common_additional_cost").val();
                 console.log(common_destination,common_additional_cost);
                 if(common_destination === "" || common_additional_cost === ""){
-                    alert("Destination / Additional Cost Empyt!");
+                    alert("Destination / Additional Cost Empty!");
                     e.stopPropagation();
                 }
                 

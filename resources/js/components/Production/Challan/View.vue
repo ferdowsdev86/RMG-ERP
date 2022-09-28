@@ -7,7 +7,7 @@
         aria-modal="true"
         style="display: block; background: rgba(0, 0, 0, 0.5)"
     >
-        <div class="modal-dialog modal-lg right-modal-width" role="document">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" >
             <div class="modal-content">
                 <div class="modal-header">
                     <a
@@ -202,6 +202,7 @@
                                     <th scope="col">Invoice</th>
                                     <th scope="col">Buyer</th>
                                     <th scope="col">Style No</th>
+                                    <th scope="col">Description</th>
                                     <th scope="col">Po NO</th>
                                     <th scope="col">Color</th>
                                     <th scope="col">Country</th>
@@ -237,6 +238,7 @@
                                         {{ resultData.master_data.b_name }}
                                     </td>
                                     <td>{{ order_item.stl_no }}</td>
+                                    <td>{{ order_item.stl_description }}</td>
                                     <td>{{ order_item.po_no }}</td>
                                     <td>
                                         {{ order_item.clr_name }}
@@ -277,6 +279,7 @@
                                     <th scope="col">Order No</th>
                                     <th scope="col">Buyer</th>
                                     <th scope="col">Style No</th>
+                                    <th scope="col">Description</th>
                                     <th scope="col">Po NO</th>
                                     <th scope="col">Color</th>
                                     <th scope="col">Country</th>
@@ -313,6 +316,7 @@
                                         {{ resultData.master_data.b_name }}
                                     </td>
                                     <td>{{ order_item.stl_no }}</td>
+                                    <td>{{ order_item.stl_description }}</td>
                                     <td>{{ order_item.po_no }}</td>
                                     <td>
                                         {{ order_item.clr_name }}

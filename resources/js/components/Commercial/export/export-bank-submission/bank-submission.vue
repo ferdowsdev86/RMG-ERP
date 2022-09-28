@@ -332,15 +332,6 @@
                                                                 <tr>
                                                                     <th>
                                                                         Courier
-                                                                        Date
-                                                                    </th>
-                                                                    <td>
-                                                                        {{
-                                                                            fields.negotiation_date
-                                                                        }}
-                                                                    </td>
-                                                                    <th>
-                                                                        Courier
                                                                         No
                                                                     </th>
                                                                     <td>
@@ -348,27 +339,47 @@
                                                                             fields.courier_no
                                                                         }}
                                                                     </td>
-                                                                </tr>
-                                                                <tr>
                                                                     <th>
-                                                                        Statement
+                                                                        Courier
                                                                         Date
                                                                     </th>
                                                                     <td>
                                                                         {{
-                                                                            fields.statement_date
+                                                                            fields.negotiation_date
                                                                         }}
                                                                     </td>
+                                                                 
+                                                                </tr>
+                                                                <tr>
+                                                                   
                                                                     <th>
-                                                                        Descrivation
-                                                                        Date
+                                                                    Discrepancy Date
                                                                     </th>
                                                                     <td>
                                                                         {{
                                                                             fields.description_date
                                                                         }}
                                                                     </td>
+                                                                    <th>
+                                                                       Payment Due Date
+                                                                    </th>
+                                                                    <td>
+                                                                        {{
+                                                                            fields.payment_due_date
+                                                                        }}
+                                                                    </td>
                                                                 </tr>
+                                                                <tr>
+                                                                   <th>
+                                                                       Statement
+                                                                       Date
+                                                                   </th>
+                                                                   <td>
+                                                                       {{
+                                                                           fields.statement_date
+                                                                       }}
+                                                                   </td>
+                                                               </tr>
                                                             </tbody>
                                                         </table>
                                                     </div>
@@ -500,6 +511,38 @@
                                                         >
                                                     </div>
                                                 </div>
+                                                <div class="col-6">
+                                                    <div
+                                                        class="form-group has-float-label"
+                                                        style="
+                                                            margin-bottom: 0px;
+                                                        "
+                                                    >
+                                                        <input
+                                                            type="text"
+                                                            class="form-control"
+                                                            id="courier_no"
+                                                            v-model="
+                                                                fields.courier_no
+                                                            "
+                                                            placeholder="Courier No"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label for="courier_no"
+                                                            >Courier No</label
+                                                        >
+                                                        <small
+                                                            v-if="
+                                                                errors.courier_no
+                                                            "
+                                                            class="text-danger"
+                                                            >{{
+                                                                errors
+                                                                    .courier_no[0]
+                                                            }}</small
+                                                        >
+                                                    </div>
+                                                </div>
 
                                                 <div class="col-6">
                                                     <div
@@ -543,76 +586,6 @@
                                                         "
                                                     >
                                                         <input
-                                                            type="text"
-                                                            class="form-control"
-                                                            id="courier_no"
-                                                            v-model="
-                                                                fields.courier_no
-                                                            "
-                                                            placeholder="Courier No"
-                                                            autocomplete="off"
-                                                        />
-                                                        <label for="courier_no"
-                                                            >Courier No</label
-                                                        >
-                                                        <small
-                                                            v-if="
-                                                                errors.courier_no
-                                                            "
-                                                            class="text-danger"
-                                                            >{{
-                                                                errors
-                                                                    .courier_no[0]
-                                                            }}</small
-                                                        >
-                                                    </div>
-                                                </div>
-                                                <div class="col-6">
-                                                    <div
-                                                        class="form-group has-float-label"
-                                                        style="
-                                                            margin-bottom: 0px;
-                                                        "
-                                                    >
-                                                        <input
-                                                            type="date"
-                                                            class="form-control"
-                                                            id="statement_date"
-                                                            v-model="
-                                                                fields.statement_date
-                                                            "
-                                                            style="
-                                                                background: antiquewhite;
-                                                            "
-                                                            placeholder="Statement Date"
-                                                            autocomplete="off"
-                                                        />
-                                                        <label
-                                                            for="statement_date"
-                                                            >Statement
-                                                            Date</label
-                                                        >
-                                                        <small
-                                                            v-if="
-                                                                errors.statement_date
-                                                            "
-                                                            class="text-danger"
-                                                            >{{
-                                                                errors
-                                                                    .statement_date[0]
-                                                            }}</small
-                                                        >
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-6">
-                                                    <div
-                                                        class="form-group has-float-label"
-                                                        style="
-                                                            margin-bottom: 0px;
-                                                        "
-                                                    >
-                                                        <input
                                                             type="date"
                                                             class="form-control"
                                                             id="description_date"
@@ -639,6 +612,79 @@
                                                         >
                                                     </div>
                                                 </div>
+
+                                                <div class="col-6">
+                                                    <div
+                                                        class="form-group has-float-label"
+                                                        style="
+                                                            margin-bottom: 0px;
+                                                        "
+                                                    >
+                                                        <input
+                                                            type="date"
+                                                            class="form-control"
+                                                            id="payment_due_date"
+                                                            v-model="
+                                                                fields.payment_due_date
+                                                            "
+                                                            placeholder="Payment Due Date"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label
+                                                            for="payment_due_date"
+                                                            >Payment Due Date</label
+                                                        >
+                                                        <small
+                                                            v-if="
+                                                                errors.description_date
+                                                            "
+                                                            class="text-danger"
+                                                            >{{
+                                                                errors
+                                                                    .description_date[0]
+                                                            }}</small
+                                                        >
+                                                    </div>
+                                                </div>
+
+                                            
+                                                <div class="col-6">
+                                                    <div
+                                                        class="form-group has-float-label"
+                                                        style="
+                                                            margin-bottom: 0px;
+                                                        "
+                                                    >
+                                                        <input
+                                                            type="date"
+                                                            class="form-control"
+                                                            id="statement_date"
+                                                            v-model="
+                                                                fields.statement_date
+                                                            "
+                                                         
+                                                            placeholder="Statement Date"
+                                                            autocomplete="off"
+                                                        />
+                                                        <label
+                                                            for="statement_date"
+                                                            >Statement
+                                                            Date</label
+                                                        >
+                                                        <small
+                                                            v-if="
+                                                                errors.statement_date
+                                                            "
+                                                            class="text-danger"
+                                                            >{{
+                                                                errors
+                                                                    .statement_date[0]
+                                                            }}</small
+                                                        >
+                                                    </div>
+                                                </div>
+
+                                               
                                             </div>
                                         </div>
                                     </div>
@@ -687,6 +733,7 @@ export default {
                 courier_no: "",
                 statement_date: "",
                 description_date: "",
+                payment_due_date: ""
             },
             search: "",
             headers: [
@@ -706,70 +753,16 @@ export default {
                     // width: "20%",
                     filterable: true,
                     divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Invoice No.",
-                    value: "invoice_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Invoice Date",
-                    value: "invoice_date",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Exp. No.",
-                    value: "exp_no",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "Exp. Date",
-                    value: "exp_date",
-                    align: "center",
-                    // width: "20%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "ELC No.",
-                    value: "elc_no",
-                    align: "left",
-                    // width: "15%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
-                },
-                {
-                    text: "ELC Date",
-                    value: "elc_date",
-                    align: "center",
-                    // width: "15%",
-                    filterable: true,
-                    divider: true,
-                    class: "font12",
+                 
                 },
                 {
                     text: "ELC Bank",
                     value: "bank_name",
                     align: "center",
-                    // width: "10%",
+                     width: "30%",
                     filterable: true,
                     divider: true,
-                    class: "font12",
+                   
                 },
                 {
                     text: "Buyer",
@@ -779,7 +772,81 @@ export default {
                     filterable: true,
                     divider: true,
                     // class:"hidden-print"
-                    class: "font12",
+                   
+                },
+                {
+                    text: "Invoice No.",
+                    value: "invoice_no",
+                    align: "center",
+                    // width: "20%",
+                    filterable: true,
+                    divider: true,
+                   
+                },
+                {
+                    text: "ELC/Contact No.",
+                    value: "elc_no",
+                    align: "center",
+                    // width: "15%",
+                    filterable: true,
+                    divider: true,
+                   
+                },
+                {
+                    text: "Bank Sub Date",
+                    value: "bank_sub_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                  
+                },
+                {
+                    text: "Bank Bill No",
+                    value: "bank_bill_no",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                   
+                },
+
+                {
+                    text: "Courier No",
+                    value: "courier_no",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                
+                },
+            
+                {
+                    text: "Courier Date",
+                    value: "negotiation_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                   
+                },
+                {
+                    text: "Discrepancy Date",
+                    value: "description_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                  
+                },
+                {
+                    text: "Payment Due Date",
+                    value: "payment_due_date",
+                    align: "center",
+                    // width: "10%",
+                    filterable: true,
+                    divider: true,
+                 
                 },
                 {
                     text: "Statement Date",
@@ -788,9 +855,9 @@ export default {
                     // width: "10%",
                     filterable: true,
                     divider: true,
-                    // class:"hidden-print"
-                    class: "font12",
+                 
                 },
+               
                 {
                     text: "Actions",
                     value: "actions",
@@ -798,7 +865,7 @@ export default {
                     align: "center",
                     sortable: false,
                     divider: true,
-                    class: "hidden-print font12",
+                  
                 },
             ],
             tableData: [],
@@ -862,6 +929,7 @@ export default {
             this.fields.courier_no = data.courier_no;
             this.fields.statement_date = data.statement_date;
             this.fields.description_date = data.description_date;
+            this.fields.payment_due_date = data.payment_due_date;
             this.fields.index = k;
             this.dialog = true;
         },
@@ -873,6 +941,7 @@ export default {
             this.fields.courier_no = data.courier_no;
             this.fields.statement_date = data.statement_date;
             this.fields.description_date = data.description_date;
+            this.fields.payment_due_date = data.payment_due_date;
             this.fields.index = k;
             this.dialogView = true;
         },
@@ -899,7 +968,9 @@ export default {
                                 response.data.value.statement_date;
                             this.filteredData[k].description_date =
                                 response.data.value.description_date;
-
+                                this.filteredData[k].payment_due_date =
+                                response.data.value.payment_due_date;
+                             
                             this.fields = {
                                 bank_sub_date: "",
                                 bank_bill_no: "",
@@ -907,6 +978,7 @@ export default {
                                 courier_no: "",
                                 statement_date: "",
                                 description_date: "",
+                                payment_due_date: ""
                             };
                             this.dialog = false;
                         }

@@ -222,28 +222,35 @@
                             </div>
                           </div>
                           <br>
+                          @php
+                            $amendValue = array_values($amend->toArray());
+                          @endphp
                           <div class="row">
                             <div class="col-md-12 form-horizontal">
                               
                               <div class="p-3">
   						
                                   <ul class="nav nav-pills mb-2 mt-2" id="pills-tab" role="tablist">
-                                    @foreach ($amend as $key => $info)
+                                    @foreach ($amendValue as $key => $info)
                                     <li class="nav-item" >
-                                      <a data-toggle="tab" data-amendment-no="{{$info->amend_no}}" data-amend_id="{{$info->id}}"  class="amend-active-tav nav-link {{ $info->amend_no == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info->amend_no}}">
+                                      <a data-toggle="tab" data-amendment-no="{{$info['amend_no']}}" data-amend_id="{{$info['id']}}"  class="amend-active-tav nav-link {{ $key == 0 ? 'active' : '' }}" role="tab" aria-controls="home" aria-selected="true" href="#tab_{{$info['amend_no']}}">
                                         <i class="green ace-icon fa fa-list bigger-120"></i>
-                                      Amend No: <span style="font-weight: 600">{{ $info->amend_no}}</span>
+                                      Amend No: <span style="font-weight: 600">{{ $info['amend_no']}}</span>
                                       </a>
                                     </li>
                                     @endforeach
                                   </ul>
                                 <hr>
+                                @php
+                                $amendDataValue = array_values($amendData->toArray());
+                              @endphp
                                 <div class="tabbable">
                                   
                                   <div class="tab-content no-border" >
                                     
-                                    @foreach ($amendData as $key1 => $order)
-                                      <div id="tab_{{$order->amend_no}}" class="tab-pane{{ $order->amend_no == 0 ? ' in active' : '' }}">
+                                    @foreach ($amendDataValue as $key1 => $order)
+                                   
+                                      <div id="tab_{{$order['amend_no']}}" class="tab-pane{{ $key1 == 0 ? ' in active' : '' }}">
                                         <div class="col-sm-12 table-responsive p-0">
                                           <table class="table table-bordered table-striped">
                                               <thead>
@@ -263,7 +270,7 @@
                                                   </thead>
                                               <tbody id="">
                                                 <?php $amend_qty=0; $amend_order_val=0;?>
-                                                      @foreach($order->details as $key1 => $data)
+                                                      @foreach($order['details'] as $key2 => $data)
                                                         <tr class="edit_rows" id="{{$data->mr_order_entry_order_id}}">
                                                           <td class="text-center" width="15%">{{$data->order_code??''}}</td>
                                                           @if ($sales['mr_buyer_b_id'] == 68)
@@ -372,7 +379,7 @@
             <i class="las la-chevron-left"></i>
         </a>
         <h5 class="modal-title right-modal-title text-center" id="modal-title-right-group">  </h5>
-        <div class="form-group has-float-label select-search-group fif-width">
+        {{-- <div class="form-group has-float-label select-search-group fif-width">
           <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order">
           <label for="orderSearch" >Search Order: </label>
         </div>
@@ -396,6 +403,20 @@
         <div class="form-group has-float-label select-search-group">
             <button type="button" class="btn btn-primary" id="searchFilter"><i class="fa fa-search"></i></button>
         </div>
+        
+        --}}
+
+        <div class="form-group has-float-label select-search-group fif-width">
+          <input id="toDeliverySearch" type="date" class="text form-control" placeholder="Search Delivery Date">
+          <label for="toDeliverySearch" >To Delivery Date: </label>
+      </div>
+      <div class="form-group has-float-label select-search-group fif-width">
+          <input id="fromDeliverySearch" type="date" class="text form-control" placeholder="From Delivery Date">
+          <label for="fromDeliverySearch" >From Delivery Date: </label>
+      </div>
+      <div class="form-group has-float-label select-search-group">
+          <button type="button" class="btn btn-primary" id="generateFilter"><i class="fa fa-search"></i> Generate</button>
+      </div>
       
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
@@ -633,7 +654,7 @@ function check_all() {
             var unit  = $("#unit").val();
 
             
-
+            $("#body_result_section").html(loaderContent)
             if(b_id != '' && unit!=''){
                 // Action Element list
                 $.ajax({
@@ -665,6 +686,61 @@ function check_all() {
                 $("#order_list_des").html("");
             }
     });
+
+    $("#generateFilter").on("click", function(e){
+      
+        var b_id = $('#buyer').val();
+        var to_date = $('#toDeliverySearch').val();
+        var from_date = $('#fromDeliverySearch').val();
+        var unit  = $("#unit").val();
+        
+        var selected_option= $("#c_number_by option:selected").text();
+        $("#order_list_des").html("");
+
+        if(to_date !== null && to_date !== '' &&  from_date !== null && from_date !==''){
+          $("#body_result_section").html(loaderContent)
+          if(b_id != '' && unit!=''){
+                // Action Element list
+                $.ajax({
+                    url : "{{ url('merch/sales_contract/filter_order_list_date_wise_for_amend') }}",
+                    type: 'get',
+                    data: {
+                      buyer_id:b_id,
+                      unit_id:unit,
+                      is_amend:is_amend,
+                      amendment_id:amendment_id,
+                      fromDate:from_date,
+                      toDate:to_date
+                    },
+                    success: function(data)
+                    {
+                        if(data!=""){
+                            $("#body_result_section").html(data);
+                        }
+
+                    },
+                    error: function()
+                    {
+                        $("#body_result_section").html("<span>No Order, Please select Buyer and Unit</span>");
+                        // $("#content-result").html("<span>No Order, Please select Buyer and Unit</span>");
+                    }
+                });
+            }
+            else{
+                // $("#content-result").html("<span>No Order, Please select Buyer and Unit </span>");
+                $("#body_result_section").html("<span>No Order, Please select Buyer and Unit </span>");
+                $("#order_list_des").html("");
+            }
+
+        }else{
+            console.log('hello')
+            $.notify('To date or From date empty', 'error');
+        }
+
+          
+      });
+
+
 
 
     

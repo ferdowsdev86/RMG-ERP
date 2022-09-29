@@ -64,7 +64,7 @@
                                             <div class="col">
 
                                                 <p>
-                                                    {{ item.file_no }}
+                                                    {{ item.import_master.file_no }}
                                                 </p>
                                                 <br />
                                                 <p>{{ item.unit.hr_unit_name }}</p>
@@ -76,18 +76,18 @@
                                                         <tr style="border-bottom:1px solid #ddd;">
                                                             <td width="80px;padding:0;vertical-align: top;padding-bottom:15px !important;"><b>Subject: </b></td>
                                                             <td style="vertical-align: top;padding-bottom:15px !important;">
-                                                                <b>Forwarding of shipping documents for clearance of our Import consignment consisting of {{ item.package }} PKG ACC against Import {{ item.lc_number }} under Export L/C # {VFC/GSL-279-FAL18/2018}</b></td>
+                                                                <b>Forwarding of shipping documents for clearance of our Import consignment consisting of {{ item.import_master.package }} PKG ACC against Import {{ item.import_master.lc_number }} under Export L/C # {{ item.import_master.subject_sales_contract }}</b></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
                                                 <p>
-                                                    We are forwarding here with the following documents for clearance of our import consignment arrived per : {CATHAY PACIFIC AIRWAYS LTD}
+                                                    We are forwarding here with the following documents for clearance of our import consignment arrived per : {{ item.import_master.sup_name }}
                                                 </p>
                                                 <table class="table table-borderless subject">
                                                     <tbody>
                                                         <tr>
                                                             <td>1.</td>
-                                                            <td colspan="5">1. L.C.A. Form No. {152625}</td>
+                                                            <td colspan="5">1. L.C.A. Form No. {{ item.import_master.lca_no }}</td>
                                                             <td>1 copy</td>
                                                         </tr>
                                                         <tr>
@@ -96,25 +96,25 @@
                                                             <td colspan="3">Dt.</td>
                                                             <td>1 copy</td>
                                                         </tr>
-                                                        <tr>
-                                                            <td>3.</td>
-                                                            <td>Invoice No. {18/0071A}</td>
-                                                            <td style="text-align:left;">Dt. {17-MAR-18}</td>
-                                                            <td style="text-align:right;">{$ 1,078.80}</td>
-                                                            <td style="text-align:right;">(B.E.)</td>
-                                                            <td style="text-align:center;">(1+3)</td>
-                                                            <td>4 copies</td>
+                                                        <tr v-for="(invoice,i) in item.import_master.invoice_list" :key="i">
+                                                            <td :rowspan="item.import_master.invoice_list.length" v-if="parseInt(i) == 0">3.</td>
+                                                            <td>Invoice No. {{ invoice.invoice_no }}</td>
+                                                            <td style="text-align:left;">Dt. {{ invoice.invoice_date }}</td>
+                                                            <td style="text-align:right;">{{ item.currency_symbol ? item.currency_symbol : '$' }} {{ invoice.value }}</td>
+                                                            <td style="text-align:right;" :rowspan="item.import_master.invoice_list.length" v-if="parseInt(i) == 0">(B.E.)</td>
+                                                            <td style="text-align:center;" :rowspan="item.import_master.invoice_list.length" v-if="parseInt(i) == 0">(1+3)</td>
+                                                            <td :rowspan="item.import_master.invoice_list.length" v-if="parseInt(i) == 0">4 copies</td>
                                                         </tr>
                                                         <tr>
                                                             <td>4.</td>
-                                                            <td colspan="4">Packing List {10} PKG ACC only</td>
+                                                            <td colspan="4">Packing List {{ item.import_master.package }} PKG ACC only</td>
                                                             <td style="text-align:center;">(1+2)</td>
                                                             <td>3 copies</td>
                                                         </tr>
                                                         <tr>
                                                             <td rowspan="3">5.</td>
-                                                            <td colspan="2">(a) AWB/BL/TR. No. {160 4188 7344}</td>
-                                                            <td style="text-align:left;">Dt. {17-MAR-18}</td>
+                                                            <td colspan="2">(a) AWB/BL/TR. No. {{ item.import_master.transp_doc_no1 }}</td>
+                                                            <td style="text-align:left;">Dt. {{ item.import_master.bl_date }}</td>
                                                             <td style="text-align:right;">(B.E.)</td>
                                                             <td style="text-align:center;">(1+4)</td>
                                                             <td>5 copy</td>
@@ -133,41 +133,36 @@
                                                             <td style="text-align:center;"></td>
                                                             <td>1 copy</td>
                                                         </tr>
-                                                         <tr>
-                                                            <td rowspan="2">6.</td>
-                                                            <td rowspan="2">Proforma Invoice No.</td>
-                                                            <td>18/117R</td>
-                                                            <td style="text-align:left;">Dt. {17-MAR-18}</td>
-                                                            <td style="text-align:right;">(B.C.)</td>
-                                                            <td style="text-align:center;"></td>
-                                                            <td rowspan="2">5 copy</td>
+                                                         <tr v-for="(pi,i) in item.import_master.pi_list" :key="i">
+                                                            <td :rowspan="item.import_master.pi_list.length" v-if="parseInt(i) == 0">6.</td>
+                                                            <td :rowspan="item.import_master.pi_list.length" v-if="parseInt(i) == 0">Proforma Invoice No.</td>
+                                                            <td>{{ pi.pi_no }}</td>
+                                                            <td style="text-align:left;">Dt. {{ pi.pi_date }}</td>
+                                                            <td :rowspan="item.import_master.pi_list.length" v-if="parseInt(i) == 0" style="text-align:right;">(B.C.)</td>
+                                                            <td :rowspan="item.import_master.pi_list.length" v-if="parseInt(i) == 0" style="text-align:center;"></td>
+                                                            <td :rowspan="item.import_master.pi_list.length" v-if="parseInt(i) == 0">5 copy</td>
                                                         </tr>
-                                                        <tr>
-                                                            <td>18/067</td>
-                                                            <td style="text-align:left;">Dt. {19-MAR-18}</td>
-                                                            <td style="text-align:right;"></td>
-                                                            <td style="text-align:center;"></td>
-                                                        </tr>
+
                                                         <tr>
                                                             <td>7.</td>
-                                                            <td colspan="2">Import L/C # {411010768736-L}</td>
-                                                            <td style="text-align:left;">L.S.D. {17-MAR-18}</td>
+                                                            <td colspan="2">Import L/C # {{ item.import_master.lc_number }}</td>
+                                                            <td style="text-align:left;">L.S.D. {{ item.import_master.last_ship_date }}</td>
                                                             <td colspan="2"></td>
                                                             <td>1 set</td>
                                                         </tr>
-                                                        <tr>
-                                                            <td>8.</td>
-                                                            <td colspan="2">Export L/C # {VFC/GSL-279-FAl}</td>
-                                                            <td style="text-align:left;">L.S.D. {17-MAR-18}</td>
-                                                            <td colspan="2"></td>
-                                                            <td>1 set</td>
+                                                        <tr v-for="(sc,i) in item.import_master.sales_contract_list" :key="i">
+                                                            <td :rowspan="item.import_master.sales_contract_list.length" v-if="parseInt(i) == 0">8.</td>
+                                                            <td colspan="2">Export L/C # {{ sc.lc_no }}</td>
+                                                            <td style="text-align:left;">L.S.D. {{ sc.lc_date }}</td>
+                                                            <td :rowspan="item.import_master.sales_contract_list.length" v-if="parseInt(i) == 0" colspan="2"></td>
+                                                            <td :rowspan="item.import_master.sales_contract_list.length" v-if="parseInt(i) == 0">1 set</td>
                                                         </tr>
-                                                        <tr>
-                                                            <td>9.</td>
-                                                            <td colspan="2">U/D No. {7/2018}</td>
-                                                            <td style="text-align:left;">Dt. {17-MAR-18}</td>
-                                                            <td colspan="2"></td>
-                                                            <td>1 set</td>
+                                                        <tr v-for="(ud,i) in item.import_master.ud_list" :key="i">
+                                                            <td :rowspan="item.import_master.ud_list.length" v-if="parseInt(i) == 0">9.</td>
+                                                            <td colspan="2">U/D No. {{ ud.ud_no }}</td>
+                                                            <td style="text-align:left;">Dt. {{ ud.ud_date }}</td>
+                                                            <td :rowspan="item.import_master.ud_list.length" v-if="parseInt(i) == 0" colspan="2"></td>
+                                                            <td :rowspan="item.import_master.ud_list.length" v-if="parseInt(i) == 0">1 set</td>
                                                         </tr>
                                                         <tr>
                                                             <td>10.</td>
@@ -176,7 +171,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td>11.</td>
-                                                            <td colspan="3">Marine cover Note No. {MC- 0366}</td>
+                                                            <td colspan="3">Marine cover Note No. {{ item.import_master.marine_cover_no }}</td>
                                                             <td style="text-align:right;">(P. COPY)</td>
                                                             <td></td>
                                                             <td>1 copy</td>

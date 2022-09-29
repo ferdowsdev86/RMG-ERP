@@ -1009,34 +1009,102 @@ class ChalanController extends Controller
 
     public function cf_forwarding($id)
     {
-        try {
-            $data['import_master'] =  DB::table('mbmcomm.import_master AS a')
+        $data['type'] = 'error';
+        try{
+            $import_master =  DB::table('mbmcomm.import_master AS a')
             ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
             ->join('mbmcomm.setup_shipping_mode AS c','a.ship_mode_id','c.id')
             ->leftJoin('bank_branch AS d','b.bank_branch_id','d.id')
             ->leftJoin('bank AS e','d.bank_id','e.id')
             ->leftJoin('cm_file AS f','b.file_id','f.id')
             ->leftJoin('mr_supplier AS g','b.mr_supplier_id','g.sup_id')
+            ->leftJoin('currencies AS cr','a.pkg_currency_id','cr.id')
             ->leftJoin('mbmcomm.setup_shipping_company_name AS h','a.ship_company_id','h.id')
-            ->select('a.*', 'b.lc_number', 'b.lc_date','b.mr_cat_id', 'c.shipping_mode_name','d.branch_name','d.address as bank_address',
-            'e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address', 'h.ship_company_name')
+            ->select('a.*', DB::raw('DATE_FORMAT(a.transp_doc_date,"%d-%b-%y") as bl_date'),'b.id as btb_master_id','b.lc_number', DB::raw('DATE_FORMAT(b.lc_date,"%d-%b-%y") as lc_date'),'b.mr_cat_id', 'c.shipping_mode_name','d.branch_name','d.address as bank_address',
+            'e.bank_name','f.file_no','f.hr_unit','g.sup_name','g.sup_code', 'g.sup_address', 'h.ship_company_name','cr.currency_symbol')
             ->where('a.id',$id)
             ->first();
-       
-            // $import_child = ;
 
-            $data['uom'] = uom_by_id();
-            $data['currency'] = Currency::get()->keyBy('id')->toArray();
+            $btb_child = DB::table('mbmcomm.btb_child')->where('btb_master_id',$import_master->btb_master_id)->get();
+
+            $marine_cover_no = !$btb_child->isEmpty() ? collect($btb_child)->pluck('marine_cover_no')->all() : [];
+            $lca_no = !$btb_child->isEmpty() ? (collect($btb_child)->whereNotNull('lca_no')->count() > 0 ? collect($btb_child)->whereNotNull('lca_no')->sortByDesc('lca_no')->first()->lca_no : '') : '';
+            $last_ship_date = !$btb_child->isEmpty() ? collect($btb_child)->whereNotNull('last_ship_date')->sortByDesc('last_ship_date')->first()->last_ship_date : '';
+
+            $import_master->lca_no = $lca_no;
+            $import_master->marine_cover_no = count($marine_cover_no) > 0 ? rtrim(implode(', ',$marine_cover_no),',') : '';
+            $import_master->last_ship_date = $last_ship_date ? date('d-M-y',strtotime($last_ship_date)) : '';
+            
+            $import_child = DB::table('mbmcomm.import_child')->where('import_id',$id)->get();
+
+            $import_invoice_id = !$import_child->isEmpty() ? collect($import_child)->pluck('id')->all() : []; 
+            if(count($import_invoice_id) > 0)
+            {
+                $import_child_pi = DB::table('mbmcomm.import_child_pi as im_pi')
+                ->leftJoin('cm_pi_details as pid','im_pi.cm_pi_details_id','=','pid.id')
+                ->leftJoin('cm_pi_master as pim','pid.pi_id','=','pim.id')
+                ->leftJoin('cm_sales_contract_order as o','o.mr_order_entry_order_id','=','pid.order_id')
+                ->leftJoin('cm_sales_contract as s','o.cm_sales_contract_id','=','s.id')
+                ->select('im_pi.*','pid.pi_unit_price','pim.pi_no',DB::raw('DATE_FORMAT(pim.pi_date,"%d-%b-%y") as pi_date'),'s.lc_contract_no',
+                DB::raw('DATE_FORMAT(s.contract_issue_date,"%d-%b-%y") as contract_issue_date'),DB::raw('(im_pi.qty * pid.pi_unit_price) as value'))
+                ->whereIn('im_pi.import_child_id',$import_invoice_id)
+                ->get();
+
+                $invoice = collect($import_child)->map(function($q) use ($import_child_pi){
+                    $invoice_pi = collect($import_child_pi)->groupBy('import_child_id');
+                    $inv = (object)[];
+                    $inv->invoice_no = $q->inv_no;
+                    $inv->invoice_date = date('d-M-y',strtotime($q->inv_date));
+                    $inv->value = isset($invoice_pi[$q->id]) ? number_format(collect($invoice_pi[$q->id])->sum('value'),2,'.',',') : 0;
+                    return $inv;
+                })->all();
+
+                if(!$import_child_pi->isEmpty())
+                {
+                    $pi_details_id = collect($import_child_pi)->pluck('cm_pi_details_id')->all();
+                    $ud_list = DB::table('mbmcomm.ud_child as uc')
+                    ->leftJoin('mbmcomm.ud_master as um','uc.ud_id','=','um.id')
+                    ->select('um.ud_no',DB::raw('DATE_FORMAT(um.ud_date,"%d-%b-%y") as ud_date'))
+                    ->where('uc.btb_master_id', $import_master->btb_master_id)
+                    ->whereIn('uc.pi_details_id', $pi_details_id)
+                    ->orderBy('um.ud_date','asc')
+                    ->get();
+
+                    $import_master->ud_list = collect($ud_list)->unique()->all();
+                }else{
+                    $import_master->ud_list = [];
+                }
+                
+                $sales_contract = collect($import_child_pi)->pluck('lc_contract_no','contract_issue_date')->unique()->all();
+
+                $subject_sales_contract = count($sales_contract) > 0 ? (count($sales_contract) > 2 ? rtrim(implode(', ',$sales_contract),', ') :  rtrim(implode(' & ',$sales_contract),' & ')) : '';
+
+                $import_master->invoice_list = $invoice;
+                $import_master->pi_list = collect($import_child_pi)->all();
+                $import_master->subject_sales_contract = $subject_sales_contract;
+                $import_master->sales_contract_list = collect($sales_contract)->map(function($s,$key){
+                    $sc = (object)[];
+                    $sc->lc_no = $s;
+                    $sc->lc_date = $key;
+                    return $sc;
+                })->values()->all();
+
+            }else{
+                $import_master->invoice_list = [];
+                $import_master->pi_list = [];
+                $import_master->subject_sales_contract = "";
+                $import_master->sales_contract_list =[];
+                $import_master->ud_list = [];
+            }
+        
+            $data['import_master'] = $import_master;
             $data['unit'] = unit_by_id()[$data['import_master']->hr_unit]??null;
             $data['type'] = 'success';
- 
-            return $data;
         } catch (\Exception $e) {
-            $data['value'] = [];
-            $data['type'] = 'error';
-            return $data;
-        }
+            $data['message'] = $e->getMessage();
 
+        }
+        return response()->json($data);
     }
 
 }

@@ -177,6 +177,45 @@ class SalesContractController extends Controller
         return $list;
     }
 
+    
+    public function filterOrderListDateWise(Request $request)
+    {
+
+        // dd($request->all());
+
+        $list = "";
+
+        $query = DB::table('mr_order_entry AS m')
+            ->select(
+                'm.order_code',
+                "m.order_id",
+                "m.order_qty",
+                "m.mr_style_stl_id",
+                "m.order_delivery_date",
+                "st.stl_no as style_no",
+                "ms.se_name",
+                "st.stl_year",
+                "mb.br_name",
+                "b.agent_fob"
+            )
+            ->leftJoin('mr_order_bom_other_costing AS b', 'b.mr_order_entry_order_id', '=', 'm.order_id')
+            ->leftJoin('mr_style AS st', 'st.stl_id', '=', 'm.mr_style_stl_id')
+            ->leftJoin('mr_brand AS mb', 'mb.br_id', '=', 'm.mr_brand_br_id')
+            ->leftJoin('mr_season AS ms', 'ms.se_id', '=', 'm.mr_season_se_id')
+            ->where('m.mr_buyer_b_id', $request->buyer_id)
+            // ->where('m.unit_id', $request->unit_id)
+            ->where('m.sales_contract_status','!=',1)
+            ->where('m.order_qty', '>', 0)
+            ->whereBetween('m.order_delivery_date', [$request->toDate, $request->fromDate]);
+        if($request->buyer_id != 68){
+            $query->where('hr_unit_id', $request->unit_id);
+        }
+        $orderList = $query->get();
+
+        $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
+        return $list;
+    }
+
     // public function getOrderListForAmendment1(Request $request)
     // {
     //     $pre_amended_order = DB::table('cm_sales_contract AS sc')

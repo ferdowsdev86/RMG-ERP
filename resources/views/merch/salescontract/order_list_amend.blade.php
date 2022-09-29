@@ -1,4 +1,6 @@
+<div>
 
+</div>
 <table class="table table-responsive table-bordered  " id="orderListTable" style= "width:100%;">
     <thead>
         
@@ -11,7 +13,7 @@
          Order No 
       </th>
       <th width="10%" class="">Style</th>
-      <th width=10%" class="">
+      <th width="10%" class="">
         Brand
       </th>
       <th width=10%" class="">

@@ -22530,6 +22530,7 @@ __webpack_require__.r(__webpack_exports__);
       }
     },
     addItem: function addItem() {
+      this.loader = false;
       this.sc_list = [];
       this.order_list = [];
       this.errors = {};

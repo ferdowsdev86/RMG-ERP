@@ -2402,6 +2402,15 @@
             </div>
             <!-- End :: ldc Report -->
 
+            <!-- Start :: btb certificate Report -->
+            <div v-else-if="fields.report_type === 'btb_certificate'">
+                <BtbReport
+                    :data="getData.data"
+                    :fields="fields"
+                ></BtbReport>
+            </div>
+            <!-- End :: btb certificate Report -->
+
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
                 <div class="row" v-if="loader">
@@ -2761,6 +2770,7 @@ import GspReport from "./GspReport";
 import ManufacturerReport from "./ManufacturerReport";
 import B255EReport from "./B255EReport";
 import LDCReport from "./LdcReport";
+import BtbReport from "./BtbReport";
 
 export default {
     name: "filterReport",
@@ -2768,7 +2778,8 @@ export default {
         GspReport,
         ManufacturerReport,
         B255EReport,
-        LDCReport
+        LDCReport,
+        BtbReport
     },
     data() {
         return {
@@ -2801,7 +2812,8 @@ export default {
                 "GSP",
                 "B255E",
                 "manufacturers_decleration",
-                "ldc"
+                "ldc",
+                "btb_certificate"
             ],
             previous_balance: 0,
             current_balance: 0,

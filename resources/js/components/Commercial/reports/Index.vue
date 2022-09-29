@@ -18,8 +18,7 @@
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
                                     'manufacturers_decleration' &&
-                                fields.report_type !==
-                                    'ldc'
+                                fields.report_type !== 'ldc'
                             "
                         >
                             <div class="col-sm-3">
@@ -59,6 +58,25 @@
                                         >
                                     </v-select>
                                     <v-select
+                                        v-else-if="
+                                            fields.report_type ===
+                                            'btb_certificate'
+                                        "
+                                        v-model="fields.file_no"
+                                        :options="files"
+                                        :filterable="false"
+                                        @input="select_btb_lc"
+                                        @search="onSearchFile"
+                                        label="file_no"
+                                        :reduce="(file) => file.id"
+                                        placeholder="Type To Search File No. ..."
+                                    >
+                                        <template slot="no-options"
+                                            >Type To Search File No.
+                                            ...</template
+                                        >
+                                    </v-select>
+                                    <v-select
                                         v-else
                                         v-model="fields.file_no"
                                         multiple
@@ -78,6 +96,63 @@
                             </div>
                         </div>
                         <!-- End :: File No. Select Box -->
+                        <!-- Start :: BTB List -->
+                        <div class="row" v-if="fields.report_type === 'btb_certificate'">
+                            <div
+                                class="w-100 px-3 table-responsive"
+                                style="height: 200px; z-index: 0;"
+                            >
+                                <table
+                                    class="table table-sm table-bordered table-hover"
+                                    style="display: table"
+                                >
+                                    <thead>
+                                        <tr
+                                            class="sticky-top"
+                                            style="background: aliceblue"
+                                        >
+                                            <th scope="col">L/C Number</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col" style="width: 95px">
+                                                Date
+                                            </th>
+                                            <th scope="col">Currency</th>
+                                            <th scope="col">Previou Value</th>
+                                            <th scope="col">Present Value</th>
+                                            <th scope="col">Beneficiary</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td
+                                                colspan="7"
+                                                style="text-align: center"
+                                                v-if="fields.btb.length == 0"
+                                            >
+                                                No L/C Found
+                                            </td>
+                                        </tr>
+                                        <tr
+                                            v-for="(
+                                                btb_item, index
+                                            ) in fields.btb"
+                                            :key="index"
+                                        >
+                                            <td>{{ btb_item.lc_number }}</td>
+                                            <td>{{ btb_item.lc_status }}</td>
+                                            <td>{{ btb_item.lc_date }}</td>
+                                            <td>
+                                                {{ btb_item.lc_currency }}
+                                            </td>
+                                            <td>{{ btb_item.previous_value }}</td>
+                                            <td>{{ btb_item.total_amend_amount }}</td>
+                                            <td>{{ btb_item.sup_name }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- End :: BTB List -->
                         <!-- Start :: Bank Select Box -->
 
                         <div
@@ -90,9 +165,9 @@
                                 fields.report_type !== 'GSP' &&
                                 fields.report_type !== 'B255E' &&
                                 fields.report_type !==
-                                    'manufacturers_decleration'&&
-                                fields.report_type !==
-                                    'ldc'
+                                    'manufacturers_decleration' &&
+                                fields.report_type !== 'ldc' &&
+                                fields.report_type !== 'btb_certificate'
                             "
                         >
                             <div class="col-sm-3">
@@ -121,6 +196,15 @@
                                         :reduce="(bank) => bank.id"
                                         placeholder="Choose Banks..."
                                     ></v-select>
+                                    <!-- <v-select
+                                        v-else-if="fields.report_type ===
+                                            'btb_certificate'"
+                                        v-model="fields.bank"
+                                        :options="attributes.erp_banks"
+                                        label="bank_name"
+                                        :reduce="(bank) => bank.id"
+                                        placeholder="Choose Banks..."
+                                    ></v-select> -->
 
                                     <v-select
                                         v-else
@@ -246,7 +330,7 @@
                                     fields.report_type === 'GSP' ||
                                     fields.report_type === 'B255E' ||
                                     fields.report_type ===
-                                        'manufacturers_decleration'||
+                                        'manufacturers_decleration' ||
                                     fields.report_type === 'ldc'
                                 "
                             >
@@ -316,9 +400,9 @@
                                     fields.report_type !== 'GSP' &&
                                     fields.report_type !== 'B255E' &&
                                     fields.report_type !==
-                                        'manufacturers_decleration'&&
-                                    fields.report_type !==
-                                        'ldc'
+                                        'manufacturers_decleration' &&
+                                    fields.report_type !== 'ldc' &&
+                                    fields.report_type !== 'btb_certificate'
                                 "
                             >
                                 <div class="col">
@@ -495,6 +579,125 @@
                 </div>
             </div>
         </div>
+        <v-app>
+            <!-- start BTB modal -->
+            <v-dialog v-model="dialog" persistent max-width="800px">
+                <v-card>
+                    <v-card-title class="modal-card-title">
+                        <div
+                            class="d-flex justify-content-between"
+                            style="
+                                align-items: center;
+                                padding-bottom: 5px;
+                                width: 100%;
+                            "
+                        >
+                            <div>
+                                <h6>BTB List</h6>
+                            </div>
+                            <div>
+                                <input
+                                    v-model="filter_lc_no"
+                                    type="text"
+                                    name="filter"
+                                    id="filter_lc_no"
+                                    class="form-control"
+                                    autocomplete="off"
+                                    placeholder="Filter L/C No"
+                                />
+                            </div>
+                        </div>
+                    </v-card-title>
+
+                    <v-card-text class="card-padding">
+                        <v-container class="px-0"
+                            ><div
+                                class="w-100 table-responsive"
+                                style="height: 385px"
+                            >
+                                <table
+                                    class="table table-sm table-bordered table-hover"
+                                    style="display: table"
+                                >
+                                    <thead>
+                                        <tr
+                                            class="sticky-top"
+                                            style="background: aliceblue"
+                                        >
+                                            <th
+                                                scope="col"
+                                                style="width: 12px"
+                                            ></th>
+                                            <th scope="col">L/C Number</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col" style="width: 95px">
+                                                Date
+                                            </th>
+                                            <th scope="col">Currency</th>
+                                            <th scope="col">Previou Value</th>
+                                            <th scope="col">Present Value</th>
+                                            <th scope="col">Beneficiary</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td
+                                                colspan="8"
+                                                style="text-align: center"
+                                                v-if="btb.length == 0"
+                                            >
+                                                No L/C Found
+                                            </td>
+                                        </tr>
+                                        <tr
+                                            v-for="(
+                                                btb_item, index
+                                            ) in filteredLcData"
+                                            :key="index"
+                                        >
+                                            <td style="width: 12px">
+                                                <input
+                                                    style="width: 12px"
+                                                    type="checkbox"
+                                                    v-model="btb_item.check"
+                                                />
+                                            </td>
+                                            <td>{{ btb_item.lc_number }}</td>
+                                            <td>{{ btb_item.lc_status }}</td>
+                                            <td>{{ btb_item.lc_date }}</td>
+                                            <td>
+                                                {{ btb_item.lc_currency }}
+                                            </td>
+                                            <td>{{ btb_item.previous_value }}</td>
+                                            <td>{{ btb_item.total_amend_amount }}</td>
+                                            <td>{{ btb_item.sup_name }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </v-container>
+                    </v-card-text>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn
+                            color="blue darken-1"
+                            text
+                            @click="dialog = false"
+                        >
+                            Close
+                        </v-btn>
+                        <v-btn
+                            color="blue darken-1"
+                            style="color: white"
+                            @click="selected_lc"
+                        >
+                            Done
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-dialog>
+            <!-- end BTB modal -->
+        </v-app>
         <div class="report-section" id="report-section-container">
             <router-view
                 :key="$route.path"
@@ -544,12 +747,16 @@ export default {
             },
             files: [],
             suppliers: [],
+            btb: [],
+            dialog:false,
+            filter_lc_no: "",
             fields: {
                 report_type: "import_bill_due_monitoring",
                 file_no: [],
                 supplier: [],
                 bank: [],
                 unit: [],
+                btb:[],
                 export_master_id: "",
                 from_date: "",
                 to_date: "",
@@ -633,6 +840,10 @@ export default {
                     key: "LDC",
                     value: "ldc",
                 },
+                {
+                    key: "BTB Certificate",
+                    value: "btb_certificate",
+                },
                 // { key: "Fund Position Details", value: "fund_position_details" },
             ],
         };
@@ -642,6 +853,16 @@ export default {
     computed: {
         columnSequence() {
             return _.orderBy(this.fields.columns, "sl", "asc");
+        },
+        filteredLcData: function () {
+            let filteredLc = this.btb;
+            if (this.filter_lc_no && this.filter_lc_no.lenght != 0) {
+                filteredLc = filteredLc.filter((value) => {
+                    return value.lc_number.search(this.filter_lc_no.trim()) != -1;
+                });
+            }
+
+            return filteredLc;
         },
     },
     methods: {
@@ -715,6 +936,16 @@ export default {
                     flag = true;
                 }
             }
+            if (
+                this.fields.report_type === "btb_certificate"
+            ) {
+                if (this.fields.btb.length==0) {
+                    flag = false;
+                    $.notify("L/C  Is Required!", "error");
+                } else {
+                    flag = true;
+                }
+            }
             // if (this.fields.report_type === "export_bill_receive")
             // {
             //   let fromDate = new Date(this.formatDate(this.fields.from_date));
@@ -745,7 +976,7 @@ export default {
             this.supplierSection = false;
             this.columnSection = true;
             this.files = [];
-
+            this.btb = [];
             this.fields.unit = [];
             this.fields.buyer = [];
 
@@ -920,9 +1151,9 @@ export default {
             } else if (this.fields.report_type === "dad_transaction") {
                 this.columnSection = false;
                 this.supplierSection = false;
-            } else if (
-                this.fields.report_type === "ldc"
-            ) {
+            } else if (this.fields.report_type === "ldc") {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "btb_certificate") {
                 this.columnSection = false;
             }
             if (this.fields.report_type !== "export_bill_receive") {
@@ -1018,7 +1249,10 @@ export default {
                 this.fields.report_type === "fund_position_summary"
             ) {
                 type = "ioracle";
-            } else if (this.fields.report_type === "dad_transaction") {
+            } else if (
+                this.fields.report_type === "dad_transaction" ||
+                this.fields.report_type === "btb_certificate"
+            ) {
                 type = "erp";
             }
             axios
@@ -1036,6 +1270,41 @@ export default {
                     loading(false);
                 });
         },
+        select_btb_lc() {
+            this.fields.btb=[];
+            if (this.fields.file_no) {
+                // loading(true);
+                axios
+                    .get(
+                        `/commercial/reports/btb-list/${this.fields.file_no}`
+                    )
+                    .then((response) => {
+                        this.btb = response.data;
+                        this.dialog = true;
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    })
+                    .finally(() => {
+                        // loading(false);
+                    });
+            }
+        },
+        selected_lc(){
+            this.fields.btb=[];
+            Object.values(this.btb).forEach((item) => {
+                if(item.check==true){
+                    this.fields.btb.push(item);
+                }
+            });
+            this.files.find((value, index) => {
+                if(value.id==this.fields.file_no){
+                    this.fields.selected_file=value
+                }
+            });
+            this.dialog = false;
+        }
     },
 
     mounted() {

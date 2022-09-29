@@ -54,7 +54,8 @@ Route::group(['prefix' => 'commercial'], function () {
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::resource('bank-acceptance-entry', 'BankAcceptanceEntry\BankAcceptanceEntryController');
     // Route::get('search-bank/{search_text}','BankAcceptanceEntryController@bank_list');
-    Route::get('search-lc-number', 'BankAcceptanceEntry\BankAcceptanceEntryController@lc_number_list');
+    Route::get('search-lc-list/{search_text}', 'BankAcceptanceEntry\BankAcceptanceEntryController@lc_list');
+    Route::get('search-lc-invoice-list/{btb_master_id}', 'BankAcceptanceEntry\BankAcceptanceEntryController@lc_invoice_list');
 
     Route::resource('import-bill-entry', 'ImportBillEntry\ImportBillEntryController');
     Route::get('import-bill-entry-file', 'ImportBillEntry\ImportBillEntryController@file_wise_bill_list');

@@ -585,7 +585,7 @@
                                     </thead>
                                     <tbody>
                                             
-                                        <tr v-show="po_list.length" v-for="(po,i) in po_list" :key="i">
+                                        <tr v-show="po_list.length" v-for="(po,i) in poList" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
                                             <td class="text-center">{{ po.po_no }}</td>
                                             <td class="text-center">{{ po.order_code }}</td>

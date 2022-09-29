@@ -1051,10 +1051,12 @@ class SalesContractController extends Controller
         $bank = Bank::pluck('bank_name', 'id');
         $unit = Unit::pluck('hr_unit_name', 'hr_unit_id');
         $sales = SalesContract::where('id', $id)->first();
+        
         //  dd($sales);
 
         $amend = SalesContractAmend::where('cm_sales_contract_id', $id)
             ->get()->keyBy('id');
+        $sales->last_amend_no = collect($amend)->count() > 0 ? collect($amend)->last()->amend_no : '';
         $total_qty = collect($amend)->sum('contract_qty');
         $total_value = collect($amend)->sum('contract_value');
 

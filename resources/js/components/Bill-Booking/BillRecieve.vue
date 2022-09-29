@@ -220,7 +220,7 @@
 
      <!-- bill Recieve modal -->
      <div id="right_modal_item" v-if="billRecieveDialog" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg right-modal-width" style="width: 60% !important;" role="document" >
+            <div class="modal-dialog modal-lg right-modal-width"  role="document" >
                 <div class="modal-content">
                     <div class="modal-header">
                         <a class="view prev_btn-job" @click="billRecieveDialog=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to BTB List">
@@ -232,9 +232,16 @@
                         </button>
                     </div>
                     <div class="modal-body" style="padding-top: 0;">
-                        <div class="container">
-                            <div class="row" v-if="modalType == 'Add'"  >
-							<div class="col-6">
+                    <div class="container">
+						
+						
+                        <div class="row mt-2">
+                        <div class="col-3"></div>
+                        <div class="col-6">
+
+
+                   <div class="row p-2 border border-dark rounded" v-if="modalType == 'Add'"  >
+							<div class="col-6" style="padding: 7px !important;">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     
@@ -244,8 +251,8 @@
                                </div>
                             </div>
 
-                            <div class="col-6" >
-                            <div class="form-group has-float-label v-tag-custom-style" v-if="fields.bill_recieve_type == 'Truck Invoice'">
+                            <div class="col-6" style="padding: 7px !important;">
+                            <div class="form-group has-float-label v-tag-custom-style" v-if="fields.bill_recieve_type == 'Truck Invoice'" style="margin-bottom: 0px !important;">
                                     <vue-tags-input
                                     v-model="fields.truck"
                                       :tags="tags"
@@ -257,7 +264,7 @@
                             </div>
 
 
-                            <div class="col-6">
+                            <div class="col-6" style="padding: 7px !important;">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     <input type="text" class="form-control"
@@ -267,7 +274,7 @@
                                </div>
                             </div>
 
-                            <div class="col-6" style="margin-bottom: 0px;">
+                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     <input type="text" class="form-control"
@@ -277,7 +284,7 @@
                                </div>
                             </div>
 
-                            <div class="col-6" style="margin-bottom: 0px;">
+                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
                                 <div class="form-group has-float-label " 
                                    >
                                     <input type="file" class="form-control"   style="line-height: 17px; margin-bottom: 0px;" @change="uploadFile" ref="file"
@@ -286,14 +293,11 @@
                                </div>
                             </div>
 
-                          
-                          
-
-                            <div class="col-6" style="margin-top: 0px;">
+                            <div class="col-6" style="margin-top: 0px; padding: 7px !important;">
                                 <div class="form-group has-float-label"
-                                    style="margin-bottom: 0px">
+                                    style="margin-bottom: 0px;" >
                                     <div class="form-group has-float-label"
-                                            style="margin-bottom: 0px">
+                                            style="margin-bottom: 0px;">
                                             <textarea class="form-control" rows="1"
                                             :id="'remarks'"
                                                 v-model="fields.remarks"></textarea>
@@ -305,8 +309,8 @@
                            
                             </div>
 
-                           <div class="row" v-if="modalType != 'Add'">
-						          <div class="col-6">
+                           <div class="row border p-2 border-dark rounded" v-if="modalType != 'Add'">
+						          <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
 
@@ -316,8 +320,7 @@
                                </div>
                             </div>
 
-
-                            <div class="col-6" >
+                            <div class="col-6"  style="margin-bottom: 0px; padding: 7px !important;">
                             <div class="form-group has-float-label v-tag-custom-style" v-if="fieldsEdit.bill_recieve_type == 'Truck Invoice'">
                                     <vue-tags-input
                                     v-model="fields.truck"
@@ -327,10 +330,9 @@
                                     />
                                     <label for="Truck No">Truck No</label>
                                 </div>
-                            </div>
-                           
+                             </div>
                           
-                            <div class="col-6">
+                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     <input type="text" class="form-control"
@@ -339,12 +341,8 @@
                                     <label :for="'invoice'">Invoice</label>
                                </div>
                             </div>
-
-                          
-
-                       
                   
-                            <div class="col-6" style="margin-bottom: 0px;">
+                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
                                 <div class="form-group has-float-label has-required"
                                     style="margin-bottom: 0px;">
                                     <input type="text" class="form-control"
@@ -354,7 +352,7 @@
                                </div>
                             </div>
 
-                            <div class="col-6" style="margin-bottom: 0px;">
+                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
                                 <div class="form-group has-float-label" 
                                    >
                                     <input type="file" class="form-control"  
@@ -364,11 +362,8 @@
                                     <label :for="'file_path'">File</label>
                                </div>
                             </div>
-
                            
-                           
-
-                            <div class="col-6" style="margin-top: 0px;">
+                            <div class="col-6" style="margin-bottom: 0px; padding: 7px !important;">
                                 <div class="form-group has-float-label"
                                     style="margin-bottom: 0px">
                                     <div class="form-group has-float-label"
@@ -378,14 +373,19 @@
                                                 v-model="fieldsEdit.remarks"></textarea>
                                             <label :for="'remarks'">Remarks</label>
                                         </div>
-                                         </div>
-                                           </div>
-                                           </div>
-
-                                           <div class="col-12 text-right">
-                                           <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"><i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
-                            
-                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                         </div>
+                                    <div class="col-3">
+                                    </div>
+                                    <div class="col-3"></div>
+                                    <div class="col-6 text-right">
+                                        <button type="button" data-dismiss="modal" class="btn btn-success btn-sm text-white mr-2" @click="modalType === 'Add' ? save() : update()"><i class="fa fa-floppy-o"></i> {{ modalType === 'Add' ? 'Save' : 'Update' }}</button>
+                                    </div>
+                                    <div class="col-3"></div>
+                                </div>
+                                   
                                     </div>
                                     </div>
                                 </div>
@@ -483,19 +483,11 @@
                            <div class="d-inline-block w-100 text-danger" v-else-if="history.status==4||history.receive_status==0||history.status==5">{{history.comment}}</div>
                            <div class="d-inline-block w-100 text-success" v-else>{{history.comment}}</div>
  
-                         <b></b>
-                        </li>
-                      
-                     
-                 
-                  </ul>
-               </div>
-            </div>
-            
-                                 
-
-
-                                  
+                                            <b></b>
+                                            </li>
+                                    </ul>
+                                </div>
+                                </div>
                                 </div>
                             </div>
                         </div>

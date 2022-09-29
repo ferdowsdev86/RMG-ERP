@@ -53588,9 +53588,6 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "modal-dialog modal-lg right-modal-width",
-    staticStyle: {
-      width: "60% !important"
-    },
     attrs: {
       role: "document"
     }
@@ -53642,10 +53639,19 @@ var render = function render() {
     }
   }, [_c("div", {
     staticClass: "container"
-  }, [_vm.modalType == "Add" ? _c("div", {
-    staticClass: "row"
   }, [_c("div", {
+    staticClass: "row mt-2"
+  }, [_c("div", {
+    staticClass: "col-3"
+  }), _vm._v(" "), _c("div", {
     staticClass: "col-6"
+  }, [_vm.modalType == "Add" ? _c("div", {
+    staticClass: "row p-2 border border-dark rounded"
+  }, [_c("div", {
+    staticClass: "col-6",
+    staticStyle: {
+      padding: "7px !important"
+    }
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -53672,9 +53678,15 @@ var render = function render() {
       "for": "bill_recieve_type"
     }
   }, [_vm._v("Bill Type")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
+    staticClass: "col-6",
+    staticStyle: {
+      padding: "7px !important"
+    }
   }, [_vm.fields.bill_recieve_type == "Truck Invoice" ? _c("div", {
-    staticClass: "form-group has-float-label v-tag-custom-style"
+    staticClass: "form-group has-float-label v-tag-custom-style",
+    staticStyle: {
+      "margin-bottom": "0px !important"
+    }
   }, [_c("vue-tags-input", {
     attrs: {
       tags: _vm.tags,
@@ -53697,7 +53709,10 @@ var render = function render() {
       "for": "Truck No"
     }
   }, [_vm._v("Truck No")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
+    staticClass: "col-6",
+    staticStyle: {
+      padding: "7px !important"
+    }
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -53735,7 +53750,8 @@ var render = function render() {
   }, [_vm._v("Invoice")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-bottom": "0px"
+      "margin-bottom": "0px",
+      padding: "7px !important"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -53774,7 +53790,8 @@ var render = function render() {
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-bottom": "0px"
+      "margin-bottom": "0px",
+      padding: "7px !important"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -53801,7 +53818,8 @@ var render = function render() {
   }, [_vm._v("File")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-top": "0px"
+      "margin-top": "0px",
+      padding: "7px !important"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -53840,9 +53858,13 @@ var render = function render() {
       "for": "remarks"
     }
   }, [_vm._v("Remarks")])])])])]) : _vm._e(), _vm._v(" "), _vm.modalType != "Add" ? _c("div", {
-    staticClass: "row"
+    staticClass: "row border p-2 border-dark rounded"
   }, [_c("div", {
-    staticClass: "col-6"
+    staticClass: "col-6",
+    staticStyle: {
+      "margin-bottom": "0px",
+      padding: "7px !important"
+    }
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -53869,7 +53891,11 @@ var render = function render() {
       "for": "bill_recieve_type"
     }
   }, [_vm._v("Bill Type")])], 1)]), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
+    staticClass: "col-6",
+    staticStyle: {
+      "margin-bottom": "0px",
+      padding: "7px !important"
+    }
   }, [_vm.fieldsEdit.bill_recieve_type == "Truck Invoice" ? _c("div", {
     staticClass: "form-group has-float-label v-tag-custom-style"
   }, [_c("vue-tags-input", {
@@ -53894,7 +53920,11 @@ var render = function render() {
       "for": "Truck No"
     }
   }, [_vm._v("Truck No")])], 1) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "col-6"
+    staticClass: "col-6",
+    staticStyle: {
+      "margin-bottom": "0px",
+      padding: "7px !important"
+    }
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
     staticStyle: {
@@ -53932,7 +53962,8 @@ var render = function render() {
   }, [_vm._v("Invoice")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-bottom": "0px"
+      "margin-bottom": "0px",
+      padding: "7px !important"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label has-required",
@@ -53971,7 +54002,8 @@ var render = function render() {
   }, [_vm._v("Amount")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-bottom": "0px"
+      "margin-bottom": "0px",
+      padding: "7px !important"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label"
@@ -53997,7 +54029,8 @@ var render = function render() {
   }, [_vm._v("File")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-6",
     staticStyle: {
-      "margin-top": "0px"
+      "margin-bottom": "0px",
+      padding: "7px !important"
     }
   }, [_c("div", {
     staticClass: "form-group has-float-label",
@@ -54035,8 +54068,12 @@ var render = function render() {
     attrs: {
       "for": "remarks"
     }
-  }, [_vm._v("Remarks")])])])])]) : _vm._e(), _vm._v(" "), _c("div", {
-    staticClass: "col-12 text-right"
+  }, [_vm._v("Remarks")])])])])]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  }), _vm._v(" "), _c("div", {
+    staticClass: "col-6 text-right"
   }, [_c("button", {
     staticClass: "btn btn-success btn-sm text-white mr-2",
     attrs: {
@@ -54050,7 +54087,9 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-floppy-o"
-  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])])])])])])]) : _vm._e(), _vm._v(" "), _vm.confirmDialog ? _c("div", {
+  }), _vm._v(" " + _vm._s(_vm.modalType === "Add" ? "Save" : "Update"))])]), _vm._v(" "), _c("div", {
+    staticClass: "col-3"
+  })])])])])])]) : _vm._e(), _vm._v(" "), _vm.confirmDialog ? _c("div", {
     staticClass: "modal fade show",
     staticStyle: {
       display: "block",
@@ -84573,7 +84612,33 @@ var render = function render() {
       "align-items": "center",
       "padding-bottom": "5px"
     }
-  }, [_c("div"), _vm._v(" "), _c("div", [_c("input", {
+  }, [_c("div", [_c("v-select", {
+    staticStyle: {
+      width: "300px"
+    },
+    attrs: {
+      filterable: false,
+      options: Object.values(_vm.filteredPoData),
+      label: "po_no",
+      reduce: function reduce(po_no) {
+        return po_no.po_no;
+      },
+      id: "po_no",
+      multiple: "",
+      placeholder: "Search PO No. ..."
+    },
+    on: {
+      input: _vm.getPOData,
+      search: _vm.onPOSearch
+    },
+    model: {
+      value: _vm.po_id,
+      callback: function callback($$v) {
+        _vm.po_id = $$v;
+      },
+      expression: "po_id"
+    }
+  })], 1), _vm._v(" "), _c("div", [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",

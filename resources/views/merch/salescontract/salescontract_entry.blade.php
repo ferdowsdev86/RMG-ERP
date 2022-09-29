@@ -35,7 +35,7 @@
         z-index: 1055; /* [2] */
     }
     .fif-width{
-        width: 15%;
+        width: 13%;
         margin-right: 5px;
     }
 </style>
@@ -232,6 +232,14 @@
                     <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Delivery Date">
                     <label for="deliverySearch" >Search Delivery Date: </label>
                 </div>
+                {{-- <div class="form-group has-float-label select-search-group fif-width">
+                    <input id="toDeliverySearch" type="date" class="text form-control" placeholder="Search Delivery Date">
+                    <label for="toDeliverySearch" >To Delivery Date: </label>
+                </div>
+                <div class="form-group has-float-label select-search-group fif-width">
+                    <input id="fromDeliverySearch" type="date" class="text form-control" placeholder="From Delivery Date">
+                    <label for="fromDeliverySearch" >From Delivery Date: </label>
+                </div> --}}
                 <div class="form-group has-float-label select-search-group">
                     <button type="button" class="btn btn-primary" id="searchFilter"><i class="fa fa-search"></i></button>
                 </div>
@@ -267,18 +275,6 @@
 @push('js')
 <script type="text/javascript">
 
-    // #######
-
-    // function check_all() {
-
-    //     console.log('check all')
-    //     if($('#checkAll:checked').length == 1){
-    //         $('.select_data').prop('checked',true); 
-    //     }else{
-    //         $('.select_data').prop('checked',false);
-    //     }
-    // }
-
     function check_all() {
         var checked =$('#checkAll').prop('checked');
         console.log('hi',checked);
@@ -292,89 +288,10 @@
         $('#orderListTable tr.add input:checkbox').prop('checked', checked);
     }
 
-    // $("body").on("click", "#AssociateSearch", function(e) {
-    //     if(e.keyCode == 13){
-    //         var value = $(this).val().toLowerCase();
-    //         // $('#AssociateTable tr input:checkbox').prop('checked', false);
-    //         $('#AssociateTable tr').removeAttr('class');
-    //         $("#AssociateTable #user_info tr").filter(function() {
-    //             $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
-    //             if($(this).text().toLowerCase().indexOf(value) > -1) {
-    //                 $(this).attr('class','add');
-    //                 var numberOfChecked = $('#AssociateTable tr.add input:checkbox:checked').length;
-    //                 var numberOfCheckBox = $('#AssociateTable tr.add input:checkbox').length;
-    //                 if(numberOfChecked == numberOfCheckBox) {
-    //                     $('#checkAll').prop('checked', true);
-    //                 } else {
-    //                     $('#checkAll').prop('checked', false);
-    //                 }
-    //             }
-    //         });
-    //     }
-    // });
-
-    // function on_check_all_item_checked_check_all(){
-    //     var total = $('.select_data').length; //count total checkbox
-    //     var total_checked =  $('.select_data:checked').length;//count total checked checkbox
-    //     (total == total_checked) ? $('#select_all').prop('checked',true) : $('#select_all').prop('checked',false);
-    // }
-
-    // $('#checkAll').click(function(){
-    //     var checked =$(this).prop('checked');
-    //     console.log('hi');
-
-    //     if(!checked) {
-    //         selectemp = $('#orderListTable tr.add input:checkbox:checked').length;
-    //         selectemp = totalempcount - selectemp;
-    //         totalempcount = 0;
-    //     } else {
-    //         selectemp = $('#orderListTable tr.add input:checkbox:not(:checked)').length;
-    //     }
-    //     $('#orderListTable tr.add input:checkbox').prop('checked', checked);
-    //     totalempcount = totalempcount+selectemp;
-       
-    // });
-
-    // $('#checkAll').click(function(){
-    //     var checked =$(this).prop('checked');
-    //     var selectemp = 0;
-    //     if(!checked) {
-    //         selectemp = $('#AssociateTable tr.add input:checkbox:checked').length;
-    //         selectemp = totalempcount - selectemp;
-    //         totalempcount = 0;
-    //     } else {
-    //         selectemp = $('#AssociateTable tr.add input:checkbox:not(:checked)').length;
-    //     }
-    //     $('#AssociateTable tr.add input:checkbox').prop('checked', checked);
-    //     totalempcount = totalempcount+selectemp;
-    //     $('#selectEmp').text(totalempcount);
-    // });
-
     // #########
 
     $(document).ready(function(){
 
-        /*$("body").on("keyup", "#orderSearch", function(e) {
-            if(e.keyCode == 13){
-                var value = $(this).val().toLowerCase();
-                var value = $.trim(value);
-                $('#orderListTable tr').removeAttr('class');
-                $("#orderListTable #order_info tr").filter(function() {
-                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
-                    // $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
-                    if($(this).text().toLowerCase().indexOf(value) > -1) {
-                        $(this).attr('class','add');
-                        var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
-                        var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
-                        if(numberOfChecked == numberOfCheckBox) {
-                            $('#checkAll').prop('checked', true);
-                        } else {
-                            $('#checkAll').prop('checked', false);
-                        }
-                    }
-                });
-            }
-        });*/
         $(document).on('click', '#searchFilter', function(event) {
             event.preventDefault();
             var order = $.trim($('#orderSearch').val().toLowerCase());
@@ -386,17 +303,8 @@
             $('#orderListTable tr').removeAttr('class');
             $("#orderListTable #order_info tr").filter(function() {
                 $(this).toggle($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1);
-
-                // if($(this).text().toLowerCase().indexOf(orderNo) > -1) {
-                //     $(this).attr('class','add');
-                //     var numberOfChecked = $('#orderListTable tr.add input:checkbox:checked').length;
-                //     var numberOfCheckBox = $('#orderListTable tr.add input:checkbox').length;
-                //     if(numberOfChecked == numberOfCheckBox) {
-                //         $('#checkAll').prop('checked', true);
-                //     } else {
-                //         $('#checkAll').prop('checked', false);
-                //     }
-                // }
+               
+                
                 if($(this).find("td:eq(0)").text().toLowerCase().indexOf(order) > -1 && $(this).find("td:eq(1)").text().toLowerCase().indexOf(style) > -1 && $(this).find("td:eq(2)").text().toLowerCase().indexOf(brand) > -1 && $(this).find("td:eq(3)").text().toLowerCase().indexOf(season) > -1 && $(this).find("td:eq(5)").text().toLowerCase().indexOf(delivery) > -1) {
                 
                     $(this).attr('class','add');
@@ -428,7 +336,8 @@
             if(b_id == 68){
                 var common_destination= $("#common_destination").val();
                 var common_additional_cost= $("#common_additional_cost").val();
-                console.log(common_destination,common_additional_cost);
+                var common_cost = common_additional_cost;
+                // console.log(common_destination,common_additional_cost);
                 if(common_destination === "" || common_additional_cost === ""){
                     alert("Destination / Additional Cost Empty!");
                     e.stopPropagation();
@@ -437,6 +346,32 @@
             }else{
                 var common_destination = '';
                 var common_cost = 0;
+            }
+
+            var unit  = $("#unit").val();
+            $("#body_result_section").html(loaderContent)
+            if(b_id != '' && unit!=''){
+                // Action Element list
+                $.ajax({
+                    url : "{{ url('merch/sales_contract/getorderlist') }}",
+                    type: 'get',
+                    data: {buyer_id:b_id,unit_id:unit},
+                    success: function(data)
+                    {
+                        if(data!=""){
+                            $("#body_result_section").html(data);
+                        }
+
+                    },
+                    error: function()
+                    {
+                        $("#body_result_section").html("<span>No Order, Please select Buyer and Unit</span>");
+                    }
+                });
+            }
+            else{
+                $("#body_result_section").html("<span>No Order, Please select Buyer and Unit </span>");
+                $("#order_list_des").html("");
             }
 
             
@@ -525,7 +460,7 @@
          * MODAL ITEM BASED ON BUYER & UNIT
          * -----------------------
          */
-        $("#buyer,#unit").on("change",function(){
+        /*$("#buyer,#unit").on("change",function(){
 
             $("#body_result_section").html("<span>No Order Found, Please select Buyer and Unit</span>");
             $("#order_list_des").html("");
@@ -563,7 +498,7 @@
                 $("#body_result_section").html("<span>No Order, Please select Buyer and Unit </span>");
                 $("#order_list_des").html("");
             }
-        });
+        });*/
 
         /*
          * SHOW DATA AFTER MODAL HIDE

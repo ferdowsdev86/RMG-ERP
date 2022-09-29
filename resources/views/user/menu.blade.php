@@ -17,7 +17,12 @@
          <li class="@if($segment1 == '') active @endif">
             <a href="{{ url('/') }}" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
          </li>
-         @if(auth()->user()->module_permission('HR'))
+         {{-- @if(auth()->user()->module_permission('HR'))
+         <li>
+            <a href="{{ url('/hr') }}" class="iq-waves-effect"><i class="las la-users"></i><span>HR</span></a>
+         </li> 
+         @endif   --}}
+         @if(in_array(auth()->user()->id,[12,84,175,191,85,41,18]))
          <li>
             <a href="{{ url('/hr') }}" class="iq-waves-effect"><i class="las la-users"></i><span>HR</span></a>
          </li> 

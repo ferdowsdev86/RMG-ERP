@@ -1466,10 +1466,8 @@ class SalesContractController extends Controller
                 $p->order_qty = $q->sum('po_qty');
                 $p->contract_value = $p->order_qty * $p->contract_fob;
                 return $p;
-            });
-
-
-
+            })->sortBy('id');
+          
             $sales->total_qty = collect($sales_order)->sum('order_qty');
             $sales->total_value = collect($sales_order)->sum('contract_value');
             
@@ -1668,7 +1666,9 @@ class SalesContractController extends Controller
             
             $description_with_po = collect($sales_order)->groupBy('stl_description')->map(function($q){
                 return implode(', ',collect($q)->map(function($p){
-                    return explode('-',$p->order_code)[0];
+                    $exploded_array = explode('-',$p->order_code);
+                    // return explode('-',$p->order_code)[0];
+                    return reset($exploded_array);
                 })->unique()->all());
                 
             })
@@ -1685,8 +1685,8 @@ class SalesContractController extends Controller
                 $p->order_qty = $q->sum('po_qty');
                 $p->contract_value = $p->order_qty * $p->contract_fob;
                 return $p;
-            });
-            // dd($latest_date_of_shipment,$expiry_date_of_shipment,$sales_order);
+            })->sortBy('id');
+            // dd($description_with_po,$sales_order);
 
 
             $sales->total_qty = collect($sales_order)->sum('order_qty');

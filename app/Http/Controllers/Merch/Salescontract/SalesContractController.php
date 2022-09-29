@@ -83,7 +83,7 @@ class SalesContractController extends Controller
             ->where('m.sales_contract_status','!=',1)
             ->where('m.order_qty', '>', 0);
         if($request->buyer_id != 68){
-            $query->where('hr_unit_id', $request->unit_id);
+            $query->where('m.unit_id', $request->unit_id);
         }
         $orderList = $query->get();
 
@@ -208,7 +208,7 @@ class SalesContractController extends Controller
             ->where('m.order_qty', '>', 0)
             ->whereBetween('m.order_delivery_date', [$request->toDate, $request->fromDate]);
         if($request->buyer_id != 68){
-            $query->where('hr_unit_id', $request->unit_id);
+            $query->where('m.unit_id', $request->unit_id);
         }
         $orderList = $query->get();
 

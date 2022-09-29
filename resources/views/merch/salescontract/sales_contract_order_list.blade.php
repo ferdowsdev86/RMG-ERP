@@ -1,38 +1,38 @@
 
-<table class="table table-bordered "  style= "width:100%;">
+<table class="table table-borderless "  style= "width:100%;">
   <tr>
     <td>
-      <div class="form-group has-float-label select-search-group ">
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
         <input id="orderSearch" type="text" class="text form-control " placeholder="Search Order">
         <label for="orderSearch" >Search Order: </label>
       </div>
     </td>
     <td>
-      <div class="form-group has-float-label select-search-group ">
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
         <input id="styleSearch" type="text" class="text form-control " placeholder="Search Style">
         <label for="styleSearch" >Search Style: </label>
       </div>
     </td>
     <td>
-      <div class="form-group has-float-label select-search-group ">
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
         <input id="brandSearch" type="text" class="text form-control " placeholder="Search Brand">
         <label for="brandSearch" >Search Brand: </label>
       </div>
     </td>
     <td>
-      <div class="form-group has-float-label select-search-group ">
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
         <input id="seasonSearch" type="text" class="text form-control" placeholder="Search Season">
         <label for="seasonSearch" >Search Season: </label>
       </div>
     </td>
     <td>
-      <div class="form-group has-float-label select-search-group ">
+      <div class="form-group has-float-label select-search-group " style="margin-bottom:0 !important;">
         <input id="deliverySearch" type="text" class="text form-control" placeholder="Search Delivery Date">
         <label for="deliverySearch" >Search Delivery Date: </label>
       </div>
     </td>
     <td>
-      <div class="form-group has-float-label select-search-group">
+      <div class="form-group has-float-label select-search-group" style="margin-bottom:0 !important;">
         <button type="button" class="btn btn-primary" id="searchFilter"><i class="fa fa-search"></i></button>
       </div>
     </td>

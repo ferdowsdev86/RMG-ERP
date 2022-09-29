@@ -105,7 +105,11 @@
                                                     class="las la-cog action-icon-group"
                                                 ></i>
                                             </a>
-                                            <div class="dropdown-menu">
+                                            <div class="dropdown-menu" style="position: absolute;
+                                                    will-change: transform;
+                                                    top: -15px;
+                                                    left: 0px;
+                                                    transform: translate3d(-150px, -52px, 0px);">
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -134,6 +138,60 @@
                                                         >Edit</span
                                                     >
                                                 </a>
+                                                 <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Original Document Latter"
+                                                    @click="
+                                                        viewOriginalDocument(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Original Document</span
+                                                    >
+                                                </a>
+                                                 <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Original Document Latter"
+                                                    @click="
+                                                        viewCFForwardingDocument(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >C&amp;F Forwarding Document</span
+                                                    >
+                                                </a>
+                                                 <a
+                                                    type="button"
+                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                    data-toggle="tooltip"
+                                                    data-placement="top"
+                                                    title="Original Document Latter"
+                                                    @click="
+                                                        viewFreightCertificateDocument(
+                                                            item
+                                                        )
+                                                    "
+                                                    ><i
+                                                        class="text-warning fa fa-file bigger-120"
+                                                    ></i>
+                                                    <span class="text-black"
+                                                        >Freight Certificate</span
+                                                    >
+                                                </a>
 
                                                 <a
                                                     type="button"
@@ -154,24 +212,7 @@
                                                         Guarantee</span
                                                     >
                                                 </a>
-                                                <a
-                                                    type="button"
-                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
-                                                    data-toggle="tooltip"
-                                                    data-placement="top"
-                                                    title="Original Document Latter"
-                                                    @click="
-                                                        viewOriginalDocument(
-                                                            item
-                                                        )
-                                                    "
-                                                    ><i
-                                                        class="text-warning fa fa-file bigger-120"
-                                                    ></i>
-                                                    <span class="text-black"
-                                                        >Original Document</span
-                                                    >
-                                                </a>
+                                               
                                                 <a
                                                     type="button"
                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
@@ -207,6 +248,16 @@
             :item="viewShippingGuaranteeData"
             @hideModal="ShippingGuaranteeModal = false"
         />
+        <FreightCertificate
+            v-if="freightCertificateModal"
+            :item="freightCertificateData"
+            @hideModal="freightCertificateModal = false"
+        />
+        <CFForwardingDocument
+            v-if="cfForwardingModal"
+            :item="cfForwardingData"
+            @hideModal="cfForwardingModal = false"
+        />
         <OriginalDocumentModal
             v-if="originalDocumentModal"
             :item="viewOriginalDocumentData"
@@ -224,6 +275,8 @@
 import ShippingGuaranteeModal from "./ShippingGuaranteeModal";
 import OriginalDocumentModal from "./OriginalDocumentModal";
 import AssessmentPurposeModal from "./AssessmentPurposeModal";
+import FreightCertificate from "./FreightCertificate";
+import CFForwardingDocument from "./CFForwardingDocument";
 
 export default {
     name: "Consignment_Data_List",
@@ -231,6 +284,8 @@ export default {
         ShippingGuaranteeModal,
         OriginalDocumentModal,
         AssessmentPurposeModal,
+        FreightCertificate,
+        CFForwardingDocument
     },
     data() {
         return {
@@ -239,8 +294,12 @@ export default {
             ShippingGuaranteeModal: false,
             originalDocumentModal: false,
             assessmentPurposeModal: false,
+            freightCertificateModal: false,
+            cfForwardingModal: false,
             viewShippingGuaranteeData: [],
             viewOriginalDocumentData: [],
+            freightCertificateData: [],
+            cfForwardingData: [],
             viewAssessmentPurposeData: [],
             headers: [
                 {
@@ -387,13 +446,13 @@ export default {
                 .includes(this.filterIlcNbrInput.toLowerCase());
         },
         viewShippingGuarantee(data) {
-            this.viewShippingGuaranteeData = [];
+            this.cfForwardingData = [];
             try {
                 axios
                     .get("/commercial/import/local_chalan/sg-letter/" + data.id)
                     .then((response) => {
                         if (response.data.type === "success") {
-                            this.viewShippingGuaranteeData = response.data;
+                            this.cfForwardingData = response.data;
                             this.ShippingGuaranteeModal = true;
                         }
                     });
@@ -410,6 +469,36 @@ export default {
                         if (response.data.type === "success") {
                             this.viewOriginalDocumentData = response.data;
                             this.originalDocumentModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewCFForwardingDocument(data) {
+            this.cfForwardingData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/cf-forwarding/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.cfForwardingData = response.data;
+                            this.cfForwardingModal = true;
+                        }
+                    });
+            } catch (e) {
+                console.log(e);
+            }
+        },
+        viewFreightCertificateDocument(data) {
+            this.freightCertificateData = [];
+            try {
+                axios
+                    .get("/commercial/import/local_chalan/sg-letter/" + data.id)
+                    .then((response) => {
+                        if (response.data.type === "success") {
+                            this.freightCertificateData = response.data;
+                            this.freightCertificateModal = true;
                         }
                     });
             } catch (e) {

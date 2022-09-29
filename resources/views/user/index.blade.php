@@ -145,6 +145,7 @@
          @endif
       </div>
       <div class="col-lg-8 pl-0">
+        @if(in_array(auth()->user()->id,[183,12,84,175,191,85,41,18]))
          <div class="iq-card iq-card-block iq-card-stretch iq-card-height mbm-erp">
             <div class="iq-card-body pb-0">
                <div class="row"> 
@@ -393,6 +394,7 @@
                </div>
             </div>
          </div>
+         @endif
       </div>
    </div>
    

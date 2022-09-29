@@ -84,6 +84,8 @@ Route::group(['prefix' => 'commercial/import/local_chalan', 'namespace' => 'Comm
 Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
     Route::group(['prefix' => 'foc', 'namespace' => 'Foc'], function () {
         Route::resource('/', 'FocController');
+        Route::get('edit/{id}', 'FocController@edit');
+        Route::post('update', 'FocController@update');
         Route::get('show/{id}', 'FocController@show');
         Route::get('file-list/{search_text}', 'FocController@file_list');
         Route::get('file/{file_id}/sales-contract-list', 'FocController@file_wise_sales_contract_list');

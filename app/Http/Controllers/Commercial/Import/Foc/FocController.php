@@ -129,7 +129,7 @@ class FocController extends Controller
                 $data['type'] = 'success';
                 $data['message'] = 'Data has been saved successfully';
             }else{
-                $data['message'] = 'Data has been saved successfully';
+                $data['message'] = 'Failed to save data';
             }
             DB::commit();
         } catch (\Exception $e) {
@@ -139,12 +139,99 @@ class FocController extends Controller
         return response()->json($data);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+    public function edit($id)
+    {
+        $import_foc_po = DB::table('mbmcomm.import_foc_child as c')
+        ->join('mbmcomm.import_foc as f','c.foc_import_id','=','f.id')
+        ->join('mr_purchase_order as po','c.po_id','po.po_id')
+        ->join('cm_sales_contract_order as o', 'po.mr_order_entry_order_id', '=', 'o.mr_order_entry_order_id')
+        ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
+        ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
+        ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
+        ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+        ->where('c.foc_import_id',$id)
+        ->select(
+            'po.po_id', 'po.po_no', 'po.po_ex_fty', 'po.country_fob as upx','po.po_qty', 'ord.order_id',
+             'ord.order_code', 'st.stl_no', 'c.cnt_name'
+        )
+        ->get();
+
+        $foc_po = !$import_foc_po->isEmpty() ? collect($import_foc_po)->pluck('po_id') : [];
+        $purchase_order =  DB::table('mr_purchase_order as po')
+        ->join('cm_sales_contract_order as o', 'po.mr_order_entry_order_id', '=', 'o.mr_order_entry_order_id')
+        ->join('mr_order_entry as ord', 'po.mr_order_entry_order_id', '=', 'ord.order_id')
+        ->join('mr_style as st', 'ord.mr_style_stl_id', '=', 'st.stl_id')
+        ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
+        ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+        ->when(count($foc_po) > 0,function($q) use ($foc_po){
+            $q->whereNotIn('po.po_id',$foc_po);
+        })
+        ->select(
+            'po.po_id', 'po.po_no', 'po.po_ex_fty', 'po.country_fob as upx','po.po_qty', 'ord.order_id',
+             'ord.order_code', 'st.stl_no', 'c.cnt_name'
+        )
+        ->get();
+
+        if(!$purchase_order->isEmpty())
+        {
+            $import_foc_po = collect($import_foc_po)->merge($purchase_order)->sortBy('po_id');
+        }
+        $data['checked_po_list'] = $foc_po;
+        $data['po_list'] = collect($import_foc_po)->values()->all();
+        return response()->json($data);
+        
+    }
+
+    public function update(FocFormRequest $request)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $collection = collect($request->validated())->merge(['updated_by'=>auth()->user()->id,'updated_at'=>date('Y-m-d H:i:s')])->all();
+            $import_foc = ImportFoc::findOrFail($request->id)->update($collection);
+            if($import_foc)
+            {
+                if($request->has('po_list') && count($request->po_list) > 0)
+                {   
+                    ImportFocChild::where('foc_import_id',$request->id)->delete();
+                    $foc_import_child = [];
+                    foreach($request->po_list as $po)
+                    {
+                        $foc_import_child[] = [
+                            'foc_import_id'=>$request->id,
+                            'po_id'=>$po['po_id'],
+                        ];
+                    }
+                    if(count($foc_import_child) > 0)
+                    {
+                        ImportFocChild::insert($foc_import_child);
+                    }
+                }
+
+                $data['value'] = DB::table('mbmcomm.import_foc AS a')
+                    ->select('a.*', 'f.file_no', 'h.hr_unit_short_name', 'sc.lc_contract_no', 'e.shipping_mode_name', 'c.mcat_name as item_name')
+                    ->leftJoin('cm_file as f','a.file_id','=','f.id')
+                    ->leftJoin('cm_sales_contract as sc','a.sales_contract_id','=','sc.id')
+                    ->leftJoin('hr_unit AS h', 'a.unit_id', 'h.hr_unit_id')
+                    ->leftJoin('mr_supplier as s','a.supplier_sup_id','=','s.sup_id')
+                    ->leftJoin('mr_material_category AS c', 'a.item_id', 'c.mcat_id')
+                    ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
+                    ->where('a.id',$request->id)
+                    ->first();
+                $data['type'] = 'success';
+                $data['message'] = 'Data has been updated successfully';
+            }else{
+                $data['message'] = 'Failed to update data';
+            }
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+
     public function show($id)
     {
         $import_foc = DB::table('mbmcomm.import_foc as fc')
@@ -194,39 +281,6 @@ class FocController extends Controller
         return response()->json($import_foc);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
-    }
 
     public function foc_certificate(int $id)
     {

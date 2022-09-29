@@ -83,9 +83,9 @@ class SalesContractController extends Controller
             ->where('m.sales_contract_status','!=',1)
             ->where('m.order_qty', '>', 0);
         if($request->buyer_id != 68){
-            $query->where('m.unit_id', $request->unit_id);
+            $query->where('hr_unit_id', $request->unit_id);
         }
-        $orderList = $query->orderBy('m.order_delivery_date', 'asc')->get();
+        $orderList = $query->get();
 
         $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
         return $list;
@@ -131,7 +131,7 @@ class SalesContractController extends Controller
                 $query->where('m.unit_id', $request->unit_id);
             }
 
-            $orderInfo = $query->orderBy('m.order_delivery_date', 'asc')->get()->keyBy('order_id');
+            $orderInfo = $query->get()->keyBy('order_id');
 
             $orderList =  collect($orderInfo)->map(function($q) use($amendOderInfo){
                 $q->destination = $amendOderInfo[$q->order_id]->destination??'';
@@ -168,7 +168,7 @@ class SalesContractController extends Controller
                 $query->where('m.unit_id', $request->unit_id);
             }
 
-            $orderList = $query->orderBy('m.order_delivery_date', 'asc')->get();
+            $orderList = $query->get();
             $list = view('merch.salescontract.sales_contract_order_list', compact('orderList'))->render();
             
         }
@@ -1472,7 +1472,17 @@ class SalesContractController extends Controller
       }
       elseif($sales->mr_buyer->b_id==68){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-levis', compact('sales','sales_order'));
+
+        $pdf->output();
+        $dom_pdf = $pdf->getDomPDF();
+
+        $canvas = $dom_pdf ->get_canvas();
+        $canvas->page_text(520, 800, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 10, array(0, 0, 0));
+
         return $pdf->stream('sales-contract-'.$sales->lc_contract_no.'.pdf');
+
+        
+
       }
       elseif($sales->mr_buyer->b_id==49){
         $pdf = PDF::loadView('merch.salescontract.report-pdf-gstar', compact('sales','sales_order'));

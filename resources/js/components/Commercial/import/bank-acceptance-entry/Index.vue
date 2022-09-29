@@ -1590,8 +1590,14 @@ export default {
             }
         },
         removeInvoice(index) {
+             const checked_inv_array_index = this.checkedInvoice.indexOf(
+                this.fields.invoice_list[index].id
+            );
+            if (checked_inv_array_index > -1) {
+                // only splice array when item is found
+                this.checkedInvoice.splice(checked_inv_array_index, 1); // 2nd parameter means remove one item only
                 this.fields.invoice_list.splice(index, 1);
-            
+            }
         },
         get_bill_payment(imp_bank_acpt_id, index) {
             this.selected_bill_payment_index = index;

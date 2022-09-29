@@ -61,3 +61,4 @@ Vue.component('unit-setup', require('./../components/Commercial/Setup/UnitSetup.
 Vue.component('declaration-setup', require('./../components/Commercial/Setup/DeclarationSetup.vue').default);
 Vue.component('export-delivery-address', require('./../components/Commercial/Setup/ExportDeliveryAddress.vue').default);
 Vue.component('foc-list', require('./../components/Commercial/import/foc/index.vue').default);
+Vue.component('bill-of-entry-submission-list', require('./../components/Commercial/import/Bill_of_Entry_submission/index.vue').default);

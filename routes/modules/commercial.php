@@ -95,6 +95,16 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
     });
 });
 
+Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import'], function () {
+    Route::group(['prefix' => 'bill-of-entry-submission', 'namespace' => 'BillOfEntrySubmission'], function () {
+        Route::resource('/', 'BillOfEntrySubmissionController');
+        Route::get('get_import_data/{unit_id}', 'BillOfEntrySubmissionController@get_import_data');
+        Route::get('get_file_data/{unit_id}', 'BillOfEntrySubmissionController@get_file_data');
+
+
+    });
+});
+
 Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {
     Route::group(['prefix' => 'payment_planning', 'namespace' => 'PaymentPlanning'], function () {
         Route::resource('/', 'PaymentPlanningController');
